@@ -261,33 +261,6 @@ export function DurinRuneIcon({ size = 15 }: { size?: number }) {
   );
 }
 
-export function AudioSpeakerIcon({
-  size = 15,
-  muted,
-}: {
-  size?: number;
-  muted: boolean;
-}) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M3.5 8h3l4-3.5v11L6.5 12h-3V8Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      {muted ? (
-        <path d="M13.5 7.5l3.5 5M17 7.5l-3.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      ) : (
-        <>
-          <path d="M13 7.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M15.2 5.4a6.4 6.4 0 0 1 0 9.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 export function TacticsArrowIcon({ size = 15 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">

@@ -15,8 +15,6 @@ interface RiddleModalProps {
   solvedPuzzles: ReadonlySet<RiddlePuzzleId>;
   onSwitchPuzzle: (id: RiddlePuzzleId) => void;
   onSolvePuzzle: (id: RiddlePuzzleId) => void;
-  onCorrectAttempt?: () => void;
-  onWrongAttempt: () => void;
   onClose: () => void;
 }
 
@@ -26,8 +24,6 @@ export function RiddleModal({
   solvedPuzzles,
   onSwitchPuzzle,
   onSolvePuzzle,
-  onCorrectAttempt,
-  onWrongAttempt,
   onClose,
 }: RiddleModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -65,8 +61,6 @@ export function RiddleModal({
     setDurinReply(res.reply);
     if (res.solved) {
       onSolvePuzzle("doors-of-durin");
-    } else {
-      onWrongAttempt();
     }
   };
 
@@ -83,14 +77,10 @@ export function RiddleModal({
       const nextCorrect = nextResults.filter((r) => r === "correct").length;
       if (nextCorrect >= 3 && !gollumSolved) {
         onSolvePuzzle("riddles-in-the-dark");
-      } else {
-        onCorrectAttempt?.();
       }
       if (riddleIdx < GOLLUM_RIDDLES.length - 1) {
         setRiddleIdx((i) => Math.min(GOLLUM_RIDDLES.length - 1, i + 1));
       }
-    } else {
-      onWrongAttempt();
     }
   };
 

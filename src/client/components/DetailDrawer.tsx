@@ -269,12 +269,12 @@ export function DetailDrawer({
           <div className="detail-title-row">
             <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
               {vm.isBattle ? (
-                <BattleSwordsIcon size={22} />
+                <BattleSwordsIcon size={16} />
               ) : (
-                <FactionCrest faction={vm.faction ?? "free-peoples"} size={22} />
+                <FactionCrest faction={vm.faction ?? "free-peoples"} size={16} />
               )}
             </span>
-            <div>
+            <div className="detail-title-text">
               <p className="drawer-eyebrow">{vm.eyebrow}</p>
               <h2 className="drawer-title">{vm.title}</h2>
               {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}

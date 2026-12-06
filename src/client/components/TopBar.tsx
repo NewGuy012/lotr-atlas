@@ -1,6 +1,5 @@
 import type { CodexTab } from "../data/types.ts";
 import {
-  AudioSpeakerIcon,
   BattleSwordsIcon,
   FactionCrest,
   QuestScrollIcon,
@@ -18,7 +17,6 @@ interface TopBarProps {
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
-  audioEnabled: boolean;
   onGoHome: () => void;
   onSelectTab: (tab: CodexTab) => void;
   onToggleTimeline: () => void;
@@ -28,7 +26,6 @@ interface TopBarProps {
   onToggleBattles: () => void;
   onToggleTopography: () => void;
   onToggleAmbientFx: () => void;
-  onToggleAudio: () => void;
 }
 
 const TABS: Array<{ id: CodexTab; label: string }> = [
@@ -48,7 +45,6 @@ export function TopBar({
   showBattles,
   showTopography,
   ambientFx,
-  audioEnabled,
   onGoHome,
   onSelectTab,
   onToggleTimeline,
@@ -58,7 +54,6 @@ export function TopBar({
   onToggleBattles,
   onToggleTopography,
   onToggleAmbientFx,
-  onToggleAudio,
 }: TopBarProps) {
   return (
     <header className="top-bar">
@@ -189,18 +184,6 @@ export function TopBar({
           >
             <span className="toggle-dot" aria-hidden="true" />
             <span className="toggle-label">Beacons</span>
-          </button>
-
-          <button
-            type="button"
-            className={`layer-toggle ${audioEnabled ? "is-active" : ""}`}
-            aria-pressed={audioEnabled}
-            onClick={onToggleAudio}
-            title="Toggle optional Middle-earth ambient soundscape & foley"
-            aria-label={audioEnabled ? "Mute regional soundscape" : "Enable regional soundscape"}
-          >
-            <AudioSpeakerIcon size={14} muted={!audioEnabled} />
-            <span className="toggle-label">{audioEnabled ? "Sound On" : "Sound"}</span>
           </button>
         </div>
       </div>
