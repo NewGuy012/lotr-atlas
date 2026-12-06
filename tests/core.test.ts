@@ -5,6 +5,7 @@ import { App } from "../src/client/App.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
+import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import {
   FOREST_TREES,
   INLAND_LAKES,
@@ -46,6 +47,16 @@ import {
   zoomAtPoint,
 } from "../src/client/lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
+import {
+  evaluateTimelineSnapshot,
+  formatThirdAgeDay,
+  getTimelinePlaybackRate,
+} from "../src/client/lib/timeline.ts";
+import {
+  TIMELINE_MAX_DAY,
+  TIMELINE_MILESTONES,
+  TIMELINE_TRACKS,
+} from "../src/client/data/timeline.ts";
 import { buildCsp, getSecurityHeaders } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
 
@@ -310,5 +321,74 @@ describe("UI render integrity", () => {
     );
     expect(routeHtml).toContain("Stop 1 /");
     expect(routeHtml).not.toContain(' style="');
+
+    const timelineHtml = renderToStaticMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(172),
+        isPlaying: false,
+        speed: 1,
+        focusParty: "all",
+        onTogglePlay: noop,
+        onSeekDay: noop,
+        onChangeSpeed: noop,
+        onFocusParty: noop,
+        onSelectEntity: noop,
+        onClose: noop,
+      }),
+    );
+    expect(timelineHtml).toContain("Mar 15, T.A. 3019");
+    expect(timelineHtml).toContain("Frodo &amp; Sam");
+    expect(timelineHtml).not.toContain(' style="');
+  });
+});
+
+describe("Synchronized War of the Ring timeline engine", () => {
+  test("formats Shire-Reckoning calendar dates accurately across all key dates", () => {
+    expect(formatThirdAgeDay(0)).toBe("Sep 23, T.A. 3018");
+    expect(formatThirdAgeDay(13)).toBe("Oct 6, T.A. 3018");
+    expect(formatThirdAgeDay(92)).toBe("Dec 25, T.A. 3018");
+    expect(formatThirdAgeDay(112)).toBe("Jan 15, T.A. 3019");
+    expect(formatThirdAgeDay(153)).toBe("Feb 26, T.A. 3019");
+    expect(formatThirdAgeDay(156)).toBe("Feb 29, T.A. 3019");
+    expect(formatThirdAgeDay(172)).toBe("Mar 15, T.A. 3019");
+    expect(formatThirdAgeDay(182)).toBe("Mar 25, T.A. 3019");
+    expect(formatThirdAgeDay(TIMELINE_MAX_DAY)).toBe("Mar 26, T.A. 3019");
+  });
+
+  test("evaluates all 4 parties in bounds and shows convergence and divergence", () => {
+    for (const track of TIMELINE_TRACKS) {
+      expect(track.keyframes.length).toBeGreaterThanOrEqual(8);
+    }
+    for (const m of TIMELINE_MILESTONES) {
+      if (m.battleId) expect(BATTLE_BY_ID.has(m.battleId)).toBe(true);
+      if (m.locationId) expect(LOCATION_BY_ID.has(m.locationId)).toBe(true);
+    }
+
+    // Dec 25: Fellowship united at Rivendell
+    const rivendellSnap = evaluateTimelineSnapshot(92);
+    for (const party of rivendellSnap.parties) {
+      expect(party.point.x).toBeCloseTo(725, 1);
+      expect(party.point.y).toBeCloseTo(332, 1);
+      expect(party.trailPath.startsWith("M ")).toBe(true);
+    }
+
+    // Mar 15: Split across Gorgoroth, Pelennor Fields, and Minas Tirith
+    const pelennorSnap = evaluateTimelineSnapshot(172);
+    const frodo = pelennorSnap.parties.find((p) => p.id === "frodo-sam")!;
+    const hunters = pelennorSnap.parties.find((p) => p.id === "three-hunters")!;
+    expect(frodo.point.x).toBeGreaterThan(1100);
+    expect(hunters.point.x).toBeCloseTo(1018, 1);
+    expect(pelennorSnap.battleFlares.some((f) => f.battleId === "battle-pelennor")).toBe(true);
+    expect(pelennorSnap.shadowSpread).toBeGreaterThan(0.4);
+    expect(pelennorSnap.dawnRadiance).toBe(0);
+
+    // Mar 25-26: Shadow clears, Golden Dawn and Great Eagles surge
+    const climaxSnap = evaluateTimelineSnapshot(182.9);
+    expect(climaxSnap.shadowSpread).toBe(0);
+    expect(climaxSnap.dawnRadiance).toBeGreaterThan(0.8);
+    expect(climaxSnap.eagleFlightProgress).toBeGreaterThan(0.8);
+
+    // Adaptive playback rate slows down for March climax
+    expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
   });
 });
