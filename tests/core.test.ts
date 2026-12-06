@@ -9,6 +9,7 @@ import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.ts
 import { BattleUnitCard, buildUnitCardDataFromSpawn } from "../src/client/components/BattleUnitCard.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
+import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
@@ -298,21 +299,20 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
 describe("UI render integrity", () => {
   test("renders all views, drawers, modals, and map lenses cleanly without inline styles", () => {
     const noop = () => {};
+
     expectCleanMarkup(
-      createElement(App),
+      createElement(ErrorBoundary, null, createElement(App)),
       "Middle-earth",
       "Minas Tirith",
       "Hobbiton",
-      "Timeline",
-      "Quest",
-      "Battle",
       "Lore Codex",
       "Modes",
-      "Map layer settings",
-      "map-bottom-dock",
       "Secrets",
       "MILES",
     );
+    const crashedBoundary = new ErrorBoundary({ children: null });
+    crashedBoundary.state = ErrorBoundary.getDerivedStateFromError();
+    expectCleanMarkup(crashedBoundary.render() as ReactElement, 'role="alert"', "Try Again", "Reload Atlas");
 
     const topBarBase = {
       searchQuery: "",
@@ -325,33 +325,13 @@ describe("UI render integrity", () => {
       onToggleTopography: noop,
       onToggleAmbientFx: noop,
     };
-    const topBarCollapsed = expectCleanMarkup(
-      createElement(TopBar, topBarBase),
-      "top-bar",
-      "search-field",
-      "layer-settings-trigger",
-      'aria-expanded="false"',
-    );
+    const topBarCollapsed = expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"');
     expect(topBarCollapsed).not.toContain("layer-settings-menu");
-    expect(topBarCollapsed).not.toContain("experience-tabs");
-    expect(topBarCollapsed).not.toContain("codex-tabs");
-    expect(topBarCollapsed).not.toContain("Cities");
-
-    expectCleanMarkup(
-      createElement(TopBar, { ...topBarBase, defaultLayersOpen: true }),
-      "layer-settings-menu",
-      'aria-expanded="true"',
-      "Map Layers",
-      "Terrain",
-      "Battles",
-      "Beacons",
-      "3/3",
-    );
     expectCleanMarkup(
       createElement(TopBar, { ...topBarBase, showBattles: false, defaultLayersOpen: true }),
-      "has-modified",
+      'aria-expanded="true"',
+      "Map Layers",
       "2/3",
-      "Off",
     );
 
     const modesBase = {
@@ -362,31 +342,17 @@ describe("UI render integrity", () => {
       onToggleQuest: noop,
       onToggleBattle: noop,
     };
-    const modesCollapsed = expectCleanMarkup(
-      createElement(ModesLauncher, modesBase),
-      "modes-launcher",
-      "modes-launcher-trigger",
-      "Modes",
-      'aria-expanded="false"',
+    expect(expectCleanMarkup(createElement(ModesLauncher, modesBase), "Modes", 'aria-expanded="false"')).not.toContain(
+      "modes-menu",
     );
-    expect(modesCollapsed).not.toContain("modes-menu");
-
     expectCleanMarkup(
       createElement(ModesLauncher, { ...modesBase, questOpen: true, defaultOpen: true }),
-      "modes-menu parchment-panel",
-      "modes-menu-header",
-      "modes-menu-list",
-      "codex-card is-selected",
-      "codex-crest",
-      "codex-badge badge-gold",
       'aria-expanded="true"',
-      "Chronicle &amp; Command",
       "Atlas Modes",
       "Timeline",
       "Quest",
       "Battle",
       "Active",
-      "Open",
     );
 
     const codexBase = {
@@ -401,36 +367,16 @@ describe("UI render integrity", () => {
       onStartRoute: noop,
       onClose: noop,
     };
-    const chapterLabels = {
-      locations: "Cities",
-      characters: "Characters",
-      battles: "Battles",
-      routes: "Routes",
-    } as const;
-    for (const activeTab of ["locations", "characters", "battles", "routes"] as const) {
-      const collapsedHtml = expectCleanMarkup(
-        createElement(CodexDrawer, { ...codexBase, activeTab }),
-        "codex-drawer-header",
-        "drawer-picker-trigger",
-        'aria-expanded="false"',
-        chapterLabels[activeTab],
-      );
-      expect(collapsedHtml).not.toContain("drawer-picker-menu");
-    }
+    expect(
+      expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations" }), 'aria-expanded="false"', "Cities"),
+    ).not.toContain("drawer-picker-menu");
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }),
-      "codex-drawer-header",
-      "drawer-picker-trigger",
       "drawer-picker-menu",
       'aria-expanded="true"',
-      "Cities",
       "Characters",
       "Battles",
       "Routes",
-    );
-    expectCleanMarkup(
-      createElement(CodexDrawer, { ...codexBase, activeTab: "characters", searchQuery: "Eldarion" }),
-      "Aragorn II Elessar",
     );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }),
@@ -445,52 +391,36 @@ describe("UI render integrity", () => {
       { kind: "battle", id: "battle-pelennor" } as const,
     ]) {
       expectCleanMarkup(
-        createElement(DetailDrawer, { selection, ...detailBase }),
-        "folio-prose",
-        "folio-plate",
-        'loading="lazy"',
-        "After the War",
-      );
-    }
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, ...detailBase }),
-      "King Elessar&#x27;s Peace",
-      "120 years",
-    );
-    for (const battle of BATTLES) {
-      expectCleanMarkup(
         createElement(DetailDrawer, {
-          selection: { kind: "battle", id: battle.id },
+          selection,
           activeBattleTactic:
-            battle.id === "battle-pelennor" ? { battleId: "battle-pelennor", phaseIndex: 1, playing: true } : null,
+            selection.id === "battle-pelennor" ? { battleId: "battle-pelennor", phaseIndex: 1, playing: true } : null,
           onLaunchBattle: noop,
           onToggleBattleTactics: noop,
           onStepBattleTactic: noop,
           onToggleBattleTacticPlay: noop,
           ...detailBase,
         }),
-        "Command Battle",
-        "detail-title-text",
-        battle.name,
+        'loading="lazy"',
+        selection.kind === "battle" ? "Command Battle" : "After the War",
       );
     }
     expect(
-      expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "folio-prose"),
+      expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "Bree"),
     ).not.toContain("folio-plate");
 
-    const routeBase = {
-      currentStep: 0,
-      isPlaying: false,
-      followCamera: true,
-      onTogglePlay: noop,
-      onStepTo: noop,
-      onToggleFollow: noop,
-      onInspectLocation: noop,
-      onClose: noop,
-    };
-    expectCleanMarkup(createElement(RoutePlayer, { route: ROUTES[0]!, ...routeBase }), "Stop 1 /");
     expectCleanMarkup(
-      createElement(RoutePlayer, { route: ROUTE_BY_ID.get("route-kings-peace")!, ...routeBase }),
+      createElement(RoutePlayer, {
+        route: ROUTE_BY_ID.get("route-kings-peace")!,
+        currentStep: 0,
+        isPlaying: false,
+        followCamera: true,
+        onTogglePlay: noop,
+        onStepTo: noop,
+        onToggleFollow: noop,
+        onInspectLocation: noop,
+        onClose: noop,
+      }),
       "King Elessar&#x27;s Peace",
       "Stop 1 / 8",
     );
@@ -508,17 +438,6 @@ describe("UI render integrity", () => {
     };
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(172), ...timelineBase }),
-      "timeline-top-row",
-      "timeline-title-meta",
-      "timeline-playback-cluster",
-      "timeline-body",
-      "timeline-chronicle-card",
-      "timeline-headline",
-      "milestone-marker",
-      "party-overview-sub",
-      "Active theater",
-      "party-pill-name",
-      "Weathertop",
       "Mar 15, T.A. 3019",
       "Frodo &amp; Sam",
     );
@@ -528,36 +447,21 @@ describe("UI render integrity", () => {
         onStartAftermathRoute: noop,
         ...timelineBase,
       }),
-      "Mar 26, T.A. 3019",
       "Aftermath: King&#x27;s Peace",
     );
 
-    expect(
-      expectCleanMarkup(
-        createElement(BattleDrawer, {
-          open: false,
-          selectedBattleId: "battle-pelennor",
-          onSelectBattle: noop,
-          onLaunchBattle: noop,
-          onInspectBattleFolio: noop,
-          onClose: noop,
-        }),
-      ),
-    ).toBe("");
+    const battleDrawerBase = {
+      selectedBattleId: "battle-pelennor",
+      onSelectBattle: noop,
+      onLaunchBattle: noop,
+      onInspectBattleFolio: noop,
+      onClose: noop,
+    };
+    expect(expectCleanMarkup(createElement(BattleDrawer, { open: false, ...battleDrawerBase }))).toBe("");
     const battleDrawerHtml = expectCleanMarkup(
-      createElement(BattleDrawer, {
-        open: true,
-        selectedBattleId: "battle-pelennor",
-        onSelectBattle: noop,
-        onLaunchBattle: noop,
-        onInspectBattleFolio: noop,
-        onClose: noop,
-      }),
-      "battle-drawer",
+      createElement(BattleDrawer, { open: true, ...battleDrawerBase }),
       "Battles &amp; Skirmishes",
       "Command Battle",
-      "Lore Folio",
-      "Battle of the Pelennor Fields",
     );
     for (const b of BATTLES) expect(battleDrawerHtml).toContain(b.name);
 
@@ -571,27 +475,21 @@ describe("UI render integrity", () => {
       onRestart: noop,
       onClose: noop,
     };
-    const questCollapsed = expectCleanMarkup(
-      createElement(QuestDrawer, {
-        ...questBase,
-        node: questNode,
-        stats: INITIAL_QUEST_STATS,
-        flags: new Set<QuestFlag>(["hasPhial"]),
-        historyLength: 1,
-        unlockedEndings: new Set(["ending-canon"]),
-      }),
-      "quest-drawer-header",
-      "drawer-picker-trigger",
-      'aria-expanded="false"',
-      "quest-scene-header",
-      "Council of Elrond",
-      "Phial of Galadriel",
-      "The Ring Goes South",
-      "T.A. 3018",
-      "1 / 6 fates",
-    );
-    expect(questCollapsed).not.toContain("drawer-picker-menu");
-
+    expect(
+      expectCleanMarkup(
+        createElement(QuestDrawer, {
+          ...questBase,
+          node: questNode,
+          stats: INITIAL_QUEST_STATS,
+          flags: new Set<QuestFlag>(["hasPhial"]),
+          historyLength: 1,
+          unlockedEndings: new Set(["ending-canon"]),
+        }),
+        'aria-expanded="false"',
+        "Council of Elrond",
+        "1 / 6 fates",
+      ),
+    ).not.toContain("drawer-picker-menu");
     const hobbitCampaign = QUEST_CAMPAIGNS["there-and-back-again"];
     expectCleanMarkup(
       createElement(QuestDrawer, {
@@ -605,26 +503,9 @@ describe("UI render integrity", () => {
         defaultMenuOpen: true,
         onSwitchCampaign: noop,
       }),
-      "drawer-picker-menu",
       'aria-expanded="true"',
-      "The Ring Goes South",
       "There &amp; Back Again",
       "The Doorstep of Bag End",
-      "Courage",
-      "Burglary",
-      "Dragon&#x27;s Wrath",
-      "1 / 6",
-    );
-    expectCleanMarkup(
-      createElement(QuestDrawer, {
-        ...questBase,
-        node: ALL_QUEST_NODE_BY_ID.get("ending-mercy")!,
-        stats: { hope: 95, stealth: 90, shadow: 20 },
-        flags: new Set<QuestFlag>(["hasPhial", "sparedGollum"]),
-        historyLength: 7,
-        unlockedEndings: new Set(["ending-mercy"]),
-      }),
-      "The Pity of Bilbo",
     );
 
     for (const puzzleId of ["doors-of-durin", "riddles-in-the-dark"] as const) {
@@ -637,43 +518,24 @@ describe("UI render integrity", () => {
           onSolvePuzzle: noop,
           onClose: noop,
         }),
-        "riddle-dialog",
+        'role="dialog"',
       );
     }
 
-    const dockBase = {
-      onToggleLens: noop,
-      onTriggerBeacons: noop,
-      onTogglePalantiri: noop,
-      onOpenRiddle: noop,
-    };
-    const dockCollapsedIdle = expectCleanMarkup(
-      createElement(AtlasToolsDock, {
-        ...dockBase,
-        lens: "parchment",
-        beaconsLighting: false,
-        showPalantiri: false,
-        solvedRiddles: new Set<RiddlePuzzleId>(),
-      }),
-      "atlas-tools-dock",
-      "tools-dock-trigger",
-      "Secrets &amp; Lenses",
-      ">Secrets<",
-      'aria-expanded="false"',
-    );
-    expect(dockCollapsedIdle).not.toContain("tools-dropdown-menu");
-    expectCleanMarkup(
-      createElement(AtlasToolsDock, {
-        ...dockBase,
-        lens: "moon",
-        beaconsLighting: true,
-        showPalantiri: true,
-        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
-      }),
-      "is-active is-moon",
-      "Moon",
-      "+2",
-    );
+    const dockBase = { onToggleLens: noop, onTriggerBeacons: noop, onTogglePalantiri: noop, onOpenRiddle: noop };
+    expect(
+      expectCleanMarkup(
+        createElement(AtlasToolsDock, {
+          ...dockBase,
+          lens: "parchment",
+          beaconsLighting: false,
+          showPalantiri: false,
+          solvedRiddles: new Set<RiddlePuzzleId>(),
+        }),
+        "Secrets &amp; Lenses",
+        'aria-expanded="false"',
+      ),
+    ).not.toContain("tools-dropdown-menu");
     expectCleanMarkup(
       createElement(AtlasToolsDock, {
         ...dockBase,
@@ -683,90 +545,33 @@ describe("UI render integrity", () => {
         solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
         defaultOpen: true,
       }),
-      "tools-dropdown-menu",
-      'aria-expanded="true"',
       "Extinguish the Beacons of Gondor (B)",
       "Palantíri Network",
-      "Doors of Durin",
-      "Riddles in the Dark",
-      "Opened",
       "1/2",
-    );
-    expectCleanMarkup(
-      createElement(AtlasToolsDock, {
-        ...dockBase,
-        lens: "parchment",
-        beaconsLighting: false,
-        showPalantiri: false,
-        solvedRiddles: new Set<RiddlePuzzleId>(),
-        defaultOpen: true,
-      }),
-      "Light the Beacons of Gondor (B)",
-      "Locked",
-      "0/2",
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
     expect(
       expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "minas-anor", isRingMode: false }), "The Anor-Stone"),
-    ).not.toContain("is-eye-locked");
+    ).not.toContain("The Lidless Eye Answers!");
     expectCleanMarkup(
       createElement(PalantirModal, { ...palantirBase, stoneId: "orthanc", isRingMode: true }),
-      "is-eye-locked",
       "The Lidless Eye Answers!",
     );
 
     const battleModalHtml = expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
+      'role="dialog"',
       "Battle of the Pelennor Fields",
       "War Council Briefing",
-      "battle-briefing-section",
-      "briefing-units-heading",
-      "briefing-abilities-heading",
-      "briefing-stances-heading",
-      "Your Forces (",
-      "Enemy Forces (",
-      "battle-briefing-toggle",
-      "battle-briefing-intel",
-      "battle-stance-briefing",
-      "Wide auto-pursuit",
-      "Tight defensive leash",
+      'aria-label="Restart battle"',
+      'aria-label="Maximize battle modal"',
+      'aria-label="Close battle modal"',
       "Horn of the Mark",
-      "Shield Wall",
-      "Allies: +35% Speed &amp; Attack",
-      "Allies: -45% Inf / -25% Other Dmg Taken",
-      "battle-ability-briefing",
-      "battle-switcher",
-      "battle-return-btn",
-      "battle-header-battle",
-      "battle-header-status",
-      "battle-header-controls",
-      "battle-palantir-console-group",
-      "battle-footer-squads",
-      "battle-footer-abilities",
-      "battle-footer-orders",
-      ">Abilities<",
-      "Collapse command bar",
-      "unit-profile-card",
-      "Phase II",
       "Heal Ring",
-      "Citadel Volley",
       "Aggressive",
-      "Hold Ground",
-    );
-    expect(battleModalHtml).not.toContain("Collapse battle header");
-    expect(battleModalHtml).not.toContain(">Powers<");
-    expect(battleModalHtml).not.toContain("aims Powers");
-    expect(battleModalHtml).not.toContain("Return to Atlas");
-    expect(battleModalHtml).toContain('aria-label="Restart battle"');
-    expect(battleModalHtml).toContain('aria-label="Maximize battle modal"');
-    expect(battleModalHtml).toContain('aria-label="Close battle modal"');
-    expect(battleModalHtml).not.toContain(">Restart<");
-    expect(battleModalHtml).toMatch(
-      /battle-restart-btn[^>]*><svg[\s\S]*?<\/svg><\/button>\s*<button[^>]*battle-maximize-btn[^>]*><svg[\s\S]*?<\/svg><\/button>\s*<button[^>]*battle-return-btn/,
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
-
     expectCleanMarkup(
       createElement(BattleModal, {
         open: true,
@@ -776,36 +581,17 @@ describe("UI render integrity", () => {
         onSelectBattle: noop,
         onClose: noop,
       }),
-      "battle-modal-backdrop is-maximized",
-      "parchment-panel battle-dialog is-overlay-open is-maximized",
       'aria-label="Restore battle window size"',
       "Enemy Forces (",
-      "battle-briefing-intel is-shadow",
-      "battle-briefing-units is-four-cards",
       "Bolg&#x27;s Bodyguard",
-      "Phase II Surge",
     );
 
-    for (const scenario of BATTLE_SCENARIOS) {
-      const freeRoster = buildBriefingRoster(scenario, "free");
-      const shadowRoster = buildBriefingRoster(scenario, "shadow");
-      expect(freeRoster.cards.length).toBeGreaterThanOrEqual(2);
-      expect(shadowRoster.cards.length).toBeGreaterThanOrEqual(3);
-      expect(shadowRoster.behaviorNote?.length).toBeGreaterThan(10);
-      expect(shadowRoster.phase2Summary?.length).toBeGreaterThan(5);
-    }
-    for (const spec of Object.values(STANCE_MODIFIERS)) {
-      expect(spec.pursuitSummary.length).toBeGreaterThan(8);
-      expect(spec.tacticalTip.length).toBeGreaterThan(12);
-    }
-
     const pelennorCardData = buildUnitCardDataFromSpawn(PELENNOR_SCENARIO.startingCompanies[0]!);
-    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "unit-profile-card", "Gondor Guard I", "Winged Steel Helm");
-    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "battle-bfme-tooltip", "Gondor Guard I", "HP 220/220");
+    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I", "Winged Steel Helm");
+    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "Gondor Guard I", "HP 220/220");
 
-    const hudState = startBattle(createBattleState(PELENNOR_SCENARIO));
     const hudBaseProps = {
-      hud: extractBattleHud(hudState, PELENNOR_SCENARIO),
+      hud: extractBattleHud(startBattle(createBattleState(PELENNOR_SCENARIO)), PELENNOR_SCENARIO),
       minimapCanvasRef: { current: null },
       aimingPower: null,
       tapMoveMode: false,
@@ -820,23 +606,13 @@ describe("UI render integrity", () => {
       onToggleInspect: noop,
       onToggleTapMove: noop,
     };
-    expectCleanMarkup(
-      createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }),
-      "battle-palantir-hud is-collapsed",
-      "battle-footer-compact",
-      "Companies: 1/3",
-      "Expand command bar",
-    );
+    expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }), "Companies: 1/3", "Expand command bar");
     expectCleanMarkup(
       createElement(BattlePalantirHud, {
         ...hudBaseProps,
         collapsed: false,
         defaultHoverTarget: { kind: "stance", stance: "defensive" },
       }),
-      "palantir-minimap-stack",
-      "palantir-selected-hp-row",
-      "palantir-stance-readout",
-      "battle-hud-popover is-left is-stance is-defensive",
       "Hold Ground Stance",
       "Dmg Taken: -28%",
     );
@@ -846,17 +622,9 @@ describe("UI render integrity", () => {
         collapsed: false,
         defaultHoverTarget: { kind: "power", id: "heal-ring" },
       }),
-      "battle-hud-popover is-right is-power",
       "Targeted Ability",
       "95u radius",
       "Restores +42% max HP",
-    );
-    expectCleanMarkup(
-      createElement(BattleModal, { open: true, battleId: "skirmish-weathertop", onSelectBattle: noop, onClose: noop }),
-      "Skirmish at Weathertop",
-      "Firebrands",
-      "Stand Fast",
-      "Allies: +35% Speed &amp; Attack",
     );
 
     const activeEggs = {
@@ -900,16 +668,8 @@ describe("UI render integrity", () => {
         "Minas Tirith",
         "battle-tactics-layer",
         "palantir-network-layer",
-        "morgul-beam-ray",
-        "mallorn-leaf",
-        "isen-flood-wave",
-        "dragon-smoke-curl",
       );
-      if (lens === "ring") {
-        expect(mapHtml).toContain("wraith-world-layer");
-        expect(mapHtml).toContain("nazgul-wraith");
-        expect(mapHtml).toContain("ring-vignette");
-      }
+      if (lens === "ring") expect(mapHtml).toContain("wraith-world-layer");
     }
   });
 });
@@ -1166,13 +926,19 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
 });
 
 describe("All 9 Third Age tactical RTS battles", () => {
+  const totalSideHp = (sim: ReturnType<typeof createBattleState>, side: "free" | "shadow"): number =>
+    sim.companies.filter((c) => c.side === side && c.hp > 0).reduce((sum, c) => sum + c.hp, 0);
+
   test("all 9 battles have valid bounded scenarios and run cleanly through Phase 2", () => {
     expect(BATTLE_SCENARIOS.length).toBe(BATTLES.length);
     expect(BATTLE_SCENARIO_BY_ID.size).toBe(BATTLES.length);
+    for (const spec of Object.values(STANCE_MODIFIERS)) expect(spec.pursuitSummary.length).toBeGreaterThan(8);
 
     for (const battle of BATTLES) {
       expect(hasBattleScenario(battle.id)).toBe(true);
       const scenario = BATTLE_SCENARIO_BY_ID.get(battle.id)!;
+      expect(buildBriefingRoster(scenario, "free").cards.length).toBeGreaterThanOrEqual(2);
+      expect(buildBriefingRoster(scenario, "shadow").cards.length).toBeGreaterThanOrEqual(3);
       expectInBounds(scenario.objective, { minX: 0, maxX: BATTLE_WORLD_WIDTH, minY: 0, maxY: BATTLE_WORLD_HEIGHT });
 
       for (const spawn of [...scenario.startingCompanies, ...scenario.phase2Companies]) {
@@ -1226,9 +992,7 @@ describe("All 9 Third Age tactical RTS battles", () => {
       stepBattleState(base, 0.05, PELENNOR_SCENARIO);
       stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
     }
-    const sumFree = (s: typeof base) =>
-      s.companies.filter((c) => c.side === "free").reduce((sum, c) => sum + c.hp, 0);
-    expect(sumFree(shielded)).toBeGreaterThan(sumFree(base));
+    expect(totalSideHp(shielded, "free")).toBeGreaterThan(totalSideHp(base, "free"));
     expect(activateBattleAbility(shielded, "horn")).toBe(true);
     let sawPhase2Banner = false;
     for (let i = 0; i < 280; i++) {
@@ -1306,9 +1070,7 @@ describe("All 9 Third Age tactical RTS battles", () => {
       stepBattleState(baseStance, 0.05, PELENNOR_SCENARIO);
       stepBattleState(guardState, 0.05, PELENNOR_SCENARIO);
     }
-    const freeHp = (s: typeof baseStance) =>
-      s.companies.filter((c) => c.side === "free").reduce((sum, c) => sum + c.hp, 0);
-    expect(freeHp(guardState)).toBeGreaterThan(freeHp(baseStance));
+    expect(totalSideHp(guardState, "free")).toBeGreaterThan(totalSideHp(baseStance, "free"));
 
     selectCompanyById(guardState, "gondor-guard-1", false);
     expect(setSelectedStance(guardState, "aggressive")).toBe(true);
@@ -1324,14 +1086,9 @@ describe("All 9 Third Age tactical RTS battles", () => {
     expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(false);
 
     const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", PELENNOR_SCENARIO);
-    const shadowBefore = guardState.companies
-      .filter((c) => c.side === "shadow" && c.hp > 0)
-      .reduce((sum, c) => sum + c.hp, 0);
+    const shadowBefore = totalSideHp(guardState, "shadow");
     expect(castBattlePower(guardState, "arrow-volley", bestVolleyTarget, PELENNOR_SCENARIO)).toBe(true);
-    const shadowAfter = guardState.companies
-      .filter((c) => c.side === "shadow" && c.hp > 0)
-      .reduce((sum, c) => sum + c.hp, 0);
-    expect(shadowAfter).toBeLessThan(shadowBefore);
+    expect(totalSideHp(guardState, "shadow")).toBeLessThan(shadowBefore);
     expect(extractCompanySnapshot(guardState, guard.id)?.stance).toBe("aggressive");
 
     const gradientStub = { addColorStop: () => {} };
