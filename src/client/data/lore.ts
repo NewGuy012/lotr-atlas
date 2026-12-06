@@ -32,6 +32,8 @@ export const LOCATIONS: Location[] = [
       "Ancient Elven port at the head of the Gulf of Lune, where white ships sail along the Straight Road out of the circles of the world.",
     thirdAgeSignificance:
       "Círdan sheltered the Ring of Fire, Narya, before entrusting it to Gandalf. At the close of the Third Age, Elrond, Galadriel, Gandalf, Bilbo, and Frodo departed from these quays.",
+    aftermath:
+      "On September 29, T.A. 3021, the Three Rings' keepers and Ring-bearers sailed west from Mithlond, closing the Third Age. Decades later, Samwise followed across Belegaer; and after King Elessar's peaceful passing in F.A. 120, Legolas and Gimli took ship together into the West.",
     quote: "White shores, and beyond, a far green country under a swift sunrise.",
     highlights: ["Tower Hills palantír", "Quays of Círdan", "Departure of the Ring-bearers"],
   },
@@ -49,6 +51,8 @@ export const LOCATIONS: Location[] = [
       "Pastoral village of grassy hills, stone bridges, and comfortable smials clustered below the Oak-crowned Hill and Bag End.",
     thirdAgeSignificance:
       "Home of both Bilbo and Frodo Baggins, and Samwise Gamgee. The Quest of Erebor and the Quest of Mount Doom alike began at the green round door of Bag End.",
+    aftermath:
+      "Returning in autumn T.A. 3019, Frodo, Sam, Merry, and Pippin roused the Shire-folk to break Saruman's ruffians at the Battle of Bywater. Samwise planted Galadriel's silver nut on the Party Field, ushering in the wondrous Year of Plenty (1420), while King Elessar proclaimed the Shire a Free Land under his protection and forbade Men to cross its borders.",
     quote: "In a hole in the ground there lived a hobbit.",
     highlights: ["Bag End", "The Party Tree", "The Green Dragon Inn"],
   },
@@ -65,6 +69,8 @@ export const LOCATIONS: Location[] = [
       "Stockaded town nestled against Bree-hill where Men and Hobbits lived side by side at the crossroads of the Great East Road and the Greenway.",
     thirdAgeSignificance:
       "Inside The Prancing Pony, Frodo accidentally drew the Ring onto his finger, and Aragorn—known here as Strider—stepped out of the shadows to guide the Hobbits toward Rivendell.",
+    aftermath:
+      "When peace returned to Eriador, Barliman Butterbur marveled to learn that Strider had become High King of Gondor and Arnor. Under King Elessar's rule, the Great East Road and Greenway were repaired and traveled safely once more between the Shire and rebuilt Annúminas.",
     quote: "All that is gold does not glitter, not all those who wander are lost.",
     highlights: ["The Prancing Pony", "East-West Crossroads", "Meeting of Strider"],
   },
@@ -99,6 +105,8 @@ export const LOCATIONS: Location[] = [
       "The Last Homely House East of the Sea, hidden inside a steep pine-and-waterfall gorge beside the Bruinen river.",
     thirdAgeSignificance:
       "Healed Frodo from his Morgul wound, reforged Narsil into Andúril, and hosted the Council of Elrond where the Nine Walkers of the Fellowship were chosen.",
+    aftermath:
+      "After Sauron's defeat, Arwen rode south from Imladris to wed King Elessar at Minas Tirith. Following Elrond's departure over Sea in T.A. 3021, his sons Elladan and Elrohir remained awhile in Rivendell alongside Celeborn.",
     quote: "Here is the heart of Elvendom on earth, and a refuge from the darkening world.",
     highlights: ["Hall of Fire", "Council of Elrond", "Reforging of Andúril"],
   },
@@ -116,6 +124,8 @@ export const LOCATIONS: Location[] = [
       "Colossal subterranean realm of pillared halls, mithril shafts, and abyssal bridges carved deep beneath Caradhras, Celebdil, and Fanuidhol.",
     thirdAgeSignificance:
       "Abandoned after awakening a Balrog in TA 1980. Balin's colony perished here in TA 2994. During the Fellowship's desperate crossing, Gandalf fell fighting Durin's Bane on the Bridge of Khazad-dûm.",
+    aftermath:
+      "With Durin's Bane slain and Sauron defeated, the shadow beneath the mountains lifted at last. Later in the Fourth Age, Durin VII the Last led Durin's Folk back to reclaim and restore Khazad-dûm's ancient halls in peace.",
     quote: "You cannot pass! I am a servant of the Secret Fire, wielder of the flame of Anor.",
     highlights: ["Doors of Durin", "Chamber of Mazarbul", "Bridge of Khazad-dûm"],
   },
@@ -133,6 +143,8 @@ export const LOCATIONS: Location[] = [
       "Golden woodland of towering mallorn trees untouched by decay, centered upon the terraced city of Caras Galadhon.",
     thirdAgeSignificance:
       "Protected by Nenya, Ring of Adamant. Grieving Gandalf's fall, the Fellowship rested here, looked into Galadriel's Mirror, and received Elven cloaks, lembas, and phial-light.",
+    aftermath:
+      "With Nenya's power faded after the Ring's destruction, the timeless spring of Caras Galadhon slowly waned. Galadriel sailed West in T.A. 3021, and Celeborn later dwelt in East Lórien and Rivendell before taking ship, leaving the Golden Wood silent.",
     quote: "Even the smallest person can change the course of the future.",
     highlights: ["Caras Galadhon", "Mirror of Galadriel", "Gift of the Phial"],
   },
@@ -149,6 +161,8 @@ export const LOCATIONS: Location[] = [
       "Solitary snow-crowned peak rising above the plains of Dale, hollowed into the greatest Dwarven Kingdom under the Mountain.",
     thirdAgeSignificance:
       "Reclaimed from Smaug by Thorin Oakenshield and Bilbo Baggins in TA 2941. During the War of the Ring, King Dáin and King Brand held the northern front against Easterling armies.",
+    aftermath:
+      "Following the victory at Dale, King Thorin III Stonehelm and King Bard II lived in enduring peace and alliance with King Elessar. From Erebor, Gimli led Dwarves south to Aglarond and forged Minas Tirith's new gates of mithril and steel.",
     quote: "Far over the misty mountains cold, to dungeons deep and caverns old.",
     highlights: ["Front Gate", "Throne of Thrór", "Arkenstone Vaults"],
   },
@@ -166,6 +180,8 @@ export const LOCATIONS: Location[] = [
       "Timber-built trading town raised on great wooden pilings over the cold waters of Long Lake beneath the shadow of Erebor.",
     thirdAgeSignificance:
       "Destroyed in fire when Smaug attacked after Thorin's company awoke him, only for Bard the Bowman to slay the dragon with the Black Arrow.",
+    aftermath:
+      "After the War of the Ring ended, Esgaroth and Dale flourished anew in the long Fourth Age peace, trading freely with Erebor, Eryn Lasgalen, and King Elessar's Reunited Kingdom.",
     quote: "Arrow! Black arrow! I have saved you to the last.",
     highlights: ["Great Timber Bridge", "Fall of Smaug", "Trade of the Celduin"],
   },
@@ -182,6 +198,8 @@ export const LOCATIONS: Location[] = [
       "Dread fortress atop the barren Hill of Sorcery, shrouding southern Greenwood the Great in web and shadow.",
     thirdAgeSignificance:
       "Sauron's secret seat before returning openly to Mordor. Driven out by the White Council in TA 2941, its garrison later assaulted Lórien until Galadriel threw down its walls.",
+    aftermath:
+      "After Barad-dûr fell, Celeborn and Galadriel purged the Hill of Sorcery, cleansing Mirkwood of shadow. Renamed Eryn Lasgalen—the Wood of Greenleaves—the forest was shared in peace by Thranduil, Celeborn, and the Beornings.",
     quote: "A shadow grew in the heart of Greenwood, and its name became Mirkwood.",
     highlights: ["Pits of the Necromancer", "White Council Assault", "Razing by Galadriel"],
   },
@@ -199,6 +217,8 @@ export const LOCATIONS: Location[] = [
       "Primordial tangle of ancient boughs and shadowed dells, last home of the Ents—the shepherds of the trees.",
     thirdAgeSignificance:
       "Merry and Pippin escaped Orc captors into Fangorn and roused the Entmoot to march on Isengard, while the Three Hunters encountered Gandalf the White reborn.",
+    aftermath:
+      "In the peace that followed Sauron's fall, King Elessar confirmed the Ents' freedom over Fangorn and gave Treebeard wardenship of Nan Curunír, honoring the ancient forest's borders forever.",
     quote: "There is no curse in Elvish, Entish, or the tongues of Men for this treachery.",
     highlights: ["Wellinghall", "Entmoot at Derndingle", "Return of Gandalf the White"],
   },
@@ -216,6 +236,8 @@ export const LOCATIONS: Location[] = [
       "Mile-wide ringwall enclosing the unbreakable obsidian spire of Orthanc at the southern feet of the Misty Mountains.",
     thirdAgeSignificance:
       "Turned into a blackened forge of Uruk-hai legions by Saruman's treason, until the Ents broke the dams of the Isen and drowned its pits.",
+    aftermath:
+      "Cleared of Saruman's blackened rubble, the ring of Isengard became the Treegarth of Orthanc—a blossoming orchard tended by Treebeard—while King Elessar locked Orthanc's spire as a silent watch-tower of the Reunited Kingdom.",
     quote: "A wizard should know better! My business is with Isengard tonight.",
     highlights: ["Tower of Orthanc", "Caverns of Uruk-hai", "Flooding by the Ents"],
   },
@@ -250,6 +272,8 @@ export const LOCATIONS: Location[] = [
       "Gorge fortress anchored by the towering Hornburg, the Deeping Wall, and the Glittering Caves of Aglarond.",
     thirdAgeSignificance:
       "Withstood the night-long siege of Saruman's ten-thousand-strong Uruk-hai host until Gandalf and Éomer charged down the east ridge with the dawn.",
+    aftermath:
+      "After the war, Gimli became Lord of the Glittering Caves of Aglarond, bringing Dwarves from Erebor to guard its crystal caverns and work fine stone and steel for Rohan and Gondor in peacetime.",
     quote: "Look to my coming on the first light of the fifth day. At dawn, look to the east.",
     highlights: ["The Deeping Wall", "Horn of Helm Hammerhand", "Glittering Caves"],
   },
@@ -266,6 +290,8 @@ export const LOCATIONS: Location[] = [
       "Hill-fort capital of the Riddermark encircled by turf walls and crowned by the golden thatched hall of Meduseld.",
     thirdAgeSignificance:
       "Freed from Saruman's creeping poison by Gandalf; from here the Rohirrim mustered to Helm's Deep and rode south when the Beacons of Gondor flared.",
+    aftermath:
+      "In August T.A. 3019, King Elessar escorted King Théoden's funeral train back to Edoras's green barrows. Beside Meduseld, King Éomer and Elessar renewed the Oath of Eorl, securing generations of peace between Rohan and Gondor.",
     quote: "Where now the horse and the rider? Where is the horn that was blowing?",
     highlights: ["Meduseld, Golden Hall", "Barrows of the Kings", "Muster of Rohan"],
   },
@@ -283,6 +309,8 @@ export const LOCATIONS: Location[] = [
       "Seven-tiered White City carved into Mount Mindolluin, pierced by a great prow of stone rising to the Citadel and the White Tree.",
     thirdAgeSignificance:
       "Survived the Witch-king's siege and witnessed the Battle of the Pelennor Fields before Aragorn was crowned King Elessar beneath the newly bloomed White Tree.",
+    aftermath:
+      "At Midsummer T.A. 3019, King Elessar wedded Arwen Undómiel in the White City, beginning a 120-year reign of peace. Gimli's Dwarves forged new gates of mithril and steel, Legolas's Elves filled the streets with gardens, and Elessar passed the winged crown peacefully to his son Eldarion in F.A. 120.",
     quote: "The White City stood seven-walled against the tide of night.",
     highlights: ["Court of the Fountain", "Tower of Ecthelion", "Great Gate"],
   },
@@ -299,6 +327,8 @@ export const LOCATIONS: Location[] = [
       "Shattered former capital of Gondor straddling the River Anduin along shattered marble domes and broken stone bridges.",
     thirdAgeSignificance:
       "Faramir's rangers held the western shore heroically until overwhelmed by Sauron's river assault, opening the siege road toward Minas Tirith.",
+    aftermath:
+      "In the peaceful Fourth Age, King Elessar and Prince Faramir rebuilt Osgiliath's marble domes and great river-bridge across the Anduin, uniting Minas Tirith with the restored gardens of Ithilien.",
     quote: "Not if I found it on the highway would I take it.",
     highlights: ["Dome of Stars", "Broken Great Bridge", "Faramir's Defense"],
   },
@@ -316,6 +346,8 @@ export const LOCATIONS: Location[] = [
       "Once the moon-white Tower of the Rising Moon, twisted into a pale corpse-lit citadel guarding the high pass of Cirith Ungol.",
     thirdAgeSignificance:
       "As Frodo, Sam, and Gollum climbed the Secret Stair above the vale, a terrible green beam pierced the sky and the Witch-king rode forth to war.",
+    aftermath:
+      "After Sauron's fall, King Elessar commanded that Minas Morgul be utterly dismantled and its valley cleansed so no dread lingered. Faramir and Éowyn ruled peaceful Ithilien from Emyn Arnen while Legolas's Elves restored the woods.",
     quote: "A pale light shone from it, not the light of the moon, but a dead corpselight.",
     highlights: ["Morgul Bridge", "The Secret Stair", "March of the Witch-king"],
   },
@@ -333,6 +365,8 @@ export const LOCATIONS: Location[] = [
       "Colossal iron barrier spanning the rocky cleft of Cirith Gorgor between the Towers of the Teeth, Narchost and Carchost.",
     thirdAgeSignificance:
       "Barred Frodo's northern entry into Mordor. Days later, Aragorn led the Host of the West here in a desperate feint to draw Sauron's Eye away from Mount Doom.",
+    aftermath:
+      "When the One Ring perished, the Morannon and the Towers of the Teeth fell in ruin. King Elessar pardoned the Easterlings and Haradrim who surrendered, made peace with their nations, and granted Mordor's freed thralls the lands around Lake Núrnen.",
     quote: "For Frodo.",
     highlights: ["Towers of the Teeth", "Parley with the Mouth of Sauron", "Last Stand of the West"],
   },
@@ -367,6 +401,8 @@ export const LOCATIONS: Location[] = [
       "Immeasurable fortress of iron and black stone anchored on foundations woven with the power of the One Ring.",
     thirdAgeSignificance:
       "Seat of the Lidless Eye surveying all Middle-earth. When the One Ring perished in Orodruin on March 25, TA 3019, the Dark Tower collapsed into ruin.",
+    aftermath:
+      "Shattered to its foundations, the Dark Tower was never rebuilt. While ash-choked Gorgoroth lay silent, King Elessar released Sauron's captives in southern Mordor and gave them the fertile fields of Núrn in peace.",
     quote: "One Ring to rule them all, One Ring to find them.",
     highlights: ["Window of the Eye", "Causeway over the Chasm", "Collapse of T.A. 3019"],
   },
@@ -385,6 +421,8 @@ export const CHARACTERS: Character[] = [
       "Heir of Bag End who inherited Bilbo's magic ring and volunteered at the Council of Elrond to carry the burden to Mount Doom.",
     thirdAgeRole:
       "Bore the One Ring across the length of Middle-earth despite the Morgul wound, Shelob's sting, and the crushing malice of Sauron's Eye.",
+    aftermath:
+      "After helping liberate the Shire without drawing a blade, Frodo served briefly as Deputy Mayor and completed his chronicle in the Red Book. Still weary from his Morgul and Shelob wounds, he bequeathed Bag End to Sam and sailed from the Grey Havens on September 29, T.A. 3021 to find healing in the West.",
     quote: "I will take the Ring, though I do not know the way.",
     locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "black-gate", "minas-morgul", "mount-doom", "grey-havens"],
     battleIds: ["skirmish-weathertop", "breaking-fellowship"],
@@ -402,6 +440,8 @@ export const CHARACTERS: Character[] = [
       "Gardener of Bag End whose steadfast loyalty, hope, and courage carried Frodo up the slopes of Mount Doom when strength failed.",
     thirdAgeRole:
       "Defeated Shelob at Cirith Ungol, rescued Frodo from the tower, and restored the Shire after the War of the Ring using Galadriel's gift.",
+    aftermath:
+      "Sowing Galadriel's enchanted soil and silver mallorn nut across the scarred Shire, Samwise brought forth the wondrous Year of Plenty (1420), wedded Rosie Cotton, raised thirteen children at Bag End, and served seven terms as Mayor. Late in life, after Rosie's passing, he left the Red Book to his daughter Elanor and sailed West as the last Ring-bearer.",
     quote: "I can't carry it for you, but I can carry you!",
     locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "minas-morgul", "mount-doom", "grey-havens"],
     battleIds: ["skirmish-weathertop", "breaking-fellowship"],
@@ -419,6 +459,8 @@ export const CHARACTERS: Character[] = [
       "Sixteenth Chieftain of the Dúnedain who walked the wilds as Strider before claiming Andúril and uniting the Free Peoples.",
     thirdAgeRole:
       "Guided the Hobbits to Rivendell, led the Fellowship after Moria, rallied Rohan at Helm's Deep, summoned the Dead, and challenged Sauron at the Black Gate.",
+    aftermath:
+      "Crowned King Elessar Telcontar on May 1, T.A. 3019 beneath a newly found White Tree, he wedded Arwen Undómiel at Midsummer and ruled the Reunited Kingdom of Gondor and Arnor in peace for 120 years. He pardoned defeated foes, forged treaties with Harad and Rhûn, freed Mordor's thralls to Lake Núrnen, rebuilt Annúminas and Osgiliath, and protected the Shire's freedom—before willingly laying down his life in F.A. 120 to pass the winged crown to his son Eldarion.",
     quote: "A day may come when the courage of men fails... but it is not this day.",
     locationIds: ["bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "helms-deep", "edoras", "minas-tirith", "black-gate"],
     battleIds: ["skirmish-weathertop", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
@@ -436,6 +478,8 @@ export const CHARACTERS: Character[] = [
       "Wizard sent to kindle hope among the Free Peoples, bearing Narya, the Ring of Fire.",
     thirdAgeRole:
       "Discovered the truth of the One Ring, fell defeating the Balrog of Moria, returned as Gandalf the White to free Théoden, and orchestrated the defense of Minas Tirith.",
+    aftermath:
+      "Having set the winged crown upon Aragorn's brow and guided him to the White Tree sapling high on Mount Mindolluin, Gandalf lingered to counsel the new peace before departing openly with Narya from the Grey Havens in T.A. 3021, his errand in Middle-earth complete.",
     quote: "All we have to decide is what to do with the time that is given us.",
     locationIds: ["grey-havens", "hobbiton", "isengard", "rivendell", "moria", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate", "erebor"],
     battleIds: ["battle-five-armies", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
@@ -453,6 +497,8 @@ export const CHARACTERS: Character[] = [
       "Keen-eyed archer and son of King Thranduil of northern Mirkwood, representing the Elves in the Fellowship.",
     thirdAgeRole:
       "Forged an enduring friendship with Gimli the Dwarf, fought across Helm's Deep, the Pelennor Fields, and the Black Gate.",
+    aftermath:
+      "With King Elessar's blessing, Legolas led Woodland Elves south to turn war-scarred Ithilien into the fairest garden of the West, and explored Fangorn and Aglarond beside Gimli. When Aragorn passed in F.A. 120, Legolas built a grey ship in Ithilien and sailed over Sea with Gimli beside him.",
     quote: "They're taking the hobbits to Isengard!",
     locationIds: ["rivendell", "moria", "lothlorien", "amon-hen", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate"],
     battleIds: ["breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
@@ -470,6 +516,8 @@ export const CHARACTERS: Character[] = [
       "Stalwart warrior of Durin's Folk who represented the Dwarves in the Fellowship and broke the ancient estrangement with the Elves.",
     thirdAgeRole:
       "Mourned Balin's fallen realm in Moria, fought back-to-back with Legolas at the Hornburg, and stood beside Aragorn at the Black Gate.",
+    aftermath:
+      "Named Lord of the Glittering Caves, Gimli brought Dwarves from Erebor to adorn Aglarond and forge new gates of mithril and steel for Minas Tirith. In F.A. 120, out of lifelong friendship with Legolas and reverence for Galadriel, he sailed across the Sea—the only Dwarf ever granted passage to the West.",
     quote: "Certainty of death. Small chance of success. What are we waiting for?",
     locationIds: ["erebor", "rivendell", "moria", "lothlorien", "helms-deep", "edoras", "minas-tirith", "black-gate"],
     battleIds: ["breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
@@ -503,6 +551,8 @@ export const CHARACTERS: Character[] = [
       "Resourceful Shire Hobbit who helped organize Frodo's flight and became an Esquire of King Théoden.",
     thirdAgeRole:
       "Helped rouse the Ents of Fangorn, rode secretly with Éowyn to the Pelennor Fields, and struck the Witch-king from behind with a Barrow-blade.",
+    aftermath:
+      "Sounding the Horn of the Mark to rally the Shire at Bywater, Merry became Master of Buckland and authored scholarly works on Hobbit-lore and pipe-weed. In old age, he and Pippin rode south to spend their final years in honor beside King Éomer and King Elessar, laid to rest in Rath Dínen.",
     quote: "You have chosen me, and I will ride with the Rohirrim.",
     locationIds: ["hobbiton", "bree", "rivendell", "amon-hen", "fangorn", "isengard", "edoras", "minas-tirith"],
     battleIds: ["breaking-fellowship", "destruction-isengard", "battle-pelennor"],
@@ -520,6 +570,8 @@ export const CHARACTERS: Character[] = [
       "Youngest member of the Fellowship, whose curiosity gave way to extraordinary bravery in Gondor's darkest hour.",
     thirdAgeRole:
       "Gazed into the Orthanc palantír, swore fealty to Denethor, lit the Beacons or aided Gandalf in warning Rohan, saved Faramir from the pyre, and fought at the Morannon.",
+    aftermath:
+      "Knighted by King Elessar as a Guard of the Citadel, Pippin fought at the Battle of Bywater, succeeded as Thain of the Shire, and served as a Counsellor of the North-kingdom. Late in life he rode south with Merry to Gondor, and both friends were laid beside the King in Rath Dínen.",
     quote: "Home is behind, the world ahead, and there are many paths to tread.",
     locationIds: ["hobbiton", "bree", "rivendell", "moria", "amon-hen", "fangorn", "isengard", "minas-tirith", "black-gate"],
     battleIds: ["breaking-fellowship", "destruction-isengard", "battle-morannon"],
@@ -537,6 +589,8 @@ export const CHARACTERS: Character[] = [
       "Respectable Baggins swept into adventure by Gandalf and Thorin Oakenshield, returning with Sting, mithril, and the One Ring.",
     thirdAgeRole:
       "Outwitted Gollum under the Misty Mountains, spoke with Smaug in Erebor, brokered peace before the Battle of Five Armies, and passed the Ring to Frodo.",
+    aftermath:
+      "Passing his Elvish lore and translations to Frodo in the Red Book of Westmarch, Bilbo lived quietly in Rivendell until riding to the Grey Havens on September 29, T.A. 3021, sailing west at the age of 131 beside Frodo, Gandalf, Elrond, and Galadriel.",
     quote: "It's a dangerous business, Frodo, going out your door.",
     locationIds: ["hobbiton", "rivendell", "laketown", "erebor", "grey-havens"],
     battleIds: ["battle-five-armies"],
@@ -554,6 +608,8 @@ export const CHARACTERS: Character[] = [
       "Master of wisdom and healing who preserved the House of Isildur and bore Vilya, the mightiest of the Three Rings.",
     thirdAgeRole:
       "Convened the Council of Elrond, sent the Grey Company to Aragorn, and forged Andúril for the King's return.",
+    aftermath:
+      "After Sauron's defeat, Elrond brought Arwen to Minas Tirith at Midsummer to wed King Elessar before parting from Middle-earth forever. Bearing Vilya, whose power had faded, he sailed from the Grey Havens in T.A. 3021 to reunite with Celebrían in the West.",
     quote: "This is the hour of the Shire-folk, when they arise from their quiet fields.",
     locationIds: ["rivendell", "grey-havens", "minas-tirith"],
     battleIds: [],
@@ -570,6 +626,8 @@ export const CHARACTERS: Character[] = [
       "Ancient Noldorin princess and bearer of Nenya who resisted the lure of the One Ring when Frodo freely offered it.",
     thirdAgeRole:
       "Gifted the Fellowship light and sustenance for the dark road ahead, and later threw down the walls of Dol Guldur.",
+    aftermath:
+      "Having broken Dol Guldur and cleansed Mirkwood with Celeborn, Galadriel saw her silver mallorn gift bloom in the peaceful Shire before boarding the white ship at Mithlond in T.A. 3021 to return to Valinor.",
     quote: "I pass the test. I will diminish, and go into the West, and remain Galadriel.",
     locationIds: ["lothlorien", "dol-guldur", "grey-havens"],
     battleIds: [],
@@ -602,6 +660,8 @@ export const CHARACTERS: Character[] = [
       "Niece of King Théoden who defied orders to stay behind and rode to Gondor disguised as the rider Dernhelm.",
     thirdAgeRole:
       "Felled the fell beast and slew the Witch-king of Angmar on the Pelennor Fields alongside Merry, fulfilling Glorfindel's prophecy.",
+    aftermath:
+      "Healed in Minas Tirith beside Faramir, Éowyn renounced the bitterness of war to wed Gondor's Steward. As Lady of Ithilien, she ruled with Prince Faramir from Emyn Arnen in warmth, peace, and flourishing gardens.",
     quote: "I am no man!",
     locationIds: ["edoras", "helms-deep", "minas-tirith"],
     battleIds: ["battle-pelennor"],
@@ -791,6 +851,8 @@ export const BATTLES: Battle[] = [
       "As Minas Tirith's Great Gate shattered, Rohan's horn-blast echoed across the dawn. Éowyn and Merry slew the Witch-king before Aragorn arrived up the Anduin with the Corsairs' stolen fleet.",
     significance:
       "The greatest battle of the War of the Ring—shattered Sauron's primary field army and saved the White City.",
+    aftermath:
+      "Following the victory, the shattered Great Gate was replaced during King Elessar's peaceful reign by Dwarves of Erebor under Gimli, who forged a new gate of mithril and steel.",
     characterIds: ["aragorn", "gandalf", "legolas", "gimli", "theoden", "eowyn", "merry", "sauron"],
   },
   {
@@ -810,6 +872,8 @@ export const BATTLES: Battle[] = [
       "Outnumbered ten-to-one, Aragorn's captains formed twin rings on the slag hills to keep Sauron's gaze fixed on the Gate while Frodo reached Mount Doom.",
     significance:
       "Won the vital final hours needed for the One Ring to perish in Sammath Naur, ushering in the Fourth Age.",
+    aftermath:
+      "From the Field of Cormallen in Ithilien, Aragorn led the victorious Host to Minas Tirith for his coronation and wedding to Arwen. King Elessar pardoned surrendered foes, freed Mordor's slaves around Lake Núrnen, and inaugurated 120 years of peace across Gondor and Arnor.",
     characterIds: ["aragorn", "gandalf", "legolas", "gimli", "pippin", "sauron"],
   },
 ];
@@ -1207,6 +1271,95 @@ export const ROUTES: JourneyRoute[] = [
       },
     ],
   },
+  {
+    id: "route-kings-peace",
+    name: "King Elessar's Peace — Aftermath & Fourth Age",
+    travelers: "King Elessar, Arwen & the Fellowship",
+    era: "May T.A. 3019 – F.A. 120",
+    color: "#8a4b70",
+    summary:
+      "The return home after Sauron's fall, the crowning of King Elessar, and the century of peace across the Reunited Kingdom.",
+    characterIds: [
+      "aragorn",
+      "frodo",
+      "samwise",
+      "gandalf",
+      "legolas",
+      "gimli",
+      "merry",
+      "pippin",
+      "bilbo",
+      "elrond",
+      "galadriel",
+      "eowyn",
+    ],
+    stops: [
+      {
+        title: "Minas Tirith & Ithilien",
+        date: "May – Midsummer, T.A. 3019",
+        coords: { x: 1018, y: 748 },
+        locationId: "minas-tirith",
+        chapter: "The Steward and the King",
+        note: "Crowned beneath a newly found White Tree, King Elessar weds Arwen Undómiel, names Faramir and Éowyn to rule cleansed Ithilien, pardons foes, and frees Mordor's thralls to Lake Núrnen.",
+      },
+      {
+        title: "Edoras",
+        date: "Aug T.A. 3019",
+        coords: { x: 856, y: 678 },
+        locationId: "edoras",
+        chapter: "Many Partings",
+        note: "After escorting King Théoden's bier home to Rohan's mounds, King Elessar and King Éomer renew the Oath of Eorl in lasting peace.",
+      },
+      {
+        title: "Helm's Deep (Aglarond)",
+        date: "Aug T.A. 3019",
+        coords: { x: 782, y: 655 },
+        locationId: "helms-deep",
+        chapter: "Many Partings",
+        note: "Gimli becomes Lord of the Glittering Caves, later bringing Dwarves of Erebor to forge Minas Tirith's new gates of mithril and steel.",
+      },
+      {
+        title: "Isengard",
+        date: "Aug 22, T.A. 3019",
+        coords: { x: 742, y: 582 },
+        locationId: "isengard",
+        chapter: "Many Partings",
+        note: "King Elessar entrusts Orthanc's restored orchard to Treebeard before turning south to rule, while Galadriel razes Dol Guldur and Legolas leads Elves to garden Ithilien.",
+      },
+      {
+        title: "Rivendell (Imladris)",
+        date: "Sep 21 – Oct 5, T.A. 3019",
+        coords: { x: 725, y: 332 },
+        locationId: "rivendell",
+        chapter: "Homeward Bound",
+        note: "Gandalf and the four Hobbits rest beside Bilbo in the Hall of Fire before setting out along the quiet road toward the Shire.",
+      },
+      {
+        title: "Bree & The Reunited North",
+        date: "Oct T.A. 3019 – F.A. 120",
+        coords: { x: 518, y: 342 },
+        locationId: "bree",
+        chapter: "Annals of the Kings",
+        note: "Butterbur learns Strider is High King; in peace, Elessar rebuilds Annúminas by Lake Evendim and governs Gondor and Arnor in justice for 120 years.",
+      },
+      {
+        title: "Bag End, Hobbiton",
+        date: "Nov T.A. 3019 – Fourth Age",
+        coords: { x: 432, y: 344 },
+        locationId: "hobbiton",
+        chapter: "The Scouring of the Shire",
+        note: "After winning the Battle of Bywater, Samwise replants the Shire with Galadriel's mallorn seed, and King Elessar decrees the Shire a protected Free Land forbidden to Men.",
+      },
+      {
+        title: "The Grey Havens (Mithlond)",
+        date: "Sep 29, T.A. 3021 – F.A. 120",
+        coords: { x: 278, y: 342 },
+        locationId: "grey-havens",
+        chapter: "The Grey Havens",
+        note: "Elrond, Galadriel, Gandalf, Bilbo, and Frodo sail into the West; a century later, after Elessar passes peacefully to Eldarion, Legolas and Gimli depart together across the Sea.",
+      },
+    ],
+  },
 ];
 
 export const LOCATION_BY_ID = new Map(LOCATIONS.map((l) => [l.id, l]));
@@ -1234,6 +1387,7 @@ export function getRelatedForCharacter(char: Character) {
       .map((id) => BATTLE_BY_ID.get(id))
       .filter((b): b is Battle => Boolean(b)),
     route: char.routeId ? ROUTE_BY_ID.get(char.routeId) : undefined,
+    routes: ROUTES.filter((r) => r.id === char.routeId || r.characterIds.includes(char.id)),
   };
 }
 

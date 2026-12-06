@@ -32,6 +32,7 @@ export interface Location {
   founded: string;
   summary: string;
   thirdAgeSignificance: string;
+  aftermath?: string;
   quote?: string;
   highlights: string[];
 }
@@ -46,6 +47,7 @@ export interface Character {
   eraActive: string;
   summary: string;
   thirdAgeRole: string;
+  aftermath?: string;
   quote: string;
   locationIds: string[];
   battleIds: string[];
@@ -67,6 +69,7 @@ export interface Battle {
   outcome: string;
   summary: string;
   significance: string;
+  aftermath?: string;
   characterIds: string[];
 }
 

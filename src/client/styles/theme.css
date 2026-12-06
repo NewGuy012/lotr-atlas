@@ -2048,6 +2048,7 @@ input {
 .timeline-transport {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   flex-shrink: 0;
 }

@@ -51,6 +51,7 @@ interface DetailViewModel {
   summary: string;
   secondHeading: string;
   secondBody: string;
+  aftermath?: string;
   quote?: string;
   tagsTitle?: string;
   tags?: string[];
@@ -117,6 +118,7 @@ export function DetailDrawer({
         summary: loc.summary,
         secondHeading: "Third Age Chronicle",
         secondBody: loc.thirdAgeSignificance,
+        aftermath: loc.aftermath,
         quote: loc.quote,
         tagsTitle: "Notable Landmarks",
         tags: loc.highlights,
@@ -167,6 +169,7 @@ export function DetailDrawer({
         summary: char.summary,
         secondHeading: "Role in the Third Age",
         secondBody: char.thirdAgeRole,
+        aftermath: char.aftermath,
         quote: char.quote,
         primaryLabel: rel.route ? "Follow Journey Route" : "Show Homeland on Map",
         onPrimary: () => {
@@ -192,6 +195,14 @@ export function DetailDrawer({
               action: () => onSelect({ kind: "battle", id: b.id }),
             })),
           },
+          {
+            title: "Journeys",
+            chips: rel.routes.map((r) => ({
+              key: r.id,
+              label: r.name.split(" — ")[0] ?? r.name,
+              action: () => onStartRoute(r.id),
+            })),
+          },
         ],
       };
     }
@@ -213,6 +224,7 @@ export function DetailDrawer({
         summary: battle.summary,
         secondHeading: "Strategic Significance",
         secondBody: battle.significance,
+        aftermath: battle.aftermath,
         tagsTitle: "Commanders",
         tags: battle.commanders,
         primaryLabel: "Center Battlefield",
@@ -425,6 +437,13 @@ export function DetailDrawer({
           <h3>{vm.secondHeading}</h3>
           <p className="folio-prose">{vm.secondBody}</p>
         </section>
+
+        {vm.aftermath && (
+          <section className="folio-section">
+            <h3>After the War · The King&apos;s Peace</h3>
+            <p className="folio-prose">{vm.aftermath}</p>
+          </section>
+        )}
 
         {vm.quote && <blockquote className="folio-quote">“{vm.quote}”</blockquote>}
 

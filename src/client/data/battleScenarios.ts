@@ -555,7 +555,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "Outnumbered before the Teeth of Mordor, hold the Slag-hills for 55 seconds so Sauron's Eye stays fixed upon your banners while Frodo and Sam reach the Cracks of Doom.",
     victoryTitle: "The Ring Perishes in Fire",
     victoryEpilogue:
-      "Just as the Nazgûl stooped and Olog-hai pressed the twin rings, Mount Doom thundered—the Black Gate collapsed, and the Great Eagles soared south toward Orodruin.",
+      "Just as the Nazgûl stooped and Olog-hai pressed the twin rings, Mount Doom thundered—the Black Gate collapsed, the Great Eagles soared south toward Orodruin, and the long peace of King Elessar's reign dawned across Middle-earth.",
     defeatTitle: "The Captains of the West Fall",
     defeatEpilogue:
       "Mordor's endless legions broke the twin hills before Frodo could reach Sammath Naur. Rally Éomer's riders and shield the Rangers!",

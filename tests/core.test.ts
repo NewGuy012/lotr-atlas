@@ -294,8 +294,20 @@ describe("UI render integrity", () => {
       { kind: "character", id: "aragorn" } as const,
       { kind: "battle", id: "battle-pelennor" } as const,
     ]) {
-      expectCleanMarkup(createElement(DetailDrawer, { selection, ...detailBase }), "folio-prose", "folio-plate", 'loading="lazy"');
+      expectCleanMarkup(
+        createElement(DetailDrawer, { selection, ...detailBase }),
+        "folio-prose",
+        "folio-plate",
+        'loading="lazy"',
+        "After the War",
+      );
     }
+
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, ...detailBase }),
+      "King Elessar&#x27;s Peace",
+      "120 years",
+    );
 
     for (const battle of BATTLES) {
       expectCleanMarkup(
@@ -350,6 +362,58 @@ describe("UI render integrity", () => {
       }),
       "Mar 15, T.A. 3019",
       "Frodo &amp; Sam",
+    );
+
+    expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY),
+        isPlaying: false,
+        speed: 1,
+        focusParty: "all",
+        onTogglePlay: noop,
+        onSeekDay: noop,
+        onChangeSpeed: noop,
+        onFocusParty: noop,
+        onSelectEntity: noop,
+        onStartAftermathRoute: noop,
+        onClose: noop,
+      }),
+      "Mar 26, T.A. 3019",
+      "Aftermath: King&#x27;s Peace",
+    );
+
+    const peaceRoute = ROUTE_BY_ID.get("route-kings-peace")!;
+    expect(peaceRoute).toBeDefined();
+    expectCleanMarkup(
+      createElement(RoutePlayer, {
+        route: peaceRoute,
+        currentStep: 0,
+        isPlaying: false,
+        followCamera: true,
+        onTogglePlay: noop,
+        onStepTo: noop,
+        onToggleFollow: noop,
+        onInspectLocation: noop,
+        onClose: noop,
+      }),
+      "King Elessar&#x27;s Peace",
+      "Stop 1 / 8",
+    );
+
+    expectCleanMarkup(
+      createElement(CodexDrawer, {
+        open: true,
+        activeTab: "characters",
+        searchQuery: "Eldarion",
+        factionFilter: "all",
+        selection: null,
+        activeRouteId: null,
+        onFactionFilterChange: noop,
+        onSelect: noop,
+        onStartRoute: noop,
+        onClose: noop,
+      }),
+      "Aragorn II Elessar",
     );
 
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
@@ -607,6 +671,7 @@ describe("Riddles, audio, quests, timeline, tactics & palantíri", () => {
     const pelennorSnap = evaluateTimelineSnapshot(172);
     expect(pelennorSnap.battleFlares.some((f) => f.battleId === "battle-pelennor")).toBe(true);
     expect(evaluateTimelineSnapshot(182.9).dawnRadiance).toBeGreaterThan(0.8);
+    expect(evaluateTimelineSnapshot(TIMELINE_MAX_DAY).headline).toContain("King Elessar");
     expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
 
     expect(BATTLE_TACTICS.length).toBe(BATTLES.length);

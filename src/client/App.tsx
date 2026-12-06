@@ -1510,6 +1510,7 @@ export function App() {
           onChangeSpeed={setTimelineSpeed}
           onFocusParty={handleFocusParty}
           onSelectEntity={handleSelect}
+          onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
           onClose={() => {
             setTimelinePlaying(false);
             setTimelineOpen(false);

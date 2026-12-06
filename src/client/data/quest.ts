@@ -764,7 +764,7 @@ export const QUEST_NODES: QuestNode[] = [
       tone: "golden",
       badge: "Canon Ending",
       epilogue:
-        "Aragorn II Elessar is crowned beneath the newly blossomed White Tree of Minas Tirith. The Shire is restored by Samwise's mallorn seed, and the Red Book of Westmarch preserves your deeds forever.",
+        "Aragorn II Elessar is crowned beneath the newly blossomed White Tree of Minas Tirith and weds Arwen Undómiel at Midsummer. Ruling Gondor and Arnor in peace for 120 years, he pardons former foes, frees Mordor's thralls to Lake Núrnen, rebuilds Annúminas, and shields the Shire—where Samwise's mallorn blooms anew and the Red Book preserves your deeds forever.",
       quote: "The Eagles are coming! Well, I'm back.",
     },
   },

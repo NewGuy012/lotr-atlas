@@ -11,6 +11,7 @@ interface TimelineBarProps {
   onChangeSpeed: (speed: TimelineSpeed) => void;
   onFocusParty: (party: TimelinePartyId | "all") => void;
   onSelectEntity: (selection: Selection) => void;
+  onStartAftermathRoute?: () => void;
   onClose: () => void;
 }
 
@@ -26,6 +27,7 @@ export function TimelineBar({
   onChangeSpeed,
   onFocusParty,
   onSelectEntity,
+  onStartAftermathRoute,
   onClose,
 }: TimelineBarProps) {
   const milestone = snapshot.activeMilestone;
@@ -73,6 +75,16 @@ export function TimelineBar({
                 onClick={() => onSelectEntity({ kind: "battle", id: milestone.battleId! })}
               >
                 Inspect Battle
+              </button>
+            )}
+
+            {snapshot.dawnRadiance >= 0.65 && onStartAftermathRoute && (
+              <button
+                type="button"
+                className="btn-secondary timeline-inspect-btn"
+                onClick={onStartAftermathRoute}
+              >
+                Aftermath: King&apos;s Peace
               </button>
             )}
 

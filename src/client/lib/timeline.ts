@@ -195,6 +195,9 @@ function findNearestMilestone(day: number): TimelineMilestone | null {
 }
 
 function buildHeadline(day: number, nearest: TimelineMilestone | null): string {
+  if (day >= 182.75) {
+    return "The One Ring is unmade and Barad-dûr falls—heralding King Elessar's coronation and the long Fourth Age peace.";
+  }
   if (nearest) return `${nearest.title} — ${nearest.note}`;
   if (day < 13) return "Hobbits flee through the Shire & Bree while Nazgûl ride west.";
   if (day < 27) return "Racing toward the Ford of Bruinen against the Morgul-poison.";
@@ -206,8 +209,7 @@ function buildHeadline(day: number, nearest: TimelineMilestone | null): string {
   if (day < 167) return "Isengard falls and Gondor lights the warning beacons across the ridges.";
   if (day < 172) return "The Dawnless Day covers the West as armies converge on Minas Tirith.";
   if (day < 182) return "While Gondor wins Pelennor Fields, Frodo and Sam crawl across Gorgoroth.";
-  if (day < 182.8) return "At the Black Gate and Mount Doom, the Third Age reaches its final hour.";
-  return "The One Ring is unmade; Eagles soar over collapsing Barad-dûr.";
+  return "At the Black Gate and Mount Doom, the Third Age reaches its final hour.";
 }
 
 /** Evaluate synchronized world state across all parties, battles, beacons, and Sauron's shadow. */

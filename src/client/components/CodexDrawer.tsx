@@ -51,7 +51,7 @@ export function CodexDrawer({
       LOCATIONS.filter(
         (loc) =>
           (factionFilter === "all" || loc.faction === factionFilter) &&
-          matchesQuery([loc.name, loc.sindarinName, loc.region, loc.summary], q),
+          matchesQuery([loc.name, loc.sindarinName, loc.region, loc.summary, loc.aftermath], q),
       ),
     [factionFilter, q],
   );
@@ -61,7 +61,7 @@ export function CodexDrawer({
       CHARACTERS.filter(
         (char) =>
           (factionFilter === "all" || char.faction === factionFilter) &&
-          matchesQuery([char.name, char.title, char.race, char.summary], q),
+          matchesQuery([char.name, char.title, char.race, char.summary, char.aftermath], q),
       ),
     [factionFilter, q],
   );
@@ -69,7 +69,7 @@ export function CodexDrawer({
   const filteredBattles = useMemo(
     () =>
       BATTLES.filter((b) =>
-        matchesQuery([b.name, b.date, b.theater, b.outcome, b.summary], q),
+        matchesQuery([b.name, b.date, b.theater, b.outcome, b.summary, b.aftermath], q),
       ),
     [q],
   );
