@@ -36,7 +36,7 @@ const LABEL_SIDE: Record<string, LabelSide> = {
   "grey-havens": "left",
   hobbiton: "bottom",
   bree: "top",
-  weathertop: "top",
+  weathertop: "bottom",
   rivendell: "top",
   moria: "left",
   lothlorien: "right",
@@ -49,8 +49,8 @@ const LABEL_SIDE: Record<string, LabelSide> = {
   "helms-deep": "left",
   edoras: "bottom",
   "minas-tirith": "left",
-  osgiliath: "top",
-  "minas-morgul": "right",
+  osgiliath: "bottom",
+  "minas-morgul": "top",
   "black-gate": "top",
   "mount-doom": "bottom",
   "barad-dur": "right",
@@ -204,6 +204,10 @@ export function MiddleEarthMap({
               type="matrix"
               values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.065 0"
             />
+          </filter>
+
+          <filter id="watercolor-wash" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="14" />
           </filter>
 
           {/* ── Hand-inked Mountain & Hill Variants (sunlit west, shaded east) ── */}
@@ -395,14 +399,16 @@ export function MiddleEarthMap({
             {showTopography && (
               <>
                 {/* Regional Biome & Elevation Washes */}
-                {BIOME_WASHES.map((wash) => (
-                  <path
-                    key={wash.id}
-                    d={wash.path}
-                    fill={wash.fill}
-                    fillOpacity={wash.opacity}
-                  />
-                ))}
+                <g filter="url(#watercolor-wash)">
+                  {BIOME_WASHES.map((wash) => (
+                    <path
+                      key={wash.id}
+                      d={wash.path}
+                      fill={wash.fill}
+                      fillOpacity={wash.opacity}
+                    />
+                  ))}
+                </g>
 
                 {/* Stepped Hypsometric Elevation Contours */}
                 {ELEVATION_CONTOURS.map((contour, idx) => (
