@@ -1,0 +1,287 @@
+import {
+  BATTLE_BY_ID,
+  CHARACTER_BY_ID,
+  FACTION_META,
+  LOCATION_BY_ID,
+  getRelatedForBattle,
+  getRelatedForCharacter,
+  getRelatedForLocation,
+} from "../data/lore.ts";
+import type { Faction, Point, Selection } from "../data/types.ts";
+import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
+
+interface DetailDrawerProps {
+  selection: Selection;
+  onSelect: (selection: Selection) => void;
+  onFocusPoint: (point: Point) => void;
+  onStartRoute: (routeId: string) => void;
+  onClose: () => void;
+}
+
+interface DetailChip {
+  key: string;
+  label: string;
+  action: () => void;
+}
+
+interface DetailViewModel {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  faction?: Faction;
+  isBattle?: boolean;
+  meta: Array<{ label: string; value: string }>;
+  summary: string;
+  secondHeading: string;
+  secondBody: string;
+  quote?: string;
+  tagsTitle?: string;
+  tags?: string[];
+  primaryLabel?: string;
+  onPrimary?: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
+  groups: Array<{ title: string; chips: DetailChip[] }>;
+}
+
+export function DetailDrawer({
+  selection,
+  onSelect,
+  onFocusPoint,
+  onStartRoute,
+  onClose,
+}: DetailDrawerProps) {
+  if (!selection) return null;
+
+  let vm: DetailViewModel | null = null;
+
+  if (selection.kind === "location") {
+    const loc = LOCATION_BY_ID.get(selection.id);
+    if (loc) {
+      const rel = getRelatedForLocation(loc.id);
+      vm = {
+        eyebrow: `${FACTION_META[loc.faction].label} · ${loc.kind}`,
+        title: loc.name,
+        subtitle: loc.sindarinName ? `${loc.sindarinName} · ${loc.region}` : loc.region,
+        faction: loc.faction,
+        meta: [
+          { label: "Ruler / Steward", value: loc.ruler },
+          { label: "Founded", value: loc.founded },
+        ],
+        summary: loc.summary,
+        secondHeading: "Third Age Chronicle",
+        secondBody: loc.thirdAgeSignificance,
+        quote: loc.quote,
+        tagsTitle: "Notable Landmarks",
+        tags: loc.highlights,
+        primaryLabel: "Center on Map",
+        onPrimary: () => onFocusPoint(loc.coords),
+        groups: [
+          {
+            title: "Notable Figures",
+            chips: rel.characters.map((c) => ({
+              key: c.id,
+              label: c.name,
+              action: () => onSelect({ kind: "character", id: c.id }),
+            })),
+          },
+          {
+            title: "Battles Here",
+            chips: rel.battles.map((b) => ({
+              key: b.id,
+              label: b.name,
+              action: () => onSelect({ kind: "battle", id: b.id }),
+            })),
+          },
+          {
+            title: "Journeys Passing Through",
+            chips: rel.routes.map((r) => ({
+              key: r.id,
+              label: r.name.split(" — ")[0] ?? r.name,
+              action: () => onStartRoute(r.id),
+            })),
+          },
+        ],
+      };
+    }
+  } else if (selection.kind === "character") {
+    const char = CHARACTER_BY_ID.get(selection.id);
+    if (char) {
+      const rel = getRelatedForCharacter(char);
+      vm = {
+        eyebrow: `${char.race} · ${FACTION_META[char.faction].label}`,
+        title: char.name,
+        subtitle: char.title,
+        faction: char.faction,
+        meta: [
+          { label: "Homeland", value: rel.home?.name ?? "Middle-earth" },
+          { label: "Era Active", value: char.eraActive },
+        ],
+        summary: char.summary,
+        secondHeading: "Role in the Third Age",
+        secondBody: char.thirdAgeRole,
+        quote: char.quote,
+        primaryLabel: rel.route ? "Follow Journey Route" : "Show Homeland on Map",
+        onPrimary: () => {
+          if (rel.route) onStartRoute(rel.route.id);
+          else if (rel.home) onFocusPoint(rel.home.coords);
+        },
+        secondaryLabel: rel.route && rel.home ? "Show Homeland" : undefined,
+        onSecondary: rel.route && rel.home ? () => onFocusPoint(rel.home!.coords) : undefined,
+        groups: [
+          {
+            title: "Key Locations",
+            chips: rel.locations.map((l) => ({
+              key: l.id,
+              label: l.name,
+              action: () => onSelect({ kind: "location", id: l.id }),
+            })),
+          },
+          {
+            title: "Battles Fought",
+            chips: rel.battles.map((b) => ({
+              key: b.id,
+              label: b.name,
+              action: () => onSelect({ kind: "battle", id: b.id }),
+            })),
+          },
+        ],
+      };
+    }
+  } else if (selection.kind === "battle") {
+    const battle = BATTLE_BY_ID.get(selection.id);
+    if (battle) {
+      const rel = getRelatedForBattle(battle);
+      vm = {
+        eyebrow: `Third Age Battle · ${battle.date}`,
+        title: battle.name,
+        subtitle: battle.theater,
+        isBattle: true,
+        meta: [
+          { label: "Free Peoples", value: battle.belligerents.freePeoples },
+          { label: "Shadow Forces", value: battle.belligerents.shadow },
+          { label: "Outcome", value: battle.outcome },
+        ],
+        summary: battle.summary,
+        secondHeading: "Strategic Significance",
+        secondBody: battle.significance,
+        tagsTitle: "Commanders",
+        tags: battle.commanders,
+        primaryLabel: "Center Battlefield",
+        onPrimary: () => onFocusPoint(battle.coords),
+        secondaryLabel: rel.location ? `Inspect ${rel.location.name}` : undefined,
+        onSecondary: rel.location
+          ? () => onSelect({ kind: "location", id: rel.location!.id })
+          : undefined,
+        groups: [
+          {
+            title: "Key Figures Involved",
+            chips: rel.characters.map((c) => ({
+              key: c.id,
+              label: c.name,
+              action: () => onSelect({ kind: "character", id: c.id }),
+            })),
+          },
+        ],
+      };
+    }
+  }
+
+  if (!vm) return null;
+
+  return (
+    <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
+      <div className="drawer-header detail-header">
+        <div className="detail-title-row">
+          <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
+            {vm.isBattle ? (
+              <BattleSwordsIcon size={22} />
+            ) : (
+              <FactionCrest faction={vm.faction ?? "free-peoples"} size={22} />
+            )}
+          </span>
+          <div>
+            <p className="drawer-eyebrow">{vm.eyebrow}</p>
+            <h2 className="drawer-title">{vm.title}</h2>
+            {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="close-btn"
+          onClick={onClose}
+          aria-label="Close detail view"
+        >
+          ×
+        </button>
+      </div>
+
+      <div className="detail-body">
+        <dl className="meta-grid">
+          {vm.meta.map((item) => (
+            <div key={item.label} className="meta-item">
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {(vm.primaryLabel || vm.secondaryLabel) && (
+          <div className="detail-actions">
+            {vm.primaryLabel && vm.onPrimary && (
+              <button type="button" className="btn-primary" onClick={vm.onPrimary}>
+                {vm.primaryLabel}
+              </button>
+            )}
+            {vm.secondaryLabel && vm.onSecondary && (
+              <button type="button" className="btn-secondary" onClick={vm.onSecondary}>
+                {vm.secondaryLabel}
+              </button>
+            )}
+          </div>
+        )}
+
+        <p className="folio-prose drop-cap">{vm.summary}</p>
+
+        <section className="folio-section">
+          <h3>{vm.secondHeading}</h3>
+          <p className="folio-prose">{vm.secondBody}</p>
+        </section>
+
+        {vm.quote && <blockquote className="folio-quote">“{vm.quote}”</blockquote>}
+
+        {vm.tags && vm.tags.length > 0 && (
+          <section className="folio-section">
+            <h3>{vm.tagsTitle}</h3>
+            <ul className="highlight-list">
+              {vm.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {vm.groups.map(
+          (group) =>
+            group.chips.length > 0 && (
+              <section key={group.title} className="folio-section">
+                <h3>{group.title}</h3>
+                <div className="crosslink-row">
+                  {group.chips.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      className="crosslink-chip"
+                      onClick={chip.action}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ),
+        )}
+      </div>
+    </aside>
+  );
+}

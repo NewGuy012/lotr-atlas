@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --hot src/dev.ts",
-    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --production --sourcemap=linked",
+    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --sourcemap=linked",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "deploy": "bun run build && bunx wrangler deploy"
