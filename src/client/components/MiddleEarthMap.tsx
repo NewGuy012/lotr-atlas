@@ -577,8 +577,11 @@ export function MiddleEarthMap({
     if (!isRing) {
       setCursorMapPt(null);
       setIsWraithClose(false);
-      return;
     }
+  }, [isRing]);
+
+  useEffect(() => {
+    if (!isRing) return;
     const lastClient = lastPointerClientRef.current;
     if (lastClient) {
       const mapped = clientToMapPoint(lastClient.x, lastClient.y, camera);

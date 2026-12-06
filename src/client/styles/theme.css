@@ -58,6 +58,35 @@ input {
   background: radial-gradient(circle at center, #2f2016 0%, #170f0a 100%);
 }
 
+.error-boundary {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.error-boundary-card {
+  width: min(92vw, 440px);
+  padding: 20px 22px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error-boundary-copy {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  color: var(--ink-sepia);
+}
+
+.error-boundary-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
 /* ─── Top Navigation Bar ─────────────────────────────────────────────────────── */
 
 .top-bar {

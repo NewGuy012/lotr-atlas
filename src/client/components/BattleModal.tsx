@@ -202,7 +202,9 @@ export function BattleModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const simRef = useRef<BattleState>(createBattleState(scenario));
+  const [initialSim] = useState(() => createBattleState(scenario));
+  const simRef = useRef<BattleState>(initialSim);
+  const initializedScenarioRef = useRef<string | null>(scenario.id);
   const interactionRef = useRef<BattleRenderInteraction>({
     hoveredCompanyId: null,
     marqueeRect: null,
@@ -212,7 +214,7 @@ export function BattleModal({
   const dragRef = useRef<DragGesture | null>(null);
   const aimingPowerRef = useRef<BattlePowerId | null>(null);
 
-  const [hud, setHud] = useState<BattleHudSnapshot>(() => extractBattleHud(simRef.current, scenario));
+  const [hud, setHud] = useState<BattleHudSnapshot>(() => extractBattleHud(initialSim, scenario));
   const [tapMoveMode, setTapMoveMode] = useState(false);
   const [aimingPower, setAimingPower] = useState<BattlePowerId | null>(null);
   const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
@@ -296,14 +298,20 @@ export function BattleModal({
 
   useModalEscape(open, handleModalEscape, closeBtnRef);
 
-  // Reset simulation cleanly whenever modal opens for a scenario
+  // Reset simulation cleanly when switching scenario or reopening
   useEffect(() => {
     if (!open) {
+      initializedScenarioRef.current = null;
       setMaximized(defaultMaximized);
       return;
     }
+    if (initializedScenarioRef.current === scenario.id) {
+      drawFrame();
+      return;
+    }
+    initializedScenarioRef.current = scenario.id;
     resetBattle(false);
-  }, [open, scenario.id, resetBattle, defaultMaximized]);
+  }, [open, scenario.id, resetBattle, drawFrame, defaultMaximized]);
 
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
@@ -318,14 +326,12 @@ export function BattleModal({
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [open, syncHudAndDraw]);
 
-  // 60 FPS simulation & render loop while modal is open
+  // Run 60 FPS loop only during active unpaused combat
   useEffect(() => {
-    if (!open || typeof window === "undefined") return;
+    if (!open || hud.phase !== "playing" || hud.paused || typeof window === "undefined") return;
     let lastTime = performance.now();
     let lastHudSync = lastTime;
     let frameId = 0;
-
-    drawFrame();
 
     const tick = (now: number) => {
       const rawDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
@@ -335,10 +341,7 @@ export function BattleModal({
       const prevPhase = state.phase;
       const prevPhase2 = state.phase2Triggered;
 
-      if (state.phase === "playing" && !state.paused) {
-        stepBattleState(state, rawDt, scenario);
-      }
-
+      stepBattleState(state, rawDt, scenario);
       drawFrame();
 
       const phaseChanged =
@@ -348,12 +351,14 @@ export function BattleModal({
         setHud(extractBattleHud(state, scenario));
       }
 
-      frameId = requestAnimationFrame(tick);
+      if (state.phase === "playing") {
+        frameId = requestAnimationFrame(tick);
+      }
     };
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, scenario, drawFrame]);
+  }, [open, hud.phase, hud.paused, scenario, drawFrame]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
@@ -533,17 +538,26 @@ export function BattleModal({
     const hovered =
       findCompanyAtPoint(state, pt, "free", 10) ?? findCompanyAtPoint(state, pt, "shadow", 10);
     const nextHoverId = hovered?.id ?? null;
-    if (nextHoverId !== interactionRef.current.hoveredCompanyId) {
+    const hoveredChanged = nextHoverId !== interactionRef.current.hoveredCompanyId;
+    if (hoveredChanged) {
       interactionRef.current.hoveredCompanyId = nextHoverId;
       setHoveredCompanyId(nextHoverId);
+    }
+    if (state.phase === "playing" && state.paused && (aimingPowerRef.current || drag?.isMarquee || hoveredChanged)) {
+      drawFrame();
     }
   };
 
   const handleCanvasPointerLeave = () => {
+    const hadAim = Boolean(aimingPowerRef.current && interactionRef.current.hoverWorldPoint);
     interactionRef.current.hoverWorldPoint = null;
-    if (interactionRef.current.hoveredCompanyId !== null) {
+    const hadHover = interactionRef.current.hoveredCompanyId !== null;
+    if (hadHover) {
       interactionRef.current.hoveredCompanyId = null;
       setHoveredCompanyId(null);
+    }
+    if (simRef.current.phase === "playing" && simRef.current.paused && (hadAim || hadHover)) {
+      drawFrame();
     }
   };
 

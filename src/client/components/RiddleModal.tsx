@@ -65,6 +65,7 @@ export function RiddleModal({
   };
 
   const submitRiddleAnswer = (answer: string) => {
+    if (!answer.trim()) return;
     const res = checkGollumRiddleAnswer(riddleIdx, answer);
     setRiddleFeedback(res.reaction);
 

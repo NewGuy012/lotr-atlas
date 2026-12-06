@@ -59,20 +59,53 @@ export function useMapCamera(
 
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let removeMqListener: (() => void) | undefined;
     if (mq) {
       reducedMotionRef.current = mq.matches;
       const onChange = () => {
         reducedMotionRef.current = mq.matches;
       };
       mq.addEventListener?.("change", onChange);
-      return () => {
-        mq.removeEventListener?.("change", onChange);
-        if (suppressClickTimerRef.current !== null) {
-          window.clearTimeout(suppressClickTimerRef.current);
-        }
-      };
+      removeMqListener = () => mq.removeEventListener?.("change", onChange);
     }
+
+    const scheduleClickClear = () => {
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+      suppressClickTimerRef.current = window.setTimeout(() => {
+        suppressClickTimerRef.current = null;
+        suppressClickRef.current = false;
+      }, 0);
+    };
+
+    const onWindowPointerEnd = (e: PointerEvent) => {
+      if (!pointersRef.current.has(e.pointerId)) return;
+      pointersRef.current.delete(e.pointerId);
+      if (dragRef.current?.pointerId === e.pointerId) {
+        dragRef.current = null;
+      }
+      if (pointersRef.current.size < 2) {
+        pinchDistanceRef.current = null;
+      }
+      if (suppressClickRef.current) scheduleClickClear();
+    };
+
+    const onWindowBlur = () => {
+      pointersRef.current.clear();
+      dragRef.current = null;
+      pinchDistanceRef.current = null;
+      suppressClickRef.current = false;
+    };
+
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    window.addEventListener("blur", onWindowBlur);
     return () => {
+      removeMqListener?.();
+      window.removeEventListener("pointerup", onWindowPointerEnd);
+      window.removeEventListener("pointercancel", onWindowPointerEnd);
+      window.removeEventListener("blur", onWindowBlur);
       if (suppressClickTimerRef.current !== null) {
         window.clearTimeout(suppressClickTimerRef.current);
       }
@@ -209,6 +242,9 @@ export function useMapCamera(
     (e: React.PointerEvent<SVGSVGElement>) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       cancelAnimation();
+      if (e.pointerType === "mouse") {
+        pointersRef.current.clear();
+      }
       pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointersRef.current.size === 1) {
@@ -327,6 +363,7 @@ export function useMapCamera(
   return {
     viewport,
     camera,
+    getLiveViewport,
     flyToPoint,
     followPoint,
     cancelAnimation,
