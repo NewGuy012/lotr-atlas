@@ -25,11 +25,7 @@ import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
-  HOBBIT_QUEST_START_NODE_ID,
-  INITIAL_HOBBIT_QUEST_STATS,
-  INITIAL_QUEST_STATS,
   QUEST_CAMPAIGNS,
-  QUEST_START_NODE_ID,
   resolveQuestChoice,
 } from "./data/quest.ts";
 import { TIMELINE_MAX_DAY } from "./data/timeline.ts";
@@ -52,9 +48,10 @@ import type {
 } from "./data/types.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
-import type { FocusInsets } from "./lib/camera.ts";
+import { type FocusInsets, clamp } from "./lib/camera.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
+  evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
   getTimelinePlaybackRate,
 } from "./lib/timeline.ts";
@@ -174,21 +171,28 @@ interface QuestCampaignProgress {
   history: QuestHistoryEntry[];
 }
 
+function createInitialCampaignProgress(campaignId: QuestCampaignId): QuestCampaignProgress {
+  const meta = QUEST_CAMPAIGNS[campaignId];
+  return {
+    nodeId: meta.startNodeId,
+    stats: meta.initialStats,
+    flags: [],
+    history: [],
+  };
+}
+
 function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProgress> {
   return {
-    "ring-goes-south": {
-      nodeId: QUEST_START_NODE_ID,
-      stats: INITIAL_QUEST_STATS,
-      flags: [],
-      history: [],
-    },
-    "there-and-back-again": {
-      nodeId: HOBBIT_QUEST_START_NODE_ID,
-      stats: INITIAL_HOBBIT_QUEST_STATS,
-      flags: [],
-      history: [],
-    },
+    "ring-goes-south": createInitialCampaignProgress("ring-goes-south"),
+    "there-and-back-again": createInitialCampaignProgress("there-and-back-again"),
   };
+}
+
+function getQuestNode(nodeId: string, campaignId: QuestCampaignId) {
+  return (
+    ALL_QUEST_NODE_BY_ID.get(nodeId) ??
+    ALL_QUEST_NODE_BY_ID.get(QUEST_CAMPAIGNS[campaignId].startNodeId)!
+  );
 }
 
 export function App() {
@@ -234,7 +238,6 @@ export function App() {
   const [focusParty, setFocusParty] = useState<TimelinePartyId | "all">("all");
   const focusPartyRef = useRef(focusParty);
   focusPartyRef.current = focusParty;
-  const lastCrossedMilestoneDayRef = useRef<number>(-1);
 
   // Choose Your Path Quest state (supports multiple campaigns)
   const [questOpen, setQuestOpen] = useState(false);
@@ -351,10 +354,8 @@ export function App() {
   );
 
   const currentQuestNode = useMemo(
-    () =>
-      ALL_QUEST_NODE_BY_ID.get(activeCampaignProgress.nodeId) ??
-      ALL_QUEST_NODE_BY_ID.get(activeCampaign.startNodeId)!,
-    [activeCampaignProgress.nodeId, activeCampaign.startNodeId],
+    () => getQuestNode(activeCampaignProgress.nodeId, activeCampaignId),
+    [activeCampaignProgress.nodeId, activeCampaignId],
   );
 
   const questTrailPoints = useMemo(
@@ -399,21 +400,43 @@ export function App() {
     [camera.scale, flyToPoint, getInsets, selection, questOpen, activeRoute, timelineOpen],
   );
 
+  const closeTimeline = useCallback(() => {
+    setTimelinePlaying(false);
+    setTimelineOpen(false);
+  }, []);
+
+  const closeRoute = useCallback(() => {
+    setIsPlaying(false);
+    setActiveRouteId(null);
+  }, []);
+
   const closeModes = useCallback(
     (keep?: "codex" | "selection" | "quest" | "timeline" | "route") => {
       if (keep !== "codex") setCodexOpen(false);
       if (keep !== "selection") setSelection(null);
       if (keep !== "quest") setQuestOpen(false);
-      if (keep !== "timeline") {
-        setTimelinePlaying(false);
-        setTimelineOpen(false);
-      }
-      if (keep !== "route") {
-        setIsPlaying(false);
-        setActiveRouteId(null);
+      if (keep !== "timeline") closeTimeline();
+      if (keep !== "route") closeRoute();
+    },
+    [closeTimeline, closeRoute],
+  );
+
+  const flyToSelection = useCallback(
+    (next: NonNullable<Selection>, insets: FocusInsets) => {
+      const targetScale = Math.max(cameraScaleRef.current, 1.58);
+      if (next.kind === "location") {
+        const loc = LOCATION_BY_ID.get(next.id);
+        if (loc) flyToPoint(loc.coords, targetScale, insets);
+      } else if (next.kind === "battle") {
+        const battle = BATTLE_BY_ID.get(next.id);
+        if (battle) flyToPoint(battle.coords, targetScale, insets);
+      } else if (next.kind === "character") {
+        const char = CHARACTER_BY_ID.get(next.id);
+        const home = char ? LOCATION_BY_ID.get(char.homeLocationId) : undefined;
+        if (home) flyToPoint(home.coords, Math.max(cameraScaleRef.current, 1.35), insets);
       }
     },
-    [],
+    [flyToPoint],
   );
 
   const handleSelect = useCallback(
@@ -425,46 +448,42 @@ export function App() {
       closeModes("selection");
 
       const insets = getInsets(true, false, false);
-      const targetScale = Math.max(cameraScaleRef.current, 1.58);
-      const focusSelection = () => {
-        if (next.kind === "location") {
-          const loc = LOCATION_BY_ID.get(next.id);
-          if (loc) flyToPoint(loc.coords, targetScale, insets);
-        } else if (next.kind === "battle") {
-          const battle = BATTLE_BY_ID.get(next.id);
-          if (battle) flyToPoint(battle.coords, targetScale, insets);
-        } else if (next.kind === "character") {
-          const char = CHARACTER_BY_ID.get(next.id);
-          const home = char ? LOCATION_BY_ID.get(char.homeLocationId) : undefined;
-          if (home) flyToPoint(home.coords, Math.max(cameraScaleRef.current, 1.35), insets);
-        }
-      };
-
       if (hadBottomBar) {
-        requestAnimationFrame(focusSelection);
+        requestAnimationFrame(() => flyToSelection(next, insets));
       } else {
-        focusSelection();
+        flyToSelection(next, insets);
       }
     },
-    [activeRoute, timelineOpen, closeModes, getInsets, flyToPoint],
+    [activeRoute, timelineOpen, closeModes, getInsets, flyToSelection],
   );
 
-  // Reset URL hash back to home on page reload.
+  // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
   useEffect(() => {
-    if (isReloadNavigation() && window.location.hash) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (isReloadNavigation()) {
+      if (window.location.hash) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      return;
     }
-  }, []);
+    const initial = selectionRef.current;
+    if (!initial) return;
+    const frameId = requestAnimationFrame(() => {
+      flyToSelection(initial, getInsetsRef.current(true, false, false));
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [flyToSelection]);
 
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHashSelection(window.location.hash);
       setSelection(parsed);
-      if (parsed) closeModes("selection");
+      if (!parsed) return;
+      closeModes("selection");
+      flyToSelection(parsed, getInsetsRef.current(true, false, false));
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [closeModes]);
+  }, [closeModes, flyToSelection]);
 
   const handleGoHome = useCallback(() => {
     const hadBottomBar = Boolean(activeRouteId) || timelineOpen;
@@ -501,22 +520,20 @@ export function App() {
 
   const handleToggleTimeline = useCallback(() => {
     if (timelineOpen) {
-      setTimelinePlaying(false);
-      setTimelineOpen(false);
+      closeTimeline();
       return;
     }
     closeModes("timeline");
     setTimelineOpen(true);
     setFocusParty("all");
     focusPartyRef.current = "all";
-    lastCrossedMilestoneDayRef.current = -1;
     if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.5) {
       timelineDayRef.current = 0;
       setTimelineDay(0);
     }
     setTimelinePlaying(true);
     requestAnimationFrame(() => resetView());
-  }, [timelineOpen, closeModes, resetView]);
+  }, [timelineOpen, closeTimeline, closeModes, resetView]);
 
   const handleToggleQuest = useCallback(() => {
     if (questOpen) {
@@ -526,16 +543,14 @@ export function App() {
     closeModes("quest");
     setQuestOpen(true);
     requestAnimationFrame(() => {
-      const node =
-        ALL_QUEST_NODE_BY_ID.get(activeCampaignProgress.nodeId) ??
-        ALL_QUEST_NODE_BY_ID.get(activeCampaign.startNodeId)!;
+      const node = getQuestNode(activeCampaignProgress.nodeId, activeCampaignId);
       flyToPoint(node.coords, Math.max(cameraScaleRef.current, 1.48), getInsets(true, false, false));
     });
   }, [
     questOpen,
     closeModes,
     activeCampaignProgress.nodeId,
-    activeCampaign.startNodeId,
+    activeCampaignId,
     flyToPoint,
     getInsets,
   ]);
@@ -570,7 +585,7 @@ export function App() {
   const handleStepTo = useCallback(
     (index: number) => {
       if (!activeRoute) return;
-      const clamped = Math.max(0, Math.min(activeRoute.stops.length - 1, index));
+      const clamped = clamp(index, 0, activeRoute.stops.length - 1);
       setIsPlaying(false);
       routeProgressRef.current = clamped;
       setRouteProgress(clamped);
@@ -655,19 +670,12 @@ export function App() {
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
 
-      if (prevDay < 164 && nextDay >= 164 && lastCrossedMilestoneDayRef.current < 164) {
-        lastCrossedMilestoneDayRef.current = 164;
-      } else if (prevDay < 182 && nextDay >= 182 && lastCrossedMilestoneDayRef.current < 182) {
-        lastCrossedMilestoneDayRef.current = 182;
-      }
-
       if (focusPartyRef.current !== "all") {
-        const snap = evaluateTimelineSnapshot(nextDay);
-        const target = snap.parties.find((p) => p.id === focusPartyRef.current);
-        if (target) {
+        const pt = evaluateTimelinePartyPoint(focusPartyRef.current, nextDay);
+        if (pt) {
           const insets = getInsetsRef.current(false, true, false);
           const alpha = 1 - Math.exp(-dt * 5.2);
-          followPoint(target.point, insets, alpha, Math.max(cameraScaleRef.current, 1.45));
+          followPoint(pt, insets, alpha, Math.max(cameraScaleRef.current, 1.45));
         }
       }
 
@@ -685,16 +693,15 @@ export function App() {
 
   const handleSeekTimelineDay = useCallback(
     (day: number) => {
-      const clamped = Math.max(0, Math.min(TIMELINE_MAX_DAY, day));
+      const clamped = clamp(day, 0, TIMELINE_MAX_DAY);
       setTimelinePlaying(false);
       timelineDayRef.current = clamped;
       setTimelineDay(clamped);
       if (focusPartyRef.current !== "all") {
-        const snap = evaluateTimelineSnapshot(clamped);
-        const party = snap.parties.find((p) => p.id === focusPartyRef.current);
-        if (party) {
+        const pt = evaluateTimelinePartyPoint(focusPartyRef.current, clamped);
+        if (pt) {
           flyToPoint(
-            party.point,
+            pt,
             Math.max(cameraScaleRef.current, 1.48),
             getInsetsRef.current(false, true, false),
             440,
@@ -712,11 +719,10 @@ export function App() {
       if (party === "all") {
         resetView();
       } else {
-        const snap = evaluateTimelineSnapshot(timelineDayRef.current);
-        const target = snap.parties.find((p) => p.id === party);
-        if (target) {
+        const pt = evaluateTimelinePartyPoint(party, timelineDayRef.current);
+        if (pt) {
           flyToPoint(
-            target.point,
+            pt,
             Math.max(cameraScaleRef.current, 1.48),
             getInsetsRef.current(false, true, false),
             480,
@@ -733,11 +739,7 @@ export function App() {
       if (nextCampaignId === activeCampaignId) return;
       setHoveredChoiceId(null);
       setActiveCampaignId(nextCampaignId);
-      const meta = QUEST_CAMPAIGNS[nextCampaignId];
-      const nextProgress = questProgressByCampaign[nextCampaignId];
-      const node =
-        ALL_QUEST_NODE_BY_ID.get(nextProgress.nodeId) ??
-        ALL_QUEST_NODE_BY_ID.get(meta.startNodeId)!;
+      const node = getQuestNode(questProgressByCampaign[nextCampaignId].nodeId, nextCampaignId);
       flyToPoint(
         node.coords,
         Math.max(cameraScaleRef.current, 1.48),
@@ -830,17 +832,12 @@ export function App() {
 
   const handleQuestRestart = useCallback(() => {
     const campaignId = activeCampaignId;
-    const meta = QUEST_CAMPAIGNS[campaignId];
+    const initial = createInitialCampaignProgress(campaignId);
     setQuestProgressByCampaign((prev) => ({
       ...prev,
-      [campaignId]: {
-        nodeId: meta.startNodeId,
-        stats: meta.initialStats,
-        flags: [],
-        history: [],
-      },
+      [campaignId]: initial,
     }));
-    const startNode = ALL_QUEST_NODE_BY_ID.get(meta.startNodeId)!;
+    const startNode = ALL_QUEST_NODE_BY_ID.get(initial.nodeId)!;
     flyToPoint(startNode.coords, 1.52, getInsetsRef.current(true, false, false), 520);
   }, [activeCampaignId, flyToPoint]);
 
@@ -894,13 +891,16 @@ export function App() {
     },
   };
 
-  if (!beaconControllerRef.current) {
-    beaconControllerRef.current = createBeaconSequenceController(() => beaconCallbacksRef.current);
-  }
+  const getBeaconController = useCallback(() => {
+    if (!beaconControllerRef.current) {
+      beaconControllerRef.current = createBeaconSequenceController(() => beaconCallbacksRef.current);
+    }
+    return beaconControllerRef.current;
+  }, []);
 
   const handleTriggerBeacons = useCallback(() => {
-    beaconControllerRef.current?.toggle();
-  }, []);
+    getBeaconController().toggle();
+  }, [getBeaconController]);
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId) => {
@@ -1050,8 +1050,7 @@ export function App() {
       if (!prev) return null;
       const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
       if (!tactic) return null;
-      const clamped = Math.max(0, Math.min(tactic.phases.length - 1, phaseIndex));
-      return { ...prev, phaseIndex: clamped, playing: false };
+      return { ...prev, phaseIndex: clamp(phaseIndex, 0, tactic.phases.length - 1), playing: false };
     });
   }, []);
 
@@ -1162,7 +1161,6 @@ export function App() {
     if (!timelinePlaying && timelineDayRef.current >= TIMELINE_MAX_DAY - 0.1) {
       timelineDayRef.current = 0;
       setTimelineDay(0);
-      lastCrossedMilestoneDayRef.current = -1;
     }
     setTimelinePlaying((p) => !p);
   }, [timelineOpen, timelinePlaying]);
@@ -1170,7 +1168,7 @@ export function App() {
   // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || activeBattleId) return;
+      if (e.defaultPrevented || activeBattleId || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
         if (e.key === "Escape") target.blur();
@@ -1178,22 +1176,16 @@ export function App() {
       }
 
       if (e.key === "Escape") {
-        if (activePalantirId) {
-          setActivePalantirId(null);
-        } else if (activeRiddle) {
-          setActiveRiddle(null);
-        } else if (battleTacticState) {
+        if (battleTacticState) {
           setBattleTacticState(null);
         } else if (selection) {
           setSelection(null);
         } else if (questOpen) {
           setQuestOpen(false);
         } else if (timelineOpen) {
-          setTimelinePlaying(false);
-          setTimelineOpen(false);
+          closeTimeline();
         } else if (activeRouteId) {
-          setIsPlaying(false);
-          setActiveRouteId(null);
+          closeRoute();
         } else if (codexOpen) {
           setCodexOpen(false);
         } else if (showPalantiri) {
@@ -1238,8 +1230,6 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     activeBattleId,
-    activePalantirId,
-    activeRiddle,
     battleTacticState,
     selection,
     questOpen,
@@ -1250,6 +1240,8 @@ export function App() {
     beaconLitCount,
     mapLens,
     activeRoute,
+    closeTimeline,
+    closeRoute,
     handleTogglePlay,
     handleToggleTimelinePlay,
     handleStepTo,
@@ -1340,9 +1332,7 @@ export function App() {
           onSelectTimelineParty={handleFocusParty}
           onTriggerBeacons={handleTriggerBeacons}
           onTriggerEgg={triggerEasterEgg}
-          onOpenRiddle={(id) => {
-            setActiveRiddle(id);
-          }}
+          onOpenRiddle={setActiveRiddle}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={resetView}
@@ -1357,9 +1347,7 @@ export function App() {
           onToggleLens={handleToggleLens}
           onTriggerBeacons={handleTriggerBeacons}
           onTogglePalantiri={handleTogglePalantiri}
-          onOpenRiddle={(id) => {
-            setActiveRiddle(id);
-          }}
+          onOpenRiddle={setActiveRiddle}
         />
 
         {toast && (
@@ -1391,7 +1379,7 @@ export function App() {
           selection={selection}
           activeBattleTactic={battleTacticState}
           onSelect={handleSelect}
-          onFocusPoint={(pt) => focusPoint(pt)}
+          onFocusPoint={focusPoint}
           onStartRoute={handleStartRoute}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
@@ -1428,10 +1416,7 @@ export function App() {
           onStepTo={handleStepTo}
           onToggleFollow={handleToggleFollow}
           onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
-          onClose={() => {
-            setIsPlaying(false);
-            setActiveRouteId(null);
-          }}
+          onClose={closeRoute}
         />
       )}
 
@@ -1447,10 +1432,7 @@ export function App() {
           onFocusParty={handleFocusParty}
           onSelectEntity={handleSelect}
           onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
-          onClose={() => {
-            setTimelinePlaying(false);
-            setTimelineOpen(false);
-          }}
+          onClose={closeTimeline}
         />
       )}
 
@@ -1458,7 +1440,7 @@ export function App() {
         open={Boolean(activeRiddle)}
         puzzleId={activeRiddle ?? "doors-of-durin"}
         solvedPuzzles={solvedRiddles}
-        onSwitchPuzzle={(id) => setActiveRiddle(id)}
+        onSwitchPuzzle={setActiveRiddle}
         onSolvePuzzle={handleSolveRiddle}
         onClose={() => setActiveRiddle(null)}
       />

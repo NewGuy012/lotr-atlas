@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
@@ -116,6 +116,248 @@ const PARTY_CLUSTER_OFFSETS: Record<TimelinePartyId, Point> = {
   gandalf: { x: -1, y: 1 },
   "merry-pippin": { x: 1, y: 1 },
 };
+
+const TACTIC_ARROW_MARKERS = [
+  { id: "tactic-arrow-free", fill: "#f3bd49", stroke: "#3b2109" },
+  { id: "tactic-arrow-shadow", fill: "#c72a20", stroke: "#220504" },
+  { id: "tactic-arrow-ally", fill: "#2e9979", stroke: "#0d2a20" },
+] as const;
+
+const StaticCartographyLayer = memo(function StaticCartographyLayer({
+  isMoon,
+  showTopography,
+}: {
+  isMoon: boolean;
+  showTopography: boolean;
+}) {
+  const baseFill = isMoon ? "url(#parchment-moon)" : "url(#parchment-base)";
+  const seaFill = isMoon ? "url(#sea-moon)" : "url(#sea-wash)";
+
+  return (
+    <>
+      <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={baseFill} />
+      <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={seaFill} />
+
+      <g stroke="#6b4e35" strokeOpacity="0.11" strokeWidth="0.8" pointerEvents="none">
+        <line x1="28" y1="275" x2="1572" y2="275" />
+        <line x1="28" y1="550" x2="1572" y2="550" />
+        <line x1="28" y1="825" x2="1572" y2="825" />
+        <line x1="400" y1="28" x2="400" y2="1072" />
+        <line x1="800" y1="28" x2="800" y2="1072" />
+        <line x1="1200" y1="28" x2="1200" y2="1072" />
+        <line x1="152" y1="910" x2="620" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
+        <line x1="152" y1="910" x2="1180" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
+        <line x1="152" y1="910" x2="1572" y2="410" strokeDasharray="3 7" strokeOpacity="0.08" />
+      </g>
+
+      <g fill="none" pointerEvents="none">
+        {COAST_RIPPLE_PATHS.map((d, idx) => (
+          <path
+            key={idx}
+            d={d}
+            stroke="#4d6266"
+            strokeOpacity={idx === 0 ? 0.38 : idx === 1 ? 0.24 : 0.14}
+            strokeWidth={idx === 0 ? 1.05 : 0.85}
+            strokeDasharray={idx >= 2 ? "6 4" : undefined}
+          />
+        ))}
+      </g>
+
+      <path d={MAIN_LANDMASS_PATH} fill={baseFill} />
+
+      <g clipPath="url(#landmass-clip)" pointerEvents="none">
+        <path
+          d={MAIN_LANDMASS_PATH}
+          fill="none"
+          stroke="#9c7b52"
+          strokeOpacity="0.2"
+          strokeWidth="12"
+        />
+        <path d={MORDOR_PLATEAU_PATH} fill="url(#mordor-ash)" />
+        {showTopography && (
+          <>
+            <g filter="url(#watercolor-wash)">
+              {BIOME_WASHES.map((wash) => (
+                <path key={wash.id} d={wash.path} fill={wash.fill} fillOpacity={wash.opacity} />
+              ))}
+            </g>
+            {ELEVATION_CONTOURS.map((contour, idx) => (
+              <path
+                key={idx}
+                d={contour.path}
+                fill={contour.fill}
+                fillOpacity={contour.fillOpacity}
+                stroke="#5c3f25"
+                strokeOpacity={contour.strokeOpacity}
+                strokeWidth={contour.tier >= 3 ? 0.8 : 0.65}
+              />
+            ))}
+            <g fill="none" stroke="#855f36" strokeWidth="0.95" strokeOpacity="0.34" strokeLinecap="round">
+              {TERRAIN_TEXTURES.desertDunes.map((d, idx) => (
+                <path key={`dune-${idx}`} d={d} />
+              ))}
+            </g>
+            <g fill="none" stroke="#6e7c7b" strokeWidth="0.85" strokeOpacity="0.32" strokeDasharray="5 3">
+              {TERRAIN_TEXTURES.frostDrift.map((d, idx) => (
+                <path key={`frost-${idx}`} d={d} />
+              ))}
+            </g>
+            <g fill="none" stroke="#4f2918" strokeWidth="0.9" strokeOpacity="0.42" strokeLinecap="round">
+              {TERRAIN_TEXTURES.volcanicFissures.map((d, idx) => (
+                <path key={`fissure-${idx}`} d={d} />
+              ))}
+            </g>
+            <g fill="none" stroke="#4a311c" strokeWidth="0.85" strokeOpacity="0.48" strokeLinecap="round">
+              {ESCARPMENT_HACHURES.map((d, idx) => (
+                <path key={`hachure-${idx}`} d={d} />
+              ))}
+            </g>
+          </>
+        )}
+        {FOREST_ZONES.map((zone) => (
+          <ellipse
+            key={zone.name}
+            cx={zone.cx}
+            cy={zone.cy}
+            rx={zone.rx + 8}
+            ry={zone.ry + 6}
+            fill={zone.tint}
+            fillOpacity="0.2"
+          />
+        ))}
+      </g>
+
+      <path
+        d={MAIN_LANDMASS_PATH}
+        fill="none"
+        stroke="#422c1b"
+        strokeWidth="2.1"
+        strokeLinejoin="round"
+      />
+
+      {ISLAND_PATHS.map((d, idx) => (
+        <path
+          key={idx}
+          d={d}
+          fill={baseFill}
+          stroke="#422c1b"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      ))}
+
+      {INLAND_LAKES.map((lake) => (
+        <g key={lake.name}>
+          <path
+            d={lake.path}
+            fill="url(#lake-water)"
+            fillOpacity="0.82"
+            stroke="#422c1b"
+            strokeWidth="1.35"
+          />
+          {lake.ripplePath && (
+            <path
+              d={lake.ripplePath}
+              fill="none"
+              stroke="#496063"
+              strokeOpacity="0.32"
+              strokeWidth="0.75"
+            />
+          )}
+        </g>
+      ))}
+
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {RIVER_PATHS.map((river) => (
+          <g key={river.name}>
+            <path
+              d={river.path}
+              stroke="#a4b6af"
+              strokeWidth={river.width + 1.4}
+              strokeOpacity={river.tributary ? 0.36 : 0.55}
+            />
+            <path
+              d={river.path}
+              stroke="#425356"
+              strokeWidth={river.width}
+              strokeOpacity={river.tributary ? 0.72 : 0.88}
+            />
+          </g>
+        ))}
+      </g>
+
+      <g stroke="#565436" strokeWidth="0.9" fill="none" strokeOpacity="0.65">
+        {DEAD_MARSHES_POINTS.map((p, idx) => (
+          <path
+            key={`dead-${idx}`}
+            d={`M ${p.x - 5} ${p.y} h 10 M ${p.x - 2} ${p.y} l -2 -4 M ${p.x + 2} ${p.y} l 2 -4`}
+          />
+        ))}
+        {WETLAND_CLUSTERS.flatMap((cluster) =>
+          cluster.points.map((p, idx) => (
+            <path
+              key={`${cluster.name}-${idx}`}
+              d={`M ${p.x - 4.5} ${p.y} h 9 M ${p.x - 1.5} ${p.y} l -1.5 -3.5 M ${p.x + 1.5} ${p.y} l 1.5 -3.5`}
+            />
+          )),
+        )}
+      </g>
+
+      {showTopography && (
+        <g fill="none" pointerEvents="none" strokeLinecap="round">
+          {ROAD_PATHS.map((road) => (
+            <g key={road.name}>
+              <path d={road.path} stroke="#f3e4c3" strokeOpacity="0.45" strokeWidth="2.4" />
+              <path
+                d={road.path}
+                stroke="#6b4528"
+                strokeOpacity="0.54"
+                strokeWidth="1.05"
+                strokeDasharray="4.5 3.5"
+              />
+            </g>
+          ))}
+        </g>
+      )}
+
+      <g pointerEvents="none">
+        {FOREST_TREES.map((tree, idx) => (
+          <use
+            key={idx}
+            href={`#tree-${tree.variant}`}
+            transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}
+          />
+        ))}
+      </g>
+
+      <g pointerEvents="none">
+        {MOUNTAIN_GLYPHS.map((peak, idx) => (
+          <use
+            key={idx}
+            href={`#peak-${peak.variant}`}
+            transform={`translate(${peak.x} ${peak.y}) scale(${peak.scale})`}
+          />
+        ))}
+      </g>
+
+      <g pointerEvents="none">
+        {REGION_LABELS.map((label) => (
+          <text
+            key={label.text}
+            x={label.x}
+            y={label.y}
+            fontSize={label.size}
+            textAnchor="middle"
+            transform={label.rotate ? `rotate(${label.rotate} ${label.x} ${label.y})` : undefined}
+            className={label.sea ? "map-sea-label" : "map-region-label"}
+          >
+            {label.text}
+          </text>
+        ))}
+      </g>
+    </>
+  );
+});
 
 const PALANTIR_LEY_EDGES: Array<{ key: string; path: string; perilous: boolean }> = (() => {
   const seen = new Set<string>();
@@ -367,9 +609,6 @@ export function MiddleEarthMap({
   const eyeOrigin = { x: 1236, y: 702 };
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
 
-  const baseFill = isMoon ? "url(#parchment-moon)" : "url(#parchment-base)";
-  const seaFill = isMoon ? "url(#sea-moon)" : "url(#sea-wash)";
-
   return (
     <div
       className={[
@@ -618,54 +857,25 @@ export function MiddleEarthMap({
           </g>
 
           {/* ── Battle Tactics Arrowheads ── */}
-          <marker
-            id="tactic-arrow-free"
-            markerWidth="5"
-            markerHeight="5"
-            refX="4.2"
-            refY="2.5"
-            orient="auto"
-            markerUnits="strokeWidth"
-          >
-            <path
-              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
-              fill="#f3bd49"
-              stroke="#3b2109"
-              strokeWidth="0.4"
-            />
-          </marker>
-          <marker
-            id="tactic-arrow-shadow"
-            markerWidth="5"
-            markerHeight="5"
-            refX="4.2"
-            refY="2.5"
-            orient="auto"
-            markerUnits="strokeWidth"
-          >
-            <path
-              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
-              fill="#c72a20"
-              stroke="#220504"
-              strokeWidth="0.4"
-            />
-          </marker>
-          <marker
-            id="tactic-arrow-ally"
-            markerWidth="5"
-            markerHeight="5"
-            refX="4.2"
-            refY="2.5"
-            orient="auto"
-            markerUnits="strokeWidth"
-          >
-            <path
-              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
-              fill="#2e9979"
-              stroke="#0d2a20"
-              strokeWidth="0.4"
-            />
-          </marker>
+          {TACTIC_ARROW_MARKERS.map((m) => (
+            <marker
+              key={m.id}
+              id={m.id}
+              markerWidth="5"
+              markerHeight="5"
+              refX="4.2"
+              refY="2.5"
+              orient="auto"
+              markerUnits="strokeWidth"
+            >
+              <path
+                d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
+                fill={m.fill}
+                stroke={m.stroke}
+                strokeWidth="0.4"
+              />
+            </marker>
+          ))}
 
           <radialGradient id="palantir-node-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#99bdff" stopOpacity="0.88" />
@@ -694,263 +904,7 @@ export function MiddleEarthMap({
 
         <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
           <g filter={isRing ? "url(#wraith-filter)" : undefined}>
-          {/* Base aged parchment & oceanic slate wash */}
-          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={baseFill} />
-          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={seaFill} />
-
-          {/* Faint cartographic graticule & rhumb hairlines */}
-          <g stroke="#6b4e35" strokeOpacity="0.11" strokeWidth="0.8" pointerEvents="none">
-            <line x1="28" y1="275" x2="1572" y2="275" />
-            <line x1="28" y1="550" x2="1572" y2="550" />
-            <line x1="28" y1="825" x2="1572" y2="825" />
-            <line x1="400" y1="28" x2="400" y2="1072" />
-            <line x1="800" y1="28" x2="800" y2="1072" />
-            <line x1="1200" y1="28" x2="1200" y2="1072" />
-            <line x1="152" y1="910" x2="620" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
-            <line x1="152" y1="910" x2="1180" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
-            <line x1="152" y1="910" x2="1572" y2="410" strokeDasharray="3 7" strokeOpacity="0.08" />
-          </g>
-
-          {/* Concentric coastline wave ripples & sea bathymetry */}
-          <g fill="none" pointerEvents="none">
-            {COAST_RIPPLE_PATHS.map((d, idx) => (
-              <path
-                key={idx}
-                d={d}
-                stroke="#4d6266"
-                strokeOpacity={idx === 0 ? 0.38 : idx === 1 ? 0.24 : 0.14}
-                strokeWidth={idx === 0 ? 1.05 : 0.85}
-                strokeDasharray={idx >= 2 ? "6 4" : undefined}
-              />
-            ))}
-          </g>
-
-          {/* Continental Landmass Base */}
-          <path d={MAIN_LANDMASS_PATH} fill={baseFill} />
-
-          {/* Clipped Terrain Topography, Biomes, Elevation Contours & Surface Relief */}
-          <g clipPath="url(#landmass-clip)" pointerEvents="none">
-            {/* Soft inner coastal shelf shading */}
-            <path
-              d={MAIN_LANDMASS_PATH}
-              fill="none"
-              stroke="#9c7b52"
-              strokeOpacity="0.2"
-              strokeWidth="12"
-            />
-
-            {/* Mordor volcanic ash base */}
-            <path d={MORDOR_PLATEAU_PATH} fill="url(#mordor-ash)" />
-
-            {showTopography && (
-              <>
-                {/* Regional Biome & Elevation Washes */}
-                <g filter="url(#watercolor-wash)">
-                  {BIOME_WASHES.map((wash) => (
-                    <path
-                      key={wash.id}
-                      d={wash.path}
-                      fill={wash.fill}
-                      fillOpacity={wash.opacity}
-                    />
-                  ))}
-                </g>
-
-                {/* Stepped Hypsometric Elevation Contours */}
-                {ELEVATION_CONTOURS.map((contour, idx) => (
-                  <path
-                    key={idx}
-                    d={contour.path}
-                    fill={contour.fill}
-                    fillOpacity={contour.fillOpacity}
-                    stroke="#5c3f25"
-                    strokeOpacity={contour.strokeOpacity}
-                    strokeWidth={contour.tier >= 3 ? 0.8 : 0.65}
-                  />
-                ))}
-
-                {/* Surface Textures: Harad Dunes, Forodwaith Frost, Volcanic Fissures */}
-                <g fill="none" stroke="#855f36" strokeWidth="0.95" strokeOpacity="0.34" strokeLinecap="round">
-                  {TERRAIN_TEXTURES.desertDunes.map((d, idx) => (
-                    <path key={`dune-${idx}`} d={d} />
-                  ))}
-                </g>
-                <g fill="none" stroke="#6e7c7b" strokeWidth="0.85" strokeOpacity="0.32" strokeDasharray="5 3">
-                  {TERRAIN_TEXTURES.frostDrift.map((d, idx) => (
-                    <path key={`frost-${idx}`} d={d} />
-                  ))}
-                </g>
-                <g fill="none" stroke="#4f2918" strokeWidth="0.9" strokeOpacity="0.42" strokeLinecap="round">
-                  {TERRAIN_TEXTURES.volcanicFissures.map((d, idx) => (
-                    <path key={`fissure-${idx}`} d={d} />
-                  ))}
-                </g>
-
-                {/* Escarpment & Gorge Slope Hachures */}
-                <g fill="none" stroke="#4a311c" strokeWidth="0.85" strokeOpacity="0.48" strokeLinecap="round">
-                  {ESCARPMENT_HACHURES.map((d, idx) => (
-                    <path key={`hachure-${idx}`} d={d} />
-                  ))}
-                </g>
-              </>
-            )}
-
-            {/* Woodland Ground Tints */}
-            {FOREST_ZONES.map((zone) => (
-              <ellipse
-                key={zone.name}
-                cx={zone.cx}
-                cy={zone.cy}
-                rx={zone.rx + 8}
-                ry={zone.ry + 6}
-                fill={zone.tint}
-                fillOpacity="0.2"
-              />
-            ))}
-          </g>
-
-          {/* Crisp Coastline Ink Border */}
-          <path
-            d={MAIN_LANDMASS_PATH}
-            fill="none"
-            stroke="#422c1b"
-            strokeWidth="2.1"
-            strokeLinejoin="round"
-          />
-
-          {/* Islands */}
-          {ISLAND_PATHS.map((d, idx) => (
-            <path
-              key={idx}
-              d={d}
-              fill={baseFill}
-              stroke="#422c1b"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          ))}
-
-          {/* Inland Seas & Lakes with Bathymetric Ripples */}
-          {INLAND_LAKES.map((lake) => (
-            <g key={lake.name}>
-              <path
-                d={lake.path}
-                fill="url(#lake-water)"
-                fillOpacity="0.82"
-                stroke="#422c1b"
-                strokeWidth="1.35"
-              />
-              {lake.ripplePath && (
-                <path
-                  d={lake.ripplePath}
-                  fill="none"
-                  stroke="#496063"
-                  strokeOpacity="0.32"
-                  strokeWidth="0.75"
-                />
-              )}
-            </g>
-          ))}
-
-          {/* Rivers & Tributaries */}
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {RIVER_PATHS.map((river) => (
-              <g key={river.name}>
-                <path
-                  d={river.path}
-                  stroke="#a4b6af"
-                  strokeWidth={river.width + 1.4}
-                  strokeOpacity={river.tributary ? 0.36 : 0.55}
-                />
-                <path
-                  d={river.path}
-                  stroke="#425356"
-                  strokeWidth={river.width}
-                  strokeOpacity={river.tributary ? 0.72 : 0.88}
-                />
-              </g>
-            ))}
-          </g>
-
-          {/* Wetlands, Fens & Dead Marshes */}
-          <g stroke="#565436" strokeWidth="0.9" fill="none" strokeOpacity="0.65">
-            {DEAD_MARSHES_POINTS.map((p, idx) => (
-              <path
-                key={`dead-${idx}`}
-                d={`M ${p.x - 5} ${p.y} h 10 M ${p.x - 2} ${p.y} l -2 -4 M ${p.x + 2} ${p.y} l 2 -4`}
-              />
-            ))}
-            {WETLAND_CLUSTERS.flatMap((cluster) =>
-              cluster.points.map((p, idx) => (
-                <path
-                  key={`${cluster.name}-${idx}`}
-                  d={`M ${p.x - 4.5} ${p.y} h 9 M ${p.x - 1.5} ${p.y} l -1.5 -3.5 M ${p.x + 1.5} ${p.y} l 1.5 -3.5`}
-                />
-              )),
-            )}
-          </g>
-
-          {/* Ancient Highways & Passes */}
-          {showTopography && (
-            <g fill="none" pointerEvents="none" strokeLinecap="round">
-              {ROAD_PATHS.map((road) => (
-                <g key={road.name}>
-                  <path
-                    d={road.path}
-                    stroke="#f3e4c3"
-                    strokeOpacity="0.45"
-                    strokeWidth="2.4"
-                  />
-                  <path
-                    d={road.path}
-                    stroke="#6b4528"
-                    strokeOpacity="0.54"
-                    strokeWidth="1.05"
-                    strokeDasharray="4.5 3.5"
-                  />
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* Forests */}
-          <g pointerEvents="none">
-            {FOREST_TREES.map((tree, idx) => (
-              <use
-                key={idx}
-                href={`#tree-${tree.variant}`}
-                transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}
-              />
-            ))}
-          </g>
-
-          {/* Mountain Ranges & Hills */}
-          <g pointerEvents="none">
-            {MOUNTAIN_GLYPHS.map((peak, idx) => (
-              <use
-                key={idx}
-                href={`#peak-${peak.variant}`}
-                transform={`translate(${peak.x} ${peak.y}) scale(${peak.scale})`}
-              />
-            ))}
-          </g>
-
-          {/* Primary Calligraphic Region Labels */}
-          <g pointerEvents="none">
-            {REGION_LABELS.map((label) => (
-              <text
-                key={label.text}
-                x={label.x}
-                y={label.y}
-                fontSize={label.size}
-                textAnchor="middle"
-                transform={label.rotate ? `rotate(${label.rotate} ${label.x} ${label.y})` : undefined}
-                className={label.sea ? "map-sea-label" : "map-region-label"}
-              >
-                {label.text}
-              </text>
-            ))}
-          </g>
+          <StaticCartographyLayer isMoon={isMoon} showTopography={showTopography} />
 
           {/* Progressive Topographic, Range, River & Landmark Labels */}
           {visibleDetailLabels.length > 0 && (
@@ -1744,8 +1698,7 @@ export function MiddleEarthMap({
           {/* Animated Battle Tactics Phase Diagram Overlay */}
           {battleTacticOverlay && (() => {
             const { tactic, phaseIndex } = battleTacticOverlay;
-            const phase =
-              tactic.phases[Math.max(0, Math.min(tactic.phases.length - 1, phaseIndex))];
+            const phase = tactic.phases[clamp(phaseIndex, 0, tactic.phases.length - 1)];
             if (!phase) return null;
             return (
               <g

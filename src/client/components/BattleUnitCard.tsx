@@ -10,7 +10,7 @@ import type {
 } from "../data/types.ts";
 import { type BattleHudCompanySnapshot, STANCE_MODIFIERS } from "../lib/battleSim.ts";
 
-export interface BattleUnitCardData {
+interface BattleUnitCardData {
   name: string;
   faction: BattleFactionTag;
   factionLabel: string;

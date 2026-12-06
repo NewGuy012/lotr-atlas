@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Faction, LocationKind } from "../data/types.ts";
 
 export function FactionCrest({
@@ -148,9 +149,27 @@ export function LocationGlyph({ kind }: { kind: LocationKind }) {
   }
 }
 
+function Icon({
+  size,
+  viewBox = "0 0 20 20",
+  className,
+  children,
+}: {
+  size: number;
+  viewBox?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <svg width={size} height={size} viewBox={viewBox} fill="none" aria-hidden="true" className={className}>
+      {children}
+    </svg>
+  );
+}
+
 export function BattleSwordsIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M4 16L15 5M12.5 4.5l3 0v3M16 16L5 5M7.5 4.5h-3v3"
         stroke="currentColor"
@@ -158,13 +177,13 @@ export function BattleSwordsIcon({ size = 16 }: { size?: number }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
+    </Icon>
   );
 }
 
 export function TerrainContourIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M2.5 15.5L7.5 7l3.2 4.6L13.5 8l4 7.5H2.5Z"
         stroke="currentColor"
@@ -178,13 +197,13 @@ export function TerrainContourIcon({ size = 16 }: { size?: number }) {
         strokeOpacity="0.8"
         strokeLinecap="round"
       />
-    </svg>
+    </Icon>
   );
 }
 
 export function QuestScrollIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M5 4.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 15V6.5a2 2 0 0 1 1-2Z"
         stroke="currentColor"
@@ -197,22 +216,22 @@ export function QuestScrollIcon({ size = 16 }: { size?: number }) {
         strokeWidth="1.3"
         strokeLinecap="round"
       />
-    </svg>
+    </Icon>
   );
 }
 
 export function TimelineClockIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
       <path d="M10 6v4.2l2.8 1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    </Icon>
   );
 }
 
 export function MoonCrescentIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M13.8 14.8A6.5 6.5 0 0 1 8.5 3.6a6.8 6.8 0 1 0 7.9 9.8 6.4 6.4 0 0 1-2.6 1.4Z"
         stroke="currentColor"
@@ -220,22 +239,22 @@ export function MoonCrescentIcon({ size = 15 }: { size?: number }) {
         strokeLinejoin="round"
       />
       <circle cx="14.5" cy="5.5" r="1" fill="currentColor" />
-    </svg>
+    </Icon>
   );
 }
 
 export function OneRingIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <circle cx="10" cy="10" r="6" stroke="currentColor" strokeWidth="2.1" />
       <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 1.8" />
-    </svg>
+    </Icon>
   );
 }
 
 export function BeaconFlameIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M10 3.2c1.8 2.4 3.8 4.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1-3.3 2-4.6.4 1.3 1.2 1.9 1.8 2.1-.5-1.5-.3-3.2 0-4.8Z"
         stroke="currentColor"
@@ -243,13 +262,13 @@ export function BeaconFlameIcon({ size = 15 }: { size?: number }) {
         strokeLinejoin="round"
       />
       <path d="M6.5 16.5h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    </Icon>
   );
 }
 
 export function DurinRuneIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M5 16V9a5 5 0 0 1 10 0v7M3.5 16h13"
         stroke="currentColor"
@@ -257,13 +276,13 @@ export function DurinRuneIcon({ size = 15 }: { size?: number }) {
         strokeLinecap="round"
       />
       <path d="M10 6.2l1 2.2 2.2.8-2.2.8-1 2.2-1-2.2-2.2-.8 2.2-.8 1-2.2Z" fill="currentColor" />
-    </svg>
+    </Icon>
   );
 }
 
 export function TacticsArrowIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <path
         d="M3.5 15.5C6.5 9.5 10.5 6.5 16 5.5M12.5 3.5L16.5 5.5L14 9"
         stroke="currentColor"
@@ -272,13 +291,13 @@ export function TacticsArrowIcon({ size = 15 }: { size?: number }) {
         strokeLinejoin="round"
       />
       <circle cx="4.5" cy="15" r="1.7" fill="currentColor" />
-    </svg>
+    </Icon>
   );
 }
 
 export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <circle cx="10" cy="9" r="5.8" stroke="currentColor" strokeWidth="1.5" />
       <path
         d="M6.8 8.2C7.8 6.5 11.4 6.4 13 8.5M7.5 11.2C9.2 12.2 11.5 12 12.8 10.6"
@@ -287,13 +306,13 @@ export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
         strokeLinecap="round"
       />
       <path d="M5.5 16.6h9M7.2 14.8l1.2 1.8M12.8 14.8l-1.2 1.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-    </svg>
+    </Icon>
   );
 }
 
 export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <Icon size={size}>
       <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.85" />
       <path
         d="M10 2.5L11.5 8.5L17.5 10L11.5 11.5L10 17.5L8.5 11.5L2.5 10L8.5 8.5L10 2.5Z"
@@ -302,7 +321,7 @@ export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
         strokeLinejoin="round"
       />
       <circle cx="10" cy="10" r="1.4" fill="currentColor" />
-    </svg>
+    </Icon>
   );
 }
 
@@ -314,14 +333,7 @@ export function ChevronDownIcon({
   className?: string;
 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-    >
+    <Icon size={size} viewBox="0 0 16 16" className={className}>
       <path
         d="M4 6l4 4 4-4"
         stroke="currentColor"
@@ -329,7 +341,7 @@ export function ChevronDownIcon({
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
+    </Icon>
   );
 }
 

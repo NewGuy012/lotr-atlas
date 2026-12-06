@@ -56,7 +56,7 @@ import { BattleSwordsIcon } from "./Heraldry.tsx";
 interface BattleModalProps {
   open: boolean;
   battleId: string | null;
-  onSelectBattle?: (battleId: string) => void;
+  onSelectBattle: (battleId: string) => void;
   onClose: () => void;
 }
 
@@ -75,29 +75,48 @@ function formatClock(totalSec: number): string {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 }
 
+function prepareCanvasContext(
+  canvas: HTMLCanvasElement | null,
+  width: number,
+  height: number,
+  dpr: number,
+): CanvasRenderingContext2D | null {
+  if (!canvas) return null;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const targetW = Math.round(width * dpr);
+  const targetH = Math.round(height * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+function tryAttackAtPoint(
+  state: BattleState,
+  pt: Point,
+  scenario: BattleScenario,
+  enemyPad: number,
+): boolean {
+  const enemy = findCompanyAtPoint(state, pt, "shadow", enemyPad);
+  if (enemy) return issueAttackOrder(state, enemy.id);
+  const hitObjective =
+    scenario.objective.mode === "assault" &&
+    Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
+      scenario.objective.radius + 14;
+  return hitObjective ? issueAttackObjectiveOrder(state, scenario) : false;
+}
+
 export function BattleModal({
   open,
   battleId,
   onSelectBattle,
   onClose,
 }: BattleModalProps) {
-  const [internalBattleId, setInternalBattleId] = useState(
-    battleId ?? PELENNOR_SCENARIO.id,
-  );
-  useEffect(() => {
-    if (battleId) setInternalBattleId(battleId);
-  }, [battleId]);
-
-  const activeBattleKey = onSelectBattle
-    ? (battleId ?? PELENNOR_SCENARIO.id)
-    : internalBattleId;
   const scenario: BattleScenario =
-    BATTLE_SCENARIO_BY_ID.get(activeBattleKey) ?? PELENNOR_SCENARIO;
-
-  const handleSwitchBattle = (nextId: string) => {
-    if (onSelectBattle) onSelectBattle(nextId);
-    else setInternalBattleId(nextId);
-  };
+    BATTLE_SCENARIO_BY_ID.get(battleId ?? PELENNOR_SCENARIO.id) ?? PELENNOR_SCENARIO;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -136,33 +155,24 @@ export function BattleModal({
 
   const drawFrame = useCallback(() => {
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    const canvas = canvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        const targetW = Math.round(BATTLE_WORLD_WIDTH * dpr);
-        const targetH = Math.round(BATTLE_WORLD_HEIGHT * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        renderBattleCanvas(ctx, simRef.current, scenario, interactionRef.current);
-      }
+    const ctx = prepareCanvasContext(
+      canvasRef.current,
+      BATTLE_WORLD_WIDTH,
+      BATTLE_WORLD_HEIGHT,
+      dpr,
+    );
+    if (ctx) {
+      renderBattleCanvas(ctx, simRef.current, scenario, interactionRef.current);
     }
 
-    const minimap = minimapCanvasRef.current;
-    if (minimap) {
-      const mctx = minimap.getContext("2d");
-      if (mctx) {
-        const targetMini = Math.round(PALANTIR_MINIMAP_SIZE * dpr);
-        if (minimap.width !== targetMini || minimap.height !== targetMini) {
-          minimap.width = targetMini;
-          minimap.height = targetMini;
-        }
-        mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        renderBattleMinimap(mctx, simRef.current, scenario, PALANTIR_MINIMAP_SIZE);
-      }
+    const mctx = prepareCanvasContext(
+      minimapCanvasRef.current,
+      PALANTIR_MINIMAP_SIZE,
+      PALANTIR_MINIMAP_SIZE,
+      dpr,
+    );
+    if (mctx) {
+      renderBattleMinimap(mctx, simRef.current, scenario, PALANTIR_MINIMAP_SIZE);
     }
   }, [scenario]);
 
@@ -315,47 +325,47 @@ export function BattleModal({
       }
 
       const state = simRef.current;
-      const lower = e.key.toLowerCase();
-      if (e.key === " " && state.phase === "playing") {
+      if (e.metaKey || e.ctrlKey || e.altKey || state.phase !== "playing") return;
+
+      let handled = true;
+      switch (e.key.toLowerCase()) {
+        case " ":
+          togglePause(state);
+          syncHudAndDraw();
+          break;
+        case "1":
+          activateBattleAbility(state, "horn");
+          syncHudAndDraw();
+          break;
+        case "2":
+          activateBattleAbility(state, "shield-wall");
+          syncHudAndDraw();
+          break;
+        case "3":
+          handleTriggerPower("heal-ring");
+          break;
+        case "4":
+          handleTriggerPower("arrow-volley");
+          break;
+        case "z":
+          handleSetStance("aggressive");
+          break;
+        case "x":
+          handleSetStance("battle");
+          break;
+        case "c":
+          handleSetStance("defensive");
+          break;
+        case "a":
+          selectAllPlayerCompanies(state);
+          syncHudAndDraw();
+          break;
+        default:
+          handled = false;
+      }
+      if (handled) {
         e.preventDefault();
         e.stopPropagation();
-        togglePause(state);
-        syncHudAndDraw();
-      } else if (e.key === "1" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        activateBattleAbility(state, "horn");
-        syncHudAndDraw();
-      } else if (e.key === "2" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        activateBattleAbility(state, "shield-wall");
-        syncHudAndDraw();
-      } else if (e.key === "3" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleTriggerPower("heal-ring");
-      } else if (e.key === "4" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleTriggerPower("arrow-volley");
-      } else if (lower === "z" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleSetStance("aggressive");
-      } else if (lower === "x" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleSetStance("battle");
-      } else if (lower === "c" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        handleSetStance("defensive");
-      } else if (lower === "a" && state.phase === "playing") {
-        e.preventDefault();
-        e.stopPropagation();
-        selectAllPlayerCompanies(state);
-        syncHudAndDraw();
       }
     };
 
@@ -399,16 +409,7 @@ export function BattleModal({
     // Right-click orders move, focus-fire, or assault objective immediately
     if (e.button === 2) {
       e.preventDefault();
-      const enemy = findCompanyAtPoint(state, pt, "shadow", 14);
-      const hitObjective =
-        scenario.objective.mode === "assault" &&
-        Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
-          scenario.objective.radius + 14;
-      if (enemy) {
-        issueAttackOrder(state, enemy.id);
-      } else if (hitObjective) {
-        issueAttackObjectiveOrder(state, scenario);
-      } else {
+      if (!tryAttackAtPoint(state, pt, scenario, 14)) {
         issueMoveOrder(state, pt, scenario);
       }
       syncHudAndDraw();
@@ -499,19 +500,8 @@ export function BattleModal({
       return;
     }
 
-    const enemy = findCompanyAtPoint(state, pt, "shadow", 12);
     const hasSelected = state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected);
-    const hitObjective =
-      scenario.objective.mode === "assault" &&
-      Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
-        scenario.objective.radius + 14;
-    if (enemy && hasSelected) {
-      issueAttackOrder(state, enemy.id);
-      syncHudAndDraw();
-      return;
-    }
-    if (hitObjective && hasSelected) {
-      issueAttackObjectiveOrder(state, scenario);
+    if (hasSelected && tryAttackAtPoint(state, pt, scenario, 12)) {
       syncHudAndDraw();
       return;
     }
@@ -642,7 +632,7 @@ export function BattleModal({
                     className="battle-switcher"
                     aria-label="Choose Third Age battle"
                     value={scenario.id}
-                    onChange={(e) => handleSwitchBattle(e.target.value)}
+                    onChange={(e) => onSelectBattle(e.target.value)}
                   >
                     {BATTLE_SCENARIOS.map((item) => (
                       <option key={item.id} value={item.id}>

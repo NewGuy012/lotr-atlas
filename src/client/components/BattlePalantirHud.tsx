@@ -3,6 +3,7 @@ import { ARCHETYPE_STATS, BATTLE_WORLD_HEIGHT, BATTLE_WORLD_WIDTH } from "../dat
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type { BattleAbilityId, BattlePowerId, BattleStance, Point } from "../data/types.ts";
 import { type BattleHudSnapshot, STANCE_MODIFIERS } from "../lib/battleSim.ts";
+import { clamp } from "../lib/camera.ts";
 import { PalantirOrbIcon } from "./Heraldry.tsx";
 
 export const PALANTIR_MINIMAP_SIZE = 112;
@@ -48,6 +49,18 @@ export function BattlePalantirHud({
   const primary = hud.primarySelectedCompany;
   const primaryProfile = primary ? getBattleUnitProfile(primary.unitProfileId) : null;
 
+  const tapMoveBtn = (
+    <button
+      type="button"
+      className={`battle-tapmove-btn ${tapMoveMode ? "is-active" : ""}`}
+      aria-pressed={tapMoveMode}
+      onClick={onToggleTapMove}
+      title="Enable Tap-Move so left-clicking open ground moves selected companies (helpful on trackpads)"
+    >
+      {tapMoveMode ? "Tap-Move: On" : "Tap-Move"}
+    </button>
+  );
+
   const handleMinimapPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isPlaying || (e.button !== 0 && e.button !== 2)) return;
     e.preventDefault();
@@ -55,11 +68,9 @@ export function BattlePalantirHud({
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     onMinimapOrder({
-      x: nx * BATTLE_WORLD_WIDTH,
-      y: ny * BATTLE_WORLD_HEIGHT,
+      x: clamp((e.clientX - rect.left) / rect.width, 0, 1) * BATTLE_WORLD_WIDTH,
+      y: clamp((e.clientY - rect.top) / rect.height, 0, 1) * BATTLE_WORLD_HEIGHT,
     });
   };
 
@@ -119,15 +130,7 @@ export function BattlePalantirHud({
           </div>
 
           <div className="battle-header-actions">
-            <button
-              type="button"
-              className={`battle-tapmove-btn ${tapMoveMode ? "is-active" : ""}`}
-              aria-pressed={tapMoveMode}
-              onClick={onToggleTapMove}
-              title="Enable Tap-Move so left-clicking open ground moves selected companies"
-            >
-              {tapMoveMode ? "Tap-Move: On" : "Tap-Move"}
-            </button>
+            {tapMoveBtn}
             <button
               type="button"
               className="battle-ctrl-btn battle-collapse-btn"
@@ -386,15 +389,7 @@ export function BattlePalantirHud({
                   ▼
                 </button>
               </div>
-              <button
-                type="button"
-                className={`battle-tapmove-btn ${tapMoveMode ? "is-active" : ""}`}
-                aria-pressed={tapMoveMode}
-                onClick={onToggleTapMove}
-                title="Enable Tap-Move so left-clicking open ground moves selected companies (helpful on trackpads)"
-              >
-                {tapMoveMode ? "Tap-Move: On" : "Tap-Move"}
-              </button>
+              {tapMoveBtn}
             </div>
           </div>
         </>

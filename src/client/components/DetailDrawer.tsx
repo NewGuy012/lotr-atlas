@@ -13,6 +13,7 @@ import {
 } from "../data/lore.ts";
 import type { EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { clamp } from "../lib/camera.ts";
 import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
 
 export interface ActiveBattleTacticState {
@@ -99,6 +100,23 @@ export function DetailDrawer({
 
   if (!selection) return null;
 
+  const entityChips = (
+    items: ReadonlyArray<{ id: string; name: string }>,
+    kind: "location" | "character" | "battle",
+  ): DetailChip[] =>
+    items.map((item) => ({
+      key: item.id,
+      label: item.name,
+      action: () => onSelect({ kind, id: item.id }),
+    }));
+
+  const routeChips = (routes: ReadonlyArray<{ id: string; name: string }>): DetailChip[] =>
+    routes.map((r) => ({
+      key: r.id,
+      label: r.name.split(" — ")[0] ?? r.name,
+      action: () => onStartRoute(r.id),
+    }));
+
   let vm: DetailViewModel | null = null;
 
   if (selection.kind === "location") {
@@ -125,30 +143,9 @@ export function DetailDrawer({
         primaryLabel: "Center on Map",
         onPrimary: () => onFocusPoint(loc.coords),
         groups: [
-          {
-            title: "Notable Figures",
-            chips: rel.characters.map((c) => ({
-              key: c.id,
-              label: c.name,
-              action: () => onSelect({ kind: "character", id: c.id }),
-            })),
-          },
-          {
-            title: "Battles Here",
-            chips: rel.battles.map((b) => ({
-              key: b.id,
-              label: b.name,
-              action: () => onSelect({ kind: "battle", id: b.id }),
-            })),
-          },
-          {
-            title: "Journeys Passing Through",
-            chips: rel.routes.map((r) => ({
-              key: r.id,
-              label: r.name.split(" — ")[0] ?? r.name,
-              action: () => onStartRoute(r.id),
-            })),
-          },
+          { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
+          { title: "Battles Here", chips: entityChips(rel.battles, "battle") },
+          { title: "Journeys Passing Through", chips: routeChips(rel.routes) },
         ],
       };
     }
@@ -179,30 +176,9 @@ export function DetailDrawer({
         secondaryLabel: rel.route && rel.home ? "Show Homeland" : undefined,
         onSecondary: rel.route && rel.home ? () => onFocusPoint(rel.home!.coords) : undefined,
         groups: [
-          {
-            title: "Key Locations",
-            chips: rel.locations.map((l) => ({
-              key: l.id,
-              label: l.name,
-              action: () => onSelect({ kind: "location", id: l.id }),
-            })),
-          },
-          {
-            title: "Battles Fought",
-            chips: rel.battles.map((b) => ({
-              key: b.id,
-              label: b.name,
-              action: () => onSelect({ kind: "battle", id: b.id }),
-            })),
-          },
-          {
-            title: "Journeys",
-            chips: rel.routes.map((r) => ({
-              key: r.id,
-              label: r.name.split(" — ")[0] ?? r.name,
-              action: () => onStartRoute(r.id),
-            })),
-          },
+          { title: "Key Locations", chips: entityChips(rel.locations, "location") },
+          { title: "Battles Fought", chips: entityChips(rel.battles, "battle") },
+          { title: "Journeys", chips: routeChips(rel.routes) },
         ],
       };
     }
@@ -234,14 +210,7 @@ export function DetailDrawer({
           ? () => onSelect({ kind: "location", id: rel.location!.id })
           : undefined,
         groups: [
-          {
-            title: "Key Figures Involved",
-            chips: rel.characters.map((c) => ({
-              key: c.id,
-              label: c.name,
-              action: () => onSelect({ kind: "character", id: c.id }),
-            })),
-          },
+          { title: "Key Figures Involved", chips: entityChips(rel.characters, "character") },
         ],
       };
     }
@@ -258,7 +227,7 @@ export function DetailDrawer({
   );
   const clampedPhaseIdx =
     tacticsActive && battleTactic && activeBattleTactic
-      ? Math.max(0, Math.min(battleTactic.phases.length - 1, activeBattleTactic.phaseIndex))
+      ? clamp(activeBattleTactic.phaseIndex, 0, battleTactic.phases.length - 1)
       : 0;
   const activePhase = tacticsActive && battleTactic ? battleTactic.phases[clampedPhaseIdx] : null;
 

@@ -1,5 +1,6 @@
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { MapLens, RiddlePuzzleId } from "../data/types.ts";
+import { useModalEscape } from "../hooks/useModalEscape.ts";
 import {
   AtlasToolsIcon,
   BeaconFlameIcon,
@@ -145,6 +146,11 @@ export function AtlasToolsDock({
   const extraActiveCount = activeItems.length - 1;
   const solvedCount = solvedRiddles.size;
 
+  useModalEscape(open, () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  });
+
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
 
@@ -158,21 +164,9 @@ export function AtlasToolsDock({
         setOpen(false);
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
 
     document.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKeyDown, true);
-    };
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
   const handleTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {

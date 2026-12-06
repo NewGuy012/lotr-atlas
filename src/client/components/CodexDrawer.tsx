@@ -1,7 +1,26 @@
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection } from "../data/types.ts";
 import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
+
+const TAB_TITLES: Record<CodexTab, string> = {
+  locations: "Cities & Strongholds",
+  characters: "Heroes & Foes",
+  battles: "Battles of the Third Age",
+  routes: "Follow the Fellowship Routes",
+};
+
+interface CodexCardItem {
+  key: string;
+  active: boolean;
+  className?: string;
+  factionAttr?: Faction | "shadow";
+  crest: ReactNode;
+  title: string;
+  meta: string;
+  badge?: { label: string; gold?: boolean };
+  onClick: () => void;
+}
 
 interface CodexDrawerProps {
   open: boolean;
@@ -89,17 +108,63 @@ export function CodexDrawer({
 
   const showFactionFilter = activeTab === "locations" || activeTab === "characters";
 
+  const cards: CodexCardItem[] =
+    activeTab === "locations"
+      ? filteredLocations.map((loc) => ({
+          key: loc.id,
+          active: selection?.kind === "location" && selection.id === loc.id,
+          factionAttr: loc.faction,
+          crest: <FactionCrest faction={loc.faction} size={20} />,
+          title: loc.name,
+          meta: `${loc.sindarinName ? `${loc.sindarinName} · ` : ""}${loc.region}`,
+          badge: { label: loc.kind },
+          onClick: () => onSelect({ kind: "location", id: loc.id }),
+        }))
+      : activeTab === "characters"
+        ? filteredCharacters.map((char) => ({
+            key: char.id,
+            active: selection?.kind === "character" && selection.id === char.id,
+            factionAttr: char.faction,
+            crest: <FactionCrest faction={char.faction} size={20} />,
+            title: char.name,
+            meta: `${char.race} · ${char.title}`,
+            badge: char.routeId ? { label: "Route", gold: true } : undefined,
+            onClick: () => onSelect({ kind: "character", id: char.id }),
+          }))
+        : activeTab === "battles"
+          ? filteredBattles.map((battle) => ({
+              key: battle.id,
+              active: selection?.kind === "battle" && selection.id === battle.id,
+              factionAttr: "shadow",
+              crest: <BattleSwordsIcon size={18} />,
+              title: battle.name,
+              meta: `${battle.date} · ${battle.theater}`,
+              onClick: () => onSelect({ kind: "battle", id: battle.id }),
+            }))
+          : filteredRoutes.map((route) => {
+              const active = activeRouteId === route.id;
+              return {
+                key: route.id,
+                active,
+                className: "route-card",
+                crest: (
+                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
+                  </svg>
+                ),
+                title: route.name,
+                meta: `${route.era} · ${route.stops.length} stops`,
+                badge: { label: active ? "Active" : "Follow", gold: true },
+                onClick: () => onStartRoute(route.id),
+              };
+            });
+
   return (
     <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
       <div className="drawer-header">
         <div>
           <p className="drawer-eyebrow">Lore Compendium</p>
-          <h2 className="drawer-title">
-            {activeTab === "locations" && "Cities & Strongholds"}
-            {activeTab === "characters" && "Heroes & Foes"}
-            {activeTab === "battles" && "Battles of the Third Age"}
-            {activeTab === "routes" && "Follow the Fellowship Routes"}
-          </h2>
+          <h2 className="drawer-title">{TAB_TITLES[activeTab]}</h2>
         </div>
         <button
           type="button"
@@ -127,108 +192,29 @@ export function CodexDrawer({
       )}
 
       <div className="codex-list">
-        {activeTab === "locations" &&
-          filteredLocations.map((loc) => {
-            const active = selection?.kind === "location" && selection.id === loc.id;
-            return (
-              <button
-                key={loc.id}
-                type="button"
-                className={`codex-card ${active ? "is-selected" : ""}`}
-                onClick={() => onSelect({ kind: "location", id: loc.id })}
-              >
-                <span className="codex-crest" data-faction={loc.faction}>
-                  <FactionCrest faction={loc.faction} size={20} />
-                </span>
-                <span className="codex-card-body">
-                  <span className="codex-card-title">{loc.name}</span>
-                  <span className="codex-card-meta">
-                    {loc.sindarinName ? `${loc.sindarinName} · ` : ""}
-                    {loc.region}
-                  </span>
-                </span>
-                <span className="codex-badge">{loc.kind}</span>
-              </button>
-            );
-          })}
+        {cards.map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
+            onClick={card.onClick}
+          >
+            <span className="codex-crest" data-faction={card.factionAttr}>
+              {card.crest}
+            </span>
+            <span className="codex-card-body">
+              <span className="codex-card-title">{card.title}</span>
+              <span className="codex-card-meta">{card.meta}</span>
+            </span>
+            {card.badge && (
+              <span className={`codex-badge ${card.badge.gold ? "badge-gold" : ""}`}>
+                {card.badge.label}
+              </span>
+            )}
+          </button>
+        ))}
 
-        {activeTab === "characters" &&
-          filteredCharacters.map((char) => {
-            const active = selection?.kind === "character" && selection.id === char.id;
-            return (
-              <button
-                key={char.id}
-                type="button"
-                className={`codex-card ${active ? "is-selected" : ""}`}
-                onClick={() => onSelect({ kind: "character", id: char.id })}
-              >
-                <span className="codex-crest" data-faction={char.faction}>
-                  <FactionCrest faction={char.faction} size={20} />
-                </span>
-                <span className="codex-card-body">
-                  <span className="codex-card-title">{char.name}</span>
-                  <span className="codex-card-meta">
-                    {char.race} · {char.title}
-                  </span>
-                </span>
-                {char.routeId && <span className="codex-badge badge-gold">Route</span>}
-              </button>
-            );
-          })}
-
-        {activeTab === "battles" &&
-          filteredBattles.map((battle) => {
-            const active = selection?.kind === "battle" && selection.id === battle.id;
-            return (
-              <button
-                key={battle.id}
-                type="button"
-                className={`codex-card ${active ? "is-selected" : ""}`}
-                onClick={() => onSelect({ kind: "battle", id: battle.id })}
-              >
-                <span className="codex-crest" data-faction="shadow">
-                  <BattleSwordsIcon size={18} />
-                </span>
-                <span className="codex-card-body">
-                  <span className="codex-card-title">{battle.name}</span>
-                  <span className="codex-card-meta">
-                    {battle.date} · {battle.theater}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-
-        {activeTab === "routes" &&
-          filteredRoutes.map((route) => {
-            const active = activeRouteId === route.id;
-            return (
-              <button
-                key={route.id}
-                type="button"
-                className={`codex-card route-card ${active ? "is-selected" : ""}`}
-                onClick={() => onStartRoute(route.id)}
-              >
-                <span className="codex-crest">
-                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
-                  </svg>
-                </span>
-                <span className="codex-card-body">
-                  <span className="codex-card-title">{route.name}</span>
-                  <span className="codex-card-meta">
-                    {route.era} · {route.stops.length} stops
-                  </span>
-                </span>
-                <span className="codex-badge badge-gold">{active ? "Active" : "Follow"}</span>
-              </button>
-            );
-          })}
-
-        {((activeTab === "locations" && filteredLocations.length === 0) ||
-          (activeTab === "characters" && filteredCharacters.length === 0) ||
-          (activeTab === "battles" && filteredBattles.length === 0) ||
-          (activeTab === "routes" && filteredRoutes.length === 0)) && (
+        {cards.length === 0 && (
           <p className="empty-state">No chronicles match your search in this chapter.</p>
         )}
       </div>

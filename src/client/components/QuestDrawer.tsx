@@ -14,6 +14,7 @@ import type {
   QuestNode,
   QuestStats,
 } from "../data/types.ts";
+import { clamp } from "../lib/camera.ts";
 import { FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
 
 interface QuestDrawerProps {
@@ -42,7 +43,7 @@ function MeterBar({
   value: number;
   tone: "hope" | "stealth" | "shadow";
 }) {
-  const pct = Math.max(0, Math.min(100, Math.round(value)));
+  const pct = clamp(Math.round(value), 0, 100);
   return (
     <div className={`quest-meter meter-${tone}`}>
       <div className="quest-meter-head">

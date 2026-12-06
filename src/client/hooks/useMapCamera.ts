@@ -46,6 +46,8 @@ export function useMapCamera(
   const pointersRef = useRef<Map<number, Point>>(new Map());
   const pinchDistanceRef = useRef<number | null>(null);
   const suppressClickRef = useRef(false);
+  const suppressClickTimerRef = useRef<number | null>(null);
+  const reducedMotionRef = useRef(false);
   const initializedRef = useRef(false);
 
   const cancelAnimation = useCallback(() => {
@@ -53,6 +55,28 @@ export function useMapCamera(
       cancelAnimationFrame(animFrameRef.current);
       animFrameRef.current = null;
     }
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq) {
+      reducedMotionRef.current = mq.matches;
+      const onChange = () => {
+        reducedMotionRef.current = mq.matches;
+      };
+      mq.addEventListener?.("change", onChange);
+      return () => {
+        mq.removeEventListener?.("change", onChange);
+        if (suppressClickTimerRef.current !== null) {
+          window.clearTimeout(suppressClickTimerRef.current);
+        }
+      };
+    }
+    return () => {
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+    };
   }, []);
 
   const getLiveViewport = useCallback((): Viewport => {
@@ -98,8 +122,7 @@ export function useMapCamera(
   const animateTo = useCallback(
     (target: CameraState, durationMs = 520) => {
       cancelAnimation();
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      if (reducedMotion || durationMs <= 0) {
+      if (reducedMotionRef.current || durationMs <= 0) {
         setCamera(target);
         return;
       }
@@ -141,8 +164,7 @@ export function useMapCamera(
       const vp = getLiveViewport();
       setCamera((prev) => {
         const desiredScale = targetScale ?? prev.scale;
-        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        if (reducedMotion || smoothing >= 1) {
+        if (reducedMotionRef.current || smoothing >= 1) {
           const snapped = focusMapPoint(point, vp, desiredScale, insets);
           cameraRef.current = snapped;
           return snapped;
@@ -266,7 +288,11 @@ export function useMapCamera(
       pinchDistanceRef.current = null;
     }
     if (suppressClickRef.current) {
-      window.setTimeout(() => {
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+      suppressClickTimerRef.current = window.setTimeout(() => {
+        suppressClickTimerRef.current = null;
         suppressClickRef.current = false;
       }, 0);
     }
