@@ -1,22 +1,60 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { DetailDrawer } from "./components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
+import { QuestDrawer } from "./components/QuestDrawer.tsx";
+import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
+import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import { BEACON_STATIONS } from "./data/geography.ts";
 import {
   BATTLE_BY_ID,
+  BATTLES,
   CHARACTER_BY_ID,
   LOCATION_BY_ID,
+  LOCATIONS,
   ROUTE_BY_ID,
   parseHashSelection,
 } from "./data/lore.ts";
-import type { CodexTab, Faction, Point, Selection } from "./data/types.ts";
+import {
+  INITIAL_QUEST_STATS,
+  QUEST_ENDINGS,
+  QUEST_NODE_BY_ID,
+  QUEST_START_NODE_ID,
+  resolveQuestChoice,
+} from "./data/quest.ts";
+import { TIMELINE_MAX_DAY } from "./data/timeline.ts";
+import type {
+  AtlasToast,
+  CodexTab,
+  Faction,
+  MapLens,
+  Point,
+  QuestChoice,
+  QuestFlag,
+  QuestStats,
+  RiddlePuzzleId,
+  Selection,
+  TimelinePartyId,
+  TimelineSpeed,
+} from "./data/types.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
+import { MiddleEarthAudioEngine } from "./lib/audio.ts";
 import type { FocusInsets } from "./lib/camera.ts";
 import { interpolateStops } from "./lib/route.ts";
+import {
+  evaluateTimelineSnapshot,
+  getTimelinePlaybackRate,
+} from "./lib/timeline.ts";
 
 const STOP_SPEED = 0.55; // Stops traversed per second during route playback.
+const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
+const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
+
+const VALID_ENDING_IDS = new Set(QUEST_ENDINGS.map((e) => e.id));
+const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark"]);
 
 function isReloadNavigation(): boolean {
   if (typeof window === "undefined") return false;
@@ -26,11 +64,43 @@ function isReloadNavigation(): boolean {
   return navEntry?.type === "reload";
 }
 
+function loadStoredSet<T extends string>(key: string, validIds: Set<string>): Set<T> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((item): item is T => typeof item === "string" && validIds.has(item)));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveStoredSet(key: string, values: ReadonlySet<string>): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(Array.from(values)));
+  } catch {
+    // Ignore storage quota or private mode restrictions
+  }
+}
+
+interface QuestHistoryEntry {
+  nodeId: string;
+  stats: QuestStats;
+  flags: QuestFlag[];
+}
+
 export function App() {
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
   const followScaleRef = useRef<number | null>(null);
   const routeProgressRef = useRef(0);
   const followCameraRef = useRef(true);
+  const audioRef = useRef<MiddleEarthAudioEngine | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const beaconTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CodexTab>("locations");
@@ -39,6 +109,9 @@ export function App() {
   const [showTopography, setShowTopography] = useState(true);
   const [showBattles, setShowBattles] = useState(true);
   const [ambientFx, setAmbientFx] = useState(true);
+  const [mapLens, setMapLens] = useState<MapLens>("parchment");
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [toast, setToast] = useState<AtlasToast | null>(null);
 
   const [selection, setSelection] = useState<Selection>(() => {
     if (typeof window === "undefined" || isReloadNavigation()) return null;
@@ -47,11 +120,77 @@ export function App() {
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
 
+  // Single-route playback state
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [routeProgress, setRouteProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [followCamera, setFollowCamera] = useState(true);
   followCameraRef.current = followCamera;
+
+  // Synchronized War of the Ring Timeline state
+  const [timelineOpen, setTimelineOpen] = useState(false);
+  const [timelineDay, setTimelineDay] = useState(0);
+  const timelineDayRef = useRef(0);
+  const [timelinePlaying, setTimelinePlaying] = useState(false);
+  const [timelineSpeed, setTimelineSpeed] = useState<TimelineSpeed>(1);
+  const [focusParty, setFocusParty] = useState<TimelinePartyId | "all">("all");
+  const focusPartyRef = useRef(focusParty);
+  focusPartyRef.current = focusParty;
+  const lastCrossedMilestoneDayRef = useRef<number>(-1);
+
+  // Choose Your Path Quest state
+  const [questOpen, setQuestOpen] = useState(false);
+  const [questNodeId, setQuestNodeId] = useState<string>(QUEST_START_NODE_ID);
+  const [questStats, setQuestStats] = useState<QuestStats>(INITIAL_QUEST_STATS);
+  const [questFlags, setQuestFlags] = useState<Set<QuestFlag>>(() => new Set());
+  const [questHistory, setQuestHistory] = useState<QuestHistoryEntry[]>([]);
+  const [hoveredChoiceId, setHoveredChoiceId] = useState<string | null>(null);
+  const [unlockedEndings, setUnlockedEndings] = useState<Set<string>>(() =>
+    loadStoredSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS),
+  );
+
+  // Riddles & Beacons & Living Map Easter Eggs
+  const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
+  const [solvedRiddles, setSolvedRiddles] = useState<Set<RiddlePuzzleId>>(() =>
+    loadStoredSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS),
+  );
+  const [beaconLitCount, setBeaconLitCount] = useState(0);
+  const [shipSailing, setShipSailing] = useState(false);
+  const [volcanoErupting, setVolcanoErupting] = useState(false);
+  const [compassSpinning, setCompassSpinning] = useState(false);
+  const [smokePuffing, setSmokePuffing] = useState(false);
+  const [eaglesSoaring, setEaglesSoaring] = useState(false);
+
+  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
+    if (typeof window === "undefined") return 0;
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const showToast = useCallback(
+    (title: string, message: string, tone: AtlasToast["tone"] = "gold", ms = 3800) => {
+      if (typeof window === "undefined") return;
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({ id: Date.now(), title, message, tone });
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, ms);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+      if (beaconTimerRef.current !== null) window.clearInterval(beaconTimerRef.current);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      audioRef.current?.dispose();
+    };
+  }, []);
 
   const {
     viewport,
@@ -68,6 +207,10 @@ export function App() {
         followCameraRef.current = false;
         setFollowCamera(false);
       }
+      if (focusPartyRef.current !== "all") {
+        focusPartyRef.current = "all";
+        setFocusParty("all");
+      }
     },
     onUserZoom: () => {
       followScaleRef.current = null;
@@ -77,20 +220,72 @@ export function App() {
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
 
+  // Update optional procedural audio soundscape when camera center or map lens shifts
+  useEffect(() => {
+    if (!audioEnabled || !audioRef.current) return;
+    const centerPoint: Point = {
+      x: (viewport.width / 2 - camera.x) / camera.scale,
+      y: (viewport.height / 2 - camera.y) / camera.scale,
+    };
+    audioRef.current.updateEnvironment(centerPoint, mapLens);
+  }, [audioEnabled, camera.x, camera.y, camera.scale, viewport.width, viewport.height, mapLens]);
+
+  const handleToggleAudio = useCallback(async () => {
+    if (!audioRef.current) {
+      audioRef.current = new MiddleEarthAudioEngine();
+    }
+    const next = !audioEnabled;
+    setAudioEnabled(next);
+    await audioRef.current.setEnabled(next);
+    if (next) {
+      const centerPoint: Point = {
+        x: (viewport.width / 2 - camera.x) / camera.scale,
+        y: (viewport.height / 2 - camera.y) / camera.scale,
+      };
+      audioRef.current.updateEnvironment(centerPoint, mapLens);
+      audioRef.current.playSfx("parchment");
+      showToast("Ambient Soundscape On", "Pan across realms to hear Middle-earth shift around you.");
+    }
+  }, [audioEnabled, viewport.width, viewport.height, camera.x, camera.y, camera.scale, mapLens, showToast]);
+
   const activeRoute = useMemo(
     () => (activeRouteId ? ROUTE_BY_ID.get(activeRouteId) ?? null : null),
     [activeRouteId],
   );
 
+  const timelineSnapshot = useMemo(
+    () => (timelineOpen ? evaluateTimelineSnapshot(timelineDay) : null),
+    [timelineOpen, timelineDay],
+  );
+
+  const currentQuestNode = useMemo(
+    () => QUEST_NODE_BY_ID.get(questNodeId) ?? QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!,
+    [questNodeId],
+  );
+
+  const questTrailPoints = useMemo(
+    () => [
+      ...questHistory.map(
+        (entry) => (QUEST_NODE_BY_ID.get(entry.nodeId) ?? currentQuestNode).coords,
+      ),
+      currentQuestNode.coords,
+    ],
+    [questHistory, currentQuestNode],
+  );
+
   const getInsets = useCallback(
-    (hasDetail: boolean, _hasRoute: boolean, hasCodex = codexOpen): FocusInsets => {
+    (hasRightDrawer: boolean, hasBottomBar: boolean, hasCodex = codexOpen): FocusInsets => {
       const wide = viewport.width >= 980;
-      const bottomDrawer = !wide && (hasDetail || hasCodex);
+      const bottomDrawer = !wide && (hasRightDrawer || hasCodex);
       return {
         top: 16,
         left: wide && hasCodex ? 356 : 16,
-        right: wide && hasDetail ? 412 : 16,
-        bottom: bottomDrawer ? Math.round(viewport.height * 0.58) : 16,
+        right: wide && hasRightDrawer ? 412 : 16,
+        bottom: bottomDrawer
+          ? Math.round(viewport.height * 0.58)
+          : hasBottomBar
+            ? 150
+            : 16,
       };
     },
     [viewport.width, viewport.height, codexOpen],
@@ -101,9 +296,13 @@ export function App() {
   const focusPoint = useCallback(
     (pt: Point, minScale = 1.58) => {
       const targetScale = Math.max(camera.scale, minScale);
-      flyToPoint(pt, targetScale, getInsets(Boolean(selection), Boolean(activeRoute)));
+      flyToPoint(
+        pt,
+        targetScale,
+        getInsets(Boolean(selection) || questOpen, Boolean(activeRoute) || timelineOpen),
+      );
     },
-    [camera.scale, flyToPoint, getInsets, selection, activeRoute],
+    [camera.scale, flyToPoint, getInsets, selection, questOpen, activeRoute, timelineOpen],
   );
 
   const handleSelect = useCallback(
@@ -111,8 +310,12 @@ export function App() {
       setSelection(next);
       if (!next) return;
 
-      const wasRouteOpen = Boolean(activeRoute);
+      audioRef.current?.playSfx("parchment");
+      const hadBottomBar = Boolean(activeRoute) || timelineOpen;
       setCodexOpen(false);
+      setQuestOpen(false);
+      setTimelinePlaying(false);
+      setTimelineOpen(false);
       setIsPlaying(false);
       setActiveRouteId(null);
 
@@ -132,13 +335,13 @@ export function App() {
         }
       };
 
-      if (wasRouteOpen) {
+      if (hadBottomBar) {
         requestAnimationFrame(focusSelection);
       } else {
         focusSelection();
       }
     },
-    [activeRoute, getInsets, flyToPoint],
+    [activeRoute, timelineOpen, getInsets, flyToPoint],
   );
 
   // Reset URL hash back to home on page reload.
@@ -154,6 +357,9 @@ export function App() {
       setSelection(parsed);
       if (parsed) {
         setCodexOpen(false);
+        setQuestOpen(false);
+        setTimelinePlaying(false);
+        setTimelineOpen(false);
         setIsPlaying(false);
         setActiveRouteId(null);
       }
@@ -163,33 +369,41 @@ export function App() {
   }, []);
 
   const handleGoHome = useCallback(() => {
-    const wasRouteOpen = Boolean(activeRouteId);
+    const hadBottomBar = Boolean(activeRouteId) || timelineOpen;
     setCodexOpen(false);
     setSelection(null);
+    setQuestOpen(false);
+    setTimelinePlaying(false);
+    setTimelineOpen(false);
     setIsPlaying(false);
     setActiveRouteId(null);
     routeProgressRef.current = 0;
     setRouteProgress(0);
     setSearchQuery("");
     setFactionFilter("all");
+    setMapLens("parchment");
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    if (wasRouteOpen) {
+    if (hadBottomBar) {
       requestAnimationFrame(() => resetView());
     } else {
       resetView();
     }
-  }, [activeRouteId, resetView]);
+  }, [activeRouteId, timelineOpen, resetView]);
 
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
+      audioRef.current?.playSfx("parchment");
       if (codexOpen && activeTab === tab) {
         setCodexOpen(false);
       } else {
         setActiveTab(tab);
         setCodexOpen(true);
         setSelection(null);
+        setQuestOpen(false);
+        setTimelinePlaying(false);
+        setTimelineOpen(false);
         setIsPlaying(false);
         setActiveRouteId(null);
       }
@@ -197,12 +411,58 @@ export function App() {
     [codexOpen, activeTab],
   );
 
+  const handleToggleTimeline = useCallback(() => {
+    audioRef.current?.playSfx("parchment");
+    if (timelineOpen) {
+      setTimelinePlaying(false);
+      setTimelineOpen(false);
+      return;
+    }
+    setCodexOpen(false);
+    setSelection(null);
+    setQuestOpen(false);
+    setIsPlaying(false);
+    setActiveRouteId(null);
+    setTimelineOpen(true);
+    setFocusParty("all");
+    focusPartyRef.current = "all";
+    lastCrossedMilestoneDayRef.current = -1;
+    if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.5) {
+      timelineDayRef.current = 0;
+      setTimelineDay(0);
+    }
+    setTimelinePlaying(true);
+    requestAnimationFrame(() => resetView());
+  }, [timelineOpen, resetView]);
+
+  const handleToggleQuest = useCallback(() => {
+    audioRef.current?.playSfx("parchment");
+    if (questOpen) {
+      setQuestOpen(false);
+      return;
+    }
+    setCodexOpen(false);
+    setSelection(null);
+    setTimelinePlaying(false);
+    setTimelineOpen(false);
+    setIsPlaying(false);
+    setActiveRouteId(null);
+    setQuestOpen(true);
+    requestAnimationFrame(() => {
+      const node = QUEST_NODE_BY_ID.get(questNodeId) ?? QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+      flyToPoint(node.coords, Math.max(cameraScaleRef.current, 1.48), getInsets(true, false, false));
+    });
+  }, [questOpen, questNodeId, flyToPoint, getInsets]);
+
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
       if (value.trim() && !codexOpen) {
         setCodexOpen(true);
         setSelection(null);
+        setQuestOpen(false);
+        setTimelinePlaying(false);
+        setTimelineOpen(false);
         setIsPlaying(false);
         setActiveRouteId(null);
       }
@@ -210,22 +470,23 @@ export function App() {
     [codexOpen],
   );
 
-  const handleStartRoute = useCallback(
-    (routeId: string) => {
-      const route = ROUTE_BY_ID.get(routeId);
-      if (!route || route.stops.length === 0) return;
-      setCodexOpen(false);
-      setSelection(null);
-      setActiveRouteId(route.id);
-      routeProgressRef.current = 0;
-      setRouteProgress(0);
-      setIsPlaying(true);
-      followCameraRef.current = true;
-      setFollowCamera(true);
-      followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
-    },
-    [],
-  );
+  const handleStartRoute = useCallback((routeId: string) => {
+    const route = ROUTE_BY_ID.get(routeId);
+    if (!route || route.stops.length === 0) return;
+    audioRef.current?.playSfx("parchment");
+    setCodexOpen(false);
+    setSelection(null);
+    setQuestOpen(false);
+    setTimelinePlaying(false);
+    setTimelineOpen(false);
+    setActiveRouteId(route.id);
+    routeProgressRef.current = 0;
+    setRouteProgress(0);
+    setIsPlaying(true);
+    followCameraRef.current = true;
+    setFollowCamera(true);
+    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+  }, []);
 
   const handleStepTo = useCallback(
     (index: number) => {
@@ -247,7 +508,7 @@ export function App() {
     [activeRoute, flyToPoint],
   );
 
-  // Advance route playback smoothly and track the moving traveler when Camera Follow is active.
+  // Single-route animation loop
   useEffect(() => {
     if (!activeRoute || !isPlaying) return;
     const maxStep = activeRoute.stops.length - 1;
@@ -299,6 +560,318 @@ export function App() {
     return () => cancelAnimationFrame(frameId);
   }, [activeRoute, isPlaying, followPoint, flyToPoint]);
 
+  // Synchronized War of the Ring Timeline animation loop
+  useEffect(() => {
+    if (!timelineOpen || !timelinePlaying) return;
+    let lastTime = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const prevDay = timelineDayRef.current;
+      const rate = getTimelinePlaybackRate(prevDay, timelineSpeed);
+      const nextDay = Math.min(TIMELINE_MAX_DAY, prevDay + dt * rate);
+      timelineDayRef.current = nextDay;
+      setTimelineDay(nextDay);
+
+      if (prevDay < 164 && nextDay >= 164 && lastCrossedMilestoneDayRef.current < 164) {
+        lastCrossedMilestoneDayRef.current = 164;
+        audioRef.current?.playSfx("beacon", 4);
+      } else if (prevDay < 182 && nextDay >= 182 && lastCrossedMilestoneDayRef.current < 182) {
+        lastCrossedMilestoneDayRef.current = 182;
+        audioRef.current?.playSfx("ending-victory");
+      }
+
+      if (focusPartyRef.current !== "all") {
+        const snap = evaluateTimelineSnapshot(nextDay);
+        const target = snap.parties.find((p) => p.id === focusPartyRef.current);
+        if (target) {
+          const insets = getInsetsRef.current(false, true, false);
+          const alpha = 1 - Math.exp(-dt * 5.2);
+          followPoint(target.point, insets, alpha, Math.max(cameraScaleRef.current, 1.45));
+        }
+      }
+
+      if (nextDay >= TIMELINE_MAX_DAY) {
+        setTimelinePlaying(false);
+        return;
+      }
+
+      frameId = requestAnimationFrame(tick);
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [timelineOpen, timelinePlaying, timelineSpeed, followPoint]);
+
+  const handleSeekTimelineDay = useCallback(
+    (day: number) => {
+      const clamped = Math.max(0, Math.min(TIMELINE_MAX_DAY, day));
+      setTimelinePlaying(false);
+      timelineDayRef.current = clamped;
+      setTimelineDay(clamped);
+      if (focusPartyRef.current !== "all") {
+        const snap = evaluateTimelineSnapshot(clamped);
+        const party = snap.parties.find((p) => p.id === focusPartyRef.current);
+        if (party) {
+          flyToPoint(
+            party.point,
+            Math.max(cameraScaleRef.current, 1.48),
+            getInsetsRef.current(false, true, false),
+            440,
+          );
+        }
+      }
+    },
+    [flyToPoint],
+  );
+
+  const handleFocusParty = useCallback(
+    (party: TimelinePartyId | "all") => {
+      focusPartyRef.current = party;
+      setFocusParty(party);
+      if (party === "all") {
+        resetView();
+      } else {
+        const snap = evaluateTimelineSnapshot(timelineDayRef.current);
+        const target = snap.parties.find((p) => p.id === party);
+        if (target) {
+          flyToPoint(
+            target.point,
+            Math.max(cameraScaleRef.current, 1.48),
+            getInsetsRef.current(false, true, false),
+            480,
+          );
+        }
+      }
+    },
+    [flyToPoint, resetView],
+  );
+
+  // Choose Your Path Quest handlers
+  const handleQuestChoice = useCallback(
+    (choice: QuestChoice) => {
+      setHoveredChoiceId(null);
+      setQuestHistory((prev) => [
+        ...prev,
+        { nodeId: questNodeId, stats: questStats, flags: Array.from(questFlags) },
+      ]);
+
+      const resolved = resolveQuestChoice(choice, questStats, questFlags);
+      setQuestNodeId(resolved.nextNodeId);
+      setQuestStats(resolved.nextStats);
+      setQuestFlags(resolved.nextFlags);
+
+      const nextNode = QUEST_NODE_BY_ID.get(resolved.nextNodeId);
+      if (nextNode) {
+        flyToPoint(
+          nextNode.coords,
+          Math.max(cameraScaleRef.current, 1.52),
+          getInsetsRef.current(true, false, false),
+          540,
+        );
+        if (nextNode.ending) {
+          audioRef.current?.playSfx(
+            nextNode.ending.tone === "shadow" ? "ending-shadow" : "ending-victory",
+          );
+          setUnlockedEndings((prev) => {
+            const nextSet = new Set(prev);
+            nextSet.add(nextNode.ending!.id);
+            saveStoredSet(QUEST_ENDINGS_STORAGE_KEY, nextSet);
+            return nextSet;
+          });
+          showToast(
+            `Ending Unlocked: ${nextNode.ending.title}`,
+            nextNode.ending.subtitle,
+            nextNode.ending.tone === "shadow" ? "crimson" : "gold",
+          );
+        } else {
+          audioRef.current?.playSfx("quest-choice");
+        }
+      }
+    },
+    [questNodeId, questStats, questFlags, flyToPoint, showToast],
+  );
+
+  const handleQuestRewind = useCallback(() => {
+    setQuestHistory((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1]!;
+      setQuestNodeId(last.nodeId);
+      setQuestStats(last.stats);
+      setQuestFlags(new Set(last.flags));
+      const node = QUEST_NODE_BY_ID.get(last.nodeId);
+      if (node) {
+        flyToPoint(
+          node.coords,
+          Math.max(cameraScaleRef.current, 1.48),
+          getInsetsRef.current(true, false, false),
+          450,
+        );
+      }
+      audioRef.current?.playSfx("parchment");
+      return prev.slice(0, -1);
+    });
+  }, [flyToPoint]);
+
+  const handleQuestRestart = useCallback(() => {
+    audioRef.current?.playSfx("parchment");
+    setQuestHistory([]);
+    setQuestNodeId(QUEST_START_NODE_ID);
+    setQuestStats(INITIAL_QUEST_STATS);
+    setQuestFlags(new Set());
+    const startNode = QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+    flyToPoint(startNode.coords, 1.52, getInsetsRef.current(true, false, false), 520);
+  }, [flyToPoint]);
+
+  // Interactive Beacons of Gondor chain sequence
+  const handleTriggerBeacons = useCallback(() => {
+    if (beaconTimerRef.current !== null) {
+      window.clearInterval(beaconTimerRef.current);
+      beaconTimerRef.current = null;
+    }
+
+    setAmbientFx(true);
+    let step = 1;
+    setBeaconLitCount(1);
+    audioRef.current?.playSfx("beacon", 0);
+    flyToPoint(
+      BEACON_STATIONS[0]!,
+      Math.max(cameraScaleRef.current, 1.62),
+      getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
+      520,
+    );
+    showToast("Minas Tirith Calls for Aid!", "Lighting the seven warning beacons of the White Mountains...");
+
+    beaconTimerRef.current = window.setInterval(() => {
+      step += 1;
+      if (step <= BEACON_STATIONS.length) {
+        setBeaconLitCount(step);
+        audioRef.current?.playSfx("beacon", step - 1);
+        const station = BEACON_STATIONS[step - 1];
+        if (station && (step === 4 || step === BEACON_STATIONS.length)) {
+          flyToPoint(
+            station,
+            Math.max(cameraScaleRef.current, 1.56),
+            getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
+            650,
+          );
+        }
+        if (step === BEACON_STATIONS.length) {
+          audioRef.current?.playSfx("rohan-horn");
+          showToast(
+            "The Beacons Are Lit!",
+            "From Amon Dîn to Halifirien—Rohan will answer Gondor's call.",
+          );
+          if (beaconTimerRef.current !== null) {
+            window.clearInterval(beaconTimerRef.current);
+            beaconTimerRef.current = null;
+          }
+          scheduleTimer(() => setBeaconLitCount(0), 5200);
+        }
+      }
+    }, 360);
+  }, [flyToPoint, questOpen, activeRoute, timelineOpen, scheduleTimer, showToast]);
+
+  // Living Map Easter Eggs
+  const handleTriggerShip = useCallback(() => {
+    setShipSailing(true);
+    audioRef.current?.playSfx("ship");
+    showToast(
+      "White Ship of Mithlond",
+      "A swan-ship slips from Círdan's pier along the Straight Road into Belegaer.",
+      "moon",
+    );
+    scheduleTimer(() => setShipSailing(false), 3800);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerVolcano = useCallback(() => {
+    setVolcanoErupting(true);
+    audioRef.current?.playSfx("volcano");
+    showToast(
+      "Orodruin Roars!",
+      "Ash and molten embers burst above the Cracks of Doom in Gorgoroth.",
+      "crimson",
+    );
+    scheduleTimer(() => setVolcanoErupting(false), 2100);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerSmoke = useCallback(() => {
+    setSmokePuffing(true);
+    audioRef.current?.playSfx("smoke");
+    showToast("Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door.");
+    scheduleTimer(() => setSmokePuffing(false), 2400);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerEagles = useCallback(() => {
+    setEaglesSoaring(true);
+    audioRef.current?.playSfx("eagles");
+    showToast("The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains.");
+    scheduleTimer(() => setEaglesSoaring(false), 3200);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerCompass = useCallback(() => {
+    setCompassSpinning(true);
+    audioRef.current?.playSfx("compass");
+    scheduleTimer(() => setCompassSpinning(false), 950);
+
+    const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
+      ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
+      ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
+    ].filter((item) => !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id));
+
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      handleSelect(pick.sel);
+      showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
+    }
+  }, [handleSelect, scheduleTimer, showToast]);
+
+  const handleToggleLens = useCallback(
+    (target: "moon" | "ring") => {
+      setMapLens((prev) => {
+        const next: MapLens = prev === target ? "parchment" : target;
+        audioRef.current?.playSfx("parchment");
+        if (next === "moon") {
+          showToast(
+            "Moon-Letters Revealed",
+            "Crescent moonlight illuminates hidden passes and silver runes across Middle-earth.",
+            "moon",
+          );
+        } else if (next === "ring") {
+          showToast(
+            "The Wraith-World",
+            "You slip on the One Ring—Sauron's Lidless Eye turns toward your pointer.",
+            "crimson",
+          );
+        }
+        return next;
+      });
+    },
+    [showToast],
+  );
+
+  const handleSolveRiddle = useCallback(
+    (id: RiddlePuzzleId) => {
+      setSolvedRiddles((prev) => {
+        const next = new Set(prev);
+        next.add(id);
+        saveStoredSet(RIDDLES_STORAGE_KEY, next);
+        return next;
+      });
+      if (id === "doors-of-durin") {
+        audioRef.current?.playSfx("durin-open");
+        showToast("Mellon!", "The West-gate of Khazad-dûm swings open in silver starlight.", "moon");
+      } else {
+        audioRef.current?.playSfx("riddle-correct");
+        showToast("Riddle-Master!", "You outwitted Gollum beneath the Misty Mountains.");
+      }
+    },
+    [showToast],
+  );
+
   const currentRouteStep = useMemo(() => {
     if (!activeRoute) return 0;
     return interpolateStops(activeRoute.stops, routeProgress).stopIndex;
@@ -338,6 +911,16 @@ export function App() {
     setIsPlaying((prev) => !prev);
   }, [activeRoute, isPlaying]);
 
+  const handleToggleTimelinePlay = useCallback(() => {
+    if (!timelineOpen) return;
+    if (!timelinePlaying && timelineDayRef.current >= TIMELINE_MAX_DAY - 0.1) {
+      timelineDayRef.current = 0;
+      setTimelineDay(0);
+      lastCrossedMilestoneDayRef.current = -1;
+    }
+    setTimelinePlaying((p) => !p);
+  }, [timelineOpen, timelinePlaying]);
+
   // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -349,67 +932,108 @@ export function App() {
       }
 
       if (e.key === "Escape") {
-        if (selection) setSelection(null);
-        else if (activeRouteId) {
+        if (activeRiddle) {
+          setActiveRiddle(null);
+        } else if (selection) {
+          setSelection(null);
+        } else if (questOpen) {
+          setQuestOpen(false);
+        } else if (timelineOpen) {
+          setTimelinePlaying(false);
+          setTimelineOpen(false);
+        } else if (activeRouteId) {
           setIsPlaying(false);
           setActiveRouteId(null);
         } else if (codexOpen) {
           setCodexOpen(false);
+        } else if (mapLens !== "parchment") {
+          setMapLens("parchment");
         }
       } else if (e.key === " " && activeRoute) {
         e.preventDefault();
         handleTogglePlay();
+      } else if (e.key === " " && timelineOpen) {
+        e.preventDefault();
+        handleToggleTimelinePlay();
       } else if (e.key === "ArrowRight" && activeRoute) {
         handleStepTo(currentRouteStep + 1);
       } else if (e.key === "ArrowLeft" && activeRoute) {
         handleStepTo(currentRouteStep - 1);
+      } else if (e.key === "ArrowRight" && timelineOpen) {
+        handleSeekTimelineDay(timelineDayRef.current + 5);
+      } else if (e.key === "ArrowLeft" && timelineOpen) {
+        handleSeekTimelineDay(timelineDayRef.current - 5);
       } else if (e.key === "+" || e.key === "=") {
         zoomBy(1.25);
       } else if (e.key === "-") {
         zoomBy(0.8);
       } else if (e.key === "0") {
         resetView();
+      } else if (e.key.toLowerCase() === "m") {
+        handleToggleLens("moon");
+      } else if (e.key.toLowerCase() === "r") {
+        handleToggleLens("ring");
+      } else if (e.key.toLowerCase() === "b") {
+        handleTriggerBeacons();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    activeRiddle,
     selection,
+    questOpen,
+    timelineOpen,
     activeRouteId,
     codexOpen,
+    mapLens,
     activeRoute,
     handleTogglePlay,
+    handleToggleTimelinePlay,
     handleStepTo,
+    handleSeekTimelineDay,
     currentRouteStep,
     zoomBy,
     resetView,
+    handleToggleLens,
+    handleTriggerBeacons,
   ]);
 
   const mainClassName = [
     "atlas-main",
     codexOpen ? "has-codex" : "",
-    selection ? "has-detail" : "",
-    activeRoute ? "has-active-route" : "",
+    selection || questOpen ? "has-detail" : "",
+    questOpen ? "has-quest" : "",
+    activeRoute || timelineOpen ? "has-active-route" : "",
+    timelineOpen ? "has-timeline" : "",
+    mapLens === "moon" ? "lens-moon" : "",
+    mapLens === "ring" ? "lens-ring" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell lens-${mapLens}`}>
       <TopBar
         activeTab={activeTab}
         codexOpen={codexOpen}
+        timelineOpen={timelineOpen}
+        questOpen={questOpen}
         searchQuery={searchQuery}
         showBattles={showBattles}
         showTopography={showTopography}
         ambientFx={ambientFx}
+        audioEnabled={audioEnabled}
         onGoHome={handleGoHome}
         onSelectTab={handleSelectTab}
+        onToggleTimeline={handleToggleTimeline}
+        onToggleQuest={handleToggleQuest}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
         onToggleTopography={() => setShowTopography((v) => !v)}
         onToggleAmbientFx={() => setAmbientFx((v) => !v)}
+        onToggleAudio={handleToggleAudio}
       />
 
       <main className={mainClassName}>
@@ -417,19 +1041,78 @@ export function App() {
           svgRef={mapSvgRef}
           camera={camera}
           selection={selection}
+          lens={mapLens}
           showBattles={showBattles}
           showTopography={showTopography}
           ambientFx={ambientFx}
           activeRoute={activeRoute}
           routeProgress={routeProgress}
+          timelineSnapshot={timelineSnapshot}
+          focusParty={focusParty}
+          questOverlay={
+            questOpen
+              ? {
+                  currentNode: currentQuestNode,
+                  trailPoints: questTrailPoints,
+                  flags: questFlags,
+                  hoveredChoiceId,
+                  onChoose: handleQuestChoice,
+                }
+              : null
+          }
+          beaconLitCount={beaconLitCount}
+          easterEggs={{
+            shipSailing,
+            volcanoErupting,
+            compassSpinning,
+            smokePuffing,
+            eaglesSoaring,
+            durinSolved: solvedRiddles.has("doors-of-durin"),
+            gollumSolved: solvedRiddles.has("riddles-in-the-dark"),
+          }}
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
           onSelectRouteStop={handleStepTo}
+          onSelectTimelineParty={handleFocusParty}
+          onTriggerBeacons={handleTriggerBeacons}
+          onTriggerShip={handleTriggerShip}
+          onTriggerVolcano={handleTriggerVolcano}
+          onTriggerCompass={handleTriggerCompass}
+          onTriggerSmoke={handleTriggerSmoke}
+          onTriggerEagles={handleTriggerEagles}
+          onOpenRiddle={(id) => {
+            audioRef.current?.playSfx("parchment");
+            setActiveRiddle(id);
+          }}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={resetView}
           handlers={handlers}
         />
+
+        <AtlasToolsDock
+          lens={mapLens}
+          beaconsLighting={beaconLitCount > 0}
+          solvedRiddles={solvedRiddles}
+          onToggleLens={handleToggleLens}
+          onTriggerBeacons={handleTriggerBeacons}
+          onOpenRiddle={(id) => {
+            audioRef.current?.playSfx("parchment");
+            setActiveRiddle(id);
+          }}
+        />
+
+        {toast && (
+          <div
+            key={toast.id}
+            className={`atlas-toast parchment-panel tone-${toast.tone ?? "gold"}`}
+            role="status"
+            aria-live="polite"
+          >
+            <strong className="atlas-toast-title">{toast.title}</strong>
+            <span className="atlas-toast-msg">{toast.message}</span>
+          </div>
+        )}
 
         <CodexDrawer
           open={codexOpen}
@@ -451,6 +1134,21 @@ export function App() {
           onStartRoute={handleStartRoute}
           onClose={() => setSelection(null)}
         />
+
+        <QuestDrawer
+          open={questOpen}
+          node={currentQuestNode}
+          stats={questStats}
+          flags={questFlags}
+          historyLength={questHistory.length}
+          unlockedEndings={unlockedEndings}
+          hoveredChoiceId={hoveredChoiceId}
+          onHoverChoice={setHoveredChoiceId}
+          onChoose={handleQuestChoice}
+          onRewind={handleQuestRewind}
+          onRestart={handleQuestRestart}
+          onClose={() => setQuestOpen(false)}
+        />
       </main>
 
       {activeRoute && (
@@ -469,6 +1167,35 @@ export function App() {
           }}
         />
       )}
+
+      {timelineOpen && timelineSnapshot && (
+        <TimelineBar
+          snapshot={timelineSnapshot}
+          isPlaying={timelinePlaying}
+          speed={timelineSpeed}
+          focusParty={focusParty}
+          onTogglePlay={handleToggleTimelinePlay}
+          onSeekDay={handleSeekTimelineDay}
+          onChangeSpeed={setTimelineSpeed}
+          onFocusParty={handleFocusParty}
+          onSelectEntity={handleSelect}
+          onClose={() => {
+            setTimelinePlaying(false);
+            setTimelineOpen(false);
+          }}
+        />
+      )}
+
+      <RiddleModal
+        open={Boolean(activeRiddle)}
+        puzzleId={activeRiddle ?? "doors-of-durin"}
+        solvedPuzzles={solvedRiddles}
+        onSwitchPuzzle={(id) => setActiveRiddle(id)}
+        onSolvePuzzle={handleSolveRiddle}
+        onCorrectAttempt={() => audioRef.current?.playSfx("riddle-correct")}
+        onWrongAttempt={() => audioRef.current?.playSfx("riddle-wrong")}
+        onClose={() => setActiveRiddle(null)}
+      />
     </div>
   );
 }

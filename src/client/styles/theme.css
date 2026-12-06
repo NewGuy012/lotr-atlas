@@ -1313,14 +1313,24 @@ input {
   .beacon-flame,
   .ambient-mist,
   .route-trail-active,
-  .pin-pulse-ring {
+  .pin-pulse-ring,
+  .moon-star,
+  .eye-corona-pulse,
+  .map-stage.is-tremor .map-svg,
+  .white-ship.is-sailing .white-ship-hull,
+  .bag-end-smoke.is-puffing .smoke-ring,
+  .eagles-eyrie.is-soaring .eagle-pair,
+  .compass-rose.is-spinning .compass-needle {
     animation: none;
   }
 
   .map-controls,
+  .atlas-tools-dock,
   .follow-toggle,
   .folio-plate-img,
-  .folio-plate-zoom-hint {
+  .folio-plate-zoom-hint,
+  .durin-door-left,
+  .durin-door-right {
     transition: none;
   }
 
@@ -1330,11 +1340,1155 @@ input {
   }
 }
 
+/* ─── Experience Tabs & Floating Tools Dock ─────────────────────────────────── */
+
+.experience-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 186, 89, 0.34);
+  background: rgba(18, 12, 8, 0.72);
+  flex-shrink: 0;
+}
+
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(246, 234, 208, 0.9);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mode-pill:hover {
+  color: var(--gold-bright);
+  background: rgba(228, 186, 89, 0.14);
+}
+
+.mode-pill.is-active {
+  background: linear-gradient(180deg, #b88424 0%, #865a12 100%);
+  border-color: rgba(255, 229, 152, 0.8);
+  color: #fffaf0;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+.atlas-tools-dock {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  transition: right 0.18s ease;
+}
+
+@media (min-width: 980px) {
+  .atlas-main.has-detail .atlas-tools-dock {
+    right: 416px;
+  }
+}
+
+.tools-dock-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(228, 186, 89, 0.45);
+  background: rgba(29, 20, 14, 0.94);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+}
+
+.dock-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(246, 234, 208, 0.86);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.dock-tool-btn:hover {
+  background: rgba(255, 245, 224, 0.1);
+  color: #fff6e0;
+}
+
+.dock-tool-btn.is-active {
+  border-color: rgba(228, 186, 89, 0.65);
+  background: rgba(182, 134, 39, 0.25);
+  color: var(--gold-bright);
+}
+
+.dock-tool-btn.is-moon.is-active {
+  border-color: rgba(152, 202, 255, 0.75);
+  background: rgba(54, 96, 152, 0.45);
+  color: #d7ecff;
+}
+
+.dock-tool-btn.is-ring.is-active {
+  border-color: rgba(247, 108, 55, 0.8);
+  background: rgba(145, 27, 18, 0.52);
+  color: #ffd38a;
+}
+
+.dock-tool-btn.is-beacons.is-active {
+  border-color: rgba(255, 212, 92, 0.85);
+  background: rgba(212, 125, 24, 0.38);
+  color: #ffe799;
+}
+
+.dock-badge {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(228, 186, 89, 0.2);
+  font-size: 0.63rem;
+}
+
+.secrets-popover {
+  width: 248px;
+  padding: 8px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.secrets-popover-title {
+  margin: 0 2px 3px;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rubric-crimson);
+  font-weight: 700;
+}
+
+.secrets-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(74, 50, 32, 0.25);
+  background: rgba(255, 250, 238, 0.68);
+  color: var(--ink-dark);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.secrets-menu-item:hover {
+  border-color: var(--gold-burnished);
+  background: rgba(255, 250, 238, 0.96);
+}
+
+.secrets-status {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-sepia);
+}
+
+/* ─── Floating Toast Notification ────────────────────────────────────────────── */
+
+.atlas-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  max-width: min(92vw, 440px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.atlas-toast.tone-crimson {
+  border-color: #8f241d;
+}
+
+.atlas-toast.tone-moon {
+  background: linear-gradient(160deg, #1b2840 0%, #121c2e 100%);
+  color: #e4f0ff;
+  border-color: #7eb5eb;
+}
+
+.atlas-toast-title {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.atlas-toast-msg {
+  font-size: 0.88rem;
+  line-height: 1.28;
+  opacity: 0.92;
+}
+
+/* ─── Moon-Letters & One Ring Lenses + Living Map Easter Eggs ────────────────── */
+
+.map-stage.is-moon-lens .map-region-label {
+  fill: #a9cdf2;
+  stroke: #0e1626;
+}
+
+.map-stage.is-moon-lens .map-sea-label {
+  fill: #8bb5e0;
+}
+
+.map-stage.is-moon-lens .map-detail-label {
+  fill: #b9d7f5;
+  stroke: #0e1626;
+}
+
+.map-stage.is-moon-lens .map-pin-label {
+  fill: #e7f3ff;
+  stroke: #111b2e;
+}
+
+.map-stage.is-moon-lens .compass-cardinal,
+.map-stage.is-moon-lens .scale-bar-heading,
+.map-stage.is-moon-lens .scale-bar-label {
+  fill: #b9d5f2;
+}
+
+.moon-secret-path {
+  filter: drop-shadow(0 0 3px rgba(145, 206, 255, 0.75));
+}
+
+.moon-secret-label,
+.moon-inscription-text {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 9.2px;
+  fill: #d4ebff;
+  paint-order: stroke;
+  stroke: #0b1220;
+  stroke-width: 2.8px;
+}
+
+.moon-inscription-text {
+  font-size: 8.6px;
+  fill: #98ccff;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.98; }
+}
+
+.moon-star {
+  animation: starTwinkle 3.4s ease-in-out infinite;
+}
+
+.star-delay-1 { animation-delay: 0.8s; }
+.star-delay-2 { animation-delay: 1.6s; }
+.star-delay-3 { animation-delay: 2.4s; }
+
+.ring-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    rgba(28, 8, 6, 0) 42%,
+    rgba(58, 12, 8, 0.34) 78%,
+    rgba(24, 4, 3, 0.76) 100%
+  );
+}
+
+.nazgul-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: #ffcbc2;
+  paint-order: stroke;
+  stroke: #240705;
+  stroke-width: 2.8px;
+}
+
+@keyframes eyePulse {
+  0%, 100% { opacity: 0.84; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.eye-corona-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyePulse 2.4s ease-in-out infinite;
+}
+
+.beacon-hit,
+.easter-egg-btn,
+.secret-rune-pin,
+.compass-rose.is-interactive,
+.timeline-party-token,
+.quest-choice-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.beacon-peak-label {
+  font-family: var(--font-display);
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: #ffe69a;
+  paint-order: stroke;
+  stroke: #381808;
+  stroke-width: 2.8px;
+  pointer-events: none;
+}
+
+@keyframes shipVoyage {
+  0% { transform: translate(0, 0); opacity: 1; }
+  75% { transform: translate(-74px, -12px); opacity: 0.92; }
+  100% { transform: translate(-96px, -16px); opacity: 0; }
+}
+
+.white-ship.is-sailing .white-ship-hull {
+  animation: shipVoyage 3.7s ease-in forwards;
+}
+
+@keyframes smokeFloat {
+  0% { transform: translateY(0) scale(0.8); opacity: 0.4; }
+  45% { transform: translateY(-10px) scale(1.25); opacity: 0.92; }
+  100% { transform: translateY(-22px) scale(1.7); opacity: 0; }
+}
+
+.bag-end-smoke .smoke-ring {
+  opacity: 0.42;
+}
+
+.bag-end-smoke.is-puffing .smoke-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smokeFloat 2.3s ease-out forwards;
+}
+
+.bag-end-smoke.is-puffing .ring-2 { animation-delay: 0.25s; }
+.bag-end-smoke.is-puffing .ring-3 { animation-delay: 0.5s; }
+
+@keyframes eagleFlight {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  50% { transform: translate(86px, -28px) scale(1.25); opacity: 1; }
+  100% { transform: translate(185px, 24px) scale(0.9); opacity: 0; }
+}
+
+.eagles-eyrie.is-soaring .eagle-pair {
+  animation: eagleFlight 3.1s ease-in-out forwards;
+}
+
+@keyframes compassSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(720deg); }
+}
+
+.compass-rose.is-spinning .compass-needle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compassSpin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes volcanoTremor {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1.5px); }
+  40% { transform: translate(2.5px, -1.5px); }
+  60% { transform: translate(-1.5px, -1px); }
+  80% { transform: translate(1.5px, 1.5px); }
+}
+
+.map-stage.is-tremor .map-svg {
+  animation: volcanoTremor 0.45s ease-in-out 2;
+}
+
+.secret-rune-pin {
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+
+.secret-rune-pin:hover,
+.secret-rune-pin.is-moon-bright,
+.secret-rune-pin.is-solved {
+  opacity: 1;
+}
+
+/* ─── Synchronized War of the Ring Timeline Bar ──────────────────────────────── */
+
+.timeline-bar {
+  position: relative;
+  z-index: 28;
+  flex-shrink: 0;
+  border: 0;
+  border-top: 2px solid #5b3f28;
+  border-radius: 0;
+  padding: 8px 16px 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(182, 134, 39, 0.32),
+    0 -8px 24px rgba(10, 6, 3, 0.45);
+}
+
+.timeline-inner {
+  max-width: 1420px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.timeline-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.timeline-title-block {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.timeline-era-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--rubric-crimson);
+  color: #fff6e6;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.timeline-date-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--ink-dark);
+}
+
+.timeline-headline {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-sepia);
+}
+
+.timeline-transport {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.timeline-speed-group {
+  display: inline-flex;
+  border-radius: 5px;
+  border: 1px solid var(--border-ink);
+  overflow: hidden;
+}
+
+.timeline-speed-btn {
+  padding: 4px 8px;
+  border: 0;
+  border-right: 1px solid var(--border-ink);
+  background: rgba(255, 250, 238, 0.68);
+  color: var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.timeline-speed-btn:last-child {
+  border-right: 0;
+}
+
+.timeline-speed-btn.is-active {
+  background: var(--ink-dark);
+  color: var(--gold-bright);
+}
+
+.timeline-inspect-btn {
+  padding: 5px 10px;
+  font-size: 0.68rem;
+}
+
+.timeline-scrubber-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-range {
+  width: 100%;
+  accent-color: var(--rubric-crimson);
+  cursor: pointer;
+}
+
+.timeline-milestones {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.milestone-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 50, 32, 0.28);
+  background: rgba(255, 250, 238, 0.56);
+  color: var(--ink-sepia);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.milestone-chip.is-passed {
+  background: rgba(182, 134, 39, 0.22);
+  border-color: rgba(182, 134, 39, 0.52);
+  color: var(--ink-dark);
+}
+
+.milestone-chip.is-active {
+  background: var(--rubric-crimson);
+  border-color: var(--rubric-crimson);
+  color: #fff6e6;
+}
+
+.milestone-date {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.timeline-party-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.party-pill {
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(74, 50, 32, 0.25);
+  background: rgba(255, 250, 238, 0.62);
+  color: var(--ink-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.party-pill:hover {
+  border-color: var(--gold-burnished);
+  background: rgba(255, 250, 238, 0.92);
+}
+
+.party-pill.is-active {
+  border-color: var(--ink-dark);
+  background: var(--ink-dark);
+  color: var(--parchment-light);
+}
+
+.party-pill-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.party-pill-note {
+  font-size: 0.78rem;
+  line-height: 1.2;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.party-status-tag {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(143, 36, 29, 0.16);
+  color: var(--rubric-crimson);
+  font-size: 0.6rem;
+}
+
+.party-pill.is-active .party-status-tag {
+  background: rgba(228, 186, 89, 0.22);
+  color: var(--gold-bright);
+}
+
+.timeline-token-badge {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: #fff8e7;
+  pointer-events: none;
+}
+
+.timeline-token-label,
+.timeline-battle-callout {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  fill: #24180f;
+  paint-order: stroke;
+  stroke: #f6ebd0;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.timeline-battle-callout {
+  fill: #8f241d;
+}
+
+/* ─── Choose Your Path Quest Drawer ──────────────────────────────────────────── */
+
+.quest-drawer {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: 14px;
+  width: 386px;
+  z-index: 26;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.quest-toolbar {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-ink);
+  background: rgba(74, 50, 32, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quest-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quest-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-sepia);
+  margin-bottom: 3px;
+}
+
+.quest-meter-svg {
+  display: block;
+  width: 100%;
+  height: 7px;
+}
+
+.meter-track {
+  fill: rgba(74, 50, 32, 0.16);
+}
+
+.fill-hope { fill: #b68627; }
+.fill-stealth { fill: #3b6f70; }
+.fill-shadow { fill: #8f241d; }
+
+.quest-flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.quest-flag-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 134, 39, 0.55);
+  background: rgba(228, 186, 89, 0.22);
+  font-family: var(--font-display);
+  font-size: 0.63rem;
+  color: #5b3e07;
+}
+
+.quest-choices-section h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-sepia);
+}
+
+.quest-choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.quest-choice-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(74, 50, 32, 0.3);
+  background: rgba(255, 250, 238, 0.68);
+  color: var(--ink-dark);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quest-choice-card:hover,
+.quest-choice-card.is-hovered {
+  border-color: var(--rubric-crimson);
+  background: #fff9eb;
+}
+
+.quest-choice-num {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rubric-crimson);
+  color: #fff6e6;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.quest-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quest-choice-label {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.quest-choice-hint {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.quest-ending-card {
+  padding: 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--gold-burnished);
+  background: rgba(255, 250, 238, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quest-ending-card.tone-shadow {
+  border-color: var(--rubric-crimson);
+  background: rgba(143, 36, 29, 0.08);
+}
+
+.quest-ending-seal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quest-ending-badge {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rubric-crimson);
+}
+
+.quest-ending-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.quest-ending-sub {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--ink-sepia);
+}
+
+.quest-endings-chronicle h4 {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-sepia);
+}
+
+.quest-endings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ending-tile {
+  padding: 6px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(74, 50, 32, 0.22);
+  background: rgba(255, 250, 238, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ending-tile.is-locked {
+  opacity: 0.56;
+}
+
+.ending-tile.is-current {
+  border-color: var(--rubric-crimson);
+  background: rgba(228, 186, 89, 0.22);
+}
+
+.ending-tile-title {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ending-tile-badge {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.quest-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(74, 50, 32, 0.18);
+}
+
+.quest-pin-num {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  fill: #fff7e1;
+  pointer-events: none;
+}
+
+.quest-pin-label {
+  font-family: var(--font-display);
+  font-size: 9.2px;
+  font-weight: 700;
+  fill: #6c1812;
+  paint-order: stroke;
+  stroke: #f6ebd0;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+/* ─── Doors of Durin & Riddles in the Dark Modal ─────────────────────────────── */
+
+.riddle-dialog {
+  width: min(94vw, 560px);
+  max-height: 90vh;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.riddle-dialog.is-ithildin {
+  background: linear-gradient(165deg, #162033 0%, #0f1624 100%);
+  color: #e4f0ff;
+  border-color: #7ca8d6;
+}
+
+.riddle-dialog.is-cavern {
+  background: linear-gradient(165deg, #1f221d 0%, #121512 100%);
+  color: #ebe6d5;
+  border-color: #73684b;
+}
+
+.riddle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.riddle-tabs {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.riddle-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.riddle-tab.is-active {
+  background: rgba(154, 200, 248, 0.22);
+  border-color: #9ac8f8;
+}
+
+.riddle-dialog.is-cavern .riddle-tab.is-active {
+  background: rgba(212, 174, 84, 0.24);
+  border-color: #d4ae54;
+}
+
+.riddle-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.durin-arch-frame {
+  max-width: 280px;
+  margin: 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(154, 200, 248, 0.35);
+}
+
+.durin-arch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.durin-door-left,
+.durin-door-right {
+  transition: transform 0.8s ease;
+}
+
+.durin-arch-frame.is-open .durin-door-left {
+  transform: translateX(-38px);
+}
+
+.durin-arch-frame.is-open .durin-door-right {
+  transform: translateX(38px);
+}
+
+.durin-inscription {
+  text-align: center;
+}
+
+.durin-sindarin {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  letter-spacing: 0.06em;
+  color: #a8d4ff;
+}
+
+.durin-translation {
+  margin: 3px 0 0;
+  font-style: italic;
+  font-size: 0.92rem;
+  opacity: 0.86;
+}
+
+.riddle-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.riddle-text-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 7px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.34);
+  color: inherit;
+  font-size: 0.96rem;
+}
+
+.riddle-feedback {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.4;
+}
+
+.riddle-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(154, 200, 248, 0.14);
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.riddle-secret-card {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(228, 186, 89, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.riddle-secret-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+}
+
+.riddle-secret-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.cavern-eyes-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cavern-eyes-svg {
+  width: 110px;
+  height: auto;
+}
+
+.riddle-progress-pips {
+  display: flex;
+  gap: 5px;
+}
+
+.riddle-pip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.riddle-pip.is-current {
+  border-color: #e4ba59;
+  background: rgba(228, 186, 89, 0.25);
+}
+
+.riddle-pip.is-correct {
+  border-color: #74b868;
+  background: rgba(88, 152, 76, 0.35);
+}
+
+.riddle-pip.is-wrong {
+  border-color: #c9463c;
+  background: rgba(168, 48, 38, 0.35);
+}
+
+.riddle-verse {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #d4ae54;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-style: italic;
+  font-size: 1.02rem;
+}
+
+.riddle-choice-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.riddle-choice-btn {
+  padding: 8px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.riddle-choice-btn:hover {
+  border-color: #e4ba59;
+  background: rgba(228, 186, 89, 0.2);
+}
+
 /* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
 
 @media (max-width: 979px) {
   .codex-drawer,
-  .detail-drawer {
+  .detail-drawer,
+  .quest-drawer {
     top: auto;
     left: 8px;
     right: 8px;
@@ -1350,10 +2504,26 @@ input {
     top: auto;
   }
 
+  .atlas-tools-dock {
+    right: 10px;
+    bottom: 10px;
+    top: auto;
+  }
+
   .atlas-main.has-codex .map-controls,
   .atlas-main.has-detail .map-controls {
     top: 10px;
     bottom: auto;
+  }
+
+  .atlas-main.has-codex .atlas-tools-dock,
+  .atlas-main.has-detail .atlas-tools-dock {
+    top: 10px;
+    bottom: auto;
+  }
+
+  .timeline-party-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1399,7 +2569,8 @@ input {
     margin-left: auto;
   }
 
-  .toggle-label {
+  .toggle-label,
+  .dock-tool-label {
     display: none;
   }
 
@@ -1415,6 +2586,18 @@ input {
     margin-left: 0;
   }
 
+  .experience-tabs {
+    order: 3;
+    flex: 1 1 100%;
+    display: flex;
+    width: 100%;
+  }
+
+  .mode-pill {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
   .tab-pill {
     flex: 1 1 auto;
     padding: 5px 6px;
@@ -1423,12 +2606,19 @@ input {
   }
 
   .search-field {
-    order: 3;
+    order: 4;
     flex: 1 1 100%;
   }
 
-  .route-player {
+  .route-player,
+  .timeline-bar {
     padding: 7px 10px 8px;
+  }
+
+  .timeline-party-grid {
+    grid-template-columns: 1fr;
+    max-height: 112px;
+    overflow-y: auto;
   }
 
   .route-stop-card {

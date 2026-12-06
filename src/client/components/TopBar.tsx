@@ -1,19 +1,32 @@
 import type { CodexTab } from "../data/types.ts";
-import { BattleSwordsIcon, FactionCrest, TerrainContourIcon } from "./Heraldry.tsx";
+import {
+  AudioSpeakerIcon,
+  BattleSwordsIcon,
+  FactionCrest,
+  QuestScrollIcon,
+  TerrainContourIcon,
+  TimelineClockIcon,
+} from "./Heraldry.tsx";
 
 interface TopBarProps {
   activeTab: CodexTab;
   codexOpen: boolean;
+  timelineOpen: boolean;
+  questOpen: boolean;
   searchQuery: string;
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
+  audioEnabled: boolean;
   onGoHome: () => void;
   onSelectTab: (tab: CodexTab) => void;
+  onToggleTimeline: () => void;
+  onToggleQuest: () => void;
   onSearchChange: (value: string) => void;
   onToggleBattles: () => void;
   onToggleTopography: () => void;
   onToggleAmbientFx: () => void;
+  onToggleAudio: () => void;
 }
 
 const TABS: Array<{ id: CodexTab; label: string }> = [
@@ -26,16 +39,22 @@ const TABS: Array<{ id: CodexTab; label: string }> = [
 export function TopBar({
   activeTab,
   codexOpen,
+  timelineOpen,
+  questOpen,
   searchQuery,
   showBattles,
   showTopography,
   ambientFx,
+  audioEnabled,
   onGoHome,
   onSelectTab,
+  onToggleTimeline,
+  onToggleQuest,
   onSearchChange,
   onToggleBattles,
   onToggleTopography,
   onToggleAmbientFx,
+  onToggleAudio,
 }: TopBarProps) {
   return (
     <header className="top-bar">
@@ -73,6 +92,29 @@ export function TopBar({
           );
         })}
       </nav>
+
+      <div className="experience-tabs" role="group" aria-label="Interactive chronicle modes">
+        <button
+          type="button"
+          className={`mode-pill ${timelineOpen ? "is-active" : ""}`}
+          aria-pressed={timelineOpen}
+          onClick={onToggleTimeline}
+          title="Watch all Fellowship parties move simultaneously across the War of the Ring"
+        >
+          <TimelineClockIcon size={14} />
+          <span>Timeline</span>
+        </button>
+        <button
+          type="button"
+          className={`mode-pill ${questOpen ? "is-active" : ""}`}
+          aria-pressed={questOpen}
+          onClick={onToggleQuest}
+          title="Play Choose Your Path across Middle-earth with 6 canon & alternate endings"
+        >
+          <QuestScrollIcon size={14} />
+          <span>Quest</span>
+        </button>
+      </div>
 
       <div className="toolbar-actions">
         <label className="search-field">
@@ -131,6 +173,18 @@ export function TopBar({
           >
             <span className="toggle-dot" aria-hidden="true" />
             <span className="toggle-label">Beacons</span>
+          </button>
+
+          <button
+            type="button"
+            className={`layer-toggle ${audioEnabled ? "is-active" : ""}`}
+            aria-pressed={audioEnabled}
+            onClick={onToggleAudio}
+            title="Toggle optional Middle-earth ambient soundscape & foley"
+            aria-label={audioEnabled ? "Mute regional soundscape" : "Enable regional soundscape"}
+          >
+            <AudioSpeakerIcon size={14} muted={!audioEnabled} />
+            <span className="toggle-label">{audioEnabled ? "Sound On" : "Sound"}</span>
           </button>
         </div>
       </div>

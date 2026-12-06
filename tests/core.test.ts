@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
+import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
+import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
@@ -413,6 +415,77 @@ describe("UI render integrity", () => {
       );
       expect(riddleHtml).toContain("riddle-dialog");
       expect(riddleHtml).not.toContain(' style="');
+    }
+
+    const dockHtml = renderToStaticMarkup(
+      createElement(AtlasToolsDock, {
+        lens: "moon",
+        beaconsLighting: true,
+        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
+        onToggleLens: noop,
+        onTriggerBeacons: noop,
+        onOpenRiddle: noop,
+      }),
+    );
+    expect(dockHtml).toContain("atlas-tools-dock");
+    expect(dockHtml).toContain("1/2");
+    expect(dockHtml).not.toContain(' style="');
+
+    for (const lens of ["parchment", "moon", "ring"] as const) {
+      const mapHtml = renderToStaticMarkup(
+        createElement(MiddleEarthMap, {
+          svgRef: { current: null },
+          camera: { x: 0, y: 0, scale: 1 },
+          selection: null,
+          lens,
+          showBattles: true,
+          showTopography: true,
+          ambientFx: true,
+          activeRoute: null,
+          routeProgress: 0,
+          timelineSnapshot: evaluateTimelineSnapshot(172),
+          focusParty: "frodo-sam",
+          questOverlay: {
+            currentNode: questNode,
+            trailPoints: [questNode.coords],
+            flags: new Set<QuestFlag>(["hasPhial"]),
+            hoveredChoiceId: null,
+            onChoose: noop,
+          },
+          beaconLitCount: 7,
+          easterEggs: {
+            shipSailing: true,
+            volcanoErupting: true,
+            compassSpinning: true,
+            smokePuffing: true,
+            eaglesSoaring: true,
+            durinSolved: true,
+            gollumSolved: true,
+          },
+          shouldIgnoreClick: () => false,
+          onSelect: noop,
+          onSelectRouteStop: noop,
+          onSelectTimelineParty: noop,
+          onTriggerBeacons: noop,
+          onTriggerShip: noop,
+          onTriggerVolcano: noop,
+          onTriggerCompass: noop,
+          onTriggerSmoke: noop,
+          onTriggerEagles: noop,
+          onOpenRiddle: noop,
+          onZoomIn: noop,
+          onZoomOut: noop,
+          onResetView: noop,
+          handlers: {
+            onPointerDown: noop,
+            onPointerMove: noop,
+            onPointerUp: noop,
+            onPointerCancel: noop,
+          },
+        }),
+      );
+      expect(mapHtml).toContain("Minas Tirith");
+      expect(mapHtml).not.toContain(' style="');
     }
   });
 });

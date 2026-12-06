@@ -201,31 +201,155 @@ export function QuestScrollIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function CompassRose({ x, y }: { x: number; y: number }) {
+export function TimelineClockIcon({ size = 16 }: { size?: number }) {
   return (
-    <g transform={`translate(${x} ${y})`} className="compass-rose" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10 6v4.2l2.8 1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function MoonCrescentIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M13.8 14.8A6.5 6.5 0 0 1 8.5 3.6a6.8 6.8 0 1 0 7.9 9.8 6.4 6.4 0 0 1-2.6 1.4Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="14.5" cy="5.5" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function OneRingIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="6" stroke="currentColor" strokeWidth="2.1" />
+      <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 1.8" />
+    </svg>
+  );
+}
+
+export function BeaconFlameIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M10 3.2c1.8 2.4 3.8 4.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1-3.3 2-4.6.4 1.3 1.2 1.9 1.8 2.1-.5-1.5-.3-3.2 0-4.8Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M6.5 16.5h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function DurinRuneIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M5 16V9a5 5 0 0 1 10 0v7M3.5 16h13"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path d="M10 6.2l1 2.2 2.2.8-2.2.8-1 2.2-1-2.2-2.2-.8 2.2-.8 1-2.2Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function AudioSpeakerIcon({
+  size = 15,
+  muted,
+}: {
+  size?: number;
+  muted: boolean;
+}) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 8h3l4-3.5v11L6.5 12h-3V8Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {muted ? (
+        <path d="M13.5 7.5l3.5 5M17 7.5l-3.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      ) : (
+        <>
+          <path d="M13 7.5a3.5 3.5 0 0 1 0 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M15.2 5.4a6.4 6.4 0 0 1 0 9.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function CompassRose({
+  x,
+  y,
+  spinning = false,
+  onActivate,
+}: {
+  x: number;
+  y: number;
+  spinning?: boolean;
+  onActivate?: () => void;
+}) {
+  return (
+    <g
+      transform={`translate(${x} ${y})`}
+      className={`compass-rose ${onActivate ? "is-interactive" : ""} ${spinning ? "is-spinning" : ""}`}
+      role={onActivate ? "button" : undefined}
+      tabIndex={onActivate ? 0 : undefined}
+      aria-label={onActivate ? "Spin Compass Rose for an Unexpected Journey" : undefined}
+      onClick={
+        onActivate
+          ? (e) => {
+              e.stopPropagation();
+              onActivate();
+            }
+          : undefined
+      }
+      onKeyDown={
+        onActivate
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onActivate();
+              }
+            }
+          : undefined
+      }
+    >
+      <circle r="58" fill="transparent" />
       <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.15" strokeOpacity="0.58" />
       <circle r="50" fill="none" stroke="#5b3f28" strokeWidth="1.8" strokeDasharray="1 5.5" strokeOpacity="0.45" />
       <circle r="44" fill="none" stroke="#5b3f28" strokeWidth="0.7" strokeDasharray="2 3" strokeOpacity="0.5" />
       <circle r="20" fill="none" stroke="#8b6914" strokeWidth="0.7" strokeOpacity="0.48" />
-      <path
-        d="M0 -46 L7 -9 L46 0 L7 9 L0 46 L-7 9 L-46 0 L-7 -9 Z"
-        fill="#d7bc8a"
-        fillOpacity="0.55"
-        stroke="#4a3220"
-        strokeWidth="1"
-      />
-      <path
-        d="M0 -46 L7 -9 L0 0 Z M46 0 L9 7 L0 0 Z M0 46 L-7 9 L0 0 Z M-46 0 L-9 -7 L0 0 Z"
-        fill="#5b3f28"
-        fillOpacity="0.72"
-      />
-      <path
-        d="M24 -24 L5 -2 L0 0 L2 -5 Z M24 24 L2 5 L0 0 L5 2 Z M-24 24 L-5 2 L0 0 L-2 5 Z M-24 -24 L-2 -5 L0 0 L-5 -2 Z"
-        fill="#8b6914"
-        fillOpacity="0.75"
-      />
-      <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" />
+      <g className="compass-needle">
+        <path
+          d="M0 -46 L7 -9 L46 0 L7 9 L0 46 L-7 9 L-46 0 L-7 -9 Z"
+          fill="#d7bc8a"
+          fillOpacity="0.55"
+          stroke="#4a3220"
+          strokeWidth="1"
+        />
+        <path
+          d="M0 -46 L7 -9 L0 0 Z M46 0 L9 7 L0 0 Z M0 46 L-7 9 L0 0 Z M-46 0 L-9 -7 L0 0 Z"
+          fill="#5b3f28"
+          fillOpacity="0.72"
+        />
+        <path
+          d="M24 -24 L5 -2 L0 0 L2 -5 Z M24 24 L2 5 L0 0 L5 2 Z M-24 24 L-5 2 L0 0 L-2 5 Z M-24 -24 L-2 -5 L0 0 L-5 -2 Z"
+          fill="#8b6914"
+          fillOpacity="0.75"
+        />
+        <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" />
+      </g>
       <text y="-58" textAnchor="middle" className="compass-cardinal">
         N
       </text>
