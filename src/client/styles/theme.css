@@ -148,9 +148,16 @@ input {
   gap: 8px;
 }
 
+.search-field {
+  display: flex;
+  flex: 0 1 auto;
+}
+
 .search-field input {
-  width: 210px;
-  padding: 6px 12px;
+  width: 280px;
+  min-width: 265px;
+  max-width: 100%;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid rgba(228, 186, 89, 0.34);
   background: rgba(16, 11, 7, 0.65);
@@ -166,7 +173,7 @@ input {
 
 .search-field input:focus {
   border-color: var(--gold-bright);
-  width: 245px;
+  width: 320px;
 }
 
 .layer-toggle {
@@ -946,12 +953,21 @@ input {
     gap: 8px;
   }
 
-  .search-field input {
-    width: 155px;
+  .toolbar-actions {
+    flex: 1 1 100%;
+    width: 100%;
   }
 
+  .search-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 420px;
+  }
+
+  .search-field input,
   .search-field input:focus {
-    width: 185px;
+    width: 100%;
+    min-width: 0;
   }
 
   .toggle-label {
