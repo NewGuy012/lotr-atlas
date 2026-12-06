@@ -14,6 +14,10 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-4d6b38?style=flat-square" alt="MIT License" /></a>
 </p>
 
+<p>
+  <strong>Live App:</strong> <a href="https://lotr-maps.juyoung-m-yoo.workers.dev/">https://lotr-maps.juyoung-m-yoo.workers.dev/</a>
+</p>
+
 <img src="./assets/preview.jpg" alt="Middle-earth Third Age Interactive Atlas showing the Red Book SVG map and Minas Tirith detail drawer" width="100%" />
 
 </div>
@@ -41,6 +45,8 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 | **`Esc`** | Close riddle modal → lightbox → detail / quest → timeline / route → codex → active lens |
 
 ## Quick Start
+
+The live app is hosted on Cloudflare Workers at **[https://lotr-maps.juyoung-m-yoo.workers.dev/](https://lotr-maps.juyoung-m-yoo.workers.dev/)**. To run or deploy locally:
 
 ```sh
 bun install
