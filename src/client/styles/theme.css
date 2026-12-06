@@ -4057,8 +4057,9 @@ input {
 }
 
 .battle-footer-squads {
-  flex: 1 1 170px;
-  min-width: 0;
+  flex: 1 1 210px;
+  min-width: 205px;
+  overflow: hidden;
 }
 
 .battle-footer-side {
@@ -4067,7 +4068,8 @@ input {
   justify-content: flex-end;
   flex-wrap: nowrap;
   gap: 6px;
-  flex: 0 0 auto;
+  flex: 0 1 572px;
+  min-width: 0;
   margin-left: 0;
 }
 
@@ -4079,6 +4081,10 @@ input {
 .battle-footer-orders {
   flex: 0 0 auto;
   margin-left: auto;
+}
+
+.hud-compact-slot {
+  display: inline-flex;
 }
 
 .battle-footer-compact {
@@ -4165,12 +4171,19 @@ input {
   background: #558842;
 }
 
+.battle-power-slot {
+  display: flex;
+  min-width: 0;
+}
+
 .battle-ability-btn {
-  display: inline-flex;
+  width: 100%;
+  display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 1px;
-  padding: 3px 6px;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 7px;
   border-radius: 5px;
   border: 1px solid #8a6418;
   background: linear-gradient(180deg, rgba(247, 226, 168, 0.92) 0%, rgba(224, 184, 92, 0.88) 100%);
@@ -4223,8 +4236,8 @@ input {
 .ability-status {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 0.58rem;
-  padding: 1px 4px;
+  font-size: 0.56rem;
+  padding: 1px 5px;
   border-radius: 999px;
   background: rgba(29, 20, 14, 0.14);
 }
@@ -4235,12 +4248,11 @@ input {
 
 .ability-effect {
   font-family: var(--font-body);
-  font-size: 0.7rem;
-  line-height: 1.15;
+  font-size: 0.72rem;
+  line-height: 1.2;
   color: #3a2611;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .battle-ability-btn.is-active .ability-effect {
@@ -4270,6 +4282,7 @@ input {
 /* ─── BFME Palantír HUD, Illustrated Roster & Unit Profile Cards ────────────── */
 
 .battle-palantir-hud {
+  position: relative;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
@@ -4280,6 +4293,105 @@ input {
   background: linear-gradient(180deg, #2d1f14 0%, #18100a 100%);
   color: var(--parchment-light);
   flex-shrink: 0;
+}
+
+.battle-hud-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 26;
+  width: min(340px, calc(100% - 20px));
+  padding: 8px 11px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(228, 186, 89, 0.78);
+  background: rgba(22, 15, 10, 0.96);
+  color: #f6ead0;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.battle-hud-popover.is-left {
+  left: 10px;
+}
+
+.battle-hud-popover.is-right {
+  right: 10px;
+}
+
+.battle-hud-popover.is-power {
+  border-color: rgba(116, 185, 246, 0.82);
+}
+
+.battle-hud-popover.is-aggressive {
+  border-color: rgba(232, 120, 70, 0.84);
+}
+
+.battle-hud-popover.is-defensive {
+  border-color: rgba(116, 185, 246, 0.84);
+}
+
+.hud-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: #ffe39c;
+}
+
+.hud-popover-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(228, 186, 89, 0.18);
+  border: 1px solid rgba(228, 186, 89, 0.45);
+  font-size: 0.57rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f6ead0;
+  white-space: nowrap;
+}
+
+.hud-popover-meta {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.59rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(244, 216, 140, 0.78);
+}
+
+.hud-popover-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hud-popover-stats span {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(228, 186, 89, 0.3);
+  background: rgba(255, 248, 232, 0.07);
+  font-family: var(--font-display);
+  font-size: 0.61rem;
+  color: #f6ead0;
+}
+
+.hud-popover-summary {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffe8b0;
+}
+
+.hud-popover-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: rgba(246, 234, 208, 0.88);
 }
 
 .battle-palantir-hud.is-collapsed {
@@ -4317,14 +4429,23 @@ input {
 .battle-palantir-console {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.palantir-minimap-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 5px;
   flex-shrink: 0;
 }
 
 .palantir-minimap-ring {
   position: relative;
-  width: 76px;
-  height: 76px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   border: 2.5px solid #9e7324;
   background: #120c07;
@@ -4368,25 +4489,22 @@ input {
 
 .palantir-minimap-canvas {
   display: block;
-  width: 70px;
-  height: 70px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   cursor: crosshair;
 }
 
 .palantir-minimap-foot {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 999px;
-  border: 1px solid rgba(228, 186, 89, 0.65);
+  border: 1px solid rgba(228, 186, 89, 0.55);
   background: #23170e;
   color: #f4d88c;
   font-family: var(--font-display);
-  font-size: 0.51rem;
+  font-size: 0.52rem;
   letter-spacing: 0.03em;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
@@ -4399,19 +4517,21 @@ input {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 152px;
+  width: clamp(206px, 18.5vw, 230px);
+  min-width: 206px;
 }
 
 .palantir-medallion-slot {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  min-width: 0;
 }
 
 .palantir-portrait-medallion {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   padding: 0;
   overflow: hidden;
@@ -4449,55 +4569,67 @@ input {
   color: rgba(228, 186, 89, 0.55);
 }
 
-.medallion-hero-crown {
-  position: absolute;
-  top: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 5px;
-  border-radius: 999px;
-  background: rgba(168, 118, 22, 0.92);
-  color: #fff6dc;
-  font-family: var(--font-display);
-  font-size: 0.5rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.medallion-troops {
-  position: absolute;
-  bottom: 1px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0 5px;
-  border-radius: 999px;
-  background: rgba(18, 12, 8, 0.88);
-  border: 1px solid rgba(228, 186, 89, 0.45);
-  color: #f6ead0;
-  font-family: var(--font-display);
-  font-size: 0.54rem;
-  white-space: nowrap;
-}
-
 .palantir-selected-meta {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.palantir-selected-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.medallion-hero-crown {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(168, 118, 22, 0.92);
+  color: #fff6dc;
+  font-family: var(--font-display);
+  font-size: 0.49rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.palantir-selected-hp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.medallion-troops {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(18, 12, 8, 0.85);
+  border: 1px solid rgba(228, 186, 89, 0.42);
+  color: #f6ead0;
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .palantir-selected-title {
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: #ffe39c;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .palantir-selected-sub {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   color: rgba(246, 234, 208, 0.74);
   white-space: nowrap;
   overflow: hidden;
@@ -4505,7 +4637,8 @@ input {
 }
 
 .palantir-selected-hp {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
   height: 5px;
   border: 0;
   border-radius: 999px;
@@ -4527,18 +4660,24 @@ input {
   gap: 4px;
 }
 
+.palantir-stance-slot {
+  display: flex;
+  min-width: 0;
+}
+
 .palantir-stance-btn {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  padding: 3px 4px;
+  padding: 3px 3px;
   border-radius: 5px;
   border: 1px solid rgba(228, 186, 89, 0.32);
   background: rgba(255, 248, 232, 0.07);
   color: rgba(246, 234, 208, 0.86);
   font-family: var(--font-display);
-  font-size: 0.56rem;
+  font-size: 0.55rem;
   cursor: pointer;
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
@@ -4573,12 +4712,41 @@ input {
 
 .stance-key {
   opacity: 0.76;
-  font-size: 0.55rem;
+  font-size: 0.53rem;
 }
 
 .stance-name {
   font-weight: 700;
   white-space: nowrap;
+}
+
+.palantir-stance-readout {
+  margin: 0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 248, 232, 0.06);
+  border-left: 2px solid rgba(228, 186, 89, 0.5);
+  font-size: 0.67rem;
+  line-height: 1.2;
+  color: rgba(246, 234, 208, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palantir-stance-readout.is-aggressive {
+  border-left-color: #e87846;
+  color: #ffdcd2;
+}
+
+.palantir-stance-readout.is-battle {
+  border-left-color: #f0c85c;
+  color: #f8e5b2;
+}
+
+.palantir-stance-readout.is-defensive {
+  border-left-color: #74b9f6;
+  color: #d8ecff;
 }
 
 .battle-roster-group {
@@ -4722,8 +4890,8 @@ input {
 
 .battle-powers-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(124px, 166px));
-  gap: 3px;
+  grid-template-columns: repeat(2, minmax(208px, 232px));
+  gap: 4px;
 }
 
 .battle-ability-btn.is-power {
@@ -5088,6 +5256,32 @@ input {
   }
 }
 
+@media (max-width: 1219px) {
+  .battle-stage {
+    min-height: min(44vh, 260px);
+  }
+
+  .battle-palantir-hud {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .battle-palantir-hud .battle-footer-squads {
+    flex: 1 1 205px;
+    min-width: 205px;
+  }
+
+  .battle-palantir-hud .battle-footer-side {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .battle-powers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1079px) {
   .battle-header {
     flex-wrap: wrap;
@@ -5201,20 +5395,8 @@ input {
     min-height: min(78vh, 560px);
   }
 
-  .battle-palantir-hud {
-    flex-wrap: wrap;
-    padding: 6px 8px;
-    gap: 6px;
-  }
-
   .battle-palantir-hud .battle-footer-side {
-    flex: 1 1 auto;
     flex-wrap: wrap;
-    margin-left: auto;
-  }
-
-  .battle-powers-grid {
-    grid-template-columns: repeat(2, minmax(126px, 1fr));
   }
 }
 
@@ -5371,12 +5553,19 @@ input {
     padding: 12px 14px;
   }
 
+  .battle-palantir-console-group,
+  .battle-palantir-hud .battle-footer-squads {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
   .battle-palantir-console {
     width: 100%;
     justify-content: space-between;
   }
 
   .palantir-command-hub {
+    width: auto;
     flex: 1 1 auto;
     min-width: 0;
   }
@@ -5397,7 +5586,7 @@ input {
   }
 }
 
-@media (max-height: 620px) {
+@media (max-height: 700px) {
   .battle-dialog {
     overflow-y: auto;
   }

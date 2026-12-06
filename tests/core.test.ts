@@ -617,28 +617,52 @@ describe("UI render integrity", () => {
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "battle-bfme-tooltip", "Gondor Guard I", "HP 220/220");
 
     const hudState = startBattle(createBattleState(PELENNOR_SCENARIO));
+    const hudBaseProps = {
+      hud: extractBattleHud(hudState, PELENNOR_SCENARIO),
+      minimapCanvasRef: { current: null },
+      aimingPower: null,
+      tapMoveMode: false,
+      inspectedOpen: false,
+      onToggleCollapse: noop,
+      onMinimapOrder: noop,
+      onSelectCompany: noop,
+      onSelectAll: noop,
+      onSetStance: noop,
+      onActivateAbility: noop,
+      onTriggerPower: noop,
+      onToggleInspect: noop,
+      onToggleTapMove: noop,
+    };
     expectCleanMarkup(
-      createElement(BattlePalantirHud, {
-        hud: extractBattleHud(hudState, PELENNOR_SCENARIO),
-        minimapCanvasRef: { current: null },
-        aimingPower: null,
-        tapMoveMode: false,
-        inspectedOpen: false,
-        collapsed: true,
-        onToggleCollapse: noop,
-        onMinimapOrder: noop,
-        onSelectCompany: noop,
-        onSelectAll: noop,
-        onSetStance: noop,
-        onActivateAbility: noop,
-        onTriggerPower: noop,
-        onToggleInspect: noop,
-        onToggleTapMove: noop,
-      }),
+      createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }),
       "battle-palantir-hud is-collapsed",
       "battle-footer-compact",
       "Companies: 1/3",
       "Expand command bar",
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, {
+        ...hudBaseProps,
+        collapsed: false,
+        defaultHoverTarget: { kind: "stance", stance: "defensive" },
+      }),
+      "palantir-minimap-stack",
+      "palantir-selected-hp-row",
+      "palantir-stance-readout",
+      "battle-hud-popover is-left is-stance is-defensive",
+      "Hold Ground Stance",
+      "Dmg Taken: -28%",
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, {
+        ...hudBaseProps,
+        collapsed: false,
+        defaultHoverTarget: { kind: "power", id: "heal-ring" },
+      }),
+      "battle-hud-popover is-right is-power",
+      "Targeted Power",
+      "95u radius",
+      "Restores +42% max HP",
     );
     expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "skirmish-weathertop", onSelectBattle: noop, onClose: noop }),
