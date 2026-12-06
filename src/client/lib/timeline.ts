@@ -11,69 +11,19 @@ import type {
   TimelineBattleFlare,
   TimelineKeyframe,
   TimelineMilestone,
+  TimelinePartyId,
   TimelinePartyState,
   TimelineSnapshot,
   TimelineTrack,
 } from "../data/types.ts";
 import { clamp } from "./camera.ts";
-
-const CURVE_TENSION = 0.22;
-
-function isSamePoint(a: Point, b: Point): boolean {
-  return Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
-}
-
-function segmentControlPoints(keyframes: TimelineKeyframe[], index: number) {
-  const p0 = keyframes[Math.max(0, index - 1)]!.coords;
-  const p1 = keyframes[index]!.coords;
-  const p2 = keyframes[index + 1]!.coords;
-  const p3 = keyframes[Math.min(keyframes.length - 1, index + 2)]!.coords;
-
-  if (isSamePoint(p1, p2)) {
-    return { p1, cp1: p1, cp2: p2, p2 };
-  }
-
-  const cp1 = isSamePoint(p0, p1)
-    ? { x: p1.x + (p2.x - p1.x) * CURVE_TENSION, y: p1.y + (p2.y - p1.y) * CURVE_TENSION }
-    : { x: p1.x + (p2.x - p0.x) * CURVE_TENSION, y: p1.y + (p2.y - p0.y) * CURVE_TENSION };
-
-  const cp2 = isSamePoint(p2, p3)
-    ? { x: p2.x - (p2.x - p1.x) * CURVE_TENSION, y: p2.y - (p2.y - p1.y) * CURVE_TENSION }
-    : { x: p2.x - (p3.x - p1.x) * CURVE_TENSION, y: p2.y - (p3.y - p1.y) * CURVE_TENSION };
-
-  return { p1, cp1, cp2, p2 };
-}
-
-function lerpPoint(a: Point, b: Point, t: number): Point {
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-}
-
-function evalCubic(p1: Point, cp1: Point, cp2: Point, p2: Point, t: number): Point {
-  const u = 1 - t;
-  const uu = u * u;
-  const tt = t * t;
-  return {
-    x: uu * u * p1.x + 3 * uu * t * cp1.x + 3 * u * tt * cp2.x + tt * t * p2.x,
-    y: uu * u * p1.y + 3 * uu * t * cp1.y + 3 * u * tt * cp2.y + tt * t * p2.y,
-  };
-}
-
-/** Exact De Casteljau subdivision of a cubic Bézier segment at parameter t in [0..1]. */
-function sliceCubicTo(
-  p1: Point,
-  cp1: Point,
-  cp2: Point,
-  p2: Point,
-  t: number,
-): { cp1: Point; cp2: Point; end: Point } {
-  const q0 = lerpPoint(p1, cp1, t);
-  const q1 = lerpPoint(cp1, cp2, t);
-  const q2 = lerpPoint(cp2, p2, t);
-  const r0 = lerpPoint(q0, q1, t);
-  const r1 = lerpPoint(q1, q2, t);
-  const end = lerpPoint(r0, r1, t);
-  return { cp1: q0, cp2: r0, end };
-}
+import {
+  evalCubic,
+  formatCubicSegment,
+  isSamePoint,
+  segmentControlPoints,
+  sliceCubicTo,
+} from "./route.ts";
 
 /** Format continuous day index [0..183] into canonical Shire-Reckoning display date. */
 export function formatThirdAgeDay(day: number): string {
@@ -110,6 +60,25 @@ export function getTimelinePlaybackRate(day: number, speedMultiplier: number): n
   return baseRate * speedMultiplier;
 }
 
+function resolveTrackSegment(frames: readonly TimelineKeyframe[], day: number) {
+  let segIndex = frames.length - 2;
+  for (let i = 0; i < frames.length - 1; i++) {
+    if (day <= frames[i + 1]!.day) {
+      segIndex = i;
+      break;
+    }
+  }
+  const frameA = frames[segIndex]!;
+  const frameB = frames[segIndex + 1]!;
+  const span = Math.max(0.001, frameB.day - frameA.day);
+  return {
+    segIndex,
+    frameA,
+    frameB,
+    localT: clamp((day - frameA.day) / span, 0, 1),
+  };
+}
+
 function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState {
   const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
   const frames = track.keyframes;
@@ -131,28 +100,15 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
     };
   }
 
-  let segIndex = frames.length - 2;
-  for (let i = 0; i < frames.length - 1; i++) {
-    if (day <= frames[i + 1]!.day) {
-      segIndex = i;
-      break;
-    }
-  }
-
+  const { segIndex, frameA, frameB, localT } = resolveTrackSegment(frames, day);
   const commands = [`M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`];
   for (let i = 0; i < segIndex; i++) {
     const seg = segmentControlPoints(frames, i);
     if (!isSamePoint(seg.p1, seg.p2)) {
-      commands.push(
-        `C ${seg.cp1.x.toFixed(1)} ${seg.cp1.y.toFixed(1)}, ${seg.cp2.x.toFixed(1)} ${seg.cp2.y.toFixed(1)}, ${seg.p2.x.toFixed(1)} ${seg.p2.y.toFixed(1)}`,
-      );
+      commands.push(formatCubicSegment(seg.cp1, seg.cp2, seg.p2));
     }
   }
 
-  const frameA = frames[segIndex]!;
-  const frameB = frames[segIndex + 1]!;
-  const span = Math.max(0.001, frameB.day - frameA.day);
-  const localT = clamp((day - frameA.day) / span, 0, 1);
   const seg = segmentControlPoints(frames, segIndex);
   const point = isSamePoint(seg.p1, seg.p2)
     ? seg.p1
@@ -160,9 +116,7 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
 
   if (!isSamePoint(seg.p1, seg.p2) && localT > 0.001) {
     const partial = sliceCubicTo(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
-    commands.push(
-      `C ${partial.cp1.x.toFixed(1)} ${partial.cp1.y.toFixed(1)}, ${partial.cp2.x.toFixed(1)} ${partial.cp2.y.toFixed(1)}, ${partial.end.x.toFixed(1)} ${partial.end.y.toFixed(1)}`,
-    );
+    commands.push(formatCubicSegment(partial.cp1, partial.cp2, partial.end));
   }
 
   const activeFrame = localT > 0.72 || day >= last.day ? frameB : frameA;
@@ -179,6 +133,22 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
     note: activeFrame.note,
     locationId: activeFrame.locationId,
   };
+}
+
+/** Fast position-only lookup along a single party track during playback ticks. */
+export function evaluateTimelinePartyPoint(partyId: TimelinePartyId, rawDay: number): Point | null {
+  const track = TIMELINE_TRACKS.find((t) => t.id === partyId);
+  if (!track) return null;
+  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
+  const frames = track.keyframes;
+  const first = frames[0]!;
+  if (day <= first.day) return first.coords;
+
+  const { segIndex, localT } = resolveTrackSegment(frames, day);
+  const seg = segmentControlPoints(frames, segIndex);
+  return isSamePoint(seg.p1, seg.p2)
+    ? seg.p1
+    : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
 function findNearestMilestone(day: number): TimelineMilestone | null {

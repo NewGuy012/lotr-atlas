@@ -8,14 +8,14 @@ export interface BeaconSequenceCallbacks {
   onStop?: () => void;
 }
 
-export interface BeaconTimerAdapter {
+interface BeaconTimerAdapter {
   setIntervalFn: (fn: () => void, ms: number) => number;
   clearIntervalFn: (id: number) => void;
   setTimeoutFn: (fn: () => void, ms: number) => number;
   clearTimeoutFn: (id: number) => void;
 }
 
-export interface BeaconSequenceOptions {
+interface BeaconSequenceOptions {
   total?: number;
   stepMs?: number;
   holdMs?: number;
@@ -80,19 +80,34 @@ export function createBeaconSequenceController(
     return wasActive;
   };
 
+  const scheduleHoldReset = () => {
+    resetTimeoutId = timers.setTimeoutFn(() => {
+      resetTimeoutId = null;
+      litCount = 0;
+      getCallbacks().setLitCount(0);
+    }, holdMs);
+  };
+
   const toggle = (): boolean => {
     if (isActive()) {
       stop(true);
       return false;
     }
+    if (total < 1) return false;
 
     clearTimers();
-    const initialStep = 1;
-    let step = initialStep;
-    litCount = initialStep;
+    let step = 1;
+    litCount = 1;
     const startCallbacks = getCallbacks();
-    startCallbacks.setLitCount(initialStep);
+    startCallbacks.setLitCount(1);
     startCallbacks.onStart?.();
+
+    if (total === 1) {
+      startCallbacks.onStep?.(1, 1);
+      startCallbacks.onComplete?.();
+      scheduleHoldReset();
+      return true;
+    }
 
     intervalId = timers.setIntervalFn(() => {
       step += 1;
@@ -107,11 +122,7 @@ export function createBeaconSequenceController(
             intervalId = null;
           }
           cb.onComplete?.();
-          resetTimeoutId = timers.setTimeoutFn(() => {
-            resetTimeoutId = null;
-            litCount = 0;
-            getCallbacks().setLitCount(0);
-          }, holdMs);
+          scheduleHoldReset();
         }
       }
     }, stepMs);

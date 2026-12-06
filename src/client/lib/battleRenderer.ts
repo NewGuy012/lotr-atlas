@@ -11,6 +11,54 @@ import type {
   Point,
 } from "../data/types.ts";
 import type { BattleRect } from "./battleSim.ts";
+import { clamp } from "./camera.ts";
+
+const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "ent", "ent-hurler"]);
+const MOUNTED_VISUALS = new Set<BattleUnitVisualKind>([
+  "rohan-cavalry",
+  "gandalf-mounted",
+  "dwarf-cavalry",
+  "nazgul-mounted",
+  "warg-rider",
+]);
+const SHORT_VISUALS = new Set<BattleUnitVisualKind>(["hobbit-watch", "goblin-infantry"]);
+const TALL_VISUALS = new Set<BattleUnitVisualKind>([
+  "uruk-pike",
+  "uruk-berserker",
+  "witch-king",
+  "hero-champion",
+]);
+const SHIELD_VISUALS = new Set<BattleUnitVisualKind>([
+  "gondor-infantry",
+  "rohan-infantry",
+  "dwarf-infantry",
+  "dale-infantry",
+  "orc-infantry",
+  "uruk-pike",
+  "dunland-infantry",
+  "hero-champion",
+]);
+const BOW_VISUALS = new Set<BattleUnitVisualKind>([
+  "gondor-archer",
+  "ranger-archer",
+  "elf-archer",
+  "orc-archer",
+  "haradrim-archer",
+  "easterling-archer",
+]);
+const PIKE_VISUALS = new Set<BattleUnitVisualKind>([
+  "uruk-pike",
+  "gondor-infantry",
+  "rohan-infantry",
+  "dale-infantry",
+]);
+const NO_STANDARD_VISUALS = new Set<BattleUnitVisualKind>([
+  "eagle",
+  "ent",
+  "ent-hurler",
+  "huorn",
+  "troll",
+]);
 
 export interface BattleRenderInteraction {
   hoveredCompanyId: string | null;
@@ -181,11 +229,17 @@ function roundRectPath(
   ctx.closePath();
 }
 
-function tracePolyline(ctx: CanvasRenderingContext2D, points: Point[], close = false): void {
+function tracePolyline(
+  ctx: CanvasRenderingContext2D,
+  points: Point[],
+  close = false,
+  sx = 1,
+  sy = 1,
+): void {
   if (points.length === 0) return;
   ctx.beginPath();
-  ctx.moveTo(points[0]!.x, points[0]!.y);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i]!.x, points[i]!.y);
+  ctx.moveTo(points[0]!.x * sx, points[0]!.y * sy);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i]!.x * sx, points[i]!.y * sy);
   if (close) ctx.closePath();
 }
 
@@ -920,12 +974,7 @@ function drawSoldierMiniature(
 
   // Crisp ground shadow
   ctx.fillStyle = "rgba(25, 16, 10, 0.24)";
-  const shadowRx =
-    visual === "troll" || visual === "ent" || visual === "ent-hurler"
-      ? 9
-      : company.archetype === "cavalry"
-        ? 7.5
-        : 4.5;
+  const shadowRx = GIANT_VISUALS.has(visual) ? 9 : company.archetype === "cavalry" ? 7.5 : 4.5;
   ctx.beginPath();
   ctx.ellipse(0, 2.5, shadowRx, shadowRx * 0.48, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -1029,13 +1078,7 @@ function drawSoldierMiniature(
     ctx.stroke();
     ctx.fillStyle = "#363336";
     ctx.fillRect(dir * 8 - 3.2, -20, 6.4, 4);
-  } else if (
-    visual === "rohan-cavalry" ||
-    visual === "gandalf-mounted" ||
-    visual === "dwarf-cavalry" ||
-    visual === "nazgul-mounted" ||
-    visual === "warg-rider"
-  ) {
+  } else if (MOUNTED_VISUALS.has(visual)) {
     // 2.5D Mount (Horse, White Shadowfax, Mountain Ram, Black Steed, or Shaggy Warg)
     const mountColor =
       visual === "gandalf-mounted"
@@ -1080,7 +1123,7 @@ function drawSoldierMiniature(
     ctx.fillStyle = visual === "gandalf-mounted" ? "#faf7ee" : palette.fill;
     ctx.strokeStyle = palette.stroke;
     ctx.beginPath();
-    ctx.roundRect(-2.6, -11.5, 5.2, 6.8, 1.8);
+    roundRectPath(ctx, -2.6, -11.5, 5.2, 6.8, 1.8);
     ctx.fill();
     ctx.stroke();
 
@@ -1118,13 +1161,8 @@ function drawSoldierMiniature(
     }
   } else {
     // 2.5D Upright Foot Soldier / Ranger / Hobbit / Uruk / Nazgûl / Witch-king
-    const isShort = visual === "hobbit-watch" || visual === "goblin-infantry";
-    const isTall =
-      visual === "uruk-pike" ||
-      visual === "uruk-berserker" ||
-      visual === "witch-king" ||
-      visual === "hero-champion";
-    const bodyH = isShort ? 6.5 : isTall ? 10 : 8.2;
+    const isShort = SHORT_VISUALS.has(visual);
+    const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
     const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
 
     // Tunic / Cloak / Armor
@@ -1132,7 +1170,7 @@ function drawSoldierMiniature(
     ctx.strokeStyle = visual === "witch-king" ? "#7a8c9e" : palette.stroke;
     ctx.lineWidth = 0.95;
     ctx.beginPath();
-    ctx.roundRect(-bodyW / 2, -bodyH, bodyW, bodyH + 1, 1.6);
+    roundRectPath(ctx, -bodyW / 2, -bodyH, bodyW, bodyH + 1, 1.6);
     ctx.fill();
     ctx.stroke();
 
@@ -1179,16 +1217,7 @@ function drawSoldierMiniature(
     }
 
     // Shield (infantry / heavy / hero)
-    if (
-      visual === "gondor-infantry" ||
-      visual === "rohan-infantry" ||
-      visual === "dwarf-infantry" ||
-      visual === "dale-infantry" ||
-      visual === "orc-infantry" ||
-      visual === "uruk-pike" ||
-      visual === "dunland-infantry" ||
-      visual === "hero-champion"
-    ) {
+    if (SHIELD_VISUALS.has(visual)) {
       ctx.fillStyle =
         visual === "gondor-infantry"
           ? "#1c2836"
@@ -1204,14 +1233,7 @@ function drawSoldierMiniature(
     }
 
     // Weapon silhouette
-    if (
-      visual === "gondor-archer" ||
-      visual === "ranger-archer" ||
-      visual === "elf-archer" ||
-      visual === "orc-archer" ||
-      visual === "haradrim-archer" ||
-      visual === "easterling-archer"
-    ) {
+    if (BOW_VISUALS.has(visual)) {
       ctx.strokeStyle = visual === "elf-archer" ? "#e5c368" : "#6c4824";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
@@ -1242,7 +1264,7 @@ function drawSoldierMiniature(
       ctx.beginPath();
       ctx.arc(dir * 4.5, -bodyH - 5.5, flame * 0.52, 0, Math.PI * 2);
       ctx.fill();
-    } else if (visual === "uruk-pike" || visual === "gondor-infantry" || visual === "rohan-infantry" || visual === "dale-infantry") {
+    } else if (PIKE_VISUALS.has(visual)) {
       const pikeLen = visual === "uruk-pike" ? 19 : 14;
       ctx.strokeStyle = "#4d3822";
       ctx.lineWidth = 1.1;
@@ -1331,13 +1353,7 @@ function drawCompany(
     };
   }).sort((a, b) => a.wy - b.wy);
 
-  const hasStandard =
-    visibleCount >= 2 &&
-    company.visual !== "eagle" &&
-    company.visual !== "ent" &&
-    company.visual !== "ent-hurler" &&
-    company.visual !== "huorn" &&
-    company.visual !== "troll";
+  const hasStandard = visibleCount >= 2 && !NO_STANDARD_VISUALS.has(company.visual);
 
   for (const s of projected) {
     drawSoldierMiniature(
@@ -1395,7 +1411,7 @@ function drawCompany(
 
 function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): void {
   for (const proj of state.projectiles) {
-    const t = Math.max(0, Math.min(1, proj.progress));
+    const t = clamp(proj.progress, 0, 1);
     const prevT = Math.max(0, t - 0.08);
     const arc = proj.targetId === "__fx__" ? 44 : 26;
     const x = proj.startX + (proj.targetX - proj.startX) * t;
@@ -1422,7 +1438,7 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): voi
 
 function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
   for (const fx of state.effects) {
-    const p = Math.max(0, Math.min(1, fx.ageSec / fx.durationSec));
+    const p = clamp(fx.ageSec / fx.durationSec, 0, 1);
     ctx.save();
     ctx.globalAlpha = 1 - p;
     if (fx.kind === "heal-ring") {
@@ -1587,18 +1603,13 @@ export function renderBattleMinimap(
   // Faint water & wall landmarks
   for (const poly of scenario.terrain.waterPolys ?? []) {
     if (poly.length === 0) continue;
-    ctx.beginPath();
-    ctx.moveTo(poly[0]!.x * sx, poly[0]!.y * sy);
-    for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i]!.x * sx, poly[i]!.y * sy);
-    ctx.closePath();
+    tracePolyline(ctx, poly, true, sx, sy);
     ctx.fillStyle = "rgba(74, 118, 134, 0.45)";
     ctx.fill();
   }
   for (const road of scenario.terrain.roads ?? []) {
     if (road.length < 2) continue;
-    ctx.beginPath();
-    ctx.moveTo(road[0]!.x * sx, road[0]!.y * sy);
-    for (let i = 1; i < road.length; i++) ctx.lineTo(road[i]!.x * sx, road[i]!.y * sy);
+    tracePolyline(ctx, road, false, sx, sy);
     ctx.strokeStyle = "rgba(218, 186, 120, 0.25)";
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -1619,7 +1630,7 @@ export function renderBattleMinimap(
   // Active spell/horn pulses
   for (const fx of state.effects) {
     if (fx.kind !== "heal-ring" && fx.kind !== "volley-rain" && fx.kind !== "horn-wave") continue;
-    const p = Math.max(0, Math.min(1, fx.ageSec / fx.durationSec));
+    const p = clamp(fx.ageSec / fx.durationSec, 0, 1);
     ctx.strokeStyle =
       fx.kind === "heal-ring"
         ? "rgba(130, 224, 92, 0.75)"

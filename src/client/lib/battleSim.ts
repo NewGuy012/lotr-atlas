@@ -148,6 +148,39 @@ function clampToBounds(pt: Point, bounds: BattleScenario["bounds"], margin = 0):
   };
 }
 
+function getSelectedFreeCompanies(state: BattleState): BattleCompany[] {
+  return state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+}
+
+function syncSoldiersFromHp(company: BattleCompany): number {
+  const next =
+    company.hp <= 0 ? 0 : Math.max(1, Math.ceil((company.hp / company.maxHp) * company.maxSoldiers));
+  company.soldiers = next;
+  return next;
+}
+
+function maybeEmitGallopDust(
+  state: BattleState,
+  company: BattleCompany,
+  emitGallopDust: boolean,
+): void {
+  if (
+    emitGallopDust &&
+    company.archetype === "cavalry" &&
+    company.visual !== "eagle" &&
+    company.chargeDistance > 24
+  ) {
+    pushFx(
+      state,
+      "charge-dust",
+      company.x - Math.cos(company.facing) * 12,
+      company.y - Math.sin(company.facing) * 12,
+      0.36,
+      "#d8c39a",
+    );
+  }
+}
+
 function buildSoldierOffsets(archetype: BattleArchetype, count: number): Point[] {
   const offsets: Point[] = [];
   if (archetype === "heavy") {
@@ -376,7 +409,7 @@ export function issueMoveOrder(
   targetPoint: Point,
   scenario: BattleScenario,
 ): boolean {
-  const selected = state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+  const selected = getSelectedFreeCompanies(state);
   if (selected.length === 0) return false;
 
   const clampedTarget = clampToBounds(targetPoint, scenario.bounds, 12);
@@ -411,7 +444,7 @@ export function issueAttackOrder(state: BattleState, enemyCompanyId: string): bo
   );
   if (!enemy) return false;
 
-  const selected = state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+  const selected = getSelectedFreeCompanies(state);
   if (selected.length === 0) return false;
 
   for (const company of selected) {
@@ -423,7 +456,7 @@ export function issueAttackOrder(state: BattleState, enemyCompanyId: string): bo
 
 export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleScenario): boolean {
   if (scenario.objective.mode !== "assault" || state.objectiveHp <= 0) return false;
-  const selected = state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+  const selected = getSelectedFreeCompanies(state);
   if (selected.length === 0) return false;
 
   for (const company of selected) {
@@ -435,7 +468,7 @@ export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleSc
 
 export function setSelectedStance(state: BattleState, stance: BattleStance): boolean {
   if (state.phase !== "playing") return false;
-  const selected = state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+  const selected = getSelectedFreeCompanies(state);
   if (selected.length === 0) return false;
 
   const rippleColor =
@@ -514,10 +547,7 @@ export function castBattlePower(
       const dist = Math.hypot(company.x - pt.x, company.y - pt.y);
       if (dist <= power.radius + company.radius * 0.4) {
         company.hp = Math.min(company.maxHp, company.hp + company.maxHp * 0.42);
-        company.soldiers = Math.max(
-          1,
-          Math.ceil((company.hp / company.maxHp) * company.maxSoldiers),
-        );
+        syncSoldiersFromHp(company);
         pushFx(state, "spawn", company.x, company.y, 0.7, "#8be66b");
       }
     }
@@ -608,9 +638,7 @@ function applyDamageToCompany(
   target.hp = Math.max(0, target.hp - finalDmg);
   target.hitFlashTimer = 0.16;
 
-  const nextSoldiers =
-    target.hp <= 0 ? 0 : Math.max(1, Math.ceil((target.hp / target.maxHp) * target.maxSoldiers));
-  target.soldiers = nextSoldiers;
+  const nextSoldiers = syncSoldiersFromHp(target);
 
   const killed = Math.max(0, prevSoldiers - nextSoldiers);
   if (killed > 0) {
@@ -760,7 +788,7 @@ export function stepBattleState(
 ): BattleState {
   if (state.phase !== "playing" || state.paused) return state;
 
-  const dt = Math.min(0.05, Math.max(0, rawDt)) * state.speed;
+  const dt = clamp(rawDt, 0, 0.05) * state.speed;
   if (dt <= 0) return state;
 
   const prevDustTick = Math.floor(state.elapsedSec * 4);
@@ -900,21 +928,7 @@ export function stepBattleState(
       const reach = stats.attackRange + targetRadius * 0.55;
       const dist = advanceTowards(company, tx, ty, stopRange, speed, dt);
 
-      if (
-        emitGallopDust &&
-        company.archetype === "cavalry" &&
-        company.visual !== "eagle" &&
-        company.chargeDistance > 24
-      ) {
-        pushFx(
-          state,
-          "charge-dust",
-          company.x - Math.cos(company.facing) * 12,
-          company.y - Math.sin(company.facing) * 12,
-          0.36,
-          "#d8c39a",
-        );
-      }
+      maybeEmitGallopDust(state, company, emitGallopDust);
 
       if (dist <= reach && company.cooldownTimer <= 0) {
         const damage = computeAttackDamage(state, company);
@@ -940,21 +954,7 @@ export function stepBattleState(
       }
     } else if (moveTarget) {
       advanceTowards(company, moveTarget.x, moveTarget.y, 0, speed, dt);
-      if (
-        emitGallopDust &&
-        company.archetype === "cavalry" &&
-        company.visual !== "eagle" &&
-        company.chargeDistance > 24
-      ) {
-        pushFx(
-          state,
-          "charge-dust",
-          company.x - Math.cos(company.facing) * 12,
-          company.y - Math.sin(company.facing) * 12,
-          0.36,
-          "#d8c39a",
-        );
-      }
+      maybeEmitGallopDust(state, company, emitGallopDust);
     } else {
       company.chargeDistance = 0;
       const nearest = findNearestEnemy(state, company, 400);
