@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "bun --hot src/dev.ts",
-    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --sourcemap=linked",
+    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --sourcemap=none",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "deploy": "bun run build && bunx wrangler deploy"
+    "deploy": "bun run build && bunx wrangler@4.171.0 deploy"
   },
   "dependencies": {
     "react": "^19.0.0",

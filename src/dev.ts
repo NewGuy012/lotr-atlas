@@ -1,7 +1,8 @@
 import indexHtml from "./client/index.html";
 import { applySecurityHeaders } from "./security.ts";
 
-const port = Number(process.env.PORT ?? 3000);
+const rawPort = Number(process.env.PORT);
+const port = Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535 ? rawPort : 3000;
 
 const server = Bun.serve({
   port,
@@ -12,11 +13,8 @@ const server = Bun.serve({
     hmr: true,
     console: true,
   },
-  fetch(req) {
-    return applySecurityHeaders(
-      new Response(`Not Found: ${new URL(req.url).pathname}`, { status: 404 }),
-      true,
-    );
+  fetch() {
+    return applySecurityHeaders(new Response("Not Found", { status: 404 }), true);
   },
 });
 
