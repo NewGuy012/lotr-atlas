@@ -558,16 +558,133 @@ export const FOREST_TREES: TreeGlyph[] = FOREST_ZONES.flatMap((zone) => {
   return trees;
 });
 
+export interface BeaconStation extends Point {
+  name: string;
+}
+
 /** The seven Beacons of Gondor along the Ered Nimrais ridge. */
-export const BEACON_POINTS: Point[] = [
-  { x: 1002, y: 738 },
-  { x: 978, y: 728 },
-  { x: 952, y: 720 },
-  { x: 928, y: 712 },
-  { x: 904, y: 703 },
-  { x: 882, y: 694 },
-  { x: 866, y: 686 },
+export const BEACON_STATIONS: BeaconStation[] = [
+  { name: "Amon Dîn", x: 1002, y: 738 },
+  { name: "Eilenach", x: 978, y: 728 },
+  { name: "Nardol", x: 952, y: 720 },
+  { name: "Erelas", x: 928, y: 712 },
+  { name: "Min-Rimmon", x: 904, y: 703 },
+  { name: "Calenhad", x: 882, y: 694 },
+  { name: "Halifirien", x: 866, y: 686 },
 ];
+
+export const BEACON_POINTS: Point[] = BEACON_STATIONS.map(({ x, y }) => ({ x, y }));
+
+export interface MoonSecretPath {
+  id: string;
+  name: string;
+  path: string;
+  labelX: number;
+  labelY: number;
+}
+
+/** Hidden mountain passes, subterranean roads, and the Straight Road revealed by Moon-Letters mode. */
+export const MOON_SECRET_PATHS: MoonSecretPath[] = [
+  {
+    id: "straight-road",
+    name: "The Straight Road",
+    path: "M 278 342 C 216 336, 148 318, 62 288",
+    labelX: 162,
+    labelY: 298,
+  },
+  {
+    id: "durin-underway",
+    name: "Under-way of Khazad-dûm",
+    path: "M 754 426 C 766 424, 780 424, 796 424",
+    labelX: 774,
+    labelY: 408,
+  },
+  {
+    id: "paths-of-the-dead",
+    name: "Paths of the Dead",
+    path: "M 856 678 C 844 714, 838 744, 854 770 C 884 794, 926 812, 964 822",
+    labelX: 892,
+    labelY: 794,
+  },
+  {
+    id: "cirith-ungol",
+    name: "Secret Stair of Cirith Ungol",
+    path: "M 1094 752 C 1106 738, 1122 732, 1140 735 C 1158 737, 1172 737, 1185 736",
+    labelX: 1140,
+    labelY: 758,
+  },
+  {
+    id: "erebor-back-door",
+    name: "Back Door of Erebor",
+    path: "M 1164 220 C 1172 214, 1178 214, 1185 215",
+    labelX: 1158,
+    labelY: 204,
+  },
+];
+
+export interface MoonInscription {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  rotate?: number;
+}
+
+export const MOON_INSCRIPTIONS: MoonInscription[] = [
+  { id: "durin", text: "Pedo mellon a minno", x: 734, y: 444 },
+  { id: "erebor", text: "Stand by the grey stone when the thrush knocks", x: 1185, y: 184 },
+  { id: "dwimorberg", text: "The way is shut · Keep the Dead", x: 842, y: 760 },
+  { id: "elbereth", text: "A Elbereth Gilthoniel", x: 164, y: 334, rotate: -10 },
+];
+
+export interface NazgulPatrol {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+}
+
+/** Ringwraith sightings revealed in the Wraith-World (One Ring mode). */
+export const NAZGUL_POINTS: NazgulPatrol[] = [
+  { id: "nazgul-shire", label: "Black Rider", x: 468, y: 350 },
+  { id: "nazgul-weathertop", label: "Witch-king", x: 598, y: 326 },
+  { id: "nazgul-bruinen", label: "Ford of Bruinen", x: 696, y: 344 },
+  { id: "nazgul-marshes", label: "Fell Beast", x: 1034, y: 636 },
+  { id: "nazgul-morgul", label: "Morgul-lord", x: 1094, y: 744 },
+  { id: "nazgul-pelennor", label: "Shadow on the Wing", x: 1038, y: 766 },
+  { id: "nazgul-dol-guldur", label: "Khamûl", x: 988, y: 452 },
+];
+
+export const STARFIELD_POINTS: Array<Point & { r: number; delay: number }> = [
+  { x: 74, y: 92, r: 1.4, delay: 0 },
+  { x: 138, y: 146, r: 1.1, delay: 1 },
+  { x: 96, y: 238, r: 1.7, delay: 2 },
+  { x: 192, y: 118, r: 1.2, delay: 3 },
+  { x: 64, y: 388, r: 1.5, delay: 1 },
+  { x: 122, y: 468, r: 1.2, delay: 2 },
+  { x: 86, y: 554, r: 1.6, delay: 0 },
+  { x: 158, y: 694, r: 1.3, delay: 3 },
+  { x: 92, y: 792, r: 1.5, delay: 2 },
+  { x: 224, y: 742, r: 1.1, delay: 1 },
+  { x: 340, y: 848, r: 1.4, delay: 0 },
+  { x: 492, y: 862, r: 1.3, delay: 2 },
+  { x: 658, y: 924, r: 1.6, delay: 1 },
+  { x: 786, y: 964, r: 1.2, delay: 3 },
+  { x: 604, y: 48, r: 1.3, delay: 1 },
+  { x: 942, y: 54, r: 1.4, delay: 2 },
+  { x: 1286, y: 58, r: 1.5, delay: 0 },
+];
+
+export const SECRET_PUZZLE_COORDS = {
+  doorsOfDurin: { x: 754, y: 426 },
+  highPassRiddles: { x: 774, y: 314 },
+} as const;
+
+export const EASTER_EGG_COORDS = {
+  whiteShip: { x: 256, y: 344 },
+  bagEndSmoke: { x: 432, y: 329 },
+  eaglesEyrie: { x: 806, y: 288 },
+} as const;
 
 export interface MapRegionLabel {
   text: string;
