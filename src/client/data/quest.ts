@@ -8,7 +8,7 @@ import type {
 } from "./types.ts";
 
 export const QUEST_START_NODE_ID = "council-rivendell";
-export const HOBBIT_QUEST_START_NODE_ID = "hobbit-bag-end";
+const HOBBIT_QUEST_START_NODE_ID = "hobbit-bag-end";
 
 export const INITIAL_QUEST_STATS: QuestStats = {
   hope: 65,
@@ -16,7 +16,7 @@ export const INITIAL_QUEST_STATS: QuestStats = {
   shadow: 15,
 };
 
-export const INITIAL_HOBBIT_QUEST_STATS: QuestStats = {
+const INITIAL_HOBBIT_QUEST_STATS: QuestStats = {
   hope: 55,
   stealth: 60,
   shadow: 10,

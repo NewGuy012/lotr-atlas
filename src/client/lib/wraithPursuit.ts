@@ -14,7 +14,7 @@ export interface NazgulPursuitUnit {
   proximity: number;
 }
 
-export interface WraithThreatSummary {
+interface WraithThreatSummary {
   minDist: number;
   closeCount: number;
   isClose: boolean;

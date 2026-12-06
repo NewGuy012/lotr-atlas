@@ -50,6 +50,20 @@ const PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, days
   [Infinity, 0.5], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
 ];
 
+const HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text: string]> = [
+  [13, "Hobbits flee through the Shire & Bree while Nazgûl ride west."],
+  [27, "Racing toward the Ford of Bruinen against the Morgul-poison."],
+  [92, "Elrond's council convenes in Imladris as scouts range Eriador."],
+  [112, "The Nine Walkers brave Caradhras and enter the dark of Moria."],
+  [143, "Grieving Gandalf's fall, the Company rests in Lothlórien."],
+  [153, "Sailing south down the Great River Anduin toward Rauros."],
+  [160, "The Fellowship breaks: war erupts across Rohan & Fangorn."],
+  [167, "Isengard falls and Gondor lights the warning beacons across the ridges."],
+  [172, "The Dawnless Day covers the West as armies converge on Minas Tirith."],
+  [182, "While Gondor wins Pelennor Fields, Frodo and Sam crawl across Gorgoroth."],
+  [Infinity, "At the Black Gate and Mount Doom, the Third Age reaches its final hour."],
+];
+
 /** Adaptive days-per-second curve tailored to key narrative beats. */
 export function getTimelinePlaybackRate(day: number, speedMultiplier: number): number {
   const baseRate = PLAYBACK_RATE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ?? 0.5;
@@ -73,6 +87,18 @@ function resolveTrackSegment(frames: readonly TimelineKeyframe[], day: number) {
     frameB,
     localT: clamp((day - frameA.day) / span, 0, 1),
   };
+}
+
+function evaluateTrackPoint(track: TimelineTrack, day: number): Point {
+  const frames = track.keyframes;
+  const first = frames[0]!;
+  if (day <= first.day) return first.coords;
+
+  const { segIndex, localT } = resolveTrackSegment(frames, day);
+  const seg = segmentControlPoints(frames, segIndex);
+  return isSamePoint(seg.p1, seg.p2)
+    ? seg.p1
+    : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
 function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState {
@@ -135,16 +161,7 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
 export function evaluateTimelinePartyPoint(partyId: TimelinePartyId, rawDay: number): Point | null {
   const track = TIMELINE_TRACKS.find((t) => t.id === partyId);
   if (!track) return null;
-  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
-  const frames = track.keyframes;
-  const first = frames[0]!;
-  if (day <= first.day) return first.coords;
-
-  const { segIndex, localT } = resolveTrackSegment(frames, day);
-  const seg = segmentControlPoints(frames, segIndex);
-  return isSamePoint(seg.p1, seg.p2)
-    ? seg.p1
-    : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
+  return evaluateTrackPoint(track, clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
 }
 
 /** Bounding center and padded span of active parties and battle flares for timeline auto-framing. */
@@ -167,8 +184,7 @@ export function evaluateTimelineFocusBounds(rawDay: number): {
   };
 
   for (const track of TIMELINE_TRACKS) {
-    const pt = evaluateTimelinePartyPoint(track.id, day);
-    if (pt) expand(pt);
+    expand(evaluateTrackPoint(track, day));
   }
   for (const b of TIMELINE_BATTLE_PEAKS) {
     if (Math.abs(day - b.peakDay) <= b.windowDays) {
@@ -201,17 +217,10 @@ function buildHeadline(day: number, nearest: TimelineMilestone | null): string {
     return "The One Ring is unmade and Barad-dûr falls—heralding King Elessar's coronation and the long Fourth Age peace.";
   }
   if (nearest) return `${nearest.title} — ${nearest.note}`;
-  if (day < 13) return "Hobbits flee through the Shire & Bree while Nazgûl ride west.";
-  if (day < 27) return "Racing toward the Ford of Bruinen against the Morgul-poison.";
-  if (day < 92) return "Elrond's council convenes in Imladris as scouts range Eriador.";
-  if (day < 112) return "The Nine Walkers brave Caradhras and enter the dark of Moria.";
-  if (day < 143) return "Grieving Gandalf's fall, the Company rests in Lothlórien.";
-  if (day < 153) return "Sailing south down the Great River Anduin toward Rauros.";
-  if (day < 160) return "The Fellowship breaks: war erupts across Rohan & Fangorn.";
-  if (day < 167) return "Isengard falls and Gondor lights the warning beacons across the ridges.";
-  if (day < 172) return "The Dawnless Day covers the West as armies converge on Minas Tirith.";
-  if (day < 182) return "While Gondor wins Pelennor Fields, Frodo and Sam crawl across Gorgoroth.";
-  return "At the Black Gate and Mount Doom, the Third Age reaches its final hour.";
+  return (
+    HEADLINE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ??
+    HEADLINE_BANDS[HEADLINE_BANDS.length - 1]![1]
+  );
 }
 
 /** Evaluate synchronized world state across all parties, battles, beacons, and Sauron's shadow. */
@@ -232,7 +241,6 @@ export function evaluateTimelineSnapshot(rawDay: number): TimelineSnapshot {
     }
   }
 
-  // Dawnless Day shadow wash: creeps out Mar 10 (day 167) -> peaks Mar 24 (day 181), breaks on Mar 25 (day 182).
   let shadowSpread = 0;
   if (day >= 166.5 && day < 182) {
     shadowSpread = clamp((day - 166.5) / 10, 0, 1);
@@ -240,16 +248,10 @@ export function evaluateTimelineSnapshot(rawDay: number): TimelineSnapshot {
     shadowSpread = clamp(1 - (day - 182) / 0.35, 0, 1);
   }
 
-  // Golden dawn radiance bursts across Middle-earth as the Ring falls on Mar 25.
   const dawnRadiance = day >= 182 ? clamp((day - 182) / 0.85, 0, 1) : 0;
-
-  // Beacons of Gondor chain wave Mar 7–9 (days 164–166.5).
   const beaconWaveProgress =
     day >= 163.8 && day <= 167.2 ? clamp((day - 163.8) / 2.2, 0, 1) : 0;
-
-  // Great Eagles rescue flight from Black Gate to Mount Doom on Mar 25–26.
   const eagleFlightProgress = day >= 182 ? clamp((day - 182) / 1.0, 0, 1) : 0;
-
   const activeMilestone = findNearestMilestone(day);
 
   return {

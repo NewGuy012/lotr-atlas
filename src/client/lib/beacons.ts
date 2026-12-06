@@ -36,7 +36,6 @@ const DEFAULT_TIMERS: BeaconTimerAdapter = {
   clearTimeoutFn: (id) => window.clearTimeout(id),
 };
 
-/** Interactive Beacons of Gondor chain controller (supports mid-sequence toggle off). */
 export function createBeaconSequenceController(
   getCallbacks: () => BeaconSequenceCallbacks,
   options: BeaconSequenceOptions = {},
@@ -68,16 +67,17 @@ export function createBeaconSequenceController(
     const hadLit = litCount !== 0;
     clearTimers();
     litCount = 0;
-    if (hadLit) {
-      getCallbacks().setLitCount(0);
-    }
-    if (wasActive && notify) {
-      getCallbacks().onStop?.();
-    }
+    if (hadLit) getCallbacks().setLitCount(0);
+    if (wasActive && notify) getCallbacks().onStop?.();
     return wasActive;
   };
 
-  const scheduleHoldReset = () => {
+  const finishSequence = (cb: BeaconSequenceCallbacks) => {
+    if (intervalId !== null) {
+      timers.clearIntervalFn(intervalId);
+      intervalId = null;
+    }
+    cb.onComplete?.();
     resetTimeoutId = timers.setTimeoutFn(() => {
       resetTimeoutId = null;
       litCount = 0;
@@ -93,35 +93,23 @@ export function createBeaconSequenceController(
     if (total < 1) return false;
 
     clearTimers();
-    let step = 1;
     litCount = 1;
-    const startCallbacks = getCallbacks();
-    startCallbacks.setLitCount(1);
-    startCallbacks.onStart?.();
+    const cb = getCallbacks();
+    cb.setLitCount(1);
+    cb.onStart?.();
 
     if (total === 1) {
-      startCallbacks.onStep?.(1, 1);
-      startCallbacks.onComplete?.();
-      scheduleHoldReset();
+      cb.onStep?.(1, 1);
+      finishSequence(cb);
       return true;
     }
 
     intervalId = timers.setIntervalFn(() => {
-      step += 1;
-      const cb = getCallbacks();
-      if (step <= total) {
-        litCount = step;
-        cb.setLitCount(step);
-        cb.onStep?.(step, total);
-        if (step === total) {
-          if (intervalId !== null) {
-            timers.clearIntervalFn(intervalId);
-            intervalId = null;
-          }
-          cb.onComplete?.();
-          scheduleHoldReset();
-        }
-      }
+      litCount += 1;
+      const stepCb = getCallbacks();
+      stepCb.setLitCount(litCount);
+      stepCb.onStep?.(litCount, total);
+      if (litCount >= total) finishSequence(stepCb);
     }, stepMs);
 
     return true;

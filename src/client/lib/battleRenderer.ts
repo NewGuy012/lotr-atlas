@@ -5,6 +5,7 @@ import type {
   BattleFactionTag,
   BattlePowerId,
   BattleScenario,
+  BattleStance,
   BattleState,
   BattleTerrainTheme,
   BattleUnitVisualKind,
@@ -243,6 +244,35 @@ function tracePolyline(
   if (close) ctx.closePath();
 }
 
+function drawLine(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function circlePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+}
+
+function fillStrokeRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
+}
+
 function drawArchetypeGlyph(
   ctx: CanvasRenderingContext2D,
   archetype: BattleArchetype,
@@ -271,10 +301,7 @@ function drawArchetypeGlyph(
     ctx.beginPath();
     ctx.arc(-1, 0, 4.2, -Math.PI * 0.42, Math.PI * 0.42);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-3.2, 0);
-    ctx.lineTo(4.2, 0);
-    ctx.stroke();
+    drawLine(ctx, -3.2, 0, 4.2, 0);
   } else if (archetype === "cavalry") {
     ctx.beginPath();
     ctx.moveTo(-3.5, -3.5);
@@ -347,7 +374,6 @@ function drawScenicTerrainProps(
   const pal = THEME_PALETTES[terrain.theme];
   const seedBase = scenario.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 
-  // Subtle parchment grain flecks & craters/grass tufts
   for (let i = 0; i < 24; i++) {
     const px = 48 + ((seedBase * 73 + i * 193) % (BATTLE_WORLD_WIDTH - 96));
     const py = 34 + ((seedBase * 41 + i * 137) % (BATTLE_WORLD_HEIGHT - 68));
@@ -376,7 +402,6 @@ function drawScenicTerrainProps(
     }
   }
 
-  // Border tree copses & contour woodland clusters (outside core combat lanes)
   const treeCoords: Array<[number, number, number]> =
     terrain.theme === "ash"
       ? []
@@ -395,7 +420,6 @@ function drawScenicTerrainProps(
     drawScenicTree(ctx, tx, ty, sc, pal.foliage, terrain.theme === "mountain");
   }
 
-  // Night maps get warm torchlight halos around objective & walls
   if (terrain.theme === "night") {
     const pulse = 0.88 + Math.sin(state.elapsedSec * 7.5) * 0.12;
     const objGlow = ctx.createRadialGradient(
@@ -409,8 +433,7 @@ function drawScenicTerrainProps(
     objGlow.addColorStop(0, "rgba(255, 178, 72, 0.24)");
     objGlow.addColorStop(1, "rgba(255, 160, 64, 0)");
     ctx.fillStyle = objGlow;
-    ctx.beginPath();
-    ctx.arc(scenario.objective.x, scenario.objective.y, 120, 0, Math.PI * 2);
+    circlePath(ctx, scenario.objective.x, scenario.objective.y, 120);
     ctx.fill();
   }
 }
@@ -456,16 +479,10 @@ function drawTerrain(
   ctx.strokeStyle = "rgba(92, 63, 37, 0.1)";
   ctx.lineWidth = 0.85;
   for (let gx = 160; gx < BATTLE_WORLD_WIDTH; gx += 160) {
-    ctx.beginPath();
-    ctx.moveTo(gx, 14);
-    ctx.lineTo(gx, BATTLE_WORLD_HEIGHT - 14);
-    ctx.stroke();
+    drawLine(ctx, gx, 14, gx, BATTLE_WORLD_HEIGHT - 14);
   }
   for (let gy = 140; gy < BATTLE_WORLD_HEIGHT; gy += 140) {
-    ctx.beginPath();
-    ctx.moveTo(14, gy);
-    ctx.lineTo(BATTLE_WORLD_WIDTH - 14, gy);
-    ctx.stroke();
+    drawLine(ctx, 14, gy, BATTLE_WORLD_WIDTH - 14, gy);
   }
 
   ctx.fillStyle = pal.wash;
@@ -546,13 +563,11 @@ function drawTerrain(
     ctx.restore();
   }
 
-  // Compass N indicator
   ctx.save();
   ctx.translate(132, 34);
   ctx.strokeStyle = "rgba(74, 50, 32, 0.5)";
   ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(0, 0, 12, 0, Math.PI * 2);
+  circlePath(ctx, 0, 0, 12);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(0, -10);
@@ -584,7 +599,6 @@ function drawObjectiveStructure(
 
   if (objective.mode === "survive") {
     if (scenario.id === "skirmish-weathertop") {
-      // Broken pillars + crackling watch-campfire
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         const px = Math.cos(a) * (objective.radius - 6);
@@ -592,8 +606,7 @@ function drawObjectiveStructure(
         ctx.fillStyle = "#7c7262";
         ctx.strokeStyle = "#33291f";
         ctx.lineWidth = 1;
-        ctx.fillRect(px - 3, py - 9, 6, 11);
-        ctx.strokeRect(px - 3, py - 9, 6, 11);
+        fillStrokeRect(ctx, px - 3, py - 9, 6, 11);
       }
       const flicker = 1 + Math.sin(state.elapsedSec * 14) * 0.2;
       ctx.fillStyle = "#e87822";
@@ -603,33 +616,25 @@ function drawObjectiveStructure(
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = "#ffd966";
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.2 * flicker, 0, Math.PI * 2);
+      circlePath(ctx, 0, 0, 3.2 * flicker);
       ctx.fill();
     } else if (scenario.id === "fall-osgiliath") {
-      // Shattered Osgiliath arches & masonry bridgehead
       ctx.fillStyle = "#918673";
       ctx.strokeStyle = "#332920";
       ctx.lineWidth = 1.3;
-      ctx.fillRect(-16, -14, 9, 28);
-      ctx.strokeRect(-16, -14, 9, 28);
-      ctx.fillRect(7, -14, 9, 28);
-      ctx.strokeRect(7, -14, 9, 28);
+      fillStrokeRect(ctx, -16, -14, 9, 28);
+      fillStrokeRect(ctx, 7, -14, 9, 28);
       ctx.fillStyle = "#c7ba9e";
       ctx.fillRect(-18, -17, 13, 5);
       ctx.fillRect(5, -17, 13, 5);
     } else {
-      // Morannon Slag-hills standard & earthen breastwork
       ctx.fillStyle = "#6c533c";
       ctx.beginPath();
       ctx.ellipse(0, 3, 18, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#291a10";
       ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(0, 4);
-      ctx.lineTo(0, -20);
-      ctx.stroke();
+      drawLine(ctx, 0, 4, 0, -20);
       ctx.fillStyle = "#1f3e5a";
       ctx.beginPath();
       ctx.moveTo(0, -20);
@@ -642,7 +647,6 @@ function drawObjectiveStructure(
   }
 
   if (scenario.id === "destruction-isengard") {
-    // 2.5D Obsidian Tower of Orthanc inside the Ring
     ctx.fillStyle = "rgba(18, 12, 10, 0.35)";
     ctx.beginPath();
     ctx.ellipse(3, 6, 17, 8, 0, 0, Math.PI * 2);
@@ -665,7 +669,6 @@ function drawObjectiveStructure(
   }
 
   if (scenario.id === "breaking-fellowship") {
-    // 2.5D Moored Elven Swan-Boats on the Anduin shingle
     for (const dy of [-10, 8]) {
       ctx.fillStyle = "#d9cfa8";
       ctx.strokeStyle = "#5b4125";
@@ -680,7 +683,6 @@ function drawObjectiveStructure(
     return;
   }
 
-  // 2.5D Twin-Towered Stone Gatehouse (Minas Tirith, Hornburg, Moria East Gate, Ravenhill)
   const stoneMain = ratio > 0 ? (isAssault ? "#3b2321" : "#c7baa0") : "#281816";
   const stoneShadow = isAssault ? "#261412" : "#87775f";
   const trim = isAssault ? "#d95b43" : "#e4ba59";
@@ -690,18 +692,14 @@ function drawObjectiveStructure(
   ctx.ellipse(2, 12, 18, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Gate arch area
   ctx.fillStyle = stoneShadow;
   ctx.strokeStyle = "#2b1d12";
   ctx.lineWidth = 1.2;
-  ctx.fillRect(-13, -10, 26, 22);
-  ctx.strokeRect(-13, -10, 26, 22);
+  fillStrokeRect(ctx, -13, -10, 26, 22);
 
   ctx.fillStyle = stoneMain;
-  ctx.fillRect(-16, -18, 9, 30);
-  ctx.strokeRect(-16, -18, 9, 30);
-  ctx.fillRect(7, -18, 9, 30);
-  ctx.strokeRect(7, -18, 9, 30);
+  fillStrokeRect(ctx, -16, -18, 9, 30);
+  fillStrokeRect(ctx, 7, -18, 9, 30);
 
   ctx.fillStyle = trim;
   ctx.fillRect(-17, -21, 11, 3);
@@ -724,8 +722,7 @@ function drawObjective(
   ctx.translate(objective.x, objective.y);
 
   if (objective.mode === "survive") {
-    ctx.beginPath();
-    ctx.arc(0, 0, objective.radius, 0, Math.PI * 2);
+    circlePath(ctx, 0, 0, objective.radius);
     ctx.fillStyle = "rgba(182, 134, 39, 0.14)";
     ctx.fill();
     ctx.strokeStyle = "#b68627";
@@ -745,8 +742,7 @@ function drawObjective(
   }
 
   const isAssault = objective.mode === "assault";
-  ctx.beginPath();
-  ctx.arc(0, 0, objective.radius, 0, Math.PI * 2);
+  circlePath(ctx, 0, 0, objective.radius);
   ctx.fillStyle = isAssault
     ? "rgba(143, 36, 29, 0.16)"
     : ratio < 0.45
@@ -818,7 +814,7 @@ function drawOrders(
   state: BattleState,
   scenario: BattleScenario,
 ): void {
-  const companyById = new Map(state.companies.map((c) => [c.id, c]));
+  let companyById: Map<string, BattleCompany> | null = null;
   for (const company of state.companies) {
     if (company.side !== "free" || company.hp <= 0 || !company.selected) continue;
     if (company.order.kind === "move") {
@@ -831,6 +827,7 @@ function drawOrders(
         "rgba(228, 186, 89, 0.9)",
       );
     } else if (company.order.kind === "attack") {
+      companyById ??= new Map(state.companies.map((c) => [c.id, c]));
       const enemy = companyById.get(company.order.targetId);
       if (enemy && enemy.hp > 0) {
         drawOrderLine(
@@ -857,6 +854,12 @@ function drawOrders(
   }
 }
 
+const STANCE_RING_STYLE: Record<BattleStance, { stroke: string; fill: string }> = {
+  aggressive: { stroke: "#e87846", fill: "rgba(232, 120, 70, 0.16)" },
+  defensive: { stroke: "#69b0f2", fill: "rgba(96, 166, 232, 0.16)" },
+  battle: { stroke: "#f0c85c", fill: "rgba(228, 186, 89, 0.17)" },
+};
+
 function drawContouredSelectionRing(
   ctx: CanvasRenderingContext2D,
   company: BattleCompany,
@@ -873,28 +876,16 @@ function drawContouredSelectionRing(
   roundRectPath(ctx, -halfW, -halfH, halfW * 2, halfH * 2, Math.min(halfW, halfH) * 0.72);
 
   if (company.selected) {
-    const glowStroke =
-      company.stance === "aggressive"
-        ? "#e87846"
-        : company.stance === "defensive"
-          ? "#69b0f2"
-          : "#f0c85c";
-    const glowFill =
-      company.stance === "aggressive"
-        ? "rgba(232, 120, 70, 0.16)"
-        : company.stance === "defensive"
-          ? "rgba(96, 166, 232, 0.16)"
-          : "rgba(228, 186, 89, 0.17)";
-    ctx.fillStyle = glowFill;
+    const ringStyle = STANCE_RING_STYLE[company.stance];
+    ctx.fillStyle = ringStyle.fill;
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 245, 204, 0.55)";
     ctx.lineWidth = 4.2;
     ctx.stroke();
-    ctx.strokeStyle = glowStroke;
+    ctx.strokeStyle = ringStyle.stroke;
     ctx.lineWidth = 2.0;
     ctx.stroke();
 
-    // Front-rank stance signifier arc
     if (company.stance === "defensive") {
       ctx.beginPath();
       ctx.arc(4, 0, halfH * 0.9, -Math.PI * 0.34, Math.PI * 0.34);
@@ -931,10 +922,7 @@ function drawFactionStandard(
   ctx.save();
   ctx.strokeStyle = "#3a2515";
   ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(-dir * 3, 1);
-  ctx.lineTo(-dir * 3, -22);
-  ctx.stroke();
+  drawLine(ctx, -dir * 3, 1, -dir * 3, -22);
 
   ctx.fillStyle = palette.fill;
   ctx.strokeStyle = palette.trim;
@@ -994,7 +982,6 @@ function drawSoldierMiniature(
   if (visual === "eagle") {
     const flap = Math.sin(elapsedSec * 9.5 + index * 1.1) * 5.2;
     ctx.translate(0, -9);
-    // Outstretched sweeping wings
     ctx.fillStyle = "#6c4b2c";
     ctx.strokeStyle = "#2b1c10";
     ctx.lineWidth = 1.1;
@@ -1006,14 +993,11 @@ function drawSoldierMiniature(
     ctx.quadraticCurveTo(8, -7 - flap, 0, -1);
     ctx.fill();
     ctx.stroke();
-    // Golden head & beak
     ctx.fillStyle = "#d9b468";
-    ctx.beginPath();
-    ctx.arc(dir * 2.5, -2.5, 2.4, 0, Math.PI * 2);
+    circlePath(ctx, dir * 2.5, -2.5, 2.4);
     ctx.fill();
   } else if (visual === "ent" || visual === "ent-hurler" || visual === "huorn") {
     const h = visual === "huorn" ? 16 : 21;
-    // Gnarled wooden trunk & root legs
     ctx.fillStyle = visual === "huorn" ? "#3b2c1e" : "#5a422b";
     ctx.strokeStyle = "#22170e";
     ctx.lineWidth = 1.2;
@@ -1025,7 +1009,6 @@ function drawSoldierMiniature(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Leafy mossy canopy
     ctx.fillStyle = visual === "huorn" ? "#264724" : "#446e36";
     ctx.beginPath();
     ctx.arc(0, -h + 3, 6.8, 0, Math.PI * 2);
@@ -1033,7 +1016,6 @@ function drawSoldierMiniature(
     ctx.arc(4.5, -h + 5, 4.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Glowing amber eyes for Ents
     if (visual !== "huorn") {
       ctx.fillStyle = "#f2b844";
       ctx.fillRect(dir * 0.5 - 1.5, -h + 6, 1.4, 1.4);
@@ -1042,13 +1024,11 @@ function drawSoldierMiniature(
     if (visual === "ent-hurler") {
       ctx.fillStyle = "#8c877c";
       ctx.strokeStyle = "#33302b";
-      ctx.beginPath();
-      ctx.arc(dir * 4.5, -h + 1, 3.6, 0, Math.PI * 2);
+      circlePath(ctx, dir * 4.5, -h + 1, 3.6);
       ctx.fill();
       ctx.stroke();
     }
   } else if (visual === "troll") {
-    // Towering Olog-hai armored Siege Troll
     ctx.fillStyle = "#5c5752";
     ctx.strokeStyle = "#1c1715";
     ctx.lineWidth = 1.2;
@@ -1056,27 +1036,18 @@ function drawSoldierMiniature(
     ctx.ellipse(0, -7, 6.8, 8.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Iron breastplate & spiked pauldrons
     ctx.fillStyle = "#2d2626";
-    ctx.fillRect(-5.5, -11, 11, 6.5);
-    ctx.strokeRect(-5.5, -11, 11, 6.5);
-    // Troll head
+    fillStrokeRect(ctx, -5.5, -11, 11, 6.5);
     ctx.fillStyle = "#6d665f";
-    ctx.beginPath();
-    ctx.arc(dir * 1, -15, 3.4, 0, Math.PI * 2);
+    circlePath(ctx, dir * 1, -15, 3.4);
     ctx.fill();
     ctx.stroke();
-    // Massive war-hammer
     ctx.strokeStyle = "#241913";
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(dir * 4, -5);
-    ctx.lineTo(dir * 8, -17);
-    ctx.stroke();
+    drawLine(ctx, dir * 4, -5, dir * 8, -17);
     ctx.fillStyle = "#363336";
     ctx.fillRect(dir * 8 - 3.2, -20, 6.4, 4);
   } else if (MOUNTED_VISUALS.has(visual)) {
-    // 2.5D Mount (Horse, White Shadowfax, Mountain Ram, Black Steed, or Shaggy Warg)
     const mountColor =
       visual === "gandalf-mounted"
         ? "#f0eee8"
@@ -1127,32 +1098,23 @@ function drawSoldierMiniature(
         : visual === "nazgul-mounted"
           ? "#18161a"
           : palette.trim;
-    ctx.beginPath();
-    ctx.arc(0, -13.2, 2.3, 0, Math.PI * 2);
+    circlePath(ctx, 0, -13.2, 2.3);
     ctx.fill();
     ctx.stroke();
 
     if (visual === "gandalf-mounted") {
       ctx.strokeStyle = "#e8d6b3";
       ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(dir * 3, -6);
-      ctx.lineTo(dir * 5, -20);
-      ctx.stroke();
+      drawLine(ctx, dir * 3, -6, dir * 5, -20);
       ctx.fillStyle = "#fff6cc";
-      ctx.beginPath();
-      ctx.arc(dir * 5, -20.5, 2.6, 0, Math.PI * 2);
+      circlePath(ctx, dir * 5, -20.5, 2.6);
       ctx.fill();
     } else if (visual !== "warg-rider") {
       ctx.strokeStyle = visual === "nazgul-mounted" ? "#9cb0bd" : "#d9cbb3";
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-dir * 2, -8);
-      ctx.lineTo(dir * 9, -14.5);
-      ctx.stroke();
+      drawLine(ctx, -dir * 2, -8, dir * 9, -14.5);
     }
   } else {
-    // 2.5D Upright Foot Soldier / Ranger / Hobbit / Uruk / Nazgûl / Witch-king
     const isShort = SHORT_VISUALS.has(visual);
     const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
     const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
@@ -1168,10 +1130,8 @@ function drawSoldierMiniature(
     const headY = -bodyH - 2.1;
     if (visual === "witch-king") {
       ctx.fillStyle = "#141218";
-      ctx.beginPath();
-      ctx.arc(0, headY, 2.6, 0, Math.PI * 2);
+      circlePath(ctx, 0, headY, 2.6);
       ctx.fill();
-      // Jagged Iron Crown spikes
       ctx.strokeStyle = "#8a9baa";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1189,11 +1149,9 @@ function drawSoldierMiniature(
           : visual === "hobbit-watch"
             ? "#8c613e"
             : palette.trim;
-      ctx.beginPath();
-      ctx.arc(0, headY, isShort ? 2.0 : 2.3, 0, Math.PI * 2);
+      circlePath(ctx, 0, headY, isShort ? 2.0 : 2.3);
       ctx.fill();
       ctx.stroke();
-      // Gondor winged crest
       if (visual === "gondor-infantry" || visual === "gondor-archer") {
         ctx.strokeStyle = "#e6eef6";
         ctx.lineWidth = 0.9;
@@ -1206,7 +1164,6 @@ function drawSoldierMiniature(
       }
     }
 
-    // Shield (infantry / heavy / hero)
     if (SHIELD_VISUALS.has(visual)) {
       ctx.fillStyle =
         visual === "gondor-infantry"
@@ -1222,7 +1179,6 @@ function drawSoldierMiniature(
       ctx.stroke();
     }
 
-    // Weapon silhouette
     if (BOW_VISUALS.has(visual)) {
       ctx.strokeStyle = visual === "elf-archer" ? "#e5c368" : "#6c4824";
       ctx.lineWidth = 1.25;
@@ -1241,48 +1197,33 @@ function drawSoldierMiniature(
     } else if (visual === "firebrand") {
       ctx.strokeStyle = "#4d3119";
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(dir * 2, -bodyH * 0.45);
-      ctx.lineTo(dir * 4.5, -bodyH - 4.5);
-      ctx.stroke();
+      drawLine(ctx, dir * 2, -bodyH * 0.45, dir * 4.5, -bodyH - 4.5);
       const flame = 2.2 + Math.sin(elapsedSec * 16 + index) * 0.7;
       ctx.fillStyle = "#ff8528";
-      ctx.beginPath();
-      ctx.arc(dir * 4.5, -bodyH - 5.5, flame, 0, Math.PI * 2);
+      circlePath(ctx, dir * 4.5, -bodyH - 5.5, flame);
       ctx.fill();
       ctx.fillStyle = "#ffe57f";
-      ctx.beginPath();
-      ctx.arc(dir * 4.5, -bodyH - 5.5, flame * 0.52, 0, Math.PI * 2);
+      circlePath(ctx, dir * 4.5, -bodyH - 5.5, flame * 0.52);
       ctx.fill();
     } else if (PIKE_VISUALS.has(visual)) {
       const pikeLen = visual === "uruk-pike" ? 19 : 14;
       ctx.strokeStyle = "#4d3822";
       ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(-dir * 1.5, -2);
-      ctx.lineTo(dir * 4.5, -pikeLen);
-      ctx.stroke();
+      drawLine(ctx, -dir * 1.5, -2, dir * 4.5, -pikeLen);
       ctx.fillStyle = "#d5dfe6";
-      ctx.beginPath();
-      ctx.arc(dir * 4.5, -pikeLen, 1.2, 0, Math.PI * 2);
+      circlePath(ctx, dir * 4.5, -pikeLen, 1.2);
       ctx.fill();
     } else {
-      // Sword / Axe / Morningstar
       ctx.strokeStyle = visual === "witch-king" ? "#7a8c9e" : "#cad4dc";
       ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(dir * 2.2, -bodyH * 0.55);
-      ctx.lineTo(dir * 6.2, -bodyH - 3.5);
-      ctx.stroke();
+      drawLine(ctx, dir * 2.2, -bodyH * 0.55, dir * 6.2, -bodyH - 3.5);
     }
   }
 
-  // Crisp combat hit-spark rim instead of turning the unit into a flat white blob
   if (company.hitFlashTimer > 0) {
     ctx.strokeStyle = "rgba(255, 224, 130, 0.92)";
     ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, -6, 7.2, 0, Math.PI * 2);
+    circlePath(ctx, 0, -6, 7.2);
     ctx.stroke();
   }
 
@@ -1304,22 +1245,19 @@ function drawCompany(
   ctx.save();
   ctx.translate(company.x, company.y);
 
-  // Subtle formation ground disc
   ctx.beginPath();
   ctx.ellipse(0, 3, company.radius + 2, company.radius * 0.72, 0, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(37, 25, 16, 0.11)";
   ctx.fill();
 
   if (hornActive) {
-    ctx.beginPath();
-    ctx.arc(0, 0, company.radius + 8, 0, Math.PI * 2);
+    circlePath(ctx, 0, 0, company.radius + 8);
     ctx.strokeStyle = "rgba(228, 186, 89, 0.78)";
     ctx.lineWidth = 1.9;
     ctx.stroke();
   }
   if (shieldActive) {
-    ctx.beginPath();
-    ctx.arc(0, 0, company.radius + 5, 0, Math.PI * 2);
+    circlePath(ctx, 0, 0, company.radius + 5);
     ctx.strokeStyle = "rgba(74, 134, 184, 0.88)";
     ctx.lineWidth = 2.1;
     ctx.stroke();
@@ -1329,7 +1267,6 @@ function drawCompany(
     drawContouredSelectionRing(ctx, company, hovered);
   }
 
-  // Project rotated soldier offsets into world-relative upright 2.5D coordinates and Y-sort
   const cos = Math.cos(company.facing);
   const sin = Math.sin(company.facing);
   const dir = cos >= -0.05 ? 1 : -1;
@@ -1359,7 +1296,6 @@ function drawCompany(
     );
   }
 
-  // Clean dynamically measured nameplate & HP bar
   ctx.font = '700 8.5px "Cinzel", Georgia, serif';
   const measuredW =
     typeof ctx.measureText === "function" ? ctx.measureText(company.shortName).width : company.shortName.length * 5.2;
@@ -1385,8 +1321,7 @@ function drawCompany(
 
   if (company.side === "free" && company.stance !== "battle") {
     ctx.fillStyle = company.stance === "aggressive" ? "#b83b22" : "#285d8f";
-    ctx.beginPath();
-    ctx.arc(badgeW / 2 - 6, badgeY, 2.7, 0, Math.PI * 2);
+    circlePath(ctx, badgeW / 2 - 6, badgeY, 2.7);
     ctx.fill();
   }
 
@@ -1413,14 +1348,10 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): voi
     ctx.save();
     ctx.strokeStyle = proj.side === "free" ? "#2e1f12" : "#5e1510";
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(x, y);
-    ctx.stroke();
+    drawLine(ctx, px, py, x, y);
 
     ctx.fillStyle = proj.side === "free" ? "#e4ba59" : "#cf4032";
-    ctx.beginPath();
-    ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+    circlePath(ctx, x, y, 1.8);
     ctx.fill();
     ctx.restore();
   }
@@ -1434,22 +1365,19 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
     if (fx.kind === "heal-ring") {
       const targetR = fx.radius ?? 95;
       const r = targetR * (0.35 + p * 0.65);
-      ctx.beginPath();
-      ctx.arc(fx.x, fx.y, r, 0, Math.PI * 2);
+      circlePath(ctx, fx.x, fx.y, r);
       ctx.fillStyle = "rgba(126, 217, 87, 0.16)";
       ctx.fill();
       ctx.strokeStyle = "#92ea6b";
       ctx.lineWidth = 2.6 * (1 - p * 0.45);
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(fx.x, fx.y, r * 0.62, 0, Math.PI * 2);
+      circlePath(ctx, fx.x, fx.y, r * 0.62);
       ctx.strokeStyle = "#f2d675";
       ctx.lineWidth = 1.4;
       ctx.stroke();
     } else if (fx.kind === "volley-rain") {
       const targetR = fx.radius ?? 88;
-      ctx.beginPath();
-      ctx.arc(fx.x, fx.y, targetR * (0.85 + p * 0.15), 0, Math.PI * 2);
+      circlePath(ctx, fx.x, fx.y, targetR * (0.85 + p * 0.15));
       ctx.strokeStyle = "#d95b43";
       ctx.lineWidth = 2.2 * (1 - p * 0.5);
       ctx.stroke();
@@ -1459,10 +1387,7 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         const dy = Math.sin(ang) * targetR * 0.42;
         ctx.strokeStyle = "#f4ca62";
         ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(fx.x + dx - 8, fx.y + dy - 18 * (1 - p));
-        ctx.lineTo(fx.x + dx, fx.y + dy);
-        ctx.stroke();
+        drawLine(ctx, fx.x + dx - 8, fx.y + dy - 18 * (1 - p), fx.x + dx, fx.y + dy);
       }
     } else if (fx.kind === "charge-dust") {
       ctx.fillStyle = "rgba(214, 191, 148, 0.55)";
@@ -1472,8 +1397,7 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.fill();
     } else if (fx.kind === "ripple" || fx.kind === "spawn" || fx.kind === "horn-wave") {
       const r = fx.kind === "horn-wave" ? 18 + p * 240 : (fx.radius ?? 6 + p * 22);
-      ctx.beginPath();
-      ctx.arc(fx.x, fx.y, r, 0, Math.PI * 2);
+      circlePath(ctx, fx.x, fx.y, r);
       ctx.strokeStyle = fx.color ?? "#e4ba59";
       ctx.lineWidth = (fx.kind === "horn-wave" ? 3 : 2) * (1 - p * 0.55);
       ctx.stroke();
@@ -1506,8 +1430,7 @@ function drawAimReticle(
 
   ctx.save();
   ctx.translate(pt.x, pt.y);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  circlePath(ctx, 0, 0, r);
   ctx.fillStyle = isHeal ? "rgba(126, 217, 87, 0.16)" : "rgba(217, 74, 52, 0.16)";
   ctx.fill();
   ctx.strokeStyle = isHeal ? "#7ee259" : "#e36044";
@@ -1579,8 +1502,7 @@ export function renderBattleMinimap(
 
   ctx.save();
   ctx.clearRect(0, 0, size, size);
-  ctx.beginPath();
-  ctx.arc(half, half, half - 1, 0, Math.PI * 2);
+  circlePath(ctx, half, half, half - 1);
   ctx.clip();
 
   const bg = ctx.createRadialGradient(half, half * 0.85, 6, half, half, half);

@@ -7,11 +7,13 @@ import {
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type {
   BattleAbilityId,
+  BattleAbilityState,
   BattleArchetype,
   BattleCompany,
   BattleCompanySpawn,
   BattleObjectiveMode,
   BattlePowerId,
+  BattlePowerState,
   BattleScenario,
   BattleSide,
   BattleSpeed,
@@ -28,6 +30,8 @@ export interface BattleRect {
   x2: number;
   y2: number;
 }
+
+export const STANCE_ORDER: readonly BattleStance[] = ["aggressive", "battle", "defensive"];
 
 export const STANCE_MODIFIERS: Record<
   BattleStance,
@@ -82,30 +86,8 @@ export const STANCE_MODIFIERS: Record<
   },
 };
 
-export interface BattleHudAbilitySnapshot {
-  id: BattleAbilityId;
-  label: string;
-  hotkey: "1" | "2";
-  effectSummary: string;
-  description: string;
-  durationSec: number;
-  activeRemainingSec: number;
-  cooldownRemainingSec: number;
-  cooldownSec: number;
-  ready: boolean;
-}
-
-export interface BattleHudPowerSnapshot {
-  id: BattlePowerId;
-  label: string;
-  hotkey: "3" | "4";
-  effectSummary: string;
-  description: string;
-  radius: number;
-  cooldownRemainingSec: number;
-  cooldownSec: number;
-  ready: boolean;
-}
+type BattleHudAbilitySnapshot = BattleAbilityState & { ready: boolean };
+type BattleHudPowerSnapshot = BattlePowerState & { ready: boolean };
 
 export interface BattleHudCompanySnapshot {
   id: string;
@@ -160,6 +142,10 @@ function clampToBounds(pt: Point, bounds: BattleScenario["bounds"], margin = 0):
 
 function getSelectedFreeCompanies(state: BattleState): BattleCompany[] {
   return state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+}
+
+export function hasSelectedPlayerCompanies(state: BattleState): boolean {
+  return state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected);
 }
 
 function syncSoldiersFromHp(company: BattleCompany): number {
@@ -218,11 +204,20 @@ function buildSoldierOffsets(archetype: BattleArchetype, count: number): Point[]
   return offsets;
 }
 
-function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
+export function resolveSpawnStats(spawn: BattleCompanySpawn) {
   const stats = ARCHETYPE_STATS[spawn.archetype];
   const profile = getBattleUnitProfile(spawn.unitProfileId);
-  const maxHp = Math.round(stats.maxHp * (spawn.hpScale ?? 1));
-  const maxSoldiers = spawn.soldiers ?? stats.defaultSoldiers;
+  return {
+    stats,
+    profile,
+    maxHp: Math.round(stats.maxHp * (spawn.hpScale ?? 1)),
+    maxSoldiers: spawn.soldiers ?? stats.defaultSoldiers,
+    isHero: Boolean(spawn.isHero ?? profile.isHero),
+  };
+}
+
+function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
+  const { stats, profile, maxHp, maxSoldiers, isHero } = resolveSpawnStats(spawn);
 
   return {
     id: spawn.id,
@@ -233,7 +228,7 @@ function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
     archetype: spawn.archetype,
     unitProfileId: spawn.unitProfileId,
     visual: profile.visual,
-    isHero: Boolean(spawn.isHero ?? profile.isHero),
+    isHero,
     stance: "battle",
     x: spawn.x,
     y: spawn.y,
@@ -830,11 +825,15 @@ export function stepBattleState(
     const proj = state.projectiles[i]!;
     proj.progress += dt / proj.durationSec;
     if (proj.progress >= 1) {
-      const target = state.companies.find((c) => c.id === proj.targetId);
-      if (target && target.hp > 0) {
-        applyDamageToCompany(state, target, proj.damage, proj.attackerArchetype);
-      } else if (proj.targetId === "__objective__" && obj.mode !== "survive") {
-        applyDamageToObjective(state, scenario, proj.damage * 0.55);
+      if (proj.targetId === "__objective__") {
+        if (obj.mode !== "survive") {
+          applyDamageToObjective(state, scenario, proj.damage * 0.55);
+        }
+      } else if (proj.targetId !== "__fx__") {
+        const target = state.companies.find((c) => c.id === proj.targetId);
+        if (target && target.hp > 0) {
+          applyDamageToCompany(state, target, proj.damage, proj.attackerArchetype);
+        }
       }
       state.projectiles.splice(i, 1);
     }
@@ -1057,7 +1056,7 @@ export function extractCompanySnapshot(
   return company ? toCompanySnapshot(company) : null;
 }
 
-export function extractBattleHud(state: BattleState, scenario?: BattleScenario): BattleHudSnapshot {
+export function extractBattleHud(state: BattleState, scenario: BattleScenario): BattleHudSnapshot {
   const freeCompanies = state.companies.filter((c) => c.side === "free");
   const shadowCompanies = state.companies.filter((c) => c.side === "shadow");
   const playerSnapshots = freeCompanies.map(toCompanySnapshot);
@@ -1077,8 +1076,8 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
     paused: state.paused,
     speed: state.speed,
     elapsedSec: state.elapsedSec,
-    objectiveMode: scenario?.objective.mode ?? "defend",
-    objectiveLabel: scenario?.objective.label ?? "Stronghold",
+    objectiveMode: scenario.objective.mode,
+    objectiveLabel: scenario.objective.label,
     objectiveHp: Math.ceil(state.objectiveHp),
     objectiveMaxHp: state.objectiveMaxHp,
     phase2Triggered: state.phase2Triggered,
@@ -1090,26 +1089,11 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
     primarySelectedCompany,
     playerCompanies: playerSnapshots,
     abilities: Object.values(state.abilities).map((a) => ({
-      id: a.id,
-      label: a.label,
-      hotkey: a.hotkey,
-      effectSummary: a.effectSummary,
-      description: a.description,
-      durationSec: a.durationSec,
-      activeRemainingSec: a.activeRemainingSec,
-      cooldownRemainingSec: a.cooldownRemainingSec,
-      cooldownSec: a.cooldownSec,
+      ...a,
       ready: a.cooldownRemainingSec <= 0,
     })),
     powers: Object.values(state.powers).map((p) => ({
-      id: p.id,
-      label: p.label,
-      hotkey: p.hotkey,
-      effectSummary: p.effectSummary,
-      description: p.description,
-      radius: p.radius,
-      cooldownRemainingSec: p.cooldownRemainingSec,
-      cooldownSec: p.cooldownSec,
+      ...p,
       ready: p.cooldownRemainingSec <= 0,
     })),
     stats: { ...state.stats },
