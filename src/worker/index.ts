@@ -12,14 +12,12 @@ export default {
           status: 405,
           headers: { Allow: "GET, HEAD" },
         }),
-        false,
       );
     }
     try {
-      const response = await env.ASSETS.fetch(request);
-      return applySecurityHeaders(response, false);
+      return applySecurityHeaders(await env.ASSETS.fetch(request));
     } catch {
-      return applySecurityHeaders(new Response("Internal Server Error", { status: 500 }), false);
+      return applySecurityHeaders(new Response("Internal Server Error", { status: 500 }));
     }
   },
 };

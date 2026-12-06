@@ -117,7 +117,7 @@ import {
   getWraithThreatSummary,
   stepNazgulPursuit,
 } from "../src/client/lib/wraithPursuit.ts";
-import { buildCsp, getSecurityHeaders } from "../src/security.ts";
+import { CSP_HEADER, SECURITY_HEADERS } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
 
 function expectInBounds(
@@ -242,24 +242,25 @@ describe("Camera & route math", () => {
 
 describe("Security headers, worker fail-closed, & hash validation", () => {
   test("production CSP & security headers harden browser context, worker runs first, and worker fails closed", async () => {
-    const prodCsp = buildCsp(false);
-    expect(prodCsp).toContain("script-src 'self'");
-    expect(prodCsp).toContain("upgrade-insecure-requests");
-    expect(prodCsp).not.toContain("unsafe-inline");
-    expect(prodCsp).not.toContain("unsafe-eval");
-    expect(prodCsp).toContain("frame-ancestors 'none'");
+    expect(CSP_HEADER).toContain("default-src 'none'");
+    expect(CSP_HEADER).toContain("script-src 'self'");
+    expect(CSP_HEADER).toContain("img-src 'self'");
+    expect(CSP_HEADER).toContain("base-uri 'none'");
+    expect(CSP_HEADER).toContain("frame-ancestors 'none'");
+    expect(CSP_HEADER).toContain("upgrade-insecure-requests");
+    expect(CSP_HEADER).not.toContain("data:");
+    expect(CSP_HEADER).not.toContain("unsafe-inline");
+    expect(CSP_HEADER).not.toContain("unsafe-eval");
 
-    const devCsp = buildCsp(true);
-    expect(devCsp).not.toContain("upgrade-insecure-requests");
-    expect(devCsp).toContain("ws:");
+    expect(SECURITY_HEADERS["X-Frame-Options"]).toBe("DENY");
+    expect(SECURITY_HEADERS["X-Content-Type-Options"]).toBe("nosniff");
+    expect(SECURITY_HEADERS["X-Permitted-Cross-Domain-Policies"]).toBe("none");
+    expect(SECURITY_HEADERS["Cross-Origin-Opener-Policy"]).toBe("same-origin");
+    expect(SECURITY_HEADERS["Cross-Origin-Resource-Policy"]).toBe("same-origin");
+    expect(SECURITY_HEADERS["Strict-Transport-Security"]).toContain("max-age=31536000");
 
-    const prodHeaders = getSecurityHeaders(false);
-    expect(prodHeaders["X-Frame-Options"]).toBe("DENY");
-    expect(prodHeaders["X-Content-Type-Options"]).toBe("nosniff");
-    expect(prodHeaders["Cross-Origin-Opener-Policy"]).toBe("same-origin");
-    expect(prodHeaders["Cross-Origin-Resource-Policy"]).toBe("same-origin");
-    expect(prodHeaders["Strict-Transport-Security"]).toContain("max-age=31536000");
-    expect(getSecurityHeaders(true)["Strict-Transport-Security"]).toBeUndefined();
+    expect(getEntityIllustration("location", "toString")).toBeUndefined();
+    expect(getBattleUnitProfile("constructor")).toEqual(BATTLE_UNIT_PROFILES["gondor-guard"]!);
 
     const wrangler = (await Bun.file("wrangler.json").json()) as {
       assets?: { binding?: string; run_worker_first?: boolean };

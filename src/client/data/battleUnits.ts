@@ -441,5 +441,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
 };
 
 export function getBattleUnitProfile(id: string): BattleUnitProfile {
-  return BATTLE_UNIT_PROFILES[id] ?? BATTLE_UNIT_PROFILES["gondor-guard"]!;
+  return (
+    (Object.hasOwn(BATTLE_UNIT_PROFILES, id) ? BATTLE_UNIT_PROFILES[id] : undefined) ??
+    BATTLE_UNIT_PROFILES["gondor-guard"]!
+  );
 }

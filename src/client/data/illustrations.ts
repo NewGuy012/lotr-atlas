@@ -160,12 +160,11 @@ export function getEntityIllustration(
   kind: EntityKind,
   id: string,
 ): EntityIllustration | undefined {
-  switch (kind) {
-    case "location":
-      return LOCATION_ILLUSTRATIONS[id];
-    case "character":
-      return CHARACTER_ILLUSTRATIONS[id];
-    case "battle":
-      return BATTLE_ILLUSTRATIONS[id];
-  }
+  const table =
+    kind === "location"
+      ? LOCATION_ILLUSTRATIONS
+      : kind === "character"
+        ? CHARACTER_ILLUSTRATIONS
+        : BATTLE_ILLUSTRATIONS;
+  return Object.hasOwn(table, id) ? table[id] : undefined;
 }
