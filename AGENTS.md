@@ -18,3 +18,4 @@ This runs:
 
 - **Strict CSP (no inline styles):** Do not emit inline `style="..."` attributes in rendered JSX; put styling in `src/client/styles/theme.css`.
 - **Keep `bun lint` clean:** Fix warnings rather than suppressing them.
+- **Shared primitives & safety:** Reuse `ModalDialog` and `DrawerPicker` for dialogs and dropdown pickers, guard dynamic record lookups with `Object.hasOwn`, and preserve `ErrorBoundary` at the React root.

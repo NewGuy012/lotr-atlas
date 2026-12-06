@@ -46,7 +46,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 
 ```sh
 bun install
-bun run dev     # Start local dev server (http://localhost:3000)
+bun run dev     # Start local dev server (http://127.0.0.1:3000)
 bun run check   # Run lint, typecheck, tests, and production build
 bun run deploy  # Deploy to Cloudflare Workers
 ```
