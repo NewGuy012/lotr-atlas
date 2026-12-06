@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import {
-  QUEST_ENDINGS,
+  QUEST_CAMPAIGN_LIST,
+  QUEST_CAMPAIGNS,
   QUEST_FLAG_LABELS,
   isChoiceAvailable,
 } from "../data/quest.ts";
 import type {
+  QuestCampaignId,
+  QuestCampaignMeta,
   QuestChoice,
   QuestFlag,
   QuestNode,
@@ -15,12 +18,14 @@ import { FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
 
 interface QuestDrawerProps {
   open: boolean;
+  campaign?: QuestCampaignMeta;
   node: QuestNode;
   stats: QuestStats;
   flags: ReadonlySet<QuestFlag>;
   historyLength: number;
   unlockedEndings: ReadonlySet<string>;
   hoveredChoiceId: string | null;
+  onSwitchCampaign?: (id: QuestCampaignId) => void;
   onHoverChoice: (choiceId: string | null) => void;
   onChoose: (choice: QuestChoice) => void;
   onRewind: () => void;
@@ -60,12 +65,14 @@ function MeterBar({
 
 export function QuestDrawer({
   open,
+  campaign = QUEST_CAMPAIGNS["ring-goes-south"],
   node,
   stats,
   flags,
   historyLength,
   unlockedEndings,
   hoveredChoiceId,
+  onSwitchCampaign,
   onHoverChoice,
   onChoose,
   onRewind,
@@ -78,7 +85,7 @@ export function QuestDrawer({
     if (bodyRef.current) {
       bodyRef.current.scrollTop = 0;
     }
-  }, [node.id]);
+  }, [campaign.id, node.id]);
 
   if (!open) return null;
 
@@ -89,6 +96,8 @@ export function QuestDrawer({
 
   const availableChoices = node.choices.filter((c) => isChoiceAvailable(c, flags));
   const activeFlags = Array.from(flags);
+  const campaignEndings = campaign.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+  const campaignUnlockedCount = campaignEndings.filter((e) => unlockedEndings.has(e.id)).length;
 
   return (
     <aside className="quest-drawer parchment-panel" aria-label="Choose Your Path Quest">
@@ -104,7 +113,7 @@ export function QuestDrawer({
             <p className="drawer-eyebrow">{node.act}</p>
             <h2 className="drawer-title">{node.title}</h2>
             <p className="detail-subtitle">
-              Endings Discovered: {unlockedEndings.size} / {QUEST_ENDINGS.length}
+              Endings Discovered: {campaignUnlockedCount} / {campaignEndings.length}
             </p>
           </div>
         </div>
@@ -120,10 +129,29 @@ export function QuestDrawer({
       </div>
 
       <div className="quest-toolbar">
+        <div className="quest-campaign-switcher" role="tablist" aria-label="Choose quest campaign">
+          {QUEST_CAMPAIGN_LIST.map((item) => {
+            const selected = item.id === campaign.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`quest-campaign-pill ${selected ? "is-active" : ""}`}
+                onClick={() => onSwitchCampaign?.(item.id)}
+              >
+                <span>{item.title}</span>
+                <span className="quest-campaign-year">{item.subtitle}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="quest-meters-grid">
-          <MeterBar label="Hope" value={stats.hope} tone="hope" />
-          <MeterBar label="Stealth" value={stats.stealth} tone="stealth" />
-          <MeterBar label="Shadow's Gaze" value={stats.shadow} tone="shadow" />
+          <MeterBar label={campaign.meterLabels.hope} value={stats.hope} tone="hope" />
+          <MeterBar label={campaign.meterLabels.stealth} value={stats.stealth} tone="stealth" />
+          <MeterBar label={campaign.meterLabels.shadow} value={stats.shadow} tone="shadow" />
         </div>
 
         {activeFlags.length > 0 && (
@@ -173,9 +201,11 @@ export function QuestDrawer({
             <blockquote className="folio-quote">“{node.ending.quote}”</blockquote>
 
             <div className="quest-endings-chronicle">
-              <h4>Chronicle of Possible Fates ({unlockedEndings.size}/{QUEST_ENDINGS.length})</h4>
+              <h4>
+                Chronicle of Possible Fates ({campaignUnlockedCount}/{campaignEndings.length})
+              </h4>
               <div className="quest-endings-grid">
-                {QUEST_ENDINGS.map((end) => {
+                {campaignEndings.map((end) => {
                   const unlocked = unlockedEndings.has(end.id);
                   const current = end.id === node.ending!.id;
                   return (

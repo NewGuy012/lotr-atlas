@@ -174,6 +174,8 @@ export interface TimelineSnapshot {
   eagleFlightProgress: number;
 }
 
+export type QuestCampaignId = "ring-goes-south" | "there-and-back-again";
+
 export interface QuestStats {
   hope: number;
   stealth: number;
@@ -185,7 +187,28 @@ export type QuestFlag =
   | "sparedGollum"
   | "gandalfSurvived"
   | "oathbreakers"
-  | "keptFellowship";
+  | "keptFellowship"
+  | "hasMoonLetters"
+  | "hasSting"
+  | "hasOneRing"
+  | "hasArkenstone"
+  | "lakeAlliance"
+  | "smaugWeakness"
+  | "savedByEagles";
+
+export interface QuestCampaignMeta {
+  id: QuestCampaignId;
+  title: string;
+  subtitle: string;
+  startNodeId: string;
+  initialStats: QuestStats;
+  meterLabels: {
+    hope: string;
+    stealth: string;
+    shadow: string;
+  };
+  nodes: QuestNode[];
+}
 
 export type QuestEndingTone = "golden" | "bittersweet" | "cautionary" | "shadow";
 
@@ -238,6 +261,49 @@ export interface QuestNode {
 
 export type RiddlePuzzleId = "doors-of-durin" | "riddles-in-the-dark";
 
+export interface BattleManeuver {
+  id: string;
+  label: string;
+  side: "free" | "shadow" | "ally";
+  kind: "advance" | "flank" | "siege" | "hold" | "fleet";
+  path: string;
+}
+
+export interface BattleTacticPhase {
+  step: number;
+  title: string;
+  summary: string;
+  maneuvers: BattleManeuver[];
+}
+
+export interface BattleTactic {
+  battleId: string;
+  focusCoords: Point;
+  focusScale: number;
+  phases: BattleTacticPhase[];
+}
+
+export type PalantirId =
+  | "tower-hills"
+  | "annuminas"
+  | "amon-sul"
+  | "orthanc"
+  | "osgiliath"
+  | "minas-anor"
+  | "minas-ithil";
+
+export interface PalantirStone {
+  id: PalantirId;
+  name: string;
+  locationLabel: string;
+  keeper: string;
+  status: string;
+  coords: Point;
+  linkedIds: PalantirId[];
+  visions: string[];
+  perilous?: boolean;
+}
+
 export type SoundEffectKind =
   | "parchment"
   | "beacon"
@@ -252,7 +318,14 @@ export type SoundEffectKind =
   | "riddle-wrong"
   | "quest-choice"
   | "ending-victory"
-  | "ending-shadow";
+  | "ending-shadow"
+  | "tactic-phase"
+  | "palantir-gaze"
+  | "palantir-eye"
+  | "morgul-beam"
+  | "mallorn-leaves"
+  | "ent-flood"
+  | "smaug-smoke";
 
 export interface AtlasToast {
   id: number;

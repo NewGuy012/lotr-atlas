@@ -1,4 +1,6 @@
 import type {
+  QuestCampaignId,
+  QuestCampaignMeta,
   QuestChoice,
   QuestFlag,
   QuestNode,
@@ -6,11 +8,18 @@ import type {
 } from "./types.ts";
 
 export const QUEST_START_NODE_ID = "council-rivendell";
+export const HOBBIT_QUEST_START_NODE_ID = "hobbit-bag-end";
 
 export const INITIAL_QUEST_STATS: QuestStats = {
   hope: 65,
   stealth: 60,
   shadow: 15,
+};
+
+export const INITIAL_HOBBIT_QUEST_STATS: QuestStats = {
+  hope: 55,
+  stealth: 60,
+  shadow: 10,
 };
 
 export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
@@ -19,6 +28,13 @@ export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
   gandalfSurvived: "Gandalf Unfallen",
   oathbreakers: "Army of the Dead",
   keptFellowship: "Fellowship United",
+  hasMoonLetters: "Moon-Letters Read",
+  hasSting: "Elven-Blade Sting",
+  hasOneRing: "Mysterious Gold Ring",
+  hasArkenstone: "The Arkenstone",
+  lakeAlliance: "Accord of Long Lake",
+  smaugWeakness: "Smaug's Bare Hollow",
+  savedByEagles: "Eagles & Beorn",
 };
 
 export function clampQuestStats(stats: QuestStats): QuestStats {
@@ -40,6 +56,7 @@ export function resolveQuestChoice(
   choice: QuestChoice,
   currentStats: QuestStats,
   currentFlags: ReadonlySet<QuestFlag>,
+  fallbackStartNodeId = QUEST_START_NODE_ID,
 ): { nextNodeId: string; nextStats: QuestStats; nextFlags: Set<QuestFlag> } {
   const nextStats = clampQuestStats({
     hope: currentStats.hope + (choice.delta.hope ?? 0),
@@ -51,7 +68,7 @@ export function resolveQuestChoice(
     for (const f of choice.setFlags) nextFlags.add(f);
   }
 
-  let nextNodeId = choice.nextNodeId ?? QUEST_START_NODE_ID;
+  let nextNodeId = choice.nextNodeId ?? fallbackStartNodeId;
   if (choice.outcome) {
     const check = choice.outcome;
     const passes =
@@ -865,3 +882,617 @@ export const QUEST_NODES: QuestNode[] = [
 
 export const QUEST_NODE_BY_ID = new Map(QUEST_NODES.map((n) => [n.id, n]));
 export const QUEST_ENDINGS = QUEST_NODES.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+
+export const HOBBIT_QUEST_NODES: QuestNode[] = [
+  {
+    id: "hobbit-bag-end",
+    act: "Act I · An Unexpected Party",
+    title: "The Doorstep of Bag End",
+    locationId: "hobbiton",
+    coords: { x: 432, y: 344 },
+    illustrationKind: "location",
+    illustrationId: "hobbiton",
+    prose:
+      "Thirteen hooded travelers have left crumbs across Bag End's pantry and a rune-marked contract upon your mantelpiece. Morning sunlight falls across the Hill as Gandalf taps on the windowpane: the company awaits at the Bywater inn if you mean to serve as their Burglar.",
+    quote: "No pocket-handkerchief, no walking-stick—only the open road beneath your feet.",
+    choices: [
+      {
+        id: "hobbit-dash-east",
+        label: "Sign Thorin's Contract & Catch Up Beyond Bywater",
+        hint: "Bold start · Boosts Courage (+10) & Burglary (+5) on the Great East Road",
+        targetCoords: { x: 662, y: 314 },
+        targetLabel: "Trollshaws",
+        delta: { hope: 10, stealth: 5 },
+        nextNodeId: "hobbit-trollshaws",
+      },
+      {
+        id: "hobbit-pack-carefully",
+        label: "Study Thrór's Map & Slip Out Silently at Dawn",
+        hint: "Cautious burglar · Gains extra Burglary (+10) & Courage (+5)",
+        targetCoords: { x: 662, y: 314 },
+        targetLabel: "Trollshaws",
+        delta: { hope: 5, stealth: 10 },
+        nextNodeId: "hobbit-trollshaws",
+      },
+      {
+        id: "hobbit-stay-respectable",
+        label: "Bolt the Green Door & Remain Respectable",
+        hint: "Early What-If Ending · Decline Gandalf's unexpected journey",
+        targetCoords: { x: 432, y: 344 },
+        targetLabel: "Bag End",
+        delta: { hope: -20, shadow: -5 },
+        nextNodeId: "hobbit-ending-shire-hearth",
+      },
+    ],
+  },
+  {
+    id: "hobbit-trollshaws",
+    act: "Act I · Roast Mutton",
+    title: "Campfire in the Trollshaws",
+    coords: { x: 662, y: 314 },
+    illustrationKind: "character",
+    illustrationId: "gandalf",
+    prose:
+      "Cold rain needles the pines of the Trollshaws where three hulking hill-trolls bicker beside a smoky campfire, binding Thorin's companions in coarse sacks. Dawn lies scarcely an hour beyond the eastern ridge if someone keeps them quarreling until sunrise.",
+    quote: "Keep their tongues wagging till the pale eastern clouds split into morning.",
+    choices: [
+      {
+        id: "hobbit-delay-trolls-bold",
+        label: "Test Your Burglar Craft & Stall the Trolls Till Sunrise",
+        hint: "Claims the Elven-blade Sting from the troll-hoard (+10 Courage, +5 Burglary)",
+        targetCoords: { x: 725, y: 332 },
+        targetLabel: "Rivendell",
+        delta: { hope: 10, stealth: 5 },
+        setFlags: ["hasSting"],
+        nextNodeId: "hobbit-rivendell",
+      },
+      {
+        id: "hobbit-wait-gandalf-mimicry",
+        label: "Hide Among the Pines While Gandalf Throws His Voice",
+        hint: "Claims Sting safely (+5 Courage, +10 Burglary)",
+        targetCoords: { x: 725, y: 332 },
+        targetLabel: "Rivendell",
+        delta: { hope: 5, stealth: 10 },
+        setFlags: ["hasSting"],
+        nextNodeId: "hobbit-rivendell",
+      },
+      {
+        id: "hobbit-flee-back-west",
+        label: "Turn Back West Along the Quiet Road to Hobbiton",
+        hint: "Leave adventure behind before reaching the Misty Mountains",
+        targetCoords: { x: 432, y: 344 },
+        targetLabel: "The Shire",
+        delta: { hope: -15 },
+        nextNodeId: "hobbit-ending-shire-hearth",
+      },
+    ],
+  },
+  {
+    id: "hobbit-rivendell",
+    act: "Act I · A Short Rest",
+    title: "Moonlight in Rivendell",
+    locationId: "rivendell",
+    coords: { x: 725, y: 332 },
+    illustrationKind: "location",
+    illustrationId: "rivendell",
+    prose:
+      "Waterfalls sing through the deep valley of Imladris while Lord Elrond examines the faded parchment of Thrór's heirloom chart. Only beneath a crescent moon of the exact season will silver ink disclose the mountain's secret keyhole—yet Thorin frets at every passing day.",
+    quote: "Hidden ink wakes only for those patient enough to read the evening sky.",
+    choices: [
+      {
+        id: "hobbit-read-moon-letters",
+        label: "Wait for Crescent Light so Elrond Reads the Moon-Letters",
+        hint: "Unlocks Moon-Letters boon · Reveals the hidden key-hole of Erebor",
+        targetCoords: { x: 774, y: 314 },
+        targetLabel: "High Pass",
+        delta: { hope: 10 },
+        setFlags: ["hasMoonLetters"],
+        nextNodeId: "hobbit-goblin-town",
+      },
+      {
+        id: "hobbit-rush-high-pass",
+        label: "Press Straight Up the High Pass Before Storms Break",
+        hint: "Skips Moon-Letters study · Gains +10 Burglary, +5 Dragon's Wrath",
+        targetCoords: { x: 774, y: 314 },
+        targetLabel: "High Pass",
+        delta: { stealth: 10, shadow: 5 },
+        nextNodeId: "hobbit-goblin-town",
+      },
+    ],
+  },
+  {
+    id: "hobbit-goblin-town",
+    act: "Act II · Over Hill and Under Hill",
+    title: "Caverns of Goblin-town",
+    coords: { x: 774, y: 314 },
+    illustrationKind: "location",
+    illustrationId: "moria",
+    prose:
+      "Gale-force lightning cracks above the High Pass, driving the company into a shelter whose rear wall splits wide into teeming Goblin galleries. While sparks fly from Gandalf's staff, you tumble down a slick stone chute toward dark subterranean waters.",
+    quote: "A crack in the cold mountain stone, and a sudden drop into echoing dark.",
+    choices: [
+      {
+        id: "hobbit-draw-sting-chasm",
+        label: "Draw Glowing Sting to Guide Your Fall in the Dark",
+        hint: "Requires Sting · +10 Burglary, +5 Dragon's Wrath",
+        targetCoords: { x: 780, y: 326 },
+        targetLabel: "Subterranean Lake",
+        delta: { stealth: 10, shadow: 5 },
+        requiresFlag: "hasSting",
+        nextNodeId: "hobbit-gollum-lake",
+      },
+      {
+        id: "hobbit-crawl-unseen-chasm",
+        label: "Creep Through Shadowed Tunnels Below the Torchlight",
+        hint: "Silent scramble toward the lake (+5 Burglary, +10 Dragon's Wrath)",
+        targetCoords: { x: 780, y: 326 },
+        targetLabel: "Subterranean Lake",
+        delta: { stealth: 5, shadow: 10 },
+        nextNodeId: "hobbit-gollum-lake",
+      },
+    ],
+  },
+  {
+    id: "hobbit-gollum-lake",
+    act: "Act II · Riddles in the Dark",
+    title: "The Cold Underground Lake",
+    coords: { x: 780, y: 326 },
+    illustrationKind: "character",
+    illustrationId: "frodo",
+    prose:
+      "Beside a chill underground shore, your groping fingers close around a cool, unadorned band of gold. Across the black water paddles a pale, hissing shadow whose glowing eyes hunger for riddles—and for supper—until one final leap separates you from the Goblin-gate.",
+    quote: "Time answers all riddles, yet mercy stays the blade when escape lies open.",
+    choices: [
+      {
+        id: "hobbit-riddle-and-spare",
+        label: "Win the Riddle Contest & Leap Past Gollum in Mercy",
+        hint: "Gains Mysterious Gold Ring, +15 Courage, +10 Burglary",
+        targetCoords: { x: 858, y: 244 },
+        targetLabel: "The Carrock",
+        delta: { hope: 15, stealth: 10 },
+        setFlags: ["hasOneRing"],
+        nextNodeId: "hobbit-carrock",
+      },
+      {
+        id: "hobbit-vanish-with-ring",
+        label: "Slip the Ring On Instantly & Bolt for the East Gate",
+        hint: "Gains Mysterious Gold Ring & +15 Burglary, +15 Dragon's Wrath",
+        targetCoords: { x: 858, y: 244 },
+        targetLabel: "The Carrock",
+        delta: { stealth: 15, shadow: 15 },
+        setFlags: ["hasOneRing"],
+        nextNodeId: "hobbit-carrock",
+      },
+    ],
+  },
+  {
+    id: "hobbit-carrock",
+    act: "Act II · Out of the Frying-Pan",
+    title: "The Carrock & Beorn's Hall",
+    coords: { x: 858, y: 244 },
+    illustrationKind: "character",
+    illustrationId: "gandalf",
+    prose:
+      "Swept out of burning pine trees by the Lord of the Eagles, the company alights upon the river-crag of the Carrock. Beyond the Great River waits the timber hall of Beorn the skin-changer, whose good will and fresh ponies could speed your crossing into Mirkwood.",
+    quote: "Two by two in polite company, a fierce shapeshifter may yet lend horses and bread.",
+    choices: [
+      {
+        id: "hobbit-win-beorn-and-eagles",
+        label: "Win Beorn's Trust & Earn the Friendship of the Great Eagles",
+        hint: "Unlocks Eagles & Beorn boon · +10 Courage, +5 Burglary",
+        targetCoords: { x: 1014, y: 272 },
+        targetLabel: "Mirkwood",
+        delta: { hope: 10, stealth: 5 },
+        setFlags: ["savedByEagles"],
+        nextNodeId: "hobbit-mirkwood",
+      },
+      {
+        id: "hobbit-borrow-ponies-quietly",
+        label: "Set Out Quietly at Dawn Toward the Forest-Gate",
+        hint: "Steady march into Mirkwood (+10 Burglary, +5 Dragon's Wrath)",
+        targetCoords: { x: 1014, y: 272 },
+        targetLabel: "Mirkwood",
+        delta: { stealth: 10, shadow: 5 },
+        nextNodeId: "hobbit-mirkwood",
+      },
+    ],
+  },
+  {
+    id: "hobbit-mirkwood",
+    act: "Act II · Flies and Spiders",
+    title: "The Webs of Mirkwood",
+    coords: { x: 1014, y: 272 },
+    illustrationKind: "character",
+    illustrationId: "legolas",
+    prose:
+      "Air grows thick and cobweb-choked under the black canopy of Mirkwood. Poisonous forest-spiders descend from the boughs to snare the Dwarves in sticky silk, while enchanted woodland lanterns shimmer alluringly just off the narrow Dwarf-road.",
+    quote: "Leave not the old forest path, lest the dark boughs close behind you forever.",
+    choices: [
+      {
+        id: "hobbit-slay-spiders-ring",
+        label: "Free the Dwarves Invisible with Ring & Sting",
+        hint: "Requires Gold Ring · Keeps Courage & Burglary high",
+        targetCoords: { x: 1054, y: 216 },
+        targetLabel: "Elvenking's Halls",
+        delta: { hope: 10, stealth: 5, shadow: 10 },
+        requiresFlag: "hasOneRing",
+        nextNodeId: "hobbit-elvenking-halls",
+      },
+      {
+        id: "hobbit-follow-feast-fires",
+        label: "Stray Off the Path Toward the Woodland Feast-Fires",
+        hint: "Enchantment saps Burglary (-35) and Courage (-15)",
+        targetCoords: { x: 1054, y: 216 },
+        targetLabel: "Elvenking's Halls",
+        delta: { hope: -15, stealth: -35, shadow: 10 },
+        nextNodeId: "hobbit-elvenking-halls",
+      },
+    ],
+  },
+  {
+    id: "hobbit-elvenking-halls",
+    act: "Act II · Barrels Out of Bond",
+    title: "Vaults of the Woodland Realm",
+    coords: { x: 1054, y: 216 },
+    illustrationKind: "character",
+    illustrationId: "legolas",
+    prose:
+      "King Thranduil's river-gates slam shut behind the company, locking thirteen stubborn Dwarves in separate stone cells. Beneath the feast-hall cellar, an empty chute drops straight into the swift Forest River bound toward Long Lake.",
+    quote: "Empty casks bob upon the cold current, bearing silent cargo out to open water.",
+    choices: [
+      {
+        id: "hobbit-barrel-escape",
+        label: "Steal the Guard's Keys Invisibly & Float Out in Wine Barrels",
+        hint: "Burglary check (≥70) · Escapes downriver to Esgaroth",
+        targetCoords: { x: 1192, y: 252 },
+        targetLabel: "Lake-town",
+        delta: { stealth: 5, shadow: 5 },
+        requiresFlag: "hasOneRing",
+        outcome: {
+          minStealth: 70,
+          successNodeId: "hobbit-laketown",
+          fallbackNodeId: "hobbit-ending-elven-dungeons",
+        },
+      },
+      {
+        id: "hobbit-linger-dungeons",
+        label: "Hold Fast to Thorin's Pride & Refuse All Parley",
+        hint: "What-If Ending · Remain captives beneath northern Mirkwood",
+        targetCoords: { x: 1054, y: 216 },
+        targetLabel: "Thranduil's Vaults",
+        delta: { hope: -15 },
+        nextNodeId: "hobbit-ending-elven-dungeons",
+      },
+    ],
+  },
+  {
+    id: "hobbit-laketown",
+    act: "Act III · A Warm Welcome",
+    title: "Timber Bridges of Esgaroth",
+    locationId: "laketown",
+    coords: { x: 1192, y: 252 },
+    illustrationKind: "character",
+    illustrationId: "gimli",
+    prose:
+      "Lanterns flare across the timber pilings of Esgaroth as townsfolk cheer the return of the Mountain's heir. Along the quay, a grim archer named Bard studies the northern peak and warns that waking the sleeping wyrm will rain fire upon wooden roofs.",
+    quote: "Old songs promise gold beneath the peak, yet dragon-fire spares no timber bridge.",
+    choices: [
+      {
+        id: "hobbit-forge-lake-alliance",
+        label: "Pledge Fair Aid to Bard & Esgaroth's Watch",
+        hint: "Unlocks Accord of Long Lake · +10 Courage, +5 Burglary, -5 Wrath",
+        targetCoords: { x: 1164, y: 220 },
+        targetLabel: "Erebor Door",
+        delta: { hope: 10, stealth: 5, shadow: -5 },
+        setFlags: ["lakeAlliance"],
+        nextNodeId: "hobbit-erebor-door",
+      },
+      {
+        id: "hobbit-depart-laketown-quietly",
+        label: "Slip North by Barge Before Promises Are Sworn",
+        hint: "Avoids commitments (+10 Burglary, +5 Dragon's Wrath)",
+        targetCoords: { x: 1164, y: 220 },
+        targetLabel: "Erebor Door",
+        delta: { stealth: 10, shadow: 5 },
+        nextNodeId: "hobbit-erebor-door",
+      },
+    ],
+  },
+  {
+    id: "hobbit-erebor-door",
+    act: "Act III · On the Doorstep",
+    title: "The Hidden Step of Erebor",
+    locationId: "erebor",
+    coords: { x: 1164, y: 220 },
+    illustrationKind: "character",
+    illustrationId: "gimli",
+    prose:
+      "Frost silvers the sheer western cliff of Erebor where a narrow grass ledge ends at blank grey rock. Above you, a dark thrush cracks snail shells against a boulder as the final slant of autumn sunset touches the cliffside.",
+    quote: "When the late autumn bird knocks upon stone, seek the secret keyhole.",
+    choices: [
+      {
+        id: "hobbit-open-with-moon-letters",
+        label: "Heed the Thrush & Turn the Key on Durin's Day",
+        hint: "Requires Moon-Letters · Opens the Secret Door silently (+10 Courage)",
+        targetCoords: { x: 1185, y: 215 },
+        targetLabel: "Smaug's Hall",
+        delta: { hope: 10, stealth: 5 },
+        requiresFlag: "hasMoonLetters",
+        nextNodeId: "hobbit-smaug-hoard",
+      },
+      {
+        id: "hobbit-force-cliff-door",
+        label: "Hammer the Cliffside with Picks & Dwarven Mattocks",
+        hint: "Loud breach · Alerts the dragon (-20 Burglary, +25 Wrath)",
+        targetCoords: { x: 1185, y: 215 },
+        targetLabel: "Smaug's Hall",
+        delta: { hope: -5, stealth: -20, shadow: 25 },
+        nextNodeId: "hobbit-smaug-hoard",
+      },
+    ],
+  },
+  {
+    id: "hobbit-smaug-hoard",
+    act: "Act III · Inside Information",
+    title: "The Hoard of Smaug",
+    locationId: "erebor",
+    coords: { x: 1185, y: 215 },
+    illustrationKind: "location",
+    illustrationId: "mount-doom",
+    prose:
+      "Columns of smoke drift over heaped goblets, coats of silver mail, and the star-bright Arkenstone inside the hollowed heart of Erebor. Beneath the treasure shifts the armored belly of Smaug—one molten eye slitting open to scan the chamber shadows.",
+    quote: "Every gilded armor-scale guards his chest, save one small patch left bare above the heart.",
+    choices: [
+      {
+        id: "hobbit-spot-weakness-arkenstone",
+        label: "Parley in Riddles, Mark His Bare Hollow & Claim the Arkenstone",
+        hint: "Burglary check (≥65) · Carries Smaug's flaw to the thrush & Bard",
+        targetCoords: { x: 1188, y: 228 },
+        targetLabel: "Dale & Erebor",
+        delta: { hope: 10, stealth: 10, shadow: 15 },
+        setFlags: ["smaugWeakness", "hasArkenstone"],
+        outcome: {
+          minStealth: 65,
+          successNodeId: "hobbit-battle-five-armies",
+          fallbackNodeId: "hobbit-ending-smaug-scourge",
+        },
+      },
+      {
+        id: "hobbit-snatch-cup-and-bolt",
+        label: "Snatch a Golden Cup & Flee Before Noting His Armor",
+        hint: "Without spotting his bare hollow, Smaug descends on Lake-town unchecked",
+        targetCoords: { x: 1192, y: 252 },
+        targetLabel: "Long Lake",
+        delta: { stealth: -10, shadow: 35 },
+        nextNodeId: "hobbit-ending-smaug-scourge",
+      },
+    ],
+  },
+  {
+    id: "hobbit-battle-five-armies",
+    act: "Act IV · The Clouds Burst",
+    title: "Parley Before the Front Gate",
+    locationId: "erebor",
+    coords: { x: 1188, y: 228 },
+    illustrationKind: "battle",
+    illustrationId: "battle-five-armies",
+    prose:
+      "Smaug lies fallen in Long Lake, yet greed locks Thorin's heart behind the stone barricade of the Front Gate. As Bard and Thranduil parley for Esgaroth's rebuilding, dark clouds of ravens herald Bolg's Goblin vanguard sweeping south from Mount Gundabad.",
+    quote: "When foes gather over sunlit snow, divided banners must become one shield.",
+    choices: [
+      {
+        id: "hobbit-yield-arkenstone-peace",
+        label: "Deliver the Arkenstone to Bard & Thranduil to Heal the Rift",
+        hint: "Requires Arkenstone · With Lake Accord, Courage ≥85 & Wrath ≤45: Secret Golden Ending",
+        targetCoords: { x: 1185, y: 215 },
+        targetLabel: "Front Gate",
+        delta: { hope: 10, shadow: -10 },
+        requiresFlag: "hasArkenstone",
+        outcome: {
+          requiresFlag: "lakeAlliance",
+          minHope: 85,
+          maxShadow: 45,
+          successNodeId: "hobbit-ending-golden-accord",
+          fallbackNodeId: "hobbit-ending-canon",
+        },
+      },
+      {
+        id: "hobbit-rally-with-eagles",
+        label: "Stand Beside Bard & the Great Eagles as the Clouds Burst",
+        hint: "Requires Eagles & Beorn · Canonical victory beneath Ravenhill",
+        targetCoords: { x: 1188, y: 228 },
+        targetLabel: "Ravenhill",
+        delta: { hope: 5 },
+        requiresFlag: "savedByEagles",
+        nextNodeId: "hobbit-ending-canon",
+      },
+      {
+        id: "hobbit-guard-hoard-stubborn",
+        label: "Hide the Arkenstone & Defy Both Men and Elves",
+        hint: "Cautionary Ending · Division breaks the northern front",
+        targetCoords: { x: 1185, y: 215 },
+        targetLabel: "Erebor Gate",
+        delta: { hope: -25, shadow: 25 },
+        nextNodeId: "hobbit-ending-dragon-king",
+      },
+    ],
+  },
+
+  // ── Hobbit Campaign Endings (6 Distinct Outcomes) ──
+  {
+    id: "hobbit-ending-canon",
+    act: "Epilogue · T.A. 2941",
+    title: "There and Back Again",
+    locationId: "hobbiton",
+    coords: { x: 432, y: 344 },
+    illustrationKind: "location",
+    illustrationId: "hobbiton",
+    prose:
+      "Guided by the Arkenstone truce, the company unites with Men and Elves just as Bolg's legions swarm the valley. When the Great Eagles and Beorn sweep down from the mountains, victory is won—though Thorin falls reconciled, and you return quietly to Bag End.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-canon",
+      title: "There and Back Again",
+      subtitle: "Canonical Triumph · November T.A. 2941",
+      tone: "golden",
+      badge: "Canon Ending",
+      epilogue:
+        "With a modest chest of gold, a silver coat of mithril, and a curious golden ring tucked beside your pipe-weed, you settle back beside Bag End's hearth to pen the opening pages of the Red Book.",
+      quote: "Home awaits across the wide world, altered forever by the roads you walked.",
+    },
+  },
+  {
+    id: "hobbit-ending-golden-accord",
+    act: "Epilogue · Secret Golden Chronicle",
+    title: "The Golden Accord of Dale",
+    locationId: "erebor",
+    coords: { x: 1185, y: 215 },
+    illustrationKind: "battle",
+    illustrationId: "battle-five-armies",
+    prose:
+      "Every preparation held: Elrond's moon-letters opened the mountain softly, Bard trusted your compact from Long Lake, and your unclouded courage reached Thorin's heart before a single arrow flew. Together, Dwarves, Men, and Elves shatter Bolg's ambush on the field of Dale.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-golden-accord",
+      title: "The Golden Accord of Dale",
+      subtitle: "Moon-Letters, Lake Accord & Unbroken Courage",
+      tone: "golden",
+      badge: "Secret Golden Ending",
+      epilogue:
+        "Thorin Oakenshield lives to rebuild the halls of Erebor alongside King Bard in thriving Dale, forging an unbreakable northern realm that stands ready long before Sauron's shadow rises again.",
+      quote: "True treasure weighs less than loyalty kept between Elf, Dwarf, and Man.",
+    },
+  },
+  {
+    id: "hobbit-ending-dragon-king",
+    act: "Epilogue · Divided Valley",
+    title: "King Beneath the Hoard",
+    locationId: "erebor",
+    coords: { x: 1185, y: 215 },
+    illustrationKind: "battle",
+    illustrationId: "battle-five-armies",
+    prose:
+      "Refusing to yield the Arkenstone, you watch bitterness harden behind Erebor's gate while Men and Elves stand aloof in the cold valley. When Bolg's horde strikes before dawn, distrust delays the counterattack and leaves the mountain halls scarred and haunted.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-dragon-king",
+      title: "King Beneath the Hoard",
+      subtitle: "Dragon-Sickness & Fractured Alliances",
+      tone: "cautionary",
+      badge: "Cautionary Ending",
+      epilogue:
+        "Though the Goblin tide is broken at fearful cost, the bitter winter splits the northern realms for decades, leaving Dale fragile beneath looming eastern storms.",
+      quote: "Gold guarded in suspicion buys neither peace nor trusted allies.",
+    },
+  },
+  {
+    id: "hobbit-ending-smaug-scourge",
+    act: "Epilogue · Ashes on Long Lake",
+    title: "Fire Upon Long Lake",
+    locationId: "laketown",
+    coords: { x: 1192, y: 252 },
+    illustrationKind: "location",
+    illustrationId: "mount-doom",
+    prose:
+      "Roused to blind rage before his bare hollow is marked or reported, the great dragon bursts from Erebor's gate in a hurricane of flame. Sweeping low over Esgaroth, Smaug reduces the timber city to glowing embers unchallenged.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-smaug-scourge",
+      title: "Fire Upon Long Lake",
+      subtitle: "Smaug's Unchecked Fury",
+      tone: "shadow",
+      badge: "Dragon's Wrath Ending",
+      epilogue:
+        "Survivors scatter westward toward Mirkwood's eaves while the Lonely Mountain remains sealed beneath choking smoke and unbeaten dragon-wings.",
+      quote: "Never stir a sleeping wyrm without first knowing where his armor fails.",
+    },
+  },
+  {
+    id: "hobbit-ending-elven-dungeons",
+    act: "Epilogue · Alternate Lore",
+    title: "Guest of the Elvenking",
+    coords: { x: 1054, y: 216 },
+    illustrationKind: "character",
+    illustrationId: "legolas",
+    prose:
+      "Worn down in Mirkwood's enchantment without the cunning to slip Thranduil's river-gate, the company lingers season after season inside cool stone vaults while winter seals the Mountain passes to the east.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-elven-dungeons",
+      title: "Guest of the Elvenking",
+      subtitle: "Lost Beneath Woodland Vaults",
+      tone: "cautionary",
+      badge: "Lore What-If",
+      epilogue:
+        "Years later, travelers along the Forest River tell tales of thirteen stubborn Dwarves and a polite Hobbit still debating terms over goblets of Dorwinion vintage.",
+      quote: "A locked river-cellar leaves no path forward to the distant mountain.",
+    },
+  },
+  {
+    id: "hobbit-ending-shire-hearth",
+    act: "Epilogue · Westfarthing",
+    title: "A Respectable Baggins",
+    locationId: "hobbiton",
+    coords: { x: 432, y: 344 },
+    illustrationKind: "location",
+    illustrationId: "hobbiton",
+    prose:
+      "Choosing warm slippers and a well-stocked pantry over perilous roads, you turn away from Gandalf's company. Thorin's band stalls short of the Mountain, while deep under the Misty Mountains a lost golden ring slips quietly from memory—and awaits a darker finder.",
+    choices: [],
+    ending: {
+      id: "hobbit-ending-shire-hearth",
+      title: "A Respectable Baggins",
+      subtitle: "Unbroken Quiet in the Shire",
+      tone: "cautionary",
+      badge: "What-If Ending",
+      epilogue:
+        "Your neighbors along Bagshot Row nod approvingly at your sensible ways, never guessing what vast eastern tides were left unchallenged beyond the Brandywine.",
+      quote: "Safety beside one's own kettle leaves the wide world's work undone.",
+    },
+  },
+];
+
+export const HOBBIT_QUEST_NODE_BY_ID = new Map(HOBBIT_QUEST_NODES.map((n) => [n.id, n]));
+export const HOBBIT_QUEST_ENDINGS = HOBBIT_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
+  (n) => n.ending!,
+);
+
+export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
+  "ring-goes-south": {
+    id: "ring-goes-south",
+    title: "The Ring Goes South",
+    subtitle: "3018",
+    startNodeId: QUEST_START_NODE_ID,
+    initialStats: INITIAL_QUEST_STATS,
+    meterLabels: {
+      hope: "Hope",
+      stealth: "Stealth",
+      shadow: "Shadow's Gaze",
+    },
+    nodes: QUEST_NODES,
+  },
+  "there-and-back-again": {
+    id: "there-and-back-again",
+    title: "There & Back Again",
+    subtitle: "2941",
+    startNodeId: HOBBIT_QUEST_START_NODE_ID,
+    initialStats: INITIAL_HOBBIT_QUEST_STATS,
+    meterLabels: {
+      hope: "Courage",
+      stealth: "Burglary",
+      shadow: "Dragon's Wrath",
+    },
+    nodes: HOBBIT_QUEST_NODES,
+  },
+};
+
+export const QUEST_CAMPAIGN_LIST: QuestCampaignMeta[] = [
+  QUEST_CAMPAIGNS["ring-goes-south"],
+  QUEST_CAMPAIGNS["there-and-back-again"],
+];
+
+export const ALL_QUEST_NODES: QuestNode[] = [...QUEST_NODES, ...HOBBIT_QUEST_NODES];
+export const ALL_QUEST_NODE_BY_ID = new Map(ALL_QUEST_NODES.map((n) => [n.id, n]));
+export const ALL_QUEST_ENDINGS = ALL_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
+  (n) => n.ending!,
+);

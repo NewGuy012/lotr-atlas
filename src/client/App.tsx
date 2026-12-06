@@ -19,9 +19,12 @@ import {
   parseHashSelection,
 } from "./data/lore.ts";
 import {
+  ALL_QUEST_ENDINGS,
+  ALL_QUEST_NODE_BY_ID,
+  HOBBIT_QUEST_START_NODE_ID,
+  INITIAL_HOBBIT_QUEST_STATS,
   INITIAL_QUEST_STATS,
-  QUEST_ENDINGS,
-  QUEST_NODE_BY_ID,
+  QUEST_CAMPAIGNS,
   QUEST_START_NODE_ID,
   resolveQuestChoice,
 } from "./data/quest.ts";
@@ -32,6 +35,7 @@ import type {
   Faction,
   MapLens,
   Point,
+  QuestCampaignId,
   QuestChoice,
   QuestFlag,
   QuestStats,
@@ -53,7 +57,7 @@ const STOP_SPEED = 0.55; // Stops traversed per second during route playback.
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
-const VALID_ENDING_IDS = new Set(QUEST_ENDINGS.map((e) => e.id));
+const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark"]);
 
 function isReloadNavigation(): boolean {
@@ -90,6 +94,30 @@ interface QuestHistoryEntry {
   nodeId: string;
   stats: QuestStats;
   flags: QuestFlag[];
+}
+
+interface QuestCampaignProgress {
+  nodeId: string;
+  stats: QuestStats;
+  flags: QuestFlag[];
+  history: QuestHistoryEntry[];
+}
+
+function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProgress> {
+  return {
+    "ring-goes-south": {
+      nodeId: QUEST_START_NODE_ID,
+      stats: INITIAL_QUEST_STATS,
+      flags: [],
+      history: [],
+    },
+    "there-and-back-again": {
+      nodeId: HOBBIT_QUEST_START_NODE_ID,
+      stats: INITIAL_HOBBIT_QUEST_STATS,
+      flags: [],
+      history: [],
+    },
+  };
 }
 
 export function App() {
@@ -138,12 +166,12 @@ export function App() {
   focusPartyRef.current = focusParty;
   const lastCrossedMilestoneDayRef = useRef<number>(-1);
 
-  // Choose Your Path Quest state
+  // Choose Your Path Quest state (supports multiple campaigns)
   const [questOpen, setQuestOpen] = useState(false);
-  const [questNodeId, setQuestNodeId] = useState<string>(QUEST_START_NODE_ID);
-  const [questStats, setQuestStats] = useState<QuestStats>(INITIAL_QUEST_STATS);
-  const [questFlags, setQuestFlags] = useState<Set<QuestFlag>>(() => new Set());
-  const [questHistory, setQuestHistory] = useState<QuestHistoryEntry[]>([]);
+  const [activeCampaignId, setActiveCampaignId] = useState<QuestCampaignId>("ring-goes-south");
+  const [questProgressByCampaign, setQuestProgressByCampaign] = useState<
+    Record<QuestCampaignId, QuestCampaignProgress>
+  >(createInitialQuestProgress);
   const [hoveredChoiceId, setHoveredChoiceId] = useState<string | null>(null);
   const [unlockedEndings, setUnlockedEndings] = useState<Set<string>>(() =>
     loadStoredSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS),
@@ -258,19 +286,28 @@ export function App() {
     [timelineOpen, timelineDay],
   );
 
+  const activeCampaign = QUEST_CAMPAIGNS[activeCampaignId];
+  const activeCampaignProgress = questProgressByCampaign[activeCampaignId];
+  const questFlags = useMemo(
+    () => new Set(activeCampaignProgress.flags),
+    [activeCampaignProgress.flags],
+  );
+
   const currentQuestNode = useMemo(
-    () => QUEST_NODE_BY_ID.get(questNodeId) ?? QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!,
-    [questNodeId],
+    () =>
+      ALL_QUEST_NODE_BY_ID.get(activeCampaignProgress.nodeId) ??
+      ALL_QUEST_NODE_BY_ID.get(activeCampaign.startNodeId)!,
+    [activeCampaignProgress.nodeId, activeCampaign.startNodeId],
   );
 
   const questTrailPoints = useMemo(
     () => [
-      ...questHistory.map(
-        (entry) => (QUEST_NODE_BY_ID.get(entry.nodeId) ?? currentQuestNode).coords,
+      ...activeCampaignProgress.history.map(
+        (entry) => (ALL_QUEST_NODE_BY_ID.get(entry.nodeId) ?? currentQuestNode).coords,
       ),
       currentQuestNode.coords,
     ],
-    [questHistory, currentQuestNode],
+    [activeCampaignProgress.history, currentQuestNode],
   );
 
   const getInsets = useCallback(
@@ -449,10 +486,12 @@ export function App() {
     setActiveRouteId(null);
     setQuestOpen(true);
     requestAnimationFrame(() => {
-      const node = QUEST_NODE_BY_ID.get(questNodeId) ?? QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+      const node =
+        ALL_QUEST_NODE_BY_ID.get(activeCampaignProgress.nodeId) ??
+        ALL_QUEST_NODE_BY_ID.get(activeCampaign.startNodeId)!;
       flyToPoint(node.coords, Math.max(cameraScaleRef.current, 1.48), getInsets(true, false, false));
     });
-  }, [questOpen, questNodeId, flyToPoint, getInsets]);
+  }, [questOpen, activeCampaignProgress.nodeId, activeCampaign.startNodeId, flyToPoint, getInsets]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -650,21 +689,56 @@ export function App() {
     [flyToPoint, resetView],
   );
 
-  // Choose Your Path Quest handlers
+  // Choose Your Path Quest handlers (multi-campaign)
+  const handleSwitchQuestCampaign = useCallback(
+    (nextCampaignId: QuestCampaignId) => {
+      if (nextCampaignId === activeCampaignId) return;
+      setHoveredChoiceId(null);
+      setActiveCampaignId(nextCampaignId);
+      audioRef.current?.playSfx("parchment");
+      const meta = QUEST_CAMPAIGNS[nextCampaignId];
+      const nextProgress = questProgressByCampaign[nextCampaignId];
+      const node =
+        ALL_QUEST_NODE_BY_ID.get(nextProgress.nodeId) ??
+        ALL_QUEST_NODE_BY_ID.get(meta.startNodeId)!;
+      flyToPoint(
+        node.coords,
+        Math.max(cameraScaleRef.current, 1.48),
+        getInsetsRef.current(true, false, false),
+        520,
+      );
+    },
+    [activeCampaignId, questProgressByCampaign, flyToPoint],
+  );
+
   const handleQuestChoice = useCallback(
     (choice: QuestChoice) => {
       setHoveredChoiceId(null);
-      setQuestHistory((prev) => [
+      const campaignId = activeCampaignId;
+      const campaignMeta = QUEST_CAMPAIGNS[campaignId];
+      const current = questProgressByCampaign[campaignId];
+      const currentFlagSet = new Set(current.flags);
+      const resolved = resolveQuestChoice(
+        choice,
+        current.stats,
+        currentFlagSet,
+        campaignMeta.startNodeId,
+      );
+
+      setQuestProgressByCampaign((prev) => ({
         ...prev,
-        { nodeId: questNodeId, stats: questStats, flags: Array.from(questFlags) },
-      ]);
+        [campaignId]: {
+          nodeId: resolved.nextNodeId,
+          stats: resolved.nextStats,
+          flags: Array.from(resolved.nextFlags),
+          history: [
+            ...prev[campaignId].history,
+            { nodeId: prev[campaignId].nodeId, stats: prev[campaignId].stats, flags: prev[campaignId].flags },
+          ],
+        },
+      }));
 
-      const resolved = resolveQuestChoice(choice, questStats, questFlags);
-      setQuestNodeId(resolved.nextNodeId);
-      setQuestStats(resolved.nextStats);
-      setQuestFlags(resolved.nextFlags);
-
-      const nextNode = QUEST_NODE_BY_ID.get(resolved.nextNodeId);
+      const nextNode = ALL_QUEST_NODE_BY_ID.get(resolved.nextNodeId);
       if (nextNode) {
         flyToPoint(
           nextNode.coords,
@@ -692,39 +766,53 @@ export function App() {
         }
       }
     },
-    [questNodeId, questStats, questFlags, flyToPoint, showToast],
+    [activeCampaignId, questProgressByCampaign, flyToPoint, showToast],
   );
 
   const handleQuestRewind = useCallback(() => {
-    setQuestHistory((prev) => {
-      if (prev.length === 0) return prev;
-      const last = prev[prev.length - 1]!;
-      setQuestNodeId(last.nodeId);
-      setQuestStats(last.stats);
-      setQuestFlags(new Set(last.flags));
-      const node = QUEST_NODE_BY_ID.get(last.nodeId);
-      if (node) {
-        flyToPoint(
-          node.coords,
-          Math.max(cameraScaleRef.current, 1.48),
-          getInsetsRef.current(true, false, false),
-          450,
-        );
-      }
-      audioRef.current?.playSfx("parchment");
-      return prev.slice(0, -1);
-    });
-  }, [flyToPoint]);
+    const campaignId = activeCampaignId;
+    const current = questProgressByCampaign[campaignId];
+    if (current.history.length === 0) return;
+    const last = current.history[current.history.length - 1]!;
+
+    setQuestProgressByCampaign((prev) => ({
+      ...prev,
+      [campaignId]: {
+        nodeId: last.nodeId,
+        stats: last.stats,
+        flags: last.flags,
+        history: prev[campaignId].history.slice(0, -1),
+      },
+    }));
+
+    const node = ALL_QUEST_NODE_BY_ID.get(last.nodeId);
+    if (node) {
+      flyToPoint(
+        node.coords,
+        Math.max(cameraScaleRef.current, 1.48),
+        getInsetsRef.current(true, false, false),
+        450,
+      );
+    }
+    audioRef.current?.playSfx("parchment");
+  }, [activeCampaignId, questProgressByCampaign, flyToPoint]);
 
   const handleQuestRestart = useCallback(() => {
+    const campaignId = activeCampaignId;
+    const meta = QUEST_CAMPAIGNS[campaignId];
     audioRef.current?.playSfx("parchment");
-    setQuestHistory([]);
-    setQuestNodeId(QUEST_START_NODE_ID);
-    setQuestStats(INITIAL_QUEST_STATS);
-    setQuestFlags(new Set());
-    const startNode = QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+    setQuestProgressByCampaign((prev) => ({
+      ...prev,
+      [campaignId]: {
+        nodeId: meta.startNodeId,
+        stats: meta.initialStats,
+        flags: [],
+        history: [],
+      },
+    }));
+    const startNode = ALL_QUEST_NODE_BY_ID.get(meta.startNodeId)!;
     flyToPoint(startNode.coords, 1.52, getInsetsRef.current(true, false, false), 520);
-  }, [flyToPoint]);
+  }, [activeCampaignId, flyToPoint]);
 
   // Interactive Beacons of Gondor chain sequence
   const handleTriggerBeacons = useCallback(() => {
@@ -1137,12 +1225,14 @@ export function App() {
 
         <QuestDrawer
           open={questOpen}
+          campaign={activeCampaign}
           node={currentQuestNode}
-          stats={questStats}
+          stats={activeCampaignProgress.stats}
           flags={questFlags}
-          historyLength={questHistory.length}
+          historyLength={activeCampaignProgress.history.length}
           unlockedEndings={unlockedEndings}
           hoveredChoiceId={hoveredChoiceId}
+          onSwitchCampaign={handleSwitchQuestCampaign}
           onHoverChoice={setHoveredChoiceId}
           onChoose={handleQuestChoice}
           onRewind={handleQuestRewind}

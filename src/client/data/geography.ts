@@ -684,6 +684,10 @@ export const EASTER_EGG_COORDS = {
   whiteShip: { x: 256, y: 344 },
   bagEndSmoke: { x: 432, y: 329 },
   eaglesEyrie: { x: 806, y: 288 },
+  morgulBeam: { x: 1109, y: 756 },
+  lothlorienLeaves: { x: 827, y: 454 },
+  isengardFlood: { x: 752, y: 595 },
+  ereborSmoke: { x: 1170, y: 226 },
 } as const;
 
 export interface MapRegionLabel {

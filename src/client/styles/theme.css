@@ -2006,6 +2006,54 @@ input {
   gap: 8px;
 }
 
+.quest-campaign-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 50, 32, 0.28);
+  background: rgba(74, 50, 32, 0.08);
+}
+
+.quest-campaign-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-sepia);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.quest-campaign-pill:hover {
+  background: rgba(255, 250, 238, 0.65);
+  color: var(--ink-dark);
+}
+
+.quest-campaign-pill.is-active {
+  background: linear-gradient(180deg, #9d2b22 0%, #751d17 100%);
+  border-color: rgba(228, 186, 89, 0.68);
+  color: #fff6e6;
+}
+
+.quest-campaign-year {
+  opacity: 0.78;
+  font-size: 0.6rem;
+}
+
 .quest-meters-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

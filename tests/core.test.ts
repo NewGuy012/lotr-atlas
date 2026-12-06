@@ -62,7 +62,12 @@ import {
   TIMELINE_TRACKS,
 } from "../src/client/data/timeline.ts";
 import {
+  ALL_QUEST_ENDINGS,
+  ALL_QUEST_NODE_BY_ID,
+  HOBBIT_QUEST_ENDINGS,
   INITIAL_QUEST_STATS,
+  QUEST_CAMPAIGN_LIST,
+  QUEST_CAMPAIGNS,
   QUEST_ENDINGS,
   QUEST_NODE_BY_ID,
   QUEST_NODES,
@@ -381,6 +386,33 @@ describe("UI render integrity", () => {
     expect(questHtml).toContain("Phial of Galadriel");
     expect(questHtml).not.toContain(' style="');
 
+    const hobbitCampaign = QUEST_CAMPAIGNS["there-and-back-again"];
+    const hobbitStartNode = ALL_QUEST_NODE_BY_ID.get(hobbitCampaign.startNodeId)!;
+    const hobbitQuestHtml = renderToStaticMarkup(
+      createElement(QuestDrawer, {
+        open: true,
+        campaign: hobbitCampaign,
+        node: hobbitStartNode,
+        stats: hobbitCampaign.initialStats,
+        flags: new Set<QuestFlag>(["hasMoonLetters"]),
+        historyLength: 0,
+        unlockedEndings: new Set(["hobbit-ending-canon"]),
+        hoveredChoiceId: null,
+        onSwitchCampaign: noop,
+        onHoverChoice: noop,
+        onChoose: noop,
+        onRewind: noop,
+        onRestart: noop,
+        onClose: noop,
+      }),
+    );
+    expect(hobbitQuestHtml).toContain("The Doorstep of Bag End");
+    expect(hobbitQuestHtml).toContain("Courage");
+    expect(hobbitQuestHtml).toContain("Burglary");
+    expect(hobbitQuestHtml).toContain("Dragon&#x27;s Wrath");
+    expect(hobbitQuestHtml).toContain("1 / 6");
+    expect(hobbitQuestHtml).not.toContain(' style="');
+
     const endingNode = QUEST_NODE_BY_ID.get("ending-mercy")!;
     const endingHtml = renderToStaticMarkup(
       createElement(QuestDrawer, {
@@ -529,62 +561,77 @@ describe("Riddles, Doors of Durin & procedural audio weights", () => {
 });
 
 describe("Choose Your Path quest graph", () => {
-  test("all nodes, references, and 6 distinct endings are valid and reachable", () => {
+  test("all nodes, references, and all 12 distinct endings across both campaigns are valid and reachable", () => {
     expect(QUEST_ENDINGS.length).toBe(6);
+    expect(HOBBIT_QUEST_ENDINGS.length).toBe(6);
+    expect(ALL_QUEST_ENDINGS.length).toBe(12);
     expect(QUEST_NODE_BY_ID.size).toBe(QUEST_NODES.length);
     expect(QUEST_NODE_BY_ID.has(QUEST_START_NODE_ID)).toBe(true);
 
-    for (const node of QUEST_NODES) {
-      expect(node.coords.x).toBeGreaterThanOrEqual(0);
-      expect(node.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
-      expect(node.coords.y).toBeGreaterThanOrEqual(0);
-      expect(node.coords.y).toBeLessThanOrEqual(MAP_HEIGHT);
-      if (node.locationId) expect(LOCATION_BY_ID.has(node.locationId)).toBe(true);
-      if (node.illustrationKind && node.illustrationId) {
-        expect(getEntityIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
-      }
-      for (const c of node.choices) {
-        if (c.nextNodeId) expect(QUEST_NODE_BY_ID.has(c.nextNodeId)).toBe(true);
-        if (c.outcome) {
-          expect(QUEST_NODE_BY_ID.has(c.outcome.successNodeId)).toBe(true);
-          expect(QUEST_NODE_BY_ID.has(c.outcome.fallbackNodeId)).toBe(true);
+    for (const campaign of QUEST_CAMPAIGN_LIST) {
+      const nodeById = new Map(campaign.nodes.map((n) => [n.id, n]));
+      const campaignEndings = campaign.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+      expect(campaignEndings.length).toBe(6);
+      expect(nodeById.size).toBe(campaign.nodes.length);
+      expect(nodeById.has(campaign.startNodeId)).toBe(true);
+
+      for (const node of campaign.nodes) {
+        expect(node.coords.x).toBeGreaterThanOrEqual(0);
+        expect(node.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+        expect(node.coords.y).toBeGreaterThanOrEqual(0);
+        expect(node.coords.y).toBeLessThanOrEqual(MAP_HEIGHT);
+        if (node.locationId) expect(LOCATION_BY_ID.has(node.locationId)).toBe(true);
+        if (node.illustrationKind && node.illustrationId) {
+          expect(getEntityIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+        }
+        for (const c of node.choices) {
+          if (c.nextNodeId) expect(nodeById.has(c.nextNodeId)).toBe(true);
+          if (c.outcome) {
+            expect(nodeById.has(c.outcome.successNodeId)).toBe(true);
+            expect(nodeById.has(c.outcome.fallbackNodeId)).toBe(true);
+          }
         }
       }
-    }
 
-    // BFS over actual player choices & stat/flag transitions to prove all 6 endings are reachable.
-    const reachedEndings = new Set<string>();
-    const visited = new Set<string>();
-    const queue: Array<{
-      nodeId: string;
-      stats: typeof INITIAL_QUEST_STATS;
-      flags: Set<QuestFlag>;
-    }> = [{ nodeId: QUEST_START_NODE_ID, stats: INITIAL_QUEST_STATS, flags: new Set() }];
+      // BFS over actual player choices & stat/flag transitions to prove all 6 endings are reachable.
+      const reachedEndings = new Set<string>();
+      const visited = new Set<string>();
+      const queue: Array<{
+        nodeId: string;
+        stats: typeof campaign.initialStats;
+        flags: Set<QuestFlag>;
+      }> = [{ nodeId: campaign.startNodeId, stats: campaign.initialStats, flags: new Set() }];
 
-    while (queue.length > 0) {
-      const state = queue.shift()!;
-      const node = QUEST_NODE_BY_ID.get(state.nodeId)!;
-      if (node.ending) {
-        reachedEndings.add(node.ending.id);
-        continue;
+      while (queue.length > 0) {
+        const state = queue.shift()!;
+        const node = nodeById.get(state.nodeId)!;
+        if (node.ending) {
+          reachedEndings.add(node.ending.id);
+          continue;
+        }
+        const key = `${state.nodeId}|${state.stats.hope}|${state.stats.stealth}|${state.stats.shadow}|${Array.from(state.flags).sort().join(",")}`;
+        if (visited.has(key)) continue;
+        visited.add(key);
+
+        for (const choice of node.choices) {
+          if (!isChoiceAvailable(choice, state.flags)) continue;
+          const resolved = resolveQuestChoice(
+            choice,
+            state.stats,
+            state.flags,
+            campaign.startNodeId,
+          );
+          queue.push({
+            nodeId: resolved.nextNodeId,
+            stats: resolved.nextStats,
+            flags: resolved.nextFlags,
+          });
+        }
       }
-      const key = `${state.nodeId}|${state.stats.hope}|${state.stats.stealth}|${state.stats.shadow}|${Array.from(state.flags).sort().join(",")}`;
-      if (visited.has(key)) continue;
-      visited.add(key);
 
-      for (const choice of node.choices) {
-        if (!isChoiceAvailable(choice, state.flags)) continue;
-        const resolved = resolveQuestChoice(choice, state.stats, state.flags);
-        queue.push({
-          nodeId: resolved.nextNodeId,
-          stats: resolved.nextStats,
-          flags: resolved.nextFlags,
-        });
+      for (const ending of campaignEndings) {
+        expect(reachedEndings.has(ending.id)).toBe(true);
       }
-    }
-
-    for (const ending of QUEST_ENDINGS) {
-      expect(reachedEndings.has(ending.id)).toBe(true);
     }
   });
 });
