@@ -36,7 +36,7 @@ export function WraithWorldLayer({
   const lastIsCloseRef = useRef(false);
 
   useEffect(() => {
-    let startTime = performance.now();
+    const startTime = performance.now();
     let lastTime = startTime;
     let frameId = 0;
 

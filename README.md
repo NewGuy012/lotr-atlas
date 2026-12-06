@@ -54,9 +54,11 @@ The live app is hosted on Cloudflare Workers at **[https://lotr-maps.juyoung-m-y
 ```sh
 bun install
 bun run dev        # Dev server with HMR (http://localhost:3000)
+bun lint           # Type-aware lint check (zero warnings)
 bun run typecheck  # Strict TypeScript check
 bun test           # Lore, camera, route, CSP & SSR tests
 bun run build      # Bundle production SPA -> ./dist/client
+bun run check      # Run lint, typecheck, tests, and production build
 bun run deploy     # Deploy to Cloudflare Workers Static Assets
 ```
 

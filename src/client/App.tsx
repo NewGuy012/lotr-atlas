@@ -141,7 +141,7 @@ function loadStoredSet<T extends string>(key: string, validIds: Set<string>): Se
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.filter((item): item is T => typeof item === "string" && validIds.has(item)));
   } catch {
@@ -299,9 +299,10 @@ export function App() {
   );
 
   useEffect(() => {
+    const eggTimers = eggTimersRef.current;
     return () => {
-      for (const id of eggTimersRef.current.values()) window.clearTimeout(id);
-      eggTimersRef.current.clear();
+      for (const id of eggTimers.values()) window.clearTimeout(id);
+      eggTimers.clear();
       beaconControllerRef.current?.dispose();
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };

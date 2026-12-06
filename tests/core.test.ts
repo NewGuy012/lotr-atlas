@@ -264,7 +264,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     expect(wrangler.assets?.run_worker_first).toBe(true);
 
     const postRes = await worker.fetch(new Request("https://example.com/", { method: "POST" }), {
-      ASSETS: { fetch: async () => new Response("ok") },
+      ASSETS: { fetch: () => Promise.resolve(new Response("ok")) },
     });
     expect(postRes.status).toBe(405);
     expect(postRes.headers.get("Allow")).toBe("GET, HEAD");
@@ -272,9 +272,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
 
     const failRes = await worker.fetch(new Request("https://example.com/", { method: "GET" }), {
       ASSETS: {
-        fetch: async () => {
-          throw new Error("asset store error");
-        },
+        fetch: () => Promise.reject(new Error("asset store error")),
       },
     });
     expect(failRes.status).toBe(500);
@@ -1141,23 +1139,21 @@ describe("All 9 Third Age tactical RTS battles", () => {
 
     const gradientStub = { addColorStop: () => {} };
     const ctxOps: string[] = [];
-    const mockCtx = new Proxy(
-      {
-        createRadialGradient: () => gradientStub,
-        measureText: (txt: string) => ({ width: txt.length * 5.5 }),
-      } as unknown as Record<string, unknown>,
-      {
-        get(target, prop) {
-          if (prop in target) return target[prop as string];
-          return (..._args: unknown[]) => {
-            ctxOps.push(String(prop));
-          };
-        },
-        set() {
-          return true;
-        },
+    const mockTarget: Record<string, unknown> = {
+      createRadialGradient: () => gradientStub,
+      measureText: (txt: string) => ({ width: txt.length * 5.5 }),
+    };
+    const mockCtx = new Proxy(mockTarget, {
+      get(target, prop) {
+        if (prop in target) return target[prop as string];
+        return (..._args: unknown[]) => {
+          ctxOps.push(String(prop));
+        };
       },
-    ) as unknown as CanvasRenderingContext2D;
+      set() {
+        return true;
+      },
+    }) as unknown as CanvasRenderingContext2D;
 
     for (const scenario of BATTLE_SCENARIOS) {
       const renderSim = startBattle(createBattleState(scenario));
