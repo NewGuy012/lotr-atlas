@@ -10,7 +10,7 @@ import type {
 } from "../data/types.ts";
 import { type BattleHudCompanySnapshot, STANCE_MODIFIERS } from "../lib/battleSim.ts";
 
-interface BattleUnitCardData {
+export interface BattleUnitCardData {
   name: string;
   faction: BattleFactionTag;
   factionLabel: string;
@@ -25,10 +25,14 @@ interface BattleUnitCardData {
   speed: number;
   attackRange: number;
   stance?: BattleStance;
+  waveLabel?: string;
   profile: BattleUnitProfile;
 }
 
-export function buildUnitCardDataFromSpawn(spawn: BattleCompanySpawn): BattleUnitCardData {
+export function buildUnitCardDataFromSpawn(
+  spawn: BattleCompanySpawn,
+  waveLabel?: string,
+): BattleUnitCardData {
   const stats = ARCHETYPE_STATS[spawn.archetype];
   const profile = getBattleUnitProfile(spawn.unitProfileId);
   const maxHp = Math.round(stats.maxHp * (spawn.hpScale ?? 1));
@@ -48,6 +52,7 @@ export function buildUnitCardDataFromSpawn(spawn: BattleCompanySpawn): BattleUni
     attackDamage: stats.attackDamage,
     speed: stats.speed,
     attackRange: stats.attackRange,
+    waveLabel,
     profile,
   };
 }
@@ -142,6 +147,7 @@ export function BattleUnitCard({
           {data.factionLabel} · {archetypeLabel}
         </span>
         <div className="unit-card-badges">
+          {data.waveLabel && <span className="unit-wave-badge">{data.waveLabel}</span>}
           {data.isHero && <span className="unit-hero-seal">Hero</span>}
           {data.stance && (
             <span className={`bfme-stance-tag is-${data.stance}`}>

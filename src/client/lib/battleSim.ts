@@ -35,6 +35,8 @@ export const STANCE_MODIFIERS: Record<
     label: string;
     hotkey: "Z" | "X" | "C";
     effectSummary: string;
+    pursuitSummary: string;
+    tacticalTip: string;
     attackMult: number;
     speedMult: number;
     damageTakenMult: number;
@@ -46,6 +48,8 @@ export const STANCE_MODIFIERS: Record<
     label: "Aggressive",
     hotkey: "Z",
     effectSummary: "+20% Attack · +10% Speed · +15% Dmg Taken",
+    pursuitSummary: "Wide auto-pursuit (chases nearby foes)",
+    tacticalTip: "Best for flanking cavalry, protected archers, or bursting priority targets.",
     attackMult: 1.2,
     speedMult: 1.1,
     damageTakenMult: 1.15,
@@ -56,6 +60,8 @@ export const STANCE_MODIFIERS: Record<
     label: "Battle",
     hotkey: "X",
     effectSummary: "Balanced Attack, Speed & Defense",
+    pursuitSummary: "Standard engage range",
+    tacticalTip: "Default all-round stance for maneuvering and mixed skirmishes.",
     attackMult: 1.0,
     speedMult: 1.0,
     damageTakenMult: 1.0,
@@ -66,6 +72,8 @@ export const STANCE_MODIFIERS: Record<
     label: "Hold Ground",
     hotkey: "C",
     effectSummary: "-28% Dmg Taken · -18% Speed · Hold Line",
+    pursuitSummary: "Tight defensive leash (won't chase far)",
+    tacticalTip: "Best for frontline infantry anchoring gates or choke points; stacks with Shield Wall.",
     attackMult: 1.0,
     speedMult: 0.82,
     damageTakenMult: 0.72,
@@ -74,24 +82,26 @@ export const STANCE_MODIFIERS: Record<
   },
 };
 
-interface BattleHudAbilitySnapshot {
+export interface BattleHudAbilitySnapshot {
   id: BattleAbilityId;
   label: string;
   hotkey: "1" | "2";
   effectSummary: string;
   description: string;
+  durationSec: number;
   activeRemainingSec: number;
   cooldownRemainingSec: number;
   cooldownSec: number;
   ready: boolean;
 }
 
-interface BattleHudPowerSnapshot {
+export interface BattleHudPowerSnapshot {
   id: BattlePowerId;
   label: string;
   hotkey: "3" | "4";
   effectSummary: string;
   description: string;
+  radius: number;
   cooldownRemainingSec: number;
   cooldownSec: number;
   ready: boolean;
@@ -1086,6 +1096,7 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
         hotkey: a.hotkey,
         effectSummary: a.effectSummary,
         description: a.description,
+        durationSec: a.durationSec,
         activeRemainingSec: a.activeRemainingSec,
         cooldownRemainingSec: a.cooldownRemainingSec,
         cooldownSec: a.cooldownSec,
@@ -1098,6 +1109,7 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
       hotkey: p.hotkey,
       effectSummary: p.effectSummary,
       description: p.description,
+      radius: p.radius,
       cooldownRemainingSec: p.cooldownRemainingSec,
       cooldownSec: p.cooldownSec,
       ready: p.cooldownRemainingSec <= 0,

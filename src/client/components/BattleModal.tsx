@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ARCHETYPE_STATS,
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
@@ -8,8 +9,11 @@ import {
 } from "../data/battleScenarios.ts";
 import type {
   BattleAbilityId,
+  BattleArchetype,
+  BattleCompanySpawn,
   BattlePowerId,
   BattleScenario,
+  BattleSide,
   BattleSpeed,
   BattleStance,
   BattleState,
@@ -23,6 +27,7 @@ import {
 import {
   type BattleHudSnapshot,
   type BattleRect,
+  STANCE_MODIFIERS,
   activateBattleAbility,
   castBattlePower,
   clearSelection,
@@ -48,6 +53,7 @@ import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { BattlePalantirHud, PALANTIR_MINIMAP_SIZE } from "./BattlePalantirHud.tsx";
 import {
   BattleUnitCard,
+  type BattleUnitCardData,
   buildUnitCardDataFromHud,
   buildUnitCardDataFromSpawn,
 } from "./BattleUnitCard.tsx";
@@ -56,8 +62,80 @@ import { BattleSwordsIcon } from "./Heraldry.tsx";
 interface BattleModalProps {
   open: boolean;
   battleId: string | null;
+  defaultBriefingSide?: BattleSide;
   onSelectBattle: (battleId: string) => void;
   onClose: () => void;
+}
+
+const BRIEFING_STANCE_ORDER: BattleStance[] = ["aggressive", "battle", "defensive"];
+
+export interface BriefingRosterSummary {
+  cards: BattleUnitCardData[];
+  totalCompanies: number;
+  startingCount: number;
+  phase2Count: number;
+  startingComposition: string;
+  phase2Summary: string | null;
+  behaviorNote: string | null;
+}
+
+function summarizeArchetypes(spawns: BattleCompanySpawn[]): string {
+  const counts = new Map<BattleArchetype, number>();
+  for (const spawn of spawns) {
+    counts.set(spawn.archetype, (counts.get(spawn.archetype) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([archetype, count]) => `${count} ${ARCHETYPE_STATS[archetype].label}`)
+    .join(" · ");
+}
+
+export function buildBriefingRoster(
+  scenario: BattleScenario,
+  side: BattleSide,
+): BriefingRosterSummary {
+  const starting = scenario.startingCompanies.filter((s) => s.side === side);
+  const phase2 = scenario.phase2Companies.filter((s) => s.side === side);
+  const seen = new Set<string>();
+  const allCards: BattleUnitCardData[] = [];
+
+  for (const spawn of starting) {
+    const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    allCards.push(buildUnitCardDataFromSpawn(spawn));
+  }
+  for (const spawn of phase2) {
+    const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    allCards.push(buildUnitCardDataFromSpawn(spawn, "Phase II"));
+  }
+
+  const phase2Summary =
+    phase2.length > 0
+      ? phase2.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
+      : null;
+
+  let behaviorNote: string | null = null;
+  if (side === "shadow") {
+    if (scenario.objective.mode === "defend") {
+      behaviorNote = `Pushes to destroy ${scenario.objective.label} — intercept melee and shield the breach.`;
+    } else if (scenario.objective.mode === "assault") {
+      behaviorNote = `Garrisons ${scenario.objective.label} — break their defenders to storm the objective.`;
+    } else {
+      behaviorNote = `Converges relentlessly on your forces for ${scenario.objective.surviveSec ?? 45}s.`;
+    }
+  }
+
+  return {
+    cards: allCards.slice(0, 4),
+    totalCompanies: starting.length + phase2.length,
+    startingCount: starting.length,
+    phase2Count: phase2.length,
+    startingComposition: summarizeArchetypes(starting),
+    phase2Summary,
+    behaviorNote,
+  };
 }
 
 interface DragGesture {
@@ -112,6 +190,7 @@ function tryAttackAtPoint(
 export function BattleModal({
   open,
   battleId,
+  defaultBriefingSide = "free",
   onSelectBattle,
   onClose,
 }: BattleModalProps) {
@@ -136,22 +215,12 @@ export function BattleModal({
   const [aimingPower, setAimingPower] = useState<BattlePowerId | null>(null);
   const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
   const [inspectedOpen, setInspectedOpen] = useState(false);
-  const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
+  const [briefingSide, setBriefingSide] = useState<BattleSide>(defaultBriefingSide);
 
-  const briefingCards = useMemo(() => {
-    const seen = new Set<string>();
-    const cards = [];
-    for (const spawn of [...scenario.startingCompanies, ...scenario.phase2Companies]) {
-      if (spawn.side !== "free") continue;
-      const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      cards.push(buildUnitCardDataFromSpawn(spawn));
-      if (cards.length >= 3) break;
-    }
-    return cards;
-  }, [scenario]);
+  const freeBriefing = useMemo(() => buildBriefingRoster(scenario, "free"), [scenario]);
+  const shadowBriefing = useMemo(() => buildBriefingRoster(scenario, "shadow"), [scenario]);
+  const activeBriefing = briefingSide === "shadow" ? shadowBriefing : freeBriefing;
 
   const drawFrame = useCallback(() => {
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
@@ -203,9 +272,10 @@ export function BattleModal({
       setAimingPower(null);
       setHoveredCompanyId(null);
       setInspectedOpen(false);
+      setBriefingSide(defaultBriefingSide);
       syncHudAndDraw();
     },
-    [scenario, syncHudAndDraw],
+    [defaultBriefingSide, scenario, syncHudAndDraw],
   );
 
   const handleModalEscape = useCallback(() => {
@@ -600,91 +670,63 @@ export function BattleModal({
         aria-modal="true"
         aria-label={`${scenario.title} War Table`}
       >
-        <header className={`battle-header ${headerCollapsed ? "is-collapsed" : ""}`}>
-          {headerCollapsed ? (
-            <div className="battle-header-compact">
-              <span className="battle-compact-title">{scenario.title}</span>
-              <span className="battle-compact-sep" aria-hidden="true">·</span>
-              <span className="battle-compact-stat" title={hud.objectiveLabel}>
-                {hud.objectiveLabel}: {objectiveText}
-              </span>
-              <span className="battle-compact-sep" aria-hidden="true">·</span>
-              <span className="battle-compact-forces">
+        <header className="battle-header">
+          <div className="battle-header-group battle-header-battle">
+            <span className="battle-crest" aria-hidden="true">
+              <BattleSwordsIcon size={16} />
+            </span>
+            <div className="battle-identity-stack">
+              <span className="battle-header-label">War Table · {scenario.dateLabel}</span>
+              <h2 className="sr-only">{scenario.title}</h2>
+              <select
+                className="battle-switcher"
+                aria-label="Choose Third Age battle"
+                value={scenario.id}
+                onChange={(e) => onSelectBattle(e.target.value)}
+              >
+                {BATTLE_SCENARIOS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
+            <span className="battle-header-label">Status</span>
+            <div className="battle-metrics">
+              <div className="battle-gate-meter" title={`${hud.objectiveLabel}: ${objectiveText}`}>
+                <div className="battle-gate-labels">
+                  <span className="battle-gate-name">{hud.objectiveLabel}</span>
+                  <span className="battle-gate-value">{objectiveText}</span>
+                </div>
+                <progress
+                  className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
+                  value={
+                    hud.objectiveMode === "survive"
+                      ? hud.objectiveMaxHp - hud.objectiveHp
+                      : hud.objectiveHp
+                  }
+                  max={hud.objectiveMaxHp}
+                  aria-label={`${hud.objectiveLabel} status`}
+                />
+              </div>
+
+              <div className="battle-forces-pill" aria-label="Active companies on the field">
                 <span className="force-free">Free {hud.freeAliveCount}</span>
                 <span className="force-sep">vs</span>
                 <span className="force-shadow">Shadow {hud.shadowAliveCount}</span>
-              </span>
-              <span className="battle-compact-sep" aria-hidden="true">·</span>
+              </div>
+
               <span className="battle-clock" aria-label="Battle elapsed time">
                 {formatClock(hud.elapsedSec)}
               </span>
             </div>
-          ) : (
-            <>
-              <div className="battle-header-group battle-header-battle">
-                <span className="battle-crest" aria-hidden="true">
-                  <BattleSwordsIcon size={16} />
-                </span>
-                <div className="battle-identity-stack">
-                  <span className="battle-header-label">War Table · {scenario.dateLabel}</span>
-                  <h2 className="sr-only">{scenario.title}</h2>
-                  <select
-                    className="battle-switcher"
-                    aria-label="Choose Third Age battle"
-                    value={scenario.id}
-                    onChange={(e) => onSelectBattle(e.target.value)}
-                  >
-                    {BATTLE_SCENARIOS.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+          </div>
 
-              <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
-                <span className="battle-header-label">Status</span>
-                <div className="battle-metrics">
-                  <div className="battle-gate-meter" title={hud.objectiveLabel}>
-                    <div className="battle-gate-labels">
-                      <span>{hud.objectiveLabel}</span>
-                      <span>{objectiveText}</span>
-                    </div>
-                    <progress
-                      className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
-                      value={
-                        hud.objectiveMode === "survive"
-                          ? hud.objectiveMaxHp - hud.objectiveHp
-                          : hud.objectiveHp
-                      }
-                      max={hud.objectiveMaxHp}
-                      aria-label={`${hud.objectiveLabel} status`}
-                    />
-                  </div>
-
-                  <div className="battle-forces-pill" aria-label="Active companies on the field">
-                    <span className="force-free">Free {hud.freeAliveCount}</span>
-                    <span className="force-sep">vs</span>
-                    <span className="force-shadow">Shadow {hud.shadowAliveCount}</span>
-                  </div>
-
-                  <span className="battle-clock" aria-label="Battle elapsed time">
-                    {formatClock(hud.elapsedSec)}
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-
-          <div
-            className={
-              headerCollapsed
-                ? "battle-header-actions"
-                : "battle-header-group battle-header-controls"
-            }
-          >
-            {!headerCollapsed && <span className="battle-header-label">Controls</span>}
+          <div className="battle-header-group battle-header-controls">
+            <span className="battle-header-label">Controls</span>
             <div className="battle-header-actions">
               {hud.phase === "playing" && (
                 <>
@@ -728,17 +770,6 @@ export function BattleModal({
               >
                 Return to Atlas
               </button>
-
-              <button
-                type="button"
-                className="battle-ctrl-btn battle-collapse-btn"
-                onClick={() => setHeaderCollapsed((v) => !v)}
-                aria-expanded={!headerCollapsed}
-                aria-label={headerCollapsed ? "Expand battle header" : "Collapse battle header"}
-                title={headerCollapsed ? "Expand war table header" : "Collapse war table header"}
-              >
-                {headerCollapsed ? "▾ Header" : "▴"}
-              </button>
             </div>
           </div>
         </header>
@@ -758,23 +789,27 @@ export function BattleModal({
             onPointerCancel={handleCanvasPointerCancel}
           />
 
-          {hud.phase === "playing" && aimingPower && (
-            <div className="battle-aim-pill" role="status">
-              Aiming [{hud.powers.find((p) => p.id === aimingPower)?.hotkey}]{" "}
-              {hud.powers.find((p) => p.id === aimingPower)?.label} — Left-click map to cast · Press
-              again to auto-target · Right-click or Esc cancels
-            </div>
-          )}
+          {hud.phase === "playing" && (aimingPower || hud.paused || hud.bannerText) && (
+            <div className="battle-stage-top-stack">
+              {aimingPower && (
+                <div className="battle-aim-pill" role="status">
+                  Aiming [{hud.powers.find((p) => p.id === aimingPower)?.hotkey}]{" "}
+                  {hud.powers.find((p) => p.id === aimingPower)?.label} — Left-click map to cast · Press
+                  again to auto-target · Right-click or Esc cancels
+                </div>
+              )}
 
-          {hud.phase === "playing" && hud.paused && !aimingPower && (
-            <div className="battle-pause-pill" role="status">
-              Tactical Pause — Click squads, change stances &amp; issue orders, then press Space to resume
-            </div>
-          )}
+              {hud.paused && !aimingPower && (
+                <div className="battle-pause-pill" role="status">
+                  Tactical Pause — Click squads, change stances &amp; issue orders, then press Space to resume
+                </div>
+              )}
 
-          {hud.phase === "playing" && hud.bannerText && (
-            <div className="battle-phase-banner" role="status" aria-live="polite">
-              {hud.bannerText}
+              {hud.bannerText && (
+                <div className="battle-phase-banner" role="status" aria-live="polite">
+                  {hud.bannerText}
+                </div>
+              )}
             </div>
           )}
 
@@ -794,13 +829,79 @@ export function BattleModal({
           {hud.phase === "briefing" && (
             <div className="battle-overlay-scrim">
               <section className="battle-overlay-card is-briefing parchment-panel" aria-label="Battle briefing">
-                <p className="drawer-eyebrow">{scenario.theater}</p>
-                <h3 className="battle-overlay-title">War Council Briefing</h3>
+                <div className="battle-briefing-head">
+                  <div>
+                    <p className="drawer-eyebrow">{scenario.theater}</p>
+                    <h3 className="battle-overlay-title">War Council Briefing</h3>
+                  </div>
+
+                  <div
+                    className="battle-briefing-toggle"
+                    role="tablist"
+                    aria-label="Inspect briefing forces"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={briefingSide === "free"}
+                      className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
+                      onClick={() => setBriefingSide("free")}
+                    >
+                      Your Forces ({freeBriefing.totalCompanies})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={briefingSide === "shadow"}
+                      className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
+                      onClick={() => setBriefingSide("shadow")}
+                    >
+                      Enemy Forces ({shadowBriefing.totalCompanies})
+                    </button>
+                  </div>
+                </div>
+
                 <p className="battle-overlay-prose">{scenario.briefing}</p>
 
-                <div className="battle-briefing-units" aria-label="Starting Free Peoples forces">
-                  {briefingCards.map((card) => (
-                    <BattleUnitCard key={card.name} data={card} compact />
+                <div
+                  className={`battle-briefing-intel ${briefingSide === "shadow" ? "is-shadow" : ""}`}
+                  aria-label={
+                    briefingSide === "shadow"
+                      ? "Enemy forces intelligence"
+                      : "Allied forces deployment"
+                  }
+                >
+                  <span>
+                    <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
+                    {activeBriefing.startingComposition}
+                  </span>
+                  {activeBriefing.phase2Summary && (
+                    <span>
+                      <strong>
+                        {briefingSide === "shadow" ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
+                        (~{scenario.phase2TriggerSec}s):
+                      </strong>{" "}
+                      {activeBriefing.phase2Summary}
+                    </span>
+                  )}
+                  {activeBriefing.behaviorNote && (
+                    <span>
+                      <strong>Tactics:</strong> {activeBriefing.behaviorNote}
+                    </span>
+                  )}
+                </div>
+
+                <div
+                  className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
+                  role="tabpanel"
+                  aria-label={
+                    briefingSide === "shadow"
+                      ? "Enemy Shadow forces"
+                      : "Starting Free Peoples forces"
+                  }
+                >
+                  {activeBriefing.cards.map((card) => (
+                    <BattleUnitCard key={`${briefingSide}:${card.name}`} data={card} compact />
                   ))}
                 </div>
 
@@ -817,6 +918,21 @@ export function BattleModal({
                     <strong>Archers ▸ Heavy Shock</strong>
                     <span>Focused volleys bring down heavy trolls, ents, and siege guards fast.</span>
                   </div>
+                </div>
+
+                <div className="battle-stance-briefing" aria-label="Tactical stances">
+                  {BRIEFING_STANCE_ORDER.map((stance) => {
+                    const spec = STANCE_MODIFIERS[stance];
+                    return (
+                      <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
+                        <strong>
+                          [{spec.hotkey}] {spec.label}
+                        </strong>
+                        <span>{spec.effectSummary}</span>
+                        <span className="battle-stance-pursuit">{spec.pursuitSummary}</span>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <div className="battle-ability-briefing" aria-label="Battlefield special abilities">
@@ -844,8 +960,8 @@ export function BattleModal({
 
                 <p className="battle-controls-note">
                   Left-click or drag-box to select · Right-click (or Tap-Move) to move ·{" "}
-                  <strong>Z / X / C</strong> switches Stances (Aggressive, Battle, Hold Ground) ·{" "}
-                  <strong>3 / 4</strong> aims Powers · <strong>Space</strong> pauses.
+                  <strong>Z / X / C</strong> switches Stances · <strong>1 / 2</strong> triggers
+                  Commands · <strong>3 / 4</strong> aims Powers · <strong>Space</strong> pauses.
                 </p>
 
                 <div className="battle-overlay-actions">

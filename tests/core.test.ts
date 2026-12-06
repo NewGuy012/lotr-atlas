@@ -3,7 +3,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
-import { BattleModal } from "../src/client/components/BattleModal.tsx";
+import { BattleModal, buildBriefingRoster } from "../src/client/components/BattleModal.tsx";
 import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.tsx";
 import { BattleUnitCard, buildUnitCardDataFromSpawn } from "../src/client/components/BattleUnitCard.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
@@ -74,6 +74,7 @@ import {
 import type { Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battleRenderer.ts";
 import {
+  STANCE_MODIFIERS,
   activateBattleAbility,
   castBattlePower,
   createBattleState,
@@ -550,6 +551,13 @@ describe("UI render integrity", () => {
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
       "Battle of the Pelennor Fields",
       "War Council Briefing",
+      "Your Forces (",
+      "Enemy Forces (",
+      "battle-briefing-toggle",
+      "battle-briefing-intel",
+      "battle-stance-briefing",
+      "Wide auto-pursuit",
+      "Tight defensive leash",
       "Horn of the Mark",
       "Shield Wall",
       "Allies: +35% Speed &amp; Attack",
@@ -564,16 +572,45 @@ describe("UI render integrity", () => {
       "battle-footer-squads",
       "battle-footer-abilities",
       "battle-footer-orders",
-      "Collapse battle header",
       "Collapse command bar",
       "unit-profile-card",
+      "Phase II",
       "Heal Ring",
       "Citadel Volley",
       "Aggressive",
       "Hold Ground",
     );
+    expect(battleModalHtml).not.toContain("Collapse battle header");
     expect(battleModalHtml).toMatch(/Restart<\/button>\s*<button[^>]*battle-return-btn/);
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
+
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-five-armies",
+        defaultBriefingSide: "shadow",
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      "Enemy Forces (",
+      "battle-briefing-intel is-shadow",
+      "battle-briefing-units is-four-cards",
+      "Bolg&#x27;s Bodyguard",
+      "Phase II Surge",
+    );
+
+    for (const scenario of BATTLE_SCENARIOS) {
+      const freeRoster = buildBriefingRoster(scenario, "free");
+      const shadowRoster = buildBriefingRoster(scenario, "shadow");
+      expect(freeRoster.cards.length).toBeGreaterThanOrEqual(2);
+      expect(shadowRoster.cards.length).toBeGreaterThanOrEqual(3);
+      expect(shadowRoster.behaviorNote?.length).toBeGreaterThan(10);
+      expect(shadowRoster.phase2Summary?.length).toBeGreaterThan(5);
+    }
+    for (const spec of Object.values(STANCE_MODIFIERS)) {
+      expect(spec.pursuitSummary.length).toBeGreaterThan(8);
+      expect(spec.tacticalTip.length).toBeGreaterThan(12);
+    }
 
     const pelennorCardData = buildUnitCardDataFromSpawn(PELENNOR_SCENARIO.startingCompanies[0]!);
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "unit-profile-card", "Gondor Guard I", "Winged Steel Helm");
