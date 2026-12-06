@@ -5,7 +5,21 @@ import { App } from "../src/client/App.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
-import { MAP_HEIGHT, MAP_WIDTH } from "../src/client/data/geography.ts";
+import {
+  FOREST_TREES,
+  INLAND_LAKES,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  MOUNTAIN_GLYPHS,
+  RIVER_PATHS,
+} from "../src/client/data/geography.ts";
+import {
+  BIOME_WASHES,
+  DETAIL_LABELS,
+  ELEVATION_CONTOURS,
+  ROAD_PATHS,
+  WETLAND_CLUSTERS,
+} from "../src/client/data/topography.ts";
 import {
   BATTLE_ILLUSTRATIONS,
   CHARACTER_ILLUSTRATIONS,
@@ -73,6 +87,39 @@ describe("Third Age lore integrity", () => {
         expect(stop.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
         if (stop.locationId) expect(LOCATION_BY_ID.has(stop.locationId)).toBe(true);
       }
+    }
+  });
+
+  test("cartography and terrain topography layers have valid bounds and rich coverage", () => {
+    expect(MOUNTAIN_GLYPHS.length).toBeGreaterThan(120);
+    expect(FOREST_TREES.length).toBeGreaterThan(180);
+    expect(RIVER_PATHS.length).toBeGreaterThanOrEqual(20);
+    expect(INLAND_LAKES.length).toBeGreaterThanOrEqual(4);
+    expect(BIOME_WASHES.length).toBeGreaterThanOrEqual(8);
+    expect(ELEVATION_CONTOURS.length).toBeGreaterThanOrEqual(16);
+    expect(ROAD_PATHS.length).toBeGreaterThanOrEqual(5);
+    expect(WETLAND_CLUSTERS.length).toBeGreaterThanOrEqual(4);
+
+    for (const glyph of MOUNTAIN_GLYPHS) {
+      expect(glyph.x).toBeGreaterThanOrEqual(0);
+      expect(glyph.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(glyph.y).toBeGreaterThanOrEqual(0);
+      expect(glyph.y).toBeLessThanOrEqual(MAP_HEIGHT);
+      expect(glyph.scale).toBeGreaterThan(0);
+    }
+
+    for (const tree of FOREST_TREES) {
+      expect(tree.x).toBeGreaterThanOrEqual(0);
+      expect(tree.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(tree.y).toBeGreaterThanOrEqual(0);
+      expect(tree.y).toBeLessThanOrEqual(MAP_HEIGHT);
+    }
+
+    for (const lbl of DETAIL_LABELS) {
+      expect(lbl.x).toBeGreaterThan(20);
+      expect(lbl.x).toBeLessThan(MAP_WIDTH - 20);
+      expect(lbl.y).toBeGreaterThan(20);
+      expect(lbl.y).toBeLessThan(MAP_HEIGHT - 20);
     }
   });
 
@@ -191,6 +238,8 @@ describe("UI render integrity", () => {
     expect(appHtml).toContain("Middle-earth");
     expect(appHtml).toContain("Minas Tirith");
     expect(appHtml).toContain("Hobbiton");
+    expect(appHtml).toContain("Terrain");
+    expect(appHtml).toContain("MILES");
     expect(appHtml).not.toContain(' style="');
 
     const noop = () => {};

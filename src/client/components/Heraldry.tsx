@@ -162,11 +162,33 @@ export function BattleSwordsIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+export function TerrainContourIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 15.5L7.5 7l3.2 4.6L13.5 8l4 7.5H2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.5 12.5c2.2-1.2 4-.2 6-.6 1.5-.3 2.7.2 3.8.8"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeOpacity="0.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function CompassRose({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} className="compass-rose" aria-hidden="true">
-      <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.1" strokeOpacity="0.55" />
-      <circle r="48" fill="none" stroke="#5b3f28" strokeWidth="0.7" strokeDasharray="2 3" strokeOpacity="0.5" />
+      <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.15" strokeOpacity="0.58" />
+      <circle r="50" fill="none" stroke="#5b3f28" strokeWidth="1.8" strokeDasharray="1 5.5" strokeOpacity="0.45" />
+      <circle r="44" fill="none" stroke="#5b3f28" strokeWidth="0.7" strokeDasharray="2 3" strokeOpacity="0.5" />
+      <circle r="20" fill="none" stroke="#8b6914" strokeWidth="0.7" strokeOpacity="0.48" />
       <path
         d="M0 -46 L7 -9 L46 0 L7 9 L0 46 L-7 9 L-46 0 L-7 -9 Z"
         fill="#d7bc8a"

@@ -3,101 +3,303 @@ import type { Point } from "./types.ts";
 export const MAP_WIDTH = 1600;
 export const MAP_HEIGHT = 1100;
 
-/** Main western landmass of Middle-earth (Forodwaith down through Haradwaith). */
+/**
+ * Detailed western landmass of Middle-earth (Forodwaith and the Icebay of Forochel
+ * down through Lindon, Eriador, Enedwaith, Ras Morthil, Bay of Belfalas, and Harondor).
+ */
 export const MAIN_LANDMASS_PATH = [
-  "M 1600 0 L 1600 1100 L 895 1100",
-  "C 875 1055, 862 1012, 875 978",
-  "C 892 948, 922 925, 920 886",
-  "C 918 866, 938 855, 932 838",
-  "C 886 854, 830 858, 770 842",
-  "C 715 828, 672 795, 620 792",
-  "C 582 790, 566 762, 576 734",
-  "C 548 708, 495 688, 466 650",
-  "C 442 618, 412 595, 374 568",
-  "C 340 544, 336 508, 362 486",
-  "C 342 454, 305 426, 268 416",
-  "C 244 410, 232 392, 248 378",
-  "C 276 362, 286 346, 272 332",
-  "C 252 316, 224 306, 212 286",
-  "C 202 268, 224 236, 240 202",
-  "C 256 168, 244 134, 274 114",
-  "C 312 90, 355 112, 398 118",
-  "C 442 124, 488 94, 526 70",
-  "C 562 46, 565 18, 560 0",
+  "M 1600 0 L 1600 1100 L 892 1100",
+  // Harondor / Near Harad coast & Mouth of Harnen
+  "C 886 1068, 882 1036, 895 1004",
+  "L 904 994 L 896 986",
+  "C 914 958, 926 930, 922 898",
+  "C 920 882, 942 872, 948 860",
+  // Mouths of Anduin (Ethir Anduin) delta inlets
+  "L 936 854 L 932 864 L 920 854 L 912 860",
+  "C 894 848, 868 846, 844 842",
+  // Belfalas, Cobas Haven & Cape of Dol Amroth
+  "C 820 838, 796 842, 782 856",
+  "C 772 864, 756 858, 750 842",
+  "C 742 824, 722 816, 692 812",
+  // Anfalas (Langstrand) & Cape of Andrast (Ras Morthil)
+  "C 656 808, 628 792, 594 794",
+  "C 562 796, 536 786, 512 778",
+  "C 496 772, 498 758, 520 752",
+  "C 548 746, 566 742, 574 734",
+  // Enedwaith coast & Mouth of Gwathló (Lond Daer)
+  "C 558 716, 532 696, 508 676",
+  "C 488 660, 474 654, 468 646",
+  "C 456 630, 442 612, 418 594",
+  // Minhiriath, Eryn Vorn headland & Mouth of Baranduin
+  "C 392 574, 364 562, 344 544",
+  "C 332 532, 336 516, 354 508",
+  "C 364 504, 372 498, 366 490",
+  // Harlindon bays & headlands
+  "C 348 476, 326 456, 294 440",
+  "C 268 426, 238 416, 224 398",
+  "C 214 384, 224 372, 240 364",
+  // Gulf of Lhûn (deep inlet east to Mithlond / Grey Havens at 278,342)
+  "C 256 356, 272 350, 282 344",
+  "C 284 338, 266 334, 246 332",
+  "C 228 330, 220 322, 228 308",
+  // Forlindon rugged coves
+  "C 242 292, 230 278, 214 268",
+  "C 202 258, 212 238, 226 222",
+  "C 238 206, 236 186, 246 168",
+  "C 254 152, 250 132, 268 118",
+  // Cape of Forochel & Icebay of Forochel
+  "C 288 102, 316 94, 344 102",
+  "C 362 108, 386 122, 416 124",
+  "C 452 126, 488 112, 508 92",
+  "C 526 74, 514 56, 536 42",
+  "C 554 30, 566 16, 560 0",
   "Z",
 ].join(" ");
 
 export const ISLAND_PATHS = [
-  "M 188 214 C 204 205, 220 218, 214 236 C 205 248, 182 238, 188 214 Z",
-  "M 192 492 C 210 484, 224 498, 216 516 C 204 524, 186 510, 192 492 Z",
-  "M 792 868 C 814 862, 834 878, 822 894 C 804 902, 782 886, 792 868 Z",
+  // Tol Fuin / Western Forlindon islet
+  "M 164 190 C 174 185, 182 195, 178 206 C 170 212, 160 202, 164 190 Z",
+  // Himling (Isle of Himring) off Forlindon
+  "M 186 218 C 202 208, 218 220, 212 238 C 202 248, 180 238, 186 218 Z",
+  // Western isle off Harlindon
+  "M 188 492 C 206 482, 222 496, 214 514 C 202 524, 182 510, 188 492 Z",
+  // Small coastal skerry near Andrast
+  "M 476 776 C 484 772, 492 780, 486 788 C 478 790, 472 782, 476 776 Z",
+  // Tolfalas in the Bay of Belfalas
+  "M 792 874 C 814 862, 842 872, 836 892 C 828 906, 796 902, 788 886 Z",
+  // Cair Andros (ship-isle in Anduin north of Osgiliath)
+  "M 1024 704 C 1028 708, 1028 716, 1024 720 C 1020 716, 1020 708, 1024 704 Z",
+  // Tol Brandir in Nen Hithoel above Falls of Rauros
+  "M 959 622 C 962 624, 962 628, 959 630 C 956 628, 956 624, 959 622 Z",
 ];
 
-/** Concentric coastline wave lines along the western shore of Belegaer. */
+/** Concentric coastline wave lines along Belegaer, Forochel, Belfalas & major isles. */
 export const COAST_RIPPLE_PATHS = [
-  "M 205 152 C 188 205, 166 268, 198 320 C 228 352, 205 412, 250 452 C 308 492, 302 558, 354 598 C 404 635, 434 678, 528 730 C 542 786, 610 822, 695 846 C 768 874, 845 876, 895 865",
-  "M 164 176 C 148 230, 134 295, 165 348 C 192 385, 174 440, 222 480 C 276 520, 272 586, 326 626 C 378 666, 405 708, 496 758 C 514 812, 588 852, 672 874 C 742 898, 825 908, 874 918",
+  // Inner shoreline ripple (Forochel -> Lindon -> Minhiriath -> Andrast -> Belfalas -> Harondor)
+  "M 544 10 C 520 34, 502 68, 474 96 C 434 128, 378 124, 336 112 C 296 104, 260 120, 240 156 C 222 192, 200 242, 206 286 C 212 314, 246 322, 266 336 C 248 354, 212 368, 212 396 C 214 426, 268 446, 314 472 C 350 492, 326 528, 350 558 C 384 590, 434 624, 464 662 C 492 696, 534 724, 554 742 C 514 750, 488 764, 502 784 C 528 804, 588 808, 636 812 C 686 816, 728 832, 746 858 C 762 878, 796 862, 822 854 C 864 852, 902 868, 932 874 C 912 910, 908 954, 886 998 C 874 1034, 876 1066, 882 1094",
+  // Mid coastal wave line
+  "M 522 12 C 498 42, 478 78, 446 104 C 402 134, 344 128, 304 120 C 266 114, 232 136, 216 176 C 198 220, 174 268, 184 316 C 194 352, 184 402, 214 438 C 254 472, 294 504, 316 544 C 344 592, 404 632, 444 684 C 480 726, 476 768, 496 798 C 528 824, 594 824, 650 832 C 698 838, 736 866, 764 888 C 804 892, 856 878, 898 886 C 888 928, 884 974, 864 1020 C 856 1048, 858 1074, 864 1096",
+  // Outer oceanic wave line
+  "M 498 16 C 470 50, 446 88, 408 114 C 362 140, 306 136, 268 134 C 228 136, 198 166, 184 210 C 166 262, 146 312, 162 362 C 178 408, 164 456, 206 492 C 252 528, 268 576, 306 618 C 350 666, 396 700, 448 746 C 472 786, 488 826, 542 842 C 602 858, 668 854, 728 888 C 776 914, 834 904, 876 912 C 882 956, 862 1006, 844 1058 C 840 1072, 839 1084, 840 1096",
+  // Himling & Tolfalas isle ripples
+  "M 176 218 C 196 196, 232 212, 222 246 C 206 262, 168 246, 176 218 Z",
+  "M 780 874 C 810 850, 856 866, 846 898 C 832 918, 784 912, 776 888 Z",
 ];
 
 export const INLAND_LAKES = [
   {
     name: "Lake Evendim",
-    path: "M 412 246 C 428 236, 448 244, 444 266 C 438 282, 412 280, 406 264 Z",
+    path: "M 412 246 C 428 234, 448 242, 445 266 C 440 284, 412 282, 404 264 C 402 254, 406 250, 412 246 Z",
+    ripplePath: "M 416 253 C 428 246, 440 252, 438 265 C 434 275, 416 274, 411 263 Z",
+  },
+  {
+    name: "Nen Hithoel",
+    path: "M 956 606 C 966 606, 970 620, 965 636 C 958 638, 951 634, 952 620 C 952 612, 953 607, 956 606 Z",
+    ripplePath: "",
   },
   {
     name: "Long Lake",
-    path: "M 1184 242 C 1198 238, 1206 254, 1198 268 C 1188 274, 1178 260, 1184 242 Z",
+    path: "M 1184 240 C 1196 236, 1205 250, 1198 266 C 1189 274, 1179 262, 1184 240 Z",
+    ripplePath: "",
   },
   {
     name: "Sea of Rhûn",
-    path: "M 1340 448 C 1390 434, 1444 462, 1438 514 C 1432 556, 1378 574, 1342 548 C 1316 528, 1312 466, 1340 448 Z",
+    path: "M 1344 446 C 1368 438, 1396 446, 1416 442 C 1442 456, 1448 492, 1438 522 C 1428 552, 1398 568, 1368 560 C 1348 554, 1324 538, 1318 512 C 1312 486, 1326 456, 1344 446 Z",
+    ripplePath: "M 1352 458 C 1378 450, 1412 458, 1424 482 C 1432 508, 1418 542, 1384 548 C 1354 550, 1328 528, 1330 498 C 1332 478, 1340 464, 1352 458 Z",
   },
   {
     name: "Sea of Núrnen",
-    path: "M 1265 818 C 1308 806, 1350 820, 1346 846 C 1340 868, 1286 872, 1260 852 C 1246 842, 1248 824, 1265 818 Z",
+    path: "M 1264 818 C 1304 806, 1350 818, 1348 844 C 1344 868, 1288 874, 1260 854 C 1246 842, 1248 824, 1264 818 Z",
+    ripplePath: "M 1274 826 C 1304 818, 1338 826, 1336 842 C 1332 858, 1290 862, 1270 848 C 1260 840, 1262 830, 1274 826 Z",
   },
 ];
 
-export const RIVER_PATHS: Array<{ name: string; path: string; width: number }> = [
+export interface RiverPath {
+  name: string;
+  path: string;
+  width: number;
+  tributary?: boolean;
+}
+
+export const RIVER_PATHS: RiverPath[] = [
+  // ── Great River Anduin & Headwaters ──
   {
     name: "Anduin",
-    width: 2.8,
-    path: "M 852 192 C 858 265, 876 340, 868 415 C 864 465, 892 522, 924 574 C 948 612, 962 636, 982 678 C 1006 716, 1044 734, 1048 756 C 1046 792, 998 818, 956 838 C 940 845, 932 852, 932 862",
+    width: 2.9,
+    path: "M 852 192 C 858 262, 874 336, 868 412 C 864 464, 892 522, 926 574 C 942 596, 952 604, 956 610 M 962 636 C 974 662, 996 686, 1022 710 C 1040 726, 1048 738, 1048 756 C 1044 790, 998 814, 958 836 C 944 844, 936 852, 932 862",
   },
   {
-    name: "Brandywine",
-    width: 2,
-    path: "M 426 276 C 446 310, 466 340, 464 385 C 460 432, 412 478, 368 504",
+    name: "Ethir Anduin Delta",
+    width: 1.4,
+    tributary: true,
+    path: "M 956 838 C 942 844, 926 848, 916 858 M 950 842 C 944 850, 942 856, 942 862",
   },
   {
-    name: "Bruinen",
-    width: 1.7,
-    path: "M 758 312 C 736 326, 712 344, 678 372 C 636 402, 594 422, 558 450",
+    name: "Langwell",
+    width: 1.2,
+    tributary: true,
+    path: "M 812 170 C 826 178, 840 186, 852 192",
   },
   {
-    name: "Greyflood",
-    width: 2.1,
-    path: "M 738 424 C 685 452, 622 480, 560 518 C 510 552, 482 595, 468 646",
+    name: "Greylin",
+    width: 1.2,
+    tributary: true,
+    path: "M 874 166 C 864 176, 858 184, 852 192",
   },
   {
-    name: "Isen",
-    width: 1.9,
-    path: "M 744 584 C 724 622, 696 654, 646 680 C 602 702, 582 716, 574 736",
+    name: "Gladden River",
+    width: 1.3,
+    tributary: true,
+    path: "M 800 358 C 822 362, 846 368, 869 374",
+  },
+  {
+    name: "Celebrant & Nimrodel",
+    width: 1.4,
+    tributary: true,
+    path: "M 792 426 C 816 434, 836 444, 870 456 M 816 458 C 832 454, 844 450, 854 450",
+  },
+  {
+    name: "Limlight",
+    width: 1.3,
+    tributary: true,
+    path: "M 804 510 C 834 514, 862 518, 888 524",
   },
   {
     name: "Entwash",
     width: 1.7,
-    path: "M 824 574 C 862 608, 896 642, 950 662",
-  },
-  {
-    name: "Celduin",
-    width: 2,
-    path: "M 1188 220 C 1196 270, 1236 332, 1282 384 C 1316 420, 1336 446, 1344 468",
+    path: "M 820 572 C 858 606, 898 642, 956 664",
   },
   {
     name: "Poros",
-    width: 1.7,
-    path: "M 1110 818 C 1074 824, 1025 832, 976 832",
+    width: 1.6,
+    path: "M 1110 818 C 1074 824, 1022 832, 970 834",
+  },
+
+  // ── Eriador & Lindon Rivers ──
+  {
+    name: "Lhûn (Lune)",
+    width: 1.9,
+    path: "M 358 182 C 344 234, 326 292, 280 342",
+  },
+  {
+    name: "Little Lune",
+    width: 1.2,
+    tributary: true,
+    path: "M 326 238 C 324 268, 316 292, 306 312",
+  },
+  {
+    name: "Baranduin (Brandywine)",
+    width: 2.0,
+    path: "M 426 278 C 446 312, 466 340, 462 384 C 456 432, 412 476, 366 504",
+  },
+  {
+    name: "The Water & Withywindle",
+    width: 1.15,
+    tributary: true,
+    path: "M 404 328 C 418 338, 434 344, 463 348 M 498 370 C 482 372, 470 370, 462 366",
+  },
+  {
+    name: "Mitheithel (Hoarwell)",
+    width: 1.6,
+    tributary: true,
+    path: "M 754 218 C 722 254, 686 292, 652 332 C 638 364, 634 402, 622 436",
+  },
+  {
+    name: "Bruinen (Loudwater)",
+    width: 1.6,
+    path: "M 758 312 C 736 326, 712 344, 678 374 C 654 398, 638 416, 622 436",
+  },
+  {
+    name: "Sirannon & Glanduin",
+    width: 1.3,
+    tributary: true,
+    path: "M 762 426 C 728 446, 694 466, 654 468 C 636 468, 622 464, 610 458",
+  },
+  {
+    name: "Gwathló (Greyflood)",
+    width: 2.2,
+    path: "M 622 436 C 594 468, 574 494, 554 518 C 510 554, 482 596, 468 646",
+  },
+
+  // ── Enedwaith, Rohan & Gondor Rivers ──
+  {
+    name: "Isen (Angren)",
+    width: 1.9,
+    path: "M 744 584 C 724 622, 696 654, 646 680 C 602 702, 582 716, 574 736",
+  },
+  {
+    name: "Adorn",
+    width: 1.2,
+    tributary: true,
+    path: "M 730 680 C 706 676, 688 672, 668 666",
+  },
+  {
+    name: "Lefnui",
+    width: 1.3,
+    tributary: true,
+    path: "M 648 722 C 630 746, 612 768, 598 794",
+  },
+  {
+    name: "Morthond & Ringló",
+    width: 1.4,
+    tributary: true,
+    path: "M 756 710 C 756 752, 756 790, 758 830 M 816 716 C 800 756, 778 794, 758 830",
+  },
+  {
+    name: "Gilrain & Serni",
+    width: 1.3,
+    tributary: true,
+    path: "M 868 728 C 874 768, 874 804, 864 842 M 902 752 C 892 782, 880 806, 868 824",
+  },
+  {
+    name: "Erui & Sirith",
+    width: 1.3,
+    tributary: true,
+    path: "M 962 742 C 958 772, 956 798, 958 824 M 982 744 C 976 768, 968 784, 960 796",
+  },
+
+  // ── Rhovanion & Eastern Rivers ──
+  {
+    name: "Forest River",
+    width: 1.4,
+    tributary: true,
+    path: "M 946 196 C 1010 218, 1084 234, 1184 248",
+  },
+  {
+    name: "Enchanted River",
+    width: 1.15,
+    tributary: true,
+    path: "M 1022 296 C 1030 272, 1044 250, 1064 232",
+  },
+  {
+    name: "Celduin (River Running)",
+    width: 2.0,
+    path: "M 1188 220 C 1196 270, 1236 332, 1282 384 C 1316 420, 1336 444, 1344 466",
+  },
+  {
+    name: "Carnen (Redwater)",
+    width: 1.5,
+    tributary: true,
+    path: "M 1326 218 C 1322 272, 1312 332, 1288 390",
+  },
+
+  // ── Mordor & Southern Borders ──
+  {
+    name: "Morgulduin",
+    width: 1.15,
+    tributary: true,
+    path: "M 1094 752 C 1078 752, 1062 752, 1048 752",
+  },
+  {
+    name: "Nûrn Streams",
+    width: 1.1,
+    tributary: true,
+    path: "M 1226 876 C 1244 862, 1256 854, 1266 848 M 1368 872 C 1354 858, 1344 852, 1336 848",
+  },
+  {
+    name: "Harnen",
+    width: 1.6,
+    path: "M 1140 962 C 1068 972, 986 982, 902 994",
   },
 ];
 
@@ -111,142 +313,246 @@ export const DEAD_MARSHES_POINTS: Point[] = [
   { x: 1026, y: 656 },
   { x: 1044, y: 660 },
   { x: 1060, y: 650 },
+  { x: 1024, y: 622 },
+  { x: 1054, y: 626 },
+  { x: 1038, y: 672 },
 ];
+
+export type MountainVariant = "alpine" | "broad" | "spire" | "hill" | "volcano";
 
 interface RidgeSegment {
   points: Point[];
   scale?: number;
   step?: number;
+  variant?: MountainVariant;
+  flankRows?: boolean;
 }
 
 const MOUNTAIN_RIDGES: RidgeSegment[] = [
-  // Ered Luin (Blue Mountains)
-  { points: [{ x: 306, y: 158 }, { x: 320, y: 245 }, { x: 326, y: 318 }], scale: 0.9, step: 20 },
-  { points: [{ x: 304, y: 382 }, { x: 324, y: 444 }, { x: 344, y: 472 }], scale: 0.85, step: 20 },
-  // Hithaeglir (Misty Mountains)
+  // Ered Luin (Blue Mountains - North & South of Gulf of Lhûn)
+  { points: [{ x: 304, y: 146 }, { x: 316, y: 215 }, { x: 324, y: 278 }, { x: 326, y: 318 }], scale: 0.95, step: 17, variant: "alpine", flankRows: true },
+  { points: [{ x: 302, y: 378 }, { x: 322, y: 438 }, { x: 344, y: 472 }], scale: 0.9, step: 17, variant: "alpine", flankRows: true },
+  // Tower Hills (Emyn Beraid)
+  { points: [{ x: 350, y: 336 }, { x: 364, y: 354 }], scale: 0.68, step: 15, variant: "hill" },
+  // Hills of Evendim (Emyn Uial)
+  { points: [{ x: 378, y: 212 }, { x: 400, y: 236 }, { x: 416, y: 210 }], scale: 0.72, step: 16, variant: "hill" },
+  // North Downs & South Downs / Barrow-downs
+  { points: [{ x: 486, y: 256 }, { x: 522, y: 248 }, { x: 562, y: 258 }], scale: 0.7, step: 17, variant: "hill" },
+  { points: [{ x: 500, y: 376 }, { x: 526, y: 382 }, { x: 566, y: 392 }], scale: 0.68, step: 17, variant: "hill" },
+  // Weather Hills ending at Weathertop (592, 332)
+  { points: [{ x: 584, y: 274 }, { x: 589, y: 302 }, { x: 592, y: 328 }], scale: 0.74, step: 16, variant: "hill" },
+  // Mountains of Angmar (curving NW from Gundabad around Carn Dûm)
+  { points: [{ x: 632, y: 156 }, { x: 676, y: 140 }, { x: 734, y: 146 }, { x: 784, y: 160 }], scale: 0.92, step: 18, variant: "spire", flankRows: true },
+  // Mount Gundabad
+  { points: [{ x: 794, y: 162 }], scale: 1.35, variant: "alpine" },
+  // Hithaeglir (Misty Mountains) — dense double-layered alpine spine
   {
     points: [
-      { x: 794, y: 162 },
-      { x: 782, y: 238 },
-      { x: 768, y: 325 },
+      { x: 794, y: 174 },
+      { x: 784, y: 236 },
+      { x: 774, y: 304 },
+      { x: 774, y: 352 },
       { x: 778, y: 416 },
-      { x: 764, y: 495 },
-      { x: 742, y: 572 },
+      { x: 766, y: 488 },
+      { x: 744, y: 566 },
     ],
-    scale: 1.12,
-    step: 21,
+    scale: 1.18,
+    step: 17,
+    variant: "alpine",
+    flankRows: true,
   },
-  // Ered Mithrin (Grey Mountains)
-  { points: [{ x: 822, y: 162 }, { x: 960, y: 156 }, { x: 1138, y: 152 }], scale: 0.92, step: 22 },
-  // Iron Hills & Lonely Mountain
-  { points: [{ x: 1295, y: 208 }, { x: 1365, y: 214 }], scale: 0.85, step: 22 },
-  { points: [{ x: 1185, y: 214 }, { x: 1185, y: 214 }], scale: 1.28, step: 30 },
+  // Ettenmoors & Eregion foothills west of Misty Mountains
+  { points: [{ x: 702, y: 224 }, { x: 734, y: 242 }], scale: 0.74, step: 17, variant: "hill" },
+  { points: [{ x: 716, y: 404 }, { x: 736, y: 448 }], scale: 0.72, step: 18, variant: "hill" },
+  // Ered Mithrin (Grey Mountains) & Withered Heath
+  { points: [{ x: 816, y: 162 }, { x: 938, y: 156 }, { x: 1054, y: 152 }, { x: 1142, y: 150 }], scale: 0.98, step: 18, variant: "broad", flankRows: true },
+  { points: [{ x: 1152, y: 164 }, { x: 1206, y: 156 }], scale: 0.8, step: 18, variant: "spire" },
+  // Lonely Mountain (Erebor) & Iron Hills
+  { points: [{ x: 1185, y: 212 }], scale: 1.38, variant: "alpine" },
+  { points: [{ x: 1284, y: 208 }, { x: 1342, y: 198 }, { x: 1392, y: 218 }], scale: 0.88, step: 17, variant: "hill", flankRows: true },
+  // Mountains of Mirkwood (Emyn Duir)
+  { points: [{ x: 1018, y: 396 }, { x: 1046, y: 408 }, { x: 1068, y: 400 }], scale: 0.72, step: 16, variant: "hill" },
+  // Emyn Muil rugged twin ridges around Nen Hithoel
+  { points: [{ x: 932, y: 592 }, { x: 946, y: 616 }], scale: 0.74, step: 15, variant: "hill" },
+  { points: [{ x: 976, y: 594 }, { x: 988, y: 626 }], scale: 0.76, step: 15, variant: "hill" },
   // Ered Nimrais (White Mountains)
   {
     points: [
-      { x: 632, y: 716 },
-      { x: 732, y: 696 },
-      { x: 842, y: 702 },
-      { x: 942, y: 722 },
-      { x: 1008, y: 744 },
+      { x: 600, y: 726 },
+      { x: 658, y: 710 },
+      { x: 734, y: 696 },
+      { x: 836, y: 702 },
+      { x: 938, y: 720 },
+      { x: 1006, y: 742 },
     ],
-    scale: 1.05,
-    step: 22,
+    scale: 1.12,
+    step: 17,
+    variant: "alpine",
+    flankRows: true,
   },
+  // Gondor foothills: Pinnath Gelin & Belfalas headland hills
+  { points: [{ x: 678, y: 766 }, { x: 722, y: 760 }], scale: 0.7, step: 16, variant: "hill" },
+  { points: [{ x: 752, y: 806 }, { x: 774, y: 818 }], scale: 0.66, step: 16, variant: "hill" },
   // Ered Lithui (Ash Mountains - North Mordor)
-  { points: [{ x: 1106, y: 668 }, { x: 1265, y: 672 }, { x: 1445, y: 676 }], scale: 0.98, step: 22 },
+  { points: [{ x: 1108, y: 664 }, { x: 1265, y: 668 }, { x: 1445, y: 674 }], scale: 1.04, step: 18, variant: "spire", flankRows: true },
   // Ephel Dúath (Mountains of Shadow - West & South Mordor)
   {
     points: [
-      { x: 1098, y: 676 },
-      { x: 1096, y: 760 },
-      { x: 1108, y: 845 },
+      { x: 1100, y: 676 },
+      { x: 1098, y: 736 },
+      { x: 1098, y: 774 },
+      { x: 1110, y: 846 },
       { x: 1126, y: 884 },
       { x: 1295, y: 886 },
       { x: 1425, y: 882 },
     ],
-    scale: 0.96,
-    step: 22,
+    scale: 1.02,
+    step: 18,
+    variant: "spire",
+    flankRows: true,
   },
+  // Morgai inner ridge & Carach Angren (Udûn jaws)
+  { points: [{ x: 1122, y: 696 }, { x: 1148, y: 696 }], scale: 0.78, step: 15, variant: "spire" },
+  { points: [{ x: 1122, y: 732 }, { x: 1124, y: 794 }], scale: 0.76, step: 18, variant: "hill" },
+  // Mount Doom (Orodruin) volcanic crater cone
+  { points: [{ x: 1185, y: 736 }], scale: 1.4, variant: "volcano" },
+  // Eastern Rhûn Hills & Southern Harad / Khand foothills
+  { points: [{ x: 1468, y: 492 }, { x: 1492, y: 534 }, { x: 1506, y: 576 }], scale: 0.82, step: 18, variant: "hill" },
+  { points: [{ x: 1168, y: 924 }, { x: 1244, y: 936 }, { x: 1326, y: 928 }], scale: 0.82, step: 20, variant: "hill" },
 ];
 
 export interface MountainGlyph {
   x: number;
   y: number;
   scale: number;
+  variant: MountainVariant;
 }
 
-/** Expand mountain ridge polylines into evenly spaced hand-inked peak glyphs. */
-export const MOUNTAIN_GLYPHS: MountainGlyph[] = MOUNTAIN_RIDGES.flatMap((ridge) => {
-  const step = ridge.step ?? 22;
+const PEAK_CYCLE: MountainVariant[] = ["alpine", "broad", "spire", "alpine"];
+
+/** Expand mountain ridge polylines into multi-tiered hand-inked peak & foothill glyphs. */
+export const MOUNTAIN_GLYPHS: MountainGlyph[] = MOUNTAIN_RIDGES.flatMap((ridge, rIdx) => {
+  const step = ridge.step ?? 20;
   const baseScale = ridge.scale ?? 1;
   const glyphs: MountainGlyph[] = [];
+
   if (ridge.points.length === 1) {
     const p = ridge.points[0]!;
-    return [{ x: p.x, y: p.y, scale: baseScale }];
+    return [{ x: p.x, y: p.y, scale: baseScale, variant: ridge.variant ?? "alpine" }];
   }
+
   for (let i = 0; i < ridge.points.length - 1; i++) {
     const a = ridge.points[i]!;
     const b = ridge.points[i + 1]!;
-    const dist = Math.hypot(b.x - a.x, b.y - a.y);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy);
     const count = Math.max(1, Math.round(dist / step));
+    const nx = dist > 0 ? -dy / dist : 0;
+    const ny = dist > 0 ? dx / dist : 0;
+
     for (let j = 0; j <= count; j++) {
       if (i > 0 && j === 0) continue;
       const t = j / count;
-      const jitter = ((i * 7 + j * 13) % 5) - 2;
+      const hash = (rIdx * 17 + i * 7 + j * 13) % 11;
+      const jitter = (hash % 5) - 2;
+      const px = a.x + dx * t + jitter;
+      const py = a.y + dy * t + (jitter % 2);
+      const variant =
+        ridge.variant === "hill"
+          ? "hill"
+          : ridge.variant === "volcano"
+            ? "volcano"
+            : PEAK_CYCLE[(rIdx + i + j) % PEAK_CYCLE.length]!;
+
       glyphs.push({
-        x: a.x + (b.x - a.x) * t + jitter,
-        y: a.y + (b.y - a.y) * t + (jitter % 2),
-        scale: baseScale * (0.9 + ((i + j) % 3) * 0.1),
+        x: Math.round(px * 10) / 10,
+        y: Math.round(py * 10) / 10,
+        scale: baseScale * (0.88 + (hash % 4) * 0.08),
+        variant,
       });
+
+      // Add offset flanking foothills on major ranges for rich 3D massif width
+      if (ridge.flankRows && j % 2 === 1) {
+        const side = hash % 2 === 0 ? 1 : -1;
+        const offset = (9 + (hash % 4)) * side;
+        glyphs.push({
+          x: Math.round((px + nx * offset) * 10) / 10,
+          y: Math.round((py + ny * offset) * 10) / 10,
+          scale: baseScale * 0.68,
+          variant: hash % 3 === 0 ? "hill" : "broad",
+        });
+      }
     }
   }
   return glyphs;
 });
 
-interface ForestZone {
+export type TreeVariant = "oak" | "pine" | "mirk" | "mallorn";
+
+export interface ForestZone {
+  name: string;
   cx: number;
   cy: number;
   rx: number;
   ry: number;
   density: number;
   seed: number;
+  tint: string;
+  variant: TreeVariant;
 }
 
-const FOREST_ZONES: ForestZone[] = [
+export const FOREST_ZONES: ForestZone[] = [
+  // Woody End / Shire woods
+  { name: "Woody End", cx: 444, cy: 360, rx: 16, ry: 11, density: 7, seed: 2, tint: "#899c5d", variant: "oak" },
   // Old Forest
-  { cx: 484, cy: 368, rx: 24, ry: 22, density: 14, seed: 3 },
+  { name: "Old Forest", cx: 484, cy: 368, rx: 22, ry: 20, density: 15, seed: 3, tint: "#7a9054", variant: "oak" },
+  // Chetwood
+  { name: "Chetwood", cx: 536, cy: 326, rx: 18, ry: 12, density: 9, seed: 5, tint: "#7d9258", variant: "oak" },
+  // Eryn Vorn
+  { name: "Eryn Vorn", cx: 374, cy: 520, rx: 22, ry: 18, density: 14, seed: 9, tint: "#6f8650", variant: "pine" },
   // Trollshaws
-  { cx: 662, cy: 326, rx: 32, ry: 20, density: 16, seed: 7 },
-  // Lothlórien
-  { cx: 842, cy: 446, rx: 28, ry: 22, density: 16, seed: 11 },
+  { name: "Trollshaws", cx: 662, cy: 314, rx: 32, ry: 18, density: 18, seed: 7, tint: "#6f8554", variant: "pine" },
+  // Lothlórien (golden mallorn wood)
+  { name: "Lothlórien", cx: 842, cy: 446, rx: 28, ry: 22, density: 18, seed: 11, tint: "#c5a957", variant: "mallorn" },
   // Fangorn Forest
-  { cx: 816, cy: 572, rx: 36, ry: 34, density: 26, seed: 17 },
-  // Mirkwood (North & South)
-  { cx: 1035, cy: 268, rx: 72, ry: 55, density: 58, seed: 23 },
-  { cx: 1020, cy: 378, rx: 58, ry: 68, density: 54, seed: 31 },
-  { cx: 994, cy: 454, rx: 34, ry: 24, density: 18, seed: 41 },
+  { name: "Fangorn", cx: 816, cy: 572, rx: 36, ry: 34, density: 30, seed: 17, tint: "#667d4a", variant: "oak" },
+  // Mirkwood (North, Central-West avoiding East Bight, and South)
+  { name: "Northern Mirkwood", cx: 1028, cy: 234, rx: 78, ry: 38, density: 48, seed: 23, tint: "#5a6d4b", variant: "pine" },
+  { name: "Heart of Mirkwood", cx: 1014, cy: 314, rx: 72, ry: 34, density: 44, seed: 29, tint: "#4e6042", variant: "mirk" },
+  { name: "Southern Mirkwood", cx: 998, cy: 392, rx: 46, ry: 48, density: 40, seed: 31, tint: "#49593e", variant: "mirk" },
+  { name: "Narrows of Mirkwood", cx: 992, cy: 454, rx: 30, ry: 22, density: 16, seed: 41, tint: "#515f43", variant: "mirk" },
+  // Firien Wood & Druadan Forest along Ered Nimrais
+  { name: "Firien Wood", cx: 916, cy: 700, rx: 18, ry: 10, density: 8, seed: 47, tint: "#718752", variant: "pine" },
+  { name: "Drúadan Forest", cx: 984, cy: 726, rx: 18, ry: 12, density: 10, seed: 51, tint: "#6b824d", variant: "oak" },
   // Ithilien
-  { cx: 1072, cy: 734, rx: 14, ry: 42, density: 16, seed: 53 },
+  { name: "Ithilien", cx: 1072, cy: 742, rx: 15, ry: 46, density: 20, seed: 53, tint: "#7b9358", variant: "oak" },
 ];
 
 export interface TreeGlyph {
   x: number;
   y: number;
   scale: number;
+  variant: TreeVariant;
 }
 
-/** Deterministic golden-angle phyllotaxis scattering for crisp forest canopy clusters. */
+/** Deterministic golden-angle phyllotaxis scattering for organic woodland canopies. */
 export const FOREST_TREES: TreeGlyph[] = FOREST_ZONES.flatMap((zone) => {
   const trees: TreeGlyph[] = [];
   const goldenAngle = 2.3999632;
   for (let i = 0; i < zone.density; i++) {
     const r = Math.sqrt((i + 0.5) / zone.density);
     const theta = i * goldenAngle + zone.seed;
+    const x = Math.round((zone.cx + Math.cos(theta) * zone.rx * r) * 10) / 10;
+    const y = Math.round((zone.cy + Math.sin(theta) * zone.ry * r) * 10) / 10;
+    // Keep Old Forest Road corridor & East Bight clearing open inside Mirkwood
+    if (zone.name === "Northern Mirkwood" && y > 266 && y < 276 && x > 955 && x < 1095) continue;
+    if (zone.name === "Southern Mirkwood" && x > 1022 && y > 382 && y < 416) continue;
     trees.push({
-      x: Math.round((zone.cx + Math.cos(theta) * zone.rx * r) * 10) / 10,
-      y: Math.round((zone.cy + Math.sin(theta) * zone.ry * r) * 10) / 10,
-      scale: 0.78 + ((i + zone.seed) % 4) * 0.1,
+      x,
+      y,
+      scale: 0.74 + ((i + zone.seed) % 4) * 0.1,
+      variant: zone.variant,
     });
   }
   return trees;
@@ -273,18 +579,18 @@ export interface MapRegionLabel {
 }
 
 export const REGION_LABELS: MapRegionLabel[] = [
-  { text: "BELEGAER", x: 128, y: 585, size: 22, rotate: -72, sea: true },
-  { text: "The Great Sea", x: 162, y: 605, size: 13, rotate: -72, sea: true },
-  { text: "FORODWAITH", x: 430, y: 74, size: 14 },
-  { text: "LINDON", x: 282, y: 240, size: 14 },
-  { text: "THE SHIRE", x: 422, y: 318, size: 12 },
-  { text: "ERIADOR", x: 560, y: 425, size: 20 },
+  { text: "BELEGAER", x: 118, y: 585, size: 22, rotate: -72, sea: true },
+  { text: "The Great Sea", x: 152, y: 605, size: 13, rotate: -72, sea: true },
+  { text: "FORODWAITH", x: 430, y: 64, size: 14 },
+  { text: "LINDON", x: 248, y: 248, size: 13 },
+  { text: "THE SHIRE", x: 422, y: 318, size: 11.5 },
+  { text: "ERIADOR", x: 560, y: 428, size: 20 },
   { text: "ENEDWAITH", x: 552, y: 598, size: 14 },
-  { text: "RHOVANION", x: 1068, y: 334, size: 20 },
-  { text: "Mirkwood", x: 1030, y: 300, size: 14 },
-  { text: "ROHAN", x: 848, y: 638, size: 18 },
+  { text: "RHOVANION", x: 1206, y: 342, size: 19 },
+  { text: "Mirkwood", x: 1020, y: 298, size: 14 },
+  { text: "ROHAN", x: 842, y: 646, size: 18 },
   { text: "GONDOR", x: 878, y: 782, size: 20 },
   { text: "MORDOR", x: 1265, y: 785, size: 22 },
-  { text: "HARADWAITH", x: 1075, y: 985, size: 18 },
-  { text: "RHÛN", x: 1385, y: 382, size: 17 },
+  { text: "HARADWAITH", x: 1075, y: 1018, size: 18 },
+  { text: "RHÛN", x: 1412, y: 382, size: 17 },
 ];

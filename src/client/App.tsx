@@ -9,7 +9,6 @@ import {
   CHARACTER_BY_ID,
   LOCATION_BY_ID,
   ROUTE_BY_ID,
-  formatSelectionHash,
   parseHashSelection,
 } from "./data/lore.ts";
 import type { CodexTab, Faction, Point, Selection } from "./data/types.ts";
@@ -19,33 +18,64 @@ import { interpolateStops } from "./lib/route.ts";
 
 const STOP_SPEED = 0.55; // Stops traversed per second during route playback.
 
+function isReloadNavigation(): boolean {
+  if (typeof window === "undefined") return false;
+  const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  return navEntry?.type === "reload";
+}
+
 export function App() {
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
-  const {
-    viewport,
-    camera,
-    flyToPoint,
-    resetView,
-    zoomBy,
-    shouldIgnoreClick,
-    handlers,
-  } = useMapCamera(mapSvgRef);
+  const followScaleRef = useRef<number | null>(null);
+  const routeProgressRef = useRef(0);
+  const followCameraRef = useRef(true);
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CodexTab>("locations");
   const [searchQuery, setSearchQuery] = useState("");
   const [factionFilter, setFactionFilter] = useState<Faction | "all">("all");
+  const [showTopography, setShowTopography] = useState(true);
   const [showBattles, setShowBattles] = useState(true);
   const [ambientFx, setAmbientFx] = useState(true);
 
-  const [selection, setSelection] = useState<Selection>(() =>
-    typeof window !== "undefined" ? parseHashSelection(window.location.hash) : null,
-  );
+  const [selection, setSelection] = useState<Selection>(() => {
+    if (typeof window === "undefined" || isReloadNavigation()) return null;
+    return parseHashSelection(window.location.hash);
+  });
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
 
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [routeProgress, setRouteProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [followCamera, setFollowCamera] = useState(true);
+  followCameraRef.current = followCamera;
+
+  const {
+    viewport,
+    camera,
+    flyToPoint,
+    followPoint,
+    resetView,
+    zoomBy,
+    shouldIgnoreClick,
+    handlers,
+  } = useMapCamera(mapSvgRef, {
+    onUserPan: () => {
+      if (followCameraRef.current) {
+        followCameraRef.current = false;
+        setFollowCamera(false);
+      }
+    },
+    onUserZoom: () => {
+      followScaleRef.current = null;
+    },
+  });
+
+  const cameraScaleRef = useRef(camera.scale);
+  cameraScaleRef.current = camera.scale;
 
   const activeRoute = useMemo(
     () => (activeRouteId ? ROUTE_BY_ID.get(activeRouteId) ?? null : null),
@@ -53,17 +83,20 @@ export function App() {
   );
 
   const getInsets = useCallback(
-    (hasDetail: boolean, hasRoute: boolean, hasCodex = codexOpen): FocusInsets => {
+    (hasDetail: boolean, _hasRoute: boolean, hasCodex = codexOpen): FocusInsets => {
       const wide = viewport.width >= 980;
+      const bottomDrawer = !wide && (hasDetail || hasCodex);
       return {
-        top: 72,
-        left: wide && hasCodex ? 348 : 16,
-        right: wide && hasDetail ? 404 : 16,
-        bottom: hasRoute ? 184 : 24,
+        top: 16,
+        left: wide && hasCodex ? 356 : 16,
+        right: wide && hasDetail ? 412 : 16,
+        bottom: bottomDrawer ? Math.round(viewport.height * 0.58) : 16,
       };
     },
-    [viewport.width, codexOpen],
+    [viewport.width, viewport.height, codexOpen],
   );
+  const getInsetsRef = useRef(getInsets);
+  getInsetsRef.current = getInsets;
 
   const focusPoint = useCallback(
     (pt: Point, minScale = 1.58) => {
@@ -76,45 +109,78 @@ export function App() {
   const handleSelect = useCallback(
     (next: Selection) => {
       setSelection(next);
-      if (viewport.width < 980) {
-        setCodexOpen(false);
-      }
       if (!next) return;
 
-      const insets = getInsets(true, Boolean(activeRoute), viewport.width >= 980 && codexOpen);
-      const targetScale = Math.max(camera.scale, 1.58);
+      const wasRouteOpen = Boolean(activeRoute);
+      setCodexOpen(false);
+      setIsPlaying(false);
+      setActiveRouteId(null);
 
-      if (next.kind === "location") {
-        const loc = LOCATION_BY_ID.get(next.id);
-        if (loc) flyToPoint(loc.coords, targetScale, insets);
-      } else if (next.kind === "battle") {
-        const battle = BATTLE_BY_ID.get(next.id);
-        if (battle) flyToPoint(battle.coords, targetScale, insets);
-      } else if (next.kind === "character") {
-        const char = CHARACTER_BY_ID.get(next.id);
-        const home = char ? LOCATION_BY_ID.get(char.homeLocationId) : undefined;
-        if (home && !activeRoute) flyToPoint(home.coords, Math.max(camera.scale, 1.35), insets);
+      const insets = getInsets(true, false, false);
+      const targetScale = Math.max(cameraScaleRef.current, 1.58);
+      const focusSelection = () => {
+        if (next.kind === "location") {
+          const loc = LOCATION_BY_ID.get(next.id);
+          if (loc) flyToPoint(loc.coords, targetScale, insets);
+        } else if (next.kind === "battle") {
+          const battle = BATTLE_BY_ID.get(next.id);
+          if (battle) flyToPoint(battle.coords, targetScale, insets);
+        } else if (next.kind === "character") {
+          const char = CHARACTER_BY_ID.get(next.id);
+          const home = char ? LOCATION_BY_ID.get(char.homeLocationId) : undefined;
+          if (home) flyToPoint(home.coords, Math.max(cameraScaleRef.current, 1.35), insets);
+        }
+      };
+
+      if (wasRouteOpen) {
+        requestAnimationFrame(focusSelection);
+      } else {
+        focusSelection();
       }
     },
-    [viewport.width, getInsets, activeRoute, codexOpen, camera.scale, flyToPoint],
+    [activeRoute, getInsets, flyToPoint],
   );
 
-  // Sync selection safely to URL hash.
+  // Reset URL hash back to home on page reload.
   useEffect(() => {
-    const targetHash = formatSelectionHash(selection);
-    if (window.location.hash !== targetHash) {
-      window.history.replaceState(null, "", targetHash || window.location.pathname);
+    if (isReloadNavigation() && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-  }, [selection]);
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
       const parsed = parseHashSelection(window.location.hash);
       setSelection(parsed);
+      if (parsed) {
+        setCodexOpen(false);
+        setIsPlaying(false);
+        setActiveRouteId(null);
+      }
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  const handleGoHome = useCallback(() => {
+    const wasRouteOpen = Boolean(activeRouteId);
+    setCodexOpen(false);
+    setSelection(null);
+    setIsPlaying(false);
+    setActiveRouteId(null);
+    routeProgressRef.current = 0;
+    setRouteProgress(0);
+    setSearchQuery("");
+    setFactionFilter("all");
+    if (typeof window !== "undefined" && window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    if (wasRouteOpen) {
+      requestAnimationFrame(() => resetView());
+    } else {
+      resetView();
+    }
+  }, [activeRouteId, resetView]);
 
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
@@ -123,12 +189,12 @@ export function App() {
       } else {
         setActiveTab(tab);
         setCodexOpen(true);
-        if (viewport.width < 980) {
-          setSelection(null);
-        }
+        setSelection(null);
+        setIsPlaying(false);
+        setActiveRouteId(null);
       }
     },
-    [codexOpen, activeTab, viewport.width],
+    [codexOpen, activeTab],
   );
 
   const handleSearchChange = useCallback(
@@ -136,6 +202,9 @@ export function App() {
       setSearchQuery(value);
       if (value.trim() && !codexOpen) {
         setCodexOpen(true);
+        setSelection(null);
+        setIsPlaying(false);
+        setActiveRouteId(null);
       }
     },
     [codexOpen],
@@ -145,18 +214,17 @@ export function App() {
     (routeId: string) => {
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
+      setCodexOpen(false);
+      setSelection(null);
       setActiveRouteId(route.id);
+      routeProgressRef.current = 0;
       setRouteProgress(0);
       setIsPlaying(true);
+      followCameraRef.current = true;
       setFollowCamera(true);
-      if (viewport.width < 980) {
-        setCodexOpen(false);
-        setSelection(null);
-      }
-      const firstStop = route.stops[0]!;
-      flyToPoint(firstStop.coords, 1.45, getInsets(false, true, viewport.width >= 980 && codexOpen));
+      followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
     },
-    [viewport.width, flyToPoint, getInsets, codexOpen],
+    [],
   );
 
   const handleStepTo = useCallback(
@@ -164,17 +232,22 @@ export function App() {
       if (!activeRoute) return;
       const clamped = Math.max(0, Math.min(activeRoute.stops.length - 1, index));
       setIsPlaying(false);
+      routeProgressRef.current = clamped;
       setRouteProgress(clamped);
       const stop = activeRoute.stops[clamped];
-      if (stop && followCamera) {
-        flyToPoint(stop.coords, Math.max(camera.scale, 1.5), getInsets(Boolean(selection), true));
+      if (stop && followCameraRef.current) {
+        flyToPoint(
+          stop.coords,
+          Math.max(cameraScaleRef.current, 1.45),
+          getInsetsRef.current(Boolean(selectionRef.current), true),
+          480,
+        );
       }
     },
-    [activeRoute, followCamera, flyToPoint, camera.scale, getInsets, selection],
+    [activeRoute, flyToPoint],
   );
 
-  // Advance route playback smoothly via requestAnimationFrame.
-  const lastFollowedStopRef = useRef(-1);
+  // Advance route playback smoothly and track the moving traveler when Camera Follow is active.
   useEffect(() => {
     if (!activeRoute || !isPlaying) return;
     const maxStep = activeRoute.stops.length - 1;
@@ -185,50 +258,85 @@ export function App() {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
 
-      setRouteProgress((prev) => {
-        const next = Math.min(maxStep, prev + dt * STOP_SPEED);
+      const next = Math.min(maxStep, routeProgressRef.current + dt * STOP_SPEED);
+      routeProgressRef.current = next;
+      setRouteProgress(next);
+
+      if (followCameraRef.current) {
+        const insets = getInsetsRef.current(Boolean(selectionRef.current), true);
         if (next >= maxStep) {
-          setIsPlaying(false);
+          const finalStop = activeRoute.stops[maxStep];
+          if (finalStop) {
+            flyToPoint(
+              finalStop.coords,
+              followScaleRef.current ?? cameraScaleRef.current,
+              insets,
+              420,
+            );
+          }
+        } else {
+          const travelerPoint = interpolateStops(activeRoute.stops, next).point;
+          const alpha = 1 - Math.exp(-dt * 5.5);
+          followPoint(travelerPoint, insets, alpha, followScaleRef.current ?? undefined);
+          if (
+            followScaleRef.current !== null &&
+            Math.abs(cameraScaleRef.current - followScaleRef.current) < 0.015
+          ) {
+            followScaleRef.current = null;
+          }
         }
-        return next;
-      });
+      }
+
+      if (next >= maxStep) {
+        setIsPlaying(false);
+        return;
+      }
 
       frameId = requestAnimationFrame(tick);
     };
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [activeRoute, isPlaying]);
+  }, [activeRoute, isPlaying, followPoint, flyToPoint]);
 
   const currentRouteStep = useMemo(() => {
     if (!activeRoute) return 0;
     return interpolateStops(activeRoute.stops, routeProgress).stopIndex;
   }, [activeRoute, routeProgress]);
 
-  useEffect(() => {
-    if (!activeRoute || !isPlaying || !followCamera) return;
-    if (currentRouteStep !== lastFollowedStopRef.current) {
-      lastFollowedStopRef.current = currentRouteStep;
-      const stop = activeRoute.stops[currentRouteStep];
-      if (stop) {
-        flyToPoint(stop.coords, Math.max(camera.scale, 1.45), getInsets(Boolean(selection), true), 650);
+  const handleToggleFollow = useCallback(() => {
+    setFollowCamera((prev) => {
+      const next = !prev;
+      followCameraRef.current = next;
+      if (next && activeRoute) {
+        const currentPoint = interpolateStops(activeRoute.stops, routeProgressRef.current).point;
+        if (!isPlaying) {
+          flyToPoint(
+            currentPoint,
+            Math.max(cameraScaleRef.current, 1.45),
+            getInsetsRef.current(Boolean(selectionRef.current), true),
+            440,
+          );
+        } else {
+          followScaleRef.current = cameraScaleRef.current;
+        }
       }
-    }
-  }, [activeRoute, isPlaying, followCamera, currentRouteStep, flyToPoint, camera.scale, getInsets, selection]);
-
-  useEffect(() => {
-    lastFollowedStopRef.current = -1;
-  }, [activeRouteId]);
+      return next;
+    });
+  }, [activeRoute, isPlaying, flyToPoint]);
 
   const handleTogglePlay = useCallback(() => {
     if (!activeRoute) return;
     const maxStep = activeRoute.stops.length - 1;
-    if (!isPlaying && routeProgress >= maxStep) {
+    if (!isPlaying && routeProgressRef.current >= maxStep) {
+      routeProgressRef.current = 0;
       setRouteProgress(0);
-      lastFollowedStopRef.current = -1;
+      if (followCameraRef.current) {
+        followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+      }
     }
     setIsPlaying((prev) => !prev);
-  }, [activeRoute, isPlaying, routeProgress]);
+  }, [activeRoute, isPlaying]);
 
   // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
@@ -280,6 +388,7 @@ export function App() {
 
   const mainClassName = [
     "atlas-main",
+    codexOpen ? "has-codex" : "",
     selection ? "has-detail" : "",
     activeRoute ? "has-active-route" : "",
   ]
@@ -293,10 +402,13 @@ export function App() {
         codexOpen={codexOpen}
         searchQuery={searchQuery}
         showBattles={showBattles}
+        showTopography={showTopography}
         ambientFx={ambientFx}
+        onGoHome={handleGoHome}
         onSelectTab={handleSelectTab}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
+        onToggleTopography={() => setShowTopography((v) => !v)}
         onToggleAmbientFx={() => setAmbientFx((v) => !v)}
       />
 
@@ -306,6 +418,7 @@ export function App() {
           camera={camera}
           selection={selection}
           showBattles={showBattles}
+          showTopography={showTopography}
           ambientFx={ambientFx}
           activeRoute={activeRoute}
           routeProgress={routeProgress}
@@ -338,24 +451,24 @@ export function App() {
           onStartRoute={handleStartRoute}
           onClose={() => setSelection(null)}
         />
-
-        {activeRoute && (
-          <RoutePlayer
-            route={activeRoute}
-            currentStep={currentRouteStep}
-            isPlaying={isPlaying}
-            followCamera={followCamera}
-            onTogglePlay={handleTogglePlay}
-            onStepTo={handleStepTo}
-            onToggleFollow={() => setFollowCamera((v) => !v)}
-            onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
-            onClose={() => {
-              setIsPlaying(false);
-              setActiveRouteId(null);
-            }}
-          />
-        )}
       </main>
+
+      {activeRoute && (
+        <RoutePlayer
+          route={activeRoute}
+          currentStep={currentRouteStep}
+          isPlaying={isPlaying}
+          followCamera={followCamera}
+          onTogglePlay={handleTogglePlay}
+          onStepTo={handleStepTo}
+          onToggleFollow={handleToggleFollow}
+          onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
+          onClose={() => {
+            setIsPlaying(false);
+            setActiveRouteId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
