@@ -124,7 +124,7 @@ export function TopBar({
             className={`mode-pill ${battleOpen ? "is-active" : ""}`}
             aria-pressed={battleOpen}
             onClick={onToggleBattle}
-            title="Command the Battle of the Pelennor Fields in tactical real-time mode"
+            title="Command all 9 Third Age battles in tactical War-Table real-time mode"
           >
             <BattleSwordsIcon size={14} />
             <span>Battle</span>
