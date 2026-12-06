@@ -113,8 +113,8 @@ export type MapLens = "parchment" | "moon" | "ring";
 
 export type TimelinePartyId = "frodo-sam" | "three-hunters" | "gandalf" | "merry-pippin";
 export type TimelineSpeed = 1 | 2 | 4;
-export type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";
-export type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
+type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";
+type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
 
 export interface TimelineKeyframe {
   day: number;
@@ -151,7 +151,6 @@ export interface TimelinePartyState {
   color: string;
   badge: string;
   point: Point;
-  headingDeg: number;
   trailPath: string;
   status: TimelinePartyStatus;
   note: string;
@@ -190,7 +189,6 @@ export type QuestFlag =
   | "hasPhial"
   | "sparedGollum"
   | "gandalfSurvived"
-  | "oathbreakers"
   | "keptFellowship"
   | "hasMoonLetters"
   | "hasSting"
@@ -214,9 +212,9 @@ export interface QuestCampaignMeta {
   nodes: QuestNode[];
 }
 
-export type QuestEndingTone = "golden" | "bittersweet" | "cautionary" | "shadow";
+type QuestEndingTone = "golden" | "bittersweet" | "cautionary" | "shadow";
 
-export interface QuestOutcomeCheck {
+interface QuestOutcomeCheck {
   requiresFlag?: QuestFlag;
   minHope?: number;
   minStealth?: number;
@@ -239,7 +237,7 @@ export interface QuestChoice {
   outcome?: QuestOutcomeCheck;
 }
 
-export interface QuestEnding {
+interface QuestEnding {
   id: string;
   title: string;
   subtitle: string;
@@ -265,7 +263,7 @@ export interface QuestNode {
 
 export type RiddlePuzzleId = "doors-of-durin" | "riddles-in-the-dark";
 
-export interface BattleManeuver {
+interface BattleManeuver {
   id: string;
   label: string;
   side: "free" | "shadow" | "ally";
@@ -273,7 +271,7 @@ export interface BattleManeuver {
   path: string;
 }
 
-export interface BattleTacticPhase {
+interface BattleTacticPhase {
   step: number;
   title: string;
   summary: string;
@@ -308,33 +306,6 @@ export interface PalantirStone {
   perilous?: boolean;
 }
 
-export type SoundEffectKind =
-  | "parchment"
-  | "beacon"
-  | "rohan-horn"
-  | "volcano"
-  | "ship"
-  | "compass"
-  | "eagles"
-  | "smoke"
-  | "durin-open"
-  | "riddle-correct"
-  | "riddle-wrong"
-  | "quest-choice"
-  | "ending-victory"
-  | "ending-shadow"
-  | "tactic-phase"
-  | "palantir-gaze"
-  | "palantir-eye"
-  | "morgul-beam"
-  | "mallorn-leaves"
-  | "ent-flood"
-  | "smaug-smoke"
-  | "battle-order"
-  | "sword-clash"
-  | "bow-volley"
-  | "gate-impact";
-
 export type BattleSide = "free" | "shadow";
 export type BattleFactionTag =
   | "gondor"
@@ -347,7 +318,7 @@ export type BattleArchetype = "infantry" | "archers" | "cavalry" | "heavy";
 export type BattleStance = "aggressive" | "battle" | "defensive";
 export type BattleAbilityId = "horn" | "shield-wall";
 export type BattlePowerId = "heal-ring" | "arrow-volley";
-export type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
+type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
 export type BattleSpeed = 1 | 2;
 export type BattleObjectiveMode = "defend" | "assault" | "survive";
 export type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
@@ -388,11 +359,7 @@ export type BattleUnitVisualKind =
   | "witch-king";
 
 export interface BattleUnitProfile {
-  id: string;
-  name: string;
   factionLabel: string;
-  side: BattleSide;
-  archetype: BattleArchetype;
   visual: BattleUnitVisualKind;
   portraitSrc: string;
   portraitAlt: string;
@@ -401,7 +368,7 @@ export interface BattleUnitProfile {
   isHero?: boolean;
 }
 
-export type BattleOrder =
+type BattleOrder =
   | { kind: "hold" }
   | { kind: "move"; target: Point }
   | { kind: "attack"; targetId: string }
@@ -431,12 +398,10 @@ export interface BattleCompany {
   cooldownTimer: number;
   hitFlashTimer: number;
   chargeDistance: number;
-  isReinforcement: boolean;
   soldierOffsets: Point[];
 }
 
-export interface BattleProjectile {
-  id: number;
+interface BattleProjectile {
   side: BattleSide;
   startX: number;
   startY: number;
@@ -449,8 +414,7 @@ export interface BattleProjectile {
   attackerArchetype: BattleArchetype;
 }
 
-export interface BattleVisualFx {
-  id: number;
+interface BattleVisualFx {
   kind:
     | "ripple"
     | "clash"
@@ -481,7 +445,7 @@ export interface BattleAbilityState {
   cooldownRemainingSec: number;
 }
 
-export interface BattleAbilityOverride {
+interface BattleTextOverride {
   label: string;
   effectSummary?: string;
   description: string;
@@ -498,13 +462,6 @@ export interface BattlePowerState {
   radius: number;
   cooldownSec: number;
   cooldownRemainingSec: number;
-}
-
-export interface BattlePowerOverride {
-  label: string;
-  effectSummary?: string;
-  description: string;
-  banner: string;
 }
 
 export interface BattleCompanySpawn {
@@ -524,7 +481,7 @@ export interface BattleCompanySpawn {
   initialTarget?: Point;
 }
 
-export interface BattleObjective {
+interface BattleObjective {
   mode: BattleObjectiveMode;
   label: string;
   x: number;
@@ -534,13 +491,13 @@ export interface BattleObjective {
   surviveSec?: number;
 }
 
-export interface BattleWallArc {
+interface BattleWallArc {
   points: Point[];
   dashed?: boolean;
   fill?: "west" | "east" | "closed";
 }
 
-export interface BattleTerrainLabel {
+interface BattleTerrainLabel {
   text: string;
   x: number;
   y: number;
@@ -548,7 +505,7 @@ export interface BattleTerrainLabel {
   tone?: "ink" | "water";
 }
 
-export interface BattleTerrainSpec {
+interface BattleTerrainSpec {
   theme: BattleTerrainTheme;
   waterPolys?: Point[][];
   wallArcs?: BattleWallArc[];
@@ -559,7 +516,6 @@ export interface BattleTerrainSpec {
 
 export interface BattleScenario {
   id: string;
-  battleId: string;
   title: string;
   dateLabel: string;
   theater: string;
@@ -573,14 +529,14 @@ export interface BattleScenario {
   phase2TriggerSec: number;
   phase2EarlyKillSec: number;
   phase2Banner: string;
-  abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
-  powerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
+  abilityOverrides?: Partial<Record<BattleAbilityId, BattleTextOverride>>;
+  powerOverrides?: Partial<Record<BattlePowerId, BattleTextOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
   terrain: BattleTerrainSpec;
 }
 
-export interface BattleStatsSummary {
+interface BattleStatsSummary {
   freeKilledSoldiers: number;
   shadowKilledSoldiers: number;
   freeCompaniesLost: number;
@@ -588,7 +544,6 @@ export interface BattleStatsSummary {
 }
 
 export interface BattleState {
-  scenarioId: string;
   phase: BattlePhase;
   paused: boolean;
   speed: BattleSpeed;
@@ -603,9 +558,6 @@ export interface BattleState {
   effects: BattleVisualFx[];
   abilities: Record<BattleAbilityId, BattleAbilityState>;
   powers: Record<BattlePowerId, BattlePowerState>;
-  pendingSfx: SoundEffectKind[];
-  sfxCooldowns: Record<string, number>;
-  nextEntityId: number;
   stats: BattleStatsSummary;
 }
 

@@ -37,11 +37,7 @@ import type { BattleUnitProfile } from "./types.ts";
 
 export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "gondor-guard": {
-    id: "gondor-guard",
-    name: "Gondor Tower Guard",
     factionLabel: "Gondor",
-    side: "free",
-    archetype: "infantry",
     visual: "gondor-infantry",
     portraitSrc: gondorGuardImg,
     portraitAlt:
@@ -50,11 +46,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Braces against cavalry & anchors Shield Wall",
   },
   "citadel-archers": {
-    id: "citadel-archers",
-    name: "Citadel Archers",
     factionLabel: "Gondor",
-    side: "free",
-    archetype: "archers",
     visual: "gondor-archer",
     portraitSrc: citadelArchersImg,
     portraitAlt:
@@ -63,11 +55,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Focused volleys shred Heavy Shock monsters",
   },
   "faramir-rangers": {
-    id: "faramir-rangers",
-    name: "Faramir's Rangers",
     factionLabel: "Gondor · Ithilien",
-    side: "free",
-    archetype: "archers",
     visual: "ranger-archer",
     portraitSrc: faramirRangersImg,
     portraitAlt:
@@ -77,11 +65,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "ithilien-rangers": {
-    id: "ithilien-rangers",
-    name: "Ithilien Rangers",
     factionLabel: "Gondor · Ithilien",
-    side: "free",
-    archetype: "archers",
     visual: "ranger-archer",
     portraitSrc: faramirRangersImg,
     portraitAlt:
@@ -89,25 +73,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     wargear: "Ash Longbow · Moss-Green Mantle · Dirk",
     specialTrait: "Deadly volley fire against Trolls & heavy foes",
   },
-  "rohirrim-riders": {
-    id: "rohirrim-riders",
-    name: "Rohirrim Riders",
-    factionLabel: "Rohan",
-    side: "free",
-    archetype: "cavalry",
-    visual: "rohan-cavalry",
-    portraitSrc: rohirrimRidersImg,
-    portraitAlt:
-      "Ink-and-watercolor portrait of Rohirrim cavalry charging across golden plains with sun shields and lances",
-    wargear: "Ash Lance · Golden Sun Shield · Horse-Tail Helm",
-    specialTrait: "Sustained gallop delivers +35% charge impact",
-  },
   "theoden-riders": {
-    id: "theoden-riders",
-    name: "Éored of Théoden",
     factionLabel: "Rohan · Royal Guard",
-    side: "free",
-    archetype: "cavalry",
     visual: "rohan-cavalry",
     portraitSrc: rohirrimRidersImg,
     portraitAlt:
@@ -117,11 +84,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "eomer-riders": {
-    id: "eomer-riders",
-    name: "Riders of Éomer",
     factionLabel: "Rohan · Marshals",
-    side: "free",
-    archetype: "cavalry",
     visual: "rohan-cavalry",
     portraitSrc: rohirrimRidersImg,
     portraitAlt:
@@ -131,11 +94,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "rohan-wall-guard": {
-    id: "rohan-wall-guard",
-    name: "Rohirrim Wall Guard",
     factionLabel: "Rohan",
-    side: "free",
-    archetype: "infantry",
     visual: "rohan-infantry",
     portraitSrc: rohanWallGuardImg,
     portraitAlt:
@@ -144,11 +103,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Stalwart defenders on Hornburg & wall choke-points",
   },
   "gandalf-shadowfax": {
-    id: "gandalf-shadowfax",
-    name: "Gandalf & Erkenbrand",
     factionLabel: "Rohan · White Rider",
-    side: "free",
-    archetype: "cavalry",
     visual: "gandalf-mounted",
     portraitSrc: gandalfShadowfaxImg,
     portraitAlt:
@@ -158,11 +113,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "boromir-gondor": {
-    id: "boromir-gondor",
-    name: "Boromir of Gondor",
     factionLabel: "Gondor · Fellowship",
-    side: "free",
-    archetype: "heavy",
     visual: "hero-champion",
     portraitSrc: boromirGondorImg,
     portraitAlt:
@@ -172,11 +123,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "aragorn-strider": {
-    id: "aragorn-strider",
-    name: "Aragorn (Strider)",
     factionLabel: "Dúnedain · Fellowship",
-    side: "free",
-    archetype: "cavalry",
     visual: "hero-ranger",
     portraitSrc: aragornImg,
     portraitAlt:
@@ -186,11 +133,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "aragorn-gimli": {
-    id: "aragorn-gimli",
-    name: "Aragorn & Gimli",
     factionLabel: "Fellowship",
-    side: "free",
-    archetype: "infantry",
     visual: "hero-ranger",
     portraitSrc: aragornGimliImg,
     portraitAlt:
@@ -200,11 +143,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "legolas-greenleaf": {
-    id: "legolas-greenleaf",
-    name: "Legolas Greenleaf",
     factionLabel: "Woodland Elves",
-    side: "free",
-    archetype: "archers",
     visual: "elf-archer",
     portraitSrc: legolasImg,
     portraitAlt:
@@ -214,11 +153,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "woodland-elves": {
-    id: "woodland-elves",
-    name: "Woodland Elves",
     factionLabel: "Elves",
-    side: "free",
-    archetype: "archers",
     visual: "elf-archer",
     portraitSrc: woodlandElvesImg,
     portraitAlt:
@@ -227,11 +162,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Superior precision against Trolls and Uruk shock",
   },
   "dwarf-vanguard": {
-    id: "dwarf-vanguard",
-    name: "Dwarven Vanguard",
     factionLabel: "Durin's Folk",
-    side: "free",
-    archetype: "infantry",
     visual: "dwarf-infantry",
     portraitSrc: dwarfVanguardImg,
     portraitAlt:
@@ -240,11 +171,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Stout shield-bearers resistant to flank charges",
   },
   "dain-iron-hills": {
-    id: "dain-iron-hills",
-    name: "Dáin's Iron Hills",
     factionLabel: "Dwarves · Iron Hills",
-    side: "free",
-    archetype: "infantry",
     visual: "dwarf-infantry",
     portraitSrc: dwarfVanguardImg,
     portraitAlt:
@@ -254,11 +181,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "longbeard-axes": {
-    id: "longbeard-axes",
-    name: "Longbeard Axes",
     factionLabel: "Dwarves · Khazad-dûm",
-    side: "free",
-    archetype: "heavy",
     visual: "dwarf-heavy",
     portraitSrc: longbeardAxesImg,
     portraitAlt:
@@ -267,11 +190,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Heavy armor-breakers; crush Orc & Goblin lines",
   },
   "thorin-oakenshield": {
-    id: "thorin-oakenshield",
-    name: "Thorin's Banner",
     factionLabel: "Dwarves · Erebor",
-    side: "free",
-    archetype: "heavy",
     visual: "hero-champion",
     portraitSrc: thorinOakenshieldImg,
     portraitAlt:
@@ -281,11 +200,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "thorin-sally": {
-    id: "thorin-sally",
-    name: "Thorin's Sally",
     factionLabel: "Dwarves · Erebor",
-    side: "free",
-    archetype: "cavalry",
     visual: "dwarf-cavalry",
     portraitSrc: thorinOakenshieldImg,
     portraitAlt:
@@ -295,11 +210,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "men-of-dale": {
-    id: "men-of-dale",
-    name: "Men of Dale",
     factionLabel: "Dale",
-    side: "free",
-    archetype: "infantry",
     visual: "dale-infantry",
     portraitSrc: menOfDaleImg,
     portraitAlt:
@@ -308,11 +219,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Steadfast spearmen guarding against Warg packs",
   },
   "hobbit-watch": {
-    id: "hobbit-watch",
-    name: "Hobbit Watch",
     factionLabel: "The Shire",
-    side: "free",
-    archetype: "infantry",
     visual: "hobbit-watch",
     portraitSrc: hobbitWatchImg,
     portraitAlt:
@@ -321,11 +228,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Nimble defenders holding the center stone ring",
   },
   "firebrand-torches": {
-    id: "firebrand-torches",
-    name: "Firebrand Torches",
     factionLabel: "Weathertop Watch",
-    side: "free",
-    archetype: "archers",
     visual: "firebrand",
     portraitSrc: firebrandTorchesImg,
     portraitAlt:
@@ -334,11 +237,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Firelight drives back Ringwraiths & Witch-king",
   },
   "great-eagles": {
-    id: "great-eagles",
-    name: "Great Eagles",
     factionLabel: "Misty Mountains",
-    side: "free",
-    archetype: "cavalry",
     visual: "eagle",
     portraitSrc: greatEaglesImg,
     portraitAlt:
@@ -347,11 +246,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Airborne stoop strikes behind enemy lines",
   },
   "treebeard-ents": {
-    id: "treebeard-ents",
-    name: "Treebeard & Quickbeam",
     factionLabel: "Fangorn",
-    side: "free",
-    archetype: "heavy",
     visual: "ent",
     portraitSrc: treebeardEntsImg,
     portraitAlt:
@@ -361,11 +256,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "ent-flood": {
-    id: "ent-flood",
-    name: "River Isen Surge",
     factionLabel: "Fangorn",
-    side: "free",
-    archetype: "heavy",
     visual: "ent",
     portraitSrc: treebeardEntsImg,
     portraitAlt:
@@ -374,11 +265,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Reinforces the Ring assault from the northern dam",
   },
   "ent-stone-hurlers": {
-    id: "ent-stone-hurlers",
-    name: "Stone-Hurlers",
     factionLabel: "Fangorn",
-    side: "free",
-    archetype: "archers",
     visual: "ent-hurler",
     portraitSrc: entStoneHurlersImg,
     portraitAlt:
@@ -387,11 +274,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Long-range siege stones break walls and fortifications",
   },
   "huorn-grove": {
-    id: "huorn-grove",
-    name: "Huorn Grove",
     factionLabel: "Fangorn",
-    side: "free",
-    archetype: "infantry",
     visual: "huorn",
     portraitSrc: huornGroveImg,
     portraitAlt:
@@ -400,11 +283,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Resilient living thicket trapping Wargs & Orcs",
   },
   "rohan-rangers-rally": {
-    id: "rohan-rangers-rally",
-    name: "Rangers & Outriders",
     factionLabel: "Free Peoples",
-    side: "free",
-    archetype: "cavalry",
     visual: "rohan-cavalry",
     portraitSrc: rohanRangersRallyImg,
     portraitAlt:
@@ -413,11 +292,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "High-speed flank relief hunting Uruk trackers",
   },
   "mordor-orcs": {
-    id: "mordor-orcs",
-    name: "Morgul & Mordor Orcs",
     factionLabel: "Mordor",
-    side: "shadow",
-    archetype: "infantry",
     visual: "orc-infantry",
     portraitSrc: mordorOrcsImg,
     portraitAlt:
@@ -426,11 +301,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Swarms gates and overwhelms isolated companies",
   },
   "goblin-horde": {
-    id: "goblin-horde",
-    name: "Misty Mountain Goblins",
     factionLabel: "Mount Gundabad",
-    side: "shadow",
-    archetype: "infantry",
     visual: "goblin-infantry",
     portraitSrc: goblinHordeImg,
     portraitAlt:
@@ -439,11 +310,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Low-slung tunnel raiders swarming rocky spurs",
   },
   "orc-archers": {
-    id: "orc-archers",
-    name: "Orc & Goblin Bowmen",
     factionLabel: "Shadow",
-    side: "shadow",
-    archetype: "archers",
     visual: "orc-archer",
     portraitSrc: orcArchersImg,
     portraitAlt:
@@ -452,11 +319,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Dangerous in numbers; vulnerable to cavalry charges",
   },
   "uruk-pikemen": {
-    id: "uruk-pikemen",
-    name: "Uruk-hai Pikemen",
     factionLabel: "Isengard",
-    side: "shadow",
-    archetype: "infantry",
     visual: "uruk-pike",
     portraitSrc: urukPikemenImg,
     portraitAlt:
@@ -465,11 +328,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Heavy disciplined phalanx punishing careless cavalry",
   },
   "uruk-crossbows": {
-    id: "uruk-crossbows",
-    name: "Isengard Crossbows",
     factionLabel: "Isengard",
-    side: "shadow",
-    archetype: "archers",
     visual: "uruk-crossbow",
     portraitSrc: urukCrossbowsImg,
     portraitAlt:
@@ -478,11 +337,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "High-impact bolts threaten Ents, Trolls & walls",
   },
   "uruk-berserkers": {
-    id: "uruk-berserkers",
-    name: "Uruk Berserkers",
     factionLabel: "Isengard",
-    side: "shadow",
-    archetype: "heavy",
     visual: "uruk-berserker",
     portraitSrc: urukBerserkersImg,
     portraitAlt:
@@ -491,11 +346,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Shock wall-breachers; focus archers upon them",
   },
   "lurtz-champions": {
-    id: "lurtz-champions",
-    name: "Lurtz's Champions",
     factionLabel: "Isengard · Command",
-    side: "shadow",
-    archetype: "heavy",
     visual: "uruk-berserker",
     portraitSrc: urukBerserkersImg,
     portraitAlt:
@@ -505,11 +356,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "bolg-bodyguard": {
-    id: "bolg-bodyguard",
-    name: "Bolg's Bodyguard",
     factionLabel: "Gundabad · Command",
-    side: "shadow",
-    archetype: "heavy",
     visual: "uruk-berserker",
     portraitSrc: urukBerserkersImg,
     portraitAlt:
@@ -519,11 +366,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "warg-riders": {
-    id: "warg-riders",
-    name: "Warg Riders",
     factionLabel: "Gundabad · Isengard",
-    side: "shadow",
-    archetype: "cavalry",
     visual: "warg-rider",
     portraitSrc: wargRidersImg,
     portraitAlt:
@@ -532,11 +375,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Fast flanking beasts; intercept with spearmen",
   },
   "olog-hai-troll": {
-    id: "olog-hai-troll",
-    name: "Olog-hai Siege Troll",
     factionLabel: "Mordor",
-    side: "shadow",
-    archetype: "heavy",
     visual: "troll",
     portraitSrc: ologHaiTrollImg,
     portraitAlt:
@@ -545,11 +384,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Shatters gates & infantry; bring down with archers",
   },
   "haradrim-bowmen": {
-    id: "haradrim-bowmen",
-    name: "Haradrim Bowmen",
     factionLabel: "Harad",
-    side: "shadow",
-    archetype: "archers",
     visual: "haradrim-archer",
     portraitSrc: haradrimBowmenImg,
     portraitAlt:
@@ -558,11 +393,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Deadly volley support; scatter with cavalry charges",
   },
   "easterling-bowmen": {
-    id: "easterling-bowmen",
-    name: "Easterling Bowmen",
     factionLabel: "Rhûn",
-    side: "shadow",
-    archetype: "archers",
     visual: "easterling-archer",
     portraitSrc: easterlingBowmenImg,
     portraitAlt:
@@ -571,11 +402,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Disciplined archers guarding the Black Gate flanks",
   },
   "dunland-guard": {
-    id: "dunland-guard",
-    name: "Dunland Guard",
     factionLabel: "Dunland",
-    side: "shadow",
-    archetype: "infantry",
     visual: "dunland-infantry",
     portraitSrc: dunlandGuardImg,
     portraitAlt:
@@ -584,11 +411,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Fierce hillmen auxiliaries defending Orthanc's ring",
   },
   "nazgul-foot": {
-    id: "nazgul-foot",
-    name: "Black Riders (Foot)",
     factionLabel: "Morgul · Ringwraiths",
-    side: "shadow",
-    archetype: "infantry",
     visual: "nazgul-foot",
     portraitSrc: nazgulRidersImg,
     portraitAlt:
@@ -597,11 +420,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Relentless wraiths closing around the watch-ring",
   },
   "nazgul-mounted": {
-    id: "nazgul-mounted",
-    name: "Black Riders (Mounted)",
     factionLabel: "Morgul · Ringwraiths",
-    side: "shadow",
-    archetype: "cavalry",
     visual: "nazgul-mounted",
     portraitSrc: nazgulRidersImg,
     portraitAlt:
@@ -610,11 +429,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Rapid nocturnal flankers converging from north & south",
   },
   "witch-king": {
-    id: "witch-king",
-    name: "The Witch-king",
     factionLabel: "Angmar · Lord of Nazgûl",
-    side: "shadow",
-    archetype: "heavy",
     visual: "witch-king",
     portraitSrc: witchKingImg,
     portraitAlt:

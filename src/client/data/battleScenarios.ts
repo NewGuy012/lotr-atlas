@@ -165,7 +165,6 @@ export function createInitialPowers(
 
 export const PELENNOR_SCENARIO: BattleScenario = {
   id: "battle-pelennor",
-  battleId: "battle-pelennor",
   title: "Battle of the Pelennor Fields",
   dateLabel: "March 15, T.A. 3019",
   theater: "Before the Great Gate of Minas Tirith",
@@ -233,7 +232,6 @@ export const PELENNOR_SCENARIO: BattleScenario = {
 export const BATTLE_SCENARIOS: BattleScenario[] = [
   {
     id: "battle-azanulbizar",
-    battleId: "battle-azanulbizar",
     title: "Battle of Azanulbizar",
     dateLabel: "T.A. 2799",
     theater: "Dimrill Dale before Moria's East Gate",
@@ -293,7 +291,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "battle-five-armies",
-    battleId: "battle-five-armies",
     title: "Battle of Five Armies",
     dateLabel: "November T.A. 2941",
     theater: "Ravenhill & the Valley of Dale",
@@ -353,7 +350,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "skirmish-weathertop",
-    battleId: "skirmish-weathertop",
     title: "Skirmish at Weathertop",
     dateLabel: "October 6, T.A. 3018",
     theater: "Watchtower Ring of Amon Sûl",
@@ -409,7 +405,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "breaking-fellowship",
-    battleId: "breaking-fellowship",
     title: "Ambush at Amon Hen",
     dateLabel: "February 26, T.A. 3019",
     theater: "Parth Galen, West Shore of Anduin",
@@ -467,7 +462,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "battle-helms-deep",
-    battleId: "battle-helms-deep",
     title: "Battle of the Hornburg",
     dateLabel: "March 3–4, T.A. 3019",
     theater: "Helm's Deep & the Deeping Wall",
@@ -530,7 +524,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "destruction-isengard",
-    battleId: "destruction-isengard",
     title: "Last March of the Ents",
     dateLabel: "March 2–3, T.A. 3019",
     theater: "Ring of Isengard & Nan Curunír",
@@ -585,7 +578,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   },
   {
     id: "fall-osgiliath",
-    battleId: "fall-osgiliath",
     title: "Fall of Osgiliath",
     dateLabel: "March 11–12, T.A. 3019",
     theater: "Ruined Bridges of the Anduin",
@@ -644,7 +636,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
   PELENNOR_SCENARIO,
   {
     id: "battle-morannon",
-    battleId: "battle-morannon",
     title: "Battle of the Morannon",
     dateLabel: "March 25, T.A. 3019",
     theater: "Slag-hills before the Black Gate",
@@ -704,7 +695,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
 ];
 
 export const BATTLE_SCENARIO_BY_ID = new Map<string, BattleScenario>(
-  BATTLE_SCENARIOS.map((scenario) => [scenario.battleId, scenario]),
+  BATTLE_SCENARIOS.map((scenario) => [scenario.id, scenario]),
 );
 
 export function hasBattleScenario(battleId: string): boolean {

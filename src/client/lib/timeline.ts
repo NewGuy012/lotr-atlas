@@ -124,7 +124,6 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
       color: track.color,
       badge: track.badge,
       point: first.coords,
-      headingDeg: 0,
       trailPath: `M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`,
       status: first.status,
       note: first.note,
@@ -166,14 +165,6 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
     );
   }
 
-  let headingDeg = 0;
-  if (!isSamePoint(seg.p1, seg.p2)) {
-    const ahead = evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, clamp(localT + 0.03, 0, 1));
-    const dx = ahead.x - point.x || seg.p2.x - seg.p1.x;
-    const dy = ahead.y - point.y || seg.p2.y - seg.p1.y;
-    headingDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-  }
-
   const activeFrame = localT > 0.72 || day >= last.day ? frameB : frameA;
 
   return {
@@ -183,7 +174,6 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
     color: track.color,
     badge: track.badge,
     point,
-    headingDeg,
     trailPath: commands.join(" "),
     status: activeFrame.status,
     note: activeFrame.note,

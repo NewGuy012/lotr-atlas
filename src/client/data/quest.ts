@@ -26,7 +26,6 @@ export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
   hasPhial: "Phial of Galadriel",
   sparedGollum: "Gollum's Oath",
   gandalfSurvived: "Gandalf Unfallen",
-  oathbreakers: "Army of the Dead",
   keptFellowship: "Fellowship United",
   hasMoonLetters: "Moon-Letters Read",
   hasSting: "Elven-Blade Sting",
@@ -82,7 +81,7 @@ export function resolveQuestChoice(
   return { nextNodeId, nextStats, nextFlags };
 }
 
-export const QUEST_NODES: QuestNode[] = [
+const QUEST_NODES: QuestNode[] = [
   {
     id: "council-rivendell",
     act: "Act I · The Ring Goes South",
@@ -880,9 +879,6 @@ export const QUEST_NODES: QuestNode[] = [
   },
 ];
 
-export const QUEST_NODE_BY_ID = new Map(QUEST_NODES.map((n) => [n.id, n]));
-export const QUEST_ENDINGS = QUEST_NODES.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
-
 const HOBBIT_QUEST_NODES: QuestNode[] = [
   {
     id: "hobbit-bag-end",
@@ -1451,10 +1447,6 @@ const HOBBIT_QUEST_NODES: QuestNode[] = [
     },
   },
 ];
-
-export const HOBBIT_QUEST_ENDINGS = HOBBIT_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
-  (n) => n.ending!,
-);
 
 export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
   "ring-goes-south": {

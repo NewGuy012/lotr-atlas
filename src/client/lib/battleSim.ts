@@ -19,7 +19,6 @@ import type {
   BattleState,
   BattleUnitVisualKind,
   Point,
-  SoundEffectKind,
 } from "../data/types.ts";
 import { clamp } from "./camera.ts";
 
@@ -83,18 +82,16 @@ interface BattleHudAbilitySnapshot {
   description: string;
   activeRemainingSec: number;
   cooldownRemainingSec: number;
-  durationSec: number;
   cooldownSec: number;
   ready: boolean;
 }
 
-export interface BattleHudPowerSnapshot {
+interface BattleHudPowerSnapshot {
   id: BattlePowerId;
   label: string;
   hotkey: "3" | "4";
   effectSummary: string;
   description: string;
-  radius: number;
   cooldownRemainingSec: number;
   cooldownSec: number;
   ready: boolean;
@@ -120,8 +117,6 @@ export interface BattleHudCompanySnapshot {
   attackDamage: number;
   speed: number;
   attackRange: number;
-  attackCooldownSec: number;
-  orderKind: BattleCompany["order"]["kind"];
 }
 
 export interface BattleHudSnapshot {
@@ -136,9 +131,7 @@ export interface BattleHudSnapshot {
   phase2Triggered: boolean;
   bannerText: string | null;
   freeAliveCount: number;
-  freeTotalCount: number;
   shadowAliveCount: number;
-  shadowTotalCount: number;
   selectedCount: number;
   selectedStance: BattleStance | "mixed" | null;
   primarySelectedCompany: BattleHudCompanySnapshot | null;
@@ -182,7 +175,7 @@ function buildSoldierOffsets(archetype: BattleArchetype, count: number): Point[]
   return offsets;
 }
 
-function spawnCompany(spawn: BattleCompanySpawn, isReinforcement: boolean): BattleCompany {
+function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
   const stats = ARCHETYPE_STATS[spawn.archetype];
   const profile = getBattleUnitProfile(spawn.unitProfileId);
   const maxHp = Math.round(stats.maxHp * (spawn.hpScale ?? 1));
@@ -215,18 +208,8 @@ function spawnCompany(spawn: BattleCompanySpawn, isReinforcement: boolean): Batt
     cooldownTimer: 0.2,
     hitFlashTimer: 0,
     chargeDistance: 0,
-    isReinforcement,
     soldierOffsets: buildSoldierOffsets(spawn.archetype, maxSoldiers),
   };
-}
-
-function queueSfx(state: BattleState, kind: SoundEffectKind, minIntervalSec = 0): void {
-  if (minIntervalSec > 0) {
-    const lastPlayedAt = state.sfxCooldowns[kind] ?? -999;
-    if (state.elapsedSec - lastPlayedAt < minIntervalSec) return;
-    state.sfxCooldowns[kind] = state.elapsedSec;
-  }
-  state.pendingSfx.push(kind);
 }
 
 function pushFx(
@@ -239,7 +222,6 @@ function pushFx(
   radius?: number,
 ): void {
   state.effects.push({
-    id: state.nextEntityId++,
     kind,
     x,
     y,
@@ -251,7 +233,7 @@ function pushFx(
 }
 
 export function createBattleState(scenario: BattleScenario): BattleState {
-  const companies = scenario.startingCompanies.map((s) => spawnCompany(s, false));
+  const companies = scenario.startingCompanies.map(spawnCompany);
   const firstFree = companies.find((c) => c.side === "free");
   if (firstFree) firstFree.selected = true;
   const objectiveMaxHp =
@@ -260,7 +242,6 @@ export function createBattleState(scenario: BattleScenario): BattleState {
       : (scenario.objective.maxHp ?? 300);
 
   return {
-    scenarioId: scenario.id,
     phase: "briefing",
     paused: false,
     speed: 1,
@@ -275,9 +256,6 @@ export function createBattleState(scenario: BattleScenario): BattleState {
     effects: [],
     abilities: createInitialAbilities(scenario),
     powers: createInitialPowers(scenario),
-    pendingSfx: [],
-    sfxCooldowns: {},
-    nextEntityId: 1,
     stats: {
       freeKilledSoldiers: 0,
       shadowKilledSoldiers: 0,
@@ -291,7 +269,6 @@ export function startBattle(state: BattleState): BattleState {
   if (state.phase !== "briefing") return state;
   state.phase = "playing";
   state.paused = false;
-  queueSfx(state, "battle-order");
   return state;
 }
 
@@ -425,7 +402,6 @@ export function issueMoveOrder(
   }
 
   pushFx(state, "ripple", clampedTarget.x, clampedTarget.y, 0.55, "#b68627");
-  queueSfx(state, "battle-order", 0.08);
   return true;
 }
 
@@ -442,7 +418,6 @@ export function issueAttackOrder(state: BattleState, enemyCompanyId: string): bo
     company.order = { kind: "attack", targetId: enemy.id };
   }
   pushFx(state, "ripple", enemy.x, enemy.y, 0.55, "#9c2820");
-  queueSfx(state, "battle-order", 0.08);
   return true;
 }
 
@@ -455,7 +430,6 @@ export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleSc
     company.order = { kind: "attack-objective" };
   }
   pushFx(state, "ripple", scenario.objective.x, scenario.objective.y, 0.55, "#9c2820");
-  queueSfx(state, "battle-order", 0.08);
   return true;
 }
 
@@ -470,7 +444,6 @@ export function setSelectedStance(state: BattleState, stance: BattleStance): boo
     company.stance = stance;
     pushFx(state, "ripple", company.x, company.y, 0.45, rippleColor, company.radius + 6);
   }
-  queueSfx(state, "battle-order", 0.08);
   return true;
 }
 
@@ -536,7 +509,6 @@ export function castBattlePower(
 
   if (powerId === "heal-ring") {
     pushFx(state, "heal-ring", pt.x, pt.y, 1.15, "#78d958", power.radius);
-    queueSfx(state, "mallorn-leaves");
     for (const company of state.companies) {
       if (company.side !== "free" || company.hp <= 0) continue;
       const dist = Math.hypot(company.x - pt.x, company.y - pt.y);
@@ -551,14 +523,12 @@ export function castBattlePower(
     }
   } else {
     pushFx(state, "volley-rain", pt.x, pt.y, 0.95, "#e4ba59", power.radius);
-    queueSfx(state, scenario.id === "battle-morannon" ? "eagles" : "bow-volley");
 
     const originX = scenario.objective.x <= 480 ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
       const spread = (i % 2 === 0 ? 0.35 : 0.62) * power.radius;
       state.projectiles.push({
-        id: state.nextEntityId++,
         side: "free",
         startX: originX,
         startY: Math.max(24, pt.y - 110 + (i - 2.5) * 18),
@@ -605,13 +575,11 @@ export function activateBattleAbility(state: BattleState, abilityId: BattleAbili
   state.bannerTimerSec = 3.2;
 
   if (abilityId === "horn") {
-    queueSfx(state, "rohan-horn");
     const anchor =
       state.companies.find((c) => c.side === "free" && c.hp > 0 && c.faction === "rohan") ??
       state.companies.find((c) => c.side === "free" && c.hp > 0);
     if (anchor) pushFx(state, "horn-wave", anchor.x, anchor.y, 1.0, "#e4ba59");
   } else {
-    queueSfx(state, "battle-order");
     for (const c of state.companies) {
       if (c.side === "free" && c.hp > 0) pushFx(state, "spawn", c.x, c.y, 0.6, "#3a6585");
     }
@@ -664,7 +632,6 @@ function applyDamageToObjective(
   if (state.objectiveHp <= 0) return;
   state.objectiveHp = Math.max(0, state.objectiveHp - damage);
   pushFx(state, "gate-hit", scenario.objective.x, scenario.objective.y, 0.35, "#c43429");
-  queueSfx(state, "gate-impact", 0.55);
 }
 
 function findNearestEnemy(
@@ -696,10 +663,9 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
   state.phase2Triggered = true;
   state.bannerText = scenario.phase2Banner;
   state.bannerTimerSec = 5.0;
-  queueSfx(state, "rohan-horn");
 
   for (const spawn of scenario.phase2Companies) {
-    const company = spawnCompany(spawn, true);
+    const company = spawnCompany(spawn);
     state.companies.push(company);
     pushFx(
       state,
@@ -745,7 +711,6 @@ function fireOrStrike(
     const dist = Math.hypot(targetX - attacker.x, targetY - attacker.y);
     const jitter = targetId === "__objective__" ? 0 : 6;
     state.projectiles.push({
-      id: state.nextEntityId++,
       side: attacker.side,
       startX: attacker.x,
       startY: attacker.y,
@@ -757,7 +722,6 @@ function fireOrStrike(
       damage,
       attackerArchetype: attacker.archetype,
     });
-    queueSfx(state, "bow-volley", 0.42);
   } else {
     onMeleeHit();
   }
@@ -966,7 +930,6 @@ export function stepBattleState(
               0.24,
               company.side === "free" ? "#e4ba59" : "#c43429",
             );
-            queueSfx(state, "sword-clash", 0.34);
           });
         } else if (state.objectiveHp > 0) {
           const objMult = company.archetype === "heavy" ? 1.4 : 1;
@@ -1037,7 +1000,6 @@ export function stepBattleState(
     state.phase = "defeat";
     state.paused = false;
     state.bannerText = null;
-    queueSfx(state, "ending-shadow");
   } else if (
     (state.phase2Triggered && !shadowAlive) ||
     ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)
@@ -1045,17 +1007,9 @@ export function stepBattleState(
     state.phase = "victory";
     state.paused = false;
     state.bannerText = null;
-    queueSfx(state, "ending-victory");
   }
 
   return state;
-}
-
-export function drainPendingSfx(state: BattleState): SoundEffectKind[] {
-  if (state.pendingSfx.length === 0) return [];
-  const items = state.pendingSfx.slice();
-  state.pendingSfx.length = 0;
-  return items;
 }
 
 function toCompanySnapshot(c: BattleCompany): BattleHudCompanySnapshot {
@@ -1081,8 +1035,6 @@ function toCompanySnapshot(c: BattleCompany): BattleHudCompanySnapshot {
     attackDamage: Math.round(stats.attackDamage * stanceMod.attackMult),
     speed: Math.round(stats.speed * stanceMod.speedMult),
     attackRange: stats.attackRange,
-    attackCooldownSec: stats.attackCooldownSec,
-    orderKind: c.order.kind,
   };
 }
 
@@ -1122,9 +1074,7 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
     phase2Triggered: state.phase2Triggered,
     bannerText: state.bannerText,
     freeAliveCount: freeCompanies.filter((c) => c.hp > 0).length,
-    freeTotalCount: freeCompanies.length,
     shadowAliveCount: shadowCompanies.filter((c) => c.hp > 0).length,
-    shadowTotalCount: shadowCompanies.length,
     selectedCount: selectedAlive.length,
     selectedStance,
     primarySelectedCompany,
@@ -1138,7 +1088,6 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
         description: a.description,
         activeRemainingSec: a.activeRemainingSec,
         cooldownRemainingSec: a.cooldownRemainingSec,
-        durationSec: a.durationSec,
         cooldownSec: a.cooldownSec,
         ready: a.cooldownRemainingSec <= 0,
       }),
@@ -1149,7 +1098,6 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
       hotkey: p.hotkey,
       effectSummary: p.effectSummary,
       description: p.description,
-      radius: p.radius,
       cooldownRemainingSec: p.cooldownRemainingSec,
       cooldownSec: p.cooldownSec,
       ready: p.cooldownRemainingSec <= 0,

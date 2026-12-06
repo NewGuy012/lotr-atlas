@@ -78,7 +78,6 @@ import {
   activateBattleAbility,
   castBattlePower,
   createBattleState,
-  drainPendingSfx,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
@@ -650,9 +649,7 @@ describe("UI render integrity", () => {
           phase2Triggered: false,
           bannerText: null,
           freeAliveCount: 4,
-          freeTotalCount: 4,
           shadowAliveCount: 5,
-          shadowTotalCount: 5,
           selectedCount: 2,
           selectedStance: "battle",
           primarySelectedCompany: null,
@@ -1050,20 +1047,27 @@ describe("All 9 Third Age tactical RTS battles", () => {
       s.companies.filter((c) => c.side === "free").reduce((sum, c) => sum + c.hp, 0);
     expect(sumFree(shielded)).toBeGreaterThan(sumFree(base));
     expect(activateBattleAbility(shielded, "horn")).toBe(true);
-    drainPendingSfx(shielded);
-    for (let i = 0; i < 280; i++) stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+    let sawPhase2Banner = false;
+    for (let i = 0; i < 280; i++) {
+      const wasTriggered = shielded.phase2Triggered;
+      stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+      if (!wasTriggered && shielded.phase2Triggered) {
+        sawPhase2Banner = shielded.bannerText?.includes("Horns of Rohan") ?? false;
+      }
+    }
     expect(shielded.phase2Triggered).toBe(true);
-    expect(drainPendingSfx(shielded)).toContain("rohan-horn");
+    expect(sawPhase2Banner).toBe(true);
+    expect(shielded.companies.length).toBe(
+      PELENNOR_SCENARIO.startingCompanies.length + PELENNOR_SCENARIO.phase2Companies.length,
+    );
 
     for (const c of shielded.companies) if (c.side === "shadow") c.hp = 0;
     stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
     expect(shielded.phase).toBe("victory");
-    expect(drainPendingSfx(shielded)).toContain("ending-victory");
 
     base.objectiveHp = 0;
     stepBattleState(base, 0.05, PELENNOR_SCENARIO);
     expect(base.phase).toBe("defeat");
-    expect(drainPendingSfx(base)).toContain("ending-shadow");
 
     // Objective Y-convergence fix: Shadow marching on Great Gate updates both x and y
     const yCheck = createBattleState(PELENNOR_SCENARIO);
@@ -1149,11 +1153,9 @@ describe("All 9 Third Age tactical RTS battles", () => {
     const guard = guardState.companies.find((c) => c.id === "gondor-guard-1")!;
     guard.hp = Math.round(guard.maxHp * 0.25);
     guard.soldiers = 3;
-    drainPendingSfx(guardState);
     expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(true);
     expect(guard.hp).toBeGreaterThan(Math.round(guard.maxHp * 0.6));
     expect(guard.soldiers).toBeGreaterThan(3);
-    expect(drainPendingSfx(guardState)).toContain("mallorn-leaves");
     expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(false);
 
     const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", PELENNOR_SCENARIO);

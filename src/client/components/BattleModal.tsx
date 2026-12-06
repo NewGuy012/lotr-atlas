@@ -27,7 +27,6 @@ import {
   castBattlePower,
   clearSelection,
   createBattleState,
-  drainPendingSfx,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
@@ -83,14 +82,14 @@ export function BattleModal({
   onClose,
 }: BattleModalProps) {
   const [internalBattleId, setInternalBattleId] = useState(
-    battleId ?? PELENNOR_SCENARIO.battleId,
+    battleId ?? PELENNOR_SCENARIO.id,
   );
   useEffect(() => {
     if (battleId) setInternalBattleId(battleId);
   }, [battleId]);
 
   const activeBattleKey = onSelectBattle
-    ? (battleId ?? PELENNOR_SCENARIO.battleId)
+    ? (battleId ?? PELENNOR_SCENARIO.id)
     : internalBattleId;
   const scenario: BattleScenario =
     BATTLE_SCENARIO_BY_ID.get(activeBattleKey) ?? PELENNOR_SCENARIO;
@@ -135,10 +134,6 @@ export function BattleModal({
     return cards;
   }, [scenario]);
 
-  const flushSfx = useCallback(() => {
-    drainPendingSfx(simRef.current);
-  }, []);
-
   const drawFrame = useCallback(() => {
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     const canvas = canvasRef.current;
@@ -178,10 +173,9 @@ export function BattleModal({
   }, []);
 
   const syncHudAndDraw = useCallback(() => {
-    flushSfx();
     setHud(extractBattleHud(simRef.current, scenario));
     drawFrame();
-  }, [drawFrame, flushSfx, scenario]);
+  }, [drawFrame, scenario]);
 
   const resetBattle = useCallback(
     (autoStart = false) => {
@@ -259,7 +253,6 @@ export function BattleModal({
         stepBattleState(state, rawDt, scenario);
       }
 
-      flushSfx();
       drawFrame();
 
       const phaseChanged =
@@ -274,7 +267,7 @@ export function BattleModal({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, scenario, drawFrame, flushSfx]);
+  }, [open, scenario, drawFrame]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
@@ -648,11 +641,11 @@ export function BattleModal({
                   <select
                     className="battle-switcher"
                     aria-label="Choose Third Age battle"
-                    value={scenario.battleId}
+                    value={scenario.id}
                     onChange={(e) => handleSwitchBattle(e.target.value)}
                   >
                     {BATTLE_SCENARIOS.map((item) => (
-                      <option key={item.battleId} value={item.battleId}>
+                      <option key={item.id} value={item.id}>
                         {item.title}
                       </option>
                     ))}
