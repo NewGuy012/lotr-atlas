@@ -372,13 +372,20 @@ describe("UI render integrity", () => {
 
     expectCleanMarkup(
       createElement(ModesLauncher, { ...modesBase, questOpen: true, defaultOpen: true }),
-      "modes-menu",
+      "modes-menu parchment-panel",
+      "modes-menu-header",
+      "modes-menu-list",
+      "codex-card is-selected",
+      "codex-crest",
+      "codex-badge badge-gold",
       'aria-expanded="true"',
+      "Chronicle &amp; Command",
       "Atlas Modes",
       "Timeline",
       "Quest",
       "Battle",
       "Active",
+      "Open",
     );
 
     const codexBase = {
@@ -750,8 +757,13 @@ describe("UI render integrity", () => {
     expect(battleModalHtml).not.toContain(">Powers<");
     expect(battleModalHtml).not.toContain("aims Powers");
     expect(battleModalHtml).not.toContain("Return to Atlas");
+    expect(battleModalHtml).toContain('aria-label="Restart battle"');
+    expect(battleModalHtml).toContain('aria-label="Maximize battle modal"');
     expect(battleModalHtml).toContain('aria-label="Close battle modal"');
-    expect(battleModalHtml).toMatch(/Restart<\/button>\s*<button[^>]*battle-return-btn/);
+    expect(battleModalHtml).not.toContain(">Restart<");
+    expect(battleModalHtml).toMatch(
+      /battle-restart-btn[^>]*><svg[\s\S]*?<\/svg><\/button>\s*<button[^>]*battle-maximize-btn[^>]*><svg[\s\S]*?<\/svg><\/button>\s*<button[^>]*battle-return-btn/,
+    );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
 
     expectCleanMarkup(
@@ -759,9 +771,13 @@ describe("UI render integrity", () => {
         open: true,
         battleId: "battle-five-armies",
         defaultBriefingSide: "shadow",
+        defaultMaximized: true,
         onSelectBattle: noop,
         onClose: noop,
       }),
+      "battle-modal-backdrop is-maximized",
+      "battle-dialog parchment-panel is-overlay-open is-maximized",
+      'aria-label="Restore battle window size"',
       "Enemy Forces (",
       "battle-briefing-intel is-shadow",
       "battle-briefing-units is-four-cards",

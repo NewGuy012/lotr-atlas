@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import type { Faction } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
   BattleSwordsIcon,
@@ -37,14 +39,24 @@ export function ModesLauncher({
     handleMenuKeyDown,
   } = useDropdownMenu(defaultOpen);
 
-  const modeItems = [
+  const modeItems: Array<{
+    id: string;
+    label: string;
+    subtitle: string;
+    title: string;
+    faction: Faction;
+    active: boolean;
+    icon: ReactNode;
+    onSelect: () => void;
+  }> = [
     {
       id: "timeline",
       label: "Timeline",
       subtitle: "War of the Ring tracker",
       title: "Watch all Fellowship parties move simultaneously across the War of the Ring",
+      faction: "free-peoples",
       active: timelineOpen,
-      icon: <TimelineClockIcon size={15} />,
+      icon: <TimelineClockIcon size={17} />,
       onSelect: onToggleTimeline,
     },
     {
@@ -52,8 +64,9 @@ export function ModesLauncher({
       label: "Quest",
       subtitle: "Choose Your Path",
       title: "Play Choose Your Path across two Third Age campaigns with 12 canon & alternate endings",
+      faction: "gondor",
       active: questOpen,
-      icon: <QuestScrollIcon size={15} />,
+      icon: <QuestScrollIcon size={17} />,
       onSelect: onToggleQuest,
     },
     {
@@ -61,8 +74,9 @@ export function ModesLauncher({
       label: "Battle",
       subtitle: "Tactical war table",
       title: "Command all 9 Third Age battles in tactical War-Table real-time mode",
+      faction: "shadow",
       active: battleOpen,
-      icon: <BattleSwordsIcon size={15} />,
+      icon: <BattleSwordsIcon size={17} />,
       onSelect: onToggleBattle,
     },
   ];
@@ -94,41 +108,58 @@ export function ModesLauncher({
         <div
           id={menuId}
           ref={menuRef}
-          className="tools-dropdown-menu modes-menu"
-          role="menu"
-          aria-label="Atlas modes"
+          className="modes-menu parchment-panel"
+          role="region"
+          aria-label="Atlas Modes"
           onKeyDown={handleMenuKeyDown}
         >
-          <div className="tools-menu-heading-row">
-            <p className="tools-menu-heading">Atlas Modes</p>
+          <div className="drawer-header codex-drawer-header modes-menu-header">
+            <div className="codex-header-top">
+              <div>
+                <p className="drawer-eyebrow">Chronicle &amp; Command</p>
+                <h2 className="drawer-title">Atlas Modes</h2>
+              </div>
+              <button
+                type="button"
+                className="close-btn"
+                onClick={() => {
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+                aria-label="Close modes menu"
+              >
+                ×
+              </button>
+            </div>
           </div>
-          {modeItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={item.active}
-              className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
-              title={item.title}
-              onClick={() => {
-                setOpen(false);
-                item.onSelect();
-              }}
-            >
-              <span className="tools-menu-item-main">
-                <span className="tools-menu-icon">{item.icon}</span>
-                <span className="tools-menu-label">
-                  {item.label}
-                  <span className="tools-menu-sublabel">{item.subtitle}</span>
+
+          <div className="codex-list modes-menu-list" role="menu" aria-label="Atlas modes">
+            {modeItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={item.active}
+                className={`codex-card ${item.active ? "is-selected" : ""}`}
+                title={item.title}
+                onClick={() => {
+                  setOpen(false);
+                  item.onSelect();
+                }}
+              >
+                <span className="codex-crest" data-faction={item.faction}>
+                  {item.icon}
                 </span>
-              </span>
-              <span className="tools-menu-meta">
-                <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
+                <span className="codex-card-body">
+                  <span className="codex-card-title">{item.label}</span>
+                  <span className="codex-card-meta">{item.subtitle}</span>
+                </span>
+                <span className={`codex-badge ${item.active ? "badge-gold" : ""}`}>
                   {item.active ? "Active" : "Open"}
                 </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

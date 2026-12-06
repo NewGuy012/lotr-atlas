@@ -385,6 +385,56 @@ export function ModesIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+export function RestartIcon({ size = 14 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M15 12a5.4 5.4 0 1 1-5-7.4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9.5 2.7l2.3 1.9-2.3 1.9"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
+export function MaximizeIcon({
+  size = 14,
+  maximized = false,
+}: {
+  size?: number;
+  maximized?: boolean;
+}) {
+  return (
+    <Icon size={size}>
+      {maximized ? (
+        <path
+          d="M15.6 8H12V4.4M12 8l4.2-4.2M4.4 12H8v3.6M8 12l-4.2 4.2"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M12.4 3.8h3.8v3.8M16.2 3.8l-4.6 4.6M7.6 16.2H3.8v-3.8M3.8 16.2l4.6-4.6"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </Icon>
+  );
+}
+
 export function CompassRose({
   x,
   y,

@@ -57,12 +57,13 @@ import {
   buildUnitCardDataFromHud,
   buildUnitCardDataFromSpawn,
 } from "./BattleUnitCard.tsx";
-import { BattleSwordsIcon } from "./Heraldry.tsx";
+import { BattleSwordsIcon, MaximizeIcon, RestartIcon } from "./Heraldry.tsx";
 
 interface BattleModalProps {
   open: boolean;
   battleId: string | null;
   defaultBriefingSide?: BattleSide;
+  defaultMaximized?: boolean;
   onSelectBattle: (battleId: string) => void;
   onClose: () => void;
 }
@@ -191,6 +192,7 @@ export function BattleModal({
   open,
   battleId,
   defaultBriefingSide = "free",
+  defaultMaximized = false,
   onSelectBattle,
   onClose,
 }: BattleModalProps) {
@@ -216,6 +218,7 @@ export function BattleModal({
   const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
+  const [maximized, setMaximized] = useState(defaultMaximized);
   const [briefingSide, setBriefingSide] = useState<BattleSide>(defaultBriefingSide);
 
   const freeBriefing = useMemo(() => buildBriefingRoster(scenario, "free"), [scenario]);
@@ -295,9 +298,12 @@ export function BattleModal({
 
   // Reset simulation cleanly whenever modal opens for a scenario
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setMaximized(defaultMaximized);
+      return;
+    }
     resetBattle(false);
-  }, [open, scenario.id, resetBattle]);
+  }, [open, scenario.id, resetBattle, defaultMaximized]);
 
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
@@ -659,13 +665,13 @@ export function BattleModal({
 
   return (
     <div
-      className="folio-lightbox-backdrop battle-modal-backdrop"
+      className={`folio-lightbox-backdrop battle-modal-backdrop ${maximized ? "is-maximized" : ""}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`battle-dialog parchment-panel ${hud.phase !== "playing" ? "is-overlay-open" : ""}`}
+        className={`battle-dialog parchment-panel ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={`${scenario.title} War Table`}
@@ -753,11 +759,23 @@ export function BattleModal({
 
               <button
                 type="button"
-                className="battle-ctrl-btn"
+                className="battle-ctrl-btn battle-icon-btn battle-restart-btn"
                 onClick={() => resetBattle(hud.phase !== "briefing")}
                 title="Restart the battle"
+                aria-label="Restart battle"
               >
-                Restart
+                <RestartIcon size={14} />
+              </button>
+
+              <button
+                type="button"
+                className={`battle-ctrl-btn battle-icon-btn battle-maximize-btn ${maximized ? "is-active" : ""}`}
+                onClick={() => setMaximized((prev) => !prev)}
+                aria-pressed={maximized}
+                title={maximized ? "Restore battle window size" : "Maximize battle modal"}
+                aria-label={maximized ? "Restore battle window size" : "Maximize battle modal"}
+              >
+                <MaximizeIcon size={14} maximized={maximized} />
               </button>
 
               <button
@@ -1008,9 +1026,9 @@ export function BattleModal({
 
                 <div className="battle-briefing-footer">
                   <p className="battle-controls-note">
-                    Left-click or drag-box to select · Right-click (or Tap-Move) to move ·{" "}
-                    <strong>1–4</strong> triggers Abilities (<strong>3 / 4</strong> aimed) ·{" "}
-                    <strong>Z / X / C</strong> switches Stances · <strong>Space</strong> pauses.
+                    Click/drag select · Right-click/Tap-Move move · <strong>1–4</strong> Abilities (
+                    <strong>3/4</strong> aimed) · <strong>Z/X/C</strong> Stances ·{" "}
+                    <strong>Space</strong> pause
                   </p>
 
                   <div className="battle-overlay-actions">
