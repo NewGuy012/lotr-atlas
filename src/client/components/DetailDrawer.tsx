@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { getEntityIllustration } from "../data/illustrations.ts";
 import {
   BATTLE_BY_ID,
   CHARACTER_BY_ID,
@@ -7,7 +9,7 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
-import type { Faction, Point, Selection } from "../data/types.ts";
+import type { EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
 import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
 
 interface DetailDrawerProps {
@@ -30,6 +32,7 @@ interface DetailViewModel {
   subtitle?: string;
   faction?: Faction;
   isBattle?: boolean;
+  illustration?: EntityIllustration;
   meta: Array<{ label: string; value: string }>;
   summary: string;
   secondHeading: string;
@@ -51,7 +54,37 @@ export function DetailDrawer({
   onStartRoute,
   onClose,
 }: DetailDrawerProps) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const plateTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
+
+  useEffect(() => {
+    setLightboxOpen(false);
+  }, [selectionKey]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    lightboxCloseRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setLightboxOpen(false);
+        plateTriggerRef.current?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [lightboxOpen]);
+
   if (!selection) return null;
+
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    plateTriggerRef.current?.focus();
+  };
 
   let vm: DetailViewModel | null = null;
 
@@ -64,6 +97,7 @@ export function DetailDrawer({
         title: loc.name,
         subtitle: loc.sindarinName ? `${loc.sindarinName} · ${loc.region}` : loc.region,
         faction: loc.faction,
+        illustration: getEntityIllustration("location", loc.id),
         meta: [
           { label: "Ruler / Steward", value: loc.ruler },
           { label: "Founded", value: loc.founded },
@@ -113,6 +147,7 @@ export function DetailDrawer({
         title: char.name,
         subtitle: char.title,
         faction: char.faction,
+        illustration: getEntityIllustration("character", char.id),
         meta: [
           { label: "Homeland", value: rel.home?.name ?? "Middle-earth" },
           { label: "Era Active", value: char.eraActive },
@@ -157,6 +192,7 @@ export function DetailDrawer({
         title: battle.name,
         subtitle: battle.theater,
         isBattle: true,
+        illustration: getEntityIllustration("battle", battle.id),
         meta: [
           { label: "Free Peoples", value: battle.belligerents.freePeoples },
           { label: "Shadow Forces", value: battle.belligerents.shadow },
@@ -190,34 +226,59 @@ export function DetailDrawer({
   if (!vm) return null;
 
   return (
-    <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
-      <div className="drawer-header detail-header">
-        <div className="detail-title-row">
-          <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
-            {vm.isBattle ? (
-              <BattleSwordsIcon size={22} />
-            ) : (
-              <FactionCrest faction={vm.faction ?? "free-peoples"} size={22} />
-            )}
-          </span>
-          <div>
-            <p className="drawer-eyebrow">{vm.eyebrow}</p>
-            <h2 className="drawer-title">{vm.title}</h2>
-            {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+    <>
+      <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
+        <div className="drawer-header detail-header">
+          <div className="detail-title-row">
+            <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
+              {vm.isBattle ? (
+                <BattleSwordsIcon size={22} />
+              ) : (
+                <FactionCrest faction={vm.faction ?? "free-peoples"} size={22} />
+              )}
+            </span>
+            <div>
+              <p className="drawer-eyebrow">{vm.eyebrow}</p>
+              <h2 className="drawer-title">{vm.title}</h2>
+              {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+            </div>
           </div>
+          <button
+            type="button"
+            className="close-btn"
+            onClick={onClose}
+            aria-label="Close detail view"
+          >
+            ×
+          </button>
         </div>
-        <button
-          type="button"
-          className="close-btn"
-          onClick={onClose}
-          aria-label="Close detail view"
-        >
-          ×
-        </button>
-      </div>
 
-      <div className="detail-body">
-        <dl className="meta-grid">
+        <div className="detail-body">
+          {vm.illustration && (
+            <figure className={`folio-plate is-${vm.illustration.framing}`}>
+              <button
+                ref={plateTriggerRef}
+                type="button"
+                className="folio-plate-trigger"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Expand illustration: ${vm.title}`}
+              >
+                <img
+                  src={vm.illustration.src}
+                  alt={vm.illustration.alt}
+                  className="folio-plate-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="folio-plate-zoom-hint" aria-hidden="true">
+                  Inspect Plate
+                </span>
+              </button>
+              <figcaption className="folio-plate-caption">{vm.illustration.caption}</figcaption>
+            </figure>
+          )}
+
+          <dl className="meta-grid">
           {vm.meta.map((item) => (
             <div key={item.label} className="meta-item">
               <dt>{item.label}</dt>
@@ -281,7 +342,48 @@ export function DetailDrawer({
               </section>
             ),
         )}
-      </div>
-    </aside>
+        </div>
+      </aside>
+
+      {lightboxOpen && vm.illustration && (
+        <div
+          className="folio-lightbox-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeLightbox();
+          }}
+        >
+          <div
+            className="folio-lightbox-dialog parchment-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${vm.title} illustration`}
+          >
+            <div className="folio-lightbox-header">
+              <div>
+                <p className="drawer-eyebrow">{vm.eyebrow}</p>
+                <h2 className="folio-lightbox-title">{vm.title}</h2>
+              </div>
+              <button
+                ref={lightboxCloseRef}
+                type="button"
+                className="close-btn"
+                onClick={closeLightbox}
+                aria-label="Close enlarged illustration"
+              >
+                ×
+              </button>
+            </div>
+            <figure className="folio-lightbox-figure">
+              <img
+                src={vm.illustration.src}
+                alt={vm.illustration.alt}
+                className="folio-lightbox-img"
+              />
+              <figcaption className="folio-lightbox-caption">{vm.illustration.caption}</figcaption>
+            </figure>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

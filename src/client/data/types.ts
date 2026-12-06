@@ -93,6 +93,13 @@ export interface JourneyRoute {
 export type EntityKind = "location" | "character" | "battle";
 export type CodexTab = "locations" | "characters" | "battles" | "routes";
 
+export interface EntityIllustration {
+  src: string;
+  alt: string;
+  caption: string;
+  framing: "landscape" | "portrait";
+}
+
 export type Selection =
   | { kind: "location"; id: string }
   | { kind: "character"; id: string }

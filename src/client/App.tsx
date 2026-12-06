@@ -230,9 +230,10 @@ export function App() {
     setIsPlaying((prev) => !prev);
   }, [activeRoute, isPlaying, routeProgress]);
 
-  // Global keyboard shortcuts (ignore when typing in inputs).
+  // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
         if (e.key === "Escape") target.blur();

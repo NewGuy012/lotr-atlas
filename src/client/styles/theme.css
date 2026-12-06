@@ -592,6 +592,162 @@ input {
   gap: 14px;
 }
 
+/* ─── Illuminated Bookplate & Lightbox ───────────────────────────────────────── */
+
+.folio-plate {
+  margin: 0;
+  padding: 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(91, 63, 40, 0.45);
+  background: linear-gradient(180deg, rgba(255, 250, 238, 0.78) 0%, rgba(232, 209, 168, 0.65) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(182, 134, 39, 0.35),
+    0 4px 12px rgba(29, 20, 14, 0.14);
+}
+
+.folio-plate-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(74, 50, 32, 0.42);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--walnut-mid);
+  cursor: zoom-in;
+}
+
+.folio-plate-trigger:focus-visible {
+  outline: 2px solid var(--rubric-crimson);
+  outline-offset: 2px;
+}
+
+.folio-plate-img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+
+.folio-plate.is-landscape .folio-plate-img {
+  aspect-ratio: 16 / 10;
+  object-position: center;
+}
+
+.folio-plate.is-portrait .folio-plate-img {
+  aspect-ratio: 4 / 3;
+  object-position: 50% 22%;
+}
+
+.folio-plate-trigger:hover .folio-plate-img,
+.folio-plate-trigger:focus-visible .folio-plate-img {
+  transform: scale(1.028);
+}
+
+.folio-plate-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 186, 89, 0.55);
+  background: rgba(29, 20, 14, 0.82);
+  color: var(--parchment-light);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.88;
+  transition: opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.folio-plate-trigger:hover .folio-plate-zoom-hint,
+.folio-plate-trigger:focus-visible .folio-plate-zoom-hint {
+  opacity: 1;
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.folio-plate-caption {
+  margin-top: 6px;
+  padding: 0 2px;
+  font-style: italic;
+  font-size: 0.86rem;
+  line-height: 1.32;
+  color: var(--ink-sepia);
+  text-align: center;
+}
+
+.folio-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(14, 9, 6, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.folio-lightbox-dialog {
+  width: min(92vw, 960px);
+  max-height: 92vh;
+  border-radius: 7px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.folio-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border-ink);
+  background: rgba(139, 105, 20, 0.1);
+}
+
+.folio-lightbox-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  color: var(--ink-dark);
+}
+
+.folio-lightbox-figure {
+  margin: 0;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: auto;
+}
+
+.folio-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1.5px solid rgba(74, 50, 32, 0.48);
+  box-shadow: 0 10px 28px rgba(15, 10, 6, 0.34);
+  background: var(--walnut-dark);
+}
+
+.folio-lightbox-caption {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.4;
+  color: var(--ink-sepia);
+  text-align: center;
+  max-width: 72ch;
+}
+
 .meta-grid {
   margin: 0;
   display: grid;
@@ -942,6 +1098,16 @@ input {
   .route-trail-active,
   .pin-pulse-ring {
     animation: none;
+  }
+
+  .folio-plate-img,
+  .folio-plate-zoom-hint {
+    transition: none;
+  }
+
+  .folio-plate-trigger:hover .folio-plate-img,
+  .folio-plate-trigger:focus-visible .folio-plate-img {
+    transform: none;
   }
 }
 

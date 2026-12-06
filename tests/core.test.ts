@@ -7,6 +7,12 @@ import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { MAP_HEIGHT, MAP_WIDTH } from "../src/client/data/geography.ts";
 import {
+  BATTLE_ILLUSTRATIONS,
+  CHARACTER_ILLUSTRATIONS,
+  LOCATION_ILLUSTRATIONS,
+  getEntityIllustration,
+} from "../src/client/data/illustrations.ts";
+import {
   BATTLE_BY_ID,
   BATTLES,
   CHARACTER_BY_ID,
@@ -67,6 +73,33 @@ describe("Third Age lore integrity", () => {
         expect(stop.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
         if (stop.locationId) expect(LOCATION_BY_ID.has(stop.locationId)).toBe(true);
       }
+    }
+  });
+
+  test("curated illustrations map to valid lore entities and cover all battles", () => {
+    for (const [id, plate] of Object.entries(LOCATION_ILLUSTRATIONS)) {
+      expect(LOCATION_BY_ID.has(id)).toBe(true);
+      expect(plate.src.length).toBeGreaterThan(0);
+      expect(plate.alt.length).toBeGreaterThan(10);
+      expect(plate.caption.length).toBeGreaterThan(10);
+      expect(getEntityIllustration("location", id)).toEqual(plate);
+    }
+
+    for (const [id, plate] of Object.entries(CHARACTER_ILLUSTRATIONS)) {
+      expect(CHARACTER_BY_ID.has(id)).toBe(true);
+      expect(plate.src.length).toBeGreaterThan(0);
+      expect(plate.alt.length).toBeGreaterThan(10);
+      expect(plate.caption.length).toBeGreaterThan(10);
+      expect(getEntityIllustration("character", id)).toEqual(plate);
+    }
+
+    expect(Object.keys(BATTLE_ILLUSTRATIONS).length).toBe(BATTLES.length);
+    for (const battle of BATTLES) {
+      const plate = getEntityIllustration("battle", battle.id);
+      expect(plate).toBeDefined();
+      expect(plate!.src.length).toBeGreaterThan(0);
+      expect(plate!.alt.length).toBeGreaterThan(10);
+      expect(plate!.caption.length).toBeGreaterThan(10);
     }
   });
 });
@@ -195,8 +228,23 @@ describe("UI render integrity", () => {
         }),
       );
       expect(detailHtml).toContain("folio-prose");
+      expect(detailHtml).toContain("folio-plate");
+      expect(detailHtml).toContain('loading="lazy"');
       expect(detailHtml).not.toContain(' style="');
     }
+
+    const unillustratedHtml = renderToStaticMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "location", id: "bree" },
+        onSelect: noop,
+        onFocusPoint: noop,
+        onStartRoute: noop,
+        onClose: noop,
+      }),
+    );
+    expect(unillustratedHtml).toContain("folio-prose");
+    expect(unillustratedHtml).not.toContain("folio-plate");
+    expect(unillustratedHtml).not.toContain(' style="');
 
     const routeHtml = renderToStaticMarkup(
       createElement(RoutePlayer, {
