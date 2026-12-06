@@ -29,6 +29,7 @@ interface BattleHudAbilitySnapshot {
   id: BattleAbilityId;
   label: string;
   hotkey: "1" | "2";
+  effectSummary: string;
   description: string;
   activeRemainingSec: number;
   cooldownRemainingSec: number;
@@ -824,6 +825,7 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
         id: a.id,
         label: a.label,
         hotkey: a.hotkey,
+        effectSummary: a.effectSummary,
         description: a.description,
         activeRemainingSec: a.activeRemainingSec,
         cooldownRemainingSec: a.cooldownRemainingSec,

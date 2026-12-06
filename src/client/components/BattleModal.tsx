@@ -585,6 +585,19 @@ export function BattleModal({
                   </div>
                 </div>
 
+                <div className="battle-ability-briefing" aria-label="Battlefield special abilities">
+                  {hud.abilities.map((ability) => (
+                    <div key={ability.id} className="battle-ability-briefing-item">
+                      <strong>
+                        [{ability.hotkey}] {ability.label}
+                      </strong>
+                      <span>
+                        {ability.description} ({ability.cooldownSec}s cooldown)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
                 <p className="battle-controls-note">
                   Left-click or drag-box to select companies · Right-click (or toggle Tap-Move) to move ·
                   Click an enemy{scenario.objective.mode === "assault" ? " or Shadow stronghold" : ""} to
@@ -714,17 +727,20 @@ export function BattleModal({
                     disabled={hud.phase !== "playing" || !ability.ready}
                     className={`battle-ability-btn ${isActive ? "is-active" : ""} ${onCooldown ? "is-cooldown" : ""}`}
                     onClick={() => handleAbility(ability.id)}
-                    title={ability.description}
+                    title={`${ability.description} (${ability.cooldownSec}s cooldown)`}
                   >
-                    <span className="ability-hotkey">[{ability.hotkey}]</span>
-                    <span className="ability-label">{ability.label}</span>
-                    <span className="ability-status">
-                      {isActive
-                        ? `${Math.ceil(ability.activeRemainingSec)}s`
-                        : onCooldown
-                          ? `${Math.ceil(ability.cooldownRemainingSec)}s`
-                          : "Ready"}
+                    <span className="ability-btn-head">
+                      <span className="ability-hotkey">[{ability.hotkey}]</span>
+                      <span className="ability-label">{ability.label}</span>
+                      <span className="ability-status">
+                        {isActive
+                          ? `Active ${Math.ceil(ability.activeRemainingSec)}s`
+                          : onCooldown
+                            ? `CD ${Math.ceil(ability.cooldownRemainingSec)}s`
+                            : "Ready"}
+                      </span>
                     </span>
+                    <span className="ability-effect">{ability.effectSummary}</span>
                   </button>
                 );
               })}

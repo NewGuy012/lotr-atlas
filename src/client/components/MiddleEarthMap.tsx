@@ -2019,7 +2019,7 @@ export function MiddleEarthMap({
 
       {isRing && <div className="ring-vignette" aria-hidden="true" />}
 
-      {/* Bottom-left map navigation controls */}
+      {/* Bottom-center map navigation controls */}
       <div className="map-controls" role="group" aria-label="Map zoom controls">
         <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">
           +

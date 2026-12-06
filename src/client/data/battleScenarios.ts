@@ -94,7 +94,8 @@ const DEFAULT_ABILITIES: Record<
     id: "horn",
     label: "Horn of the Mark",
     hotkey: "1",
-    description: "+35% speed & attack damage for Free Peoples companies for 6s.",
+    effectSummary: "Allies: +35% Speed & Attack · 6s",
+    description: "+35% speed & attack damage for all Free Peoples companies for 6s.",
     banner: "Horn of the Mark! Free Peoples surge forward!",
     durationSec: 6,
     cooldownSec: 20,
@@ -103,7 +104,8 @@ const DEFAULT_ABILITIES: Record<
     id: "shield-wall",
     label: "Shield Wall",
     hotkey: "2",
-    description: "Braces Free Peoples lines (-45% dmg on Infantry, -25% on others) for 6s.",
+    effectSummary: "Allies: -45% Inf / -25% Other Dmg Taken · 6s",
+    description: "Braces Free Peoples lines (-45% dmg taken on Infantry, -25% on others) for 6s.",
     banner: "Shield Wall! Stand fast and hold the line!",
     durationSec: 6,
     cooldownSec: 18,
@@ -204,7 +206,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Dáin Ironfoot's Iron Hills march up from the south as Azog's Troll Guard sallies!",
     abilityOverrides: {
       horn: { label: "Baruk Khazâd!", description: "+35% speed & attack damage for all Dwarven companies for 6s.", banner: "Baruk Khazâd! Khazâd ai-mênu!" },
-      "shield-wall": { label: "Oakenshield", description: "Braces Dwarven ranks (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Oakenshield! Hold the stone of Dimrill Dale!" },
+      "shield-wall": { label: "Oakenshield", description: "Braces Dwarven ranks (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Oakenshield! Hold the stone of Dimrill Dale!" },
     },
     startingCompanies: [
       { id: "dwarven-vanguard-1", name: "Dwarven Vanguard I", shortName: "Dwarves I", side: "free", faction: "dwarves", archetype: "infantry", x: 640, y: 205, facing: Math.PI },
@@ -257,7 +259,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Thorin Oakenshield sallies from Erebor while the Great Eagles stoop from the north!",
     abilityOverrides: {
       horn: { label: "King Under Mountain", description: "+35% speed & attack damage for all allied bands for 6s.", banner: "To the King! Elves, Men, and Dwarves charge together!" },
-      "shield-wall": { label: "Dale & Elf-Hedge", description: "Braces defensive lines (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold Ravenhill Spur! Not one step back!" },
+      "shield-wall": { label: "Dale & Elf-Hedge", description: "Braces defensive lines (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold Ravenhill Spur! Not one step back!" },
     },
     startingCompanies: [
       { id: "woodland-elves", name: "Woodland Elves", shortName: "Elf Bows", side: "free", faction: "elves", archetype: "archers", x: 210, y: 195, facing: 0, hpScale: 1.15 },
@@ -310,7 +312,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "The Witch-king and his Ringwraiths converge from all sides in the dark!",
     abilityOverrides: {
       horn: { label: "Firebrands", description: "+35% speed & attack damage as blazing brands scatter the shadow for 6s.", banner: "Firebrands ablaze! Aragorn strikes with flame!" },
-      "shield-wall": { label: "Stand Fast", description: "Braces the watch-ring (-45% dmg on Infantry, -25% on others) for 6s.", banner: "O Elbereth! Stand fast inside the stone ring!" },
+      "shield-wall": { label: "Stand Fast", description: "Braces the watch-ring (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "O Elbereth! Stand fast inside the stone ring!" },
     },
     startingCompanies: [
       { id: "aragorn-strider", name: "Aragorn (Strider)", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "cavalry", x: 478, y: 245, facing: 0, soldiers: 2, hpScale: 1.75 },
@@ -359,7 +361,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Lurtz's Uruk-hai Scouts and Bowmen burst from the western thickets!",
     abilityOverrides: {
       horn: { label: "Horn of Gondor", description: "+35% speed & attack damage as Boromir winds the Great Horn for 6s.", banner: "The Horn of Gondor echoes across Nen Hithoel!" },
-      "shield-wall": { label: "Stand of the Three", description: "Braces the Fellowship (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold the shore! Let none reach the boats!" },
+      "shield-wall": { label: "Stand of the Three", description: "Braces the Fellowship (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold the shore! Let none reach the boats!" },
     },
     startingCompanies: [
       { id: "boromir-ward", name: "Boromir of Gondor", shortName: "Boromir", side: "free", faction: "gondor", archetype: "heavy", x: 675, y: 265, facing: Math.PI, soldiers: 2, hpScale: 1.15 },
@@ -410,7 +412,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Look to the East! Gandalf & Erkenbrand charge at dawn while Huorns close the coomb!",
     abilityOverrides: {
       horn: { label: "Horn of Helm", description: "+35% speed & attack damage for all defenders for 6s.", banner: "The Horn of Helm Hammerhand sounds in the Deep!" },
-      "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
+      "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
     },
     startingCompanies: [
       { id: "rohirrim-wall-1", name: "Rohirrim Wall Guard I", shortName: "Wall I", side: "free", faction: "rohan", archetype: "infantry", x: 235, y: 195, facing: 0 },
@@ -466,7 +468,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "The Ents break the dams! White waters of the Isen surge through Nan Curunír!",
     abilityOverrides: {
       horn: { label: "Ent-draught", description: "+35% speed & attack damage for Ents & Huorns for 6s.", banner: "Hoom, hom! To Isengard with doom!" },
-      "shield-wall": { label: "Iron Bark", description: "Hardens bark & root (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Iron Bark! Endure Saruman's fire and bolts!" },
+      "shield-wall": { label: "Iron Bark", description: "Hardens bark & root (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Iron Bark! Endure Saruman's fire and bolts!" },
     },
     startingCompanies: [
       { id: "treebeard-quickbeam", name: "Treebeard & Quickbeam", shortName: "Ents", side: "free", faction: "free-peoples", archetype: "heavy", x: 255, y: 235, facing: 0, soldiers: 4, hpScale: 1.2 },
@@ -514,7 +516,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Morgul rafts swarm ashore with Haradrim bowmen and a Siege Troll!",
     abilityOverrides: {
       horn: { label: "Ithilien Volley", description: "+35% speed & attack damage for Faramir's garrison for 6s.", banner: "Loose! Hold the broken quays!" },
-      "shield-wall": { label: "Hold the Ruins", description: "Braces defenders in stone cover (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Stand to the ruined arches!" },
+      "shield-wall": { label: "Hold the Ruins", description: "Braces defenders in stone cover (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Stand to the ruined arches!" },
     },
     startingCompanies: [
       { id: "osgiliath-guard-1", name: "Osgiliath Garrison I", shortName: "Garrison I", side: "free", faction: "gondor", archetype: "infantry", x: 300, y: 205, facing: 0, hpScale: 1.75 },
@@ -566,7 +568,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "The Eagles are coming! Gwaihir dives from the north as Olog-hai Trolls encircle the hills!",
     abilityOverrides: {
       horn: { label: "For Frodo!", description: "+35% speed & attack damage for the Men of the West for 6s.", banner: "For Frodo! Hold Sauron's gaze upon the Gate!" },
-      "shield-wall": { label: "Twin Rings", description: "Braces the Captains' circles (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Stand firm upon the Slag-hills!" },
+      "shield-wall": { label: "Twin Rings", description: "Braces the Captains' circles (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Stand firm upon the Slag-hills!" },
     },
     startingCompanies: [
       { id: "gondor-host-m", name: "Host of Gondor", shortName: "Gondor", side: "free", faction: "gondor", archetype: "infantry", x: 320, y: 230, facing: 0, hpScale: 1.7 },

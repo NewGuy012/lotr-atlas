@@ -87,16 +87,26 @@ export function formatThirdAgeDay(day: number): string {
   return "Mar 26, T.A. 3019";
 }
 
+const PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, daysPerSec: number]> = [
+  [10, 2.6], // Sep 23 – Oct 3: Bag End -> Bree -> Weathertop approach
+  [17, 1.6], // Oct 3 – Oct 10: Weathertop ambush
+  [28, 2.8], // Oct 10 – Oct 21: Flight to the Ford -> Rivendell
+  [90, 12.0], // Oct 21 – Dec 23: Stationary Council & autumn/winter stay at Rivendell
+  [110, 3.2], // Dec 23 – Jan 13: Fellowship departs Rivendell toward Caradhras
+  [118, 1.6], // Jan 13 – Jan 21: Moria, Bridge of Khazad-dûm -> Lothlórien
+  [142, 6.0], // Jan 21 – Feb 15: Rest in Lothlórien & Celebdil duel
+  [151, 2.4], // Feb 15 – Feb 24: Sailing down the Great River Anduin
+  [181.5, 1.15], // Feb 24 – Mar 24: Breaking of Fellowship through Siege of Gondor
+  [Infinity, 0.5], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
+];
+
 /**
  * Adaptive playback speed in days-per-second:
- * Glides smoothly through autumn/winter march (days 0–150) and slows down
- * across the packed 28-day War of the Ring climax (Feb 26 – Mar 26).
+ * Moves smoothly through marches, glides briskly across long stays in Rivendell/Lórien,
+ * and slows down for Weathertop, Moria, the War of the Ring climax, and Mount Doom finale.
  */
 export function getTimelinePlaybackRate(day: number, speedMultiplier: number): number {
-  let baseRate = 12.5;
-  if (day >= 10 && day <= 17) baseRate = 5.5;
-  else if (day >= 90 && day <= 116) baseRate = 7.5;
-  else if (day >= 151) baseRate = 2.6;
+  const baseRate = PLAYBACK_RATE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ?? 0.5;
   return baseRate * speedMultiplier;
 }
 

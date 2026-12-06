@@ -407,6 +407,7 @@ export interface BattleAbilityState {
   id: BattleAbilityId;
   label: string;
   hotkey: "1" | "2";
+  effectSummary: string;
   description: string;
   banner: string;
   durationSec: number;
@@ -417,6 +418,7 @@ export interface BattleAbilityState {
 
 export interface BattleAbilityOverride {
   label: string;
+  effectSummary?: string;
   description: string;
   banner: string;
 }

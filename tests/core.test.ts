@@ -519,6 +519,9 @@ describe("UI render integrity", () => {
       "War Council Briefing",
       "Horn of the Mark",
       "Shield Wall",
+      "Allies: +35% Speed &amp; Attack",
+      "Allies: -45% Inf / -25% Other Dmg Taken",
+      "battle-ability-briefing",
       "battle-switcher",
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
@@ -527,6 +530,7 @@ describe("UI render integrity", () => {
       "Skirmish at Weathertop",
       "Firebrands",
       "Stand Fast",
+      "Allies: +35% Speed &amp; Attack",
     );
 
     const activeEggs = {
@@ -673,6 +677,16 @@ describe("Riddles, audio, quests, timeline, tactics & palantíri", () => {
     expect(evaluateTimelineSnapshot(182.9).dawnRadiance).toBeGreaterThan(0.8);
     expect(evaluateTimelineSnapshot(TIMELINE_MAX_DAY).headline).toContain("King Elessar");
     expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
+    expect(getTimelinePlaybackRate(172, 2)).toBeCloseTo(getTimelinePlaybackRate(172, 1) * 2, 5);
+    expect(getTimelinePlaybackRate(172, 1)).toBeGreaterThan(getTimelinePlaybackRate(182, 1));
+
+    let total1xSec = 0;
+    const stepDays = 0.25;
+    for (let d = 0; d < TIMELINE_MAX_DAY; d += stepDays) {
+      total1xSec += stepDays / getTimelinePlaybackRate(d, 1);
+    }
+    expect(total1xSec).toBeGreaterThan(55);
+    expect(total1xSec).toBeLessThan(80);
 
     expect(BATTLE_TACTICS.length).toBe(BATTLES.length);
     for (const b of BATTLES) {
@@ -712,6 +726,8 @@ describe("All 9 Third Age tactical RTS battles", () => {
       }
 
       const sim = createBattleState(scenario);
+      expect(sim.abilities.horn.effectSummary.length).toBeGreaterThan(10);
+      expect(sim.abilities["shield-wall"].effectSummary).toContain("Dmg Taken");
       startBattle(sim);
       for (let i = 0; i < 600 && sim.phase === "playing"; i++) {
         stepBattleState(sim, 0.05, scenario);
