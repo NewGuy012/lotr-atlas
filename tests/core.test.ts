@@ -1,0 +1,147 @@
+import { describe, expect, test } from "bun:test";
+import { MAP_HEIGHT, MAP_WIDTH } from "../src/client/data/geography.ts";
+import {
+  BATTLE_BY_ID,
+  BATTLES,
+  CHARACTER_BY_ID,
+  CHARACTERS,
+  LOCATION_BY_ID,
+  LOCATIONS,
+  ROUTE_BY_ID,
+  ROUTES,
+  parseHashSelection,
+} from "../src/client/data/lore.ts";
+import {
+  clampCamera,
+  focusMapPoint,
+  getFitCamera,
+  MAX_SCALE,
+  MIN_SCALE,
+  zoomAtPoint,
+} from "../src/client/lib/camera.ts";
+import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
+import { buildCsp, getSecurityHeaders } from "../src/security.ts";
+import worker from "../src/worker/index.ts";
+
+describe("Third Age lore integrity", () => {
+  test("unique IDs and valid map bounds for all entities", () => {
+    expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
+    expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
+    expect(BATTLE_BY_ID.size).toBe(BATTLES.length);
+    expect(ROUTE_BY_ID.size).toBe(ROUTES.length);
+
+    for (const loc of LOCATIONS) {
+      expect(loc.coords.x).toBeGreaterThanOrEqual(0);
+      expect(loc.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(loc.coords.y).toBeGreaterThanOrEqual(0);
+      expect(loc.coords.y).toBeLessThanOrEqual(MAP_HEIGHT);
+    }
+
+    for (const battle of BATTLES) {
+      expect(LOCATION_BY_ID.has(battle.locationId)).toBe(true);
+      expect(battle.coords.x).toBeGreaterThanOrEqual(0);
+      expect(battle.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+      for (const cid of battle.characterIds) {
+        expect(CHARACTER_BY_ID.has(cid)).toBe(true);
+      }
+    }
+
+    for (const char of CHARACTERS) {
+      expect(LOCATION_BY_ID.has(char.homeLocationId)).toBe(true);
+      for (const lid of char.locationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
+      for (const bid of char.battleIds) expect(BATTLE_BY_ID.has(bid)).toBe(true);
+      if (char.routeId) expect(ROUTE_BY_ID.has(char.routeId)).toBe(true);
+    }
+
+    for (const route of ROUTES) {
+      expect(route.stops.length).toBeGreaterThanOrEqual(2);
+      for (const cid of route.characterIds) expect(CHARACTER_BY_ID.has(cid)).toBe(true);
+      for (const stop of route.stops) {
+        expect(stop.coords.x).toBeGreaterThanOrEqual(0);
+        expect(stop.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+        if (stop.locationId) expect(LOCATION_BY_ID.has(stop.locationId)).toBe(true);
+      }
+    }
+  });
+});
+
+describe("Camera viewport math", () => {
+  const vp = { width: 1200, height: 800 };
+
+  test("clamps scale and preserves cursor anchor on zoomAtPoint", () => {
+    const initial = getFitCamera(vp);
+    const cursor = { x: 480, y: 310 };
+    const mapXBefore = (cursor.x - initial.x) / initial.scale;
+    const mapYBefore = (cursor.y - initial.y) / initial.scale;
+
+    const zoomed = zoomAtPoint(initial, 1.8, cursor, vp);
+    const mapXAfter = (cursor.x - zoomed.x) / zoomed.scale;
+    const mapYAfter = (cursor.y - zoomed.y) / zoomed.scale;
+
+    expect(mapXAfter).toBeCloseTo(mapXBefore, 5);
+    expect(mapYAfter).toBeCloseTo(mapYBefore, 5);
+
+    const overMax = clampCamera({ x: 0, y: 0, scale: 99 }, vp);
+    const underMin = clampCamera({ x: 0, y: 0, scale: 0.01 }, vp);
+    expect(overMax.scale).toBe(MAX_SCALE);
+    expect(underMin.scale).toBe(MIN_SCALE);
+  });
+
+  test("focusMapPoint centers within remaining inset box", () => {
+    const target = { x: 800, y: 550 };
+    const cam = focusMapPoint(target, vp, 2, { left: 300, right: 400, top: 0, bottom: 0 });
+    const screenX = cam.x + target.x * cam.scale;
+    expect(screenX).toBeCloseTo(550, 1);
+  });
+});
+
+describe("Route geometry & interpolation", () => {
+  test("produces smooth path and interpolates endpoints accurately", () => {
+    const route = ROUTES[0]!;
+    const path = buildSmoothRoutePath(route.stops);
+    expect(path.startsWith("M ")).toBe(true);
+    expect(path).toContain("C ");
+
+    const start = interpolateStops(route.stops, -2);
+    expect(start.point).toEqual(route.stops[0]!.coords);
+    expect(start.stopIndex).toBe(0);
+
+    const lastIdx = route.stops.length - 1;
+    const end = interpolateStops(route.stops, 999);
+    expect(end.point.x).toBeCloseTo(route.stops[lastIdx]!.coords.x, 4);
+    expect(end.point.y).toBeCloseTo(route.stops[lastIdx]!.coords.y, 4);
+    expect(end.stopIndex).toBe(lastIdx);
+  });
+});
+
+describe("Security headers & hash validation", () => {
+  test("production CSP forbids unsafe inline/eval and frames; worker rejects POST", async () => {
+    const csp = buildCsp(false);
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("unsafe-inline");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(csp).toContain("frame-ancestors 'none'");
+
+    const headers = getSecurityHeaders(false);
+    expect(headers["X-Frame-Options"]).toBe("DENY");
+    expect(headers["X-Content-Type-Options"]).toBe("nosniff");
+
+    const res = await worker.fetch(new Request("https://example.com/", { method: "POST" }), {
+      ASSETS: { fetch: async () => new Response("ok") },
+    });
+    expect(res.status).toBe(405);
+    expect(res.headers.get("Content-Security-Policy")).toContain("object-src 'none'");
+  });
+
+  test("parseHashSelection validates strictly", () => {
+    expect(parseHashSelection("#location/rivendell")).toEqual({ kind: "location", id: "rivendell" });
+    expect(parseHashSelection("#character/aragorn")).toEqual({ kind: "character", id: "aragorn" });
+    expect(parseHashSelection("#battle/battle-pelennor")).toEqual({
+      kind: "battle",
+      id: "battle-pelennor",
+    });
+    expect(parseHashSelection("#location/<script>")).toBeNull();
+    expect(parseHashSelection("#unknown/rivendell")).toBeNull();
+    expect(parseHashSelection("")).toBeNull();
+  });
+});
