@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
+import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
@@ -183,6 +184,9 @@ export function App() {
 
   // Battle Tactics phase animation state
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
+
+  // Tactical RTS Battle War-Table Modal state
+  const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
 
   // Palantíri Seeing-Stones Network state
   const [showPalantiri, setShowPalantiri] = useState(false);
@@ -1134,6 +1138,23 @@ export function App() {
     });
   }, []);
 
+  const handleOpenBattle = useCallback((battleId = "battle-pelennor") => {
+    audioRef.current?.playSfx("parchment");
+    setIsPlaying(false);
+    setTimelinePlaying(false);
+    setActiveRiddle(null);
+    setActivePalantirId(null);
+    setActiveBattleId(battleId);
+  }, []);
+
+  const handleToggleBattle = useCallback(() => {
+    if (activeBattleId) {
+      setActiveBattleId(null);
+    } else {
+      handleOpenBattle("battle-pelennor");
+    }
+  }, [activeBattleId, handleOpenBattle]);
+
   // Automatically dismiss battle tactics when leaving the battle's folio
   useEffect(() => {
     if (!battleTacticState) return;
@@ -1222,7 +1243,7 @@ export function App() {
   // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented || activeBattleId) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
         if (e.key === "Escape") target.blur();
@@ -1287,6 +1308,7 @@ export function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    activeBattleId,
     activePalantirId,
     activeRiddle,
     battleTacticState,
@@ -1330,6 +1352,7 @@ export function App() {
         codexOpen={codexOpen}
         timelineOpen={timelineOpen}
         questOpen={questOpen}
+        battleOpen={Boolean(activeBattleId)}
         searchQuery={searchQuery}
         showBattles={showBattles}
         showTopography={showTopography}
@@ -1339,6 +1362,7 @@ export function App() {
         onSelectTab={handleSelectTab}
         onToggleTimeline={handleToggleTimeline}
         onToggleQuest={handleToggleQuest}
+        onToggleBattle={handleToggleBattle}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
         onToggleTopography={() => setShowTopography((v) => !v)}
@@ -1457,6 +1481,7 @@ export function App() {
           onSelect={handleSelect}
           onFocusPoint={(pt) => focusPoint(pt)}
           onStartRoute={handleStartRoute}
+          onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}
           onToggleBattleTacticPlay={handleToggleBattleTacticPlay}
@@ -1535,6 +1560,13 @@ export function App() {
         onGazeDeeper={handleGazeDeeper}
         onSelectStone={handleSelectPalantir}
         onClose={() => setActivePalantirId(null)}
+      />
+
+      <BattleModal
+        open={Boolean(activeBattleId)}
+        battleId={activeBattleId}
+        onPlaySfx={(kind) => audioRef.current?.playSfx(kind)}
+        onClose={() => setActiveBattleId(null)}
       />
     </div>
   );

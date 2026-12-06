@@ -13,6 +13,7 @@ interface TopBarProps {
   codexOpen: boolean;
   timelineOpen: boolean;
   questOpen: boolean;
+  battleOpen?: boolean;
   searchQuery: string;
   showBattles: boolean;
   showTopography: boolean;
@@ -22,6 +23,7 @@ interface TopBarProps {
   onSelectTab: (tab: CodexTab) => void;
   onToggleTimeline: () => void;
   onToggleQuest: () => void;
+  onToggleBattle?: () => void;
   onSearchChange: (value: string) => void;
   onToggleBattles: () => void;
   onToggleTopography: () => void;
@@ -41,6 +43,7 @@ export function TopBar({
   codexOpen,
   timelineOpen,
   questOpen,
+  battleOpen = false,
   searchQuery,
   showBattles,
   showTopography,
@@ -50,6 +53,7 @@ export function TopBar({
   onSelectTab,
   onToggleTimeline,
   onToggleQuest,
+  onToggleBattle,
   onSearchChange,
   onToggleBattles,
   onToggleTopography,
@@ -114,6 +118,18 @@ export function TopBar({
           <QuestScrollIcon size={14} />
           <span>Quest</span>
         </button>
+        {onToggleBattle && (
+          <button
+            type="button"
+            className={`mode-pill ${battleOpen ? "is-active" : ""}`}
+            aria-pressed={battleOpen}
+            onClick={onToggleBattle}
+            title="Command the Battle of the Pelennor Fields in tactical real-time mode"
+          >
+            <BattleSwordsIcon size={14} />
+            <span>Battle</span>
+          </button>
+        )}
       </div>
 
       <div className="toolbar-actions">

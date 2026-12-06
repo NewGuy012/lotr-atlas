@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { hasBattleScenario } from "../data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import {
@@ -25,6 +26,7 @@ interface DetailDrawerProps {
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onStartRoute: (routeId: string) => void;
+  onLaunchBattle?: (battleId: string) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
   onToggleBattleTacticPlay?: () => void;
@@ -64,6 +66,7 @@ export function DetailDrawer({
   onSelect,
   onFocusPoint,
   onStartRoute,
+  onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
   onToggleBattleTacticPlay,
@@ -249,6 +252,8 @@ export function DetailDrawer({
 
   const battleTactic =
     selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
+  const playableBattleId =
+    selection.kind === "battle" && hasBattleScenario(selection.id) ? selection.id : null;
   const tacticsActive = Boolean(
     battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
   );
@@ -320,10 +325,24 @@ export function DetailDrawer({
           ))}
         </dl>
 
-        {(vm.primaryLabel || vm.secondaryLabel || battleTactic) && (
+        {(vm.primaryLabel || vm.secondaryLabel || battleTactic || playableBattleId) && (
           <div className="detail-actions">
+            {playableBattleId && onLaunchBattle && (
+              <button
+                type="button"
+                className="btn-primary btn-command-battle"
+                onClick={() => onLaunchBattle(playableBattleId)}
+              >
+                <BattleSwordsIcon size={14} />
+                <span>Command Battle</span>
+              </button>
+            )}
             {vm.primaryLabel && vm.onPrimary && (
-              <button type="button" className="btn-primary" onClick={vm.onPrimary}>
+              <button
+                type="button"
+                className={playableBattleId && onLaunchBattle ? "btn-secondary" : "btn-primary"}
+                onClick={vm.onPrimary}
+              >
                 {vm.primaryLabel}
               </button>
             )}
