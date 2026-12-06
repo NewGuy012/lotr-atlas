@@ -313,6 +313,22 @@ input {
   overflow: hidden;
   border: 1.5px solid rgba(228, 186, 89, 0.45);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  transition: right 0.18s ease;
+}
+
+@media (min-width: 980px) {
+  .atlas-main.has-detail .map-controls {
+    right: 414px;
+  }
+
+  .atlas-main.has-active-route .codex-drawer,
+  .atlas-main.has-active-route .detail-drawer {
+    bottom: 204px;
+  }
+
+  .atlas-main.has-active-route.has-detail .map-controls {
+    right: 16px;
+  }
 }
 
 .map-ctrl-btn {
@@ -711,7 +727,7 @@ input {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  width: min(690px, calc(100vw - 120px));
+  width: min(690px, calc(100vw - 140px));
   z-index: 24;
   border-radius: 7px;
   padding: 11px 14px;

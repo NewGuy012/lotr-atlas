@@ -33,7 +33,7 @@ const LABEL_SIDE: Record<string, LabelSide> = {
   erebor: "top",
   laketown: "bottom",
   "dol-guldur": "bottom",
-  fangorn: "left",
+  fangorn: "right",
   isengard: "left",
   "amon-hen": "right",
   "helms-deep": "left",

@@ -66,13 +66,9 @@ export function App() {
   );
 
   const focusPoint = useCallback(
-    (pt: Point, minScale = 1.58, overrideHasDetail?: boolean, overrideHasRoute?: boolean) => {
+    (pt: Point, minScale = 1.58) => {
       const targetScale = Math.max(camera.scale, minScale);
-      flyToPoint(
-        pt,
-        targetScale,
-        getInsets(overrideHasDetail ?? Boolean(selection), overrideHasRoute ?? Boolean(activeRoute)),
-      );
+      flyToPoint(pt, targetScale, getInsets(Boolean(selection), Boolean(activeRoute)));
     },
     [camera.scale, flyToPoint, getInsets, selection, activeRoute],
   );
@@ -281,6 +277,14 @@ export function App() {
     resetView,
   ]);
 
+  const mainClassName = [
+    "atlas-main",
+    selection ? "has-detail" : "",
+    activeRoute ? "has-active-route" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className="app-shell">
       <TopBar
@@ -295,7 +299,7 @@ export function App() {
         onToggleAmbientFx={() => setAmbientFx((v) => !v)}
       />
 
-      <main className="atlas-main">
+      <main className={mainClassName}>
         <MiddleEarthMap
           svgRef={mapSvgRef}
           camera={camera}

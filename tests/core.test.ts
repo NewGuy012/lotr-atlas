@@ -1,4 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { App } from "../src/client/App.tsx";
+import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
+import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
+import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { MAP_HEIGHT, MAP_WIDTH } from "../src/client/data/geography.ts";
 import {
   BATTLE_BY_ID,
@@ -143,5 +149,69 @@ describe("Security headers & hash validation", () => {
     expect(parseHashSelection("#location/<script>")).toBeNull();
     expect(parseHashSelection("#unknown/rivendell")).toBeNull();
     expect(parseHashSelection("")).toBeNull();
+  });
+});
+
+describe("UI render integrity", () => {
+  test("renders App, CodexDrawer tabs, DetailDrawer variants, and RoutePlayer cleanly without inline styles", () => {
+    const appHtml = renderToStaticMarkup(createElement(App));
+    expect(appHtml).toContain("Middle-earth");
+    expect(appHtml).toContain("Minas Tirith");
+    expect(appHtml).toContain("Hobbiton");
+    expect(appHtml).not.toContain(' style="');
+
+    const noop = () => {};
+    for (const tab of ["locations", "characters", "battles", "routes"] as const) {
+      const codexHtml = renderToStaticMarkup(
+        createElement(CodexDrawer, {
+          open: true,
+          activeTab: tab,
+          searchQuery: "",
+          factionFilter: "all",
+          selection: null,
+          activeRouteId: null,
+          onFactionFilterChange: noop,
+          onSelect: noop,
+          onStartRoute: noop,
+          onClose: noop,
+        }),
+      );
+      expect(codexHtml.length).toBeGreaterThan(200);
+      expect(codexHtml).not.toContain(' style="');
+    }
+
+    for (const selection of [
+      { kind: "location", id: "minas-tirith" } as const,
+      { kind: "character", id: "aragorn" } as const,
+      { kind: "battle", id: "battle-pelennor" } as const,
+    ]) {
+      const detailHtml = renderToStaticMarkup(
+        createElement(DetailDrawer, {
+          selection,
+          onSelect: noop,
+          onFocusPoint: noop,
+          onStartRoute: noop,
+          onClose: noop,
+        }),
+      );
+      expect(detailHtml).toContain("folio-prose");
+      expect(detailHtml).not.toContain(' style="');
+    }
+
+    const routeHtml = renderToStaticMarkup(
+      createElement(RoutePlayer, {
+        route: ROUTES[0]!,
+        currentStep: 0,
+        isPlaying: false,
+        followCamera: true,
+        onTogglePlay: noop,
+        onStepTo: noop,
+        onToggleFollow: noop,
+        onInspectLocation: noop,
+        onClose: noop,
+      }),
+    );
+    expect(routeHtml).toContain("Stop 1 /");
+    expect(routeHtml).not.toContain(' style="');
   });
 });
