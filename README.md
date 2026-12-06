@@ -24,12 +24,12 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 
 ## Features
 
-- **Interactive Map** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, and animated Beacons of Gondor.
-- **Illustrated Lore & Codex** — Search and filter 21 cities, 16 figures, and 9 major battles, each with painted artwork and cross-linked Third Age history.
-- **War-Table Battles** — Command all 9 Third Age battles in real time with tactical pause, unit stances, global and targeted abilities, and full enemy briefings.
-- **Journeys & War Timeline** — Follow 6 classic routes across the map or watch the Fellowship parties move together from the Shire to Mount Doom.
-- **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
-- **Lenses, Palantíri & Secrets** — Switch to Moon-Letters or One Ring Wraith-World mode, peer into the 7 Palantíri, solve classic riddles, and uncover hidden map easter eggs.
+- 🗺️ **Interactive Map** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, and animated Beacons of Gondor.
+- 📖 **Illustrated Lore & Codex** — Search and filter 21 cities, 16 figures, and 9 major battles, each with painted artwork and cross-linked Third Age history.
+- ⚔️ **War-Table Battles** — Command all 9 Third Age battles in real time with tactical pause, unit stances, global and targeted abilities, and full enemy briefings.
+- 🧭 **Journeys & War Timeline** — Follow 6 classic routes across the map or watch the Fellowship parties move together from the Shire to Mount Doom.
+- 📜 **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
+- 🔮 **Lenses, Palantíri & Secrets** — Switch to Moon-Letters or One Ring Wraith-World mode, peer into the 7 Palantíri, solve classic riddles, and uncover hidden map easter eggs.
 
 ## Controls
 
