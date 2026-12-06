@@ -53,6 +53,7 @@ import type {
 } from "./data/types.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { MiddleEarthAudioEngine } from "./lib/audio.ts";
+import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import type { FocusInsets } from "./lib/camera.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
@@ -207,8 +208,9 @@ export function App() {
   const routeProgressRef = useRef(0);
   const followCameraRef = useRef(true);
   const audioRef = useRef<MiddleEarthAudioEngine | null>(null);
-  const eggTimersRef = useRef<Map<EasterEggId | "beacons-reset", number>>(new Map());
-  const beaconTimerRef = useRef<number | null>(null);
+  const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
+  const beaconControllerRef = useRef<BeaconSequenceController | null>(null);
+  const beaconCallbacksRef = useRef<BeaconSequenceCallbacks>({ setLitCount: () => {} });
   const toastTimerRef = useRef<number | null>(null);
 
   const [codexOpen, setCodexOpen] = useState(false);
@@ -278,7 +280,7 @@ export function App() {
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
 
   const scheduleKeyedTimer = useCallback(
-    (key: EasterEggId | "beacons-reset", fn: () => void, ms: number) => {
+    (key: EasterEggId, fn: () => void, ms: number) => {
       if (typeof window === "undefined") return;
       const prev = eggTimersRef.current.get(key);
       if (prev !== undefined) window.clearTimeout(prev);
@@ -310,7 +312,7 @@ export function App() {
     return () => {
       for (const id of eggTimersRef.current.values()) window.clearTimeout(id);
       eggTimersRef.current.clear();
-      if (beaconTimerRef.current !== null) window.clearInterval(beaconTimerRef.current);
+      beaconControllerRef.current?.dispose();
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       audioRef.current?.dispose();
     };
@@ -321,6 +323,7 @@ export function App() {
     camera,
     flyToPoint,
     followPoint,
+    cancelAnimation: cancelCameraAnimation,
     resetView,
     zoomBy,
     shouldIgnoreClick,
@@ -898,54 +901,67 @@ export function App() {
     flyToPoint(startNode.coords, 1.52, getInsetsRef.current(true, false, false), 520);
   }, [activeCampaignId, flyToPoint]);
 
-  // Interactive Beacons of Gondor chain sequence
-  const handleTriggerBeacons = useCallback(() => {
-    if (beaconTimerRef.current !== null) {
-      window.clearInterval(beaconTimerRef.current);
-      beaconTimerRef.current = null;
-    }
-
-    setAmbientFx(true);
-    let step = 1;
-    setBeaconLitCount(1);
-    audioRef.current?.playSfx("beacon", 0);
-    flyToPoint(
-      BEACON_STATIONS[0]!,
-      Math.max(cameraScaleRef.current, 1.62),
-      getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
-      520,
-    );
-    showToast("Minas Tirith Calls for Aid!", "Lighting the seven warning beacons of the White Mountains...");
-
-    beaconTimerRef.current = window.setInterval(() => {
-      step += 1;
-      if (step <= BEACON_STATIONS.length) {
-        setBeaconLitCount(step);
-        audioRef.current?.playSfx("beacon", step - 1);
-        const station = BEACON_STATIONS[step - 1];
-        if (station && (step === 4 || step === BEACON_STATIONS.length)) {
-          flyToPoint(
-            station,
-            Math.max(cameraScaleRef.current, 1.56),
-            getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
-            650,
-          );
-        }
-        if (step === BEACON_STATIONS.length) {
-          audioRef.current?.playSfx("rohan-horn");
-          showToast(
-            "The Beacons Are Lit!",
-            "From Amon Dîn to Halifirien—Rohan will answer Gondor's call.",
-          );
-          if (beaconTimerRef.current !== null) {
-            window.clearInterval(beaconTimerRef.current);
-            beaconTimerRef.current = null;
-          }
-          scheduleKeyedTimer("beacons-reset", () => setBeaconLitCount(0), 5200);
-        }
+  // Interactive Beacons of Gondor chain sequence (toggleable on/off)
+  beaconCallbacksRef.current = {
+    setLitCount: setBeaconLitCount,
+    onStart: () => {
+      setAmbientFx(true);
+      audioRef.current?.playSfx("beacon", 0);
+      flyToPoint(
+        BEACON_STATIONS[0]!,
+        Math.max(cameraScaleRef.current, 1.62),
+        getInsetsRef.current(
+          Boolean(selectionRef.current) || questOpen,
+          Boolean(activeRoute) || timelineOpen,
+        ),
+        520,
+      );
+      showToast(
+        "Minas Tirith Calls for Aid!",
+        "Lighting the seven warning beacons of the White Mountains...",
+      );
+    },
+    onStep: (step, total) => {
+      audioRef.current?.playSfx("beacon", step - 1);
+      const station = BEACON_STATIONS[step - 1];
+      if (station && (step === 4 || step === total)) {
+        flyToPoint(
+          station,
+          Math.max(cameraScaleRef.current, 1.56),
+          getInsetsRef.current(
+            Boolean(selectionRef.current) || questOpen,
+            Boolean(activeRoute) || timelineOpen,
+          ),
+          650,
+        );
       }
-    }, 360);
-  }, [flyToPoint, questOpen, activeRoute, timelineOpen, scheduleKeyedTimer, showToast]);
+    },
+    onComplete: () => {
+      audioRef.current?.playSfx("rohan-horn");
+      showToast(
+        "The Beacons Are Lit!",
+        "From Amon Dîn to Halifirien—Rohan will answer Gondor's call.",
+      );
+    },
+    onStop: () => {
+      cancelCameraAnimation();
+      audioRef.current?.playSfx("parchment");
+      setToast((prev) =>
+        prev &&
+        (prev.title === "Minas Tirith Calls for Aid!" || prev.title === "The Beacons Are Lit!")
+          ? null
+          : prev,
+      );
+    },
+  };
+
+  if (!beaconControllerRef.current) {
+    beaconControllerRef.current = createBeaconSequenceController(() => beaconCallbacksRef.current);
+  }
+
+  const handleTriggerBeacons = useCallback(() => {
+    beaconControllerRef.current?.toggle();
+  }, []);
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId) => {
@@ -995,7 +1011,7 @@ export function App() {
         } else if (next === "ring") {
           showToast(
             "The Wraith-World",
-            "You slip on the One Ring—Sauron's Lidless Eye turns toward your pointer.",
+            "You slip on the One Ring—Sauron's Lidless Eye and the Nazgûl close in on your pointer.",
             "crimson",
           );
         }
@@ -1265,6 +1281,8 @@ export function App() {
           setCodexOpen(false);
         } else if (showPalantiri) {
           setShowPalantiri(false);
+        } else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
+          beaconControllerRef.current?.stop(true);
         } else if (mapLens !== "parchment") {
           setMapLens("parchment");
         }
@@ -1312,6 +1330,7 @@ export function App() {
     activeRouteId,
     codexOpen,
     showPalantiri,
+    beaconLitCount,
     mapLens,
     activeRoute,
     handleTogglePlay,
@@ -1360,7 +1379,11 @@ export function App() {
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
         onToggleTopography={() => setShowTopography((v) => !v)}
-        onToggleAmbientFx={() => setAmbientFx((v) => !v)}
+        onToggleAmbientFx={() => {
+          const next = !ambientFx;
+          setAmbientFx(next);
+          if (!next) beaconControllerRef.current?.stop(false);
+        }}
         onToggleAudio={handleToggleAudio}
       />
 

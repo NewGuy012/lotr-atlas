@@ -96,7 +96,11 @@ export function AtlasToolsDock({
           className={`dock-tool-btn ${beaconsLighting ? "is-active is-beacons" : ""}`}
           aria-pressed={beaconsLighting}
           onClick={onTriggerBeacons}
-          title="Light the Beacons of Gondor (B)"
+          title={
+            beaconsLighting
+              ? "Extinguish the Beacons of Gondor (B)"
+              : "Light the Beacons of Gondor (B)"
+          }
         >
           <BeaconFlameIcon size={15} />
           <span className="dock-tool-label">Beacons</span>

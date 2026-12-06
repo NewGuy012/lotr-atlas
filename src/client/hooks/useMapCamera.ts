@@ -303,6 +303,7 @@ export function useMapCamera(
     camera,
     flyToPoint,
     followPoint,
+    cancelAnimation,
     resetView,
     zoomBy,
     shouldIgnoreClick,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
@@ -15,7 +15,6 @@ import {
   MOON_SECRET_PATHS,
   MORDOR_PLATEAU_PATH,
   MOUNTAIN_GLYPHS,
-  NAZGUL_POINTS,
   REGION_LABELS,
   RIVER_PATHS,
   SECRET_PUZZLE_COORDS,
@@ -52,7 +51,9 @@ import type {
 } from "../data/types.ts";
 import { type CameraState, clamp } from "../lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
+import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import { BattleSwordsIcon, CompassRose, LocationGlyph } from "./Heraldry.tsx";
+import { WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
 type LabelSide = "top" | "bottom" | "left" | "right";
 
@@ -230,6 +231,8 @@ export function MiddleEarthMap({
 }: MiddleEarthMapProps) {
   const [hoveredPinId, setHoveredPinId] = useState<string | null>(null);
   const [cursorMapPt, setCursorMapPt] = useState<Point | null>(null);
+  const [isWraithClose, setIsWraithClose] = useState(false);
+  const lastPointerClientRef = useRef<Point | null>(null);
 
   const svgTriggerProps = (label: string, action: () => void) => ({
     role: "button" as const,
@@ -309,38 +312,61 @@ export function MiddleEarthMap({
     });
   }, [questOverlay, pinScale]);
 
-  const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    handlers.onPointerMove(e);
-    if (lens === "ring" && svgRef.current) {
-      const rect = svgRef.current.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setCursorMapPt({
-          x: (e.clientX - rect.left - camera.x) / camera.scale,
-          y: (e.clientY - rect.top - camera.y) / camera.scale,
-        });
-      }
+  const isMoon = lens === "moon";
+  const isRing = lens === "ring";
+
+  const clientToMapPoint = useCallback(
+    (clientX: number, clientY: number, cam: CameraState): Point | null => {
+      const svg = svgRef.current;
+      if (!svg) return null;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return {
+        x: (clientX - rect.left - cam.x) / cam.scale,
+        y: (clientY - rect.top - cam.y) / cam.scale,
+      };
+    },
+    [svgRef],
+  );
+
+  useEffect(() => {
+    if (!isRing) {
+      setCursorMapPt(null);
+      setIsWraithClose(false);
+      return;
+    }
+    const lastClient = lastPointerClientRef.current;
+    if (lastClient) {
+      const mapped = clientToMapPoint(lastClient.x, lastClient.y, camera);
+      if (mapped) setCursorMapPt(mapped);
+    }
+  }, [isRing, camera, clientToMapPoint]);
+
+  const recordPointer = (clientX: number, clientY: number) => {
+    lastPointerClientRef.current = { x: clientX, y: clientY };
+    if (isRing) {
+      const mapped = clientToMapPoint(clientX, clientY, camera);
+      if (mapped) setCursorMapPt(mapped);
     }
   };
 
-  // Compute Eye of Sauron gaze geometry for One Ring mode
-  const eyeOrigin = { x: 1236, y: 702 };
-  const eyeTarget = cursorMapPt ?? { x: 432, y: 344 };
-  const edx = eyeTarget.x - eyeOrigin.x;
-  const edy = eyeTarget.y - eyeOrigin.y;
-  const edist = Math.hypot(edx, edy) || 1;
-  const eux = edx / edist;
-  const euy = edy / edist;
-  const beamLen = clamp(edist, 90, 960);
-  const beamEndX = eyeOrigin.x + eux * beamLen;
-  const beamEndY = eyeOrigin.y + euy * beamLen;
-  const perpX = -euy * 54;
-  const perpY = eux * 54;
-  const gazeConePoints = `${eyeOrigin.x},${eyeOrigin.y} ${(beamEndX + perpX).toFixed(1)},${(beamEndY + perpY).toFixed(1)} ${(beamEndX - perpX).toFixed(1)},${(beamEndY - perpY).toFixed(1)}`;
-  const eyePupilDx = eux * 4.5;
-  const eyePupilDy = euy * 2.1;
+  const handleSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    handlers.onPointerDown(e);
+    recordPointer(e.clientX, e.clientY);
+  };
 
-  const isMoon = lens === "moon";
-  const isRing = lens === "ring";
+  const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    handlers.onPointerMove(e);
+    recordPointer(e.clientX, e.clientY);
+  };
+
+  const handleSvgPointerLeave = () => {
+    lastPointerClientRef.current = null;
+  };
+
+  const eyeOrigin = { x: 1236, y: 702 };
+  const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
+
   const baseFill = isMoon ? "url(#parchment-moon)" : "url(#parchment-base)";
   const seaFill = isMoon ? "url(#sea-moon)" : "url(#sea-wash)";
 
@@ -360,10 +386,11 @@ export function MiddleEarthMap({
         className="map-svg"
         role="img"
         aria-label="Interactive Third Age Map of Middle-earth"
-        onPointerDown={handlers.onPointerDown}
+        onPointerDown={handleSvgPointerDown}
         onPointerMove={handleSvgPointerMove}
         onPointerUp={handlers.onPointerUp}
         onPointerCancel={handlers.onPointerCancel}
+        onPointerLeave={handleSvgPointerLeave}
       >
         <defs>
           <radialGradient id="parchment-base" cx="52%" cy="48%" r="74%">
@@ -1071,7 +1098,12 @@ export function MiddleEarthMap({
                     key={pt.name}
                     transform={`translate(${pt.x} ${pt.y})`}
                     className="beacon-hit"
-                    {...svgTriggerProps(`Light the Beacons of Gondor (${pt.name})`, onTriggerBeacons)}
+                    {...svgTriggerProps(
+                      effectiveLitBeacons > 0
+                        ? `Extinguish the Beacons of Gondor (${pt.name})`
+                        : `Light the Beacons of Gondor (${pt.name})`,
+                      onTriggerBeacons,
+                    )}
                   >
                     <circle r="8" fill="transparent" />
                     {isLit && (
@@ -1342,43 +1374,14 @@ export function MiddleEarthMap({
             </g>
           </g>
 
-          {/* One Ring Wraith-World Layer: Eye of Sauron & Nazgûl Sightings */}
+          {/* One Ring Wraith-World Layer: Eye of Sauron & Closing Nazgûl Pursuit */}
           {isRing && (
-            <g className="wraith-world-layer" pointerEvents="none">
-              <polygon points={gazeConePoints} fill="url(#gaze-beam)" />
-
-              {NAZGUL_POINTS.map((wraith) => (
-                <g
-                  key={wraith.id}
-                  transform={`translate(${wraith.x} ${wraith.y}) scale(${pinScale})`}
-                  className="nazgul-wraith"
-                >
-                  <circle r="11" fill="#1a0909" fillOpacity="0.65" stroke="#df3f28" strokeWidth="1.2" className="pin-pulse-ring" />
-                  <path d="M0 -6 L4.5 4 L0 2 L-4.5 4 Z" fill="#f7ebe4" stroke="#8a1a11" strokeWidth="0.9" />
-                  <text y="-10" textAnchor="middle" className="nazgul-label">
-                    {wraith.label}
-                  </text>
-                </g>
-              ))}
-
-              {/* The Lidless Eye of Sauron atop Barad-dûr tracking the cursor */}
-              <g transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}>
-                <circle r="24" fill="url(#eye-corona)" className="eye-corona-pulse" />
-                <path
-                  d="M -14 0 C -7 -9, 7 -9, 14 0 C 7 9, -7 9, -14 0 Z"
-                  fill="#ff922b"
-                  stroke="#3b0904"
-                  strokeWidth="1.4"
-                />
-                <ellipse
-                  cx={eyePupilDx}
-                  cy={eyePupilDy}
-                  rx="2.3"
-                  ry="6.6"
-                  fill="#170403"
-                />
-              </g>
-            </g>
+            <WraithWorldLayer
+              eyeOrigin={eyeOrigin}
+              eyeTarget={eyeTarget}
+              pinScale={pinScale}
+              onThreatChange={setIsWraithClose}
+            />
           )}
 
           {/* Synchronized War of the Ring Timeline Overlay */}
@@ -2017,7 +2020,12 @@ export function MiddleEarthMap({
         </g>
       </svg>
 
-      {isRing && <div className="ring-vignette" aria-hidden="true" />}
+      {isRing && (
+        <div
+          className={`ring-vignette ${isWraithClose ? "is-close" : ""}`}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Bottom-center map navigation controls */}
       <div className="map-controls" role="group" aria-label="Map zoom controls">
