@@ -39,33 +39,34 @@ export function TimelineBar({
     >
       <div className="timeline-inner">
         <div className="timeline-top-row">
-          <div className="timeline-title-block">
+          <div className="timeline-title-meta">
             <span className="timeline-era-pill">War of the Ring</span>
             <h2 className="timeline-date-heading">{snapshot.dateLabel}</h2>
-            <p className="timeline-headline">{snapshot.headline}</p>
           </div>
 
           <div className="timeline-transport">
-            <button
-              type="button"
-              className="btn-primary transport-play"
-              onClick={onTogglePlay}
-            >
-              {isPlaying ? "Pause" : snapshot.day >= TIMELINE_MAX_DAY - 0.1 ? "Replay" : "Play"}
-            </button>
+            <div className="timeline-playback-cluster">
+              <button
+                type="button"
+                className="btn-primary transport-play"
+                onClick={onTogglePlay}
+              >
+                {isPlaying ? "Pause" : snapshot.day >= TIMELINE_MAX_DAY - 0.1 ? "Replay" : "Play"}
+              </button>
 
-            <div className="timeline-speed-group" role="group" aria-label="Playback speed">
-              {SPEEDS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`timeline-speed-btn ${speed === s ? "is-active" : ""}`}
-                  aria-pressed={speed === s}
-                  onClick={() => onChangeSpeed(s)}
-                >
-                  {s}×
-                </button>
-              ))}
+              <div className="timeline-speed-group" role="group" aria-label="Playback speed">
+                {SPEEDS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className={`timeline-speed-btn ${speed === s ? "is-active" : ""}`}
+                    aria-pressed={speed === s}
+                    onClick={() => onChangeSpeed(s)}
+                  >
+                    {s}×
+                  </button>
+                ))}
+              </div>
             </div>
 
             {milestone?.battleId && (
@@ -99,7 +100,11 @@ export function TimelineBar({
           </div>
         </div>
 
-        <div className="timeline-scrubber-row">
+        <div className="timeline-chronicle-card">
+          <p className="timeline-headline" title={snapshot.headline}>
+            {snapshot.headline}
+          </p>
+
           <label className="sr-only" htmlFor="war-timeline-range">
             Chronicle calendar date
           </label>
@@ -127,7 +132,7 @@ export function TimelineBar({
                   title={`${m.label}: ${m.title}`}
                 >
                   <span className="milestone-date">{m.label}</span>
-                  <span className="milestone-name">{m.title}</span>
+                  <span className="milestone-name">{m.shortTitle ?? m.title}</span>
                 </button>
               );
             })}
@@ -140,9 +145,12 @@ export function TimelineBar({
             className={`party-pill party-all ${focusParty === "all" ? "is-active" : ""}`}
             aria-pressed={focusParty === "all"}
             onClick={() => onFocusParty("all")}
+            title="Show all Fellowship parties across Middle-earth"
           >
-            <span className="party-pill-head">All Middle-earth</span>
-            <span className="party-pill-note">Full continental theater</span>
+            <span className="party-pill-head">
+              <span className="party-pill-name">All Middle-earth</span>
+            </span>
+            <span className="party-overview-sub">Full theater</span>
           </button>
 
           {snapshot.parties.map((p) => {
@@ -156,14 +164,14 @@ export function TimelineBar({
                 onClick={() => onFocusParty(active ? "all" : p.id)}
               >
                 <span className="party-pill-head">
-                  <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <svg className="party-pill-dot" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                     <circle cx="5" cy="5" r="4.2" fill={p.color} stroke="#2a1a0e" strokeWidth="1" />
                   </svg>
-                  <span>{p.name}</span>
+                  <span className="party-pill-name">{p.name}</span>
                   {p.status === "fallen" && <span className="party-status-tag">Abyss</span>}
                   {p.status === "captive" && <span className="party-status-tag">Captive</span>}
                 </span>
-                <span className="party-pill-note">{p.note}</span>
+                <span className="party-pill-note" title={p.note}>{p.note}</span>
               </button>
             );
           })}

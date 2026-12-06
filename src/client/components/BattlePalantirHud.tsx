@@ -322,7 +322,7 @@ export function BattlePalantirHud({
                       disabled={!isPlaying || !ability.ready}
                       className={`battle-ability-btn ${isActive ? "is-active" : ""} ${onCooldown ? "is-cooldown" : ""}`}
                       onClick={() => onActivateAbility(ability.id)}
-                      title={`${ability.description} (${ability.cooldownSec}s cooldown)`}
+                      title={`${ability.label} — ${ability.description} (${ability.cooldownSec}s cooldown)`}
                     >
                       <span className="ability-btn-head">
                         <span className="ability-hotkey">[{ability.hotkey}]</span>
@@ -351,7 +351,7 @@ export function BattlePalantirHud({
                       aria-pressed={isAiming}
                       className={`battle-ability-btn is-power ${isAiming ? "is-aiming" : ""} ${onCooldown ? "is-cooldown" : ""}`}
                       onClick={() => onTriggerPower(power.id)}
-                      title={`${power.description} Click battlefield to cast, or press again to auto-cast (${power.cooldownSec}s cooldown).`}
+                      title={`${power.label} — ${power.description} Click battlefield to cast, or press again to auto-cast (${power.cooldownSec}s cooldown).`}
                     >
                       <span className="ability-btn-head">
                         <span className="ability-hotkey">[{power.hotkey}]</span>

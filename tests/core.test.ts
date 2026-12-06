@@ -377,6 +377,14 @@ describe("UI render integrity", () => {
         onSelectEntity: noop,
         onClose: noop,
       }),
+      "timeline-top-row",
+      "timeline-title-meta",
+      "timeline-playback-cluster",
+      "timeline-chronicle-card",
+      "timeline-headline",
+      "party-overview-sub",
+      "party-pill-name",
+      "Weathertop",
       "Mar 15, T.A. 3019",
       "Frodo &amp; Sam",
     );
@@ -501,6 +509,24 @@ describe("UI render integrity", () => {
       );
     }
 
+    const dockCollapsedIdle = expectCleanMarkup(
+      createElement(AtlasToolsDock, {
+        lens: "parchment",
+        beaconsLighting: false,
+        showPalantiri: false,
+        solvedRiddles: new Set<RiddlePuzzleId>(),
+        onToggleLens: noop,
+        onTriggerBeacons: noop,
+        onTogglePalantiri: noop,
+        onOpenRiddle: noop,
+      }),
+      "atlas-tools-dock",
+      "tools-dock-trigger",
+      "Lenses &amp; Secrets",
+      'aria-expanded="false"',
+    );
+    expect(dockCollapsedIdle).not.toContain("tools-dropdown-menu");
+
     expectCleanMarkup(
       createElement(AtlasToolsDock, {
         lens: "moon",
@@ -512,9 +538,30 @@ describe("UI render integrity", () => {
         onTogglePalantiri: noop,
         onOpenRiddle: noop,
       }),
-      "atlas-tools-dock",
+      "is-active is-moon",
+      "Moon",
+      "+2",
+    );
+
+    expectCleanMarkup(
+      createElement(AtlasToolsDock, {
+        lens: "moon",
+        beaconsLighting: true,
+        showPalantiri: true,
+        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
+        defaultOpen: true,
+        onToggleLens: noop,
+        onTriggerBeacons: noop,
+        onTogglePalantiri: noop,
+        onOpenRiddle: noop,
+      }),
+      "tools-dropdown-menu",
+      'aria-expanded="true"',
       "Extinguish the Beacons of Gondor (B)",
-      "Palantír",
+      "Palantíri Network",
+      "Doors of Durin",
+      "Riddles in the Dark",
+      "Opened",
       "1/2",
     );
     expectCleanMarkup(
@@ -523,12 +570,15 @@ describe("UI render integrity", () => {
         beaconsLighting: false,
         showPalantiri: false,
         solvedRiddles: new Set<RiddlePuzzleId>(),
+        defaultOpen: true,
         onToggleLens: noop,
         onTriggerBeacons: noop,
         onTogglePalantiri: noop,
         onOpenRiddle: noop,
       }),
       "Light the Beacons of Gondor (B)",
+      "Locked",
+      "0/2",
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };

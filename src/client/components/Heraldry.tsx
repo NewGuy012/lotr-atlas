@@ -291,6 +291,48 @@ export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.85" />
+      <path
+        d="M10 2.5L11.5 8.5L17.5 10L11.5 11.5L10 17.5L8.5 11.5L2.5 10L8.5 8.5L10 2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ChevronDownIcon({
+  size = 12,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <path
+        d="M4 6l4 4 4-4"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CompassRose({
   x,
   y,

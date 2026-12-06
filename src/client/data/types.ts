@@ -137,6 +137,7 @@ export interface TimelineMilestone {
   day: number;
   label: string;
   title: string;
+  shortTitle?: string;
   kind: TimelineEventKind;
   battleId?: string;
   locationId?: string;
