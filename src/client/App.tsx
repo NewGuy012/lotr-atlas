@@ -47,12 +47,10 @@ import type {
   QuestStats,
   RiddlePuzzleId,
   Selection,
-  SoundEffectKind,
   TimelinePartyId,
   TimelineSpeed,
 } from "./data/types.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
-import { MiddleEarthAudioEngine } from "./lib/audio.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import type { FocusInsets } from "./lib/camera.ts";
 import { interpolateStops } from "./lib/route.ts";
@@ -70,14 +68,12 @@ const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark
 
 interface EasterEggSpec {
   durationMs: number;
-  sfx: SoundEffectKind;
   toast?: [title: string, message: string, tone?: AtlasToast["tone"]];
 }
 
 const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   ship: {
     durationMs: 3800,
-    sfx: "ship",
     toast: [
       "White Ship of Mithlond",
       "A swan-ship slips from Círdan's pier along the Straight Road into Belegaer.",
@@ -86,7 +82,6 @@ const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   },
   volcano: {
     durationMs: 2100,
-    sfx: "volcano",
     toast: [
       "Orodruin Roars!",
       "Ash and molten embers burst above the Cracks of Doom in Gorgoroth.",
@@ -95,17 +90,14 @@ const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   },
   smoke: {
     durationMs: 2400,
-    sfx: "smoke",
     toast: ["Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door."],
   },
   eagles: {
     durationMs: 3200,
-    sfx: "eagles",
     toast: ["The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains."],
   },
   morgul: {
     durationMs: 2600,
-    sfx: "morgul-beam",
     toast: [
       "Minas Morgul Corpselight",
       "A livid green beam pierces the clouds above Ephel Dúath as the Witch-king rides to war.",
@@ -114,7 +106,6 @@ const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   },
   leaves: {
     durationMs: 3200,
-    sfx: "mallorn-leaves",
     toast: [
       "Golden Wood of Lórien",
       "Sunlit mallorn leaves drift on silver wind over Caras Galadhon and the Anduin.",
@@ -123,7 +114,6 @@ const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   },
   flood: {
     durationMs: 2800,
-    sfx: "ent-flood",
     toast: [
       "The Ents Break the Dams!",
       "White floodwaters of the Isen surge through Nan Curunír to drown Orthanc's furnaces.",
@@ -132,14 +122,13 @@ const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
   },
   dragon: {
     durationMs: 3000,
-    sfx: "smaug-smoke",
     toast: [
       "Smoke Over Erebor",
       "Golden sparks and curling dragon-smoke drift from the ancient gate of the Lonely Mountain.",
       "crimson",
     ],
   },
-  compass: { durationMs: 950, sfx: "compass" },
+  compass: { durationMs: 950 },
 };
 
 function isReloadNavigation(): boolean {
@@ -207,7 +196,6 @@ export function App() {
   const followScaleRef = useRef<number | null>(null);
   const routeProgressRef = useRef(0);
   const followCameraRef = useRef(true);
-  const audioRef = useRef<MiddleEarthAudioEngine | null>(null);
   const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
   const beaconControllerRef = useRef<BeaconSequenceController | null>(null);
   const beaconCallbacksRef = useRef<BeaconSequenceCallbacks>({ setLitCount: () => {} });
@@ -221,7 +209,6 @@ export function App() {
   const [showBattles, setShowBattles] = useState(true);
   const [ambientFx, setAmbientFx] = useState(true);
   const [mapLens, setMapLens] = useState<MapLens>("parchment");
-  const [audioEnabled, setAudioEnabled] = useState(false);
   const [toast, setToast] = useState<AtlasToast | null>(null);
 
   const [selection, setSelection] = useState<Selection>(() => {
@@ -314,7 +301,6 @@ export function App() {
       eggTimersRef.current.clear();
       beaconControllerRef.current?.dispose();
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      audioRef.current?.dispose();
     };
   }, []);
 
@@ -346,34 +332,6 @@ export function App() {
 
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
-
-  // Update optional procedural audio soundscape when camera center or map lens shifts
-  useEffect(() => {
-    if (!audioEnabled || !audioRef.current) return;
-    const centerPoint: Point = {
-      x: (viewport.width / 2 - camera.x) / camera.scale,
-      y: (viewport.height / 2 - camera.y) / camera.scale,
-    };
-    audioRef.current.updateEnvironment(centerPoint, mapLens);
-  }, [audioEnabled, camera.x, camera.y, camera.scale, viewport.width, viewport.height, mapLens]);
-
-  const handleToggleAudio = useCallback(async () => {
-    if (!audioRef.current) {
-      audioRef.current = new MiddleEarthAudioEngine();
-    }
-    const next = !audioEnabled;
-    setAudioEnabled(next);
-    await audioRef.current.setEnabled(next);
-    if (next) {
-      const centerPoint: Point = {
-        x: (viewport.width / 2 - camera.x) / camera.scale,
-        y: (viewport.height / 2 - camera.y) / camera.scale,
-      };
-      audioRef.current.updateEnvironment(centerPoint, mapLens);
-      audioRef.current.playSfx("parchment");
-      showToast("Ambient Soundscape On", "Pan across realms to hear Middle-earth shift around you.");
-    }
-  }, [audioEnabled, viewport.width, viewport.height, camera.x, camera.y, camera.scale, mapLens, showToast]);
 
   const activeRoute = useMemo(
     () => (activeRouteId ? ROUTE_BY_ID.get(activeRouteId) ?? null : null),
@@ -463,7 +421,6 @@ export function App() {
       setSelection(next);
       if (!next) return;
 
-      audioRef.current?.playSfx("parchment");
       const hadBottomBar = Boolean(activeRoute) || timelineOpen;
       closeModes("selection");
 
@@ -531,7 +488,6 @@ export function App() {
 
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
-      audioRef.current?.playSfx("parchment");
       if (codexOpen && activeTab === tab) {
         setCodexOpen(false);
       } else {
@@ -544,7 +500,6 @@ export function App() {
   );
 
   const handleToggleTimeline = useCallback(() => {
-    audioRef.current?.playSfx("parchment");
     if (timelineOpen) {
       setTimelinePlaying(false);
       setTimelineOpen(false);
@@ -564,7 +519,6 @@ export function App() {
   }, [timelineOpen, closeModes, resetView]);
 
   const handleToggleQuest = useCallback(() => {
-    audioRef.current?.playSfx("parchment");
     if (questOpen) {
       setQuestOpen(false);
       return;
@@ -601,7 +555,6 @@ export function App() {
     (routeId: string) => {
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
-      audioRef.current?.playSfx("parchment");
       closeModes("route");
       setActiveRouteId(route.id);
       routeProgressRef.current = 0;
@@ -704,10 +657,8 @@ export function App() {
 
       if (prevDay < 164 && nextDay >= 164 && lastCrossedMilestoneDayRef.current < 164) {
         lastCrossedMilestoneDayRef.current = 164;
-        audioRef.current?.playSfx("beacon", 4);
       } else if (prevDay < 182 && nextDay >= 182 && lastCrossedMilestoneDayRef.current < 182) {
         lastCrossedMilestoneDayRef.current = 182;
-        audioRef.current?.playSfx("ending-victory");
       }
 
       if (focusPartyRef.current !== "all") {
@@ -782,7 +733,6 @@ export function App() {
       if (nextCampaignId === activeCampaignId) return;
       setHoveredChoiceId(null);
       setActiveCampaignId(nextCampaignId);
-      audioRef.current?.playSfx("parchment");
       const meta = QUEST_CAMPAIGNS[nextCampaignId];
       const nextProgress = questProgressByCampaign[nextCampaignId];
       const node =
