@@ -55,6 +55,7 @@ export function DetailDrawer({
   onClose,
 }: DetailDrawerProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const detailBodyRef = useRef<HTMLDivElement | null>(null);
   const plateTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
@@ -62,6 +63,12 @@ export function DetailDrawer({
   useEffect(() => {
     setLightboxOpen(false);
   }, [selectionKey]);
+
+  useEffect(() => {
+    if (detailBodyRef.current) {
+      detailBodyRef.current.scrollTop = 0;
+    }
+  }, [selection]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -253,7 +260,7 @@ export function DetailDrawer({
           </button>
         </div>
 
-        <div className="detail-body">
+        <div ref={detailBodyRef} className="detail-body">
           {vm.illustration && (
             <figure className={`folio-plate is-${vm.illustration.framing}`}>
               <button
