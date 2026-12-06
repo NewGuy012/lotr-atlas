@@ -332,16 +332,25 @@ export type SoundEffectKind =
   | "gate-impact";
 
 export type BattleSide = "free" | "shadow";
-export type BattleFactionTag = "gondor" | "rohan" | "shadow";
-export type BattleArchetype = "infantry" | "archers" | "cavalry" | "troll";
+export type BattleFactionTag =
+  | "gondor"
+  | "rohan"
+  | "elves"
+  | "dwarves"
+  | "free-peoples"
+  | "shadow";
+export type BattleArchetype = "infantry" | "archers" | "cavalry" | "heavy";
 export type BattleAbilityId = "horn" | "shield-wall";
 export type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
 export type BattleSpeed = 1 | 2;
+export type BattleObjectiveMode = "defend" | "assault" | "survive";
+export type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
 
 export type BattleOrder =
   | { kind: "hold" }
   | { kind: "move"; target: Point }
-  | { kind: "attack"; targetId: string };
+  | { kind: "attack"; targetId: string }
+  | { kind: "attack-objective" };
 
 export interface BattleCompany {
   id: string;
@@ -396,10 +405,17 @@ export interface BattleAbilityState {
   label: string;
   hotkey: "1" | "2";
   description: string;
+  banner: string;
   durationSec: number;
   cooldownSec: number;
   activeRemainingSec: number;
   cooldownRemainingSec: number;
+}
+
+export interface BattleAbilityOverride {
+  label: string;
+  description: string;
+  banner: string;
 }
 
 export interface BattleCompanySpawn {
@@ -414,6 +430,40 @@ export interface BattleCompanySpawn {
   facing: number;
   hpScale?: number;
   soldiers?: number;
+  initialTarget?: Point;
+}
+
+export interface BattleObjective {
+  mode: BattleObjectiveMode;
+  label: string;
+  x: number;
+  y: number;
+  radius: number;
+  maxHp?: number;
+  surviveSec?: number;
+}
+
+export interface BattleWallArc {
+  points: Point[];
+  dashed?: boolean;
+  fill?: "west" | "east" | "closed";
+}
+
+export interface BattleTerrainLabel {
+  text: string;
+  x: number;
+  y: number;
+  rotate?: number;
+  tone?: "ink" | "water";
+}
+
+export interface BattleTerrainSpec {
+  theme: BattleTerrainTheme;
+  waterPolys?: Point[][];
+  wallArcs?: BattleWallArc[];
+  roads?: Point[][];
+  contours?: Point[][];
+  labels?: BattleTerrainLabel[];
 }
 
 export interface BattleScenario {
@@ -428,20 +478,14 @@ export interface BattleScenario {
   defeatTitle: string;
   defeatEpilogue: string;
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
-  gate: { label: string; x: number; y: number; radius: number; maxHp: number };
+  objective: BattleObjective;
   phase2TriggerSec: number;
   phase2EarlyKillSec: number;
   phase2Banner: string;
+  abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
-  landmarks: {
-    wallArc: Point[];
-    causeway: Point[];
-    rammasArc: Point[];
-    anduinShore: Point[];
-    osgiliathFord: Point;
-    hillContoures: Point[][];
-  };
+  terrain: BattleTerrainSpec;
 }
 
 export interface BattleStatsSummary {
@@ -457,8 +501,8 @@ export interface BattleState {
   paused: boolean;
   speed: BattleSpeed;
   elapsedSec: number;
-  gateHp: number;
-  gateMaxHp: number;
+  objectiveHp: number;
+  objectiveMaxHp: number;
   phase2Triggered: boolean;
   bannerText: string | null;
   bannerTimerSec: number;

@@ -80,7 +80,7 @@ export function BattleModal({
   const onPlaySfxRef = useRef(onPlaySfx);
   onPlaySfxRef.current = onPlaySfx;
 
-  const [hud, setHud] = useState<BattleHudSnapshot>(() => extractBattleHud(simRef.current));
+  const [hud, setHud] = useState<BattleHudSnapshot>(() => extractBattleHud(simRef.current, scenario));
   const [tapMoveMode, setTapMoveMode] = useState(false);
 
   const flushSfx = useCallback(() => {
@@ -108,9 +108,9 @@ export function BattleModal({
 
   const syncHudAndDraw = useCallback(() => {
     flushSfx();
-    setHud(extractBattleHud(simRef.current));
+    setHud(extractBattleHud(simRef.current, scenario));
     drawFrame();
-  }, [drawFrame, flushSfx]);
+  }, [drawFrame, flushSfx, scenario]);
 
   const resetBattle = useCallback(
     (autoStart = false) => {
@@ -173,7 +173,7 @@ export function BattleModal({
         state.phase !== prevPhase || state.phase2Triggered !== prevPhase2;
       if (phaseChanged || now - lastHudSync >= 100) {
         lastHudSync = now;
-        setHud(extractBattleHud(state));
+        setHud(extractBattleHud(state, scenario));
       }
 
       frameId = requestAnimationFrame(tick);
@@ -414,18 +414,18 @@ export function BattleModal({
           </div>
 
           <div className="battle-metrics">
-            <div className="battle-gate-meter" title="Integrity of Minas Tirith's Great Gate">
+            <div className="battle-gate-meter" title={hud.objectiveLabel}>
               <div className="battle-gate-labels">
-                <span>Great Gate</span>
+                <span>{hud.objectiveLabel}</span>
                 <span>
-                  {hud.gateHp} / {hud.gateMaxHp}
+                  {hud.objectiveHp} / {hud.objectiveMaxHp}
                 </span>
               </div>
               <progress
                 className="battle-gate-progress"
-                value={hud.gateHp}
-                max={hud.gateMaxHp}
-                aria-label="Great Gate integrity"
+                value={hud.objectiveHp}
+                max={hud.objectiveMaxHp}
+                aria-label={`${hud.objectiveLabel} integrity`}
               />
             </div>
 
@@ -572,9 +572,9 @@ export function BattleModal({
                     <dd>{formatClock(hud.elapsedSec)}</dd>
                   </div>
                   <div>
-                    <dt>Great Gate</dt>
+                    <dt>{hud.objectiveLabel}</dt>
                     <dd>
-                      {hud.gateHp} / {hud.gateMaxHp} HP
+                      {hud.objectiveHp} / {hud.objectiveMaxHp} HP
                     </dd>
                   </div>
                   <div>

@@ -928,9 +928,9 @@ describe("Pelennor Fields tactical RTS simulation", () => {
 
   test("archetype counters, Shield Wall, Horn of the Mark, Phase 2 reinforcements, and end states work", () => {
     expect(getArchetypeMultiplier("cavalry", "archers")).toBeGreaterThan(1.4);
-    expect(getArchetypeMultiplier("archers", "troll")).toBeGreaterThan(1.3);
+    expect(getArchetypeMultiplier("archers", "heavy")).toBeGreaterThan(1.3);
     expect(getArchetypeMultiplier("infantry", "cavalry")).toBeGreaterThan(1.2);
-    expect(getArchetypeMultiplier("troll", "infantry")).toBeGreaterThan(1.2);
+    expect(getArchetypeMultiplier("heavy", "infantry")).toBeGreaterThan(1.2);
 
     // Shield Wall mitigates damage to Free Peoples infantry during real clash
     const baseline = createBattleState(PELENNOR_SCENARIO);
@@ -973,7 +973,7 @@ describe("Pelennor Fields tactical RTS simulation", () => {
     expect(drainPendingSfx(shielded)).toContain("ending-victory");
 
     // Defeat when Great Gate falls
-    baseline.gateHp = 0;
+    baseline.objectiveHp = 0;
     stepBattleState(baseline, 0.05, PELENNOR_SCENARIO);
     expect(baseline.phase).toBe("defeat");
     expect(drainPendingSfx(baseline)).toContain("ending-shadow");
