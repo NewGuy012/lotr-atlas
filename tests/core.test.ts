@@ -14,6 +14,7 @@ import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
+import { TopBar } from "../src/client/components/TopBar.tsx";
 import {
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
@@ -293,7 +294,66 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
 describe("UI render integrity", () => {
   test("renders all views, drawers, modals, and map lenses cleanly without inline styles", () => {
     const noop = () => {};
-    expectCleanMarkup(createElement(App), "Middle-earth", "Minas Tirith", "Hobbiton", "Terrain", "Battle", "MILES");
+    expectCleanMarkup(
+      createElement(App),
+      "Middle-earth",
+      "Minas Tirith",
+      "Hobbiton",
+      "Timeline",
+      "Quest",
+      "Battle",
+      "Lore Codex",
+      "Map layer settings",
+      "map-bottom-dock",
+      "Secrets",
+      "MILES",
+    );
+
+    const topBarBase = {
+      timelineOpen: false,
+      questOpen: false,
+      battleOpen: false,
+      searchQuery: "",
+      showBattles: true,
+      showTopography: true,
+      ambientFx: true,
+      onGoHome: noop,
+      onToggleTimeline: noop,
+      onToggleQuest: noop,
+      onToggleBattle: noop,
+      onSearchChange: noop,
+      onToggleBattles: noop,
+      onToggleTopography: noop,
+      onToggleAmbientFx: noop,
+    };
+    const topBarCollapsed = expectCleanMarkup(
+      createElement(TopBar, topBarBase),
+      "top-bar",
+      "experience-tabs",
+      "search-field",
+      "layer-settings-trigger",
+      'aria-expanded="false"',
+    );
+    expect(topBarCollapsed).not.toContain("layer-settings-menu");
+    expect(topBarCollapsed).not.toContain("codex-tabs");
+    expect(topBarCollapsed).not.toContain("Cities");
+
+    expectCleanMarkup(
+      createElement(TopBar, { ...topBarBase, defaultLayersOpen: true }),
+      "layer-settings-menu",
+      'aria-expanded="true"',
+      "Map Layers",
+      "Terrain",
+      "Battles",
+      "Beacons",
+      "3/3",
+    );
+    expectCleanMarkup(
+      createElement(TopBar, { ...topBarBase, showBattles: false, defaultLayersOpen: true }),
+      "has-modified",
+      "2/3",
+      "Off",
+    );
 
     const codexBase = {
       open: true,
@@ -301,17 +361,31 @@ describe("UI render integrity", () => {
       factionFilter: "all" as const,
       selection: null,
       activeRouteId: null,
+      onSelectTab: noop,
       onFactionFilterChange: noop,
       onSelect: noop,
       onStartRoute: noop,
       onClose: noop,
     };
     for (const activeTab of ["locations", "characters", "battles", "routes"] as const) {
-      expect(expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab })).length).toBeGreaterThan(200);
+      expectCleanMarkup(
+        createElement(CodexDrawer, { ...codexBase, activeTab }),
+        "codex-drawer-header",
+        "codex-tabs",
+        "Cities",
+        "Characters",
+        "Battles",
+        "Routes",
+      );
     }
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "characters", searchQuery: "Eldarion" }),
       "Aragorn II Elessar",
+    );
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }),
+      "Matches in other chapters:",
+      "Characters (1)",
     );
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onStartRoute: noop, onClose: noop };
@@ -487,7 +561,8 @@ describe("UI render integrity", () => {
       }),
       "atlas-tools-dock",
       "tools-dock-trigger",
-      "Lenses &amp; Secrets",
+      "Secrets &amp; Lenses",
+      ">Secrets<",
       'aria-expanded="false"',
     );
     expect(dockCollapsedIdle).not.toContain("tools-dropdown-menu");

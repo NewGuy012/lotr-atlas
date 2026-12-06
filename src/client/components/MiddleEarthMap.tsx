@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
@@ -430,6 +430,7 @@ interface MiddleEarthMapProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetView: () => void;
+  bottomTools?: ReactNode;
   handlers: {
     onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => void;
     onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => void;
@@ -469,6 +470,7 @@ export function MiddleEarthMap({
   onZoomIn,
   onZoomOut,
   onResetView,
+  bottomTools,
   handlers,
 }: MiddleEarthMapProps) {
   const [hoveredPinId, setHoveredPinId] = useState<string | null>(null);
@@ -1980,22 +1982,25 @@ export function MiddleEarthMap({
         />
       )}
 
-      {/* Bottom-center map navigation controls */}
-      <div className="map-controls" role="group" aria-label="Map zoom controls">
-        <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">
-          +
-        </button>
-        <button type="button" className="map-ctrl-btn" onClick={onZoomOut} title="Zoom out (−)">
-          −
-        </button>
-        <button
-          type="button"
-          className="map-ctrl-btn"
-          onClick={onResetView}
-          title="Reset Atlas View (0)"
-        >
-          ⌖
-        </button>
+      {/* Bottom-center map navigation controls & tools */}
+      <div className="map-bottom-dock">
+        <div className="map-controls" role="group" aria-label="Map zoom controls">
+          <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">
+            +
+          </button>
+          <button type="button" className="map-ctrl-btn" onClick={onZoomOut} title="Zoom out (−)">
+            −
+          </button>
+          <button
+            type="button"
+            className="map-ctrl-btn"
+            onClick={onResetView}
+            title="Reset Atlas View (0)"
+          >
+            ⌖
+          </button>
+        </div>
+        {bottomTools}
       </div>
     </div>
   );

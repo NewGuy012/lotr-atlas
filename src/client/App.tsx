@@ -3,6 +3,7 @@ import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
 import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
+import { CompendiumBookIcon } from "./components/Heraldry.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
@@ -375,7 +376,7 @@ export function App() {
       const bottomDrawer = !wide && (hasRightDrawer || hasCodex);
       return {
         top: 16,
-        left: wide && hasCodex ? 356 : 16,
+        left: wide && hasCodex ? 376 : 16,
         right: wide && hasRightDrawer ? 412 : 16,
         bottom: bottomDrawer
           ? Math.round(viewport.height * 0.58)
@@ -506,17 +507,20 @@ export function App() {
     }
   }, [activeRouteId, timelineOpen, closeModes, resetView]);
 
+  const handleOpenCodex = useCallback(() => {
+    closeModes("codex");
+    setCodexOpen(true);
+  }, [closeModes]);
+
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
-      if (codexOpen && activeTab === tab) {
-        setCodexOpen(false);
-      } else {
+      if (!codexOpen) {
         closeModes("codex");
-        setActiveTab(tab);
         setCodexOpen(true);
       }
+      setActiveTab(tab);
     },
-    [codexOpen, activeTab, closeModes],
+    [codexOpen, closeModes],
   );
 
   const handleToggleTimeline = useCallback(() => {
@@ -1271,8 +1275,6 @@ export function App() {
   return (
     <div className={`app-shell lens-${mapLens}`}>
       <TopBar
-        activeTab={activeTab}
-        codexOpen={codexOpen}
         timelineOpen={timelineOpen}
         questOpen={questOpen}
         battleOpen={Boolean(activeBattleId)}
@@ -1281,7 +1283,6 @@ export function App() {
         showTopography={showTopography}
         ambientFx={ambientFx}
         onGoHome={handleGoHome}
-        onSelectTab={handleSelectTab}
         onToggleTimeline={handleToggleTimeline}
         onToggleQuest={handleToggleQuest}
         onToggleBattle={handleToggleBattle}
@@ -1337,19 +1338,33 @@ export function App() {
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={resetView}
+          bottomTools={
+            <AtlasToolsDock
+              lens={mapLens}
+              beaconsLighting={beaconLitCount > 0}
+              showPalantiri={showPalantiri}
+              solvedRiddles={solvedRiddles}
+              onToggleLens={handleToggleLens}
+              onTriggerBeacons={handleTriggerBeacons}
+              onTogglePalantiri={handleTogglePalantiri}
+              onOpenRiddle={setActiveRiddle}
+            />
+          }
           handlers={handlers}
         />
 
-        <AtlasToolsDock
-          lens={mapLens}
-          beaconsLighting={beaconLitCount > 0}
-          showPalantiri={showPalantiri}
-          solvedRiddles={solvedRiddles}
-          onToggleLens={handleToggleLens}
-          onTriggerBeacons={handleTriggerBeacons}
-          onTogglePalantiri={handleTogglePalantiri}
-          onOpenRiddle={setActiveRiddle}
-        />
+        {!codexOpen && (
+          <button
+            type="button"
+            className="codex-launcher"
+            onClick={handleOpenCodex}
+            aria-label="Open Lore Compendium"
+            title="Browse Cities, Characters, Battles & Routes"
+          >
+            <CompendiumBookIcon size={14} />
+            <span>Lore Codex</span>
+          </button>
+        )}
 
         {toast && (
           <div
@@ -1370,6 +1385,7 @@ export function App() {
           factionFilter={factionFilter}
           selection={selection}
           activeRouteId={activeRouteId}
+          onSelectTab={handleSelectTab}
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
           onStartRoute={handleStartRoute}

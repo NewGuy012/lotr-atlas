@@ -1,15 +1,16 @@
-import type { CodexTab } from "../data/types.ts";
+import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
   BattleSwordsIcon,
+  BeaconFlameIcon,
+  ChevronDownIcon,
   FactionCrest,
   QuestScrollIcon,
+  SettingsGearIcon,
   TerrainContourIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
 
 interface TopBarProps {
-  activeTab: CodexTab;
-  codexOpen: boolean;
   timelineOpen: boolean;
   questOpen: boolean;
   battleOpen?: boolean;
@@ -17,8 +18,8 @@ interface TopBarProps {
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
+  defaultLayersOpen?: boolean;
   onGoHome: () => void;
-  onSelectTab: (tab: CodexTab) => void;
   onToggleTimeline: () => void;
   onToggleQuest: () => void;
   onToggleBattle?: () => void;
@@ -28,16 +29,7 @@ interface TopBarProps {
   onToggleAmbientFx: () => void;
 }
 
-const TABS: Array<{ id: CodexTab; label: string }> = [
-  { id: "locations", label: "Cities" },
-  { id: "characters", label: "Characters" },
-  { id: "battles", label: "Battles" },
-  { id: "routes", label: "Routes" },
-];
-
 export function TopBar({
-  activeTab,
-  codexOpen,
   timelineOpen,
   questOpen,
   battleOpen = false,
@@ -45,8 +37,8 @@ export function TopBar({
   showBattles,
   showTopography,
   ambientFx,
+  defaultLayersOpen = false,
   onGoHome,
-  onSelectTab,
   onToggleTimeline,
   onToggleQuest,
   onToggleBattle,
@@ -55,6 +47,49 @@ export function TopBar({
   onToggleTopography,
   onToggleAmbientFx,
 }: TopBarProps) {
+  const {
+    open: layersOpen,
+    setOpen: setLayersOpen,
+    menuId: layersMenuId,
+    containerRef: layersRef,
+    triggerRef: layersTriggerRef,
+    menuRef: layersMenuRef,
+    handleTriggerKeyDown: handleLayersTriggerKeyDown,
+    handleMenuKeyDown: handleLayersMenuKeyDown,
+  } = useDropdownMenu(defaultLayersOpen);
+
+  const layerItems = [
+    {
+      id: "terrain",
+      label: "Terrain",
+      subtitle: "Relief & roads",
+      title: "Toggle elevation contours, relief shading, roads & topographic labels",
+      active: showTopography,
+      icon: <TerrainContourIcon size={15} />,
+      onToggle: onToggleTopography,
+    },
+    {
+      id: "battles",
+      label: "Battles",
+      subtitle: "Map markers",
+      title: "Toggle battle markers on map",
+      active: showBattles,
+      icon: <BattleSwordsIcon size={15} />,
+      onToggle: onToggleBattles,
+    },
+    {
+      id: "beacons",
+      label: "Beacons",
+      subtitle: "Embers & flames",
+      title: "Toggle Mount Doom embers & Beacons of Gondor",
+      active: ambientFx,
+      icon: <BeaconFlameIcon size={15} />,
+      onToggle: onToggleAmbientFx,
+    },
+  ];
+
+  const activeLayerCount = layerItems.filter((item) => item.active).length;
+
   return (
     <header className="top-bar">
       <button
@@ -74,23 +109,6 @@ export function TopBar({
           <span className="brand-subtitle">Red Book Atlas · Third Age</span>
         </span>
       </button>
-
-      <nav className="codex-tabs" aria-label="Atlas sections">
-        {TABS.map((tab) => {
-          const active = codexOpen && activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              className={`tab-pill ${active ? "is-active" : ""}`}
-              aria-pressed={active}
-              onClick={() => onSelectTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </nav>
 
       <div className="experience-tabs" role="group" aria-label="Interactive chronicle modes">
         <button
@@ -152,39 +170,69 @@ export function TopBar({
           />
         </label>
 
-        <div className="layer-group" role="group" aria-label="Map layers">
+        <div ref={layersRef} className="layer-settings">
           <button
+            ref={layersTriggerRef}
             type="button"
-            className={`layer-toggle ${showTopography ? "is-active" : ""}`}
-            aria-pressed={showTopography}
-            onClick={onToggleTopography}
-            title="Toggle elevation contours, relief shading, roads & topographic labels"
+            className={`layer-settings-trigger ${layersOpen ? "is-open" : ""} ${
+              activeLayerCount < layerItems.length ? "has-modified" : ""
+            }`}
+            aria-haspopup="menu"
+            aria-expanded={layersOpen}
+            aria-controls={layersOpen ? layersMenuId : undefined}
+            aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active)`}
+            title="Map layer settings — Terrain, Battles & Beacons"
+            onClick={() => setLayersOpen((prev) => !prev)}
+            onKeyDown={handleLayersTriggerKeyDown}
           >
-            <TerrainContourIcon size={14} />
-            <span className="toggle-label">Terrain</span>
+            <SettingsGearIcon size={16} />
+            <ChevronDownIcon
+              size={11}
+              className={`tools-trigger-chevron ${layersOpen ? "is-open" : ""}`}
+            />
           </button>
 
-          <button
-            type="button"
-            className={`layer-toggle ${showBattles ? "is-active" : ""}`}
-            aria-pressed={showBattles}
-            onClick={onToggleBattles}
-            title="Toggle battle markers on map"
-          >
-            <BattleSwordsIcon size={14} />
-            <span className="toggle-label">Battles</span>
-          </button>
-
-          <button
-            type="button"
-            className={`layer-toggle ${ambientFx ? "is-active" : ""}`}
-            aria-pressed={ambientFx}
-            onClick={onToggleAmbientFx}
-            title="Toggle Mount Doom embers & Beacons of Gondor"
-          >
-            <span className="toggle-dot" aria-hidden="true" />
-            <span className="toggle-label">Beacons</span>
-          </button>
+          {layersOpen && (
+            <div
+              id={layersMenuId}
+              ref={layersMenuRef}
+              className="tools-dropdown-menu layer-settings-menu"
+              role="menu"
+              aria-label="Map layer settings"
+              onKeyDown={handleLayersMenuKeyDown}
+            >
+              <div className="tools-menu-heading-row">
+                <p className="tools-menu-heading">Map Layers</p>
+                <span className="dock-badge">
+                  {activeLayerCount}/{layerItems.length}
+                </span>
+              </div>
+              {layerItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={item.active}
+                  className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
+                  title={item.title}
+                  onClick={item.onToggle}
+                >
+                  <span className="tools-menu-item-main">
+                    <span className="tools-menu-icon">{item.icon}</span>
+                    <span className="tools-menu-label">
+                      {item.label}
+                      <span className="tools-menu-sublabel">{item.subtitle}</span>
+                    </span>
+                  </span>
+                  <span className="tools-menu-meta">
+                    <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
+                      {item.active ? "On" : "Off"}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </header>

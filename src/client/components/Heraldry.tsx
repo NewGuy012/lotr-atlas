@@ -345,6 +345,35 @@ export function ChevronDownIcon({
   );
 }
 
+export function SettingsGearIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <circle cx="10" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="10" cy="10" r="5" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M10 2.3V4.3M10 15.7V17.7M2.3 10H4.3M15.7 10H17.7M4.55 4.55L5.97 5.97M14.03 14.03L15.45 15.45M15.45 4.55L14.03 5.97M5.97 14.03L4.55 15.45"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
+export function CompendiumBookIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M10 5.4C8.2 4.3 5.6 4 3 4.6v10.6c2.6-.6 5.2-.3 7 .8 1.8-1.1 4.4-1.4 7-.8V4.6c-2.6-.6-5.2-.3-7 .8Z"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+      />
+      <path d="M10 5.4V16" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+    </Icon>
+  );
+}
+
 export function CompassRose({
   x,
   y,

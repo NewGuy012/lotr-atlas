@@ -1,6 +1,6 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { MapLens, RiddlePuzzleId } from "../data/types.ts";
-import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
   AtlasToolsIcon,
   BeaconFlameIcon,
@@ -58,12 +58,16 @@ export function AtlasToolsDock({
   onTogglePalantiri,
   onOpenRiddle,
 }: AtlasToolsDockProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const menuId = useId();
-  const dockRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const focusFirstOnOpenRef = useRef(false);
+  const {
+    open,
+    setOpen,
+    menuId,
+    containerRef: dockRef,
+    triggerRef,
+    menuRef,
+    handleTriggerKeyDown,
+    handleMenuKeyDown,
+  } = useDropdownMenu(defaultOpen);
 
   const toggleItems: ToggleToolItem[] = [
     {
@@ -146,61 +150,6 @@ export function AtlasToolsDock({
   const extraActiveCount = activeItems.length - 1;
   const solvedCount = solvedRiddles.size;
 
-  useModalEscape(open, () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  });
-
-  useEffect(() => {
-    if (!open || typeof document === "undefined") return;
-
-    if (focusFirstOnOpenRef.current) {
-      focusFirstOnOpenRef.current = false;
-      menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
-    }
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (!dockRef.current?.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
-
-  const handleTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowDown" && !open) {
-      e.preventDefault();
-      focusFirstOnOpenRef.current = true;
-      setOpen(true);
-    }
-  };
-
-  const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? [],
-    );
-    if (items.length === 0) return;
-    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      const nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
-      items[nextIndex]?.focus();
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      const prevIndex = currentIndex < 0 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length;
-      items[prevIndex]?.focus();
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      items[0]?.focus();
-    } else if (e.key === "End") {
-      e.preventDefault();
-      items[items.length - 1]?.focus();
-    }
-  };
-
   const renderToggleGroup = (group: "lenses" | "wonders") =>
     toggleItems
       .filter((item) => item.group === group)
@@ -230,8 +179,8 @@ export function AtlasToolsDock({
 
   const triggerAriaLabel =
     activeItems.length > 0
-      ? `Lenses & Secrets (${activeItems.map((item) => item.shortLabel).join(", ")} active)`
-      : "Lenses & Secrets";
+      ? `Secrets & Lenses (${activeItems.map((item) => item.shortLabel).join(", ")} active)`
+      : "Secrets & Lenses";
 
   return (
     <div
@@ -258,7 +207,7 @@ export function AtlasToolsDock({
           {primaryActive ? primaryActive.icon : <AtlasToolsIcon size={14} />}
         </span>
         <span className="tools-trigger-label">
-          {primaryActive ? primaryActive.shortLabel : "Lenses & Secrets"}
+          {primaryActive ? primaryActive.shortLabel : "Secrets"}
         </span>
         {extraActiveCount > 0 && <span className="dock-badge">+{extraActiveCount}</span>}
         <ChevronDownIcon

@@ -1,13 +1,20 @@
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection } from "../data/types.ts";
 import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
+
+const TABS: Array<{ id: CodexTab; label: string }> = [
+  { id: "locations", label: "Cities" },
+  { id: "characters", label: "Characters" },
+  { id: "battles", label: "Battles" },
+  { id: "routes", label: "Routes" },
+];
 
 const TAB_TITLES: Record<CodexTab, string> = {
   locations: "Cities & Strongholds",
   characters: "Heroes & Foes",
   battles: "Battles of the Third Age",
-  routes: "Follow the Fellowship Routes",
+  routes: "Fellowship Routes",
 };
 
 interface CodexCardItem {
@@ -29,6 +36,7 @@ interface CodexDrawerProps {
   factionFilter: Faction | "all";
   selection: Selection;
   activeRouteId: string | null;
+  onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onStartRoute: (routeId: string) => void;
@@ -58,12 +66,20 @@ export function CodexDrawer({
   factionFilter,
   selection,
   activeRouteId,
+  onSelectTab,
   onFactionFilterChange,
   onSelect,
   onStartRoute,
   onClose,
 }: CodexDrawerProps) {
+  const listRef = useRef<HTMLDivElement | null>(null);
   const q = searchQuery.trim().toLowerCase();
+
+  useEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
+  }, [activeTab, factionFilter]);
 
   const filteredLocations = useMemo(
     () =>
@@ -159,21 +175,54 @@ export function CodexDrawer({
               };
             });
 
+  const tabCounts: Record<CodexTab, number> = {
+    locations: filteredLocations.length,
+    characters: filteredCharacters.length,
+    battles: filteredBattles.length,
+    routes: filteredRoutes.length,
+  };
+  const otherMatches = q
+    ? TABS.filter((tab) => tab.id !== activeTab && tabCounts[tab.id] > 0).map((tab) => ({
+        ...tab,
+        count: tabCounts[tab.id],
+      }))
+    : [];
+
   return (
     <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
-      <div className="drawer-header">
-        <div>
-          <p className="drawer-eyebrow">Lore Compendium</p>
-          <h2 className="drawer-title">{TAB_TITLES[activeTab]}</h2>
+      <div className="drawer-header codex-drawer-header">
+        <div className="codex-header-top">
+          <div>
+            <p className="drawer-eyebrow">Lore Compendium</p>
+            <h2 className="drawer-title">{TAB_TITLES[activeTab]}</h2>
+          </div>
+          <button
+            type="button"
+            className="close-btn"
+            onClick={onClose}
+            aria-label="Close codex panel"
+          >
+            ×
+          </button>
         </div>
-        <button
-          type="button"
-          className="close-btn"
-          onClick={onClose}
-          aria-label="Close codex panel"
-        >
-          ×
-        </button>
+
+        <nav className="codex-tabs" role="tablist" aria-label="Atlas sections">
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`tab-pill ${active ? "is-active" : ""}`}
+                onClick={() => onSelectTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       {showFactionFilter && (
@@ -191,7 +240,7 @@ export function CodexDrawer({
         </div>
       )}
 
-      <div className="codex-list">
+      <div ref={listRef} className="codex-list">
         {cards.map((card) => (
           <button
             key={card.key}
@@ -215,7 +264,26 @@ export function CodexDrawer({
         ))}
 
         {cards.length === 0 && (
-          <p className="empty-state">No chronicles match your search in this chapter.</p>
+          <div className="codex-empty-wrap">
+            <p className="empty-state">No chronicles match your search in this chapter.</p>
+            {otherMatches.length > 0 && (
+              <div className="codex-empty-suggestions">
+                <span className="codex-empty-hint">Matches in other chapters:</span>
+                <div className="crosslink-row">
+                  {otherMatches.map((match) => (
+                    <button
+                      key={match.id}
+                      type="button"
+                      className="crosslink-chip"
+                      onClick={() => onSelectTab(match.id)}
+                    >
+                      {match.label} ({match.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </aside>
