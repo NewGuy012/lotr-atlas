@@ -3805,9 +3805,14 @@ input {
 }
 
 .battle-overlay-card.is-briefing {
-  width: min(96%, 848px);
-  padding: 12px 16px;
-  gap: 6px;
+  width: min(96%, 860px);
+  padding: 10px 14px;
+  gap: 5px;
+}
+
+.battle-overlay-card.is-briefing .battle-overlay-prose {
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 
 .battle-briefing-head {
@@ -3865,14 +3870,14 @@ input {
 .battle-briefing-intel {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 14px;
-  padding: 5px 9px;
+  gap: 2px 12px;
+  padding: 4px 8px;
   border-radius: 5px;
   border: 1px solid rgba(51, 92, 125, 0.3);
   border-left: 3px solid #2f5e88;
   background: rgba(47, 94, 136, 0.08);
-  font-size: 0.77rem;
-  line-height: 1.28;
+  font-size: 0.74rem;
+  line-height: 1.24;
   color: var(--ink-dark);
 }
 
@@ -3898,25 +3903,38 @@ input {
 }
 
 .battle-briefing-units .unit-card-banner {
-  min-height: 38px;
+  min-height: 40px;
   padding: 4px 7px;
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .battle-briefing-units .unit-card-faction {
   font-size: 0.56rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+}
+
+.battle-briefing-units .unit-card-badges {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
 }
 
 .battle-briefing-units .unit-card-arch {
   aspect-ratio: 21 / 9;
-  max-height: 82px;
+  max-height: 62px;
 }
 
 .battle-briefing-units .unit-card-title-row {
-  min-height: 24px;
+  min-height: 22px;
+  padding: 4px 8px 2px;
   display: flex;
   align-items: center;
+}
+
+.battle-briefing-units .unit-card-traits {
+  padding: 4px 8px 5px;
+  font-size: 0.69rem;
+  line-height: 1.2;
 }
 
 .battle-overlay-card .drawer-eyebrow {
@@ -3961,13 +3979,13 @@ input {
 .battle-counter-item,
 .battle-stance-briefing-item,
 .battle-ability-briefing-item {
-  padding: 6px 8px;
+  padding: 5px 8px;
   border-radius: 5px;
   border: 1px solid var(--border-ink);
   background: rgba(255, 250, 238, 0.62);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .battle-stance-briefing-item.is-aggressive {
@@ -4005,11 +4023,11 @@ input {
 
 .battle-controls-note {
   margin: 0;
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-left: 3px solid var(--gold-burnished);
   background: rgba(182, 134, 39, 0.1);
-  font-size: 0.8rem;
-  line-height: 1.28;
+  font-size: 0.77rem;
+  line-height: 1.24;
   color: var(--ink-dark);
 }
 
