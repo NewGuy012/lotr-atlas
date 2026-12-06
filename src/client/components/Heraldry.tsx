@@ -374,6 +374,17 @@ export function CompendiumBookIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function ModesIcon({ size = 14 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <rect x="3.2" y="3.2" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="11.4" y="3.2" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="3.2" y="11.4" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect x="11.4" y="11.4" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+    </Icon>
+  );
+}
+
 export function CompassRose({
   x,
   y,

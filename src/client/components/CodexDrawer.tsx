@@ -1,21 +1,13 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection } from "../data/types.ts";
-import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
-
-const TABS: Array<{ id: CodexTab; label: string }> = [
-  { id: "locations", label: "Cities" },
-  { id: "characters", label: "Characters" },
-  { id: "battles", label: "Battles" },
-  { id: "routes", label: "Routes" },
-];
-
-const TAB_TITLES: Record<CodexTab, string> = {
-  locations: "Cities & Strongholds",
-  characters: "Heroes & Foes",
-  battles: "Battles of the Third Age",
-  routes: "Fellowship Routes",
-};
+import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
+import {
+  BattleSwordsIcon,
+  ChevronDownIcon,
+  CompendiumBookIcon,
+  FactionCrest,
+} from "./Heraldry.tsx";
 
 interface CodexCardItem {
   key: string;
@@ -36,6 +28,7 @@ interface CodexDrawerProps {
   factionFilter: Faction | "all";
   selection: Selection;
   activeRouteId: string | null;
+  defaultMenuOpen?: boolean;
   onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
@@ -66,6 +59,7 @@ export function CodexDrawer({
   factionFilter,
   selection,
   activeRouteId,
+  defaultMenuOpen = false,
   onSelectTab,
   onFactionFilterChange,
   onSelect,
@@ -73,6 +67,17 @@ export function CodexDrawer({
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const {
+    open: chapterOpen,
+    setOpen: setChapterOpen,
+    menuId: chapterMenuId,
+    containerRef: chapterPickerRef,
+    triggerRef: chapterTriggerRef,
+    menuRef: chapterMenuRef,
+    handleTriggerKeyDown: handleChapterTriggerKeyDown,
+    handleMenuKeyDown: handleChapterMenuKeyDown,
+  } = useDropdownMenu(defaultMenuOpen);
+
   const q = searchQuery.trim().toLowerCase();
 
   useEffect(() => {
@@ -80,6 +85,10 @@ export function CodexDrawer({
       listRef.current.scrollTop = 0;
     }
   }, [activeTab, factionFilter]);
+
+  useEffect(() => {
+    if (!open) setChapterOpen(false);
+  }, [open, setChapterOpen]);
 
   const filteredLocations = useMemo(
     () =>
@@ -122,6 +131,44 @@ export function CodexDrawer({
 
   if (!open) return null;
 
+  const chapters: Array<{
+    id: CodexTab;
+    label: string;
+    title: string;
+    matchCount: number;
+    icon: ReactNode;
+  }> = [
+    {
+      id: "locations",
+      label: "Cities",
+      title: "Cities & Strongholds",
+      matchCount: filteredLocations.length,
+      icon: <FactionCrest faction="gondor" size={15} />,
+    },
+    {
+      id: "characters",
+      label: "Characters",
+      title: "Heroes & Foes",
+      matchCount: filteredCharacters.length,
+      icon: <FactionCrest faction="free-peoples" size={15} />,
+    },
+    {
+      id: "battles",
+      label: "Battles",
+      title: "Battles of the Third Age",
+      matchCount: filteredBattles.length,
+      icon: <BattleSwordsIcon size={15} />,
+    },
+    {
+      id: "routes",
+      label: "Routes",
+      title: "Fellowship Routes",
+      matchCount: filteredRoutes.length,
+      icon: <CompendiumBookIcon size={15} />,
+    },
+  ];
+
+  const activeChapter = chapters.find((c) => c.id === activeTab) ?? chapters[0]!;
   const showFactionFilter = activeTab === "locations" || activeTab === "characters";
 
   const cards: CodexCardItem[] =
@@ -175,17 +222,8 @@ export function CodexDrawer({
               };
             });
 
-  const tabCounts: Record<CodexTab, number> = {
-    locations: filteredLocations.length,
-    characters: filteredCharacters.length,
-    battles: filteredBattles.length,
-    routes: filteredRoutes.length,
-  };
   const otherMatches = q
-    ? TABS.filter((tab) => tab.id !== activeTab && tabCounts[tab.id] > 0).map((tab) => ({
-        ...tab,
-        count: tabCounts[tab.id],
-      }))
+    ? chapters.filter((chapter) => chapter.id !== activeTab && chapter.matchCount > 0)
     : [];
 
   return (
@@ -194,7 +232,7 @@ export function CodexDrawer({
         <div className="codex-header-top">
           <div>
             <p className="drawer-eyebrow">Lore Compendium</p>
-            <h2 className="drawer-title">{TAB_TITLES[activeTab]}</h2>
+            <h2 className="drawer-title">{activeChapter.title}</h2>
           </div>
           <button
             type="button"
@@ -206,23 +244,68 @@ export function CodexDrawer({
           </button>
         </div>
 
-        <nav className="codex-tabs" role="tablist" aria-label="Atlas sections">
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`tab-pill ${active ? "is-active" : ""}`}
-                onClick={() => onSelectTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </nav>
+        <div ref={chapterPickerRef} className="codex-chapter-picker">
+          <button
+            ref={chapterTriggerRef}
+            type="button"
+            className={`codex-chapter-trigger ${chapterOpen ? "is-open" : ""}`}
+            aria-haspopup="menu"
+            aria-expanded={chapterOpen}
+            aria-controls={chapterOpen ? chapterMenuId : undefined}
+            aria-label={`Atlas chapter: ${activeChapter.label} (${activeChapter.title})`}
+            onClick={() => setChapterOpen((prev) => !prev)}
+            onKeyDown={handleChapterTriggerKeyDown}
+          >
+            <span className="codex-chapter-trigger-main">
+              <span className="codex-chapter-icon">{activeChapter.icon}</span>
+              <span className="codex-chapter-label">{activeChapter.label}</span>
+              <span className="codex-badge">{activeChapter.matchCount}</span>
+            </span>
+            <ChevronDownIcon
+              size={12}
+              className={`tools-trigger-chevron ${chapterOpen ? "is-open" : ""}`}
+            />
+          </button>
+
+          {chapterOpen && (
+            <div
+              id={chapterMenuId}
+              ref={chapterMenuRef}
+              className="codex-chapter-menu parchment-panel"
+              role="menu"
+              aria-label="Atlas chapters"
+              onKeyDown={handleChapterMenuKeyDown}
+            >
+              {chapters.map((chapter) => {
+                const active = chapter.id === activeTab;
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    className={`codex-chapter-option ${active ? "is-active" : ""}`}
+                    onClick={() => {
+                      setChapterOpen(false);
+                      onSelectTab(chapter.id);
+                    }}
+                  >
+                    <span className="codex-chapter-option-main">
+                      <span className="codex-chapter-icon">{chapter.icon}</span>
+                      <span className="codex-chapter-option-copy">
+                        <span className="codex-chapter-option-title">{chapter.label}</span>
+                        <span className="codex-chapter-option-sub">{chapter.title}</span>
+                      </span>
+                    </span>
+                    <span className={`codex-badge ${active ? "badge-gold" : ""}`}>
+                      {chapter.matchCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {showFactionFilter && (
@@ -277,7 +360,7 @@ export function CodexDrawer({
                       className="crosslink-chip"
                       onClick={() => onSelectTab(match.id)}
                     >
-                      {match.label} ({match.count})
+                      {match.label} ({match.matchCount})
                     </button>
                   ))}
                 </div>

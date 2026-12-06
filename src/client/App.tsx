@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
+import { BattleDrawer } from "./components/BattleDrawer.tsx";
 import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { CompendiumBookIcon } from "./components/Heraldry.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
+import { ModesLauncher } from "./components/ModesLauncher.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
@@ -49,9 +51,10 @@ import type {
 } from "./data/types.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
-import { type FocusInsets, clamp } from "./lib/camera.ts";
+import { type FocusInsets, type Viewport, clamp, getFitCamera } from "./lib/camera.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
+  evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
   getTimelinePlaybackRate,
@@ -239,6 +242,7 @@ export function App() {
   const [focusParty, setFocusParty] = useState<TimelinePartyId | "all">("all");
   const focusPartyRef = useRef(focusParty);
   focusPartyRef.current = focusParty;
+  const timelineAutoFollowRef = useRef(true);
 
   // Choose Your Path Quest state (supports multiple campaigns)
   const [questOpen, setQuestOpen] = useState(false);
@@ -254,7 +258,9 @@ export function App() {
   // Battle Tactics phase animation state
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
 
-  // Tactical RTS Battle War-Table Modal state
+  // Battle right drawer & playable RTS War-Table Modal state
+  const [battleDrawerOpen, setBattleDrawerOpen] = useState(false);
+  const [selectedBattleId, setSelectedBattleId] = useState("battle-pelennor");
   const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
 
   // Palantíri Seeing-Stones Network state
@@ -325,6 +331,7 @@ export function App() {
         followCameraRef.current = false;
         setFollowCamera(false);
       }
+      timelineAutoFollowRef.current = false;
       if (focusPartyRef.current !== "all") {
         focusPartyRef.current = "all";
         setFocusParty("all");
@@ -332,11 +339,22 @@ export function App() {
     },
     onUserZoom: () => {
       followScaleRef.current = null;
+      timelineAutoFollowRef.current = false;
     },
   });
 
+  const viewportRef = useRef(viewport);
+  viewportRef.current = viewport;
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
+
+  const getLiveMapViewport = useCallback((): Viewport => {
+    const rect = mapSvgRef.current?.getBoundingClientRect();
+    if (rect && rect.width > 0 && rect.height > 0) {
+      return { width: rect.width, height: rect.height };
+    }
+    return viewportRef.current;
+  }, []);
 
   const activeRoute = useMemo(
     () => (activeRouteId ? ROUTE_BY_ID.get(activeRouteId) ?? null : null),
@@ -381,7 +399,7 @@ export function App() {
         bottom: bottomDrawer
           ? Math.round(viewport.height * 0.58)
           : hasBottomBar
-            ? 150
+            ? 68
             : 16,
       };
     },
@@ -396,10 +414,13 @@ export function App() {
       flyToPoint(
         pt,
         targetScale,
-        getInsets(Boolean(selection) || questOpen, Boolean(activeRoute) || timelineOpen),
+        getInsets(
+          Boolean(selection) || questOpen || timelineOpen || battleDrawerOpen,
+          Boolean(activeRoute),
+        ),
       );
     },
-    [camera.scale, flyToPoint, getInsets, selection, questOpen, activeRoute, timelineOpen],
+    [camera.scale, flyToPoint, getInsets, selection, questOpen, timelineOpen, battleDrawerOpen, activeRoute],
   );
 
   const closeTimeline = useCallback(() => {
@@ -413,11 +434,12 @@ export function App() {
   }, []);
 
   const closeModes = useCallback(
-    (keep?: "codex" | "selection" | "quest" | "timeline" | "route") => {
+    (keep?: "codex" | "selection" | "quest" | "timeline" | "battle" | "route") => {
       if (keep !== "codex") setCodexOpen(false);
       if (keep !== "selection") setSelection(null);
       if (keep !== "quest") setQuestOpen(false);
       if (keep !== "timeline") closeTimeline();
+      if (keep !== "battle") setBattleDrawerOpen(false);
       if (keep !== "route") closeRoute();
     },
     [closeTimeline, closeRoute],
@@ -446,7 +468,7 @@ export function App() {
       setSelection(next);
       if (!next) return;
 
-      const hadBottomBar = Boolean(activeRoute) || timelineOpen;
+      const hadBottomBar = Boolean(activeRoute);
       closeModes("selection");
 
       const insets = getInsets(true, false, false);
@@ -456,7 +478,7 @@ export function App() {
         flyToSelection(next, insets);
       }
     },
-    [activeRoute, timelineOpen, closeModes, getInsets, flyToSelection],
+    [activeRoute, closeModes, getInsets, flyToSelection],
   );
 
   // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
@@ -488,7 +510,7 @@ export function App() {
   }, [closeModes, flyToSelection]);
 
   const handleGoHome = useCallback(() => {
-    const hadBottomBar = Boolean(activeRouteId) || timelineOpen;
+    const hadBottomBar = Boolean(activeRouteId);
     closeModes();
     routeProgressRef.current = 0;
     setRouteProgress(0);
@@ -505,7 +527,7 @@ export function App() {
     } else {
       resetView();
     }
-  }, [activeRouteId, timelineOpen, closeModes, resetView]);
+  }, [activeRouteId, closeModes, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -523,6 +545,40 @@ export function App() {
     [codexOpen, closeModes],
   );
 
+  const getTimelineFocusTarget = useCallback(
+    (day: number, party: TimelinePartyId | "all", vp = getLiveMapViewport()) => {
+      const insets = getInsetsRef.current(true, false, false);
+      if (party !== "all") {
+        const pt = evaluateTimelinePartyPoint(party, day);
+        return pt
+          ? { point: pt, scale: Math.max(cameraScaleRef.current, 1.48), insets }
+          : null;
+      }
+      const bounds = evaluateTimelineFocusBounds(day);
+      const availW = Math.max(120, vp.width - (insets.left ?? 0) - (insets.right ?? 0));
+      const availH = Math.max(120, vp.height - (insets.top ?? 0) - (insets.bottom ?? 0));
+      const fitScale = Math.min(
+        availW / (bounds.spanWidth + 190),
+        availH / (bounds.spanHeight + 140),
+      );
+      return {
+        point: bounds.center,
+        scale: clamp(fitScale, getFitCamera(vp).scale, 1.62),
+        insets,
+      };
+    },
+    [getLiveMapViewport],
+  );
+
+  const handleManualResetView = useCallback(() => {
+    if (followCameraRef.current) {
+      followCameraRef.current = false;
+      setFollowCamera(false);
+    }
+    timelineAutoFollowRef.current = false;
+    resetView();
+  }, [resetView]);
+
   const handleToggleTimeline = useCallback(() => {
     if (timelineOpen) {
       closeTimeline();
@@ -532,13 +588,21 @@ export function App() {
     setTimelineOpen(true);
     setFocusParty("all");
     focusPartyRef.current = "all";
+    timelineAutoFollowRef.current = true;
     if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.5) {
       timelineDayRef.current = 0;
       setTimelineDay(0);
     }
     setTimelinePlaying(true);
-    requestAnimationFrame(() => resetView());
-  }, [timelineOpen, closeTimeline, closeModes, resetView]);
+    requestAnimationFrame(() => {
+      const target = getTimelineFocusTarget(timelineDayRef.current, "all");
+      if (target) {
+        flyToPoint(target.point, target.scale, target.insets, 560);
+      } else {
+        resetView();
+      }
+    });
+  }, [timelineOpen, closeTimeline, closeModes, getTimelineFocusTarget, flyToPoint, resetView]);
 
   const handleToggleQuest = useCallback(() => {
     if (questOpen) {
@@ -675,12 +739,12 @@ export function App() {
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
 
-      if (focusPartyRef.current !== "all") {
-        const pt = evaluateTimelinePartyPoint(focusPartyRef.current, nextDay);
-        if (pt) {
-          const insets = getInsetsRef.current(false, true, false);
-          const alpha = 1 - Math.exp(-dt * 5.2);
-          followPoint(pt, insets, alpha, Math.max(cameraScaleRef.current, 1.45));
+      if (timelineAutoFollowRef.current) {
+        const target = getTimelineFocusTarget(nextDay, focusPartyRef.current);
+        if (target) {
+          const rateFactor = focusPartyRef.current === "all" ? 4.2 : 5.2;
+          const alpha = 1 - Math.exp(-dt * rateFactor);
+          followPoint(target.point, target.insets, alpha, target.scale);
         }
       }
 
@@ -694,7 +758,7 @@ export function App() {
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [timelineOpen, timelinePlaying, timelineSpeed, followPoint]);
+  }, [timelineOpen, timelinePlaying, timelineSpeed, getTimelineFocusTarget, followPoint]);
 
   const handleSeekTimelineDay = useCallback(
     (day: number) => {
@@ -702,40 +766,26 @@ export function App() {
       setTimelinePlaying(false);
       timelineDayRef.current = clamped;
       setTimelineDay(clamped);
-      if (focusPartyRef.current !== "all") {
-        const pt = evaluateTimelinePartyPoint(focusPartyRef.current, clamped);
-        if (pt) {
-          flyToPoint(
-            pt,
-            Math.max(cameraScaleRef.current, 1.48),
-            getInsetsRef.current(false, true, false),
-            440,
-          );
-        }
+      timelineAutoFollowRef.current = true;
+      const target = getTimelineFocusTarget(clamped, focusPartyRef.current);
+      if (target) {
+        flyToPoint(target.point, target.scale, target.insets, 480);
       }
     },
-    [flyToPoint],
+    [getTimelineFocusTarget, flyToPoint],
   );
 
   const handleFocusParty = useCallback(
     (party: TimelinePartyId | "all") => {
       focusPartyRef.current = party;
       setFocusParty(party);
-      if (party === "all") {
-        resetView();
-      } else {
-        const pt = evaluateTimelinePartyPoint(party, timelineDayRef.current);
-        if (pt) {
-          flyToPoint(
-            pt,
-            Math.max(cameraScaleRef.current, 1.48),
-            getInsetsRef.current(false, true, false),
-            480,
-          );
-        }
+      timelineAutoFollowRef.current = true;
+      const target = getTimelineFocusTarget(timelineDayRef.current, party);
+      if (target) {
+        flyToPoint(target.point, target.scale, target.insets, 500);
       }
     },
-    [flyToPoint, resetView],
+    [getTimelineFocusTarget, flyToPoint],
   );
 
   // Choose Your Path Quest handlers (multi-campaign)
@@ -855,8 +905,8 @@ export function App() {
         BEACON_STATIONS[0]!,
         Math.max(cameraScaleRef.current, 1.62),
         getInsetsRef.current(
-          Boolean(selectionRef.current) || questOpen,
-          Boolean(activeRoute) || timelineOpen,
+          Boolean(selectionRef.current) || questOpen || timelineOpen || battleDrawerOpen,
+          Boolean(activeRoute),
         ),
         520,
       );
@@ -872,8 +922,8 @@ export function App() {
           station,
           Math.max(cameraScaleRef.current, 1.56),
           getInsetsRef.current(
-            Boolean(selectionRef.current) || questOpen,
-            Boolean(activeRoute) || timelineOpen,
+            Boolean(selectionRef.current) || questOpen || timelineOpen || battleDrawerOpen,
+            Boolean(activeRoute),
           ),
           650,
         );
@@ -993,11 +1043,14 @@ export function App() {
       flyToPoint(
         stone.coords,
         Math.max(cameraScaleRef.current, 1.35),
-        getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
+        getInsetsRef.current(
+          Boolean(selectionRef.current) || questOpen || timelineOpen || battleDrawerOpen,
+          Boolean(activeRoute),
+        ),
         520,
       );
     },
-    [mapLens, questOpen, activeRoute, timelineOpen, flyToPoint, showToast],
+    [mapLens, questOpen, timelineOpen, battleDrawerOpen, activeRoute, flyToPoint, showToast],
   );
 
   const handleGazeDeeper = useCallback(() => {
@@ -1076,16 +1129,43 @@ export function App() {
     setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
+    setSelectedBattleId(battleId);
     setActiveBattleId(battleId);
   }, []);
 
   const handleToggleBattle = useCallback(() => {
-    if (activeBattleId) {
-      setActiveBattleId(null);
-    } else {
-      handleOpenBattle("battle-pelennor");
+    if (battleDrawerOpen) {
+      setBattleDrawerOpen(false);
+      return;
     }
-  }, [activeBattleId, handleOpenBattle]);
+    closeModes("battle");
+    setBattleDrawerOpen(true);
+    requestAnimationFrame(() => {
+      const battle = BATTLE_BY_ID.get(selectedBattleId) ?? BATTLES[0];
+      if (battle) {
+        flyToPoint(
+          battle.coords,
+          Math.max(cameraScaleRef.current, 1.48),
+          getInsetsRef.current(true, false, false),
+        );
+      }
+    });
+  }, [battleDrawerOpen, closeModes, selectedBattleId, flyToPoint]);
+
+  const handleSelectBattleInDrawer = useCallback(
+    (battleId: string) => {
+      setSelectedBattleId(battleId);
+      const battle = BATTLE_BY_ID.get(battleId);
+      if (battle) {
+        flyToPoint(
+          battle.coords,
+          Math.max(cameraScaleRef.current, 1.48),
+          getInsetsRef.current(true, false, false),
+        );
+      }
+    },
+    [flyToPoint],
+  );
 
   // Automatically dismiss battle tactics when leaving the battle's folio
   useEffect(() => {
@@ -1163,9 +1243,12 @@ export function App() {
 
   const handleToggleTimelinePlay = useCallback(() => {
     if (!timelineOpen) return;
-    if (!timelinePlaying && timelineDayRef.current >= TIMELINE_MAX_DAY - 0.1) {
-      timelineDayRef.current = 0;
-      setTimelineDay(0);
+    if (!timelinePlaying) {
+      if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.1) {
+        timelineDayRef.current = 0;
+        setTimelineDay(0);
+      }
+      timelineAutoFollowRef.current = true;
     }
     setTimelinePlaying((p) => !p);
   }, [timelineOpen, timelinePlaying]);
@@ -1185,6 +1268,8 @@ export function App() {
           setBattleTacticState(null);
         } else if (selection) {
           setSelection(null);
+        } else if (battleDrawerOpen) {
+          setBattleDrawerOpen(false);
         } else if (questOpen) {
           setQuestOpen(false);
         } else if (timelineOpen) {
@@ -1219,7 +1304,7 @@ export function App() {
       } else if (e.key === "-") {
         zoomBy(0.8);
       } else if (e.key === "0") {
-        resetView();
+        handleManualResetView();
       } else if (e.key.toLowerCase() === "m") {
         handleToggleLens("moon");
       } else if (e.key.toLowerCase() === "r") {
@@ -1237,6 +1322,7 @@ export function App() {
     activeBattleId,
     battleTacticState,
     selection,
+    battleDrawerOpen,
     questOpen,
     timelineOpen,
     activeRouteId,
@@ -1253,19 +1339,22 @@ export function App() {
     handleSeekTimelineDay,
     currentRouteStep,
     zoomBy,
-    resetView,
+    handleManualResetView,
     handleToggleLens,
     handleTriggerBeacons,
     handleTogglePalantiri,
   ]);
 
+  const hasRightDrawer = Boolean(selection) || questOpen || timelineOpen || battleDrawerOpen;
+
   const mainClassName = [
     "atlas-main",
     codexOpen ? "has-codex" : "",
-    selection || questOpen ? "has-detail" : "",
+    hasRightDrawer ? "has-detail" : "",
     questOpen ? "has-quest" : "",
-    activeRoute || timelineOpen ? "has-active-route" : "",
+    activeRoute ? "has-active-route" : "",
     timelineOpen ? "has-timeline" : "",
+    battleDrawerOpen ? "has-battle" : "",
     mapLens === "moon" ? "lens-moon" : "",
     mapLens === "ring" ? "lens-ring" : "",
   ]
@@ -1275,17 +1364,11 @@ export function App() {
   return (
     <div className={`app-shell lens-${mapLens}`}>
       <TopBar
-        timelineOpen={timelineOpen}
-        questOpen={questOpen}
-        battleOpen={Boolean(activeBattleId)}
         searchQuery={searchQuery}
         showBattles={showBattles}
         showTopography={showTopography}
         ambientFx={ambientFx}
         onGoHome={handleGoHome}
-        onToggleTimeline={handleToggleTimeline}
-        onToggleQuest={handleToggleQuest}
-        onToggleBattle={handleToggleBattle}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
         onToggleTopography={() => setShowTopography((v) => !v)}
@@ -1337,7 +1420,7 @@ export function App() {
           onOpenRiddle={setActiveRiddle}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
-          onResetView={resetView}
+          onResetView={handleManualResetView}
           bottomTools={
             <AtlasToolsDock
               lens={mapLens}
@@ -1364,6 +1447,17 @@ export function App() {
             <CompendiumBookIcon size={14} />
             <span>Lore Codex</span>
           </button>
+        )}
+
+        {!hasRightDrawer && (
+          <ModesLauncher
+            timelineOpen={timelineOpen}
+            questOpen={questOpen}
+            battleOpen={battleDrawerOpen || Boolean(activeBattleId)}
+            onToggleTimeline={handleToggleTimeline}
+            onToggleQuest={handleToggleQuest}
+            onToggleBattle={handleToggleBattle}
+          />
         )}
 
         {toast && (
@@ -1421,6 +1515,31 @@ export function App() {
           onRestart={handleQuestRestart}
           onClose={() => setQuestOpen(false)}
         />
+
+        {timelineOpen && timelineSnapshot && (
+          <TimelineBar
+            snapshot={timelineSnapshot}
+            isPlaying={timelinePlaying}
+            speed={timelineSpeed}
+            focusParty={focusParty}
+            onTogglePlay={handleToggleTimelinePlay}
+            onSeekDay={handleSeekTimelineDay}
+            onChangeSpeed={setTimelineSpeed}
+            onFocusParty={handleFocusParty}
+            onSelectEntity={handleSelect}
+            onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
+            onClose={closeTimeline}
+          />
+        )}
+
+        <BattleDrawer
+          open={battleDrawerOpen}
+          selectedBattleId={selectedBattleId}
+          onSelectBattle={handleSelectBattleInDrawer}
+          onLaunchBattle={handleOpenBattle}
+          onInspectBattleFolio={(id) => handleSelect({ kind: "battle", id })}
+          onClose={() => setBattleDrawerOpen(false)}
+        />
       </main>
 
       {activeRoute && (
@@ -1434,22 +1553,6 @@ export function App() {
           onToggleFollow={handleToggleFollow}
           onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
           onClose={closeRoute}
-        />
-      )}
-
-      {timelineOpen && timelineSnapshot && (
-        <TimelineBar
-          snapshot={timelineSnapshot}
-          isPlaying={timelinePlaying}
-          speed={timelineSpeed}
-          focusParty={focusParty}
-          onTogglePlay={handleToggleTimelinePlay}
-          onSeekDay={handleSeekTimelineDay}
-          onChangeSpeed={setTimelineSpeed}
-          onFocusParty={handleFocusParty}
-          onSelectEntity={handleSelect}
-          onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
-          onClose={closeTimeline}
         />
       )}
 

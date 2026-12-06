@@ -147,6 +147,42 @@ export function evaluateTimelinePartyPoint(partyId: TimelinePartyId, rawDay: num
     : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
+/** Bounding center and padded span of active parties and battle flares for timeline auto-framing. */
+export function evaluateTimelineFocusBounds(rawDay: number): {
+  center: Point;
+  spanWidth: number;
+  spanHeight: number;
+} {
+  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  const expand = (pt: Point) => {
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y;
+    if (pt.y > maxY) maxY = pt.y;
+  };
+
+  for (const track of TIMELINE_TRACKS) {
+    const pt = evaluateTimelinePartyPoint(track.id, day);
+    if (pt) expand(pt);
+  }
+  for (const b of TIMELINE_BATTLE_PEAKS) {
+    if (Math.abs(day - b.peakDay) <= b.windowDays) {
+      expand(b.coords);
+    }
+  }
+
+  return {
+    center: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 },
+    spanWidth: Math.max(180, maxX - minX),
+    spanHeight: Math.max(120, maxY - minY),
+  };
+}
+
 function findNearestMilestone(day: number): TimelineMilestone | null {
   let closest: TimelineMilestone | null = null;
   let bestDiff = Infinity;

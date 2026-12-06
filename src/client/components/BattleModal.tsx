@@ -763,12 +763,12 @@ export function BattleModal({
               <button
                 ref={closeBtnRef}
                 type="button"
-                className="battle-ctrl-btn battle-return-btn"
+                className="close-btn battle-return-btn"
                 onClick={onClose}
-                title="Return to Atlas (Esc)"
-                aria-label="Return to Atlas"
+                title="Close battle modal (Esc)"
+                aria-label="Close battle modal"
               >
-                Return to Atlas
+                ×
               </button>
             </div>
           </div>
@@ -1017,9 +1017,6 @@ export function BattleModal({
                     <button type="button" className="btn-primary" onClick={handleBeginBattle}>
                       Begin Battle
                     </button>
-                    <button type="button" className="btn-secondary" onClick={onClose}>
-                      Return to Atlas
-                    </button>
                   </div>
                 </div>
               </section>
@@ -1076,9 +1073,6 @@ export function BattleModal({
                     onClick={() => resetBattle(true)}
                   >
                     Fight Again
-                  </button>
-                  <button type="button" className="btn-secondary" onClick={onClose}>
-                    Return to Atlas
                   </button>
                 </div>
               </section>

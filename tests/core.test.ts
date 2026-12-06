@@ -3,12 +3,14 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
+import { BattleDrawer } from "../src/client/components/BattleDrawer.tsx";
 import { BattleModal, buildBriefingRoster } from "../src/client/components/BattleModal.tsx";
 import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.tsx";
 import { BattleUnitCard, buildUnitCardDataFromSpawn } from "../src/client/components/BattleUnitCard.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
+import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
@@ -103,6 +105,7 @@ import {
 } from "../src/client/lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
 import {
+  evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
   formatThirdAgeDay,
@@ -303,6 +306,7 @@ describe("UI render integrity", () => {
       "Quest",
       "Battle",
       "Lore Codex",
+      "Modes",
       "Map layer settings",
       "map-bottom-dock",
       "Secrets",
@@ -310,17 +314,11 @@ describe("UI render integrity", () => {
     );
 
     const topBarBase = {
-      timelineOpen: false,
-      questOpen: false,
-      battleOpen: false,
       searchQuery: "",
       showBattles: true,
       showTopography: true,
       ambientFx: true,
       onGoHome: noop,
-      onToggleTimeline: noop,
-      onToggleQuest: noop,
-      onToggleBattle: noop,
       onSearchChange: noop,
       onToggleBattles: noop,
       onToggleTopography: noop,
@@ -329,12 +327,12 @@ describe("UI render integrity", () => {
     const topBarCollapsed = expectCleanMarkup(
       createElement(TopBar, topBarBase),
       "top-bar",
-      "experience-tabs",
       "search-field",
       "layer-settings-trigger",
       'aria-expanded="false"',
     );
     expect(topBarCollapsed).not.toContain("layer-settings-menu");
+    expect(topBarCollapsed).not.toContain("experience-tabs");
     expect(topBarCollapsed).not.toContain("codex-tabs");
     expect(topBarCollapsed).not.toContain("Cities");
 
@@ -355,6 +353,34 @@ describe("UI render integrity", () => {
       "Off",
     );
 
+    const modesBase = {
+      timelineOpen: false,
+      questOpen: false,
+      battleOpen: false,
+      onToggleTimeline: noop,
+      onToggleQuest: noop,
+      onToggleBattle: noop,
+    };
+    const modesCollapsed = expectCleanMarkup(
+      createElement(ModesLauncher, modesBase),
+      "modes-launcher",
+      "modes-launcher-trigger",
+      "Modes",
+      'aria-expanded="false"',
+    );
+    expect(modesCollapsed).not.toContain("modes-menu");
+
+    expectCleanMarkup(
+      createElement(ModesLauncher, { ...modesBase, questOpen: true, defaultOpen: true }),
+      "modes-menu",
+      'aria-expanded="true"',
+      "Atlas Modes",
+      "Timeline",
+      "Quest",
+      "Battle",
+      "Active",
+    );
+
     const codexBase = {
       open: true,
       searchQuery: "",
@@ -367,17 +393,33 @@ describe("UI render integrity", () => {
       onStartRoute: noop,
       onClose: noop,
     };
+    const chapterLabels = {
+      locations: "Cities",
+      characters: "Characters",
+      battles: "Battles",
+      routes: "Routes",
+    } as const;
     for (const activeTab of ["locations", "characters", "battles", "routes"] as const) {
-      expectCleanMarkup(
+      const collapsedHtml = expectCleanMarkup(
         createElement(CodexDrawer, { ...codexBase, activeTab }),
         "codex-drawer-header",
-        "codex-tabs",
-        "Cities",
-        "Characters",
-        "Battles",
-        "Routes",
+        "codex-chapter-trigger",
+        'aria-expanded="false"',
+        chapterLabels[activeTab],
       );
+      expect(collapsedHtml).not.toContain("codex-chapter-menu");
     }
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }),
+      "codex-drawer-header",
+      "codex-chapter-trigger",
+      "codex-chapter-menu",
+      'aria-expanded="true"',
+      "Cities",
+      "Characters",
+      "Battles",
+      "Routes",
+    );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "characters", searchQuery: "Eldarion" }),
       "Aragorn II Elessar",
@@ -461,9 +503,12 @@ describe("UI render integrity", () => {
       "timeline-top-row",
       "timeline-title-meta",
       "timeline-playback-cluster",
+      "timeline-body",
       "timeline-chronicle-card",
       "timeline-headline",
+      "milestone-marker",
       "party-overview-sub",
+      "Active theater",
       "party-pill-name",
       "Weathertop",
       "Mar 15, T.A. 3019",
@@ -479,6 +524,35 @@ describe("UI render integrity", () => {
       "Aftermath: King&#x27;s Peace",
     );
 
+    expect(
+      expectCleanMarkup(
+        createElement(BattleDrawer, {
+          open: false,
+          selectedBattleId: "battle-pelennor",
+          onSelectBattle: noop,
+          onLaunchBattle: noop,
+          onInspectBattleFolio: noop,
+          onClose: noop,
+        }),
+      ),
+    ).toBe("");
+    const battleDrawerHtml = expectCleanMarkup(
+      createElement(BattleDrawer, {
+        open: true,
+        selectedBattleId: "battle-pelennor",
+        onSelectBattle: noop,
+        onLaunchBattle: noop,
+        onInspectBattleFolio: noop,
+        onClose: noop,
+      }),
+      "battle-drawer",
+      "Battles &amp; Skirmishes",
+      "Command Battle",
+      "Lore Folio",
+      "Battle of the Pelennor Fields",
+    );
+    for (const b of BATTLES) expect(battleDrawerHtml).toContain(b.name);
+
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
     const questBase = {
       open: true,
@@ -489,7 +563,7 @@ describe("UI render integrity", () => {
       onRestart: noop,
       onClose: noop,
     };
-    expectCleanMarkup(
+    const questCollapsed = expectCleanMarkup(
       createElement(QuestDrawer, {
         ...questBase,
         node: questNode,
@@ -498,9 +572,18 @@ describe("UI render integrity", () => {
         historyLength: 1,
         unlockedEndings: new Set(["ending-canon"]),
       }),
+      "quest-drawer-header",
+      "quest-campaign-trigger",
+      'aria-expanded="false"',
+      "quest-scene-header",
       "Council of Elrond",
       "Phial of Galadriel",
+      "The Ring Goes South",
+      "T.A. 3018",
+      "1 / 6 fates",
     );
+    expect(questCollapsed).not.toContain("quest-campaign-menu");
+
     const hobbitCampaign = QUEST_CAMPAIGNS["there-and-back-again"];
     expectCleanMarkup(
       createElement(QuestDrawer, {
@@ -511,8 +594,13 @@ describe("UI render integrity", () => {
         flags: new Set<QuestFlag>(["hasMoonLetters"]),
         historyLength: 0,
         unlockedEndings: new Set(["hobbit-ending-canon"]),
+        defaultMenuOpen: true,
         onSwitchCampaign: noop,
       }),
+      "quest-campaign-menu",
+      'aria-expanded="true"',
+      "The Ring Goes South",
+      "There &amp; Back Again",
       "The Doorstep of Bag End",
       "Courage",
       "Burglary",
@@ -661,6 +749,8 @@ describe("UI render integrity", () => {
     expect(battleModalHtml).not.toContain("Collapse battle header");
     expect(battleModalHtml).not.toContain(">Powers<");
     expect(battleModalHtml).not.toContain("aims Powers");
+    expect(battleModalHtml).not.toContain("Return to Atlas");
+    expect(battleModalHtml).toContain('aria-label="Close battle modal"');
     expect(battleModalHtml).toMatch(/Restart<\/button>\s*<button[^>]*battle-return-btn/);
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
 
@@ -892,7 +982,15 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         expect(fastPt.x).toBeCloseTo(party.point.x, 5);
         expect(fastPt.y).toBeCloseTo(party.point.y, 5);
       }
+      const focus = evaluateTimelineFocusBounds(sampleDay);
+      expectInBounds(focus.center);
+      expect(focus.spanWidth).toBeGreaterThanOrEqual(180);
+      expect(focus.spanWidth).toBeLessThan(MAP_WIDTH * 0.5);
+      expect(focus.spanHeight).toBeGreaterThanOrEqual(120);
+      expect(focus.spanHeight).toBeLessThan(MAP_HEIGHT * 0.5);
     }
+    expect(evaluateTimelineFocusBounds(92).center.x).toBeCloseTo(725, 1);
+    expect(evaluateTimelineFocusBounds(172).center.x).toBeGreaterThan(1000);
 
     const pelennorSnap = evaluateTimelineSnapshot(172);
     expect(pelennorSnap.battleFlares.some((f) => f.battleId === "battle-pelennor")).toBe(true);
