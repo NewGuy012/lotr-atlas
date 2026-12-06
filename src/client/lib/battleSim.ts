@@ -1,18 +1,23 @@
 import {
   ARCHETYPE_STATS,
   createInitialAbilities,
+  createInitialPowers,
   getArchetypeMultiplier,
 } from "../data/battleScenarios.ts";
+import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type {
   BattleAbilityId,
   BattleArchetype,
   BattleCompany,
   BattleCompanySpawn,
   BattleObjectiveMode,
+  BattlePowerId,
   BattleScenario,
   BattleSide,
   BattleSpeed,
+  BattleStance,
   BattleState,
+  BattleUnitVisualKind,
   Point,
   SoundEffectKind,
 } from "../data/types.ts";
@@ -24,6 +29,51 @@ export interface BattleRect {
   x2: number;
   y2: number;
 }
+
+export const STANCE_MODIFIERS: Record<
+  BattleStance,
+  {
+    label: string;
+    hotkey: "Z" | "X" | "C";
+    effectSummary: string;
+    attackMult: number;
+    speedMult: number;
+    damageTakenMult: number;
+    meleeAutoRange: number;
+    rangedExtraRange: number;
+  }
+> = {
+  aggressive: {
+    label: "Aggressive",
+    hotkey: "Z",
+    effectSummary: "+20% Attack · +10% Speed · +15% Dmg Taken",
+    attackMult: 1.2,
+    speedMult: 1.1,
+    damageTakenMult: 1.15,
+    meleeAutoRange: 155,
+    rangedExtraRange: 35,
+  },
+  battle: {
+    label: "Battle",
+    hotkey: "X",
+    effectSummary: "Balanced Attack, Speed & Defense",
+    attackMult: 1.0,
+    speedMult: 1.0,
+    damageTakenMult: 1.0,
+    meleeAutoRange: 105,
+    rangedExtraRange: 15,
+  },
+  defensive: {
+    label: "Hold Ground",
+    hotkey: "C",
+    effectSummary: "-28% Dmg Taken · -18% Speed · Hold Line",
+    attackMult: 1.0,
+    speedMult: 0.82,
+    damageTakenMult: 0.72,
+    meleeAutoRange: 68,
+    rangedExtraRange: 0,
+  },
+};
 
 interface BattleHudAbilitySnapshot {
   id: BattleAbilityId;
@@ -38,18 +88,40 @@ interface BattleHudAbilitySnapshot {
   ready: boolean;
 }
 
-interface BattleHudCompanySnapshot {
+export interface BattleHudPowerSnapshot {
+  id: BattlePowerId;
+  label: string;
+  hotkey: "3" | "4";
+  effectSummary: string;
+  description: string;
+  radius: number;
+  cooldownRemainingSec: number;
+  cooldownSec: number;
+  ready: boolean;
+}
+
+export interface BattleHudCompanySnapshot {
   id: string;
   name: string;
   shortName: string;
+  side: BattleSide;
   faction: BattleCompany["faction"];
   archetype: BattleArchetype;
+  unitProfileId: string;
+  visual: BattleUnitVisualKind;
+  isHero: boolean;
+  stance: BattleStance;
   hp: number;
   maxHp: number;
   soldiers: number;
   maxSoldiers: number;
   selected: boolean;
   alive: boolean;
+  attackDamage: number;
+  speed: number;
+  attackRange: number;
+  attackCooldownSec: number;
+  orderKind: BattleCompany["order"]["kind"];
 }
 
 export interface BattleHudSnapshot {
@@ -68,8 +140,11 @@ export interface BattleHudSnapshot {
   shadowAliveCount: number;
   shadowTotalCount: number;
   selectedCount: number;
+  selectedStance: BattleStance | "mixed" | null;
+  primarySelectedCompany: BattleHudCompanySnapshot | null;
   playerCompanies: BattleHudCompanySnapshot[];
   abilities: BattleHudAbilitySnapshot[];
+  powers: BattleHudPowerSnapshot[];
   stats: BattleState["stats"];
 }
 
@@ -109,6 +184,7 @@ function buildSoldierOffsets(archetype: BattleArchetype, count: number): Point[]
 
 function spawnCompany(spawn: BattleCompanySpawn, isReinforcement: boolean): BattleCompany {
   const stats = ARCHETYPE_STATS[spawn.archetype];
+  const profile = getBattleUnitProfile(spawn.unitProfileId);
   const maxHp = Math.round(stats.maxHp * (spawn.hpScale ?? 1));
   const maxSoldiers = spawn.soldiers ?? stats.defaultSoldiers;
 
@@ -119,6 +195,10 @@ function spawnCompany(spawn: BattleCompanySpawn, isReinforcement: boolean): Batt
     side: spawn.side,
     faction: spawn.faction,
     archetype: spawn.archetype,
+    unitProfileId: spawn.unitProfileId,
+    visual: profile.visual,
+    isHero: Boolean(spawn.isHero ?? profile.isHero),
+    stance: "battle",
     x: spawn.x,
     y: spawn.y,
     facing: spawn.facing,
@@ -156,8 +236,18 @@ function pushFx(
   y: number,
   durationSec: number,
   color?: string,
+  radius?: number,
 ): void {
-  state.effects.push({ id: state.nextEntityId++, kind, x, y, ageSec: 0, durationSec, color });
+  state.effects.push({
+    id: state.nextEntityId++,
+    kind,
+    x,
+    y,
+    ageSec: 0,
+    durationSec,
+    color,
+    radius,
+  });
 }
 
 export function createBattleState(scenario: BattleScenario): BattleState {
@@ -184,6 +274,7 @@ export function createBattleState(scenario: BattleScenario): BattleState {
     projectiles: [],
     effects: [],
     abilities: createInitialAbilities(scenario),
+    powers: createInitialPowers(scenario),
     pendingSfx: [],
     sfxCooldowns: {},
     nextEntityId: 1,
@@ -368,6 +459,141 @@ export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleSc
   return true;
 }
 
+export function setSelectedStance(state: BattleState, stance: BattleStance): boolean {
+  if (state.phase !== "playing") return false;
+  const selected = state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+  if (selected.length === 0) return false;
+
+  const rippleColor =
+    stance === "aggressive" ? "#d95b43" : stance === "defensive" ? "#5a93c4" : "#e4ba59";
+  for (const company of selected) {
+    company.stance = stance;
+    pushFx(state, "ripple", company.x, company.y, 0.45, rippleColor, company.radius + 6);
+  }
+  queueSfx(state, "battle-order", 0.08);
+  return true;
+}
+
+export function findBestPowerTarget(
+  state: BattleState,
+  powerId: BattlePowerId,
+  scenario: BattleScenario,
+): Point {
+  const power = state.powers[powerId];
+  const radius = power?.radius ?? 90;
+
+  if (powerId === "heal-ring") {
+    const allies = state.companies.filter((c) => c.side === "free" && c.hp > 0);
+    if (allies.length === 0) return { x: scenario.objective.x, y: scenario.objective.y };
+    const wounded = allies.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
+    if (wounded[0] && wounded[0].hp < wounded[0].maxHp) {
+      return { x: wounded[0].x, y: wounded[0].y };
+    }
+    return {
+      x: allies.reduce((sum, c) => sum + c.x, 0) / allies.length,
+      y: allies.reduce((sum, c) => sum + c.y, 0) / allies.length,
+    };
+  }
+
+  const enemies = state.companies.filter((c) => c.side === "shadow" && c.hp > 0);
+  if (enemies.length === 0) {
+    return scenario.objective.mode === "assault"
+      ? { x: scenario.objective.x, y: scenario.objective.y }
+      : { x: 480, y: 280 };
+  }
+
+  let bestEnemy = enemies[0]!;
+  let bestScore = -1;
+  for (const candidate of enemies) {
+    let clusterScore = 0;
+    for (const other of enemies) {
+      if (Math.hypot(other.x - candidate.x, other.y - candidate.y) <= radius) {
+        clusterScore += other.hp;
+      }
+    }
+    if (clusterScore > bestScore) {
+      bestScore = clusterScore;
+      bestEnemy = candidate;
+    }
+  }
+  return { x: bestEnemy.x, y: bestEnemy.y };
+}
+
+export function castBattlePower(
+  state: BattleState,
+  powerId: BattlePowerId,
+  targetPoint: Point,
+  scenario: BattleScenario,
+): boolean {
+  if (state.phase !== "playing") return false;
+  const power = state.powers[powerId];
+  if (!power || power.cooldownRemainingSec > 0) return false;
+
+  const pt = clampToBounds(targetPoint, scenario.bounds, 0);
+  power.cooldownRemainingSec = power.cooldownSec;
+  state.bannerText = power.banner;
+  state.bannerTimerSec = 3.4;
+
+  if (powerId === "heal-ring") {
+    pushFx(state, "heal-ring", pt.x, pt.y, 1.15, "#78d958", power.radius);
+    queueSfx(state, "mallorn-leaves");
+    for (const company of state.companies) {
+      if (company.side !== "free" || company.hp <= 0) continue;
+      const dist = Math.hypot(company.x - pt.x, company.y - pt.y);
+      if (dist <= power.radius + company.radius * 0.4) {
+        company.hp = Math.min(company.maxHp, company.hp + company.maxHp * 0.42);
+        company.soldiers = Math.max(
+          1,
+          Math.ceil((company.hp / company.maxHp) * company.maxSoldiers),
+        );
+        pushFx(state, "spawn", company.x, company.y, 0.7, "#8be66b");
+      }
+    }
+  } else {
+    pushFx(state, "volley-rain", pt.x, pt.y, 0.95, "#e4ba59", power.radius);
+    queueSfx(state, scenario.id === "battle-morannon" ? "eagles" : "bow-volley");
+
+    const originX = scenario.objective.x <= 480 ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const spread = (i % 2 === 0 ? 0.35 : 0.62) * power.radius;
+      state.projectiles.push({
+        id: state.nextEntityId++,
+        side: "free",
+        startX: originX,
+        startY: Math.max(24, pt.y - 110 + (i - 2.5) * 18),
+        targetX: pt.x + Math.cos(ang) * spread,
+        targetY: pt.y + Math.sin(ang) * spread,
+        targetId: "__fx__",
+        progress: 0,
+        durationSec: 0.38 + (i % 3) * 0.08,
+        damage: 0,
+        attackerArchetype: "archers",
+      });
+    }
+
+    for (const enemy of state.companies) {
+      if (enemy.side !== "shadow" || enemy.hp <= 0) continue;
+      const dist = Math.hypot(enemy.x - pt.x, enemy.y - pt.y);
+      if (dist <= power.radius + enemy.radius * 0.45) {
+        applyDamageToCompany(state, enemy, 72, "archers");
+        pushFx(state, "clash", enemy.x, enemy.y, 0.3, "#e4ba59");
+      }
+    }
+
+    if (
+      scenario.objective.mode === "assault" &&
+      state.objectiveHp > 0 &&
+      Math.hypot(scenario.objective.x - pt.x, scenario.objective.y - pt.y) <=
+        power.radius + scenario.objective.radius
+    ) {
+      applyDamageToObjective(state, scenario, 40);
+    }
+  }
+
+  return true;
+}
+
 export function activateBattleAbility(state: BattleState, abilityId: BattleAbilityId): boolean {
   if (state.phase !== "playing") return false;
   const ability = state.abilities[abilityId];
@@ -402,8 +628,11 @@ function applyDamageToCompany(
   if (target.hp <= 0) return;
 
   let multiplier = getArchetypeMultiplier(attackerArchetype, target.archetype);
-  if (target.side === "free" && state.abilities["shield-wall"].activeRemainingSec > 0) {
-    multiplier *= target.archetype === "infantry" ? 0.55 : 0.75;
+  if (target.side === "free") {
+    multiplier *= STANCE_MODIFIERS[target.stance].damageTakenMult;
+    if (state.abilities["shield-wall"].activeRemainingSec > 0) {
+      multiplier *= target.archetype === "infantry" ? 0.55 : 0.75;
+    }
   }
 
   const finalDmg = Math.max(1, rawDamage * multiplier);
@@ -486,13 +715,15 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
 function computeAttackDamage(state: BattleState, attacker: BattleCompany): number {
   const stats = ARCHETYPE_STATS[attacker.archetype];
   let damage = stats.attackDamage * (0.55 + 0.45 * (attacker.hp / attacker.maxHp));
-  if (attacker.side === "free" && state.abilities.horn.activeRemainingSec > 0) {
-    damage *= 1.35;
+  if (attacker.side === "free") {
+    damage *= STANCE_MODIFIERS[attacker.stance].attackMult;
+    if (state.abilities.horn.activeRemainingSec > 0) damage *= 1.35;
   }
   // Cavalry opening charge bonus after sustained gallop
   if (attacker.archetype === "cavalry" && attacker.chargeDistance >= 140) {
     damage *= 1.35;
     attacker.chargeDistance = 0;
+    pushFx(state, "charge-dust", attacker.x, attacker.y, 0.5, "#d8c39a");
   }
   return damage;
 }
@@ -568,12 +799,17 @@ export function stepBattleState(
   const dt = Math.min(0.05, Math.max(0, rawDt)) * state.speed;
   if (dt <= 0) return state;
 
+  const prevDustTick = Math.floor(state.elapsedSec * 4);
   state.elapsedSec += dt;
+  const emitGallopDust = Math.floor(state.elapsedSec * 4) > prevDustTick;
   const obj = scenario.objective;
 
   for (const ability of Object.values(state.abilities)) {
     ability.activeRemainingSec = Math.max(0, ability.activeRemainingSec - dt);
     ability.cooldownRemainingSec = Math.max(0, ability.cooldownRemainingSec - dt);
+  }
+  for (const power of Object.values(state.powers)) {
+    power.cooldownRemainingSec = Math.max(0, power.cooldownRemainingSec - dt);
   }
   if (state.bannerTimerSec > 0) {
     state.bannerTimerSec = Math.max(0, state.bannerTimerSec - dt);
@@ -612,6 +848,7 @@ export function stepBattleState(
     const stats = ARCHETYPE_STATS[company.archetype];
     let speed = stats.speed;
     if (company.side === "free") {
+      speed *= STANCE_MODIFIERS[company.stance].speedMult;
       if (state.abilities.horn.activeRemainingSec > 0) speed *= 1.35;
       if (state.abilities["shield-wall"].activeRemainingSec > 0) speed *= 0.75;
     }
@@ -647,7 +884,10 @@ export function stepBattleState(
       }
 
       if (company.order.kind === "hold") {
-        const range = stats.isRanged ? stats.attackRange + 15 : 105;
+        const stanceMod = STANCE_MODIFIERS[company.stance];
+        const range = stats.isRanged
+          ? stats.attackRange + stanceMod.rangedExtraRange
+          : stanceMod.meleeAutoRange;
         attackTarget = findNearestEnemy(state, company, range);
         if (
           !attackTarget &&
@@ -696,6 +936,22 @@ export function stepBattleState(
       const reach = stats.attackRange + targetRadius * 0.55;
       const dist = advanceTowards(company, tx, ty, stopRange, speed, dt);
 
+      if (
+        emitGallopDust &&
+        company.archetype === "cavalry" &&
+        company.visual !== "eagle" &&
+        company.chargeDistance > 24
+      ) {
+        pushFx(
+          state,
+          "charge-dust",
+          company.x - Math.cos(company.facing) * 12,
+          company.y - Math.sin(company.facing) * 12,
+          0.36,
+          "#d8c39a",
+        );
+      }
+
       if (dist <= reach && company.cooldownTimer <= 0) {
         const damage = computeAttackDamage(state, company);
         if (attackTarget) {
@@ -721,6 +977,21 @@ export function stepBattleState(
       }
     } else if (moveTarget) {
       advanceTowards(company, moveTarget.x, moveTarget.y, 0, speed, dt);
+      if (
+        emitGallopDust &&
+        company.archetype === "cavalry" &&
+        company.visual !== "eagle" &&
+        company.chargeDistance > 24
+      ) {
+        pushFx(
+          state,
+          "charge-dust",
+          company.x - Math.cos(company.facing) * 12,
+          company.y - Math.sin(company.facing) * 12,
+          0.36,
+          "#d8c39a",
+        );
+      }
     } else {
       company.chargeDistance = 0;
       const nearest = findNearestEnemy(state, company, 400);
@@ -787,9 +1058,57 @@ export function drainPendingSfx(state: BattleState): SoundEffectKind[] {
   return items;
 }
 
+function toCompanySnapshot(c: BattleCompany): BattleHudCompanySnapshot {
+  const stats = ARCHETYPE_STATS[c.archetype];
+  const stanceMod = c.side === "free" ? STANCE_MODIFIERS[c.stance] : STANCE_MODIFIERS.battle;
+  return {
+    id: c.id,
+    name: c.name,
+    shortName: c.shortName,
+    side: c.side,
+    faction: c.faction,
+    archetype: c.archetype,
+    unitProfileId: c.unitProfileId,
+    visual: c.visual,
+    isHero: c.isHero,
+    stance: c.stance,
+    hp: Math.round(c.hp),
+    maxHp: c.maxHp,
+    soldiers: c.soldiers,
+    maxSoldiers: c.maxSoldiers,
+    selected: c.selected,
+    alive: c.hp > 0,
+    attackDamage: Math.round(stats.attackDamage * stanceMod.attackMult),
+    speed: Math.round(stats.speed * stanceMod.speedMult),
+    attackRange: stats.attackRange,
+    attackCooldownSec: stats.attackCooldownSec,
+    orderKind: c.order.kind,
+  };
+}
+
+export function extractCompanySnapshot(
+  state: BattleState,
+  companyId: string | null,
+): BattleHudCompanySnapshot | null {
+  if (!companyId) return null;
+  const company = state.companies.find((c) => c.id === companyId && c.hp > 0);
+  return company ? toCompanySnapshot(company) : null;
+}
+
 export function extractBattleHud(state: BattleState, scenario?: BattleScenario): BattleHudSnapshot {
   const freeCompanies = state.companies.filter((c) => c.side === "free");
   const shadowCompanies = state.companies.filter((c) => c.side === "shadow");
+  const playerSnapshots = freeCompanies.map(toCompanySnapshot);
+  const selectedAlive = playerSnapshots.filter((c) => c.alive && c.selected);
+
+  let selectedStance: BattleStance | "mixed" | null = null;
+  if (selectedAlive.length > 0) {
+    const firstStance = selectedAlive[0]!.stance;
+    selectedStance = selectedAlive.every((c) => c.stance === firstStance) ? firstStance : "mixed";
+  }
+
+  const primarySelectedCompany =
+    selectedAlive.find((c) => c.isHero) ?? selectedAlive[0] ?? null;
 
   return {
     phase: state.phase,
@@ -806,20 +1125,10 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
     freeTotalCount: freeCompanies.length,
     shadowAliveCount: shadowCompanies.filter((c) => c.hp > 0).length,
     shadowTotalCount: shadowCompanies.length,
-    selectedCount: freeCompanies.filter((c) => c.hp > 0 && c.selected).length,
-    playerCompanies: freeCompanies.map((c) => ({
-      id: c.id,
-      name: c.name,
-      shortName: c.shortName,
-      faction: c.faction,
-      archetype: c.archetype,
-      hp: Math.round(c.hp),
-      maxHp: c.maxHp,
-      soldiers: c.soldiers,
-      maxSoldiers: c.maxSoldiers,
-      selected: c.selected,
-      alive: c.hp > 0,
-    })),
+    selectedCount: selectedAlive.length,
+    selectedStance,
+    primarySelectedCompany,
+    playerCompanies: playerSnapshots,
     abilities: (Object.values(state.abilities) as BattleState["abilities"][BattleAbilityId][]).map(
       (a) => ({
         id: a.id,
@@ -834,6 +1143,17 @@ export function extractBattleHud(state: BattleState, scenario?: BattleScenario):
         ready: a.cooldownRemainingSec <= 0,
       }),
     ),
+    powers: (Object.values(state.powers) as BattleState["powers"][BattlePowerId][]).map((p) => ({
+      id: p.id,
+      label: p.label,
+      hotkey: p.hotkey,
+      effectSummary: p.effectSummary,
+      description: p.description,
+      radius: p.radius,
+      cooldownRemainingSec: p.cooldownRemainingSec,
+      cooldownSec: p.cooldownSec,
+      ready: p.cooldownRemainingSec <= 0,
+    })),
     stats: { ...state.stats },
   };
 }

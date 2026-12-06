@@ -2,6 +2,8 @@ import type {
   BattleAbilityId,
   BattleAbilityState,
   BattleArchetype,
+  BattlePowerId,
+  BattlePowerState,
   BattleScenario,
 } from "./types.ts";
 
@@ -124,6 +126,43 @@ export function createInitialAbilities(
   return { horn: build("horn"), "shield-wall": build("shield-wall") };
 }
 
+const DEFAULT_POWERS: Record<
+  BattlePowerId,
+  Omit<BattlePowerState, "cooldownRemainingSec">
+> = {
+  "heal-ring": {
+    id: "heal-ring",
+    label: "Heal Ring",
+    hotkey: "3",
+    effectSummary: "Area Allies: +42% HP & Rally Fallen",
+    description: "Restores +42% max HP and rallies fallen soldiers within the targeted circle.",
+    banner: "Elven Light! The wounded are restored and stand fast!",
+    radius: 95,
+    cooldownSec: 26,
+  },
+  "arrow-volley": {
+    id: "arrow-volley",
+    label: "Arrow Volley",
+    hotkey: "4",
+    effectSummary: "Target Area: 72 AoE Strike Dmg",
+    description: "Unleashes a focused hail of arrows across the targeted enemy ground.",
+    banner: "Volley loose! Shadows scatter beneath a rain of shafts!",
+    radius: 88,
+    cooldownSec: 30,
+  },
+};
+
+export function createInitialPowers(
+  scenario?: BattleScenario,
+): Record<BattlePowerId, BattlePowerState> {
+  const build = (id: BattlePowerId): BattlePowerState => ({
+    ...DEFAULT_POWERS[id],
+    ...scenario?.powerOverrides?.[id],
+    cooldownRemainingSec: 0,
+  });
+  return { "heal-ring": build("heal-ring"), "arrow-volley": build("arrow-volley") };
+}
+
 export const PELENNOR_SCENARIO: BattleScenario = {
   id: "battle-pelennor",
   battleId: "battle-pelennor",
@@ -144,20 +183,27 @@ export const PELENNOR_SCENARIO: BattleScenario = {
   phase2EarlyKillSec: 12,
   phase2Banner:
     "Horns of Rohan! Éoreds ride from the north as Mordor's Troll reserve crosses the Anduin!",
+  powerOverrides: {
+    "arrow-volley": {
+      label: "Citadel Volley",
+      description: "Citadel archers rain a concentrated volley upon the targeted field.",
+      banner: "Citadel Volley! White-fletched shafts darken the Pelennor!",
+    },
+  },
   startingCompanies: [
-    { id: "gondor-guard-1", name: "Gondor Guard I", shortName: "Guard I", side: "free", faction: "gondor", archetype: "infantry", x: 230, y: 205, facing: 0 },
-    { id: "gondor-guard-2", name: "Gondor Guard II", shortName: "Guard II", side: "free", faction: "gondor", archetype: "infantry", x: 230, y: 355, facing: 0 },
-    { id: "citadel-archers", name: "Citadel Archers", shortName: "Archers", side: "free", faction: "gondor", archetype: "archers", x: 158, y: 280, facing: 0 },
-    { id: "morgul-orcs-1", name: "Morgul Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", x: 645, y: 195, facing: Math.PI, hpScale: 0.92 },
-    { id: "morgul-orcs-2", name: "Morgul Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", x: 655, y: 365, facing: Math.PI, hpScale: 0.92 },
-    { id: "morgul-archers", name: "Morgul Archers", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 745, y: 280, facing: Math.PI, hpScale: 0.95 },
+    { id: "gondor-guard-1", name: "Gondor Guard I", shortName: "Guard I", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 205, facing: 0 },
+    { id: "gondor-guard-2", name: "Gondor Guard II", shortName: "Guard II", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 355, facing: 0 },
+    { id: "citadel-archers", name: "Citadel Archers", shortName: "Archers", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "citadel-archers", x: 158, y: 280, facing: 0 },
+    { id: "morgul-orcs-1", name: "Morgul Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 645, y: 195, facing: Math.PI, hpScale: 0.92 },
+    { id: "morgul-orcs-2", name: "Morgul Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 655, y: 365, facing: Math.PI, hpScale: 0.92 },
+    { id: "morgul-archers", name: "Morgul Archers", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 745, y: 280, facing: Math.PI, hpScale: 0.95 },
   ],
   phase2Companies: [
-    { id: "rohirrim-theoden", name: "Éored of Théoden", shortName: "Théoden", side: "free", faction: "rohan", archetype: "cavalry", x: 345, y: 48, facing: Math.PI / 2.6, initialTarget: { x: 470, y: 215 } },
-    { id: "rohirrim-eomer", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", x: 470, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 590, y: 245 } },
-    { id: "olog-hai-troll", name: "Olog-hai Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
-    { id: "morgul-orcs-3", name: "Morgul Reserve", shortName: "Orc Res.", side: "shadow", faction: "shadow", archetype: "infantry", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
-    { id: "haradrim-bowmen", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 848, y: 392, facing: Math.PI, hpScale: 0.9 },
+    { id: "rohirrim-theoden", name: "Éored of Théoden", shortName: "Théoden", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "theoden-riders", isHero: true, x: 345, y: 48, facing: Math.PI / 2.6, initialTarget: { x: 470, y: 215 } },
+    { id: "rohirrim-eomer", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "eomer-riders", isHero: true, x: 470, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 590, y: 245 } },
+    { id: "olog-hai-troll", name: "Olog-hai Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
+    { id: "morgul-orcs-3", name: "Morgul Reserve", shortName: "Orc Res.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
+    { id: "haradrim-bowmen", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "haradrim-bowmen", x: 848, y: 392, facing: Math.PI, hpScale: 0.9 },
   ],
   terrain: {
     theme: "meadow",
@@ -208,19 +254,26 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Baruk Khazâd!", description: "+35% speed & attack damage for all Dwarven companies for 6s.", banner: "Baruk Khazâd! Khazâd ai-mênu!" },
       "shield-wall": { label: "Oakenshield", description: "Braces Dwarven ranks (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Oakenshield! Hold the stone of Dimrill Dale!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Throwing Axes",
+        description: "Dwarven throwing-axes and crag stones shatter Orc formations in the zone.",
+        banner: "Throwing Axes! Khazâd steel rains before Moria's Gate!",
+      },
+    },
     startingCompanies: [
-      { id: "dwarven-vanguard-1", name: "Dwarven Vanguard I", shortName: "Dwarves I", side: "free", faction: "dwarves", archetype: "infantry", x: 640, y: 205, facing: Math.PI },
-      { id: "dwarven-vanguard-2", name: "Dwarven Vanguard II", shortName: "Dwarves II", side: "free", faction: "dwarves", archetype: "infantry", x: 640, y: 355, facing: Math.PI },
-      { id: "longbeard-axes", name: "Longbeard Axes", shortName: "Longbeards", side: "free", faction: "dwarves", archetype: "heavy", x: 705, y: 280, facing: Math.PI, soldiers: 4, hpScale: 0.9 },
-      { id: "moria-orcs-a", name: "Moria Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", x: 265, y: 205, facing: 0, hpScale: 0.85 },
-      { id: "moria-orcs-b", name: "Moria Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", x: 265, y: 355, facing: 0, hpScale: 0.85 },
-      { id: "moria-archers-a", name: "Gundabad Bows", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 185, y: 280, facing: 0, hpScale: 0.85 },
+      { id: "dwarven-vanguard-1", name: "Dwarven Vanguard I", shortName: "Dwarves I", side: "free", faction: "dwarves", archetype: "infantry", unitProfileId: "dwarf-vanguard", x: 640, y: 205, facing: Math.PI },
+      { id: "dwarven-vanguard-2", name: "Dwarven Vanguard II", shortName: "Dwarves II", side: "free", faction: "dwarves", archetype: "infantry", unitProfileId: "dwarf-vanguard", x: 640, y: 355, facing: Math.PI },
+      { id: "longbeard-axes", name: "Longbeard Axes", shortName: "Longbeards", side: "free", faction: "dwarves", archetype: "heavy", unitProfileId: "longbeard-axes", x: 705, y: 280, facing: Math.PI, soldiers: 4, hpScale: 0.9 },
+      { id: "moria-orcs-a", name: "Moria Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 265, y: 205, facing: 0, hpScale: 0.85 },
+      { id: "moria-orcs-b", name: "Moria Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 265, y: 355, facing: 0, hpScale: 0.85 },
+      { id: "moria-archers-a", name: "Gundabad Bows", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 185, y: 280, facing: 0, hpScale: 0.85 },
     ],
     phase2Companies: [
-      { id: "dain-iron-hills", name: "Dáin's Iron Hills", shortName: "Dáin", side: "free", faction: "dwarves", archetype: "infantry", x: 430, y: 505, facing: -Math.PI * 0.75, hpScale: 1.15, initialTarget: { x: 240, y: 330 } },
-      { id: "thorin-oakenshield", name: "Thorin's Banner", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "heavy", x: 560, y: 505, facing: -Math.PI * 0.75, soldiers: 3, hpScale: 0.9, initialTarget: { x: 220, y: 250 } },
-      { id: "azog-troll-guard", name: "Azog's Troll Guard", shortName: "Azog Guard", side: "shadow", faction: "shadow", archetype: "heavy", x: 145, y: 278, facing: 0, hpScale: 0.95 },
-      { id: "azog-reserves", name: "East-Gate Orcs", shortName: "Gate Orcs", side: "shadow", faction: "shadow", archetype: "infantry", x: 145, y: 155, facing: 0, hpScale: 0.85 },
+      { id: "dain-iron-hills", name: "Dáin's Iron Hills", shortName: "Dáin", side: "free", faction: "dwarves", archetype: "infantry", unitProfileId: "dain-iron-hills", isHero: true, x: 430, y: 505, facing: -Math.PI * 0.75, hpScale: 1.15, initialTarget: { x: 240, y: 330 } },
+      { id: "thorin-oakenshield", name: "Thorin's Banner", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "heavy", unitProfileId: "thorin-oakenshield", isHero: true, x: 560, y: 505, facing: -Math.PI * 0.75, soldiers: 3, hpScale: 0.9, initialTarget: { x: 220, y: 250 } },
+      { id: "azog-troll-guard", name: "Azog's Troll Guard", shortName: "Azog Guard", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 145, y: 278, facing: 0, hpScale: 0.95 },
+      { id: "azog-reserves", name: "East-Gate Orcs", shortName: "Gate Orcs", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 145, y: 155, facing: 0, hpScale: 0.85 },
     ],
     terrain: {
       theme: "mountain",
@@ -261,19 +314,26 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "King Under Mountain", description: "+35% speed & attack damage for all allied bands for 6s.", banner: "To the King! Elves, Men, and Dwarves charge together!" },
       "shield-wall": { label: "Dale & Elf-Hedge", description: "Braces defensive lines (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold Ravenhill Spur! Not one step back!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Mirkwood Volley",
+        description: "Woodland Elf archers rain a deadly sky-darkening volley across the slope.",
+        banner: "Mirkwood Volley! Elven-shafts sweep the vale of Dale!",
+      },
+    },
     startingCompanies: [
-      { id: "woodland-elves", name: "Woodland Elves", shortName: "Elf Bows", side: "free", faction: "elves", archetype: "archers", x: 210, y: 195, facing: 0, hpScale: 1.15 },
-      { id: "men-of-dale", name: "Men of Dale", shortName: "Dale Guard", side: "free", faction: "free-peoples", archetype: "infantry", x: 270, y: 345, facing: 0, hpScale: 1.2 },
-      { id: "iron-hills-guard", name: "Dwarven Guard", shortName: "Dwarf Guard", side: "free", faction: "dwarves", archetype: "heavy", x: 280, y: 225, facing: 0, soldiers: 4, hpScale: 0.9 },
-      { id: "gundabad-goblins", name: "Misty Goblins", shortName: "Goblins", side: "shadow", faction: "shadow", archetype: "infantry", x: 565, y: 205, facing: Math.PI, hpScale: 1.05 },
-      { id: "gundabad-wargs", name: "Warg Riders", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", x: 585, y: 365, facing: Math.PI, hpScale: 1.05 },
-      { id: "goblin-trackers", name: "Goblin Archers", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 690, y: 278, facing: Math.PI, hpScale: 1.0 },
+      { id: "woodland-elves", name: "Woodland Elves", shortName: "Elf Bows", side: "free", faction: "elves", archetype: "archers", unitProfileId: "woodland-elves", x: 210, y: 195, facing: 0, hpScale: 1.15 },
+      { id: "men-of-dale", name: "Men of Dale", shortName: "Dale Guard", side: "free", faction: "free-peoples", archetype: "infantry", unitProfileId: "men-of-dale", x: 270, y: 345, facing: 0, hpScale: 1.2 },
+      { id: "iron-hills-guard", name: "Dwarven Guard", shortName: "Dwarf Guard", side: "free", faction: "dwarves", archetype: "heavy", unitProfileId: "longbeard-axes", x: 280, y: 225, facing: 0, soldiers: 4, hpScale: 0.9 },
+      { id: "gundabad-goblins", name: "Misty Goblins", shortName: "Goblins", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "goblin-horde", x: 565, y: 205, facing: Math.PI, hpScale: 1.05 },
+      { id: "gundabad-wargs", name: "Warg Riders", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "warg-riders", x: 585, y: 365, facing: Math.PI, hpScale: 1.05 },
+      { id: "goblin-trackers", name: "Goblin Archers", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 690, y: 278, facing: Math.PI, hpScale: 1.0 },
     ],
     phase2Companies: [
-      { id: "thorin-sally", name: "Thorin's Sally", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "cavalry", x: 135, y: 280, facing: 0, soldiers: 5, hpScale: 0.9, initialTarget: { x: 465, y: 278 } },
-      { id: "great-eagles-five", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", x: 440, y: 52, facing: Math.PI / 2, soldiers: 4, hpScale: 0.95, initialTarget: { x: 585, y: 235 } },
-      { id: "bolg-bodyguard", name: "Bolg's Bodyguard", shortName: "Bolg Guard", side: "shadow", faction: "shadow", archetype: "heavy", x: 845, y: 270, facing: Math.PI, hpScale: 1.25 },
-      { id: "bolg-warg-pack", name: "Northern Wargs", shortName: "Warg Pack", side: "shadow", faction: "shadow", archetype: "cavalry", x: 845, y: 405, facing: Math.PI, hpScale: 1.1 },
+      { id: "thorin-sally", name: "Thorin's Sally", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "cavalry", unitProfileId: "thorin-sally", isHero: true, x: 135, y: 280, facing: 0, soldiers: 5, hpScale: 0.9, initialTarget: { x: 465, y: 278 } },
+      { id: "great-eagles-five", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", unitProfileId: "great-eagles", x: 440, y: 52, facing: Math.PI / 2, soldiers: 4, hpScale: 0.95, initialTarget: { x: 585, y: 235 } },
+      { id: "bolg-bodyguard", name: "Bolg's Bodyguard", shortName: "Bolg Guard", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "bolg-bodyguard", isHero: true, x: 845, y: 270, facing: Math.PI, hpScale: 1.25 },
+      { id: "bolg-warg-pack", name: "Northern Wargs", shortName: "Warg Pack", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "warg-riders", x: 845, y: 405, facing: Math.PI, hpScale: 1.1 },
     ],
     terrain: {
       theme: "mountain",
@@ -314,17 +374,24 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Firebrands", description: "+35% speed & attack damage as blazing brands scatter the shadow for 6s.", banner: "Firebrands ablaze! Aragorn strikes with flame!" },
       "shield-wall": { label: "Stand Fast", description: "Braces the watch-ring (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "O Elbereth! Stand fast inside the stone ring!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Firebrand Hail",
+        description: "Blazing brands and stone-throws drive back Wraiths inside the targeted circle.",
+        banner: "Blazing firebrands rain down across Amon Sûl!",
+      },
+    },
     startingCompanies: [
-      { id: "aragorn-strider", name: "Aragorn (Strider)", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "cavalry", x: 478, y: 245, facing: 0, soldiers: 2, hpScale: 1.75 },
-      { id: "hobbit-watch", name: "Hobbit Watch", shortName: "Hobbits", side: "free", faction: "free-peoples", archetype: "infantry", x: 450, y: 312, facing: Math.PI, soldiers: 4, hpScale: 1.3 },
-      { id: "firebrand-torches", name: "Firebrand Torches", shortName: "Torches", side: "free", faction: "free-peoples", archetype: "archers", x: 522, y: 306, facing: 0, soldiers: 5, hpScale: 1.35 },
-      { id: "nazgul-east", name: "Black Riders East", shortName: "Riders E.", side: "shadow", faction: "shadow", archetype: "infantry", x: 820, y: 180, facing: Math.PI, soldiers: 3, hpScale: 0.65 },
-      { id: "nazgul-west", name: "Black Riders West", shortName: "Riders W.", side: "shadow", faction: "shadow", archetype: "infantry", x: 140, y: 380, facing: 0, soldiers: 3, hpScale: 0.65 },
+      { id: "aragorn-strider", name: "Aragorn (Strider)", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "cavalry", unitProfileId: "aragorn-strider", isHero: true, x: 478, y: 245, facing: 0, soldiers: 2, hpScale: 1.75 },
+      { id: "hobbit-watch", name: "Hobbit Watch", shortName: "Hobbits", side: "free", faction: "free-peoples", archetype: "infantry", unitProfileId: "hobbit-watch", x: 450, y: 312, facing: Math.PI, soldiers: 4, hpScale: 1.3 },
+      { id: "firebrand-torches", name: "Firebrand Torches", shortName: "Torches", side: "free", faction: "free-peoples", archetype: "archers", unitProfileId: "firebrand-torches", x: 522, y: 306, facing: 0, soldiers: 5, hpScale: 1.35 },
+      { id: "nazgul-east", name: "Black Riders East", shortName: "Riders E.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "nazgul-foot", x: 820, y: 180, facing: Math.PI, soldiers: 3, hpScale: 0.65 },
+      { id: "nazgul-west", name: "Black Riders West", shortName: "Riders W.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "nazgul-foot", x: 140, y: 380, facing: 0, soldiers: 3, hpScale: 0.65 },
     ],
     phase2Companies: [
-      { id: "witch-king-sull", name: "The Witch-king", shortName: "Witch-king", side: "shadow", faction: "shadow", archetype: "heavy", x: 840, y: 280, facing: Math.PI, soldiers: 2, hpScale: 0.7 },
-      { id: "nazgul-north", name: "Shadow North", shortName: "Wraith N.", side: "shadow", faction: "shadow", archetype: "cavalry", x: 480, y: 60, facing: Math.PI / 2, soldiers: 3, hpScale: 0.65 },
-      { id: "nazgul-south", name: "Shadow South", shortName: "Wraith S.", side: "shadow", faction: "shadow", archetype: "cavalry", x: 480, y: 500, facing: -Math.PI / 2, soldiers: 3, hpScale: 0.65 },
+      { id: "witch-king-sull", name: "The Witch-king", shortName: "Witch-king", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "witch-king", isHero: true, x: 840, y: 280, facing: Math.PI, soldiers: 2, hpScale: 0.7 },
+      { id: "nazgul-north", name: "Shadow North", shortName: "Wraith N.", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "nazgul-mounted", x: 480, y: 60, facing: Math.PI / 2, soldiers: 3, hpScale: 0.65 },
+      { id: "nazgul-south", name: "Shadow South", shortName: "Wraith S.", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "nazgul-mounted", x: 480, y: 500, facing: -Math.PI / 2, soldiers: 3, hpScale: 0.65 },
     ],
     terrain: {
       theme: "night",
@@ -363,18 +430,25 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Horn of Gondor", description: "+35% speed & attack damage as Boromir winds the Great Horn for 6s.", banner: "The Horn of Gondor echoes across Nen Hithoel!" },
       "shield-wall": { label: "Stand of the Three", description: "Braces the Fellowship (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold the shore! Let none reach the boats!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Lórien Volley",
+        description: "Legolas's rapid bow-fire sweeps the woods of Parth Galen.",
+        banner: "White shafts of Lórien! The Uruk pack falters in the woods!",
+      },
+    },
     startingCompanies: [
-      { id: "boromir-ward", name: "Boromir of Gondor", shortName: "Boromir", side: "free", faction: "gondor", archetype: "heavy", x: 675, y: 265, facing: Math.PI, soldiers: 2, hpScale: 1.15 },
-      { id: "aragorn-gimli", name: "Aragorn & Gimli", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "infantry", x: 685, y: 360, facing: Math.PI, soldiers: 6, hpScale: 1.2 },
-      { id: "legolas-greenleaf", name: "Legolas Greenleaf", shortName: "Legolas", side: "free", faction: "elves", archetype: "archers", x: 755, y: 235, facing: Math.PI, soldiers: 5, hpScale: 1.2 },
-      { id: "uruk-raiders-1", name: "Isengard Raiders I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", x: 185, y: 190, facing: 0, hpScale: 0.85 },
-      { id: "uruk-raiders-2", name: "Isengard Raiders II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", x: 195, y: 380, facing: 0, hpScale: 0.85 },
-      { id: "uruk-trackers-a", name: "Uruk Trackers", shortName: "Trackers", side: "shadow", faction: "shadow", archetype: "archers", x: 125, y: 285, facing: 0, hpScale: 0.85 },
+      { id: "boromir-ward", name: "Boromir of Gondor", shortName: "Boromir", side: "free", faction: "gondor", archetype: "heavy", unitProfileId: "boromir-gondor", isHero: true, x: 675, y: 265, facing: Math.PI, soldiers: 2, hpScale: 1.15 },
+      { id: "aragorn-gimli", name: "Aragorn & Gimli", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "infantry", unitProfileId: "aragorn-gimli", isHero: true, x: 685, y: 360, facing: Math.PI, soldiers: 6, hpScale: 1.2 },
+      { id: "legolas-greenleaf", name: "Legolas Greenleaf", shortName: "Legolas", side: "free", faction: "elves", archetype: "archers", unitProfileId: "legolas-greenleaf", isHero: true, x: 755, y: 235, facing: Math.PI, soldiers: 5, hpScale: 1.2 },
+      { id: "uruk-raiders-1", name: "Isengard Raiders I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 185, y: 190, facing: 0, hpScale: 0.85 },
+      { id: "uruk-raiders-2", name: "Isengard Raiders II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 195, y: 380, facing: 0, hpScale: 0.85 },
+      { id: "uruk-trackers-a", name: "Uruk Trackers", shortName: "Trackers", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "uruk-crossbows", x: 125, y: 285, facing: 0, hpScale: 0.85 },
     ],
     phase2Companies: [
-      { id: "three-hunters-rally", name: "Rangers & Rohirrim Spy", shortName: "Rally", side: "free", faction: "free-peoples", archetype: "cavalry", x: 765, y: 80, facing: Math.PI * 0.75, soldiers: 4, hpScale: 0.9, initialTarget: { x: 460, y: 210 } },
-      { id: "lurtz-pack", name: "Lurtz's Champions", shortName: "Lurtz", side: "shadow", faction: "shadow", archetype: "heavy", x: 110, y: 280, facing: 0, hpScale: 0.9 },
-      { id: "ugluk-bowmen", name: "Uglúk's Bowmen", shortName: "Uruk Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 115, y: 150, facing: 0, hpScale: 0.85 },
+      { id: "three-hunters-rally", name: "Rangers & Rohirrim Spy", shortName: "Rally", side: "free", faction: "free-peoples", archetype: "cavalry", unitProfileId: "rohan-rangers-rally", x: 765, y: 80, facing: Math.PI * 0.75, soldiers: 4, hpScale: 0.9, initialTarget: { x: 460, y: 210 } },
+      { id: "lurtz-pack", name: "Lurtz's Champions", shortName: "Lurtz", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "lurtz-champions", isHero: true, x: 110, y: 280, facing: 0, hpScale: 0.9 },
+      { id: "ugluk-bowmen", name: "Uglúk's Bowmen", shortName: "Uruk Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "uruk-crossbows", x: 115, y: 150, facing: 0, hpScale: 0.85 },
     ],
     terrain: {
       theme: "meadow",
@@ -414,19 +488,26 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Horn of Helm", description: "+35% speed & attack damage for all defenders for 6s.", banner: "The Horn of Helm Hammerhand sounds in the Deep!" },
       "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Wall Volley",
+        description: "Galadhrim bowmen loose a storm-lit volley across the Deeping Coomb.",
+        banner: "Galadhrim Volley! Elven-arrows break the Uruk assault!",
+      },
+    },
     startingCompanies: [
-      { id: "rohirrim-wall-1", name: "Rohirrim Wall Guard I", shortName: "Wall I", side: "free", faction: "rohan", archetype: "infantry", x: 235, y: 195, facing: 0 },
-      { id: "rohirrim-wall-2", name: "Rohirrim Wall Guard II", shortName: "Wall II", side: "free", faction: "rohan", archetype: "infantry", x: 235, y: 365, facing: 0 },
-      { id: "hornburg-bowmen", name: "Hornburg Bowmen", shortName: "Elven Bows", side: "free", faction: "elves", archetype: "archers", x: 158, y: 280, facing: 0 },
-      { id: "uruk-pikemen-1", name: "Uruk-hai Pikemen I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", x: 655, y: 195, facing: Math.PI, hpScale: 0.92 },
-      { id: "uruk-pikemen-2", name: "Uruk-hai Pikemen II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", x: 660, y: 365, facing: Math.PI, hpScale: 0.92 },
-      { id: "uruk-crossbows", name: "Isengard Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", x: 750, y: 280, facing: Math.PI, hpScale: 0.9 },
+      { id: "rohirrim-wall-1", name: "Rohirrim Wall Guard I", shortName: "Wall I", side: "free", faction: "rohan", archetype: "infantry", unitProfileId: "rohan-wall-guard", x: 235, y: 195, facing: 0 },
+      { id: "rohirrim-wall-2", name: "Rohirrim Wall Guard II", shortName: "Wall II", side: "free", faction: "rohan", archetype: "infantry", unitProfileId: "rohan-wall-guard", x: 235, y: 365, facing: 0 },
+      { id: "hornburg-bowmen", name: "Hornburg Bowmen", shortName: "Elven Bows", side: "free", faction: "elves", archetype: "archers", unitProfileId: "woodland-elves", x: 158, y: 280, facing: 0 },
+      { id: "uruk-pikemen-1", name: "Uruk-hai Pikemen I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 655, y: 195, facing: Math.PI, hpScale: 0.92 },
+      { id: "uruk-pikemen-2", name: "Uruk-hai Pikemen II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 660, y: 365, facing: Math.PI, hpScale: 0.92 },
+      { id: "uruk-crossbows", name: "Isengard Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "uruk-crossbows", x: 750, y: 280, facing: Math.PI, hpScale: 0.9 },
     ],
     phase2Companies: [
-      { id: "gandalf-erkenbrand", name: "Gandalf & Erkenbrand", shortName: "Gandalf", side: "free", faction: "rohan", archetype: "cavalry", x: 430, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 525, y: 235 } },
-      { id: "fangorn-huorns", name: "Huorn Wood", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "heavy", x: 720, y: 508, facing: -Math.PI / 2, soldiers: 4, hpScale: 0.9, initialTarget: { x: 625, y: 340 } },
-      { id: "uruk-berserkers", name: "Uruk Berserkers", shortName: "Berserkers", side: "shadow", faction: "shadow", archetype: "heavy", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
-      { id: "uruk-breachers", name: "Sapper Assault", shortName: "Breachers", side: "shadow", faction: "shadow", archetype: "infantry", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
+      { id: "gandalf-erkenbrand", name: "Gandalf & Erkenbrand", shortName: "Gandalf", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "gandalf-shadowfax", isHero: true, x: 430, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 525, y: 235 } },
+      { id: "fangorn-huorns", name: "Huorn Wood", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "heavy", unitProfileId: "huorn-grove", x: 720, y: 508, facing: -Math.PI / 2, soldiers: 4, hpScale: 0.9, initialTarget: { x: 625, y: 340 } },
+      { id: "uruk-berserkers", name: "Uruk Berserkers", shortName: "Berserkers", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "uruk-berserkers", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
+      { id: "uruk-breachers", name: "Sapper Assault", shortName: "Breachers", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
     ],
     terrain: {
       theme: "night",
@@ -470,17 +551,24 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Ent-draught", description: "+35% speed & attack damage for Ents & Huorns for 6s.", banner: "Hoom, hom! To Isengard with doom!" },
       "shield-wall": { label: "Iron Bark", description: "Hardens bark & root (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Iron Bark! Endure Saruman's fire and bolts!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Boulder Hail",
+        description: "Ents hurl shattering boulders into Saruman's garrison and wall.",
+        banner: "Hoom! Shattered stone rains upon Orthanc's defenders!",
+      },
+    },
     startingCompanies: [
-      { id: "treebeard-quickbeam", name: "Treebeard & Quickbeam", shortName: "Ents", side: "free", faction: "free-peoples", archetype: "heavy", x: 255, y: 235, facing: 0, soldiers: 4, hpScale: 1.2 },
-      { id: "huorn-grove", name: "Huorn Grove", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "infantry", x: 245, y: 355, facing: 0, hpScale: 1.15 },
-      { id: "ent-stone-hurlers", name: "Stone-Hurlers", shortName: "Stones", side: "free", faction: "free-peoples", archetype: "archers", x: 165, y: 285, facing: 0, soldiers: 5, hpScale: 1.15 },
-      { id: "isengard-orcs", name: "Isengard Garrison", shortName: "Orcs", side: "shadow", faction: "shadow", archetype: "infantry", x: 615, y: 205, facing: Math.PI, hpScale: 0.88 },
-      { id: "dunland-raiders", name: "Dunland Guard", shortName: "Dunlendings", side: "shadow", faction: "shadow", archetype: "infantry", x: 615, y: 355, facing: Math.PI, hpScale: 0.88 },
-      { id: "orthanc-crossbows", name: "Orthanc Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", x: 705, y: 280, facing: Math.PI, hpScale: 0.85 },
+      { id: "treebeard-quickbeam", name: "Treebeard & Quickbeam", shortName: "Ents", side: "free", faction: "free-peoples", archetype: "heavy", unitProfileId: "treebeard-ents", isHero: true, x: 255, y: 235, facing: 0, soldiers: 4, hpScale: 1.2 },
+      { id: "huorn-grove", name: "Huorn Grove", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "infantry", unitProfileId: "huorn-grove", x: 245, y: 355, facing: 0, hpScale: 1.15 },
+      { id: "ent-stone-hurlers", name: "Stone-Hurlers", shortName: "Stones", side: "free", faction: "free-peoples", archetype: "archers", unitProfileId: "ent-stone-hurlers", x: 165, y: 285, facing: 0, soldiers: 5, hpScale: 1.15 },
+      { id: "isengard-orcs", name: "Isengard Garrison", shortName: "Orcs", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 615, y: 205, facing: Math.PI, hpScale: 0.88 },
+      { id: "dunland-raiders", name: "Dunland Guard", shortName: "Dunlendings", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "dunland-guard", x: 615, y: 355, facing: Math.PI, hpScale: 0.88 },
+      { id: "orthanc-crossbows", name: "Orthanc Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "uruk-crossbows", x: 705, y: 280, facing: Math.PI, hpScale: 0.85 },
     ],
     phase2Companies: [
-      { id: "isen-flood-ents", name: "River Isen Surge", shortName: "Flood Ents", side: "free", faction: "free-peoples", archetype: "heavy", x: 460, y: 50, facing: Math.PI / 2, soldiers: 3, hpScale: 1.0, initialTarget: { x: 635, y: 255 } },
-      { id: "saruman-wargs", name: "Isengard Warg Pack", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", x: 835, y: 470, facing: -Math.PI * 0.75, hpScale: 0.85 },
+      { id: "isen-flood-ents", name: "River Isen Surge", shortName: "Flood Ents", side: "free", faction: "free-peoples", archetype: "heavy", unitProfileId: "ent-flood", x: 460, y: 50, facing: Math.PI / 2, soldiers: 3, hpScale: 1.0, initialTarget: { x: 635, y: 255 } },
+      { id: "saruman-wargs", name: "Isengard Warg Pack", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "warg-riders", x: 835, y: 470, facing: -Math.PI * 0.75, hpScale: 0.85 },
     ],
     terrain: {
       theme: "flood",
@@ -518,18 +606,25 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "Ithilien Volley", description: "+35% speed & attack damage for Faramir's garrison for 6s.", banner: "Loose! Hold the broken quays!" },
       "shield-wall": { label: "Hold the Ruins", description: "Braces defenders in stone cover (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Stand to the ruined arches!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Ambush Volley",
+        description: "Hidden Ithilien rangers loose a deadly shaft barrage across the quays.",
+        banner: "Ambush Volley! Ithilien shafts strike from the ruins!",
+      },
+    },
     startingCompanies: [
-      { id: "osgiliath-guard-1", name: "Osgiliath Garrison I", shortName: "Garrison I", side: "free", faction: "gondor", archetype: "infantry", x: 300, y: 205, facing: 0, hpScale: 1.75 },
-      { id: "osgiliath-guard-2", name: "Osgiliath Garrison II", shortName: "Garrison II", side: "free", faction: "gondor", archetype: "infantry", x: 300, y: 355, facing: 0, hpScale: 1.75 },
-      { id: "faramir-rangers", name: "Faramir's Rangers", shortName: "Faramir", side: "free", faction: "gondor", archetype: "archers", x: 185, y: 280, facing: 0, hpScale: 1.65 },
-      { id: "morgul-rafts-1", name: "Morgul Vanguard I", shortName: "Morgul I", side: "shadow", faction: "shadow", archetype: "infantry", x: 690, y: 205, facing: Math.PI, hpScale: 0.65 },
-      { id: "morgul-rafts-2", name: "Morgul Vanguard II", shortName: "Morgul II", side: "shadow", faction: "shadow", archetype: "infantry", x: 690, y: 355, facing: Math.PI, hpScale: 0.65 },
-      { id: "morgul-skirmishers", name: "Morgul Skirmishers", shortName: "Skirmish", side: "shadow", faction: "shadow", archetype: "archers", x: 765, y: 280, facing: Math.PI, hpScale: 0.7 },
+      { id: "osgiliath-guard-1", name: "Osgiliath Garrison I", shortName: "Garrison I", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 300, y: 205, facing: 0, hpScale: 1.75 },
+      { id: "osgiliath-guard-2", name: "Osgiliath Garrison II", shortName: "Garrison II", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 300, y: 355, facing: 0, hpScale: 1.75 },
+      { id: "faramir-rangers", name: "Faramir's Rangers", shortName: "Faramir", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "faramir-rangers", isHero: true, x: 185, y: 280, facing: 0, hpScale: 1.65 },
+      { id: "morgul-rafts-1", name: "Morgul Vanguard I", shortName: "Morgul I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 690, y: 205, facing: Math.PI, hpScale: 0.65 },
+      { id: "morgul-rafts-2", name: "Morgul Vanguard II", shortName: "Morgul II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 690, y: 355, facing: Math.PI, hpScale: 0.65 },
+      { id: "morgul-skirmishers", name: "Morgul Skirmishers", shortName: "Skirmish", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 765, y: 280, facing: Math.PI, hpScale: 0.7 },
     ],
     phase2Companies: [
-      { id: "haradrim-osgiliath", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 838, y: 405, facing: Math.PI, hpScale: 0.65 },
-      { id: "gothmog-troll", name: "Morgul Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", x: 838, y: 278, facing: Math.PI, hpScale: 0.68 },
-      { id: "morgul-assault", name: "Morgul Assault", shortName: "Assault", side: "shadow", faction: "shadow", archetype: "infantry", x: 838, y: 155, facing: Math.PI, hpScale: 0.65 },
+      { id: "haradrim-osgiliath", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "haradrim-bowmen", x: 838, y: 405, facing: Math.PI, hpScale: 0.65 },
+      { id: "gothmog-troll", name: "Morgul Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 838, y: 278, facing: Math.PI, hpScale: 0.68 },
+      { id: "morgul-assault", name: "Morgul Assault", shortName: "Assault", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 838, y: 155, facing: Math.PI, hpScale: 0.65 },
     ],
     terrain: {
       theme: "night",
@@ -570,19 +665,26 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: { label: "For Frodo!", description: "+35% speed & attack damage for the Men of the West for 6s.", banner: "For Frodo! Hold Sauron's gaze upon the Gate!" },
       "shield-wall": { label: "Twin Rings", description: "Braces the Captains' circles (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Stand firm upon the Slag-hills!" },
     },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Eagle Strike",
+        description: "Great Eagles stoop from the clouds upon Mordor's legions at the target point.",
+        banner: "The Eagles! Gwaihir dives upon the Black Gate's vanguard!",
+      },
+    },
     startingCompanies: [
-      { id: "gondor-host-m", name: "Host of Gondor", shortName: "Gondor", side: "free", faction: "gondor", archetype: "infantry", x: 320, y: 230, facing: 0, hpScale: 1.7 },
-      { id: "ithilien-rangers-m", name: "Rangers & Archers", shortName: "Rangers", side: "free", faction: "gondor", archetype: "archers", x: 205, y: 280, facing: 0, hpScale: 1.65 },
-      { id: "eomer-riders-m", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", x: 320, y: 355, facing: 0, hpScale: 1.6 },
-      { id: "morannon-orcs-1", name: "Morannon Guard I", shortName: "Mordor I", side: "shadow", faction: "shadow", archetype: "infantry", x: 665, y: 195, facing: Math.PI, hpScale: 0.68 },
-      { id: "morannon-orcs-2", name: "Morannon Guard II", shortName: "Mordor II", side: "shadow", faction: "shadow", archetype: "infantry", x: 665, y: 365, facing: Math.PI, hpScale: 0.68 },
-      { id: "easterling-bows", name: "Easterling Bowmen", shortName: "Rhûn Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 750, y: 280, facing: Math.PI, hpScale: 0.68 },
+      { id: "gondor-host-m", name: "Host of Gondor", shortName: "Gondor", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 320, y: 230, facing: 0, hpScale: 1.7 },
+      { id: "ithilien-rangers-m", name: "Rangers & Archers", shortName: "Rangers", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "ithilien-rangers", x: 205, y: 280, facing: 0, hpScale: 1.65 },
+      { id: "eomer-riders-m", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "eomer-riders", isHero: true, x: 320, y: 355, facing: 0, hpScale: 1.6 },
+      { id: "morannon-orcs-1", name: "Morannon Guard I", shortName: "Mordor I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 665, y: 195, facing: Math.PI, hpScale: 0.68 },
+      { id: "morannon-orcs-2", name: "Morannon Guard II", shortName: "Mordor II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 665, y: 365, facing: Math.PI, hpScale: 0.68 },
+      { id: "easterling-bows", name: "Easterling Bowmen", shortName: "Rhûn Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "easterling-bowmen", x: 750, y: 280, facing: Math.PI, hpScale: 0.68 },
     ],
     phase2Companies: [
-      { id: "great-eagles-morannon", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", x: 465, y: 50, facing: Math.PI / 2, soldiers: 5, hpScale: 1.3, initialTarget: { x: 560, y: 260 } },
-      { id: "morannon-trolls", name: "Olog-hai Trolls", shortName: "Olog-hai", side: "shadow", faction: "shadow", archetype: "heavy", x: 825, y: 278, facing: Math.PI, hpScale: 0.72 },
-      { id: "morgul-north", name: "Black Gate Flank N.", shortName: "Flank N.", side: "shadow", faction: "shadow", archetype: "infantry", x: 815, y: 120, facing: Math.PI, hpScale: 0.66 },
-      { id: "morgul-south", name: "Black Gate Flank S.", shortName: "Flank S.", side: "shadow", faction: "shadow", archetype: "infantry", x: 815, y: 440, facing: Math.PI, hpScale: 0.66 },
+      { id: "great-eagles-morannon", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", unitProfileId: "great-eagles", x: 465, y: 50, facing: Math.PI / 2, soldiers: 5, hpScale: 1.3, initialTarget: { x: 560, y: 260 } },
+      { id: "morannon-trolls", name: "Olog-hai Trolls", shortName: "Olog-hai", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 825, y: 278, facing: Math.PI, hpScale: 0.72 },
+      { id: "morgul-north", name: "Black Gate Flank N.", shortName: "Flank N.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 815, y: 120, facing: Math.PI, hpScale: 0.66 },
+      { id: "morgul-south", name: "Black Gate Flank S.", shortName: "Flank S.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 815, y: 440, facing: Math.PI, hpScale: 0.66 },
     ],
     terrain: {
       theme: "ash",

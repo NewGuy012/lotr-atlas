@@ -343,11 +343,62 @@ export type BattleFactionTag =
   | "free-peoples"
   | "shadow";
 export type BattleArchetype = "infantry" | "archers" | "cavalry" | "heavy";
+export type BattleStance = "aggressive" | "battle" | "defensive";
 export type BattleAbilityId = "horn" | "shield-wall";
+export type BattlePowerId = "heal-ring" | "arrow-volley";
 export type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
 export type BattleSpeed = 1 | 2;
 export type BattleObjectiveMode = "defend" | "assault" | "survive";
 export type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
+
+export type BattleUnitVisualKind =
+  | "gondor-infantry"
+  | "gondor-archer"
+  | "ranger-archer"
+  | "rohan-infantry"
+  | "rohan-cavalry"
+  | "gandalf-mounted"
+  | "elf-archer"
+  | "dwarf-infantry"
+  | "dwarf-heavy"
+  | "dwarf-cavalry"
+  | "dale-infantry"
+  | "hobbit-watch"
+  | "firebrand"
+  | "hero-ranger"
+  | "hero-champion"
+  | "ent"
+  | "ent-hurler"
+  | "huorn"
+  | "eagle"
+  | "orc-infantry"
+  | "goblin-infantry"
+  | "orc-archer"
+  | "uruk-pike"
+  | "uruk-crossbow"
+  | "uruk-berserker"
+  | "haradrim-archer"
+  | "easterling-archer"
+  | "dunland-infantry"
+  | "warg-rider"
+  | "troll"
+  | "nazgul-foot"
+  | "nazgul-mounted"
+  | "witch-king";
+
+export interface BattleUnitProfile {
+  id: string;
+  name: string;
+  factionLabel: string;
+  side: BattleSide;
+  archetype: BattleArchetype;
+  visual: BattleUnitVisualKind;
+  portraitSrc: string;
+  portraitAlt: string;
+  wargear: string;
+  specialTrait: string;
+  isHero?: boolean;
+}
 
 export type BattleOrder =
   | { kind: "hold" }
@@ -362,6 +413,10 @@ export interface BattleCompany {
   side: BattleSide;
   faction: BattleFactionTag;
   archetype: BattleArchetype;
+  unitProfileId: string;
+  visual: BattleUnitVisualKind;
+  isHero: boolean;
+  stance: BattleStance;
   x: number;
   y: number;
   facing: number;
@@ -395,11 +450,20 @@ export interface BattleProjectile {
 
 export interface BattleVisualFx {
   id: number;
-  kind: "ripple" | "clash" | "horn-wave" | "gate-hit" | "spawn";
+  kind:
+    | "ripple"
+    | "clash"
+    | "horn-wave"
+    | "gate-hit"
+    | "spawn"
+    | "heal-ring"
+    | "volley-rain"
+    | "charge-dust";
   x: number;
   y: number;
   ageSec: number;
   durationSec: number;
+  radius?: number;
   color?: string;
 }
 
@@ -423,6 +487,25 @@ export interface BattleAbilityOverride {
   banner: string;
 }
 
+export interface BattlePowerState {
+  id: BattlePowerId;
+  label: string;
+  hotkey: "3" | "4";
+  effectSummary: string;
+  description: string;
+  banner: string;
+  radius: number;
+  cooldownSec: number;
+  cooldownRemainingSec: number;
+}
+
+export interface BattlePowerOverride {
+  label: string;
+  effectSummary?: string;
+  description: string;
+  banner: string;
+}
+
 export interface BattleCompanySpawn {
   id: string;
   name: string;
@@ -430,6 +513,8 @@ export interface BattleCompanySpawn {
   side: BattleSide;
   faction: BattleFactionTag;
   archetype: BattleArchetype;
+  unitProfileId: string;
+  isHero?: boolean;
   x: number;
   y: number;
   facing: number;
@@ -488,6 +573,7 @@ export interface BattleScenario {
   phase2EarlyKillSec: number;
   phase2Banner: string;
   abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
+  powerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
   terrain: BattleTerrainSpec;
@@ -515,6 +601,7 @@ export interface BattleState {
   projectiles: BattleProjectile[];
   effects: BattleVisualFx[];
   abilities: Record<BattleAbilityId, BattleAbilityState>;
+  powers: Record<BattlePowerId, BattlePowerState>;
   pendingSfx: SoundEffectKind[];
   sfxCooldowns: Record<string, number>;
   nextEntityId: number;
