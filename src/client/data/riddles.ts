@@ -1,4 +1,4 @@
-export interface RiddleQuestion {
+interface RiddleQuestion {
   id: string;
   verse: string[];
   acceptedAnswers: string[];

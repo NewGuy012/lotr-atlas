@@ -478,3 +478,14 @@ export interface AtlasToast {
   message: string;
   tone?: "gold" | "crimson" | "moon";
 }
+
+export type EasterEggId =
+  | "ship"
+  | "volcano"
+  | "compass"
+  | "smoke"
+  | "eagles"
+  | "morgul"
+  | "leaves"
+  | "flood"
+  | "dragon";

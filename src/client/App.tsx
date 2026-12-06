@@ -36,6 +36,7 @@ import { TIMELINE_MAX_DAY } from "./data/timeline.ts";
 import type {
   AtlasToast,
   CodexTab,
+  EasterEggId,
   Faction,
   MapLens,
   PalantirId,
@@ -46,6 +47,7 @@ import type {
   QuestStats,
   RiddlePuzzleId,
   Selection,
+  SoundEffectKind,
   TimelinePartyId,
   TimelineSpeed,
 } from "./data/types.ts";
@@ -64,6 +66,80 @@ const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark"]);
+
+interface EasterEggSpec {
+  durationMs: number;
+  sfx: SoundEffectKind;
+  toast?: [title: string, message: string, tone?: AtlasToast["tone"]];
+}
+
+const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
+  ship: {
+    durationMs: 3800,
+    sfx: "ship",
+    toast: [
+      "White Ship of Mithlond",
+      "A swan-ship slips from Círdan's pier along the Straight Road into Belegaer.",
+      "moon",
+    ],
+  },
+  volcano: {
+    durationMs: 2100,
+    sfx: "volcano",
+    toast: [
+      "Orodruin Roars!",
+      "Ash and molten embers burst above the Cracks of Doom in Gorgoroth.",
+      "crimson",
+    ],
+  },
+  smoke: {
+    durationMs: 2400,
+    sfx: "smoke",
+    toast: ["Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door."],
+  },
+  eagles: {
+    durationMs: 3200,
+    sfx: "eagles",
+    toast: ["The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains."],
+  },
+  morgul: {
+    durationMs: 2600,
+    sfx: "morgul-beam",
+    toast: [
+      "Minas Morgul Corpselight",
+      "A livid green beam pierces the clouds above Ephel Dúath as the Witch-king rides to war.",
+      "crimson",
+    ],
+  },
+  leaves: {
+    durationMs: 3200,
+    sfx: "mallorn-leaves",
+    toast: [
+      "Golden Wood of Lórien",
+      "Sunlit mallorn leaves drift on silver wind over Caras Galadhon and the Anduin.",
+      "gold",
+    ],
+  },
+  flood: {
+    durationMs: 2800,
+    sfx: "ent-flood",
+    toast: [
+      "The Ents Break the Dams!",
+      "White floodwaters of the Isen surge through Nan Curunír to drown Orthanc's furnaces.",
+      "moon",
+    ],
+  },
+  dragon: {
+    durationMs: 3000,
+    sfx: "smaug-smoke",
+    toast: [
+      "Smoke Over Erebor",
+      "Golden sparks and curling dragon-smoke drift from the ancient gate of the Lonely Mountain.",
+      "crimson",
+    ],
+  },
+  compass: { durationMs: 950, sfx: "compass" },
+};
 
 function isReloadNavigation(): boolean {
   if (typeof window === "undefined") return false;
@@ -131,7 +207,7 @@ export function App() {
   const routeProgressRef = useRef(0);
   const followCameraRef = useRef(true);
   const audioRef = useRef<MiddleEarthAudioEngine | null>(null);
-  const timersRef = useRef<number[]>([]);
+  const eggTimersRef = useRef<Map<EasterEggId | "beacons-reset", number>>(new Map());
   const beaconTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -199,22 +275,21 @@ export function App() {
     loadStoredSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS),
   );
   const [beaconLitCount, setBeaconLitCount] = useState(0);
-  const [shipSailing, setShipSailing] = useState(false);
-  const [volcanoErupting, setVolcanoErupting] = useState(false);
-  const [compassSpinning, setCompassSpinning] = useState(false);
-  const [smokePuffing, setSmokePuffing] = useState(false);
-  const [eaglesSoaring, setEaglesSoaring] = useState(false);
-  const [morgulBeaming, setMorgulBeaming] = useState(false);
-  const [leavesDrifting, setLeavesDrifting] = useState(false);
-  const [isenFlooding, setIsenFlooding] = useState(false);
-  const [dragonSmoking, setDragonSmoking] = useState(false);
+  const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
 
-  const scheduleTimer = useCallback((fn: () => void, ms: number) => {
-    if (typeof window === "undefined") return 0;
-    const id = window.setTimeout(fn, ms);
-    timersRef.current.push(id);
-    return id;
-  }, []);
+  const scheduleKeyedTimer = useCallback(
+    (key: EasterEggId | "beacons-reset", fn: () => void, ms: number) => {
+      if (typeof window === "undefined") return;
+      const prev = eggTimersRef.current.get(key);
+      if (prev !== undefined) window.clearTimeout(prev);
+      const id = window.setTimeout(() => {
+        eggTimersRef.current.delete(key);
+        fn();
+      }, ms);
+      eggTimersRef.current.set(key, id);
+    },
+    [],
+  );
 
   const showToast = useCallback(
     (title: string, message: string, tone: AtlasToast["tone"] = "gold", ms = 3800) => {
@@ -233,7 +308,8 @@ export function App() {
 
   useEffect(() => {
     return () => {
-      for (const id of timersRef.current) window.clearTimeout(id);
+      for (const id of eggTimersRef.current.values()) window.clearTimeout(id);
+      eggTimersRef.current.clear();
       if (beaconTimerRef.current !== null) window.clearInterval(beaconTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       audioRef.current?.dispose();
@@ -362,6 +438,23 @@ export function App() {
     [camera.scale, flyToPoint, getInsets, selection, questOpen, activeRoute, timelineOpen],
   );
 
+  const closeModes = useCallback(
+    (keep?: "codex" | "selection" | "quest" | "timeline" | "route") => {
+      if (keep !== "codex") setCodexOpen(false);
+      if (keep !== "selection") setSelection(null);
+      if (keep !== "quest") setQuestOpen(false);
+      if (keep !== "timeline") {
+        setTimelinePlaying(false);
+        setTimelineOpen(false);
+      }
+      if (keep !== "route") {
+        setIsPlaying(false);
+        setActiveRouteId(null);
+      }
+    },
+    [],
+  );
+
   const handleSelect = useCallback(
     (next: Selection) => {
       setSelection(next);
@@ -369,12 +462,7 @@ export function App() {
 
       audioRef.current?.playSfx("parchment");
       const hadBottomBar = Boolean(activeRoute) || timelineOpen;
-      setCodexOpen(false);
-      setQuestOpen(false);
-      setTimelinePlaying(false);
-      setTimelineOpen(false);
-      setIsPlaying(false);
-      setActiveRouteId(null);
+      closeModes("selection");
 
       const insets = getInsets(true, false, false);
       const targetScale = Math.max(cameraScaleRef.current, 1.58);
@@ -398,7 +486,7 @@ export function App() {
         focusSelection();
       }
     },
-    [activeRoute, timelineOpen, getInsets, flyToPoint],
+    [activeRoute, timelineOpen, closeModes, getInsets, flyToPoint],
   );
 
   // Reset URL hash back to home on page reload.
@@ -412,28 +500,15 @@ export function App() {
     const onHashChange = () => {
       const parsed = parseHashSelection(window.location.hash);
       setSelection(parsed);
-      if (parsed) {
-        setCodexOpen(false);
-        setQuestOpen(false);
-        setTimelinePlaying(false);
-        setTimelineOpen(false);
-        setIsPlaying(false);
-        setActiveRouteId(null);
-      }
+      if (parsed) closeModes("selection");
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+  }, [closeModes]);
 
   const handleGoHome = useCallback(() => {
     const hadBottomBar = Boolean(activeRouteId) || timelineOpen;
-    setCodexOpen(false);
-    setSelection(null);
-    setQuestOpen(false);
-    setTimelinePlaying(false);
-    setTimelineOpen(false);
-    setIsPlaying(false);
-    setActiveRouteId(null);
+    closeModes();
     routeProgressRef.current = 0;
     setRouteProgress(0);
     setSearchQuery("");
@@ -449,7 +524,7 @@ export function App() {
     } else {
       resetView();
     }
-  }, [activeRouteId, timelineOpen, resetView]);
+  }, [activeRouteId, timelineOpen, closeModes, resetView]);
 
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
@@ -457,17 +532,12 @@ export function App() {
       if (codexOpen && activeTab === tab) {
         setCodexOpen(false);
       } else {
+        closeModes("codex");
         setActiveTab(tab);
         setCodexOpen(true);
-        setSelection(null);
-        setQuestOpen(false);
-        setTimelinePlaying(false);
-        setTimelineOpen(false);
-        setIsPlaying(false);
-        setActiveRouteId(null);
       }
     },
-    [codexOpen, activeTab],
+    [codexOpen, activeTab, closeModes],
   );
 
   const handleToggleTimeline = useCallback(() => {
@@ -477,11 +547,7 @@ export function App() {
       setTimelineOpen(false);
       return;
     }
-    setCodexOpen(false);
-    setSelection(null);
-    setQuestOpen(false);
-    setIsPlaying(false);
-    setActiveRouteId(null);
+    closeModes("timeline");
     setTimelineOpen(true);
     setFocusParty("all");
     focusPartyRef.current = "all";
@@ -492,7 +558,7 @@ export function App() {
     }
     setTimelinePlaying(true);
     requestAnimationFrame(() => resetView());
-  }, [timelineOpen, resetView]);
+  }, [timelineOpen, closeModes, resetView]);
 
   const handleToggleQuest = useCallback(() => {
     audioRef.current?.playSfx("parchment");
@@ -500,12 +566,7 @@ export function App() {
       setQuestOpen(false);
       return;
     }
-    setCodexOpen(false);
-    setSelection(null);
-    setTimelinePlaying(false);
-    setTimelineOpen(false);
-    setIsPlaying(false);
-    setActiveRouteId(null);
+    closeModes("quest");
     setQuestOpen(true);
     requestAnimationFrame(() => {
       const node =
@@ -513,41 +574,42 @@ export function App() {
         ALL_QUEST_NODE_BY_ID.get(activeCampaign.startNodeId)!;
       flyToPoint(node.coords, Math.max(cameraScaleRef.current, 1.48), getInsets(true, false, false));
     });
-  }, [questOpen, activeCampaignProgress.nodeId, activeCampaign.startNodeId, flyToPoint, getInsets]);
+  }, [
+    questOpen,
+    closeModes,
+    activeCampaignProgress.nodeId,
+    activeCampaign.startNodeId,
+    flyToPoint,
+    getInsets,
+  ]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
       if (value.trim() && !codexOpen) {
+        closeModes("codex");
         setCodexOpen(true);
-        setSelection(null);
-        setQuestOpen(false);
-        setTimelinePlaying(false);
-        setTimelineOpen(false);
-        setIsPlaying(false);
-        setActiveRouteId(null);
       }
     },
-    [codexOpen],
+    [codexOpen, closeModes],
   );
 
-  const handleStartRoute = useCallback((routeId: string) => {
-    const route = ROUTE_BY_ID.get(routeId);
-    if (!route || route.stops.length === 0) return;
-    audioRef.current?.playSfx("parchment");
-    setCodexOpen(false);
-    setSelection(null);
-    setQuestOpen(false);
-    setTimelinePlaying(false);
-    setTimelineOpen(false);
-    setActiveRouteId(route.id);
-    routeProgressRef.current = 0;
-    setRouteProgress(0);
-    setIsPlaying(true);
-    followCameraRef.current = true;
-    setFollowCamera(true);
-    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
-  }, []);
+  const handleStartRoute = useCallback(
+    (routeId: string) => {
+      const route = ROUTE_BY_ID.get(routeId);
+      if (!route || route.stops.length === 0) return;
+      audioRef.current?.playSfx("parchment");
+      closeModes("route");
+      setActiveRouteId(route.id);
+      routeProgressRef.current = 0;
+      setRouteProgress(0);
+      setIsPlaying(true);
+      followCameraRef.current = true;
+      setFollowCamera(true);
+      followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+    },
+    [closeModes],
+  );
 
   const handleStepTo = useCallback(
     (index: number) => {
@@ -879,109 +941,41 @@ export function App() {
             window.clearInterval(beaconTimerRef.current);
             beaconTimerRef.current = null;
           }
-          scheduleTimer(() => setBeaconLitCount(0), 5200);
+          scheduleKeyedTimer("beacons-reset", () => setBeaconLitCount(0), 5200);
         }
       }
     }, 360);
-  }, [flyToPoint, questOpen, activeRoute, timelineOpen, scheduleTimer, showToast]);
+  }, [flyToPoint, questOpen, activeRoute, timelineOpen, scheduleKeyedTimer, showToast]);
 
-  // Living Map Easter Eggs
-  const handleTriggerShip = useCallback(() => {
-    setShipSailing(true);
-    audioRef.current?.playSfx("ship");
-    showToast(
-      "White Ship of Mithlond",
-      "A swan-ship slips from Círdan's pier along the Straight Road into Belegaer.",
-      "moon",
-    );
-    scheduleTimer(() => setShipSailing(false), 3800);
-  }, [scheduleTimer, showToast]);
+  const triggerEasterEgg = useCallback(
+    (id: EasterEggId) => {
+      const spec = EASTER_EGGS[id];
+      setActiveEggs((prev) => ({ ...prev, [id]: true }));
+      audioRef.current?.playSfx(spec.sfx);
+      if (spec.toast) showToast(...spec.toast);
+      scheduleKeyedTimer(
+        id,
+        () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
+        spec.durationMs,
+      );
 
-  const handleTriggerVolcano = useCallback(() => {
-    setVolcanoErupting(true);
-    audioRef.current?.playSfx("volcano");
-    showToast(
-      "Orodruin Roars!",
-      "Ash and molten embers burst above the Cracks of Doom in Gorgoroth.",
-      "crimson",
-    );
-    scheduleTimer(() => setVolcanoErupting(false), 2100);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerSmoke = useCallback(() => {
-    setSmokePuffing(true);
-    audioRef.current?.playSfx("smoke");
-    showToast("Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door.");
-    scheduleTimer(() => setSmokePuffing(false), 2400);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerEagles = useCallback(() => {
-    setEaglesSoaring(true);
-    audioRef.current?.playSfx("eagles");
-    showToast("The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains.");
-    scheduleTimer(() => setEaglesSoaring(false), 3200);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerMorgul = useCallback(() => {
-    setMorgulBeaming(true);
-    audioRef.current?.playSfx("morgul-beam");
-    showToast(
-      "Minas Morgul Corpselight",
-      "A livid green beam pierces the clouds above Ephel Dúath as the Witch-king rides to war.",
-      "crimson",
-    );
-    scheduleTimer(() => setMorgulBeaming(false), 2600);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerLeaves = useCallback(() => {
-    setLeavesDrifting(true);
-    audioRef.current?.playSfx("mallorn-leaves");
-    showToast(
-      "Golden Wood of Lórien",
-      "Sunlit mallorn leaves drift on silver wind over Caras Galadhon and the Anduin.",
-      "gold",
-    );
-    scheduleTimer(() => setLeavesDrifting(false), 3200);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerFlood = useCallback(() => {
-    setIsenFlooding(true);
-    audioRef.current?.playSfx("ent-flood");
-    showToast(
-      "The Ents Break the Dams!",
-      "White floodwaters of the Isen surge through Nan Curunír to drown Orthanc's furnaces.",
-      "moon",
-    );
-    scheduleTimer(() => setIsenFlooding(false), 2800);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerDragonSmoke = useCallback(() => {
-    setDragonSmoking(true);
-    audioRef.current?.playSfx("smaug-smoke");
-    showToast(
-      "Smoke Over Erebor",
-      "Golden sparks and curling dragon-smoke drift from the ancient gate of the Lonely Mountain.",
-      "crimson",
-    );
-    scheduleTimer(() => setDragonSmoking(false), 3000);
-  }, [scheduleTimer, showToast]);
-
-  const handleTriggerCompass = useCallback(() => {
-    setCompassSpinning(true);
-    audioRef.current?.playSfx("compass");
-    scheduleTimer(() => setCompassSpinning(false), 950);
-
-    const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
-      ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
-      ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
-    ].filter((item) => !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id));
-
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) {
-      handleSelect(pick.sel);
-      showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
-    }
-  }, [handleSelect, scheduleTimer, showToast]);
+      if (id === "compass") {
+        const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
+          ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
+          ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
+        ].filter(
+          (item) =>
+            !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id),
+        );
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) {
+          handleSelect(pick.sel);
+          showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
+        }
+      }
+    },
+    [handleSelect, scheduleKeyedTimer, showToast],
+  );
 
   const handleToggleLens = useCallback(
     (target: "moon" | "ring") => {
@@ -1398,34 +1392,16 @@ export function App() {
           showPalantiri={showPalantiri}
           activePalantirId={activePalantirId}
           beaconLitCount={beaconLitCount}
-          easterEggs={{
-            shipSailing,
-            volcanoErupting,
-            compassSpinning,
-            smokePuffing,
-            eaglesSoaring,
-            morgulBeaming,
-            leavesDrifting,
-            isenFlooding,
-            dragonSmoking,
-            durinSolved: solvedRiddles.has("doors-of-durin"),
-            gollumSolved: solvedRiddles.has("riddles-in-the-dark"),
-          }}
+          activeEggs={activeEggs}
+          durinSolved={solvedRiddles.has("doors-of-durin")}
+          gollumSolved={solvedRiddles.has("riddles-in-the-dark")}
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
           onSelectPalantir={handleSelectPalantir}
           onSelectRouteStop={handleStepTo}
           onSelectTimelineParty={handleFocusParty}
           onTriggerBeacons={handleTriggerBeacons}
-          onTriggerShip={handleTriggerShip}
-          onTriggerVolcano={handleTriggerVolcano}
-          onTriggerCompass={handleTriggerCompass}
-          onTriggerSmoke={handleTriggerSmoke}
-          onTriggerEagles={handleTriggerEagles}
-          onTriggerMorgul={handleTriggerMorgul}
-          onTriggerLeaves={handleTriggerLeaves}
-          onTriggerFlood={handleTriggerFlood}
-          onTriggerDragonSmoke={handleTriggerDragonSmoke}
+          onTriggerEgg={triggerEasterEgg}
           onOpenRiddle={(id) => {
             audioRef.current?.playSfx("parchment");
             setActiveRiddle(id);

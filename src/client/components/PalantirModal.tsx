@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { PALANTIR_BY_ID, getPalantirVision } from "../data/palantiri.ts";
 import type { PalantirId } from "../data/types.ts";
+import { useModalEscape } from "../hooks/useModalEscape.ts";
 
 interface PalantirModalProps {
   open: boolean;
@@ -23,19 +24,7 @@ export function PalantirModal({
 }: PalantirModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
-    if (!open || !stoneId) return;
-    closeBtnRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, stoneId, onClose]);
+  useModalEscape(open && Boolean(stoneId), onClose, closeBtnRef);
 
   if (!open || !stoneId) return null;
 

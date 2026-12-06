@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   DURIN_INSCRIPTION,
   DURIN_SECRET_LORE,
@@ -7,6 +7,7 @@ import {
   checkGollumRiddleAnswer,
 } from "../data/riddles.ts";
 import type { RiddlePuzzleId } from "../data/types.ts";
+import { useModalEscape } from "../hooks/useModalEscape.ts";
 
 interface RiddleModalProps {
   open: boolean;
@@ -48,19 +49,7 @@ export function RiddleModal({
     GOLLUM_RIDDLES.map(() => null),
   );
 
-  useEffect(() => {
-    if (!open) return;
-    closeBtnRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, onClose]);
+  useModalEscape(open, onClose, closeBtnRef);
 
   if (!open) return null;
 

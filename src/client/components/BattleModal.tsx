@@ -35,6 +35,7 @@ import {
   stepBattleState,
   togglePause,
 } from "../lib/battleSim.ts";
+import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { BattleSwordsIcon } from "./Heraldry.tsx";
 
 interface BattleModalProps {
@@ -123,12 +124,26 @@ export function BattleModal({
     [scenario, syncHudAndDraw],
   );
 
+  useModalEscape(open, onClose, closeBtnRef);
+
   // Reset simulation cleanly whenever modal opens for a scenario
   useEffect(() => {
     if (!open) return;
     resetBattle(false);
-    closeBtnRef.current?.focus();
   }, [open, scenario.id, resetBattle]);
+
+  // Auto-pause if user switches browser tabs during active combat
+  useEffect(() => {
+    if (!open || typeof document === "undefined") return;
+    const onVisibilityChange = () => {
+      if (document.hidden && simRef.current.phase === "playing" && !simRef.current.paused) {
+        togglePause(simRef.current);
+        syncHudAndDraw();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+  }, [open, syncHudAndDraw]);
 
   // 60 FPS simulation & render loop while modal is open
   useEffect(() => {
@@ -174,15 +189,10 @@ export function BattleModal({
 
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
-        if (e.key === "Escape") target.blur();
-        return;
-      }
-
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")
+      ) {
         return;
       }
 
@@ -212,7 +222,7 @@ export function BattleModal({
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, onClose, syncHudAndDraw]);
+  }, [open, syncHudAndDraw]);
 
   const toWorldPoint = (clientX: number, clientY: number): Point | null => {
     const canvas = canvasRef.current;
@@ -331,6 +341,16 @@ export function BattleModal({
     if (!e.shiftKey) {
       clearSelection(state);
       syncHudAndDraw();
+    }
+  };
+
+  const handleCanvasPointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+    }
+    if (interactionRef.current.marqueeRect) {
+      interactionRef.current.marqueeRect = null;
+      drawFrame();
     }
   };
 
@@ -476,6 +496,7 @@ export function BattleModal({
             onPointerDown={handleCanvasPointerDown}
             onPointerMove={handleCanvasPointerMove}
             onPointerUp={handleCanvasPointerUp}
+            onPointerCancel={handleCanvasPointerCancel}
           />
 
           {hud.phase === "playing" && hud.paused && (

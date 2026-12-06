@@ -37,7 +37,7 @@ export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
   savedByEagles: "Eagles & Beorn",
 };
 
-export function clampQuestStats(stats: QuestStats): QuestStats {
+function clampQuestStats(stats: QuestStats): QuestStats {
   const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   return {
     hope: clampPct(stats.hope),
@@ -883,7 +883,7 @@ export const QUEST_NODES: QuestNode[] = [
 export const QUEST_NODE_BY_ID = new Map(QUEST_NODES.map((n) => [n.id, n]));
 export const QUEST_ENDINGS = QUEST_NODES.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
 
-export const HOBBIT_QUEST_NODES: QuestNode[] = [
+const HOBBIT_QUEST_NODES: QuestNode[] = [
   {
     id: "hobbit-bag-end",
     act: "Act I · An Unexpected Party",
@@ -1452,7 +1452,6 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
   },
 ];
 
-export const HOBBIT_QUEST_NODE_BY_ID = new Map(HOBBIT_QUEST_NODES.map((n) => [n.id, n]));
 export const HOBBIT_QUEST_ENDINGS = HOBBIT_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
   (n) => n.ending!,
 );
@@ -1491,7 +1490,7 @@ export const QUEST_CAMPAIGN_LIST: QuestCampaignMeta[] = [
   QUEST_CAMPAIGNS["there-and-back-again"],
 ];
 
-export const ALL_QUEST_NODES: QuestNode[] = [...QUEST_NODES, ...HOBBIT_QUEST_NODES];
+const ALL_QUEST_NODES: QuestNode[] = [...QUEST_NODES, ...HOBBIT_QUEST_NODES];
 export const ALL_QUEST_NODE_BY_ID = new Map(ALL_QUEST_NODES.map((n) => [n.id, n]));
 export const ALL_QUEST_ENDINGS = ALL_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
   (n) => n.ending!,

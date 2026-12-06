@@ -20,7 +20,7 @@ interface DragState {
   moved: boolean;
 }
 
-export interface UseMapCameraOptions {
+interface UseMapCameraOptions {
   onUserPan?: () => void;
   onUserZoom?: () => void;
 }

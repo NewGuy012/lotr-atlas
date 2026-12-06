@@ -36,6 +36,7 @@ import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
   BattleTactic,
+  EasterEggId,
   JourneyRoute,
   Location,
   MapLens,
@@ -142,7 +143,7 @@ const PALANTIR_LEY_EDGES: Array<{ key: string; path: string; perilous: boolean }
   return edges;
 })();
 
-export interface QuestMapOverlay {
+interface QuestMapOverlay {
   currentNode: QuestNode;
   trailPoints: Point[];
   flags: ReadonlySet<QuestFlag>;
@@ -150,23 +151,9 @@ export interface QuestMapOverlay {
   onChoose: (choice: QuestChoice) => void;
 }
 
-export interface BattleTacticOverlay {
+interface BattleTacticOverlay {
   tactic: BattleTactic;
   phaseIndex: number;
-}
-
-export interface EasterEggFlags {
-  shipSailing: boolean;
-  volcanoErupting: boolean;
-  compassSpinning: boolean;
-  smokePuffing: boolean;
-  eaglesSoaring: boolean;
-  morgulBeaming?: boolean;
-  leavesDrifting?: boolean;
-  isenFlooding?: boolean;
-  dragonSmoking?: boolean;
-  durinSolved: boolean;
-  gollumSolved: boolean;
 }
 
 interface MiddleEarthMapProps {
@@ -186,22 +173,16 @@ interface MiddleEarthMapProps {
   showPalantiri?: boolean;
   activePalantirId?: PalantirId | null;
   beaconLitCount: number;
-  easterEggs: EasterEggFlags;
+  activeEggs: Partial<Record<EasterEggId, boolean>>;
+  durinSolved: boolean;
+  gollumSolved: boolean;
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
   onSelectPalantir?: (id: PalantirId) => void;
   onSelectRouteStop: (index: number) => void;
   onSelectTimelineParty: (party: TimelinePartyId) => void;
   onTriggerBeacons: () => void;
-  onTriggerShip: () => void;
-  onTriggerVolcano: () => void;
-  onTriggerCompass: () => void;
-  onTriggerSmoke: () => void;
-  onTriggerEagles: () => void;
-  onTriggerMorgul?: () => void;
-  onTriggerLeaves?: () => void;
-  onTriggerFlood?: () => void;
-  onTriggerDragonSmoke?: () => void;
+  onTriggerEgg: (id: EasterEggId) => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -231,22 +212,16 @@ export function MiddleEarthMap({
   showPalantiri = false,
   activePalantirId = null,
   beaconLitCount,
-  easterEggs,
+  activeEggs,
+  durinSolved,
+  gollumSolved,
   shouldIgnoreClick,
   onSelect,
   onSelectPalantir,
   onSelectRouteStop,
   onSelectTimelineParty,
   onTriggerBeacons,
-  onTriggerShip,
-  onTriggerVolcano,
-  onTriggerCompass,
-  onTriggerSmoke,
-  onTriggerEagles,
-  onTriggerMorgul,
-  onTriggerLeaves,
-  onTriggerFlood,
-  onTriggerDragonSmoke,
+  onTriggerEgg,
   onOpenRiddle,
   onZoomIn,
   onZoomOut,
@@ -255,6 +230,23 @@ export function MiddleEarthMap({
 }: MiddleEarthMapProps) {
   const [hoveredPinId, setHoveredPinId] = useState<string | null>(null);
   const [cursorMapPt, setCursorMapPt] = useState<Point | null>(null);
+
+  const svgTriggerProps = (label: string, action: () => void) => ({
+    role: "button" as const,
+    tabIndex: 0,
+    "aria-label": label,
+    onClick: (e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (shouldIgnoreClick()) return;
+      action();
+    },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        action();
+      }
+    },
+  });
 
   const pinScale = clamp(1 / Math.pow(camera.scale, 0.52), 0.56, 1.35);
 
@@ -358,7 +350,7 @@ export function MiddleEarthMap({
         "map-stage",
         isMoon ? "is-moon-lens" : "",
         isRing ? "is-ring-lens" : "",
-        easterEggs.volcanoErupting ? "is-tremor" : "",
+        activeEggs.volcano ? "is-tremor" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -1042,7 +1034,7 @@ export function MiddleEarthMap({
                   <circle
                     cx="1185"
                     cy="736"
-                    r={easterEggs.volcanoErupting ? 42 : 26}
+                    r={activeEggs.volcano ? 42 : 26}
                     fill="url(#ember-glow)"
                     className="mount-doom-ember"
                   />
@@ -1079,20 +1071,7 @@ export function MiddleEarthMap({
                     key={pt.name}
                     transform={`translate(${pt.x} ${pt.y})`}
                     className="beacon-hit"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Light the Beacons of Gondor (${pt.name})`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shouldIgnoreClick()) return;
-                      onTriggerBeacons();
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onTriggerBeacons();
-                      }
-                    }}
+                    {...svgTriggerProps(`Light the Beacons of Gondor (${pt.name})`, onTriggerBeacons)}
                   >
                     <circle r="8" fill="transparent" />
                     {isLit && (
@@ -1126,21 +1105,10 @@ export function MiddleEarthMap({
             {/* Grey Havens White Ship */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.whiteShip.x} ${EASTER_EGG_COORDS.whiteShip.y}) scale(${pinScale})`}
-              className={`easter-egg-btn white-ship ${easterEggs.shipSailing ? "is-sailing" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Set sail from Grey Havens on a White Elven Ship"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerShip();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerShip();
-                }
-              }}
+              className={`easter-egg-btn white-ship ${activeEggs.ship ? "is-sailing" : ""}`}
+              {...svgTriggerProps("Set sail from Grey Havens on a White Elven Ship", () =>
+                onTriggerEgg("ship"),
+              )}
             >
               <circle r="11" fill="transparent" />
               <g className="white-ship-hull">
@@ -1163,21 +1131,10 @@ export function MiddleEarthMap({
             {/* Bag End Pipe-Weed Chimney Smoke Rings */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.bagEndSmoke.x} ${EASTER_EGG_COORDS.bagEndSmoke.y}) scale(${pinScale})`}
-              className={`easter-egg-btn bag-end-smoke ${easterEggs.smokePuffing ? "is-puffing" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Blow Old Toby smoke rings above Bag End"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerSmoke();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerSmoke();
-                }
-              }}
+              className={`easter-egg-btn bag-end-smoke ${activeEggs.smoke ? "is-puffing" : ""}`}
+              {...svgTriggerProps("Blow Old Toby smoke rings above Bag End", () =>
+                onTriggerEgg("smoke"),
+              )}
             >
               <circle r="8" fill="transparent" />
               <circle cx="0" cy="-2" r="2.2" fill="none" stroke="#9eb3be" strokeWidth="1.1" className="smoke-ring ring-1" />
@@ -1188,24 +1145,11 @@ export function MiddleEarthMap({
             {/* Mount Doom Interactive Caldera Trigger & Eruption Particles */}
             <g
               transform={`translate(1185 736) scale(${pinScale})`}
-              className={`easter-egg-btn volcano-caldera ${easterEggs.volcanoErupting ? "is-erupting" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Stir the fires of Mount Doom"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerVolcano();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerVolcano();
-                }
-              }}
+              className={`easter-egg-btn volcano-caldera ${activeEggs.volcano ? "is-erupting" : ""}`}
+              {...svgTriggerProps("Stir the fires of Mount Doom", () => onTriggerEgg("volcano"))}
             >
               <circle r="22" fill="transparent" />
-              {easterEggs.volcanoErupting && (
+              {activeEggs.volcano && (
                 <g pointerEvents="none" className="volcano-sparks">
                   <circle cx="-12" cy="-14" r="2.5" fill="#ff7326" />
                   <circle cx="10" cy="-18" r="2" fill="#ffd15c" />
@@ -1219,21 +1163,10 @@ export function MiddleEarthMap({
             {/* Misty Mountains Great Eagles Eyrie */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.eaglesEyrie.x} ${EASTER_EGG_COORDS.eaglesEyrie.y}) scale(${pinScale})`}
-              className={`easter-egg-btn eagles-eyrie ${easterEggs.eaglesSoaring ? "is-soaring" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Summon the Great Eagles of the Misty Mountains"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerEagles();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerEagles();
-                }
-              }}
+              className={`easter-egg-btn eagles-eyrie ${activeEggs.eagles ? "is-soaring" : ""}`}
+              {...svgTriggerProps("Summon the Great Eagles of the Misty Mountains", () =>
+                onTriggerEgg("eagles"),
+              )}
             >
               <circle r="12" fill="transparent" />
               <g className="eagle-pair">
@@ -1257,80 +1190,47 @@ export function MiddleEarthMap({
             {/* Doors of Durin Secret Sigil beside West-gate of Moria */}
             <g
               transform={`translate(${SECRET_PUZZLE_COORDS.doorsOfDurin.x} ${SECRET_PUZZLE_COORDS.doorsOfDurin.y}) scale(${pinScale})`}
-              className={`secret-rune-pin ${easterEggs.durinSolved ? "is-solved" : ""} ${isMoon ? "is-moon-bright" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Approach the Doors of Durin puzzle"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onOpenRiddle("doors-of-durin");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onOpenRiddle("doors-of-durin");
-                }
-              }}
+              className={`secret-rune-pin ${durinSolved ? "is-solved" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+              {...svgTriggerProps("Approach the Doors of Durin puzzle", () =>
+                onOpenRiddle("doors-of-durin"),
+              )}
             >
               <circle r="9" fill="#172336" fillOpacity={isMoon ? 0.92 : 0.72} stroke="#8fc4ff" strokeWidth="1.3" />
               <path
                 d="M0 -4.5 L1.3 -1.3 L4.5 0 L1.3 1.3 L0 4.5 L-1.3 1.3 L-4.5 0 L-1.3 -1.3 Z"
-                fill={easterEggs.durinSolved ? "#ffe382" : "#cde8ff"}
+                fill={durinSolved ? "#ffe382" : "#cde8ff"}
               />
             </g>
 
             {/* High Pass Riddles in the Dark Shimmer */}
             <g
               transform={`translate(${SECRET_PUZZLE_COORDS.highPassRiddles.x} ${SECRET_PUZZLE_COORDS.highPassRiddles.y}) scale(${pinScale})`}
-              className={`secret-rune-pin ${easterEggs.gollumSolved ? "is-solved" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Play Riddles in the Dark beneath the High Pass"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onOpenRiddle("riddles-in-the-dark");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onOpenRiddle("riddles-in-the-dark");
-                }
-              }}
+              className={`secret-rune-pin ${gollumSolved ? "is-solved" : ""}`}
+              {...svgTriggerProps("Play Riddles in the Dark beneath the High Pass", () =>
+                onOpenRiddle("riddles-in-the-dark"),
+              )}
             >
               <circle r="8.5" fill="#211c17" fillOpacity="0.82" stroke="#f0c75a" strokeWidth="1.3" />
-              <circle r="3.8" fill="none" stroke={easterEggs.gollumSolved ? "#ffe587" : "#d6b052"} strokeWidth="1.6" />
+              <circle r="3.8" fill="none" stroke={gollumSolved ? "#ffe587" : "#d6b052"} strokeWidth="1.6" />
             </g>
 
             {/* Minas Morgul Corpselight Crystal & Ghostly Signal Beam */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.morgulBeam.x} ${EASTER_EGG_COORDS.morgulBeam.y}) scale(${pinScale})`}
-              className={`easter-egg-btn morgul-crystal ${easterEggs.morgulBeaming ? "is-beaming" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Unleash the corpselight beam of Minas Morgul"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerMorgul?.();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerMorgul?.();
-                }
-              }}
+              className={`easter-egg-btn morgul-crystal ${activeEggs.morgul ? "is-beaming" : ""}`}
+              {...svgTriggerProps("Unleash the corpselight beam of Minas Morgul", () =>
+                onTriggerEgg("morgul"),
+              )}
             >
               <circle r="10" fill="transparent" />
               <polygon
                 points="0,-6 3.8,0 0,5 -3.8,0"
                 fill="#77e8a1"
-                fillOpacity={easterEggs.morgulBeaming ? 0.96 : 0.68}
+                fillOpacity={activeEggs.morgul ? 0.96 : 0.68}
                 stroke="#1d4d31"
                 strokeWidth="0.9"
               />
-              {easterEggs.morgulBeaming && (
+              {activeEggs.morgul && (
                 <g pointerEvents="none">
                   <polygon
                     points="-3.5,0 3.5,0 11,-78 -11,-78"
@@ -1351,21 +1251,10 @@ export function MiddleEarthMap({
             {/* Lothlórien Golden Mallorn Bough */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.lothlorienLeaves.x} ${EASTER_EGG_COORDS.lothlorienLeaves.y}) scale(${pinScale})`}
-              className={`easter-egg-btn lothlorien-bough ${easterEggs.leavesDrifting ? "is-drifting" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Scatter golden mallorn leaves across Lothlórien"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerLeaves?.();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerLeaves?.();
-                }
-              }}
+              className={`easter-egg-btn lothlorien-bough ${activeEggs.leaves ? "is-drifting" : ""}`}
+              {...svgTriggerProps("Scatter golden mallorn leaves across Lothlórien", () =>
+                onTriggerEgg("leaves"),
+              )}
             >
               <circle r="10" fill="transparent" />
               <path
@@ -1380,7 +1269,7 @@ export function MiddleEarthMap({
                 stroke="#6b4b12"
                 strokeWidth="0.7"
               />
-              {easterEggs.leavesDrifting && (
+              {activeEggs.leaves && (
                 <g pointerEvents="none">
                   <ellipse cx="-2" cy="-4" rx="2.6" ry="1.4" fill="#ffe178" className="mallorn-leaf leaf-1" />
                   <ellipse cx="4" cy="-8" rx="2.2" ry="1.2" fill="#f5c64b" className="mallorn-leaf leaf-2" />
@@ -1393,21 +1282,10 @@ export function MiddleEarthMap({
             {/* Isengard Sluice / River Isen Ent Flood */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.isengardFlood.x} ${EASTER_EGG_COORDS.isengardFlood.y}) scale(${pinScale})`}
-              className={`easter-egg-btn isengard-sluice ${easterEggs.isenFlooding ? "is-flooding" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Break the dams of the Isen to flood Isengard"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerFlood?.();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerFlood?.();
-                }
-              }}
+              className={`easter-egg-btn isengard-sluice ${activeEggs.flood ? "is-flooding" : ""}`}
+              {...svgTriggerProps("Break the dams of the Isen to flood Isengard", () =>
+                onTriggerEgg("flood"),
+              )}
             >
               <circle r="10" fill="transparent" />
               <path
@@ -1417,7 +1295,7 @@ export function MiddleEarthMap({
                 strokeWidth="1.4"
                 strokeLinecap="round"
               />
-              {easterEggs.isenFlooding && (
+              {activeEggs.flood && (
                 <g pointerEvents="none" transform="translate(-8 -10)">
                   <circle
                     r="16"
@@ -1441,21 +1319,10 @@ export function MiddleEarthMap({
             {/* Erebor Mountain Gate Dragon Smoke & Ember */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.ereborSmoke.x} ${EASTER_EGG_COORDS.ereborSmoke.y}) scale(${pinScale})`}
-              className={`easter-egg-btn erebor-dragon-gate ${easterEggs.dragonSmoking ? "is-smoking" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Stir dragon smoke from the Lonely Mountain"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (shouldIgnoreClick()) return;
-                onTriggerDragonSmoke?.();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onTriggerDragonSmoke?.();
-                }
-              }}
+              className={`easter-egg-btn erebor-dragon-gate ${activeEggs.dragon ? "is-smoking" : ""}`}
+              {...svgTriggerProps("Stir dragon smoke from the Lonely Mountain", () =>
+                onTriggerEgg("dragon"),
+              )}
             >
               <circle r="10" fill="transparent" />
               <path
@@ -1464,7 +1331,7 @@ export function MiddleEarthMap({
                 stroke="#3d1e0c"
                 strokeWidth="0.9"
               />
-              {easterEggs.dragonSmoking && (
+              {activeEggs.dragon && (
                 <g pointerEvents="none">
                   <circle cx="0" cy="-2" r="9" fill="url(#dragon-flame-grad)" />
                   <circle cx="-2" cy="-7" r="3" fill="#635349" fillOpacity="0.72" className="dragon-smoke-curl curl-1" />
@@ -1580,20 +1447,7 @@ export function MiddleEarthMap({
                     key={`party-${party.id}`}
                     transform={`translate(${(party.point.x + dx).toFixed(1)} ${(party.point.y + dy).toFixed(1)}) scale(${pinScale})`}
                     className={`timeline-party-token ${isFocused ? "is-focused" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Follow ${party.name}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shouldIgnoreClick()) return;
-                      onSelectTimelineParty(party.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectTimelineParty(party.id);
-                      }
-                    }}
+                    {...svgTriggerProps(`Follow ${party.name}`, () => onSelectTimelineParty(party.id))}
                   >
                     {(isFocused || party.status === "fallen") && (
                       <circle
@@ -1654,20 +1508,9 @@ export function MiddleEarthMap({
                     <g
                       transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${pinScale})`}
                       className={`quest-choice-pin ${isHovered ? "is-hovered" : ""}`}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Choice ${idx + 1}: ${choice.label}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (shouldIgnoreClick()) return;
-                        questOverlay.onChoose(choice);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          questOverlay.onChoose(choice);
-                        }
-                      }}
+                      {...svgTriggerProps(`Choice ${idx + 1}: ${choice.label}`, () =>
+                        questOverlay.onChoose(choice),
+                      )}
                     >
                       <circle
                         r={isHovered ? 15 : 12}
@@ -1733,20 +1576,9 @@ export function MiddleEarthMap({
                     key={`${stop.title}-${idx}`}
                     transform={`translate(${stop.coords.x} ${stop.coords.y}) scale(${pinScale})`}
                     className="route-waypoint"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Route stop ${idx + 1}: ${stop.title}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shouldIgnoreClick()) return;
-                      onSelectRouteStop(idx);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectRouteStop(idx);
-                      }
-                    }}
+                    {...svgTriggerProps(`Route stop ${idx + 1}: ${stop.title}`, () =>
+                      onSelectRouteStop(idx),
+                    )}
                   >
                     <circle
                       r={isCurrent ? 11 : 8}
@@ -1815,22 +1647,11 @@ export function MiddleEarthMap({
                   data-map-pin="location"
                   transform={`translate(${loc.coords.x} ${loc.coords.y}) scale(${pinScale})`}
                   className={`map-pin ${selected ? "is-selected" : ""}`}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${loc.name}, ${loc.region}`}
                   onMouseEnter={() => setHoveredPinId(loc.id)}
                   onMouseLeave={() => setHoveredPinId((prev) => (prev === loc.id ? null : prev))}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (shouldIgnoreClick()) return;
-                    onSelect({ kind: "location", id: loc.id });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelect({ kind: "location", id: loc.id });
-                    }
-                  }}
+                  {...svgTriggerProps(`${loc.name}, ${loc.region}`, () =>
+                    onSelect({ kind: "location", id: loc.id }),
+                  )}
                 >
                   {selected && (
                     <circle
@@ -1880,24 +1701,13 @@ export function MiddleEarthMap({
                     data-map-pin="battle"
                     transform={`translate(${bx} ${by}) scale(${pinScale * 0.9})`}
                     className={`map-pin battle-pin ${selected ? "is-selected" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${battle.name} (${battle.date})`}
                     onMouseEnter={() => setHoveredPinId(battle.id)}
                     onMouseLeave={() =>
                       setHoveredPinId((prev) => (prev === battle.id ? null : prev))
                     }
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shouldIgnoreClick()) return;
-                      onSelect({ kind: "battle", id: battle.id });
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelect({ kind: "battle", id: battle.id });
-                      }
-                    }}
+                    {...svgTriggerProps(`${battle.name} (${battle.date})`, () =>
+                      onSelect({ kind: "battle", id: battle.id }),
+                    )}
                   >
                     {selected && (
                       <circle
@@ -2060,20 +1870,9 @@ export function MiddleEarthMap({
                     key={stone.id}
                     transform={`translate(${stone.coords.x} ${stone.coords.y}) scale(${pinScale})`}
                     className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""} ${isLinkedToActive ? "is-linked" : ""}`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Peer into ${stone.name} (${stone.locationLabel})`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (shouldIgnoreClick()) return;
-                      onSelectPalantir?.(stone.id);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectPalantir?.(stone.id);
-                      }
-                    }}
+                    {...svgTriggerProps(`Peer into ${stone.name} (${stone.locationLabel})`, () =>
+                      onSelectPalantir?.(stone.id),
+                    )}
                   >
                     <circle r="17" fill={haloFill} />
                     <circle
@@ -2117,10 +1916,10 @@ export function MiddleEarthMap({
           <CompassRose
             x={152}
             y={910}
-            spinning={easterEggs.compassSpinning}
+            spinning={Boolean(activeEggs.compass)}
             onActivate={() => {
               if (shouldIgnoreClick()) return;
-              onTriggerCompass();
+              onTriggerEgg("compass");
             }}
           />
           <g transform="translate(275 918)" pointerEvents="none">

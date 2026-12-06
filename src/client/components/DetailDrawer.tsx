@@ -12,6 +12,7 @@ import {
   getRelatedForLocation,
 } from "../data/lore.ts";
 import type { EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
+import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
 
 export interface ActiveBattleTacticState {
@@ -88,28 +89,14 @@ export function DetailDrawer({
     }
   }, [selection]);
 
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    lightboxCloseRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setLightboxOpen(false);
-        plateTriggerRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [lightboxOpen]);
-
-  if (!selection) return null;
-
   const closeLightbox = () => {
     setLightboxOpen(false);
     plateTriggerRef.current?.focus();
   };
+
+  useModalEscape(lightboxOpen, closeLightbox, lightboxCloseRef);
+
+  if (!selection) return null;
 
   let vm: DetailViewModel | null = null;
 

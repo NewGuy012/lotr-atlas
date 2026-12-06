@@ -1258,7 +1258,3 @@ export function parseHashSelection(hash: string): Selection {
   if (kind === "battle" && BATTLE_BY_ID.has(id)) return { kind, id };
   return null;
 }
-
-export function formatSelectionHash(selection: Selection): string {
-  return selection ? `#${selection.kind}/${selection.id}` : "";
-}

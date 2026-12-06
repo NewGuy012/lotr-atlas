@@ -462,12 +462,6 @@ input {
   transition: left 0.18s ease;
 }
 
-@media (min-width: 980px) {
-  .atlas-main.has-codex .map-controls {
-    left: 358px;
-  }
-}
-
 .map-ctrl-btn {
   width: 38px;
   height: 36px;
@@ -819,13 +813,19 @@ input {
   backdrop-filter: blur(4px);
 }
 
-.folio-lightbox-dialog {
-  width: min(92vw, 960px);
+.folio-lightbox-dialog,
+.riddle-dialog,
+.palantir-dialog,
+.battle-dialog {
   max-height: 92vh;
-  border-radius: 7px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.folio-lightbox-dialog {
+  width: min(92vw, 960px);
+  border-radius: 7px;
 }
 
 .folio-lightbox-header {
@@ -1569,6 +1569,10 @@ input {
 }
 
 @media (min-width: 980px) {
+  .atlas-main.has-codex .map-controls {
+    left: 358px;
+  }
+
   .atlas-main.has-detail .atlas-tools-dock {
     right: 416px;
   }
@@ -2528,9 +2532,6 @@ input {
   width: min(94vw, 560px);
   max-height: 90vh;
   border-radius: 8px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
 
 .riddle-dialog.is-ithildin {
@@ -2810,9 +2811,6 @@ input {
   width: min(94vw, 520px);
   max-height: 90vh;
   border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   background: linear-gradient(165deg, #161d34 0%, #0d1222 100%);
   color: #e5eeff;
   border-color: #7c9ce0;
@@ -3050,9 +3048,6 @@ input {
   width: min(96vw, 1080px);
   max-height: 94vh;
   border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   border: 1.5px solid rgba(182, 134, 39, 0.6);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
 }
@@ -3118,18 +3113,23 @@ input {
   color: var(--ink-sepia);
 }
 
-.battle-gate-progress {
+.battle-gate-progress,
+.battle-squad-hp {
   width: 100%;
-  height: 7px;
   border-radius: 999px;
   overflow: hidden;
-  border: 1px solid rgba(72, 47, 27, 0.35);
   background: rgba(37, 25, 16, 0.16);
   accent-color: #4f7f3c;
 }
 
-.battle-gate-progress::-webkit-progress-bar {
+.battle-gate-progress::-webkit-progress-bar,
+.battle-squad-hp::-webkit-progress-bar {
   background: rgba(37, 25, 16, 0.16);
+}
+
+.battle-gate-progress {
+  height: 7px;
+  border: 1px solid rgba(72, 47, 27, 0.35);
 }
 
 .battle-gate-progress::-webkit-progress-value {
@@ -3483,17 +3483,8 @@ input {
 }
 
 .battle-squad-hp {
-  width: 100%;
   height: 4px;
-  border-radius: 999px;
-  overflow: hidden;
   border: 0;
-  background: rgba(37, 25, 16, 0.16);
-  accent-color: #4f7f3c;
-}
-
-.battle-squad-hp::-webkit-progress-bar {
-  background: rgba(37, 25, 16, 0.16);
 }
 
 .battle-squad-hp::-webkit-progress-value {
@@ -3654,9 +3645,7 @@ input {
   .battle-counter-strip {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 979px) {
   .top-bar {
     flex-wrap: wrap;
     padding: 8px 12px;

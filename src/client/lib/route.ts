@@ -45,7 +45,7 @@ export function buildSmoothRoutePath(stops: RouteStop[], upToStopIndex?: number)
   return commands.join(" ");
 }
 
-export interface InterpolatedTraveler {
+interface InterpolatedTraveler {
   point: Point;
   stopIndex: number;
   headingDeg: number;

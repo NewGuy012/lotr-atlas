@@ -105,7 +105,7 @@ export const PALANTIRI: PalantirStone[] = [
 
 export const PALANTIR_BY_ID = new Map(PALANTIRI.map((stone) => [stone.id, stone]));
 
-export interface PalantirVisionResult {
+interface PalantirVisionResult {
   text: string;
   isEyeEncounter: boolean;
   step: number;

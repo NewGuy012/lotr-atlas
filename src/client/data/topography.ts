@@ -1,85 +1,73 @@
 import type { Point } from "./types.ts";
 
-export interface BiomeWash {
+interface BiomeWash {
   id: string;
   path: string;
   fill: string;
   opacity: number;
 }
 
-/** Soft mineral-tint terrain washes clipped to the continent coastline. */
 export const BIOME_WASHES: BiomeWash[] = [
-  // Forodwaith northern frost & ice shelf
   {
     id: "forodwaith-frost",
     path: "M 240 0 L 1590 0 L 1590 120 C 1340 132, 1080 126, 860 124 C 690 122, 540 138, 390 134 C 310 132, 240 116, 240 0 Z",
     fill: "#d9e0dc",
     opacity: 0.45,
   },
-  // The Shire & Bree-land fertile green-gold valleys
   {
     id: "shire-pastures",
     path: "M 362 300 C 406 284, 474 290, 538 314 C 558 346, 544 398, 490 418 C 430 436, 374 412, 356 362 Z",
     fill: "#b2bf7e",
     opacity: 0.34,
   },
-  // Dunland & Enedwaith moors
   {
     id: "enedwaith-moors",
     path: "M 480 510 C 564 494, 668 500, 720 554 C 728 606, 688 666, 616 690 C 546 706, 484 654, 466 588 Z",
     fill: "#b9a47e",
     opacity: 0.28,
   },
-  // Rohan grasslands (Westemnet, Eastemnet, The Wold)
   {
     id: "rohan-steppe",
     path: "M 754 532 C 836 520, 920 536, 948 594 C 966 646, 942 696, 864 698 C 788 698, 742 664, 738 604 Z",
     fill: "#c5bd7c",
     opacity: 0.34,
   },
-  // The Brown Lands & Dagorlad scoured plains
   {
     id: "brown-lands-dagorlad",
     path: "M 924 494 C 1004 484, 1110 512, 1138 584 C 1148 634, 1094 666, 1020 658 C 962 650, 932 598, 924 494 Z",
     fill: "#998764",
     opacity: 0.3,
   },
-  // Gondor coastal plains & vales (Anfalas, Lebennin, Pelennor)
   {
     id: "gondor-vales",
     path: "M 588 738 C 708 712, 876 716, 1034 756 C 1044 804, 976 854, 868 854 C 742 856, 612 818, 560 778 Z",
     fill: "#b2bc82",
     opacity: 0.28,
   },
-  // Mordor volcanic ash & soot basin
   {
     id: "mordor-basin",
     path: "M 1096 668 C 1220 662, 1348 666, 1456 676 C 1482 752, 1474 844, 1446 894 C 1338 900, 1222 898, 1112 892 C 1086 828, 1086 736, 1096 668 Z",
     fill: "#6b5442",
     opacity: 0.38,
   },
-  // Plateau of Gorgoroth inner volcanic ash shelf
   {
     id: "gorgoroth-ash",
     path: "M 1114 682 C 1200 680, 1286 684, 1356 692 C 1384 726, 1378 784, 1334 806 C 1260 810, 1184 808, 1126 802 C 1106 768, 1104 714, 1114 682 Z",
     fill: "#4a372a",
     opacity: 0.32,
   },
-  // Nûrn greener volcanic-soil basin
   {
     id: "nurn-basin",
     path: "M 1172 806 C 1252 798, 1358 802, 1412 832 C 1418 864, 1372 882, 1278 880 C 1196 878, 1154 846, 1172 806 Z",
     fill: "#858458",
     opacity: 0.28,
   },
-  // South Gondor & Near Harad arid sand desert
   {
     id: "harad-sands",
     path: "M 910 886 C 1040 874, 1280 886, 1590 894 L 1590 1096 L 888 1096 C 896 1018, 916 948, 910 886 Z",
     fill: "#cfa86e",
     opacity: 0.35,
   },
-  // Rhûn eastern tawny steppes
   {
     id: "rhun-steppe",
     path: "M 1218 282 C 1338 256, 1492 276, 1586 334 L 1586 646 C 1468 656, 1316 636, 1246 576 C 1192 522, 1184 366, 1218 282 Z",
@@ -88,7 +76,7 @@ export const BIOME_WASHES: BiomeWash[] = [
   },
 ];
 
-export interface ElevationContour {
+interface ElevationContour {
   path: string;
   tier: 1 | 2 | 3 | 4;
   fill: string;
@@ -96,12 +84,7 @@ export interface ElevationContour {
   strokeOpacity: number;
 }
 
-/**
- * Organic, river-indented stepped hypsometric elevation contours defining
- * Middle-earth's highlands, mountain massifs, saddles, plateaus, and passes.
- */
 export const ELEVATION_CONTOURS: ElevationContour[] = [
-  // ── Ered Luin (Blue Mountains - indented along Lune tributaries) ──
   {
     tier: 1,
     path: "M 288 134 C 310 130, 326 154, 336 184 C 344 206, 330 228, 338 256 C 344 282, 338 308, 326 326 C 308 332, 294 316, 292 288 C 296 254, 280 228, 286 196 C 292 172, 282 148, 288 134 Z",
@@ -123,8 +106,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.13,
     strokeOpacity: 0.22,
   },
-
-  // ── Eriador Uplands (Evendim Hills, North Downs, Weather Hills, Barrow-downs, Shire Green Hills) ──
   {
     tier: 1,
     path: "M 366 202 C 386 188, 412 192, 428 208 C 436 226, 420 240, 398 244 C 378 246, 362 224, 366 202 Z",
@@ -160,8 +141,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.12,
     strokeOpacity: 0.18,
   },
-
-  // ── Angmar, Mount Gundabad & Ered Mithrin (carved around Langwell & Forest River) ──
   {
     tier: 1,
     path: "M 616 148 C 652 126, 704 124, 754 134 C 786 138, 822 142, 858 140 C 942 134, 1036 132, 1134 138 C 1184 142, 1222 146, 1226 164 C 1210 180, 1152 178, 1084 176 C 986 176, 898 178, 836 182 C 804 170, 774 174, 748 182 C 708 174, 654 182, 616 164 Z",
@@ -176,8 +155,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.15,
     strokeOpacity: 0.25,
   },
-
-  // ── Hithaeglir (Misty Mountains) — 4 Undulating River-Carved Strata ──
   {
     tier: 1,
     path: "M 762 162 C 808 158, 820 208, 808 262 C 802 292, 816 322, 804 352 C 794 378, 812 406, 806 438 C 800 472, 796 508, 778 544 C 768 568, 756 592, 732 590 C 712 584, 720 548, 728 518 C 736 488, 706 462, 716 426 C 724 398, 742 368, 742 332 C 742 302, 722 274, 738 242 C 750 214, 748 182, 762 162 Z",
@@ -206,8 +183,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.16,
     strokeOpacity: 0.25,
   },
-
-  // ── Erebor (Lonely Mountain) & Iron Hills ──
   {
     tier: 1,
     path: "M 1152 214 C 1166 190, 1188 184, 1208 194 C 1220 208, 1214 228, 1192 232 C 1170 236, 1154 228, 1152 214 Z",
@@ -236,8 +211,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.15,
     strokeOpacity: 0.26,
   },
-
-  // ── Emyn Duir (Mountains of Mirkwood), The Wold & Emyn Muil ──
   {
     tier: 1,
     path: "M 1004 396 C 1026 380, 1060 382, 1076 400 C 1078 418, 1044 424, 1018 418 C 1004 414, 998 406, 1004 396 Z",
@@ -266,8 +239,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.16,
     strokeOpacity: 0.24,
   },
-
-  // ── Ered Nimrais (White Mountains) & Gondor Southern Spurs ──
   {
     tier: 1,
     path: "M 578 724 C 632 694, 706 678, 788 678 C 864 680, 944 692, 1004 718 C 1028 730, 1032 748, 1018 756 C 974 762, 926 750, 868 746 C 804 742, 744 742, 682 746 C 636 750, 594 754, 578 736 Z",
@@ -303,8 +274,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.13,
     strokeOpacity: 0.22,
   },
-
-  // ── Mordor Mountain Rampart (organic curved corners), Udûn & Orodruin Cone ──
   {
     tier: 1,
     path: "M 1084 676 C 1088 654, 1118 650, 1168 652 C 1258 654, 1368 658, 1456 666 C 1474 674, 1472 706, 1466 756 C 1460 818, 1458 872, 1436 894 C 1396 904, 1284 902, 1164 898 C 1122 896, 1102 884, 1094 846 C 1082 786, 1078 720, 1084 676 Z",
@@ -319,7 +288,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.14,
     strokeOpacity: 0.26,
   },
-  // Udûn caldera valley
   {
     tier: 2,
     path: "M 1104 674 C 1134 670, 1152 684, 1146 702 C 1134 714, 1106 708, 1102 692 Z",
@@ -327,7 +295,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.18,
     strokeOpacity: 0.28,
   },
-  // Mount Doom (Orodruin) concentric volcanic crater rings
   {
     tier: 2,
     path: "M 1148 736 C 1158 710, 1208 710, 1220 736 C 1212 764, 1158 764, 1148 736 Z",
@@ -342,8 +309,6 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
     fillOpacity: 0.24,
     strokeOpacity: 0.34,
   },
-
-  // ── Eastern Rhûn Hills & Southern Harad Uplands ──
   {
     tier: 1,
     path: "M 1454 484 C 1488 474, 1524 516, 1522 578 C 1508 602, 1472 578, 1458 532 Z",
@@ -360,38 +325,26 @@ export const ELEVATION_CONTOURS: ElevationContour[] = [
   },
 ];
 
-/**
- * Pen-and-ink slope hachures along cliffs, escarpments, downs, and river gorges.
- */
 export const ESCARPMENT_HACHURES: string[] = [
-  // Emyn Muil steep western and eastern gorge walls
   "M 936 592 l -7 6 M 940 600 l -8 5 M 944 608 l -8 4 M 946 618 l -7 3",
   "M 976 596 l 8 5 M 980 606 l 8 4 M 984 616 l 8 4 M 982 626 l 8 5",
-  // Falls of Rauros & Sarn Gebir whitewater & cliff ticks
   "M 956 638 h 14 M 958 642 h 12 M 960 646 h 9",
-  // Weather Hills & Barrow-downs ridge brows
   "M 588 278 l 7 3 M 591 288 l 7 3 M 593 298 l 7 3 M 595 310 l 7 3",
   "M 508 378 l 2 6 M 520 382 l 2 6 M 534 386 l 2 6 M 548 390 l 2 6",
-  // Udûn & Carach Angren inner crater rim
   "M 1112 698 l 4 6 M 1122 702 l 3 6 M 1132 700 l 2 6 M 1142 694 l -2 6",
-  // Plateau of Gorgoroth escarpment edge & Morgai ridge
   "M 1126 734 l 8 1 M 1126 746 l 8 1 M 1127 758 l 8 1 M 1127 770 l 8 1 M 1126 782 l 8 1",
   "M 1152 802 l 2 7 M 1176 804 l 2 7 M 1204 804 l 2 7 M 1236 805 l 2 7 M 1272 805 l 2 7 M 1308 803 l 2 7",
-  // Mount Mindolluin steep prow behind Minas Tirith
   "M 1004 742 l 7 3 M 1006 748 l 7 3 M 1002 754 l 7 3",
-  // Ered Nimrais southern cliffs & Gorge of the Isen
   "M 660 720 l 3 7 M 692 714 l 3 7 M 728 708 l 3 7 M 768 706 l 3 7 M 812 710 l 3 7 M 860 714 l 3 7 M 912 722 l 3 7",
   "M 730 604 l -6 4 M 722 618 l -6 4 M 712 630 l -6 4",
-  // Ras Morthil (Andrast) sea cliffs
   "M 514 756 l -5 4 M 508 764 l -6 2 M 508 772 l -5 -3 M 522 778 l -4 -5",
 ];
 
-export interface WetlandCluster {
+interface WetlandCluster {
   name: string;
   points: Point[];
 }
 
-/** Traditional cartographic marsh reeds and water pools across Middle-earth fens. */
 export const WETLAND_CLUSTERS: WetlandCluster[] = [
   {
     name: "Midgewater Marshes",
@@ -433,7 +386,6 @@ export const WETLAND_CLUSTERS: WetlandCluster[] = [
   },
 ];
 
-/** Desert dunes, northern tundra drift, and volcanic fissures for surface terrain texture. */
 export const TERRAIN_TEXTURES = {
   desertDunes: [
     "M 964 1022 C 984 1012, 1006 1028, 1028 1018",
@@ -458,12 +410,11 @@ export const TERRAIN_TEXTURES = {
   ],
 };
 
-export interface RoadPath {
+interface RoadPath {
   name: string;
   path: string;
 }
 
-/** Ancient highways, forest paths, and mountain passes across Middle-earth. */
 export const ROAD_PATHS: RoadPath[] = [
   {
     name: "Great East Road",
@@ -491,7 +442,7 @@ export const ROAD_PATHS: RoadPath[] = [
   },
 ];
 
-export interface TopographicLabel {
+interface TopographicLabel {
   text: string;
   x: number;
   y: number;
@@ -500,12 +451,7 @@ export interface TopographicLabel {
   rotate?: number;
 }
 
-/**
- * Curated cartographic labels revealed progressively with zoom so the overview
- * stays crisp while zoomed exploration rewards with deep geographic detail.
- */
 export const DETAIL_LABELS: TopographicLabel[] = [
-  // ── Overview-visible classic range & sea names ──
   { text: "Icebay of Forochel", x: 432, y: 102, kind: "water", tier: "overview" },
   { text: "Gulf of Lhûn", x: 236, y: 376, kind: "water", tier: "overview" },
   { text: "Bay of Belfalas", x: 760, y: 924, kind: "water", tier: "overview" },
@@ -521,8 +467,6 @@ export const DETAIL_LABELS: TopographicLabel[] = [
   { text: "The Lost Realm of Arnor", x: 526, y: 204, kind: "region", tier: "overview" },
   { text: "Plateau of Gorgoroth", x: 1268, y: 756, kind: "region", tier: "overview" },
   { text: "South Gondor", x: 968, y: 924, kind: "region", tier: "overview" },
-
-  // ── Medium zoom (camera.scale >= 1.02): key valleys, lakes, rivers, uplands ──
   { text: "Arthedain", x: 472, y: 294, kind: "region", tier: "medium" },
   { text: "Cardolan", x: 546, y: 468, kind: "region", tier: "medium" },
   { text: "Minhiriath", x: 432, y: 520, kind: "region", tier: "medium", rotate: -32 },
@@ -557,8 +501,6 @@ export const DETAIL_LABELS: TopographicLabel[] = [
   { text: "Andrast", x: 534, y: 772, kind: "region", tier: "medium" },
   { text: "Tolfalas", x: 814, y: 916, kind: "landmark", tier: "medium" },
   { text: "Anduin (The Great River)", x: 894, y: 492, kind: "water", tier: "medium", rotate: 58 },
-
-  // ── Close zoom (camera.scale >= 1.48): fine creeks, minor ruins, passes & landmarks ──
   { text: "Himling", x: 196, y: 254, kind: "landmark", tier: "close" },
   { text: "Tower Hills", x: 356, y: 326, kind: "mountain", tier: "close" },
   { text: "River Lhûn", x: 328, y: 266, kind: "water", tier: "close", rotate: -70 },
