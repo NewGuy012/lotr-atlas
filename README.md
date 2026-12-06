@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Cloudflare_Workers-Static_Assets-F38020?style=for-the-badge&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers" />
   <img src="https://img.shields.io/badge/Cartography-Pure_SVG-8b6914?style=for-the-badge" alt="Pure SVG Cartography" />
   <img src="https://img.shields.io/badge/CSP-Strict_Zero_Inline-8f241d?style=for-the-badge" alt="Strict CSP" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT_(Code)-4d6b38?style=for-the-badge" alt="MIT Code License" /></a>
 </p>
 
 <p>
@@ -23,7 +24,7 @@
   <img src="https://img.shields.io/badge/Painted_Bookplates-21-b68627?style=flat-square" alt="21 Painted Bookplates" />
 </p>
 
-[Preview](#preview) • [Features](#features) • [Controls](#keyboard-shortcuts--map-controls) • [Quick Start](#quick-start) • [Architecture](#architecture) • [Security & Deploy](#security--deployment)
+[Preview](#preview) • [Features](#features) • [Controls](#keyboard-shortcuts--map-controls) • [Quick Start](#quick-start) • [Architecture](#architecture) • [Security & Deploy](#security--deployment) • [Disclaimer & License](#disclaimer-attribution--license)
 
 </div>
 
@@ -127,3 +128,21 @@ lotr-maps/
 - **Zero Inline Styles**: Verified automatically in [tests/core.test.ts](tests/core.test.ts) across `App`, `CodexDrawer`, `DetailDrawer`, and `RoutePlayer`.
 - **Self-Hosted Bundled Artwork**: All 21 bookplates are bundled and content-hashed by Bun into `./dist/client` and served under `'self'` via Cloudflare Workers Static Assets (`wrangler.json`) with lazy on-demand loading.
 - **Strict Deep-Link Validation**: URL hashes are validated strictly against known entity IDs (`parseHashSelection`) and the Worker rejects non-`GET`/`HEAD` requests with `405 Method Not Allowed`.
+
+---
+
+## Disclaimer, Attribution & License
+
+### Unofficial Fan Project Disclaimer
+This atlas is an **unofficial, non-commercial fan project** created for educational and entertainment purposes in tribute to the works of **J.R.R. Tolkien**. It is not affiliated with, endorsed by, or sponsored by **The Tolkien Estate**, **Middle-earth Enterprises**, **HarperCollins**, or **New Line Cinema / Warner Bros.**
+
+*The Hobbit*, *The Lord of the Rings*, Middle-earth, and all associated character names, realms, lore, and referenced quotations remain the property of their respective copyright and trademark holders.
+
+### Artwork & Credits
+- **Illustrations & Logo**: The heraldic medallion logo (`assets/logo.png`) and all 21 Third Age bookplates (`src/client/assets/illustrations/`) are original AI-generated fan illustrations created specifically for this project. No film stills or third-party commercial illustrations are used.
+- **Cartography**: Base Middle-earth map paths, mountain glyphs, forests, rivers, compass rose, and heraldic crests are original hand-authored SVG.
+- **Typography**: Uses [Cinzel](https://fonts.google.com/specimen/Cinzel) and [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) via Google Fonts under the SIL Open Font License 1.1.
+
+### Source Code License
+The original source code in this repository is licensed under the [MIT License](./LICENSE). This license applies solely to the original software implementation and does not grant any rights to third-party trademarks, literary works, or referenced quotations.
+
