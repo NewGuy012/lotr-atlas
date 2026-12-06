@@ -379,6 +379,21 @@ export class MiddleEarthAudioEngine {
         this.playTone(73.42, 1.2, "sawtooth", 0.09, 0);
         this.playTone(110.0, 1.0, "sawtooth", 0.06, 0.15);
         break;
+      case "battle-order":
+        this.playNoiseBurst(420, 1.4, 0.08, 0.075);
+        this.playTone(146.83, 0.16, "triangle", 0.09, 0);
+        break;
+      case "sword-clash":
+        this.playNoiseBurst(2100, 1.9, 0.09, 0.055);
+        this.playTone(880, 0.09, "triangle", 0.04, 0);
+        break;
+      case "bow-volley":
+        this.playNoiseBurst(1650, 2.4, 0.12, 0.045);
+        break;
+      case "gate-impact":
+        this.playNoiseBurst(140, 0.75, 0.22, 0.14);
+        this.playTone(65.41, 0.25, "sawtooth", 0.085, 0);
+        break;
     }
   }
 

@@ -325,7 +325,152 @@ export type SoundEffectKind =
   | "morgul-beam"
   | "mallorn-leaves"
   | "ent-flood"
-  | "smaug-smoke";
+  | "smaug-smoke"
+  | "battle-order"
+  | "sword-clash"
+  | "bow-volley"
+  | "gate-impact";
+
+export type BattleSide = "free" | "shadow";
+export type BattleFactionTag = "gondor" | "rohan" | "shadow";
+export type BattleArchetype = "infantry" | "archers" | "cavalry" | "troll";
+export type BattleAbilityId = "horn" | "shield-wall";
+export type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
+export type BattleSpeed = 1 | 2;
+
+export type BattleOrder =
+  | { kind: "hold" }
+  | { kind: "move"; target: Point }
+  | { kind: "attack"; targetId: string };
+
+export interface BattleCompany {
+  id: string;
+  name: string;
+  shortName: string;
+  side: BattleSide;
+  faction: BattleFactionTag;
+  archetype: BattleArchetype;
+  x: number;
+  y: number;
+  facing: number;
+  hp: number;
+  maxHp: number;
+  soldiers: number;
+  maxSoldiers: number;
+  radius: number;
+  selected: boolean;
+  order: BattleOrder;
+  cooldownTimer: number;
+  hitFlashTimer: number;
+  chargeDistance: number;
+  isReinforcement: boolean;
+  soldierOffsets: Point[];
+}
+
+export interface BattleProjectile {
+  id: number;
+  side: BattleSide;
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+  targetId: string;
+  progress: number;
+  durationSec: number;
+  damage: number;
+  attackerArchetype: BattleArchetype;
+}
+
+export interface BattleVisualFx {
+  id: number;
+  kind: "ripple" | "clash" | "horn-wave" | "gate-hit" | "spawn";
+  x: number;
+  y: number;
+  ageSec: number;
+  durationSec: number;
+  color?: string;
+}
+
+export interface BattleAbilityState {
+  id: BattleAbilityId;
+  label: string;
+  hotkey: "1" | "2";
+  description: string;
+  durationSec: number;
+  cooldownSec: number;
+  activeRemainingSec: number;
+  cooldownRemainingSec: number;
+}
+
+export interface BattleCompanySpawn {
+  id: string;
+  name: string;
+  shortName: string;
+  side: BattleSide;
+  faction: BattleFactionTag;
+  archetype: BattleArchetype;
+  x: number;
+  y: number;
+  facing: number;
+  hpScale?: number;
+  soldiers?: number;
+}
+
+export interface BattleScenario {
+  id: string;
+  battleId: string;
+  title: string;
+  dateLabel: string;
+  theater: string;
+  briefing: string;
+  victoryTitle: string;
+  victoryEpilogue: string;
+  defeatTitle: string;
+  defeatEpilogue: string;
+  bounds: { minX: number; maxX: number; minY: number; maxY: number };
+  gate: { label: string; x: number; y: number; radius: number; maxHp: number };
+  phase2TriggerSec: number;
+  phase2EarlyKillSec: number;
+  phase2Banner: string;
+  startingCompanies: BattleCompanySpawn[];
+  phase2Companies: BattleCompanySpawn[];
+  landmarks: {
+    wallArc: Point[];
+    causeway: Point[];
+    rammasArc: Point[];
+    anduinShore: Point[];
+    osgiliathFord: Point;
+    hillContoures: Point[][];
+  };
+}
+
+export interface BattleStatsSummary {
+  freeKilledSoldiers: number;
+  shadowKilledSoldiers: number;
+  freeCompaniesLost: number;
+  shadowCompaniesRouted: number;
+}
+
+export interface BattleState {
+  scenarioId: string;
+  phase: BattlePhase;
+  paused: boolean;
+  speed: BattleSpeed;
+  elapsedSec: number;
+  gateHp: number;
+  gateMaxHp: number;
+  phase2Triggered: boolean;
+  bannerText: string | null;
+  bannerTimerSec: number;
+  companies: BattleCompany[];
+  projectiles: BattleProjectile[];
+  effects: BattleVisualFx[];
+  abilities: Record<BattleAbilityId, BattleAbilityState>;
+  pendingSfx: SoundEffectKind[];
+  sfxCooldowns: Record<string, number>;
+  nextEntityId: number;
+  stats: BattleStatsSummary;
+}
 
 export interface AtlasToast {
   id: number;
