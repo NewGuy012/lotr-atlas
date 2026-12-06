@@ -48,10 +48,7 @@ export function createInitialNazgulPursuit(
   });
 }
 
-/**
- * Advances all Nazgûl markers one frame toward the Ring-bearer target,
- * converging from across Middle-earth into a tightening encircling ring.
- */
+/** Advances Nazgûl markers one frame toward the Ring-bearer into an encircling ring. */
 export function stepNazgulPursuit(
   units: readonly NazgulPursuitUnit[],
   target: Point,

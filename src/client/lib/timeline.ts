@@ -50,11 +50,7 @@ const PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, days
   [Infinity, 0.5], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
 ];
 
-/**
- * Adaptive playback speed in days-per-second:
- * Moves smoothly through marches, glides briskly across long stays in Rivendell/Lórien,
- * and slows down for Weathertop, Moria, the War of the Ring climax, and Mount Doom finale.
- */
+/** Adaptive days-per-second curve tailored to key narrative beats. */
 export function getTimelinePlaybackRate(day: number, speedMultiplier: number): number {
   const baseRate = PLAYBACK_RATE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ?? 0.5;
   return baseRate * speedMultiplier;

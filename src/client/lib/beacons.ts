@@ -36,10 +36,7 @@ const DEFAULT_TIMERS: BeaconTimerAdapter = {
   clearTimeoutFn: (id) => window.clearTimeout(id),
 };
 
-/**
- * Manages the interactive Beacons of Gondor lighting chain and allows
- * toggling off mid-sequence or while beacons remain blazing.
- */
+/** Interactive Beacons of Gondor chain controller (supports mid-sequence toggle off). */
 export function createBeaconSequenceController(
   getCallbacks: () => BeaconSequenceCallbacks,
   options: BeaconSequenceOptions = {},

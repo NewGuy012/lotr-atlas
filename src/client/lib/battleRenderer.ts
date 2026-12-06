@@ -690,21 +690,19 @@ function drawObjectiveStructure(
   ctx.ellipse(2, 12, 18, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Gate arch
+  // Gate arch area
   ctx.fillStyle = stoneShadow;
   ctx.strokeStyle = "#2b1d12";
   ctx.lineWidth = 1.2;
   ctx.fillRect(-13, -10, 26, 22);
   ctx.strokeRect(-13, -10, 26, 22);
 
-  // Twin flanking turrets
   ctx.fillStyle = stoneMain;
   ctx.fillRect(-16, -18, 9, 30);
   ctx.strokeRect(-16, -18, 9, 30);
   ctx.fillRect(7, -18, 9, 30);
   ctx.strokeRect(7, -18, 9, 30);
 
-  // Crenellations & arch portal
   ctx.fillStyle = trim;
   ctx.fillRect(-17, -21, 11, 3);
   ctx.fillRect(6, -21, 11, 3);
@@ -972,7 +970,6 @@ function drawSoldierMiniature(
   ctx.save();
   ctx.translate(wx, wy);
 
-  // Crisp ground shadow
   ctx.fillStyle = "rgba(25, 16, 10, 0.24)";
   const shadowRx = GIANT_VISUALS.has(visual) ? 9 : company.archetype === "cavalry" ? 7.5 : 4.5;
   ctx.beginPath();
@@ -1092,7 +1089,6 @@ function drawSoldierMiniature(
               : "#7a4d2c";
     const gallop = isMoving ? Math.sin(elapsedSec * 12 + index) * 1.8 : 0;
 
-    // Legs
     ctx.strokeStyle = "#26180f";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -1102,7 +1098,6 @@ function drawSoldierMiniature(
     ctx.lineTo(5.5 + gallop, 2.2);
     ctx.stroke();
 
-    // Mount body & neck/head
     ctx.fillStyle = mountColor;
     ctx.strokeStyle = visual === "nazgul-mounted" ? "#6c6474" : "#24170e";
     ctx.lineWidth = 1;
@@ -1119,7 +1114,6 @@ function drawSoldierMiniature(
     ctx.fill();
     ctx.stroke();
 
-    // Rider torso & cloak
     ctx.fillStyle = visual === "gandalf-mounted" ? "#faf7ee" : palette.fill;
     ctx.strokeStyle = palette.stroke;
     ctx.beginPath();
@@ -1127,7 +1121,6 @@ function drawSoldierMiniature(
     ctx.fill();
     ctx.stroke();
 
-    // Rider head / helm / hood
     ctx.fillStyle =
       visual === "gandalf-mounted"
         ? "#d9d4c8"
@@ -1139,7 +1132,6 @@ function drawSoldierMiniature(
     ctx.fill();
     ctx.stroke();
 
-    // Rider weapon (Glowing Staff, Lance, Orcrist, or Morgul Blade)
     if (visual === "gandalf-mounted") {
       ctx.strokeStyle = "#e8d6b3";
       ctx.lineWidth = 1.4;
@@ -1165,7 +1157,6 @@ function drawSoldierMiniature(
     const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
     const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
 
-    // Tunic / Cloak / Armor
     ctx.fillStyle = visual === "witch-king" ? "#1d1b22" : palette.fill;
     ctx.strokeStyle = visual === "witch-king" ? "#7a8c9e" : palette.stroke;
     ctx.lineWidth = 0.95;
@@ -1174,7 +1165,6 @@ function drawSoldierMiniature(
     ctx.fill();
     ctx.stroke();
 
-    // Head / Helm / Crown
     const headY = -bodyH - 2.1;
     if (visual === "witch-king") {
       ctx.fillStyle = "#141218";
@@ -1600,7 +1590,6 @@ export function renderBattleMinimap(
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, size, size);
 
-  // Faint water & wall landmarks
   for (const poly of scenario.terrain.waterPolys ?? []) {
     if (poly.length === 0) continue;
     tracePolyline(ctx, poly, true, sx, sy);
@@ -1615,7 +1604,6 @@ export function renderBattleMinimap(
     ctx.stroke();
   }
 
-  // Objective diamond
   const ox = scenario.objective.x * sx;
   const oy = scenario.objective.y * sy;
   ctx.fillStyle = scenario.objective.mode === "assault" ? "#d94f3d" : "#f0c44d";
@@ -1627,7 +1615,6 @@ export function renderBattleMinimap(
   ctx.closePath();
   ctx.fill();
 
-  // Active spell/horn pulses
   for (const fx of state.effects) {
     if (fx.kind !== "heal-ring" && fx.kind !== "volley-rain" && fx.kind !== "horn-wave") continue;
     const p = clamp(fx.ageSec / fx.durationSec, 0, 1);
@@ -1645,7 +1632,6 @@ export function renderBattleMinimap(
     ctx.globalAlpha = 1;
   }
 
-  // Company blips
   for (const c of state.companies) {
     if (c.hp <= 0) continue;
     const cx = c.x * sx;
@@ -1662,7 +1648,6 @@ export function renderBattleMinimap(
     }
   }
 
-  // Subtle bronze vignette
   ctx.strokeStyle = "rgba(228, 186, 89, 0.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();

@@ -112,11 +112,7 @@ interface PalantirVisionResult {
   totalSteps: number;
 }
 
-/**
- * Resolves the crystal vision for a given Seeing-stone.
- * Gazing while wearing the One Ring, or pushing deep into a perilous stone (Orthanc / Ithil),
- * triggers a direct confrontation with the Lidless Eye of Barad-dûr.
- */
+/** Resolves a crystal vision; wearing the One Ring or over-peering a perilous stone reveals the Eye. */
 export function getPalantirVision(
   stoneId: PalantirId,
   visionIndex: number,
