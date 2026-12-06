@@ -288,6 +288,21 @@ export function AudioSpeakerIcon({
   );
 }
 
+export function TacticsArrowIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 15.5C6.5 9.5 10.5 6.5 16 5.5M12.5 3.5L16.5 5.5L14 9"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="4.5" cy="15" r="1.7" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function CompassRose({
   x,
   y,

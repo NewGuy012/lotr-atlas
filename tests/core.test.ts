@@ -32,6 +32,11 @@ import {
   getEntityIllustration,
 } from "../src/client/data/illustrations.ts";
 import {
+  BATTLE_TACTICS,
+  BATTLE_TACTICS_BY_ID,
+  getManeuverAnchor,
+} from "../src/client/data/battleTactics.ts";
+import {
   BATTLE_BY_ID,
   BATTLES,
   CHARACTER_BY_ID,
@@ -318,6 +323,24 @@ describe("UI render integrity", () => {
       expect(detailHtml).not.toContain(' style="');
     }
 
+    const battleDetailWithTactics = renderToStaticMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "battle", id: "battle-pelennor" },
+        activeBattleTactic: { battleId: "battle-pelennor", phaseIndex: 1, playing: true },
+        onSelect: noop,
+        onFocusPoint: noop,
+        onStartRoute: noop,
+        onToggleBattleTactics: noop,
+        onStepBattleTactic: noop,
+        onToggleBattleTacticPlay: noop,
+        onClose: noop,
+      }),
+    );
+    expect(battleDetailWithTactics).toContain("Hide Tactics");
+    expect(battleDetailWithTactics).toContain("Phase 2 of 3");
+    expect(battleDetailWithTactics).toContain("Horns of Rohan");
+    expect(battleDetailWithTactics).not.toContain(' style="');
+
     const unillustratedHtml = renderToStaticMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "location", id: "bree" },
@@ -483,6 +506,10 @@ describe("UI render integrity", () => {
             flags: new Set<QuestFlag>(["hasPhial"]),
             hoveredChoiceId: null,
             onChoose: noop,
+          },
+          battleTacticOverlay: {
+            tactic: BATTLE_TACTICS_BY_ID.get("battle-pelennor")!,
+            phaseIndex: 1,
           },
           beaconLitCount: 7,
           easterEggs: {
@@ -684,5 +711,36 @@ describe("Synchronized War of the Ring timeline engine", () => {
 
     // Adaptive playback rate slows down for March climax
     expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
+  });
+});
+
+describe("Animated battle tactics overlays", () => {
+  test("covers all 9 Third Age battles with 3+ valid tactical phases and bounded paths", () => {
+    expect(BATTLE_TACTICS.length).toBe(BATTLES.length);
+    expect(BATTLE_TACTICS_BY_ID.size).toBe(BATTLES.length);
+
+    for (const battle of BATTLES) {
+      const tactic = BATTLE_TACTICS_BY_ID.get(battle.id);
+      expect(tactic).toBeDefined();
+      expect(tactic!.phases.length).toBeGreaterThanOrEqual(3);
+      expect(tactic!.focusCoords.x).toBeGreaterThanOrEqual(0);
+      expect(tactic!.focusCoords.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(tactic!.focusCoords.y).toBeGreaterThanOrEqual(0);
+      expect(tactic!.focusCoords.y).toBeLessThanOrEqual(MAP_HEIGHT);
+      expect(tactic!.focusScale).toBeGreaterThan(1);
+
+      tactic!.phases.forEach((phase, idx) => {
+        expect(phase.step).toBe(idx + 1);
+        expect(phase.maneuvers.length).toBeGreaterThanOrEqual(2);
+        for (const m of phase.maneuvers) {
+          expect(m.path.startsWith("M ")).toBe(true);
+          const anchor = getManeuverAnchor(m.path);
+          expect(anchor.x).toBeGreaterThanOrEqual(0);
+          expect(anchor.x).toBeLessThanOrEqual(MAP_WIDTH);
+          expect(anchor.y).toBeGreaterThanOrEqual(0);
+          expect(anchor.y).toBeLessThanOrEqual(MAP_HEIGHT);
+        }
+      });
+    }
   });
 });

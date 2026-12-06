@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import {
   BATTLE_BY_ID,
@@ -10,13 +11,23 @@ import {
   getRelatedForLocation,
 } from "../data/lore.ts";
 import type { EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
-import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
+import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
+
+export interface ActiveBattleTacticState {
+  battleId: string;
+  phaseIndex: number;
+  playing: boolean;
+}
 
 interface DetailDrawerProps {
   selection: Selection;
+  activeBattleTactic?: ActiveBattleTacticState | null;
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onStartRoute: (routeId: string) => void;
+  onToggleBattleTactics?: (battleId: string) => void;
+  onStepBattleTactic?: (phaseIndex: number) => void;
+  onToggleBattleTacticPlay?: () => void;
   onClose: () => void;
 }
 
@@ -49,9 +60,13 @@ interface DetailViewModel {
 
 export function DetailDrawer({
   selection,
+  activeBattleTactic = null,
   onSelect,
   onFocusPoint,
   onStartRoute,
+  onToggleBattleTactics,
+  onStepBattleTactic,
+  onToggleBattleTacticPlay,
   onClose,
 }: DetailDrawerProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -232,6 +247,17 @@ export function DetailDrawer({
 
   if (!vm) return null;
 
+  const battleTactic =
+    selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
+  const tacticsActive = Boolean(
+    battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
+  );
+  const clampedPhaseIdx =
+    tacticsActive && battleTactic && activeBattleTactic
+      ? Math.max(0, Math.min(battleTactic.phases.length - 1, activeBattleTactic.phaseIndex))
+      : 0;
+  const activePhase = tacticsActive && battleTactic ? battleTactic.phases[clampedPhaseIdx] : null;
+
   return (
     <>
       <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
@@ -294,11 +320,22 @@ export function DetailDrawer({
           ))}
         </dl>
 
-        {(vm.primaryLabel || vm.secondaryLabel) && (
+        {(vm.primaryLabel || vm.secondaryLabel || battleTactic) && (
           <div className="detail-actions">
             {vm.primaryLabel && vm.onPrimary && (
               <button type="button" className="btn-primary" onClick={vm.onPrimary}>
                 {vm.primaryLabel}
+              </button>
+            )}
+            {battleTactic && onToggleBattleTactics && (
+              <button
+                type="button"
+                className={`btn-tactics ${tacticsActive ? "is-active" : ""}`}
+                aria-pressed={tacticsActive}
+                onClick={() => onToggleBattleTactics(battleTactic.battleId)}
+              >
+                <TacticsArrowIcon size={14} />
+                <span>{tacticsActive ? "Hide Tactics" : "Replay Battle Plan"}</span>
               </button>
             )}
             {vm.secondaryLabel && vm.onSecondary && (
@@ -307,6 +344,73 @@ export function DetailDrawer({
               </button>
             )}
           </div>
+        )}
+
+        {tacticsActive && battleTactic && activePhase && (
+          <section className="tactical-controller" aria-label="Battle tactics phase controller">
+            <div className="tactical-header">
+              <span className="tactical-eyebrow">
+                Phase {activePhase.step} of {battleTactic.phases.length}
+              </span>
+              <div className="tactical-pips" role="group" aria-label="Battle tactic phases">
+                {battleTactic.phases.map((phase, idx) => (
+                  <button
+                    key={phase.step}
+                    type="button"
+                    className={`tactical-pip ${idx === clampedPhaseIdx ? "is-active" : ""} ${idx < clampedPhaseIdx ? "is-visited" : ""}`}
+                    onClick={() => onStepBattleTactic?.(idx)}
+                    aria-label={`Phase ${phase.step}: ${phase.title}`}
+                  >
+                    {phase.step}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <h3 className="tactical-phase-title">{activePhase.title}</h3>
+            <p className="tactical-phase-summary">{activePhase.summary}</p>
+
+            <div className="tactic-legend-row" aria-label="Maneuver key">
+              <span className="tactic-legend-item is-free">
+                <span className="tactic-swatch" aria-hidden="true" />
+                Free Peoples
+              </span>
+              <span className="tactic-legend-item is-ally">
+                <span className="tactic-swatch" aria-hidden="true" />
+                Allies / Relief
+              </span>
+              <span className="tactic-legend-item is-shadow">
+                <span className="tactic-swatch" aria-hidden="true" />
+                Shadow
+              </span>
+            </div>
+
+            <div className="tactic-transport">
+              <button
+                type="button"
+                className="transport-btn"
+                disabled={clampedPhaseIdx <= 0}
+                onClick={() => onStepBattleTactic?.(clampedPhaseIdx - 1)}
+              >
+                ‹ Prev
+              </button>
+              <button
+                type="button"
+                className="btn-primary transport-play"
+                onClick={onToggleBattleTacticPlay}
+              >
+                {activeBattleTactic?.playing ? "Pause" : "Play"}
+              </button>
+              <button
+                type="button"
+                className="transport-btn"
+                disabled={clampedPhaseIdx >= battleTactic.phases.length - 1}
+                onClick={() => onStepBattleTactic?.(clampedPhaseIdx + 1)}
+              >
+                Next ›
+              </button>
+            </div>
+          </section>
         )}
 
         <p className="folio-prose drop-cap">{vm.summary}</p>

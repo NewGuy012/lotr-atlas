@@ -30,9 +30,11 @@ import {
   TERRAIN_TEXTURES,
   WETLAND_CLUSTERS,
 } from "../data/topography.ts";
+import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { BATTLES, FACTION_META, LOCATIONS } from "../data/lore.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
+  BattleTactic,
   JourneyRoute,
   Location,
   MapLens,
@@ -119,6 +121,11 @@ export interface QuestMapOverlay {
   onChoose: (choice: QuestChoice) => void;
 }
 
+export interface BattleTacticOverlay {
+  tactic: BattleTactic;
+  phaseIndex: number;
+}
+
 export interface EasterEggFlags {
   shipSailing: boolean;
   volcanoErupting: boolean;
@@ -142,6 +149,7 @@ interface MiddleEarthMapProps {
   timelineSnapshot: TimelineSnapshot | null;
   focusParty: TimelinePartyId | "all";
   questOverlay: QuestMapOverlay | null;
+  battleTacticOverlay?: BattleTacticOverlay | null;
   beaconLitCount: number;
   easterEggs: EasterEggFlags;
   shouldIgnoreClick: () => boolean;
@@ -179,6 +187,7 @@ export function MiddleEarthMap({
   timelineSnapshot,
   focusParty,
   questOverlay,
+  battleTacticOverlay = null,
   beaconLitCount,
   easterEggs,
   shouldIgnoreClick,
@@ -541,6 +550,56 @@ export function MiddleEarthMap({
             />
             <path d="M0 4 V7.6" stroke="#856835" strokeWidth="0.95" />
           </g>
+
+          {/* ── Battle Tactics Arrowheads ── */}
+          <marker
+            id="tactic-arrow-free"
+            markerWidth="5"
+            markerHeight="5"
+            refX="4.2"
+            refY="2.5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path
+              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
+              fill="#f3bd49"
+              stroke="#3b2109"
+              strokeWidth="0.4"
+            />
+          </marker>
+          <marker
+            id="tactic-arrow-shadow"
+            markerWidth="5"
+            markerHeight="5"
+            refX="4.2"
+            refY="2.5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path
+              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
+              fill="#c72a20"
+              stroke="#220504"
+              strokeWidth="0.4"
+            />
+          </marker>
+          <marker
+            id="tactic-arrow-ally"
+            markerWidth="5"
+            markerHeight="5"
+            refX="4.2"
+            refY="2.5"
+            orient="auto"
+            markerUnits="strokeWidth"
+          >
+            <path
+              d="M 0.3 0.6 L 4.6 2.5 L 0.3 4.4 L 1.2 2.5 Z"
+              fill="#2e9979"
+              stroke="#0d2a20"
+              strokeWidth="0.4"
+            />
+          </marker>
         </defs>
 
         <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
@@ -1626,6 +1685,92 @@ export function MiddleEarthMap({
               })}
             </g>
           )}
+
+          {/* Animated Battle Tactics Phase Diagram Overlay */}
+          {battleTacticOverlay && (() => {
+            const { tactic, phaseIndex } = battleTacticOverlay;
+            const phase =
+              tactic.phases[Math.max(0, Math.min(tactic.phases.length - 1, phaseIndex))];
+            if (!phase) return null;
+            return (
+              <g
+                key={`${tactic.battleId}-phase-${phase.step}`}
+                className="battle-tactics-layer"
+                pointerEvents="none"
+              >
+                <circle
+                  cx={tactic.focusCoords.x}
+                  cy={tactic.focusCoords.y}
+                  r={46 * pinScale}
+                  fill="none"
+                  stroke="#f4c24f"
+                  strokeOpacity="0.34"
+                  strokeWidth={1.3 * pinScale}
+                  strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
+                />
+                {phase.maneuvers.map((maneuver, idx) => {
+                  const anchor = getManeuverAnchor(maneuver.path);
+                  const strokeCol =
+                    maneuver.side === "shadow"
+                      ? "#c72a20"
+                      : maneuver.side === "ally"
+                        ? "#2e9979"
+                        : "#f3bd49";
+                  const dash =
+                    maneuver.kind === "siege"
+                      ? `${6 * pinScale} ${3.5 * pinScale}`
+                      : maneuver.kind === "fleet"
+                        ? `${8 * pinScale} ${3 * pinScale}`
+                        : maneuver.kind === "hold"
+                          ? undefined
+                          : `${7 * pinScale} ${3.5 * pinScale}`;
+                  const labelYOffset = idx % 2 === 0 ? -8 : 11;
+
+                  return (
+                    <g key={maneuver.id} className={`tactic-maneuver tactic-side-${maneuver.side}`}>
+                      <path
+                        d={maneuver.path}
+                        fill="none"
+                        stroke="#1f140d"
+                        strokeOpacity="0.52"
+                        strokeWidth={5 * pinScale}
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d={maneuver.path}
+                        fill="none"
+                        stroke={strokeCol}
+                        strokeWidth={2.8 * pinScale}
+                        strokeDasharray={dash}
+                        strokeLinecap="round"
+                        markerEnd={
+                          maneuver.kind === "hold" ? undefined : `url(#tactic-arrow-${maneuver.side})`
+                        }
+                        className={maneuver.kind === "hold" ? "tactic-hold-bar" : "tactic-arrow-flow"}
+                      />
+                      <g transform={`translate(${anchor.x} ${anchor.y}) scale(${pinScale})`}>
+                        {maneuver.kind === "hold" && (
+                          <circle
+                            r="5"
+                            fill="#22170f"
+                            stroke={strokeCol}
+                            strokeWidth="1.6"
+                          />
+                        )}
+                        <text
+                          y={labelYOffset}
+                          textAnchor="middle"
+                          className={`tactic-callout-label tactic-label-${maneuver.side}`}
+                        >
+                          {maneuver.label}
+                        </text>
+                      </g>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })()}
 
           {/* Compass Rose, Illuminated Map Cartouche & Miles Scale Bar */}
           <CompassRose

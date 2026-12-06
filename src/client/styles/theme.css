@@ -944,6 +944,166 @@ input {
   background: rgba(255, 250, 238, 0.95);
 }
 
+.btn-tactics {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 5px;
+  border: 1px solid #966c1b;
+  background: rgba(228, 186, 89, 0.22);
+  color: #4f3507;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-tactics:hover {
+  background: rgba(228, 186, 89, 0.36);
+  border-color: #7c560d;
+}
+
+.btn-tactics.is-active {
+  background: var(--ink-dark);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+.tactical-controller {
+  padding: 11px 12px;
+  border-radius: 6px;
+  border: 1.2px solid rgba(182, 134, 39, 0.55);
+  background: rgba(255, 250, 238, 0.76);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tactical-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tactical-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rubric-crimson);
+}
+
+.tactical-pips {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tactical-pip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border-ink);
+  background: rgba(255, 250, 238, 0.8);
+  color: var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tactical-pip.is-visited {
+  background: rgba(182, 134, 39, 0.25);
+}
+
+.tactical-pip.is-active {
+  background: var(--rubric-crimson);
+  border-color: var(--rubric-crimson);
+  color: #fff6e6;
+}
+
+.tactical-phase-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--ink-dark);
+}
+
+.tactical-phase-summary {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: var(--ink-sepia);
+}
+
+.tactic-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 2px;
+}
+
+.tactic-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-sepia);
+}
+
+.tactic-swatch {
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.tactic-legend-item.is-free .tactic-swatch { background: #e0a62e; }
+.tactic-legend-item.is-ally .tactic-swatch { background: #2e9979; }
+.tactic-legend-item.is-shadow .tactic-swatch { background: #c72a20; }
+
+.tactic-transport {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tactic-arrow-flow {
+  animation: routeMarch 1.8s linear infinite;
+}
+
+.tactic-callout-label {
+  font-family: var(--font-display);
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  paint-order: stroke;
+  stroke: #f6ebd0;
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tactic-label-free { fill: #754c05; }
+.tactic-label-ally { fill: #155c47; }
+.tactic-label-shadow { fill: #8f1a12; }
+
+.map-stage.is-moon-lens .tactic-callout-label {
+  stroke: #0e1626;
+}
+
+.map-stage.is-moon-lens .tactic-label-free { fill: #ffe08a; }
+.map-stage.is-moon-lens .tactic-label-ally { fill: #7ae5c4; }
+.map-stage.is-moon-lens .tactic-label-shadow { fill: #ff9c94; }
+
 .folio-prose {
   margin: 0;
   font-size: 1.04rem;
@@ -1313,6 +1473,7 @@ input {
   .beacon-flame,
   .ambient-mist,
   .route-trail-active,
+  .tactic-arrow-flow,
   .pin-pulse-ring,
   .moon-star,
   .eye-corona-pulse,

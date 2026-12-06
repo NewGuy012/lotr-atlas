@@ -344,6 +344,11 @@ export class MiddleEarthAudioEngine {
           this.playTone(f, 1.4, "sawtooth", 0.07, i * 0.2),
         );
         break;
+      case "tactic-phase":
+        this.playNoiseBurst(520, 1.2, 0.14, 0.1);
+        this.playTone(196, 0.48, "triangle", 0.1, 0);
+        this.playTone(293.66, 0.55, "triangle", 0.09, 0.08);
+        break;
     }
   }
 

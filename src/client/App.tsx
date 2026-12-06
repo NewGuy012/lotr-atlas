@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
-import { DetailDrawer } from "./components/DetailDrawer.tsx";
+import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS } from "./data/geography.ts";
 import {
   BATTLE_BY_ID,
@@ -176,6 +177,9 @@ export function App() {
   const [unlockedEndings, setUnlockedEndings] = useState<Set<string>>(() =>
     loadStoredSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS),
   );
+
+  // Battle Tactics phase animation state
+  const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
 
   // Riddles & Beacons & Living Map Easter Eggs
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
@@ -960,6 +964,87 @@ export function App() {
     [showToast],
   );
 
+  const handleToggleBattleTactics = useCallback(
+    (battleId: string) => {
+      if (battleTacticState?.battleId === battleId) {
+        audioRef.current?.playSfx("parchment");
+        setBattleTacticState(null);
+        return;
+      }
+      const tactic = BATTLE_TACTICS_BY_ID.get(battleId);
+      if (!tactic) return;
+      audioRef.current?.playSfx("tactic-phase");
+      setBattleTacticState({ battleId, phaseIndex: 0, playing: true });
+      flyToPoint(
+        tactic.focusCoords,
+        Math.max(cameraScaleRef.current, tactic.focusScale),
+        getInsetsRef.current(true, false, false),
+        560,
+      );
+    },
+    [battleTacticState?.battleId, flyToPoint],
+  );
+
+  const handleStepBattleTactic = useCallback((phaseIndex: number) => {
+    setBattleTacticState((prev) => {
+      if (!prev) return null;
+      const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
+      if (!tactic) return null;
+      const clamped = Math.max(0, Math.min(tactic.phases.length - 1, phaseIndex));
+      audioRef.current?.playSfx("tactic-phase");
+      return { ...prev, phaseIndex: clamped, playing: false };
+    });
+  }, []);
+
+  const handleToggleBattleTacticPlay = useCallback(() => {
+    setBattleTacticState((prev) => {
+      if (!prev) return null;
+      const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
+      if (!tactic) return null;
+      if (!prev.playing && prev.phaseIndex >= tactic.phases.length - 1) {
+        audioRef.current?.playSfx("tactic-phase");
+        return { ...prev, phaseIndex: 0, playing: true };
+      }
+      return { ...prev, playing: !prev.playing };
+    });
+  }, []);
+
+  // Automatically dismiss battle tactics when leaving the battle's folio
+  useEffect(() => {
+    if (!battleTacticState) return;
+    if (selection?.kind !== "battle" || selection.id !== battleTacticState.battleId) {
+      setBattleTacticState(null);
+    }
+  }, [selection, battleTacticState]);
+
+  // Auto-advance active battle tactic phases while playing
+  useEffect(() => {
+    if (!battleTacticState?.playing) return;
+    const tactic = BATTLE_TACTICS_BY_ID.get(battleTacticState.battleId);
+    if (!tactic) return;
+
+    const timerId = window.setInterval(() => {
+      setBattleTacticState((prev) => {
+        if (!prev || !prev.playing) return prev;
+        const nextIdx = prev.phaseIndex + 1;
+        if (nextIdx >= tactic.phases.length) {
+          return { ...prev, playing: false };
+        }
+        audioRef.current?.playSfx("tactic-phase");
+        return { ...prev, phaseIndex: nextIdx };
+      });
+    }, 2600);
+
+    return () => window.clearInterval(timerId);
+  }, [battleTacticState?.battleId, battleTacticState?.playing]);
+
+  const battleTacticOverlay = useMemo(() => {
+    if (!battleTacticState) return null;
+    if (selection?.kind !== "battle" || selection.id !== battleTacticState.battleId) return null;
+    const tactic = BATTLE_TACTICS_BY_ID.get(battleTacticState.battleId);
+    return tactic ? { tactic, phaseIndex: battleTacticState.phaseIndex } : null;
+  }, [battleTacticState, selection]);
+
   const currentRouteStep = useMemo(() => {
     if (!activeRoute) return 0;
     return interpolateStops(activeRoute.stops, routeProgress).stopIndex;
@@ -1022,6 +1107,8 @@ export function App() {
       if (e.key === "Escape") {
         if (activeRiddle) {
           setActiveRiddle(null);
+        } else if (battleTacticState) {
+          setBattleTacticState(null);
         } else if (selection) {
           setSelection(null);
         } else if (questOpen) {
@@ -1070,6 +1157,7 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     activeRiddle,
+    battleTacticState,
     selection,
     questOpen,
     timelineOpen,
@@ -1148,6 +1236,7 @@ export function App() {
                 }
               : null
           }
+          battleTacticOverlay={battleTacticOverlay}
           beaconLitCount={beaconLitCount}
           easterEggs={{
             shipSailing,
@@ -1217,9 +1306,13 @@ export function App() {
 
         <DetailDrawer
           selection={selection}
+          activeBattleTactic={battleTacticState}
           onSelect={handleSelect}
           onFocusPoint={(pt) => focusPoint(pt)}
           onStartRoute={handleStartRoute}
+          onToggleBattleTactics={handleToggleBattleTactics}
+          onStepBattleTactic={handleStepBattleTactic}
+          onToggleBattleTacticPlay={handleToggleBattleTacticPlay}
           onClose={() => setSelection(null)}
         />
 
