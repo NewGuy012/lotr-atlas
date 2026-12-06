@@ -1474,6 +1474,9 @@ input {
   .ambient-mist,
   .route-trail-active,
   .tactic-arrow-flow,
+  .palantir-ley-line,
+  .palantir-outer-ring,
+  .palantir-swirl-group,
   .pin-pulse-ring,
   .moon-star,
   .eye-corona-pulse,
@@ -1616,6 +1619,12 @@ input {
   border-color: rgba(255, 212, 92, 0.85);
   background: rgba(212, 125, 24, 0.38);
   color: #ffe799;
+}
+
+.dock-tool-btn.is-palantir.is-active {
+  border-color: rgba(154, 192, 255, 0.85);
+  background: rgba(48, 72, 148, 0.56);
+  color: #dce9ff;
 }
 
 .dock-badge {
@@ -2690,6 +2699,278 @@ input {
 .riddle-choice-btn:hover {
   border-color: #e4ba59;
   background: rgba(228, 186, 89, 0.2);
+}
+
+/* ─── Palantíri Seeing-Stones Network & Modal ────────────────────────────────── */
+
+@keyframes palantirDrift {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.palantir-ley-line {
+  animation: routeMarch 2.6s linear infinite;
+}
+
+.palantir-stone-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.palantir-stone-pin:focus-visible circle {
+  stroke: #ffe187;
+  stroke-width: 2.6;
+}
+
+.palantir-pin-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  fill: #e8f1ff;
+  paint-order: stroke;
+  stroke: #121c3a;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.palantir-stone-pin.is-perilous .palantir-pin-label {
+  fill: #ffd2b8;
+  stroke: #330b08;
+}
+
+.palantir-dialog {
+  width: min(94vw, 520px);
+  max-height: 90vh;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, #161d34 0%, #0d1222 100%);
+  color: #e5eeff;
+  border-color: #7c9ce0;
+  box-shadow:
+    inset 0 0 0 2px rgba(154, 192, 255, 0.24),
+    0 18px 46px rgba(4, 6, 16, 0.72);
+}
+
+.palantir-dialog.is-eye-locked {
+  background: linear-gradient(165deg, #2b100e 0%, #140605 100%);
+  border-color: #d9522e;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 118, 56, 0.35),
+    0 18px 48px rgba(32, 4, 2, 0.8);
+}
+
+.palantir-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(154, 192, 255, 0.2);
+}
+
+.palantir-dialog.is-eye-locked .palantir-header {
+  border-bottom-color: rgba(255, 118, 56, 0.28);
+}
+
+.palantir-eyebrow {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #9ec0ff;
+}
+
+.palantir-dialog.is-eye-locked .palantir-eyebrow {
+  color: #ff9c59;
+}
+
+.palantir-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #f4f8ff;
+}
+
+.palantir-subtitle {
+  margin: 2px 0 0;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: rgba(229, 238, 255, 0.74);
+}
+
+.palantir-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #f4f8ff;
+}
+
+.palantir-body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.palantir-orb-stage {
+  display: flex;
+  justify-content: center;
+}
+
+.palantir-orb-svg {
+  width: 176px;
+  height: 176px;
+  display: block;
+}
+
+.palantir-outer-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: palantirDrift 28s linear infinite;
+}
+
+.palantir-swirl-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: palantirDrift 16s linear infinite reverse;
+}
+
+.palantir-meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(154, 192, 255, 0.18);
+}
+
+.palantir-meta dt {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ec0ff;
+}
+
+.palantir-dialog.is-eye-locked .palantir-meta dt {
+  color: #ff9c59;
+}
+
+.palantir-meta dd {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.palantir-vision-box {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border-left: 3px solid #8cb5ff;
+  background: rgba(154, 192, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.palantir-vision-box.is-peril {
+  border-left-color: #ff6a33;
+  background: rgba(196, 48, 22, 0.24);
+}
+
+.palantir-vision-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a9c7ff;
+}
+
+.palantir-vision-box.is-peril .palantir-vision-head {
+  color: #ffb178;
+}
+
+.palantir-ring-warn {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 110, 48, 0.28);
+  border: 1px solid rgba(255, 138, 82, 0.65);
+  color: #ffd5a8;
+  font-size: 0.6rem;
+}
+
+.palantir-vision-text {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.46;
+}
+
+.palantir-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.palantir-hint-note {
+  font-style: italic;
+  font-size: 0.86rem;
+  color: rgba(229, 238, 255, 0.72);
+}
+
+.palantir-network-links h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #a9c7ff;
+}
+
+.palantir-dialog.is-eye-locked .palantir-network-links h3 {
+  color: #ff9c59;
+}
+
+.palantir-link-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.palantir-link-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 192, 255, 0.34);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e8f1ff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.palantir-link-chip:hover {
+  border-color: #c2d9ff;
+  background: rgba(154, 192, 255, 0.22);
+}
+
+.palantir-link-chip.is-perilous {
+  border-color: rgba(255, 130, 82, 0.45);
+  color: #ffd4ba;
+}
+
+.palantir-link-chip.is-perilous:hover {
+  border-color: #ff8e59;
+  background: rgba(204, 58, 30, 0.3);
 }
 
 /* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */

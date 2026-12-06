@@ -5,23 +5,28 @@ import {
   DurinRuneIcon,
   MoonCrescentIcon,
   OneRingIcon,
+  PalantirOrbIcon,
 } from "./Heraldry.tsx";
 
 interface AtlasToolsDockProps {
   lens: MapLens;
   beaconsLighting: boolean;
+  showPalantiri?: boolean;
   solvedRiddles: ReadonlySet<RiddlePuzzleId>;
   onToggleLens: (target: "moon" | "ring") => void;
   onTriggerBeacons: () => void;
+  onTogglePalantiri?: () => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
 }
 
 export function AtlasToolsDock({
   lens,
   beaconsLighting,
+  showPalantiri = false,
   solvedRiddles,
   onToggleLens,
   onTriggerBeacons,
+  onTogglePalantiri,
   onOpenRiddle,
 }: AtlasToolsDockProps) {
   const [secretsOpen, setSecretsOpen] = useState(false);
@@ -95,6 +100,17 @@ export function AtlasToolsDock({
         >
           <BeaconFlameIcon size={15} />
           <span className="dock-tool-label">Beacons</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-tool-btn ${showPalantiri ? "is-active is-palantir" : ""}`}
+          aria-pressed={showPalantiri}
+          onClick={() => onTogglePalantiri?.()}
+          title="Palantíri Seeing-Stones Network (P) — connect & gaze across all 7 stones"
+        >
+          <PalantirOrbIcon size={15} />
+          <span className="dock-tool-label">Palantír</span>
         </button>
 
         <button

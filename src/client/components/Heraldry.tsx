@@ -303,6 +303,21 @@ export function TacticsArrowIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="9" r="5.8" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M6.8 8.2C7.8 6.5 11.4 6.4 13 8.5M7.5 11.2C9.2 12.2 11.5 12 12.8 10.6"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      <path d="M5.5 16.6h9M7.2 14.8l1.2 1.8M12.8 14.8l-1.2 1.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function CompassRose({
   x,
   y,

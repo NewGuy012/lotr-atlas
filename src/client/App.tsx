@@ -3,6 +3,7 @@ import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
+import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
@@ -19,6 +20,7 @@ import {
   ROUTE_BY_ID,
   parseHashSelection,
 } from "./data/lore.ts";
+import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
@@ -35,6 +37,7 @@ import type {
   CodexTab,
   Faction,
   MapLens,
+  PalantirId,
   Point,
   QuestCampaignId,
   QuestChoice,
@@ -180,6 +183,11 @@ export function App() {
 
   // Battle Tactics phase animation state
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
+
+  // Palantíri Seeing-Stones Network state
+  const [showPalantiri, setShowPalantiri] = useState(false);
+  const [activePalantirId, setActivePalantirId] = useState<PalantirId | null>(null);
+  const [palantirVisionIdx, setPalantirVisionIdx] = useState(0);
 
   // Riddles & Beacons & Living Map Easter Eggs
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
@@ -423,6 +431,8 @@ export function App() {
     setSearchQuery("");
     setFactionFilter("all");
     setMapLens("parchment");
+    setShowPalantiri(false);
+    setActivePalantirId(null);
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -925,7 +935,11 @@ export function App() {
     (target: "moon" | "ring") => {
       setMapLens((prev) => {
         const next: MapLens = prev === target ? "parchment" : target;
-        audioRef.current?.playSfx("parchment");
+        if (next === "ring" && activePalantirId) {
+          audioRef.current?.playSfx("palantir-eye");
+        } else {
+          audioRef.current?.playSfx("parchment");
+        }
         if (next === "moon") {
           showToast(
             "Moon-Letters Revealed",
@@ -942,8 +956,71 @@ export function App() {
         return next;
       });
     },
-    [showToast],
+    [activePalantirId, showToast],
   );
+
+  const handleTogglePalantiri = useCallback(() => {
+    setShowPalantiri((prev) => {
+      const next = !prev;
+      if (next) {
+        audioRef.current?.playSfx("palantir-gaze");
+        showToast(
+          "Palantíri Network Revealed",
+          "Seven Seeing-stones shimmer across Arnor, Orthanc, and Gondor—click any orb to gaze.",
+          "moon",
+        );
+      } else {
+        audioRef.current?.playSfx("parchment");
+        setActivePalantirId(null);
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleSelectPalantir = useCallback(
+    (stoneId: PalantirId) => {
+      const stone = PALANTIR_BY_ID.get(stoneId);
+      if (!stone) return;
+      setShowPalantiri(true);
+      setActivePalantirId(stoneId);
+      setPalantirVisionIdx(0);
+      const vision = getPalantirVision(stoneId, 0, mapLens === "ring");
+      if (vision.isEyeEncounter) {
+        audioRef.current?.playSfx("palantir-eye");
+        showToast(
+          "The Lidless Eye Answers!",
+          "Wearing the One Ring inside a Seeing-stone draws Barad-dûr directly onto your mind.",
+          "crimson",
+        );
+      } else {
+        audioRef.current?.playSfx("palantir-gaze");
+      }
+      flyToPoint(
+        stone.coords,
+        Math.max(cameraScaleRef.current, 1.35),
+        getInsetsRef.current(Boolean(selectionRef.current) || questOpen, Boolean(activeRoute) || timelineOpen),
+        520,
+      );
+    },
+    [mapLens, questOpen, activeRoute, timelineOpen, flyToPoint, showToast],
+  );
+
+  const handleGazeDeeper = useCallback(() => {
+    if (!activePalantirId) return;
+    const nextIdx = palantirVisionIdx + 1;
+    setPalantirVisionIdx(nextIdx);
+    const vision = getPalantirVision(activePalantirId, nextIdx, mapLens === "ring");
+    if (vision.isEyeEncounter) {
+      audioRef.current?.playSfx("palantir-eye");
+      showToast(
+        "The Lidless Eye Locks On!",
+        "You peered too deep toward Barad-dûr—wrench your gaze away!",
+        "crimson",
+      );
+    } else {
+      audioRef.current?.playSfx("palantir-gaze");
+    }
+  }, [activePalantirId, palantirVisionIdx, mapLens, showToast]);
 
   const handleSolveRiddle = useCallback(
     (id: RiddlePuzzleId) => {
@@ -1105,7 +1182,9 @@ export function App() {
       }
 
       if (e.key === "Escape") {
-        if (activeRiddle) {
+        if (activePalantirId) {
+          setActivePalantirId(null);
+        } else if (activeRiddle) {
           setActiveRiddle(null);
         } else if (battleTacticState) {
           setBattleTacticState(null);
@@ -1121,6 +1200,8 @@ export function App() {
           setActiveRouteId(null);
         } else if (codexOpen) {
           setCodexOpen(false);
+        } else if (showPalantiri) {
+          setShowPalantiri(false);
         } else if (mapLens !== "parchment") {
           setMapLens("parchment");
         }
@@ -1150,12 +1231,15 @@ export function App() {
         handleToggleLens("ring");
       } else if (e.key.toLowerCase() === "b") {
         handleTriggerBeacons();
+      } else if (e.key.toLowerCase() === "p") {
+        handleTogglePalantiri();
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
+    activePalantirId,
     activeRiddle,
     battleTacticState,
     selection,
@@ -1163,6 +1247,7 @@ export function App() {
     timelineOpen,
     activeRouteId,
     codexOpen,
+    showPalantiri,
     mapLens,
     activeRoute,
     handleTogglePlay,
@@ -1174,6 +1259,7 @@ export function App() {
     resetView,
     handleToggleLens,
     handleTriggerBeacons,
+    handleTogglePalantiri,
   ]);
 
   const mainClassName = [
@@ -1237,6 +1323,8 @@ export function App() {
               : null
           }
           battleTacticOverlay={battleTacticOverlay}
+          showPalantiri={showPalantiri}
+          activePalantirId={activePalantirId}
           beaconLitCount={beaconLitCount}
           easterEggs={{
             shipSailing,
@@ -1249,6 +1337,7 @@ export function App() {
           }}
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
+          onSelectPalantir={handleSelectPalantir}
           onSelectRouteStop={handleStepTo}
           onSelectTimelineParty={handleFocusParty}
           onTriggerBeacons={handleTriggerBeacons}
@@ -1270,9 +1359,11 @@ export function App() {
         <AtlasToolsDock
           lens={mapLens}
           beaconsLighting={beaconLitCount > 0}
+          showPalantiri={showPalantiri}
           solvedRiddles={solvedRiddles}
           onToggleLens={handleToggleLens}
           onTriggerBeacons={handleTriggerBeacons}
+          onTogglePalantiri={handleTogglePalantiri}
           onOpenRiddle={(id) => {
             audioRef.current?.playSfx("parchment");
             setActiveRiddle(id);
@@ -1378,6 +1469,16 @@ export function App() {
         onCorrectAttempt={() => audioRef.current?.playSfx("riddle-correct")}
         onWrongAttempt={() => audioRef.current?.playSfx("riddle-wrong")}
         onClose={() => setActiveRiddle(null)}
+      />
+
+      <PalantirModal
+        open={Boolean(activePalantirId)}
+        stoneId={activePalantirId}
+        visionIndex={palantirVisionIdx}
+        isRingMode={mapLens === "ring"}
+        onGazeDeeper={handleGazeDeeper}
+        onSelectStone={handleSelectPalantir}
+        onClose={() => setActivePalantirId(null)}
       />
     </div>
   );

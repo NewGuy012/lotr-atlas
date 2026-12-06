@@ -6,6 +6,7 @@ import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
+import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
@@ -36,6 +37,11 @@ import {
   BATTLE_TACTICS_BY_ID,
   getManeuverAnchor,
 } from "../src/client/data/battleTactics.ts";
+import {
+  PALANTIRI,
+  PALANTIR_BY_ID,
+  getPalantirVision,
+} from "../src/client/data/palantiri.ts";
 import {
   BATTLE_BY_ID,
   BATTLES,
@@ -476,15 +482,48 @@ describe("UI render integrity", () => {
       createElement(AtlasToolsDock, {
         lens: "moon",
         beaconsLighting: true,
+        showPalantiri: true,
         solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
         onToggleLens: noop,
         onTriggerBeacons: noop,
+        onTogglePalantiri: noop,
         onOpenRiddle: noop,
       }),
     );
     expect(dockHtml).toContain("atlas-tools-dock");
+    expect(dockHtml).toContain("Palantír");
     expect(dockHtml).toContain("1/2");
     expect(dockHtml).not.toContain(' style="');
+
+    const palantirNormalHtml = renderToStaticMarkup(
+      createElement(PalantirModal, {
+        open: true,
+        stoneId: "minas-anor",
+        visionIndex: 0,
+        isRingMode: false,
+        onGazeDeeper: noop,
+        onSelectStone: noop,
+        onClose: noop,
+      }),
+    );
+    expect(palantirNormalHtml).toContain("The Anor-Stone");
+    expect(palantirNormalHtml).not.toContain("is-eye-locked");
+    expect(palantirNormalHtml).not.toContain(' style="');
+
+    const palantirEyeHtml = renderToStaticMarkup(
+      createElement(PalantirModal, {
+        open: true,
+        stoneId: "orthanc",
+        visionIndex: 0,
+        isRingMode: true,
+        onGazeDeeper: noop,
+        onSelectStone: noop,
+        onClose: noop,
+      }),
+    );
+    expect(palantirEyeHtml).toContain("is-eye-locked");
+    expect(palantirEyeHtml).toContain("The Lidless Eye Answers!");
+    expect(palantirEyeHtml).not.toContain(' style="');
 
     for (const lens of ["parchment", "moon", "ring"] as const) {
       const mapHtml = renderToStaticMarkup(
@@ -511,6 +550,8 @@ describe("UI render integrity", () => {
             tactic: BATTLE_TACTICS_BY_ID.get("battle-pelennor")!,
             phaseIndex: 1,
           },
+          showPalantiri: true,
+          activePalantirId: "orthanc",
           beaconLitCount: 7,
           easterEggs: {
             shipSailing: true,
@@ -742,5 +783,34 @@ describe("Animated battle tactics overlays", () => {
         }
       });
     }
+  });
+});
+
+describe("Palantíri seeing-stones network", () => {
+  test("defines all 7 Seeing-stones in bounds with valid links and Lidless Eye twist", () => {
+    expect(PALANTIRI.length).toBe(7);
+    expect(PALANTIR_BY_ID.size).toBe(7);
+
+    for (const stone of PALANTIRI) {
+      expect(stone.coords.x).toBeGreaterThanOrEqual(0);
+      expect(stone.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(stone.coords.y).toBeGreaterThanOrEqual(0);
+      expect(stone.coords.y).toBeLessThanOrEqual(MAP_HEIGHT);
+      expect(stone.visions.length).toBeGreaterThanOrEqual(3);
+      expect(stone.linkedIds.length).toBeGreaterThanOrEqual(2);
+      for (const linkedId of stone.linkedIds) {
+        expect(linkedId).not.toBe(stone.id);
+        expect(PALANTIR_BY_ID.has(linkedId)).toBe(true);
+      }
+    }
+
+    const safeVision = getPalantirVision("minas-anor", 0, false);
+    expect(safeVision.isEyeEncounter).toBe(false);
+
+    const ringEyeVision = getPalantirVision("minas-anor", 0, true);
+    expect(ringEyeVision.isEyeEncounter).toBe(true);
+
+    const deepOrthancVision = getPalantirVision("orthanc", 3, false);
+    expect(deepOrthancVision.isEyeEncounter).toBe(true);
   });
 });

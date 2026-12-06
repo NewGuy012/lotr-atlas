@@ -32,12 +32,14 @@ import {
 } from "../data/topography.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { BATTLES, FACTION_META, LOCATIONS } from "../data/lore.ts";
+import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
   BattleTactic,
   JourneyRoute,
   Location,
   MapLens,
+  PalantirId,
   Point,
   QuestChoice,
   QuestFlag,
@@ -113,6 +115,33 @@ const PARTY_CLUSTER_OFFSETS: Record<TimelinePartyId, Point> = {
   "merry-pippin": { x: 1, y: 1 },
 };
 
+const PALANTIR_LEY_EDGES: Array<{ key: string; path: string; perilous: boolean }> = (() => {
+  const seen = new Set<string>();
+  const edges: Array<{ key: string; path: string; perilous: boolean }> = [];
+  for (const a of PALANTIRI) {
+    for (const targetId of a.linkedIds) {
+      const b = PALANTIR_BY_ID.get(targetId);
+      if (!b) continue;
+      const key = a.id < b.id ? `${a.id}--${b.id}` : `${b.id}--${a.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const dx = b.coords.x - a.coords.x;
+      const dy = b.coords.y - a.coords.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const bend = Math.min(26, dist * 0.14);
+      const cx = (a.coords.x + b.coords.x) / 2 - (dy / dist) * bend;
+      const cy = (a.coords.y + b.coords.y) / 2 + (dx / dist) * bend;
+      edges.push({
+        key,
+        path: `M ${a.coords.x} ${a.coords.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.coords.x} ${b.coords.y}`,
+        perilous: Boolean(a.perilous || b.perilous),
+      });
+    }
+  }
+  return edges;
+})();
+
 export interface QuestMapOverlay {
   currentNode: QuestNode;
   trailPoints: Point[];
@@ -150,10 +179,13 @@ interface MiddleEarthMapProps {
   focusParty: TimelinePartyId | "all";
   questOverlay: QuestMapOverlay | null;
   battleTacticOverlay?: BattleTacticOverlay | null;
+  showPalantiri?: boolean;
+  activePalantirId?: PalantirId | null;
   beaconLitCount: number;
   easterEggs: EasterEggFlags;
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
+  onSelectPalantir?: (id: PalantirId) => void;
   onSelectRouteStop: (index: number) => void;
   onSelectTimelineParty: (party: TimelinePartyId) => void;
   onTriggerBeacons: () => void;
@@ -188,10 +220,13 @@ export function MiddleEarthMap({
   focusParty,
   questOverlay,
   battleTacticOverlay = null,
+  showPalantiri = false,
+  activePalantirId = null,
   beaconLitCount,
   easterEggs,
   shouldIgnoreClick,
   onSelect,
+  onSelectPalantir,
   onSelectRouteStop,
   onSelectTimelineParty,
   onTriggerBeacons,
@@ -600,6 +635,18 @@ export function MiddleEarthMap({
               strokeWidth="0.4"
             />
           </marker>
+
+          <radialGradient id="palantir-node-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#99bdff" stopOpacity="0.88" />
+            <stop offset="55%" stopColor="#3555a8" stopOpacity="0.34" />
+            <stop offset="100%" stopColor="#1b2a61" stopOpacity="0" />
+          </radialGradient>
+
+          <radialGradient id="palantir-peril-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#ff9a52" stopOpacity="0.9" />
+            <stop offset="55%" stopColor="#a62417" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#420805" stopOpacity="0" />
+          </radialGradient>
         </defs>
 
         <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
@@ -1771,6 +1818,105 @@ export function MiddleEarthMap({
               </g>
             );
           })()}
+
+          {/* Palantíri Seeing-Stones Network Layer */}
+          {showPalantiri && (
+            <g className="palantir-network-layer">
+              {PALANTIR_LEY_EDGES.map((edge) => (
+                <g key={edge.key} pointerEvents="none">
+                  <path
+                    d={edge.path}
+                    fill="none"
+                    stroke={edge.perilous ? "#7c2d3a" : "#2f4e99"}
+                    strokeOpacity="0.28"
+                    strokeWidth={4.4 * pinScale}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={edge.path}
+                    fill="none"
+                    stroke={edge.perilous ? "#e58966" : "#96bfff"}
+                    strokeOpacity="0.82"
+                    strokeWidth={1.7 * pinScale}
+                    strokeDasharray={`${5.5 * pinScale} ${4 * pinScale}`}
+                    className="palantir-ley-line"
+                  />
+                </g>
+              ))}
+
+              {PALANTIRI.map((stone) => {
+                const isActive = activePalantirId === stone.id;
+                const isLinkedToActive = Boolean(
+                  activePalantirId &&
+                    PALANTIR_BY_ID.get(activePalantirId)?.linkedIds.includes(stone.id),
+                );
+                const haloFill = stone.perilous
+                  ? "url(#palantir-peril-glow)"
+                  : "url(#palantir-node-glow)";
+                const orbFill = stone.perilous ? "#3d1216" : "#182856";
+                const rimColor = isActive
+                  ? "#ffe187"
+                  : stone.perilous
+                    ? "#ff8454"
+                    : "#b6d2ff";
+
+                return (
+                  <g
+                    key={stone.id}
+                    transform={`translate(${stone.coords.x} ${stone.coords.y}) scale(${pinScale})`}
+                    className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""} ${isLinkedToActive ? "is-linked" : ""}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Peer into ${stone.name} (${stone.locationLabel})`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (shouldIgnoreClick()) return;
+                      onSelectPalantir?.(stone.id);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectPalantir?.(stone.id);
+                      }
+                    }}
+                  >
+                    <circle r="17" fill={haloFill} />
+                    <circle
+                      r={isActive ? 15 : 12.5}
+                      fill="none"
+                      stroke={rimColor}
+                      strokeOpacity={isActive ? 0.95 : 0.6}
+                      strokeWidth="1.4"
+                      className="pin-pulse-ring"
+                    />
+                    <circle
+                      r={isActive ? 10 : 8.5}
+                      fill={orbFill}
+                      stroke={rimColor}
+                      strokeWidth={isActive ? 2.2 : 1.6}
+                    />
+                    <path
+                      d="M -4 -1 C -2 -5, 2 -5, 4 -1"
+                      fill="none"
+                      stroke="#e8f1ff"
+                      strokeOpacity="0.82"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx="-2.8"
+                      cy="-2.8"
+                      r="1.6"
+                      fill={stone.perilous && isRing ? "#ff6830" : "#e8f3ff"}
+                    />
+                    <text y="-13" textAnchor="middle" className="palantir-pin-label">
+                      {stone.name}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          )}
 
           {/* Compass Rose, Illuminated Map Cartouche & Miles Scale Bar */}
           <CompassRose

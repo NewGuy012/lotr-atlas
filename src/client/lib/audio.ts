@@ -349,6 +349,16 @@ export class MiddleEarthAudioEngine {
         this.playTone(196, 0.48, "triangle", 0.1, 0);
         this.playTone(293.66, 0.55, "triangle", 0.09, 0.08);
         break;
+      case "palantir-gaze":
+        this.playTone(392.0, 1.35, "sine", 0.08, 0);
+        this.playTone(587.33, 1.45, "sine", 0.06, 0.14);
+        this.playTone(783.99, 1.6, "sine", 0.04, 0.28);
+        break;
+      case "palantir-eye":
+        this.playNoiseBurst(260, 0.9, 0.85, 0.18);
+        this.playTone(110, 1.1, "sawtooth", 0.09, 0);
+        this.playTone(155.56, 1.25, "sawtooth", 0.07, 0.08);
+        break;
     }
   }
 
