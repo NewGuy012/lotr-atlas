@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
+import { BattleModal } from "../src/client/components/BattleModal.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
@@ -38,6 +39,15 @@ import {
   BATTLE_TACTICS_BY_ID,
   getManeuverAnchor,
 } from "../src/client/data/battleTactics.ts";
+import {
+  BATTLE_SCENARIO_BY_ID,
+  BATTLE_SCENARIOS,
+  BATTLE_WORLD_HEIGHT,
+  BATTLE_WORLD_WIDTH,
+  PELENNOR_SCENARIO,
+  getArchetypeMultiplier,
+  hasBattleScenario,
+} from "../src/client/data/battleScenarios.ts";
 import {
   PALANTIRI,
   PALANTIR_BY_ID,
@@ -93,6 +103,17 @@ import {
   checkGollumRiddleAnswer,
 } from "../src/client/data/riddles.ts";
 import { MiddleEarthAudioEngine, computeZoneWeights } from "../src/client/lib/audio.ts";
+import {
+  activateBattleAbility,
+  createBattleState,
+  drainPendingSfx,
+  issueAttackOrder,
+  issueMoveOrder,
+  selectAllPlayerCompanies,
+  startBattle,
+  stepBattleState,
+  togglePause,
+} from "../src/client/lib/battleSim.ts";
 import type { QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { buildCsp, getSecurityHeaders } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
@@ -287,6 +308,7 @@ describe("UI render integrity", () => {
     expect(appHtml).toContain("Minas Tirith");
     expect(appHtml).toContain("Hobbiton");
     expect(appHtml).toContain("Terrain");
+    expect(appHtml).toContain("Battle");
     expect(appHtml).toContain("MILES");
     expect(appHtml).not.toContain(' style="');
 
@@ -337,12 +359,14 @@ describe("UI render integrity", () => {
         onSelect: noop,
         onFocusPoint: noop,
         onStartRoute: noop,
+        onLaunchBattle: noop,
         onToggleBattleTactics: noop,
         onStepBattleTactic: noop,
         onToggleBattleTacticPlay: noop,
         onClose: noop,
       }),
     );
+    expect(battleDetailWithTactics).toContain("Command Battle");
     expect(battleDetailWithTactics).toContain("Hide Tactics");
     expect(battleDetailWithTactics).toContain("Phase 2 of 3");
     expect(battleDetailWithTactics).toContain("Horns of Rohan");
@@ -526,6 +550,20 @@ describe("UI render integrity", () => {
     expect(palantirEyeHtml).toContain("The Lidless Eye Answers!");
     expect(palantirEyeHtml).not.toContain(' style="');
 
+    const battleModalHtml = renderToStaticMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-pelennor",
+        onPlaySfx: noop,
+        onClose: noop,
+      }),
+    );
+    expect(battleModalHtml).toContain("Battle of the Pelennor Fields");
+    expect(battleModalHtml).toContain("War Council Briefing");
+    expect(battleModalHtml).toContain("Horn of the Mark");
+    expect(battleModalHtml).toContain("Shield Wall");
+    expect(battleModalHtml).not.toContain(' style="');
+
     for (const lens of ["parchment", "moon", "ring"] as const) {
       const mapHtml = renderToStaticMarkup(
         createElement(MiddleEarthMap, {
@@ -639,6 +677,10 @@ describe("Riddles, Doors of Durin & procedural audio weights", () => {
       "mallorn-leaves",
       "ent-flood",
       "smaug-smoke",
+      "battle-order",
+      "sword-clash",
+      "bow-volley",
+      "gate-impact",
     ] as const) {
       engine.playSfx(sfx, 0);
     }
@@ -845,5 +887,103 @@ describe("Palantíri seeing-stones network", () => {
 
     const deepOrthancVision = getPalantirVision("orthanc", 3, false);
     expect(deepOrthancVision.isEyeEncounter).toBe(true);
+  });
+});
+
+describe("Pelennor Fields tactical RTS simulation", () => {
+  test("scenario data maps to valid battle and bounded spawn positions", () => {
+    expect(BATTLE_SCENARIOS.length).toBeGreaterThanOrEqual(1);
+    expect(BATTLE_SCENARIO_BY_ID.get("battle-pelennor")).toBe(PELENNOR_SCENARIO);
+    expect(hasBattleScenario("battle-pelennor")).toBe(true);
+    expect(BATTLE_BY_ID.has(PELENNOR_SCENARIO.battleId)).toBe(true);
+
+    for (const spawn of [...PELENNOR_SCENARIO.startingCompanies, ...PELENNOR_SCENARIO.phase2Companies]) {
+      expect(spawn.x).toBeGreaterThanOrEqual(0);
+      expect(spawn.x).toBeLessThanOrEqual(BATTLE_WORLD_WIDTH);
+      expect(spawn.y).toBeGreaterThanOrEqual(0);
+      expect(spawn.y).toBeLessThanOrEqual(BATTLE_WORLD_HEIGHT);
+    }
+  });
+
+  test("supports tactical pause, queued multi-unit formation orders, and attack orders", () => {
+    const state = createBattleState(PELENNOR_SCENARIO);
+    expect(state.phase).toBe("briefing");
+    startBattle(state);
+    expect(state.phase).toBe("playing");
+
+    selectAllPlayerCompanies(state);
+    togglePause(state);
+    expect(state.paused).toBe(true);
+
+    const moved = issueMoveOrder(state, { x: 420, y: 280 }, PELENNOR_SCENARIO);
+    expect(moved).toBe(true);
+
+    const selectedTargets = state.companies
+      .filter((c) => c.side === "free" && c.selected)
+      .map((c) => (c.order.kind === "move" ? `${c.order.target.x.toFixed(1)},${c.order.target.y.toFixed(1)}` : ""));
+    expect(new Set(selectedTargets).size).toBe(3);
+
+    // Stepping while paused freezes elapsed time and unit coordinates
+    const beforeX = state.companies[0]!.x;
+    stepBattleState(state, 0.5, PELENNOR_SCENARIO);
+    expect(state.elapsedSec).toBe(0);
+    expect(state.companies[0]!.x).toBe(beforeX);
+
+    const enemy = state.companies.find((c) => c.side === "shadow")!;
+    expect(issueAttackOrder(state, enemy.id)).toBe(true);
+    expect(state.companies.filter((c) => c.side === "free" && c.selected).every((c) => c.order.kind === "attack")).toBe(true);
+  });
+
+  test("archetype counters, Shield Wall, Horn of the Mark, Phase 2 reinforcements, and end states work", () => {
+    expect(getArchetypeMultiplier("cavalry", "archers")).toBeGreaterThan(1.4);
+    expect(getArchetypeMultiplier("archers", "troll")).toBeGreaterThan(1.3);
+    expect(getArchetypeMultiplier("infantry", "cavalry")).toBeGreaterThan(1.2);
+    expect(getArchetypeMultiplier("troll", "infantry")).toBeGreaterThan(1.2);
+
+    // Shield Wall mitigates damage to Free Peoples infantry during real clash
+    const baseline = createBattleState(PELENNOR_SCENARIO);
+    startBattle(baseline);
+    const shielded = createBattleState(PELENNOR_SCENARIO);
+    startBattle(shielded);
+    expect(activateBattleAbility(shielded, "shield-wall")).toBe(true);
+    // Advance both 10s so Vanguard Orcs engage Gondor Guard I & II
+    for (let i = 0; i < 200; i++) {
+      stepBattleState(baseline, 0.05, PELENNOR_SCENARIO);
+      stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+    }
+    const baselineFreeHp = baseline.companies
+      .filter((c) => c.side === "free")
+      .reduce((sum, c) => sum + c.hp, 0);
+    const shieldedFreeHp = shielded.companies
+      .filter((c) => c.side === "free")
+      .reduce((sum, c) => sum + c.hp, 0);
+    expect(shieldedFreeHp).toBeGreaterThan(baselineFreeHp);
+
+    expect(activateBattleAbility(shielded, "horn")).toBe(true);
+    expect(shielded.abilities.horn.cooldownRemainingSec).toBeGreaterThan(0);
+
+    // Advance past Phase 2 trigger (22s)
+    drainPendingSfx(shielded);
+    for (let i = 0; i < 280; i++) {
+      stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+    }
+    expect(shielded.phase2Triggered).toBe(true);
+    expect(shielded.companies.some((c) => c.id === "rohirrim-theoden")).toBe(true);
+    expect(shielded.companies.some((c) => c.id === "olog-hai-troll")).toBe(true);
+    expect(drainPendingSfx(shielded)).toContain("rohan-horn");
+
+    // Victory when all Shadow companies fall after Phase 2
+    for (const c of shielded.companies) {
+      if (c.side === "shadow") c.hp = 0;
+    }
+    stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+    expect(shielded.phase).toBe("victory");
+    expect(drainPendingSfx(shielded)).toContain("ending-victory");
+
+    // Defeat when Great Gate falls
+    baseline.gateHp = 0;
+    stepBattleState(baseline, 0.05, PELENNOR_SCENARIO);
+    expect(baseline.phase).toBe("defeat");
+    expect(drainPendingSfx(baseline)).toContain("ending-shadow");
   });
 });
