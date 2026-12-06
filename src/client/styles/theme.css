@@ -3251,8 +3251,9 @@ input {
 }
 
 .battle-dialog {
-  width: min(96vw, 1080px);
-  max-height: 96vh;
+  width: min(97vw, 1280px);
+  height: min(95vh, 840px);
+  max-height: 95vh;
   border-radius: 8px;
   border: 1.5px solid rgba(182, 134, 39, 0.6);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
@@ -3371,7 +3372,7 @@ input {
 }
 
 .battle-switcher {
-  max-width: 235px;
+  max-width: 285px;
   padding: 3px 7px;
   border-radius: 5px;
   border: 1px solid var(--border-ink);
@@ -3518,24 +3519,29 @@ input {
 
 .battle-stage {
   position: relative;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   display: grid;
   place-items: center;
   background: #231811;
-  padding: 8px;
+  padding: 6px;
   overflow: hidden;
 }
 
+.battle-dialog.is-overlay-open .battle-palantir-hud {
+  display: none;
+}
+
 .battle-dialog.is-overlay-open .battle-stage {
-  min-height: min(72vh, 520px);
+  min-height: min(78vh, 660px);
 }
 
 .battle-canvas {
   display: block;
-  width: 100%;
+  width: auto;
+  height: auto;
   max-width: 100%;
-  max-height: min(56vh, 550px);
+  max-height: 100%;
   aspect-ratio: 960 / 560;
   border-radius: 5px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
@@ -4057,9 +4063,9 @@ input {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  padding: 7px 12px;
+  flex-wrap: nowrap;
+  gap: 7px;
+  padding: 6px 10px;
   border-top: 2px solid rgba(228, 186, 89, 0.52);
   background: linear-gradient(180deg, #2d1f14 0%, #18100a 100%);
   color: var(--parchment-light);
@@ -4073,7 +4079,19 @@ input {
 .battle-palantir-hud .battle-footer-group {
   border-color: rgba(228, 186, 89, 0.24);
   background: rgba(255, 248, 232, 0.04);
-  padding: 5px 8px;
+  padding: 4px 7px;
+}
+
+.battle-palantir-hud .battle-footer-squads {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.battle-palantir-hud .battle-footer-side {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-left: 0;
 }
 
 .battle-palantir-hud .battle-footer-label {
@@ -4098,28 +4116,28 @@ input {
 }
 
 .battle-palantir-console-group {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
 }
 
 .battle-palantir-console {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .palantir-minimap-ring {
   position: relative;
-  width: 118px;
-  height: 118px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
-  border: 3px solid #9e7324;
+  border: 2.5px solid #9e7324;
   background: #120c07;
   box-shadow:
     inset 0 0 12px rgba(0, 0, 0, 0.88),
-    0 4px 16px rgba(0, 0, 0, 0.55),
-    0 0 12px rgba(228, 186, 89, 0.2);
+    0 4px 14px rgba(0, 0, 0, 0.55),
+    0 0 10px rgba(228, 186, 89, 0.2);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -4134,11 +4152,11 @@ input {
 
 .palantir-jewel-cap {
   position: absolute;
-  top: -8px;
+  top: -7px;
   left: 50%;
   transform: translateX(-50%);
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   border: 1.5px solid #e4ba59;
   background: radial-gradient(circle at 35% 35%, #72a9ff 0%, #24457a 65%, #121e38 100%);
@@ -4156,54 +4174,54 @@ input {
 
 .palantir-minimap-canvas {
   display: block;
-  width: 112px;
-  height: 112px;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
   cursor: crosshair;
 }
 
 .palantir-minimap-foot {
   position: absolute;
-  bottom: -7px;
+  bottom: -6px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 1px 8px;
+  padding: 1px 6px;
   border-radius: 999px;
   border: 1px solid rgba(228, 186, 89, 0.65);
   background: #23170e;
   color: #f4d88c;
   font-family: var(--font-display);
-  font-size: 0.58rem;
-  letter-spacing: 0.04em;
+  font-size: 0.54rem;
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
 .palantir-foot-sep {
-  margin: 0 4px;
+  margin: 0 3px;
   opacity: 0.65;
 }
 
 .palantir-command-hub {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 204px;
+  gap: 5px;
+  min-width: 176px;
 }
 
 .palantir-medallion-slot {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .palantir-portrait-medallion {
   position: relative;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   padding: 0;
   overflow: hidden;
-  border: 2.5px solid #d4a340;
+  border: 2px solid #d4a340;
   background: #1a110b;
   color: #f6ead0;
   cursor: pointer;
@@ -4371,11 +4389,11 @@ input {
 
 .battle-palantir-hud .battle-roster-group {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 4px;
-  flex: 1 1 220px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -4399,8 +4417,8 @@ input {
 }
 
 .battle-roster-medallion {
-  width: 66px;
-  padding: 4px;
+  width: 58px;
+  padding: 3px;
   border-radius: 6px;
   border: 1.5px solid rgba(228, 186, 89, 0.3);
   background: rgba(20, 14, 9, 0.86);
@@ -4408,7 +4426,7 @@ input {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 3px;
+  gap: 2px;
   cursor: pointer;
   text-align: center;
   transition: border-color 0.14s ease, transform 0.12s ease;
@@ -4518,6 +4536,7 @@ input {
 }
 
 .battle-palantir-hud .battle-all-btn {
+  align-self: stretch;
   border-color: rgba(228, 186, 89, 0.42);
   background: rgba(255, 248, 232, 0.08);
   color: #f6ead0;
@@ -4541,8 +4560,21 @@ input {
 
 .battle-powers-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(146px, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(2, minmax(144px, 184px));
+  gap: 4px;
+}
+
+.battle-palantir-hud .battle-ability-btn {
+  padding: 3px 6px;
+  gap: 1px;
+  font-size: 0.64rem;
+}
+
+.battle-palantir-hud .ability-effect {
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .battle-ability-btn.is-power {
@@ -4876,9 +4908,36 @@ input {
     min-width: 0;
     max-width: none;
   }
+
+  .battle-palantir-hud {
+    flex-wrap: wrap;
+  }
+
+  .battle-palantir-hud .battle-footer-side {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
 }
 
 @media (max-width: 979px) {
+  .battle-dialog {
+    height: auto;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+
+  .battle-stage {
+    flex: 0 0 auto;
+    min-height: 180px;
+  }
+
+  .battle-canvas {
+    width: min(100%, calc(44vh * 960 / 560));
+    height: auto;
+    max-height: 44vh;
+  }
+
   .battle-header-battle {
     order: 1;
     flex: 1 1 auto;

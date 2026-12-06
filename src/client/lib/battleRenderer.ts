@@ -687,7 +687,7 @@ function drawObjective(
     ctx.font = '700 9px "Cinzel", Georgia, serif';
     ctx.fillStyle = "#251910";
     ctx.textAlign = "center";
-    ctx.fillText(objective.label.toUpperCase(), 0, -objective.radius - 8);
+    ctx.fillText(objective.label.toUpperCase(), 0, objective.radius + 13);
     ctx.restore();
     return;
   }

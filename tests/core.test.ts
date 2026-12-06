@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
 import { BattleModal } from "../src/client/components/BattleModal.tsx";
+import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.tsx";
+import { BattleUnitCard, buildUnitCardDataFromSpawn } from "../src/client/components/BattleUnitCard.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
@@ -21,6 +23,7 @@ import {
   getArchetypeMultiplier,
   hasBattleScenario,
 } from "../src/client/data/battleScenarios.ts";
+import { BATTLE_UNIT_PROFILES, getBattleUnitProfile } from "../src/client/data/battleUnits.ts";
 import { BATTLE_TACTICS, BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
 import {
   EASTER_EGG_COORDS,
@@ -69,15 +72,22 @@ import {
   WETLAND_CLUSTERS,
 } from "../src/client/data/topography.ts";
 import type { Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
-import { MiddleEarthAudioEngine, computeZoneWeights } from "../src/client/lib/audio.ts";
+import { createBeaconSequenceController } from "../src/client/lib/beacons.ts";
+import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battleRenderer.ts";
 import {
   activateBattleAbility,
+  castBattlePower,
   createBattleState,
   drainPendingSfx,
+  extractBattleHud,
+  extractCompanySnapshot,
+  findBestPowerTarget,
   issueAttackObjectiveOrder,
   issueAttackOrder,
   issueMoveOrder,
   selectAllPlayerCompanies,
+  selectCompanyById,
+  setSelectedStance,
   startBattle,
   stepBattleState,
   togglePause,
@@ -92,6 +102,12 @@ import {
 } from "../src/client/lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
 import { evaluateTimelineSnapshot, formatThirdAgeDay, getTimelinePlaybackRate } from "../src/client/lib/timeline.ts";
+import {
+  DEFAULT_RING_TARGET,
+  createInitialNazgulPursuit,
+  getWraithThreatSummary,
+  stepNazgulPursuit,
+} from "../src/client/lib/wraithPursuit.ts";
 import { buildCsp, getSecurityHeaders } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
 
@@ -322,6 +338,7 @@ describe("UI render integrity", () => {
           ...detailBase,
         }),
         "Command Battle",
+        "detail-title-text",
         battle.name,
       );
     }
@@ -478,7 +495,6 @@ describe("UI render integrity", () => {
           solvedPuzzles: new Set<RiddlePuzzleId>(),
           onSwitchPuzzle: noop,
           onSolvePuzzle: noop,
-          onWrongAttempt: noop,
           onClose: noop,
         }),
         "riddle-dialog",
@@ -497,8 +513,22 @@ describe("UI render integrity", () => {
         onOpenRiddle: noop,
       }),
       "atlas-tools-dock",
+      "Extinguish the Beacons of Gondor (B)",
       "Palantír",
       "1/2",
+    );
+    expectCleanMarkup(
+      createElement(AtlasToolsDock, {
+        lens: "parchment",
+        beaconsLighting: false,
+        showPalantiri: false,
+        solvedRiddles: new Set<RiddlePuzzleId>(),
+        onToggleLens: noop,
+        onTriggerBeacons: noop,
+        onTogglePalantiri: noop,
+        onOpenRiddle: noop,
+      }),
+      "Light the Beacons of Gondor (B)",
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
@@ -514,7 +544,7 @@ describe("UI render integrity", () => {
     );
 
     const battleModalHtml = expectCleanMarkup(
-      createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onPlaySfx: noop, onClose: noop }),
+      createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
       "Battle of the Pelennor Fields",
       "War Council Briefing",
       "Horn of the Mark",
@@ -523,10 +553,91 @@ describe("UI render integrity", () => {
       "Allies: -45% Inf / -25% Other Dmg Taken",
       "battle-ability-briefing",
       "battle-switcher",
+      "battle-return-btn",
+      "battle-header-battle",
+      "battle-header-status",
+      "battle-header-controls",
+      "battle-palantir-console-group",
+      "battle-footer-squads",
+      "battle-footer-abilities",
+      "battle-footer-orders",
+      "Collapse battle header",
+      "Collapse command bar",
+      "unit-profile-card",
+      "Heal Ring",
+      "Citadel Volley",
+      "Aggressive",
+      "Hold Ground",
     );
+    expect(battleModalHtml).not.toContain("Command Gold");
+    expect(battleModalHtml).not.toContain("Level 1");
+    expect(battleModalHtml).toMatch(/Restart<\/button>\s*<button[^>]*battle-return-btn/);
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
+    const pelennorCardData = buildUnitCardDataFromSpawn(PELENNOR_SCENARIO.startingCompanies[0]!);
     expectCleanMarkup(
-      createElement(BattleModal, { open: true, battleId: "skirmish-weathertop", onSelectBattle: noop, onPlaySfx: noop, onClose: noop }),
+      createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }),
+      "unit-profile-card",
+      "Gondor Guard I",
+      "Winged Steel Helm",
+    );
+    expectCleanMarkup(
+      createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }),
+      "battle-bfme-tooltip",
+      "Gondor Guard I",
+      "HP 220/220",
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, {
+        hud: {
+          phase: "playing",
+          paused: false,
+          speed: 1,
+          elapsedSec: 12,
+          objectiveMode: "defend",
+          objectiveLabel: "Great Gate",
+          objectiveHp: 300,
+          objectiveMaxHp: 360,
+          phase2Triggered: false,
+          bannerText: null,
+          freeAliveCount: 4,
+          freeTotalCount: 4,
+          shadowAliveCount: 5,
+          shadowTotalCount: 5,
+          selectedCount: 2,
+          selectedStance: "battle",
+          primarySelectedCompany: null,
+          playerCompanies: [],
+          abilities: [],
+          powers: [],
+          stats: {
+            freeCompaniesLost: 0,
+            shadowCompaniesRouted: 0,
+            freeKilledSoldiers: 0,
+            shadowKilledSoldiers: 0,
+          },
+        },
+        minimapCanvasRef: { current: null },
+        aimingPower: null,
+        tapMoveMode: false,
+        inspectedOpen: false,
+        collapsed: true,
+        onToggleCollapse: noop,
+        onMinimapOrder: noop,
+        onSelectCompany: noop,
+        onSelectAll: noop,
+        onSetStance: noop,
+        onActivateAbility: noop,
+        onTriggerPower: noop,
+        onToggleInspect: noop,
+        onToggleTapMove: noop,
+      }),
+      "battle-palantir-hud is-collapsed",
+      "battle-footer-compact",
+      "Companies: 2/4",
+      "Expand command bar",
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, { open: true, battleId: "skirmish-weathertop", onSelectBattle: noop, onClose: noop }),
       "Skirmish at Weathertop",
       "Firebrands",
       "Stand Fast",
@@ -538,7 +649,7 @@ describe("UI render integrity", () => {
       morgul: true, leaves: true, flood: true, dragon: true,
     };
     for (const lens of ["parchment", "moon", "ring"] as const) {
-      expectCleanMarkup(
+      const mapHtml = expectCleanMarkup(
         createElement(MiddleEarthMap, {
           svgRef: { current: null },
           camera: { x: 0, y: 0, scale: 1 },
@@ -579,11 +690,16 @@ describe("UI render integrity", () => {
         "isen-flood-wave",
         "dragon-smoke-curl",
       );
+      if (lens === "ring") {
+        expect(mapHtml).toContain("wraith-world-layer");
+        expect(mapHtml).toContain("nazgul-wraith");
+        expect(mapHtml).toContain("ring-vignette");
+      }
     }
   });
 });
 
-describe("Riddles, audio, quests, timeline, tactics & palantíri", () => {
+describe("Riddles, quests, timeline, tactics & palantíri", () => {
   test("Doors of Durin and Riddles in the Dark validate canonical answers", () => {
     expect(checkDurinAnswer("mellon").solved).toBe(true);
     expect(checkDurinAnswer("  MELLON! ").solved).toBe(true);
@@ -597,17 +713,6 @@ describe("Riddles, audio, quests, timeline, tactics & palantíri", () => {
       expect(checkGollumRiddleAnswer(idx, ans).correct).toBe(true);
       expect(checkGollumRiddleAnswer(idx, "gondor").correct).toBe(false);
     });
-  });
-
-  test("Audio engine remains inert when disabled and computes regional zone weights", () => {
-    const engine = new MiddleEarthAudioEngine();
-    expect(engine.isEnabled()).toBe(false);
-    for (const sfx of ["beacon", "tactic-phase", "palantir-eye", "battle-order", "gate-impact"] as const) {
-      engine.playSfx(sfx, 0);
-    }
-    expect(computeZoneWeights({ x: 725, y: 332 }).elven).toBeGreaterThan(0.8);
-    expect(computeZoneWeights({ x: 1185, y: 736 }).mordor).toBeGreaterThan(0.9);
-    engine.dispose();
   });
 
   test("Choose Your Path quest graph reaches all 12 endings across both campaigns", () => {
@@ -707,6 +812,122 @@ describe("Riddles, audio, quests, timeline, tactics & palantíri", () => {
     expect(getPalantirVision("minas-anor", 0, false).isEyeEncounter).toBe(false);
     expect(getPalantirVision("minas-anor", 0, true).isEyeEncounter).toBe(true);
     expect(getPalantirVision("orthanc", 3, false).isEyeEncounter).toBe(true);
+  });
+
+  test("One Ring mode Nazgûl pursuit moves all wraiths closer and tightens encirclement", () => {
+    const initial = createInitialNazgulPursuit(DEFAULT_RING_TARGET);
+    expect(initial.length).toBe(7);
+
+    // Every Nazgûl moves closer on the very first step
+    const afterOneStep = stepNazgulPursuit(initial, DEFAULT_RING_TARGET, 0.05, 0.05, 1);
+    for (let i = 0; i < initial.length; i++) {
+      expect(afterOneStep[i]!.distToTarget).toBeLessThan(initial[i]!.distToTarget);
+    }
+
+    // Over 14 seconds of wearing the Ring, all 7 converge into a tight encircling ring
+    let units = initial;
+    for (let step = 1; step <= 280; step++) {
+      units = stepNazgulPursuit(units, DEFAULT_RING_TARGET, 0.05, step * 0.05, 1);
+    }
+    const summary = getWraithThreatSummary(units, 1);
+    expect(summary.closeCount).toBe(7);
+    expect(summary.isClose).toBe(true);
+    for (const u of units) {
+      expect(u.distToTarget).toBeLessThan(22);
+      expect(u.distToTarget).toBeGreaterThan(10);
+      expect(u.proximity).toBeGreaterThan(0.9);
+    }
+
+    // Moving the Ring-bearer pointer to Minas Tirith causes the Nazgûl to re-target and close in there
+    const minasTirith = { x: 1018, y: 748 };
+    const initialAtNewTarget = stepNazgulPursuit(units, minasTirith, 0, 14, 1);
+    let chased = initialAtNewTarget;
+    for (let step = 1; step <= 240; step++) {
+      chased = stepNazgulPursuit(chased, minasTirith, 0.05, 14 + step * 0.05, 1);
+    }
+    for (let i = 0; i < chased.length; i++) {
+      expect(chased[i]!.distToTarget).toBeLessThan(initialAtNewTarget[i]!.distToTarget);
+      expect(chased[i]!.distToTarget).toBeLessThan(24);
+    }
+  });
+
+  test("Beacons of Gondor sequence can be toggled off mid-sequence and while blazing", () => {
+    let nextTimerId = 1;
+    const intervals = new Map<number, () => void>();
+    const timeouts = new Map<number, () => void>();
+    let litCount = 0;
+    let starts = 0;
+    let completes = 0;
+    let stops = 0;
+
+    const controller = createBeaconSequenceController(
+      () => ({
+        setLitCount: (c) => { litCount = c; },
+        onStart: () => { starts += 1; },
+        onComplete: () => { completes += 1; },
+        onStop: () => { stops += 1; },
+      }),
+      {
+        total: 7,
+        timers: {
+          setIntervalFn: (fn) => {
+            const id = nextTimerId++;
+            intervals.set(id, fn);
+            return id;
+          },
+          clearIntervalFn: (id) => { intervals.delete(id); },
+          setTimeoutFn: (fn) => {
+            const id = nextTimerId++;
+            timeouts.set(id, fn);
+            return id;
+          },
+          clearTimeoutFn: (id) => { timeouts.delete(id); },
+        },
+      },
+    );
+
+    // 1. Toggle on, advance part-way, then toggle off mid-sequence
+    expect(controller.toggle()).toBe(true);
+    expect(controller.isActive()).toBe(true);
+    expect(litCount).toBe(1);
+    expect(starts).toBe(1);
+    expect(intervals.size).toBe(1);
+
+    const tick1 = Array.from(intervals.values())[0]!;
+    tick1();
+    tick1();
+    expect(litCount).toBe(3);
+
+    expect(controller.toggle()).toBe(false);
+    expect(controller.isActive()).toBe(false);
+    expect(litCount).toBe(0);
+    expect(stops).toBe(1);
+    expect(intervals.size).toBe(0);
+
+    // 2. Toggle on to completion (all 7 lit), then toggle off before hold timer fires
+    expect(controller.toggle()).toBe(true);
+    expect(starts).toBe(2);
+    const tick2 = Array.from(intervals.values())[0]!;
+    for (let i = 0; i < 6; i++) tick2();
+    expect(litCount).toBe(7);
+    expect(completes).toBe(1);
+    expect(intervals.size).toBe(0);
+    expect(timeouts.size).toBe(1);
+
+    expect(controller.toggle()).toBe(false);
+    expect(controller.isActive()).toBe(false);
+    expect(litCount).toBe(0);
+    expect(stops).toBe(2);
+    expect(timeouts.size).toBe(0);
+
+    // 3. Starting again and letting hold timeout run resets cleanly
+    expect(controller.toggle()).toBe(true);
+    const tick3 = Array.from(intervals.values())[0]!;
+    for (let i = 0; i < 6; i++) tick3();
+    expect(litCount).toBe(7);
+    Array.from(timeouts.values())[0]!();
+    expect(litCount).toBe(0);
+    expect(controller.isActive()).toBe(false);
   });
 });
 
@@ -832,5 +1053,110 @@ describe("All 9 Third Age tactical RTS battles", () => {
     for (const c of surviveLose.companies) if (c.side === "free") c.hp = 0;
     stepBattleState(surviveLose, 0.05, weathertop);
     expect(surviveLose.phase).toBe("defeat");
+  });
+
+  test("BFME unit profiles, tactical stances, targeted powers, and 2.5D renderers work across all 9 battles", () => {
+    for (const scenario of BATTLE_SCENARIOS) {
+      for (const spawn of [...scenario.startingCompanies, ...scenario.phase2Companies]) {
+        const profile = BATTLE_UNIT_PROFILES[spawn.unitProfileId];
+        expect(profile).toBeDefined();
+        expect(profile!.portraitSrc.length).toBeGreaterThan(0);
+        expect(profile!.portraitAlt.length).toBeGreaterThan(10);
+        expect(profile!.wargear.length).toBeGreaterThan(4);
+        expect(profile!.specialTrait.length).toBeGreaterThan(4);
+        expect(getBattleUnitProfile(spawn.unitProfileId)).toEqual(profile!);
+      }
+    }
+
+    // Confirm zero resource management or XP/level fields exist on battle state
+    const sim = createBattleState(PELENNOR_SCENARIO);
+    expect("resources" in sim).toBe(false);
+    expect("xp" in sim.companies[0]!).toBe(false);
+    expect("level" in sim.companies[0]!).toBe(false);
+    startBattle(sim);
+
+    // Tactical stances: Hold Ground mitigates incoming damage; mixed stance detected in HUD
+    const baseStance = createBattleState(PELENNOR_SCENARIO);
+    startBattle(baseStance);
+    const guardState = createBattleState(PELENNOR_SCENARIO);
+    startBattle(guardState);
+    selectAllPlayerCompanies(guardState);
+    expect(setSelectedStance(guardState, "defensive")).toBe(true);
+    for (let i = 0; i < 160; i++) {
+      stepBattleState(baseStance, 0.05, PELENNOR_SCENARIO);
+      stepBattleState(guardState, 0.05, PELENNOR_SCENARIO);
+    }
+    const freeHp = (s: typeof baseStance) =>
+      s.companies.filter((c) => c.side === "free").reduce((sum, c) => sum + c.hp, 0);
+    expect(freeHp(guardState)).toBeGreaterThan(freeHp(baseStance));
+
+    selectCompanyById(guardState, "gondor-guard-1", false);
+    expect(setSelectedStance(guardState, "aggressive")).toBe(true);
+    selectAllPlayerCompanies(guardState);
+    expect(extractBattleHud(guardState, PELENNOR_SCENARIO).selectedStance).toBe("mixed");
+
+    // Power [3] Heal Ring restores HP & revives fallen soldiers; Power [4] Arrow Volley damages foes
+    const guard = guardState.companies.find((c) => c.id === "gondor-guard-1")!;
+    guard.hp = Math.round(guard.maxHp * 0.25);
+    guard.soldiers = 3;
+    drainPendingSfx(guardState);
+    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(true);
+    expect(guard.hp).toBeGreaterThan(Math.round(guard.maxHp * 0.6));
+    expect(guard.soldiers).toBeGreaterThan(3);
+    expect(drainPendingSfx(guardState)).toContain("mallorn-leaves");
+    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(false);
+
+    const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", PELENNOR_SCENARIO);
+    const shadowBefore = guardState.companies
+      .filter((c) => c.side === "shadow" && c.hp > 0)
+      .reduce((sum, c) => sum + c.hp, 0);
+    expect(castBattlePower(guardState, "arrow-volley", bestVolleyTarget, PELENNOR_SCENARIO)).toBe(true);
+    const shadowAfter = guardState.companies
+      .filter((c) => c.side === "shadow" && c.hp > 0)
+      .reduce((sum, c) => sum + c.hp, 0);
+    expect(shadowAfter).toBeLessThan(shadowBefore);
+    expect(extractCompanySnapshot(guardState, guard.id)?.stance).toBe("aggressive");
+
+    // 2.5D Canvas & Palantír Minimap renderer smoke test across all 9 battles
+    const gradientStub = { addColorStop: () => {} };
+    const ctxOps: string[] = [];
+    const mockCtx = new Proxy(
+      {
+        createRadialGradient: () => gradientStub,
+        measureText: (txt: string) => ({ width: txt.length * 5.5 }),
+      } as unknown as Record<string, unknown>,
+      {
+        get(target, prop) {
+          if (prop in target) return target[prop as string];
+          return (..._args: unknown[]) => {
+            ctxOps.push(String(prop));
+          };
+        },
+        set() {
+          return true;
+        },
+      },
+    ) as unknown as CanvasRenderingContext2D;
+
+    for (const scenario of BATTLE_SCENARIOS) {
+      const renderSim = createBattleState(scenario);
+      startBattle(renderSim);
+      renderSim.elapsedSec = scenario.phase2TriggerSec + 1;
+      stepBattleState(renderSim, 0.05, scenario);
+      renderSim.companies[0]!.hitFlashTimer = 0.1;
+      selectAllPlayerCompanies(renderSim);
+      setSelectedStance(renderSim, "aggressive");
+      castBattlePower(renderSim, "heal-ring", { x: 300, y: 280 }, scenario);
+      castBattlePower(renderSim, "arrow-volley", { x: 650, y: 280 }, scenario);
+
+      renderBattleCanvas(mockCtx, renderSim, scenario, {
+        hoveredCompanyId: renderSim.companies[0]!.id,
+        marqueeRect: { x1: 100, y1: 100, x2: 260, y2: 220 },
+        aimingPower: "heal-ring",
+        hoverWorldPoint: { x: 420, y: 280 },
+      });
+      renderBattleMinimap(mockCtx, renderSim, scenario, 112);
+    }
+    expect(ctxOps.length).toBeGreaterThan(500);
   });
 });
