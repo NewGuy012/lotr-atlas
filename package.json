@@ -1,0 +1,22 @@
+{
+  "name": "lotr-maps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/dev.ts",
+    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --production --sourcemap=linked",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "deploy": "bun run build && bunx wrangler deploy"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}
