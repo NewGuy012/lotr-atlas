@@ -2,15 +2,13 @@ import { type RefObject, useState } from "react";
 import { ARCHETYPE_STATS, BATTLE_WORLD_HEIGHT, BATTLE_WORLD_WIDTH } from "../data/battleScenarios.ts";
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type { BattleAbilityId, BattlePowerId, BattleStance, Point } from "../data/types.ts";
-import { type BattleHudSnapshot, STANCE_MODIFIERS } from "../lib/battleSim.ts";
+import { type BattleHudSnapshot, STANCE_MODIFIERS, STANCE_ORDER } from "../lib/battleSim.ts";
 import { clamp } from "../lib/camera.ts";
 import { PalantirOrbIcon } from "./Heraldry.tsx";
 
 export const PALANTIR_MINIMAP_SIZE = 112;
 
-const STANCE_ORDER: BattleStance[] = ["aggressive", "battle", "defensive"];
-
-export type HudHoverTarget =
+type HudHoverTarget =
   | { kind: "stance"; stance: BattleStance }
   | { kind: "ability"; id: BattleAbilityId }
   | { kind: "power"; id: BattlePowerId }
@@ -64,6 +62,15 @@ export function BattlePalantirHud({
   const primary = hud.primarySelectedCompany;
   const primaryProfile = primary ? getBattleUnitProfile(primary.unitProfileId) : null;
 
+  const hoverHandlers = (target: NonNullable<HudHoverTarget>) => ({
+    onMouseEnter: () => setHoverTarget(target),
+    onMouseLeave: () => setHoverTarget(null),
+  });
+  const focusHandlers = (target: NonNullable<HudHoverTarget>) => ({
+    onFocus: () => setHoverTarget(target),
+    onBlur: () => setHoverTarget(null),
+  });
+
   const tapMoveBtn = (
     <button
       type="button"
@@ -102,15 +109,73 @@ export function BattlePalantirHud({
       ? "Mixed stances · Hover Z / X / C for details"
       : "Z / X / C switches tactical stance";
 
-  const hoveredAbility =
-    hoverTarget?.kind === "ability"
-      ? hud.abilities.find((a) => a.id === hoverTarget.id) ?? null
-      : null;
-  const hoveredPower =
-    hoverTarget?.kind === "power"
-      ? hud.powers.find((p) => p.id === hoverTarget.id) ?? null
-      : null;
+  const hudActions = [
+    ...hud.abilities.map((a) => {
+      const isActive = a.activeRemainingSec > 0;
+      const onCd = !isActive && a.cooldownRemainingSec > 0;
+      const statusText = isActive
+        ? `${Math.ceil(a.activeRemainingSec)}s`
+        : onCd
+          ? `CD ${Math.ceil(a.cooldownRemainingSec)}s`
+          : "Ready";
+      return {
+        target: { kind: "ability", id: a.id } as const,
+        kind: "ability" as const,
+        id: a.id,
+        label: a.label,
+        hotkey: a.hotkey,
+        ready: a.ready,
+        isActive,
+        onCd,
+        ariaPressed: undefined as boolean | undefined,
+        statusText,
+        popoverBadge: isActive ? `Active ${Math.ceil(a.activeRemainingSec)}s` : statusText,
+        metaLine: `Global Ability · ${a.durationSec}s duration · ${a.cooldownSec}s cooldown`,
+        effectSummary: a.effectSummary,
+        effectLine: a.effectSummary,
+        descLine: a.description,
+        title: `${a.label} — ${a.description} (${a.cooldownSec}s cooldown)`,
+        compactTitle: `${a.description} (${a.cooldownSec}s cooldown)`,
+        onClick: () => onActivateAbility(a.id),
+      };
+    }),
+    ...hud.powers.map((p) => {
+      const isAiming = aimingPower === p.id;
+      const onCd = p.cooldownRemainingSec > 0;
+      const statusText = isAiming
+        ? "Aiming…"
+        : onCd
+          ? `CD ${Math.ceil(p.cooldownRemainingSec)}s`
+          : "Ready";
+      return {
+        target: { kind: "power", id: p.id } as const,
+        kind: "power" as const,
+        id: p.id,
+        label: p.label,
+        hotkey: p.hotkey,
+        ready: p.ready,
+        isActive: isAiming,
+        onCd,
+        ariaPressed: isAiming,
+        statusText,
+        popoverBadge: statusText,
+        metaLine: `Targeted Ability · ${p.radius}u radius · ${p.cooldownSec}s cooldown`,
+        effectSummary: p.effectSummary,
+        effectLine: isAiming ? "Click ground (or press again)" : p.effectSummary,
+        descLine: `${p.description} Click battlefield to cast, or press [${p.hotkey}] again to auto-target.`,
+        title: `${p.label} — ${p.description} Click battlefield to cast, or press again to auto-cast (${p.cooldownSec}s cooldown).`,
+        compactTitle: `${p.description} (${p.cooldownSec}s cooldown)`,
+        onClick: () => onTriggerPower(p.id),
+      };
+    }),
+  ];
+
   const hoveredStance = hoverTarget?.kind === "stance" ? hoverTarget.stance : null;
+  const hoveredAction =
+    hoverTarget && hoverTarget.kind !== "stance"
+      ? hudActions.find((item) => item.kind === hoverTarget.kind && item.id === hoverTarget.id) ??
+        null
+      : null;
 
   return (
     <footer
@@ -151,59 +216,21 @@ export function BattlePalantirHud({
         </aside>
       )}
 
-      {hoveredAbility && (
+      {hoveredAction && (
         <aside
-          className="battle-hud-popover is-right is-ability"
+          className={`battle-hud-popover is-right is-${hoveredAction.kind}`}
           role="tooltip"
-          aria-label={`${hoveredAbility.label} details`}
+          aria-label={`${hoveredAction.label} details`}
         >
           <div className="hud-popover-head">
             <strong>
-              [{hoveredAbility.hotkey}] {hoveredAbility.label}
+              [{hoveredAction.hotkey}] {hoveredAction.label}
             </strong>
-            <span className="hud-popover-badge">
-              {hoveredAbility.activeRemainingSec > 0
-                ? `Active ${Math.ceil(hoveredAbility.activeRemainingSec)}s`
-                : hoveredAbility.cooldownRemainingSec > 0
-                  ? `CD ${Math.ceil(hoveredAbility.cooldownRemainingSec)}s`
-                  : "Ready"}
-            </span>
+            <span className="hud-popover-badge">{hoveredAction.popoverBadge}</span>
           </div>
-          <p className="hud-popover-meta">
-            Global Ability · {hoveredAbility.durationSec}s duration · {hoveredAbility.cooldownSec}s
-            cooldown
-          </p>
-          <p className="hud-popover-summary">{hoveredAbility.effectSummary}</p>
-          <p className="hud-popover-desc">{hoveredAbility.description}</p>
-        </aside>
-      )}
-
-      {hoveredPower && (
-        <aside
-          className="battle-hud-popover is-right is-power"
-          role="tooltip"
-          aria-label={`${hoveredPower.label} details`}
-        >
-          <div className="hud-popover-head">
-            <strong>
-              [{hoveredPower.hotkey}] {hoveredPower.label}
-            </strong>
-            <span className="hud-popover-badge">
-              {aimingPower === hoveredPower.id
-                ? "Aiming…"
-                : hoveredPower.cooldownRemainingSec > 0
-                  ? `CD ${Math.ceil(hoveredPower.cooldownRemainingSec)}s`
-                  : "Ready"}
-            </span>
-          </div>
-          <p className="hud-popover-meta">
-            Targeted Ability · {hoveredPower.radius}u radius · {hoveredPower.cooldownSec}s cooldown
-          </p>
-          <p className="hud-popover-summary">{hoveredPower.effectSummary}</p>
-          <p className="hud-popover-desc">
-            {hoveredPower.description} Click battlefield to cast, or press [{hoveredPower.hotkey}]
-            again to auto-target.
-          </p>
+          <p className="hud-popover-meta">{hoveredAction.metaLine}</p>
+          <p className="hud-popover-summary">{hoveredAction.effectSummary}</p>
+          <p className="hud-popover-desc">{hoveredAction.descLine}</p>
         </aside>
       )}
 
@@ -222,55 +249,21 @@ export function BattlePalantirHud({
             >
               All (A)
             </button>
-            {hud.abilities.map((ability) => {
-              const isActive = ability.activeRemainingSec > 0;
-              const onCooldown = !isActive && ability.cooldownRemainingSec > 0;
-              return (
-                <span
-                  key={ability.id}
-                  className="hud-compact-slot"
-                  onMouseEnter={() => setHoverTarget({ kind: "ability", id: ability.id })}
-                  onMouseLeave={() => setHoverTarget(null)}
+            {hudActions.map((act) => (
+              <span key={act.id} className="hud-compact-slot" {...hoverHandlers(act.target)}>
+                <button
+                  type="button"
+                  disabled={!isPlaying || !act.ready}
+                  aria-pressed={act.ariaPressed}
+                  className={`battle-compact-ability ${act.isActive ? "is-active" : ""} ${act.onCd ? "is-cooldown" : ""}`}
+                  onClick={act.onClick}
+                  {...focusHandlers(act.target)}
+                  title={act.compactTitle}
                 >
-                  <button
-                    type="button"
-                    disabled={!isPlaying || !ability.ready}
-                    className={`battle-compact-ability ${isActive ? "is-active" : ""} ${onCooldown ? "is-cooldown" : ""}`}
-                    onClick={() => onActivateAbility(ability.id)}
-                    onFocus={() => setHoverTarget({ kind: "ability", id: ability.id })}
-                    onBlur={() => setHoverTarget(null)}
-                    title={`${ability.description} (${ability.cooldownSec}s cooldown)`}
-                  >
-                    [{ability.hotkey}] {ability.label}
-                  </button>
-                </span>
-              );
-            })}
-            {hud.powers.map((power) => {
-              const isAiming = aimingPower === power.id;
-              const onCooldown = power.cooldownRemainingSec > 0;
-              return (
-                <span
-                  key={power.id}
-                  className="hud-compact-slot"
-                  onMouseEnter={() => setHoverTarget({ kind: "power", id: power.id })}
-                  onMouseLeave={() => setHoverTarget(null)}
-                >
-                  <button
-                    type="button"
-                    disabled={!isPlaying || !power.ready}
-                    aria-pressed={isAiming}
-                    className={`battle-compact-ability ${isAiming ? "is-active" : ""} ${onCooldown ? "is-cooldown" : ""}`}
-                    onClick={() => onTriggerPower(power.id)}
-                    onFocus={() => setHoverTarget({ kind: "power", id: power.id })}
-                    onBlur={() => setHoverTarget(null)}
-                    title={`${power.description} (${power.cooldownSec}s cooldown)`}
-                  >
-                    [{power.hotkey}] {power.label}
-                  </button>
-                </span>
-              );
-            })}
+                  [{act.hotkey}] {act.label}
+                </button>
+              </span>
+            ))}
           </div>
 
           <div className="battle-header-actions">
@@ -288,7 +281,6 @@ export function BattlePalantirHud({
         </div>
       ) : (
         <>
-          {/* Left: Bronze Palantír Minimap + Selected Unit Portrait Medallion + Stance Arc */}
           <div className="battle-footer-group battle-palantir-console-group">
             <span className="battle-footer-label">Command</span>
             <div className="battle-palantir-console">
@@ -386,21 +378,16 @@ export function BattlePalantirHud({
                   {STANCE_ORDER.map((stance) => {
                     const spec = STANCE_MODIFIERS[stance];
                     const isActive = hud.selectedStance === stance;
+                    const target = { kind: "stance", stance } as const;
                     return (
-                      <div
-                        key={stance}
-                        className="palantir-stance-slot"
-                        onMouseEnter={() => setHoverTarget({ kind: "stance", stance })}
-                        onMouseLeave={() => setHoverTarget(null)}
-                      >
+                      <div key={stance} className="palantir-stance-slot" {...hoverHandlers(target)}>
                         <button
                           type="button"
                           disabled={!isPlaying || hud.selectedCount === 0}
                           aria-pressed={isActive}
                           className={`palantir-stance-btn is-${stance} ${isActive ? "is-active" : ""}`}
                           onClick={() => onSetStance(stance)}
-                          onFocus={() => setHoverTarget({ kind: "stance", stance })}
-                          onBlur={() => setHoverTarget(null)}
+                          {...focusHandlers(target)}
                           title={`[${spec.hotkey}] ${spec.label}: ${spec.effectSummary} · ${spec.pursuitSummary}`}
                         >
                           <span className="stance-key">[{spec.hotkey}]</span>
@@ -420,7 +407,6 @@ export function BattlePalantirHud({
             </div>
           </div>
 
-          {/* Center: Illustrated Battalion Roster Medallions */}
           <div className="battle-footer-group battle-footer-squads">
             <span className="battle-footer-label">Companies</span>
             <div className="battle-roster-group" role="group" aria-label="Free Peoples companies">
@@ -473,7 +459,6 @@ export function BattlePalantirHud({
             </div>
           </div>
 
-          {/* Right: Battlefield Abilities + Orders & Collapse */}
           <div className="battle-footer-side">
             <div className="battle-footer-group battle-footer-abilities">
               <span className="battle-footer-label">Abilities</span>
@@ -482,80 +467,26 @@ export function BattlePalantirHud({
                 role="group"
                 aria-label="Battlefield abilities"
               >
-                {hud.abilities.map((ability) => {
-                  const isActive = ability.activeRemainingSec > 0;
-                  const onCooldown = !isActive && ability.cooldownRemainingSec > 0;
-                  return (
-                    <div
-                      key={ability.id}
-                      className="battle-power-slot"
-                      onMouseEnter={() => setHoverTarget({ kind: "ability", id: ability.id })}
-                      onMouseLeave={() => setHoverTarget(null)}
+                {hudActions.map((act) => (
+                  <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
+                    <button
+                      type="button"
+                      disabled={!isPlaying || !act.ready}
+                      aria-pressed={act.ariaPressed}
+                      className={`battle-ability-btn ${act.kind === "power" ? "is-power" : ""} ${act.isActive ? (act.kind === "power" ? "is-aiming" : "is-active") : ""} ${act.onCd ? "is-cooldown" : ""}`}
+                      onClick={act.onClick}
+                      {...focusHandlers(act.target)}
+                      title={act.title}
                     >
-                      <button
-                        type="button"
-                        disabled={!isPlaying || !ability.ready}
-                        className={`battle-ability-btn ${isActive ? "is-active" : ""} ${onCooldown ? "is-cooldown" : ""}`}
-                        onClick={() => onActivateAbility(ability.id)}
-                        onFocus={() => setHoverTarget({ kind: "ability", id: ability.id })}
-                        onBlur={() => setHoverTarget(null)}
-                        title={`${ability.label} — ${ability.description} (${ability.cooldownSec}s cooldown)`}
-                      >
-                        <span className="ability-btn-head">
-                          <span className="ability-hotkey">[{ability.hotkey}]</span>
-                          <span className="ability-label">{ability.label}</span>
-                          <span className="ability-status">
-                            {isActive
-                              ? `${Math.ceil(ability.activeRemainingSec)}s`
-                              : onCooldown
-                                ? `CD ${Math.ceil(ability.cooldownRemainingSec)}s`
-                                : "Ready"}
-                          </span>
-                        </span>
-                        <span className="ability-effect">{ability.effectSummary}</span>
-                      </button>
-                    </div>
-                  );
-                })}
-
-                {hud.powers.map((power) => {
-                  const isAiming = aimingPower === power.id;
-                  const onCooldown = power.cooldownRemainingSec > 0;
-                  return (
-                    <div
-                      key={power.id}
-                      className="battle-power-slot"
-                      onMouseEnter={() => setHoverTarget({ kind: "power", id: power.id })}
-                      onMouseLeave={() => setHoverTarget(null)}
-                    >
-                      <button
-                        type="button"
-                        disabled={!isPlaying || !power.ready}
-                        aria-pressed={isAiming}
-                        className={`battle-ability-btn is-power ${isAiming ? "is-aiming" : ""} ${onCooldown ? "is-cooldown" : ""}`}
-                        onClick={() => onTriggerPower(power.id)}
-                        onFocus={() => setHoverTarget({ kind: "power", id: power.id })}
-                        onBlur={() => setHoverTarget(null)}
-                        title={`${power.label} — ${power.description} Click battlefield to cast, or press again to auto-cast (${power.cooldownSec}s cooldown).`}
-                      >
-                        <span className="ability-btn-head">
-                          <span className="ability-hotkey">[{power.hotkey}]</span>
-                          <span className="ability-label">{power.label}</span>
-                          <span className="ability-status">
-                            {isAiming
-                              ? "Aiming…"
-                              : onCooldown
-                                ? `CD ${Math.ceil(power.cooldownRemainingSec)}s`
-                                : "Ready"}
-                          </span>
-                        </span>
-                        <span className="ability-effect">
-                          {isAiming ? "Click ground (or press again)" : power.effectSummary}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
+                      <span className="ability-btn-head">
+                        <span className="ability-hotkey">[{act.hotkey}]</span>
+                        <span className="ability-label">{act.label}</span>
+                        <span className="ability-status">{act.statusText}</span>
+                      </span>
+                      <span className="ability-effect">{act.effectLine}</span>
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
 

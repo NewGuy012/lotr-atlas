@@ -123,6 +123,38 @@ const TACTIC_ARROW_MARKERS = [
   { id: "tactic-arrow-ally", fill: "#2e9979", stroke: "#0d2a20" },
 ] as const;
 
+const TERRAIN_TEXTURE_LAYERS: Array<{
+  key: string;
+  paths: readonly string[];
+  stroke: string;
+  width: number;
+  opacity: number;
+  cap?: "round";
+  dash?: string;
+}> = [
+  { key: "dune", paths: TERRAIN_TEXTURES.desertDunes, stroke: "#855f36", width: 0.95, opacity: 0.34, cap: "round" },
+  { key: "frost", paths: TERRAIN_TEXTURES.frostDrift, stroke: "#6e7c7b", width: 0.85, opacity: 0.32, dash: "5 3" },
+  { key: "fissure", paths: TERRAIN_TEXTURES.volcanicFissures, stroke: "#4f2918", width: 0.9, opacity: 0.42, cap: "round" },
+  { key: "hachure", paths: ESCARPMENT_HACHURES, stroke: "#4a311c", width: 0.85, opacity: 0.48, cap: "round" },
+];
+
+const SCALE_SEGMENTS = [
+  { x: 0, w: 34, dark: true },
+  { x: 34, w: 34, dark: false },
+  { x: 68, w: 68, dark: true },
+  { x: 136, w: 68, dark: false },
+  { x: 204, w: 68, dark: true },
+] as const;
+
+const SCALE_TICKS = [
+  { x: 0, label: 0 },
+  { x: 34, label: 50 },
+  { x: 68, label: 100 },
+  { x: 136, label: 200 },
+  { x: 204, label: 300 },
+  { x: 272, label: 400 },
+] as const;
+
 const StaticCartographyLayer = memo(function StaticCartographyLayer({
   isMoon,
   showTopography,
@@ -192,26 +224,21 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
                 strokeWidth={contour.tier >= 3 ? 0.8 : 0.65}
               />
             ))}
-            <g fill="none" stroke="#855f36" strokeWidth="0.95" strokeOpacity="0.34" strokeLinecap="round">
-              {TERRAIN_TEXTURES.desertDunes.map((d, idx) => (
-                <path key={`dune-${idx}`} d={d} />
-              ))}
-            </g>
-            <g fill="none" stroke="#6e7c7b" strokeWidth="0.85" strokeOpacity="0.32" strokeDasharray="5 3">
-              {TERRAIN_TEXTURES.frostDrift.map((d, idx) => (
-                <path key={`frost-${idx}`} d={d} />
-              ))}
-            </g>
-            <g fill="none" stroke="#4f2918" strokeWidth="0.9" strokeOpacity="0.42" strokeLinecap="round">
-              {TERRAIN_TEXTURES.volcanicFissures.map((d, idx) => (
-                <path key={`fissure-${idx}`} d={d} />
-              ))}
-            </g>
-            <g fill="none" stroke="#4a311c" strokeWidth="0.85" strokeOpacity="0.48" strokeLinecap="round">
-              {ESCARPMENT_HACHURES.map((d, idx) => (
-                <path key={`hachure-${idx}`} d={d} />
-              ))}
-            </g>
+            {TERRAIN_TEXTURE_LAYERS.map((layer) => (
+              <g
+                key={layer.key}
+                fill="none"
+                stroke={layer.stroke}
+                strokeWidth={layer.width}
+                strokeOpacity={layer.opacity}
+                strokeLinecap={layer.cap}
+                strokeDasharray={layer.dash}
+              >
+                {layer.paths.map((d, idx) => (
+                  <path key={`${layer.key}-${idx}`} d={d} />
+                ))}
+              </g>
+            ))}
           </>
         )}
         {FOREST_ZONES.map((zone) => (
@@ -1915,38 +1942,31 @@ export function MiddleEarthMap({
             </text>
           </g>
 
-          {/* Classic League / Miles Scale Bar (100 miles ≈ 68 map units) */}
+          {/* 100 miles ≈ 68 map units */}
           <g transform="translate(267 1012)" pointerEvents="none">
             <text x="136" y="-5" textAnchor="middle" className="scale-bar-heading">
               MILES
             </text>
-            <rect x="0" y="0" width="34" height="5" fill="#4a3220" />
-            <rect x="34" y="0" width="34" height="5" fill="#f3e4c3" stroke="#4a3220" strokeWidth="0.9" />
-            <rect x="68" y="0" width="68" height="5" fill="#4a3220" />
-            <rect x="136" y="0" width="68" height="5" fill="#f3e4c3" stroke="#4a3220" strokeWidth="0.9" />
-            <rect x="204" y="0" width="68" height="5" fill="#4a3220" />
+            {SCALE_SEGMENTS.map((seg) => (
+              <rect
+                key={seg.x}
+                x={seg.x}
+                y="0"
+                width={seg.w}
+                height="5"
+                fill={seg.dark ? "#4a3220" : "#f3e4c3"}
+                stroke={seg.dark ? undefined : "#4a3220"}
+                strokeWidth={seg.dark ? undefined : "0.9"}
+              />
+            ))}
             <rect x="0" y="0" width="272" height="5" fill="none" stroke="#4a3220" strokeWidth="0.9" />
-            <text x="0" y="16" textAnchor="middle" className="scale-bar-label">
-              0
-            </text>
-            <text x="34" y="16" textAnchor="middle" className="scale-bar-label">
-              50
-            </text>
-            <text x="68" y="16" textAnchor="middle" className="scale-bar-label">
-              100
-            </text>
-            <text x="136" y="16" textAnchor="middle" className="scale-bar-label">
-              200
-            </text>
-            <text x="204" y="16" textAnchor="middle" className="scale-bar-label">
-              300
-            </text>
-            <text x="272" y="16" textAnchor="middle" className="scale-bar-label">
-              400
-            </text>
+            {SCALE_TICKS.map((tick) => (
+              <text key={tick.x} x={tick.x} y="16" textAnchor="middle" className="scale-bar-label">
+                {tick.label}
+              </text>
+            ))}
           </g>
 
-          {/* Subtle paper fiber overlay & decorative double frame */}
           <rect
             x="0"
             y="0"
@@ -1985,7 +2005,6 @@ export function MiddleEarthMap({
         />
       )}
 
-      {/* Bottom-center map navigation controls & tools */}
       <div className="map-bottom-dock">
         <div className="map-controls" role="group" aria-label="Map zoom controls">
           <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">

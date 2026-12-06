@@ -1,13 +1,8 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection } from "../data/types.ts";
-import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
-import {
-  BattleSwordsIcon,
-  ChevronDownIcon,
-  CompendiumBookIcon,
-  FactionCrest,
-} from "./Heraldry.tsx";
+import { DrawerPicker } from "./DrawerPicker.tsx";
+import { BattleSwordsIcon, CompendiumBookIcon, FactionCrest } from "./Heraldry.tsx";
 
 interface CodexCardItem {
   key: string;
@@ -67,17 +62,6 @@ export function CodexDrawer({
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
-  const {
-    open: chapterOpen,
-    setOpen: setChapterOpen,
-    menuId: chapterMenuId,
-    containerRef: chapterPickerRef,
-    triggerRef: chapterTriggerRef,
-    menuRef: chapterMenuRef,
-    handleTriggerKeyDown: handleChapterTriggerKeyDown,
-    handleMenuKeyDown: handleChapterMenuKeyDown,
-  } = useDropdownMenu(defaultMenuOpen);
-
   const q = searchQuery.trim().toLowerCase();
 
   useEffect(() => {
@@ -85,10 +69,6 @@ export function CodexDrawer({
       listRef.current.scrollTop = 0;
     }
   }, [activeTab, factionFilter]);
-
-  useEffect(() => {
-    if (!open) setChapterOpen(false);
-  }, [open, setChapterOpen]);
 
   const filteredLocations = useMemo(
     () =>
@@ -244,68 +224,24 @@ export function CodexDrawer({
           </button>
         </div>
 
-        <div ref={chapterPickerRef} className="codex-chapter-picker">
-          <button
-            ref={chapterTriggerRef}
-            type="button"
-            className={`codex-chapter-trigger ${chapterOpen ? "is-open" : ""}`}
-            aria-haspopup="menu"
-            aria-expanded={chapterOpen}
-            aria-controls={chapterOpen ? chapterMenuId : undefined}
-            aria-label={`Atlas chapter: ${activeChapter.label} (${activeChapter.title})`}
-            onClick={() => setChapterOpen((prev) => !prev)}
-            onKeyDown={handleChapterTriggerKeyDown}
-          >
-            <span className="codex-chapter-trigger-main">
-              <span className="codex-chapter-icon">{activeChapter.icon}</span>
-              <span className="codex-chapter-label">{activeChapter.label}</span>
-              <span className="codex-badge">{activeChapter.matchCount}</span>
-            </span>
-            <ChevronDownIcon
-              size={12}
-              className={`tools-trigger-chevron ${chapterOpen ? "is-open" : ""}`}
-            />
-          </button>
-
-          {chapterOpen && (
-            <div
-              id={chapterMenuId}
-              ref={chapterMenuRef}
-              className="codex-chapter-menu parchment-panel"
-              role="menu"
-              aria-label="Atlas chapters"
-              onKeyDown={handleChapterMenuKeyDown}
-            >
-              {chapters.map((chapter) => {
-                const active = chapter.id === activeTab;
-                return (
-                  <button
-                    key={chapter.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={active}
-                    className={`codex-chapter-option ${active ? "is-active" : ""}`}
-                    onClick={() => {
-                      setChapterOpen(false);
-                      onSelectTab(chapter.id);
-                    }}
-                  >
-                    <span className="codex-chapter-option-main">
-                      <span className="codex-chapter-icon">{chapter.icon}</span>
-                      <span className="codex-chapter-option-copy">
-                        <span className="codex-chapter-option-title">{chapter.label}</span>
-                        <span className="codex-chapter-option-sub">{chapter.title}</span>
-                      </span>
-                    </span>
-                    <span className={`codex-badge ${active ? "badge-gold" : ""}`}>
-                      {chapter.matchCount}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <DrawerPicker
+          triggerAriaLabel={`Atlas chapter: ${activeChapter.label} (${activeChapter.title})`}
+          menuAriaLabel="Atlas chapters"
+          activeIcon={activeChapter.icon}
+          activeTitle={activeChapter.label}
+          activeTrail={<span className="codex-badge">{activeChapter.matchCount}</span>}
+          activeId={activeTab}
+          defaultOpen={defaultMenuOpen}
+          onSelect={onSelectTab}
+          options={chapters.map((chapter) => ({
+            id: chapter.id,
+            title: chapter.label,
+            subtitle: chapter.title,
+            icon: chapter.icon,
+            badge: chapter.matchCount,
+            badgeClassName: `codex-badge ${chapter.id === activeTab ? "badge-gold" : ""}`,
+          }))}
+        />
       </div>
 
       {showFactionFilter && (

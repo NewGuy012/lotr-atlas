@@ -146,7 +146,7 @@ export function TimelineBar({
                 <button
                   key={p.id}
                   type="button"
-                  className={`party-pill party-${p.id} ${active ? "is-active" : ""} status-${p.status}`}
+                  className={`party-pill ${active ? "is-active" : ""}`}
                   aria-pressed={active}
                   onClick={() => onFocusParty(active ? "all" : p.id)}
                 >
@@ -175,7 +175,7 @@ export function TimelineBar({
                 <button
                   key={m.day}
                   type="button"
-                  className={`milestone-chip ${active ? "is-active" : ""} ${passed ? "is-passed" : ""} kind-${m.kind}`}
+                  className={`milestone-chip ${active ? "is-active" : ""} ${passed ? "is-passed" : ""}`}
                   onClick={() => onSeekDay(m.day)}
                   title={`${m.label}: ${m.title}`}
                 >

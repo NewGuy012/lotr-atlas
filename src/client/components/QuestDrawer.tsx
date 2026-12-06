@@ -14,9 +14,9 @@ import type {
   QuestNode,
   QuestStats,
 } from "../data/types.ts";
-import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import { clamp } from "../lib/camera.ts";
-import { ChevronDownIcon, FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
+import { DrawerPicker } from "./DrawerPicker.tsx";
+import { FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
 
 interface QuestDrawerProps {
   open: boolean;
@@ -47,7 +47,7 @@ function MeterBar({
 }) {
   const pct = clamp(Math.round(value), 0, 100);
   return (
-    <div className={`quest-meter meter-${tone}`}>
+    <div className="quest-meter">
       <div className="quest-meter-head">
         <span className="quest-meter-label" title={label}>
           {label}
@@ -90,26 +90,12 @@ export function QuestDrawer({
   onClose,
 }: QuestDrawerProps) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const {
-    open: campaignOpen,
-    setOpen: setCampaignOpen,
-    menuId: campaignMenuId,
-    containerRef: campaignPickerRef,
-    triggerRef: campaignTriggerRef,
-    menuRef: campaignMenuRef,
-    handleTriggerKeyDown: handleCampaignTriggerKeyDown,
-    handleMenuKeyDown: handleCampaignMenuKeyDown,
-  } = useDropdownMenu(defaultMenuOpen);
 
   useEffect(() => {
     if (bodyRef.current) {
       bodyRef.current.scrollTop = 0;
     }
   }, [campaign.id, node.id]);
-
-  useEffect(() => {
-    if (!open) setCampaignOpen(false);
-  }, [open, setCampaignOpen]);
 
   if (!open) return null;
 
@@ -153,74 +139,27 @@ export function QuestDrawer({
           </button>
         </div>
 
-        <div ref={campaignPickerRef} className="quest-campaign-picker">
-          <button
-            ref={campaignTriggerRef}
-            type="button"
-            className={`quest-campaign-trigger ${campaignOpen ? "is-open" : ""}`}
-            aria-haspopup="menu"
-            aria-expanded={campaignOpen}
-            aria-controls={campaignOpen ? campaignMenuId : undefined}
-            aria-label={`Quest campaign: ${campaign.title} (T.A. ${campaign.subtitle})`}
-            onClick={() => setCampaignOpen((prev) => !prev)}
-            onKeyDown={handleCampaignTriggerKeyDown}
-          >
-            <span className="quest-campaign-trigger-main">
-              <span className="quest-campaign-icon">
-                <FactionCrest faction={campaignCrestFaction(campaign.id)} size={13} />
-              </span>
-              <span className="quest-campaign-name">{campaign.title}</span>
-              <span className="quest-campaign-era">T.A. {campaign.subtitle}</span>
-            </span>
-            <ChevronDownIcon
-              size={12}
-              className={`tools-trigger-chevron ${campaignOpen ? "is-open" : ""}`}
-            />
-          </button>
-
-          {campaignOpen && (
-            <div
-              id={campaignMenuId}
-              ref={campaignMenuRef}
-              className="quest-campaign-menu parchment-panel"
-              role="menu"
-              aria-label="Quest campaigns"
-              onKeyDown={handleCampaignMenuKeyDown}
-            >
-              {QUEST_CAMPAIGN_LIST.map((item) => {
-                const selected = item.id === campaign.id;
-                const itemEndings = item.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
-                const itemUnlocked = itemEndings.filter((e) => unlockedEndings.has(e.id)).length;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={selected}
-                    className={`quest-campaign-option ${selected ? "is-active" : ""}`}
-                    onClick={() => {
-                      setCampaignOpen(false);
-                      onSwitchCampaign?.(item.id);
-                    }}
-                  >
-                    <span className="quest-campaign-option-main">
-                      <span className="quest-campaign-icon">
-                        <FactionCrest faction={campaignCrestFaction(item.id)} size={13} />
-                      </span>
-                      <span className="quest-campaign-option-copy">
-                        <span className="quest-campaign-option-title">{item.title}</span>
-                        <span className="quest-campaign-option-sub">
-                          T.A. {item.subtitle} · {itemUnlocked} / {itemEndings.length} endings
-                        </span>
-                      </span>
-                    </span>
-                    <span className="quest-campaign-badge">{selected ? "Active" : "Switch"}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <DrawerPicker
+          triggerAriaLabel={`Quest campaign: ${campaign.title} (T.A. ${campaign.subtitle})`}
+          menuAriaLabel="Quest campaigns"
+          activeIcon={<FactionCrest faction={campaignCrestFaction(campaign.id)} size={13} />}
+          activeTitle={campaign.title}
+          activeTrail={<span className="quest-campaign-era">T.A. {campaign.subtitle}</span>}
+          activeId={campaign.id}
+          defaultOpen={defaultMenuOpen}
+          onSelect={(id) => onSwitchCampaign?.(id)}
+          options={QUEST_CAMPAIGN_LIST.map((item) => {
+            const itemEndings = item.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+            const itemUnlocked = itemEndings.filter((e) => unlockedEndings.has(e.id)).length;
+            return {
+              id: item.id,
+              title: item.title,
+              subtitle: `T.A. ${item.subtitle} · ${itemUnlocked} / ${itemEndings.length} endings`,
+              icon: <FactionCrest faction={campaignCrestFaction(item.id)} size={13} />,
+              badge: item.id === campaign.id ? "Active" : "Switch",
+            };
+          })}
+        />
       </div>
 
       <div className="quest-status-strip">

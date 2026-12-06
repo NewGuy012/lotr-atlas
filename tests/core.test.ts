@@ -411,17 +411,17 @@ describe("UI render integrity", () => {
       const collapsedHtml = expectCleanMarkup(
         createElement(CodexDrawer, { ...codexBase, activeTab }),
         "codex-drawer-header",
-        "codex-chapter-trigger",
+        "drawer-picker-trigger",
         'aria-expanded="false"',
         chapterLabels[activeTab],
       );
-      expect(collapsedHtml).not.toContain("codex-chapter-menu");
+      expect(collapsedHtml).not.toContain("drawer-picker-menu");
     }
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }),
       "codex-drawer-header",
-      "codex-chapter-trigger",
-      "codex-chapter-menu",
+      "drawer-picker-trigger",
+      "drawer-picker-menu",
       'aria-expanded="true"',
       "Cities",
       "Characters",
@@ -581,7 +581,7 @@ describe("UI render integrity", () => {
         unlockedEndings: new Set(["ending-canon"]),
       }),
       "quest-drawer-header",
-      "quest-campaign-trigger",
+      "drawer-picker-trigger",
       'aria-expanded="false"',
       "quest-scene-header",
       "Council of Elrond",
@@ -590,7 +590,7 @@ describe("UI render integrity", () => {
       "T.A. 3018",
       "1 / 6 fates",
     );
-    expect(questCollapsed).not.toContain("quest-campaign-menu");
+    expect(questCollapsed).not.toContain("drawer-picker-menu");
 
     const hobbitCampaign = QUEST_CAMPAIGNS["there-and-back-again"];
     expectCleanMarkup(
@@ -605,7 +605,7 @@ describe("UI render integrity", () => {
         defaultMenuOpen: true,
         onSwitchCampaign: noop,
       }),
-      "quest-campaign-menu",
+      "drawer-picker-menu",
       'aria-expanded="true"',
       "The Ring Goes South",
       "There &amp; Back Again",
@@ -777,7 +777,7 @@ describe("UI render integrity", () => {
         onClose: noop,
       }),
       "battle-modal-backdrop is-maximized",
-      "battle-dialog parchment-panel is-overlay-open is-maximized",
+      "parchment-panel battle-dialog is-overlay-open is-maximized",
       'aria-label="Restore battle window size"',
       "Enemy Forces (",
       "battle-briefing-intel is-shadow",

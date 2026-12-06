@@ -15,6 +15,7 @@ import type { EntityIllustration, Faction, Point, Selection } from "../data/type
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
 import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
+import { ModalDialog } from "./ModalDialog.tsx";
 
 export interface ActiveBattleTacticState {
   battleId: string;
@@ -451,43 +452,35 @@ export function DetailDrawer({
       </aside>
 
       {lightboxOpen && vm.illustration && (
-        <div
-          className="folio-lightbox-backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeLightbox();
-          }}
+        <ModalDialog
+          label={`${vm.title} illustration`}
+          dialogClassName="folio-lightbox-dialog"
+          onClose={closeLightbox}
         >
-          <div
-            className="folio-lightbox-dialog parchment-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${vm.title} illustration`}
-          >
-            <div className="folio-lightbox-header">
-              <div>
-                <p className="drawer-eyebrow">{vm.eyebrow}</p>
-                <h2 className="folio-lightbox-title">{vm.title}</h2>
-              </div>
-              <button
-                ref={lightboxCloseRef}
-                type="button"
-                className="close-btn"
-                onClick={closeLightbox}
-                aria-label="Close enlarged illustration"
-              >
-                ×
-              </button>
+          <div className="folio-lightbox-header">
+            <div>
+              <p className="drawer-eyebrow">{vm.eyebrow}</p>
+              <h2 className="folio-lightbox-title">{vm.title}</h2>
             </div>
-            <figure className="folio-lightbox-figure">
-              <img
-                src={vm.illustration.src}
-                alt={vm.illustration.alt}
-                className="folio-lightbox-img"
-              />
-              <figcaption className="folio-lightbox-caption">{vm.illustration.caption}</figcaption>
-            </figure>
+            <button
+              ref={lightboxCloseRef}
+              type="button"
+              className="close-btn"
+              onClick={closeLightbox}
+              aria-label="Close enlarged illustration"
+            >
+              ×
+            </button>
           </div>
-        </div>
+          <figure className="folio-lightbox-figure">
+            <img
+              src={vm.illustration.src}
+              alt={vm.illustration.alt}
+              className="folio-lightbox-img"
+            />
+            <figcaption className="folio-lightbox-caption">{vm.illustration.caption}</figcaption>
+          </figure>
+        </ModalDialog>
       )}
     </>
   );

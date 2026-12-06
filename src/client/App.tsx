@@ -1316,18 +1316,12 @@ export function App() {
     "atlas-main",
     codexOpen ? "has-codex" : "",
     hasRightDrawer ? "has-detail" : "",
-    questOpen ? "has-quest" : "",
-    activeRoute ? "has-active-route" : "",
-    timelineOpen ? "has-timeline" : "",
-    battleDrawerOpen ? "has-battle" : "",
-    mapLens === "moon" ? "lens-moon" : "",
-    mapLens === "ring" ? "lens-ring" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={`app-shell lens-${mapLens}`}>
+    <div className="app-shell">
       <TopBar
         searchQuery={searchQuery}
         showBattles={showBattles}

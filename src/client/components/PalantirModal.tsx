@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { PALANTIR_BY_ID, getPalantirVision } from "../data/palantiri.ts";
 import type { PalantirId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { ModalDialog } from "./ModalDialog.tsx";
 
 interface PalantirModalProps {
   open: boolean;
@@ -34,18 +35,11 @@ export function PalantirModal({
   const vision = getPalantirVision(stone.id, visionIndex, isRingMode);
 
   return (
-    <div
-      className="folio-lightbox-backdrop palantir-backdrop"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalDialog
+      label={`${stone.name} Seeing-Stone`}
+      dialogClassName={`palantir-dialog ${vision.isEyeEncounter ? "is-eye-locked" : ""}`}
+      onClose={onClose}
     >
-      <div
-        className={`palantir-dialog parchment-panel ${vision.isEyeEncounter ? "is-eye-locked" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${stone.name} Seeing-Stone`}
-      >
         <div className="palantir-header">
           <div>
             <p className="palantir-eyebrow">
@@ -238,7 +232,6 @@ export function PalantirModal({
             </div>
           </section>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

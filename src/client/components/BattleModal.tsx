@@ -28,6 +28,7 @@ import {
   type BattleHudSnapshot,
   type BattleRect,
   STANCE_MODIFIERS,
+  STANCE_ORDER,
   activateBattleAbility,
   castBattlePower,
   clearSelection,
@@ -36,6 +37,7 @@ import {
   extractCompanySnapshot,
   findBestPowerTarget,
   findCompanyAtPoint,
+  hasSelectedPlayerCompanies,
   issueAttackObjectiveOrder,
   issueAttackOrder,
   issueMoveOrder,
@@ -58,6 +60,7 @@ import {
   buildUnitCardDataFromSpawn,
 } from "./BattleUnitCard.tsx";
 import { BattleSwordsIcon, MaximizeIcon, RestartIcon } from "./Heraldry.tsx";
+import { ModalDialog } from "./ModalDialog.tsx";
 
 interface BattleModalProps {
   open: boolean;
@@ -68,9 +71,7 @@ interface BattleModalProps {
   onClose: () => void;
 }
 
-const BRIEFING_STANCE_ORDER: BattleStance[] = ["aggressive", "battle", "defensive"];
-
-export interface BriefingRosterSummary {
+interface BriefingRosterSummary {
   cards: BattleUnitCardData[];
   totalCompanies: number;
   startingCount: number;
@@ -99,17 +100,16 @@ export function buildBriefingRoster(
   const seen = new Set<string>();
   const allCards: BattleUnitCardData[] = [];
 
-  for (const spawn of starting) {
-    const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    allCards.push(buildUnitCardDataFromSpawn(spawn));
-  }
-  for (const spawn of phase2) {
-    const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    allCards.push(buildUnitCardDataFromSpawn(spawn, "Phase II"));
+  for (const [spawns, wave] of [
+    [starting, undefined],
+    [phase2, "Phase II"],
+  ] as const) {
+    for (const spawn of spawns) {
+      const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      allCards.push(buildUnitCardDataFromSpawn(spawn, wave));
+    }
   }
 
   const phase2Summary =
@@ -590,7 +590,7 @@ export function BattleModal({
       return;
     }
 
-    const hasSelected = state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected);
+    const hasSelected = hasSelectedPlayerCompanies(state);
     if (hasSelected && tryAttackAtPoint(state, pt, scenario, 12)) {
       syncHudAndDraw();
       return;
@@ -653,7 +653,7 @@ export function BattleModal({
       syncHudAndDraw();
       return;
     }
-    if (!state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected)) {
+    if (!hasSelectedPlayerCompanies(state)) {
       selectAllPlayerCompanies(state);
     }
     issueMoveOrder(state, worldPoint, scenario);
@@ -678,18 +678,12 @@ export function BattleModal({
       : `${hud.objectiveHp} / ${hud.objectiveMaxHp}`;
 
   return (
-    <div
-      className={`folio-lightbox-backdrop battle-modal-backdrop ${maximized ? "is-maximized" : ""}`}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalDialog
+      label={`${scenario.title} War Table`}
+      backdropClassName={`battle-modal-backdrop ${maximized ? "is-maximized" : ""}`}
+      dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""}`}
+      onClose={onClose}
     >
-      <div
-        className={`battle-dialog parchment-panel ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${scenario.title} War Table`}
-      >
         <header className="battle-header">
           <div className="battle-header-group battle-header-battle">
             <span className="battle-crest" aria-hidden="true">
@@ -714,7 +708,7 @@ export function BattleModal({
           </div>
 
           <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
-            <span className="battle-header-label">Status</span>
+            <span className="sr-only">Status</span>
             <div className="battle-metrics">
               <div className="battle-gate-meter" title={`${hud.objectiveLabel}: ${objectiveText}`}>
                 <div className="battle-gate-labels">
@@ -746,7 +740,7 @@ export function BattleModal({
           </div>
 
           <div className="battle-header-group battle-header-controls">
-            <span className="battle-header-label">Controls</span>
+            <span className="sr-only">Controls</span>
             <div className="battle-header-actions">
               {hud.phase === "playing" && (
                 <>
@@ -981,29 +975,26 @@ export function BattleModal({
                     </div>
 
                     <div className="battle-ability-briefing" aria-label="Battlefield abilities">
-                      {hud.abilities.map((ability) => (
-                        <div key={ability.id} className="battle-ability-briefing-item">
+                      {[
+                        ...hud.abilities.map((a) => ({ ...a, isPower: false })),
+                        ...hud.powers.map((p) => ({ ...p, isPower: true })),
+                      ].map((item) => (
+                        <div
+                          key={item.id}
+                          className={`battle-ability-briefing-item ${item.isPower ? "is-power" : ""}`}
+                        >
                           <div className="battle-ability-briefing-head">
                             <strong>
-                              [{ability.hotkey}] {ability.label}
+                              [{item.hotkey}] {item.label}
                             </strong>
-                            <span className="battle-ability-kind-tag">Global</span>
+                            <span
+                              className={`battle-ability-kind-tag ${item.isPower ? "is-targeted" : ""}`}
+                            >
+                              {item.isPower ? "Targeted" : "Global"}
+                            </span>
                           </div>
                           <span>
-                            {ability.description} ({ability.cooldownSec}s cooldown)
-                          </span>
-                        </div>
-                      ))}
-                      {hud.powers.map((power) => (
-                        <div key={power.id} className="battle-ability-briefing-item is-power">
-                          <div className="battle-ability-briefing-head">
-                            <strong>
-                              [{power.hotkey}] {power.label}
-                            </strong>
-                            <span className="battle-ability-kind-tag is-targeted">Targeted</span>
-                          </div>
-                          <span>
-                            {power.description} ({power.cooldownSec}s cooldown)
+                            {item.description} ({item.cooldownSec}s cooldown)
                           </span>
                         </div>
                       ))}
@@ -1022,7 +1013,7 @@ export function BattleModal({
                     </div>
 
                     <div className="battle-stance-briefing" aria-label="Tactical stances">
-                      {BRIEFING_STANCE_ORDER.map((stance) => {
+                      {STANCE_ORDER.map((stance) => {
                         const spec = STANCE_MODIFIERS[stance];
                         return (
                           <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
@@ -1129,7 +1120,6 @@ export function BattleModal({
           onToggleInspect={() => setInspectedOpen((v) => !v)}
           onToggleTapMove={() => setTapMoveMode((v) => !v)}
         />
-      </div>
-    </div>
+    </ModalDialog>
   );
 }

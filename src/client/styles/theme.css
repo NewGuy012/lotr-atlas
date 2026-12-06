@@ -545,14 +545,12 @@ input {
   gap: 10px;
 }
 
-.codex-chapter-picker,
-.quest-campaign-picker {
+.drawer-picker {
   position: relative;
   width: 100%;
 }
 
-.codex-chapter-trigger,
-.quest-campaign-trigger {
+.drawer-picker-trigger {
   width: 100%;
   display: flex;
   align-items: center;
@@ -569,36 +567,30 @@ input {
   transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.codex-chapter-trigger:hover,
-.codex-chapter-trigger[aria-expanded="true"],
-.quest-campaign-trigger:hover,
-.quest-campaign-trigger[aria-expanded="true"] {
+.drawer-picker-trigger:hover,
+.drawer-picker-trigger[aria-expanded="true"] {
   border-color: rgba(143, 39, 31, 0.56);
   background: linear-gradient(180deg, rgba(255, 252, 245, 0.96) 0%, rgba(242, 228, 196, 0.98) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 2px 7px rgba(143, 39, 31, 0.14);
 }
 
-.codex-chapter-trigger:focus-visible,
-.quest-campaign-trigger:focus-visible {
+.drawer-picker-trigger:focus-visible {
   outline: 1.5px solid var(--rubric-crimson);
   outline-offset: 2px;
 }
 
-.codex-chapter-trigger > svg:last-child,
-.quest-campaign-trigger > svg:last-child {
+.drawer-picker-trigger > svg:last-child {
   flex-shrink: 0;
   color: var(--ink-sepia);
   transition: transform 0.16s ease;
 }
 
-.codex-chapter-trigger[aria-expanded="true"] > svg:last-child,
-.quest-campaign-trigger[aria-expanded="true"] > svg:last-child {
+.drawer-picker-trigger[aria-expanded="true"] > svg:last-child {
   transform: rotate(180deg);
   color: var(--rubric-crimson);
 }
 
-.codex-chapter-trigger-main,
-.quest-campaign-trigger-main {
+.drawer-picker-trigger-main {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -606,8 +598,7 @@ input {
   flex: 1 1 auto;
 }
 
-.codex-chapter-icon,
-.quest-campaign-icon {
+.drawer-picker-icon {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -620,8 +611,7 @@ input {
   color: var(--rubric-crimson);
 }
 
-.codex-chapter-label,
-.quest-campaign-name {
+.drawer-picker-title {
   font-family: var(--font-display);
   font-size: 0.74rem;
   font-weight: 600;
@@ -632,7 +622,7 @@ input {
   text-overflow: ellipsis;
 }
 
-.codex-chapter-label {
+.codex-drawer .drawer-picker-title {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -651,8 +641,7 @@ input {
   color: var(--ink-sepia);
 }
 
-.codex-chapter-menu,
-.quest-campaign-menu {
+.drawer-picker-menu {
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -668,8 +657,7 @@ input {
   box-shadow: 0 12px 28px rgba(24, 15, 9, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
-.codex-chapter-option,
-.quest-campaign-option {
+.drawer-picker-option {
   width: 100%;
   display: flex;
   align-items: center;
@@ -685,27 +673,23 @@ input {
   transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.codex-chapter-option:hover,
-.quest-campaign-option:hover {
+.drawer-picker-option:hover {
   background: rgba(143, 39, 31, 0.08);
   border-color: rgba(143, 39, 31, 0.22);
 }
 
-.codex-chapter-option.is-active,
-.quest-campaign-option.is-active {
+.drawer-picker-option.is-active {
   background: linear-gradient(180deg, rgba(157, 43, 34, 0.14) 0%, rgba(117, 29, 23, 0.1) 100%);
   border-color: rgba(143, 39, 31, 0.45);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-.codex-chapter-option:focus-visible,
-.quest-campaign-option:focus-visible {
+.drawer-picker-option:focus-visible {
   outline: 1.5px solid var(--rubric-crimson);
   outline-offset: 1px;
 }
 
-.codex-chapter-option-main,
-.quest-campaign-option-main {
+.drawer-picker-option-main {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -713,16 +697,14 @@ input {
   flex: 1 1 auto;
 }
 
-.codex-chapter-option-copy,
-.quest-campaign-option-copy {
+.drawer-picker-option-copy {
   display: flex;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
 }
 
-.codex-chapter-option-title,
-.quest-campaign-option-title {
+.drawer-picker-option-title {
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 600;
@@ -732,20 +714,17 @@ input {
   line-height: 1.2;
 }
 
-.codex-chapter-option.is-active .codex-chapter-option-title,
-.quest-campaign-option.is-active .quest-campaign-option-title {
+.drawer-picker-option.is-active .drawer-picker-option-title {
   color: var(--rubric-crimson);
 }
 
-.codex-chapter-option.is-active .codex-chapter-icon,
-.quest-campaign-option.is-active .quest-campaign-icon {
+.drawer-picker-option.is-active .drawer-picker-icon {
   background: linear-gradient(180deg, #9d2b22 0%, #751d17 100%);
   border-color: rgba(228, 186, 89, 0.68);
   color: #fff6e6;
 }
 
-.codex-chapter-option-sub,
-.quest-campaign-option-sub {
+.drawer-picker-option-sub {
   font-family: var(--font-body);
   font-size: 0.76rem;
   color: var(--ink-sepia);
@@ -755,8 +734,7 @@ input {
   text-overflow: ellipsis;
 }
 
-.codex-chapter-option > :not(.codex-chapter-option-main),
-.quest-campaign-option > :not(.quest-campaign-option-main) {
+.drawer-picker-option > :not(.drawer-picker-option-main) {
   flex-shrink: 0;
   min-width: 24px;
   padding: 2px 6px;
@@ -770,8 +748,7 @@ input {
   text-align: center;
 }
 
-.codex-chapter-option.is-active > :not(.codex-chapter-option-main),
-.quest-campaign-option.is-active > :not(.quest-campaign-option-main) {
+.drawer-picker-option.is-active > :not(.drawer-picker-option-main) {
   border-color: rgba(143, 39, 31, 0.35);
   background: rgba(143, 39, 31, 0.14);
   color: var(--rubric-crimson);
@@ -858,17 +835,24 @@ input {
   padding: 10px 12px 12px;
 }
 
-.detail-drawer {
+.detail-drawer,
+.quest-drawer,
+.battle-drawer,
+.timeline-bar {
   position: absolute;
   top: 14px;
   bottom: 14px;
   right: 14px;
-  width: 396px;
+  width: 386px;
   z-index: 26;
   border-radius: 6px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.detail-drawer {
+  width: 396px;
 }
 
 .drawer-header {
@@ -1998,12 +1982,9 @@ input {
   .map-bottom-dock,
   .codex-launcher,
   .modes-launcher-trigger,
-  .codex-chapter-trigger,
-  .codex-chapter-trigger > svg:last-child,
-  .codex-chapter-option,
-  .quest-campaign-trigger,
-  .quest-campaign-trigger > svg:last-child,
-  .quest-campaign-option,
+  .drawer-picker-trigger,
+  .drawer-picker-trigger > svg:last-child,
+  .drawer-picker-option,
   .layer-settings-trigger,
   .atlas-tools-dock,
   .tools-dock-trigger,
@@ -2651,19 +2632,6 @@ input {
 
 /* ─── Synchronized War of the Ring Vertical Timeline Drawer ────────────────────── */
 
-.timeline-bar {
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  right: 14px;
-  width: 386px;
-  z-index: 26;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
 .timeline-top-row {
   flex-shrink: 0;
 }
@@ -3001,20 +2969,6 @@ input {
 }
 
 /* ─── Choose Your Path Quest Drawer ──────────────────────────────────────────── */
-
-.quest-drawer,
-.battle-drawer {
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  right: 14px;
-  width: 386px;
-  z-index: 26;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
 
 .battle-drawer-body {
   padding: 10px 11px 16px;
@@ -3528,7 +3482,8 @@ input {
   border-color: #d4ae54;
 }
 
-.riddle-body {
+.riddle-body,
+.palantir-body {
   padding: 14px 18px 18px;
   overflow-y: auto;
   display: flex;
@@ -3818,14 +3773,6 @@ input {
   color: #f4f8ff;
 }
 
-.palantir-body {
-  padding: 14px 18px 18px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .palantir-orb-stage {
   display: flex;
   justify-content: center;
@@ -4053,16 +4000,6 @@ input {
   text-transform: uppercase;
   color: var(--ink-muted);
   line-height: 1;
-}
-
-.battle-header-status .battle-header-label,
-.battle-header-controls .battle-header-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 .battle-header-battle {
@@ -4861,14 +4798,17 @@ input {
   cursor: pointer;
 }
 
-.battle-compact-ability.is-active {
+.battle-compact-ability.is-active,
+.battle-ability-btn.is-active {
   border-color: #59140f;
   background: linear-gradient(180deg, #9d2b22 0%, #7a1d16 100%);
   color: #fff6e6;
 }
 
 .battle-compact-ability.is-cooldown,
-.battle-compact-ability:disabled:not(.is-active) {
+.battle-compact-ability:disabled:not(.is-active),
+.battle-ability-btn.is-cooldown,
+.battle-ability-btn:disabled:not(.is-active) {
   opacity: 0.62;
   cursor: not-allowed;
 }
@@ -4932,18 +4872,6 @@ input {
 
 .battle-ability-btn:hover:not(:disabled) {
   filter: brightness(1.05);
-}
-
-.battle-ability-btn.is-active {
-  border-color: #59140f;
-  background: linear-gradient(180deg, #9d2b22 0%, #7a1d16 100%);
-  color: #fff6e6;
-}
-
-.battle-ability-btn.is-cooldown,
-.battle-ability-btn:disabled:not(.is-active) {
-  opacity: 0.62;
-  cursor: not-allowed;
 }
 
 .ability-btn-head {
@@ -5302,7 +5230,10 @@ input {
   cursor: default;
 }
 
-.palantir-portrait-medallion img {
+.palantir-portrait-medallion img,
+.roster-portrait-wrap img,
+.bfme-tooltip-portrait img,
+.unit-card-portrait {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -5585,13 +5516,6 @@ input {
   background: #140e09;
 }
 
-.roster-portrait-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .roster-hero-dot {
   position: absolute;
   top: 2px;
@@ -5703,13 +5627,6 @@ input {
   overflow: hidden;
   border: 1.5px solid rgba(228, 186, 89, 0.65);
   flex-shrink: 0;
-}
-
-.bfme-tooltip-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .bfme-tooltip-body {
@@ -5901,13 +5818,6 @@ input {
 
 .unit-profile-card.is-compact .unit-card-arch {
   aspect-ratio: 16 / 9;
-}
-
-.unit-card-portrait {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 .unit-card-title-row {

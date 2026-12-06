@@ -8,7 +8,11 @@ import type {
   BattleStance,
   BattleUnitProfile,
 } from "../data/types.ts";
-import { type BattleHudCompanySnapshot, STANCE_MODIFIERS } from "../lib/battleSim.ts";
+import {
+  type BattleHudCompanySnapshot,
+  STANCE_MODIFIERS,
+  resolveSpawnStats,
+} from "../lib/battleSim.ts";
 
 export interface BattleUnitCardData {
   name: string;
@@ -33,10 +37,7 @@ export function buildUnitCardDataFromSpawn(
   spawn: BattleCompanySpawn,
   waveLabel?: string,
 ): BattleUnitCardData {
-  const stats = ARCHETYPE_STATS[spawn.archetype];
-  const profile = getBattleUnitProfile(spawn.unitProfileId);
-  const maxHp = Math.round(stats.maxHp * (spawn.hpScale ?? 1));
-  const maxSoldiers = spawn.soldiers ?? stats.defaultSoldiers;
+  const { stats, profile, maxHp, maxSoldiers, isHero } = resolveSpawnStats(spawn);
 
   return {
     name: spawn.name,
@@ -44,7 +45,7 @@ export function buildUnitCardDataFromSpawn(
     factionLabel: profile.factionLabel,
     side: spawn.side,
     archetype: spawn.archetype,
-    isHero: Boolean(spawn.isHero ?? profile.isHero),
+    isHero,
     hp: maxHp,
     maxHp,
     soldiers: maxSoldiers,

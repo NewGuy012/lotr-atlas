@@ -8,6 +8,7 @@ import {
 } from "../data/riddles.ts";
 import type { RiddlePuzzleId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { ModalDialog } from "./ModalDialog.tsx";
 
 interface RiddleModalProps {
   open: boolean;
@@ -93,18 +94,11 @@ export function RiddleModal({
   };
 
   return (
-    <div
-      className="folio-lightbox-backdrop riddle-backdrop"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <ModalDialog
+      label="Third Age Riddles & Secrets"
+      dialogClassName={`riddle-dialog ${puzzleId === "riddles-in-the-dark" ? "is-cavern" : "is-ithildin"}`}
+      onClose={onClose}
     >
-      <div
-        className={`riddle-dialog parchment-panel ${puzzleId === "riddles-in-the-dark" ? "is-cavern" : "is-ithildin"}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Third Age Riddles & Secrets"
-      >
         <div className="riddle-header">
           <div className="riddle-tabs" role="tablist" aria-label="Choose secret challenge">
             <button
@@ -139,7 +133,7 @@ export function RiddleModal({
         </div>
 
         {puzzleId === "doors-of-durin" ? (
-          <div className="riddle-body durin-body">
+          <div className="riddle-body">
             <div className={`durin-arch-frame ${durinSolved ? "is-open" : ""}`}>
               <svg
                 viewBox="0 0 280 205"
@@ -254,7 +248,7 @@ export function RiddleModal({
             {showHint && !durinSolved && <p className="riddle-hint">{DURIN_INSCRIPTION.hint}</p>}
           </div>
         ) : (
-          <div className="riddle-body cavern-body">
+          <div className="riddle-body">
             <div className="cavern-eyes-banner">
               <svg viewBox="0 0 180 42" className="cavern-eyes-svg" aria-hidden="true">
                 <ellipse cx="74" cy="21" rx="9" ry="5" fill="#d8ebcf" className="gollum-eye" />
@@ -347,7 +341,6 @@ export function RiddleModal({
             )}
           </div>
         )}
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
