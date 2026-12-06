@@ -109,7 +109,7 @@ export function TopBar({
           className={`mode-pill ${questOpen ? "is-active" : ""}`}
           aria-pressed={questOpen}
           onClick={onToggleQuest}
-          title="Play Choose Your Path across Middle-earth with 6 canon & alternate endings"
+          title="Play Choose Your Path across two Third Age campaigns with 12 canon & alternate endings"
         >
           <QuestScrollIcon size={14} />
           <span>Quest</span>

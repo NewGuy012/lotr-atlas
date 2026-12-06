@@ -1484,7 +1484,11 @@ input {
   .white-ship.is-sailing .white-ship-hull,
   .bag-end-smoke.is-puffing .smoke-ring,
   .eagles-eyrie.is-soaring .eagle-pair,
-  .compass-rose.is-spinning .compass-needle {
+  .compass-rose.is-spinning .compass-needle,
+  .morgul-beam-ray,
+  .mallorn-leaf,
+  .isen-flood-wave,
+  .dragon-smoke-curl {
     animation: none;
   }
 
@@ -1898,6 +1902,63 @@ input {
 .map-stage.is-tremor .map-svg {
   animation: volcanoTremor 0.45s ease-in-out 2;
 }
+
+@keyframes morgulFlare {
+  0% { opacity: 0; transform: scaleY(0.2); }
+  25% { opacity: 0.96; transform: scaleY(1); }
+  80% { opacity: 0.85; transform: scaleY(1.06); }
+  100% { opacity: 0; transform: scaleY(0.4); }
+}
+
+.morgul-beam-ray {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: morgulFlare 2.5s ease-out forwards;
+}
+
+@keyframes mallornDrift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translate(34px, 18px) rotate(110deg); opacity: 0; }
+}
+
+.mallorn-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mallornDrift 3s ease-out forwards;
+}
+
+.mallorn-leaf.leaf-2 { animation-delay: 0.2s; }
+.mallorn-leaf.leaf-3 { animation-delay: 0.4s; }
+.mallorn-leaf.leaf-4 { animation-delay: 0.65s; }
+
+@keyframes entFloodRipple {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.isen-flood-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: entFloodRipple 2.4s ease-out forwards;
+}
+
+.isen-flood-wave.wave-2 { animation-delay: 0.35s; }
+
+@keyframes dragonSmokeCurl {
+  0% { transform: translate(0, 0) scale(0.7); opacity: 0.85; }
+  60% { transform: translate(-8px, -18px) scale(1.35); opacity: 0.7; }
+  100% { transform: translate(-14px, -32px) scale(1.9); opacity: 0; }
+}
+
+.dragon-smoke-curl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dragonSmokeCurl 2.9s ease-out forwards;
+}
+
+.dragon-smoke-curl.curl-2 { animation-delay: 0.28s; }
+.dragon-smoke-curl.curl-3 { animation-delay: 0.56s; }
 
 .secret-rune-pin {
   opacity: 0.72;

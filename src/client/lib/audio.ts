@@ -359,6 +359,26 @@ export class MiddleEarthAudioEngine {
         this.playTone(110, 1.1, "sawtooth", 0.09, 0);
         this.playTone(155.56, 1.25, "sawtooth", 0.07, 0.08);
         break;
+      case "morgul-beam":
+        this.playNoiseBurst(340, 2.2, 0.95, 0.14);
+        this.playTone(146.83, 1.4, "sine", 0.09, 0);
+        this.playTone(219.0, 1.5, "triangle", 0.07, 0.14);
+        break;
+      case "mallorn-leaves":
+        [587.33, 659.25, 783.99, 880, 1046.5].forEach((f, i) =>
+          this.playTone(f, 1.1, "sine", 0.06, i * 0.09),
+        );
+        break;
+      case "ent-flood":
+        this.playNoiseBurst(290, 0.65, 1.4, 0.2);
+        this.playTone(65.41, 1.3, "triangle", 0.11, 0);
+        this.playTone(98.0, 1.1, "triangle", 0.07, 0.12);
+        break;
+      case "smaug-smoke":
+        this.playNoiseBurst(220, 0.8, 1.05, 0.19);
+        this.playTone(73.42, 1.2, "sawtooth", 0.09, 0);
+        this.playTone(110.0, 1.0, "sawtooth", 0.06, 0.15);
+        break;
     }
   }
 

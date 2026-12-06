@@ -26,12 +26,14 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 
 - **Pure SVG Cartography** — Pan-and-zoom map with biome washes, terrain contours, roads, beacons, and Mount Doom embers.
 - **Cross-Linked Lore & 21 Bookplates** — Folios for 21 cities, 16 figures, and 9 Third Age battles with lightbox plates and URL deep links (`#location/minas-tirith`).
+- **Animated Battle Tactics Overlays** — Multi-phase tactical maneuver diagrams (flanking wedges, siege encirclements, river fleets, dawn charges) for all 9 Third Age battles via **Replay Battle Plan**.
 - **Codex & Live Search** — Instant search and faction filtering across realms, Sindarin names, heroes, battles, and routes.
 - **Follow the Route** — Smooth animated playback with camera tracking for 5 Third Age journeys.
 - **Synchronized War of the Ring Timeline** — Multi-party simultaneous playback (`Sep 3018` → `Mar 3019`) with adaptive pacing, battle shockwaves, Dawnless Day shadow wash, Golden Dawn finale, and Eagle rescue flight.
-- **Choose Your Path Quest** — Branching adventure (*The Ring Goes South*) with Hope/Stealth/Shadow meters, clickable map choice beacons, and 6 canon & "What If?" endings.
+- **Multi-Campaign Choose Your Path** — Branching adventures for both *The Ring Goes South (3018)* and *There & Back Again (2941)* with Hope/Courage, Stealth/Burglary, and Shadow/Wrath meters, clickable map choice beacons, and 12 canon & "What If?" endings.
+- **Interactive Palantíri Network** — Toggleable Seeing-stones overlay (`P`) linking all 7 canonical stones with crystal orb visions, cross-stone peering, and a Lidless Eye encounter twist.
 - **Moon-Letters & One Ring Lenses** — Night vellum mode revealing hidden passes (`M`) and Wraith-World mode featuring Nazgûl sightings and a cursor-tracking Eye of Sauron (`R`).
-- **Interactive Beacons, Riddles & Easter Eggs** — Light the 7 Beacons of Gondor (`B`), solve the Doors of Durin & Riddles in the Dark, sail a White Ship from Grey Havens, stir Mount Doom, puff Bag End smoke rings, summon Great Eagles, or spin the Compass Rose.
+- **Interactive Beacons, Riddles & Living Map Secrets** — Light the 7 Beacons of Gondor (`B`), solve the Doors of Durin & Riddles in the Dark, sail a White Ship from Grey Havens, stir Mount Doom, puff Bag End smoke rings, summon Great Eagles, spin the Compass Rose, trigger Minas Morgul's corpselight beam, scatter Lothlórien mallorn leaves, flood Isengard's sluices, or vent dragon smoke from Erebor.
 - **Optional Web Audio Soundscape** — Opt-in procedural regional ambience and foley (muted by default, zero external audio assets).
 
 ## Controls
@@ -41,8 +43,8 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 | **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the atlas |
 | **`0`** or **`⌖`** | Reset camera to fit Middle-earth |
 | **`Space`** / **`←`** **`→`** | Play, pause, or step through active journey routes or War Timeline |
-| **`M`** / **`R`** / **`B`** | Toggle Moon-Letters, One Ring Wraith-World, or Light the Beacons |
-| **`Esc`** | Close riddle modal → lightbox → detail / quest → timeline / route → codex → active lens |
+| **`M`** / **`R`** / **`B`** / **`P`** | Toggle Moon-Letters, One Ring Wraith-World, Light the Beacons, or Palantíri Network |
+| **`Esc`** | Close Palantír / riddle modal → lightbox → battle tactics → detail / quest → timeline / route → codex → active lens |
 
 ## Quick Start
 

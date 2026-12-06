@@ -12,6 +12,7 @@ import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import {
+  EASTER_EGG_COORDS,
   FOREST_TREES,
   INLAND_LAKES,
   MAP_HEIGHT,
@@ -559,6 +560,10 @@ describe("UI render integrity", () => {
             compassSpinning: true,
             smokePuffing: true,
             eaglesSoaring: true,
+            morgulBeaming: true,
+            leavesDrifting: true,
+            isenFlooding: true,
+            dragonSmoking: true,
             durinSolved: true,
             gollumSolved: true,
           },
@@ -572,6 +577,10 @@ describe("UI render integrity", () => {
           onTriggerCompass: noop,
           onTriggerSmoke: noop,
           onTriggerEagles: noop,
+          onTriggerMorgul: noop,
+          onTriggerLeaves: noop,
+          onTriggerFlood: noop,
+          onTriggerDragonSmoke: noop,
           onOpenRiddle: noop,
           onZoomIn: noop,
           onZoomOut: noop,
@@ -585,6 +594,12 @@ describe("UI render integrity", () => {
         }),
       );
       expect(mapHtml).toContain("Minas Tirith");
+      expect(mapHtml).toContain("battle-tactics-layer");
+      expect(mapHtml).toContain("palantir-network-layer");
+      expect(mapHtml).toContain("morgul-beam-ray");
+      expect(mapHtml).toContain("mallorn-leaf");
+      expect(mapHtml).toContain("isen-flood-wave");
+      expect(mapHtml).toContain("dragon-smoke-curl");
       expect(mapHtml).not.toContain(' style="');
     }
   });
@@ -615,7 +630,25 @@ describe("Riddles, Doors of Durin & procedural audio weights", () => {
   test("Audio engine remains inert while disabled and computes regional zone weights", () => {
     const engine = new MiddleEarthAudioEngine();
     expect(engine.isEnabled()).toBe(false);
-    engine.playSfx("beacon", 0);
+    for (const sfx of [
+      "beacon",
+      "tactic-phase",
+      "palantir-gaze",
+      "palantir-eye",
+      "morgul-beam",
+      "mallorn-leaves",
+      "ent-flood",
+      "smaug-smoke",
+    ] as const) {
+      engine.playSfx(sfx, 0);
+    }
+
+    for (const coord of Object.values(EASTER_EGG_COORDS)) {
+      expect(coord.x).toBeGreaterThanOrEqual(0);
+      expect(coord.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(coord.y).toBeGreaterThanOrEqual(0);
+      expect(coord.y).toBeLessThanOrEqual(MAP_HEIGHT);
+    }
 
     const rivendellWeights = computeZoneWeights({ x: 725, y: 332 });
     expect(rivendellWeights.elven).toBeGreaterThan(0.8);

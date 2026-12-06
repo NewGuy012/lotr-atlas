@@ -200,6 +200,10 @@ export function App() {
   const [compassSpinning, setCompassSpinning] = useState(false);
   const [smokePuffing, setSmokePuffing] = useState(false);
   const [eaglesSoaring, setEaglesSoaring] = useState(false);
+  const [morgulBeaming, setMorgulBeaming] = useState(false);
+  const [leavesDrifting, setLeavesDrifting] = useState(false);
+  const [isenFlooding, setIsenFlooding] = useState(false);
+  const [dragonSmoking, setDragonSmoking] = useState(false);
 
   const scheduleTimer = useCallback((fn: () => void, ms: number) => {
     if (typeof window === "undefined") return 0;
@@ -914,6 +918,50 @@ export function App() {
     scheduleTimer(() => setEaglesSoaring(false), 3200);
   }, [scheduleTimer, showToast]);
 
+  const handleTriggerMorgul = useCallback(() => {
+    setMorgulBeaming(true);
+    audioRef.current?.playSfx("morgul-beam");
+    showToast(
+      "Minas Morgul Corpselight",
+      "A livid green beam pierces the clouds above Ephel Dúath as the Witch-king rides to war.",
+      "crimson",
+    );
+    scheduleTimer(() => setMorgulBeaming(false), 2600);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerLeaves = useCallback(() => {
+    setLeavesDrifting(true);
+    audioRef.current?.playSfx("mallorn-leaves");
+    showToast(
+      "Golden Wood of Lórien",
+      "Sunlit mallorn leaves drift on silver wind over Caras Galadhon and the Anduin.",
+      "gold",
+    );
+    scheduleTimer(() => setLeavesDrifting(false), 3200);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerFlood = useCallback(() => {
+    setIsenFlooding(true);
+    audioRef.current?.playSfx("ent-flood");
+    showToast(
+      "The Ents Break the Dams!",
+      "White floodwaters of the Isen surge through Nan Curunír to drown Orthanc's furnaces.",
+      "moon",
+    );
+    scheduleTimer(() => setIsenFlooding(false), 2800);
+  }, [scheduleTimer, showToast]);
+
+  const handleTriggerDragonSmoke = useCallback(() => {
+    setDragonSmoking(true);
+    audioRef.current?.playSfx("smaug-smoke");
+    showToast(
+      "Smoke Over Erebor",
+      "Golden sparks and curling dragon-smoke drift from the ancient gate of the Lonely Mountain.",
+      "crimson",
+    );
+    scheduleTimer(() => setDragonSmoking(false), 3000);
+  }, [scheduleTimer, showToast]);
+
   const handleTriggerCompass = useCallback(() => {
     setCompassSpinning(true);
     audioRef.current?.playSfx("compass");
@@ -1332,6 +1380,10 @@ export function App() {
             compassSpinning,
             smokePuffing,
             eaglesSoaring,
+            morgulBeaming,
+            leavesDrifting,
+            isenFlooding,
+            dragonSmoking,
             durinSolved: solvedRiddles.has("doors-of-durin"),
             gollumSolved: solvedRiddles.has("riddles-in-the-dark"),
           }}
@@ -1346,6 +1398,10 @@ export function App() {
           onTriggerCompass={handleTriggerCompass}
           onTriggerSmoke={handleTriggerSmoke}
           onTriggerEagles={handleTriggerEagles}
+          onTriggerMorgul={handleTriggerMorgul}
+          onTriggerLeaves={handleTriggerLeaves}
+          onTriggerFlood={handleTriggerFlood}
+          onTriggerDragonSmoke={handleTriggerDragonSmoke}
           onOpenRiddle={(id) => {
             audioRef.current?.playSfx("parchment");
             setActiveRiddle(id);

@@ -161,6 +161,10 @@ export interface EasterEggFlags {
   compassSpinning: boolean;
   smokePuffing: boolean;
   eaglesSoaring: boolean;
+  morgulBeaming?: boolean;
+  leavesDrifting?: boolean;
+  isenFlooding?: boolean;
+  dragonSmoking?: boolean;
   durinSolved: boolean;
   gollumSolved: boolean;
 }
@@ -194,6 +198,10 @@ interface MiddleEarthMapProps {
   onTriggerCompass: () => void;
   onTriggerSmoke: () => void;
   onTriggerEagles: () => void;
+  onTriggerMorgul?: () => void;
+  onTriggerLeaves?: () => void;
+  onTriggerFlood?: () => void;
+  onTriggerDragonSmoke?: () => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -235,6 +243,10 @@ export function MiddleEarthMap({
   onTriggerCompass,
   onTriggerSmoke,
   onTriggerEagles,
+  onTriggerMorgul,
+  onTriggerLeaves,
+  onTriggerFlood,
+  onTriggerDragonSmoke,
   onOpenRiddle,
   onZoomIn,
   onZoomOut,
@@ -646,6 +658,18 @@ export function MiddleEarthMap({
             <stop offset="0%" stopColor="#ff9a52" stopOpacity="0.9" />
             <stop offset="55%" stopColor="#a62417" stopOpacity="0.38" />
             <stop offset="100%" stopColor="#420805" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id="morgul-beam-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#8effb4" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#3dd482" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#1fa85c" stopOpacity="0" />
+          </linearGradient>
+
+          <radialGradient id="dragon-flame-grad" cx="50%" cy="60%" r="55%">
+            <stop offset="0%" stopColor="#ffe580" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="#ff7324" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#8f200c" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -1277,6 +1301,177 @@ export function MiddleEarthMap({
             >
               <circle r="8.5" fill="#211c17" fillOpacity="0.82" stroke="#f0c75a" strokeWidth="1.3" />
               <circle r="3.8" fill="none" stroke={easterEggs.gollumSolved ? "#ffe587" : "#d6b052"} strokeWidth="1.6" />
+            </g>
+
+            {/* Minas Morgul Corpselight Crystal & Ghostly Signal Beam */}
+            <g
+              transform={`translate(${EASTER_EGG_COORDS.morgulBeam.x} ${EASTER_EGG_COORDS.morgulBeam.y}) scale(${pinScale})`}
+              className={`easter-egg-btn morgul-crystal ${easterEggs.morgulBeaming ? "is-beaming" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Unleash the corpselight beam of Minas Morgul"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (shouldIgnoreClick()) return;
+                onTriggerMorgul?.();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onTriggerMorgul?.();
+                }
+              }}
+            >
+              <circle r="10" fill="transparent" />
+              <polygon
+                points="0,-6 3.8,0 0,5 -3.8,0"
+                fill="#77e8a1"
+                fillOpacity={easterEggs.morgulBeaming ? 0.96 : 0.68}
+                stroke="#1d4d31"
+                strokeWidth="0.9"
+              />
+              {easterEggs.morgulBeaming && (
+                <g pointerEvents="none">
+                  <polygon
+                    points="-3.5,0 3.5,0 11,-78 -11,-78"
+                    fill="url(#morgul-beam-grad)"
+                    className="morgul-beam-ray"
+                  />
+                  <circle
+                    r="13"
+                    fill="none"
+                    stroke="#7affb0"
+                    strokeWidth="1.4"
+                    className="pin-pulse-ring"
+                  />
+                </g>
+              )}
+            </g>
+
+            {/* Lothlórien Golden Mallorn Bough */}
+            <g
+              transform={`translate(${EASTER_EGG_COORDS.lothlorienLeaves.x} ${EASTER_EGG_COORDS.lothlorienLeaves.y}) scale(${pinScale})`}
+              className={`easter-egg-btn lothlorien-bough ${easterEggs.leavesDrifting ? "is-drifting" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Scatter golden mallorn leaves across Lothlórien"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (shouldIgnoreClick()) return;
+                onTriggerLeaves?.();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onTriggerLeaves?.();
+                }
+              }}
+            >
+              <circle r="10" fill="transparent" />
+              <path
+                d="M -3 1 Q 0 -6 4 -1 Q 0 5 -3 1 Z"
+                fill="#e2bc54"
+                stroke="#6b4b12"
+                strokeWidth="0.8"
+              />
+              <path
+                d="M 2 3 Q 7 -2 8 3 Q 4 6 2 3 Z"
+                fill="#f4d572"
+                stroke="#6b4b12"
+                strokeWidth="0.7"
+              />
+              {easterEggs.leavesDrifting && (
+                <g pointerEvents="none">
+                  <ellipse cx="-2" cy="-4" rx="2.6" ry="1.4" fill="#ffe178" className="mallorn-leaf leaf-1" />
+                  <ellipse cx="4" cy="-8" rx="2.2" ry="1.2" fill="#f5c64b" className="mallorn-leaf leaf-2" />
+                  <ellipse cx="9" cy="-2" rx="2.5" ry="1.3" fill="#ffe794" className="mallorn-leaf leaf-3" />
+                  <ellipse cx="1" cy="-11" rx="2.1" ry="1.1" fill="#e8b841" className="mallorn-leaf leaf-4" />
+                </g>
+              )}
+            </g>
+
+            {/* Isengard Sluice / River Isen Ent Flood */}
+            <g
+              transform={`translate(${EASTER_EGG_COORDS.isengardFlood.x} ${EASTER_EGG_COORDS.isengardFlood.y}) scale(${pinScale})`}
+              className={`easter-egg-btn isengard-sluice ${easterEggs.isenFlooding ? "is-flooding" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Break the dams of the Isen to flood Isengard"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (shouldIgnoreClick()) return;
+                onTriggerFlood?.();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onTriggerFlood?.();
+                }
+              }}
+            >
+              <circle r="10" fill="transparent" />
+              <path
+                d="M -6 -1 Q -3 -4 0 -1 T 6 -1 M -5 3 Q -2 0 1 3 T 6 3"
+                fill="none"
+                stroke="#5ea3bd"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+              {easterEggs.isenFlooding && (
+                <g pointerEvents="none" transform="translate(-8 -10)">
+                  <circle
+                    r="16"
+                    fill="#78c6e0"
+                    fillOpacity="0.28"
+                    stroke="#d8f4ff"
+                    strokeWidth="1.8"
+                    className="isen-flood-wave wave-1"
+                  />
+                  <circle
+                    r="23"
+                    fill="none"
+                    stroke="#8ed4eb"
+                    strokeWidth="1.5"
+                    className="isen-flood-wave wave-2"
+                  />
+                </g>
+              )}
+            </g>
+
+            {/* Erebor Mountain Gate Dragon Smoke & Ember */}
+            <g
+              transform={`translate(${EASTER_EGG_COORDS.ereborSmoke.x} ${EASTER_EGG_COORDS.ereborSmoke.y}) scale(${pinScale})`}
+              className={`easter-egg-btn erebor-dragon-gate ${easterEggs.dragonSmoking ? "is-smoking" : ""}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Stir dragon smoke from the Lonely Mountain"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (shouldIgnoreClick()) return;
+                onTriggerDragonSmoke?.();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onTriggerDragonSmoke?.();
+                }
+              }}
+            >
+              <circle r="10" fill="transparent" />
+              <path
+                d="M -4 3 L 0 -4 L 4 3 Z"
+                fill="#995125"
+                stroke="#3d1e0c"
+                strokeWidth="0.9"
+              />
+              {easterEggs.dragonSmoking && (
+                <g pointerEvents="none">
+                  <circle cx="0" cy="-2" r="9" fill="url(#dragon-flame-grad)" />
+                  <circle cx="-2" cy="-7" r="3" fill="#635349" fillOpacity="0.72" className="dragon-smoke-curl curl-1" />
+                  <circle cx="3" cy="-13" r="4.2" fill="#7a685c" fillOpacity="0.6" className="dragon-smoke-curl curl-2" />
+                  <circle cx="-1" cy="-19" r="5" fill="#99877a" fillOpacity="0.46" className="dragon-smoke-curl curl-3" />
+                </g>
+              )}
             </g>
           </g>
 
