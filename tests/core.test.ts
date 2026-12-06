@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "../src/client/App.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
+import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import {
@@ -57,6 +58,16 @@ import {
   TIMELINE_MILESTONES,
   TIMELINE_TRACKS,
 } from "../src/client/data/timeline.ts";
+import {
+  INITIAL_QUEST_STATS,
+  QUEST_ENDINGS,
+  QUEST_NODE_BY_ID,
+  QUEST_NODES,
+  QUEST_START_NODE_ID,
+  isChoiceAvailable,
+  resolveQuestChoice,
+} from "../src/client/data/quest.ts";
+import type { QuestFlag } from "../src/client/data/types.ts";
 import { buildCsp, getSecurityHeaders } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
 
@@ -339,6 +350,108 @@ describe("UI render integrity", () => {
     expect(timelineHtml).toContain("Mar 15, T.A. 3019");
     expect(timelineHtml).toContain("Frodo &amp; Sam");
     expect(timelineHtml).not.toContain(' style="');
+
+    const questNode = QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+    const questHtml = renderToStaticMarkup(
+      createElement(QuestDrawer, {
+        open: true,
+        node: questNode,
+        stats: INITIAL_QUEST_STATS,
+        flags: new Set<QuestFlag>(["hasPhial"]),
+        historyLength: 1,
+        unlockedEndings: new Set(["ending-canon"]),
+        hoveredChoiceId: null,
+        onHoverChoice: noop,
+        onChoose: noop,
+        onRewind: noop,
+        onRestart: noop,
+        onClose: noop,
+      }),
+    );
+    expect(questHtml).toContain("Council of Elrond");
+    expect(questHtml).toContain("Phial of Galadriel");
+    expect(questHtml).not.toContain(' style="');
+
+    const endingNode = QUEST_NODE_BY_ID.get("ending-mercy")!;
+    const endingHtml = renderToStaticMarkup(
+      createElement(QuestDrawer, {
+        open: true,
+        node: endingNode,
+        stats: { hope: 95, stealth: 90, shadow: 20 },
+        flags: new Set<QuestFlag>(["hasPhial", "sparedGollum"]),
+        historyLength: 7,
+        unlockedEndings: new Set(["ending-mercy"]),
+        hoveredChoiceId: null,
+        onHoverChoice: noop,
+        onChoose: noop,
+        onRewind: noop,
+        onRestart: noop,
+        onClose: noop,
+      }),
+    );
+    expect(endingHtml).toContain("The Pity of Bilbo");
+    expect(endingHtml).not.toContain(' style="');
+  });
+});
+
+describe("Choose Your Path quest graph", () => {
+  test("all nodes, references, and 6 distinct endings are valid and reachable", () => {
+    expect(QUEST_ENDINGS.length).toBe(6);
+    expect(QUEST_NODE_BY_ID.size).toBe(QUEST_NODES.length);
+    expect(QUEST_NODE_BY_ID.has(QUEST_START_NODE_ID)).toBe(true);
+
+    for (const node of QUEST_NODES) {
+      expect(node.coords.x).toBeGreaterThanOrEqual(0);
+      expect(node.coords.x).toBeLessThanOrEqual(MAP_WIDTH);
+      expect(node.coords.y).toBeGreaterThanOrEqual(0);
+      expect(node.coords.y).toBeLessThanOrEqual(MAP_HEIGHT);
+      if (node.locationId) expect(LOCATION_BY_ID.has(node.locationId)).toBe(true);
+      if (node.illustrationKind && node.illustrationId) {
+        expect(getEntityIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+      }
+      for (const c of node.choices) {
+        if (c.nextNodeId) expect(QUEST_NODE_BY_ID.has(c.nextNodeId)).toBe(true);
+        if (c.outcome) {
+          expect(QUEST_NODE_BY_ID.has(c.outcome.successNodeId)).toBe(true);
+          expect(QUEST_NODE_BY_ID.has(c.outcome.fallbackNodeId)).toBe(true);
+        }
+      }
+    }
+
+    // BFS over actual player choices & stat/flag transitions to prove all 6 endings are reachable.
+    const reachedEndings = new Set<string>();
+    const visited = new Set<string>();
+    const queue: Array<{
+      nodeId: string;
+      stats: typeof INITIAL_QUEST_STATS;
+      flags: Set<QuestFlag>;
+    }> = [{ nodeId: QUEST_START_NODE_ID, stats: INITIAL_QUEST_STATS, flags: new Set() }];
+
+    while (queue.length > 0) {
+      const state = queue.shift()!;
+      const node = QUEST_NODE_BY_ID.get(state.nodeId)!;
+      if (node.ending) {
+        reachedEndings.add(node.ending.id);
+        continue;
+      }
+      const key = `${state.nodeId}|${state.stats.hope}|${state.stats.stealth}|${state.stats.shadow}|${Array.from(state.flags).sort().join(",")}`;
+      if (visited.has(key)) continue;
+      visited.add(key);
+
+      for (const choice of node.choices) {
+        if (!isChoiceAvailable(choice, state.flags)) continue;
+        const resolved = resolveQuestChoice(choice, state.stats, state.flags);
+        queue.push({
+          nodeId: resolved.nextNodeId,
+          stats: resolved.nextStats,
+          flags: resolved.nextFlags,
+        });
+      }
+    }
+
+    for (const ending of QUEST_ENDINGS) {
+      expect(reachedEndings.has(ending.id)).toBe(true);
+    }
   });
 });
 

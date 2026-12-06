@@ -182,6 +182,25 @@ export function TerrainContourIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+export function QuestScrollIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M5 4.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 15V6.5a2 2 0 0 1 1-2Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.5 8.5h5M7.5 11.5h5M7.5 14.5h3"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function CompassRose({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} className="compass-rose" aria-hidden="true">
