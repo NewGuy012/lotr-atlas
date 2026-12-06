@@ -145,8 +145,8 @@ input {
 .toolbar-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 8px;
   flex: 1 1 200px;
   min-width: 0;
 }
@@ -192,7 +192,6 @@ input {
 .layer-settings {
   position: relative;
   flex-shrink: 0;
-  margin-left: auto;
 }
 
 .layer-settings-trigger {
@@ -232,14 +231,6 @@ input {
   height: 5px;
   border-radius: 50%;
   background: var(--gold-bright);
-}
-
-.layer-settings-menu {
-  left: auto;
-  right: 0;
-  transform: none;
-  width: min(252px, calc(100vw - 24px));
-  z-index: 45;
 }
 
 .layer-menu-item.is-active {
@@ -1948,6 +1939,21 @@ input {
   right: 0;
   transform: none;
   max-height: min(440px, calc(100dvh - 140px));
+}
+
+.layer-settings .layer-settings-menu {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: none;
+  width: min(276px, calc(100vw - 24px));
+  z-index: 45;
+}
+
+.layer-settings-menu .tools-menu-label,
+.layer-settings-menu .tools-menu-sublabel {
+  white-space: nowrap;
 }
 
 .tools-menu-section {

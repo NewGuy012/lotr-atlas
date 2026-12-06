@@ -199,7 +199,7 @@ export function AtlasToolsDock({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={triggerAriaLabel}
-        title="Open lenses, beacons, Palantíri & riddles menu"
+        title={open ? undefined : "Open lenses, beacons, Palantíri & riddles menu"}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >

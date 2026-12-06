@@ -181,7 +181,7 @@ export function TopBar({
             aria-expanded={layersOpen}
             aria-controls={layersOpen ? layersMenuId : undefined}
             aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active)`}
-            title="Map layer settings — Terrain, Battles & Beacons"
+            title={layersOpen ? undefined : "Map layer settings — Terrain, Battles & Beacons"}
             onClick={() => setLayersOpen((prev) => !prev)}
             onKeyDown={handleLayersTriggerKeyDown}
           >
