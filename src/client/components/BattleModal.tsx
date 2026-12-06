@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ARCHETYPE_STATS,
   BATTLE_SCENARIO_BY_ID,
+  BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
   BATTLE_WORLD_WIDTH,
   PELENNOR_SCENARIO,
@@ -24,6 +25,7 @@ import {
   drainPendingSfx,
   extractBattleHud,
   findCompanyAtPoint,
+  issueAttackObjectiveOrder,
   issueAttackOrder,
   issueMoveOrder,
   selectAllPlayerCompanies,
@@ -41,6 +43,7 @@ import { BattleSwordsIcon } from "./Heraldry.tsx";
 interface BattleModalProps {
   open: boolean;
   battleId: string | null;
+  onSelectBattle?: (battleId: string) => void;
   onPlaySfx?: (kind: SoundEffectKind) => void;
   onClose: () => void;
 }
@@ -63,11 +66,27 @@ function formatClock(totalSec: number): string {
 export function BattleModal({
   open,
   battleId,
+  onSelectBattle,
   onPlaySfx,
   onClose,
 }: BattleModalProps) {
+  const [internalBattleId, setInternalBattleId] = useState(
+    battleId ?? PELENNOR_SCENARIO.battleId,
+  );
+  useEffect(() => {
+    if (battleId) setInternalBattleId(battleId);
+  }, [battleId]);
+
+  const activeBattleKey = onSelectBattle
+    ? (battleId ?? PELENNOR_SCENARIO.battleId)
+    : internalBattleId;
   const scenario: BattleScenario =
-    (battleId ? BATTLE_SCENARIO_BY_ID.get(battleId) : undefined) ?? PELENNOR_SCENARIO;
+    BATTLE_SCENARIO_BY_ID.get(activeBattleKey) ?? PELENNOR_SCENARIO;
+
+  const handleSwitchBattle = (nextId: string) => {
+    if (onSelectBattle) onSelectBattle(nextId);
+    else setInternalBattleId(nextId);
+  };
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -241,12 +260,18 @@ export function BattleModal({
     const pt = toWorldPoint(e.clientX, e.clientY);
     if (!pt) return;
 
-    // Right-click orders move or focus-fire immediately
+    // Right-click orders move, focus-fire, or assault objective immediately
     if (e.button === 2) {
       e.preventDefault();
       const enemy = findCompanyAtPoint(state, pt, "shadow", 14);
+      const hitObjective =
+        scenario.objective.mode === "assault" &&
+        Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
+          scenario.objective.radius + 14;
       if (enemy) {
         issueAttackOrder(state, enemy.id);
+      } else if (hitObjective) {
+        issueAttackObjectiveOrder(state, scenario);
       } else {
         issueMoveOrder(state, pt, scenario);
       }
@@ -326,8 +351,17 @@ export function BattleModal({
 
     const enemy = findCompanyAtPoint(state, pt, "shadow", 12);
     const hasSelected = state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected);
+    const hitObjective =
+      scenario.objective.mode === "assault" &&
+      Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
+        scenario.objective.radius + 14;
     if (enemy && hasSelected) {
       issueAttackOrder(state, enemy.id);
+      syncHudAndDraw();
+      return;
+    }
+    if (hitObjective && hasSelected) {
+      issueAttackObjectiveOrder(state, scenario);
       syncHudAndDraw();
       return;
     }
@@ -406,10 +440,22 @@ export function BattleModal({
               <BattleSwordsIcon size={18} />
             </span>
             <div>
-              <p className="drawer-eyebrow">
-                War Table · {scenario.dateLabel}
-              </p>
-              <h2 className="battle-title">{scenario.title}</h2>
+              <p className="drawer-eyebrow">War Table · {scenario.dateLabel}</p>
+              <div className="battle-title-switcher-row">
+                <h2 className="battle-title">{scenario.title}</h2>
+                <select
+                  className="battle-switcher"
+                  aria-label="Choose Third Age battle"
+                  value={scenario.battleId}
+                  onChange={(e) => handleSwitchBattle(e.target.value)}
+                >
+                  {BATTLE_SCENARIOS.map((item) => (
+                    <option key={item.battleId} value={item.battleId}>
+                      {item.title} ({item.dateLabel})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
@@ -418,14 +464,20 @@ export function BattleModal({
               <div className="battle-gate-labels">
                 <span>{hud.objectiveLabel}</span>
                 <span>
-                  {hud.objectiveHp} / {hud.objectiveMaxHp}
+                  {hud.objectiveMode === "survive"
+                    ? `${formatClock(hud.objectiveHp)} left`
+                    : `${hud.objectiveHp} / ${hud.objectiveMaxHp}`}
                 </span>
               </div>
               <progress
-                className="battle-gate-progress"
-                value={hud.objectiveHp}
+                className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
+                value={
+                  hud.objectiveMode === "survive"
+                    ? hud.objectiveMaxHp - hud.objectiveHp
+                    : hud.objectiveHp
+                }
                 max={hud.objectiveMaxHp}
-                aria-label={`${hud.objectiveLabel} integrity`}
+                aria-label={`${hud.objectiveLabel} status`}
               />
             </div>
 
@@ -491,7 +543,7 @@ export function BattleModal({
             width={BATTLE_WORLD_WIDTH}
             height={BATTLE_WORLD_HEIGHT}
             className={`battle-canvas ${tapMoveMode ? "is-tap-move" : ""}`}
-            aria-label="Tactical battlefield map of Pelennor Fields"
+            aria-label={`Tactical battlefield map of ${scenario.title}`}
             onContextMenu={(e) => e.preventDefault()}
             onPointerDown={handleCanvasPointerDown}
             onPointerMove={handleCanvasPointerMove}
@@ -521,21 +573,22 @@ export function BattleModal({
                 <div className="battle-counter-strip">
                   <div className="battle-counter-item">
                     <strong>Cavalry ▸ Archers</strong>
-                    <span>Rohirrim charges shatter Orc &amp; Haradrim bow lines.</span>
+                    <span>Swift flank charges shatter bow and skirmisher lines.</span>
                   </div>
                   <div className="battle-counter-item">
                     <strong>Infantry ▸ Hold Line</strong>
-                    <span>Gondor Guard shield walls brace against cavalry &amp; guard the Gate.</span>
+                    <span>Infantry shield walls brace against cavalry &amp; anchor the field.</span>
                   </div>
                   <div className="battle-counter-item">
-                    <strong>Archers ▸ Trolls</strong>
-                    <span>Focused arrow volleys bring down heavy Olog-hai Trolls quickly.</span>
+                    <strong>Archers ▸ Heavy Shock</strong>
+                    <span>Focused volleys bring down heavy trolls, ents, and siege guards fast.</span>
                   </div>
                 </div>
 
                 <p className="battle-controls-note">
                   Left-click or drag-box to select companies · Right-click (or toggle Tap-Move) to move ·
-                  Click an enemy to focus fire · <strong>Space</strong> pauses while issuing orders.
+                  Click an enemy{scenario.objective.mode === "assault" ? " or Shadow stronghold" : ""} to
+                  attack · <strong>Space</strong> pauses while issuing orders.
                 </p>
 
                 <div className="battle-overlay-actions">
@@ -557,7 +610,7 @@ export function BattleModal({
                 aria-label="Battle outcome chronicle"
               >
                 <p className="drawer-eyebrow">
-                  {hud.phase === "victory" ? "Victory of the Free Peoples" : "Defeat at the Gate"}
+                  {hud.phase === "victory" ? "Victory of the Free Peoples" : "The Shadow Prevails"}
                 </p>
                 <h3 className="battle-overlay-title">
                   {hud.phase === "victory" ? scenario.victoryTitle : scenario.defeatTitle}
@@ -574,7 +627,9 @@ export function BattleModal({
                   <div>
                     <dt>{hud.objectiveLabel}</dt>
                     <dd>
-                      {hud.objectiveHp} / {hud.objectiveMaxHp} HP
+                      {hud.objectiveMode === "survive"
+                        ? `${formatClock(hud.objectiveHp)} remaining`
+                        : `${hud.objectiveHp} / ${hud.objectiveMaxHp} HP`}
                     </dd>
                   </div>
                   <div>

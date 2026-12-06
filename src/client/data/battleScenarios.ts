@@ -160,48 +160,13 @@ export const PELENNOR_SCENARIO: BattleScenario = {
   terrain: {
     theme: "meadow",
     waterPolys: [
-      [
-        { x: 960, y: 0 },
-        { x: 912, y: 0 },
-        { x: 894, y: 120 },
-        { x: 904, y: 248 },
-        { x: 892, y: 380 },
-        { x: 916, y: 560 },
-        { x: 960, y: 560 },
-      ],
+      [{ x: 960, y: 0 }, { x: 912, y: 0 }, { x: 894, y: 120 }, { x: 904, y: 248 }, { x: 892, y: 380 }, { x: 916, y: 560 }, { x: 960, y: 560 }],
     ],
     wallArcs: [
-      {
-        fill: "west",
-        points: [
-          { x: 34, y: 20 },
-          { x: 66, y: 112 },
-          { x: 86, y: 242 },
-          { x: 86, y: 318 },
-          { x: 66, y: 448 },
-          { x: 34, y: 540 },
-        ],
-      },
-      {
-        dashed: true,
-        points: [
-          { x: 540, y: 36 },
-          { x: 585, y: 155 },
-          { x: 602, y: 278 },
-          { x: 584, y: 405 },
-          { x: 542, y: 525 },
-        ],
-      },
+      { fill: "west", points: [{ x: 34, y: 20 }, { x: 66, y: 112 }, { x: 86, y: 242 }, { x: 86, y: 318 }, { x: 66, y: 448 }, { x: 34, y: 540 }] },
+      { dashed: true, points: [{ x: 540, y: 36 }, { x: 585, y: 155 }, { x: 602, y: 278 }, { x: 584, y: 405 }, { x: 542, y: 525 }] },
     ],
-    roads: [
-      [
-        { x: 86, y: 280 },
-        { x: 265, y: 280 },
-        { x: 465, y: 274 },
-        { x: 690, y: 282 },
-        { x: 896, y: 280 },
-      ],
-    ],
+    roads: [[{ x: 86, y: 280 }, { x: 265, y: 280 }, { x: 465, y: 274 }, { x: 690, y: 282 }, { x: 896, y: 280 }]],
     contours: [
       [{ x: 280, y: 88 }, { x: 340, y: 72 }, { x: 410, y: 84 }, { x: 458, y: 108 }],
       [{ x: 315, y: 468 }, { x: 382, y: 446 }, { x: 448, y: 454 }, { x: 492, y: 478 }],
@@ -217,7 +182,422 @@ export const PELENNOR_SCENARIO: BattleScenario = {
   },
 };
 
-export const BATTLE_SCENARIOS: BattleScenario[] = [PELENNOR_SCENARIO];
+export const BATTLE_SCENARIOS: BattleScenario[] = [
+  {
+    id: "battle-azanulbizar",
+    battleId: "battle-azanulbizar",
+    title: "Battle of Azanulbizar",
+    dateLabel: "T.A. 2799",
+    theater: "Dimrill Dale before Moria's East Gate",
+    briefing:
+      "At the climax of the War of the Dwarves and Orcs, lead Durin's Houses across Dimrill Dale to shatter Azog's garrison and break the East Gate of Khazad-dûm before Dáin Ironfoot charges from the south.",
+    victoryTitle: "Azog Falls Before the Gate",
+    victoryEpilogue:
+      "Dáin Ironfoot slew Azog upon the steps of Moria while Thorin earned the name Oakenshield—breaking the Orcs of the Misty Mountains for generations.",
+    defeatTitle: "Repulsed in Dimrill Dale",
+    defeatEpilogue:
+      "Azog's dark host drove the Seven Houses back toward Mirrormere. Rally the Longbeards and storm the East Gate anew.",
+    bounds: { minX: 112, maxX: 904, minY: 36, maxY: 524 },
+    objective: { mode: "assault", label: "Moria East Gate", x: 88, y: 280, radius: 32, maxHp: 260 },
+    phase2TriggerSec: 18,
+    phase2EarlyKillSec: 10,
+    phase2Banner: "Dáin Ironfoot's Iron Hills march up from the south as Azog's Troll Guard sallies!",
+    abilityOverrides: {
+      horn: { label: "Baruk Khazâd!", description: "+35% speed & attack damage for all Dwarven companies for 6s.", banner: "Baruk Khazâd! Khazâd ai-mênu!" },
+      "shield-wall": { label: "Oakenshield", description: "Braces Dwarven ranks (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Oakenshield! Hold the stone of Dimrill Dale!" },
+    },
+    startingCompanies: [
+      { id: "dwarven-vanguard-1", name: "Dwarven Vanguard I", shortName: "Dwarves I", side: "free", faction: "dwarves", archetype: "infantry", x: 640, y: 205, facing: Math.PI },
+      { id: "dwarven-vanguard-2", name: "Dwarven Vanguard II", shortName: "Dwarves II", side: "free", faction: "dwarves", archetype: "infantry", x: 640, y: 355, facing: Math.PI },
+      { id: "longbeard-axes", name: "Longbeard Axes", shortName: "Longbeards", side: "free", faction: "dwarves", archetype: "heavy", x: 705, y: 280, facing: Math.PI, soldiers: 4, hpScale: 0.9 },
+      { id: "moria-orcs-a", name: "Moria Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", x: 265, y: 205, facing: 0, hpScale: 0.85 },
+      { id: "moria-orcs-b", name: "Moria Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", x: 265, y: 355, facing: 0, hpScale: 0.85 },
+      { id: "moria-archers-a", name: "Gundabad Bows", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 185, y: 280, facing: 0, hpScale: 0.85 },
+    ],
+    phase2Companies: [
+      { id: "dain-iron-hills", name: "Dáin's Iron Hills", shortName: "Dáin", side: "free", faction: "dwarves", archetype: "infantry", x: 430, y: 505, facing: -Math.PI * 0.75, hpScale: 1.15, initialTarget: { x: 240, y: 330 } },
+      { id: "thorin-oakenshield", name: "Thorin's Banner", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "heavy", x: 560, y: 505, facing: -Math.PI * 0.75, soldiers: 3, hpScale: 0.9, initialTarget: { x: 220, y: 250 } },
+      { id: "azog-troll-guard", name: "Azog's Troll Guard", shortName: "Azog Guard", side: "shadow", faction: "shadow", archetype: "heavy", x: 145, y: 278, facing: 0, hpScale: 0.95 },
+      { id: "azog-reserves", name: "East-Gate Orcs", shortName: "Gate Orcs", side: "shadow", faction: "shadow", archetype: "infantry", x: 145, y: 155, facing: 0, hpScale: 0.85 },
+    ],
+    terrain: {
+      theme: "mountain",
+      waterPolys: [[{ x: 640, y: 560 }, { x: 690, y: 470 }, { x: 785, y: 442 }, { x: 890, y: 482 }, { x: 930, y: 560 }]],
+      wallArcs: [{ fill: "west", points: [{ x: 48, y: 18 }, { x: 76, y: 130 }, { x: 88, y: 244 }, { x: 88, y: 316 }, { x: 76, y: 430 }, { x: 48, y: 542 }] }],
+      roads: [[{ x: 88, y: 280 }, { x: 340, y: 282 }, { x: 620, y: 274 }, { x: 880, y: 280 }]],
+      contours: [
+        [{ x: 220, y: 86 }, { x: 310, y: 66 }, { x: 405, y: 88 }],
+        [{ x: 225, y: 474 }, { x: 325, y: 492 }, { x: 420, y: 468 }],
+      ],
+      labels: [
+        { text: "KHAZAD-DÛM", x: 42, y: 74 },
+        { text: "DIMRILL DALE", x: 475, y: 46 },
+        { text: "MIRRORMERE", x: 785, y: 512, tone: "water" },
+      ],
+    },
+  },
+  {
+    id: "battle-five-armies",
+    battleId: "battle-five-armies",
+    title: "Battle of Five Armies",
+    dateLabel: "November T.A. 2941",
+    theater: "Ravenhill & the Valley of Dale",
+    briefing:
+      "Bolg's Goblin and Warg legions pour down from Mount Gundabad. Hold the Ravenhill spur with Elves of Mirkwood, Men of Dale, and Dáin's Dwarves until Thorin's sally and the Great Eagles turn the tide.",
+    victoryTitle: "The Skies Clear Over Erebor",
+    victoryEpilogue:
+      "Out of the northern clouds swept the Great Eagles as Beorn and Thorin's sally shattered Bolg's bodyguard, securing Dale and the Lonely Mountain.",
+    defeatTitle: "Ravenhill Overrun",
+    defeatEpilogue:
+      "Wargs and Mountain Goblins broke the spur above Dale. Reunite Elves, Men, and Dwarves to hold the Mountain.",
+    bounds: { minX: 112, maxX: 894, minY: 36, maxY: 524 },
+    objective: { mode: "defend", label: "Ravenhill Spur", x: 108, y: 280, radius: 28, maxHp: 280 },
+    phase2TriggerSec: 20,
+    phase2EarlyKillSec: 11,
+    phase2Banner: "Thorin Oakenshield sallies from Erebor while the Great Eagles stoop from the north!",
+    abilityOverrides: {
+      horn: { label: "King Under Mountain", description: "+35% speed & attack damage for all allied bands for 6s.", banner: "To the King! Elves, Men, and Dwarves charge together!" },
+      "shield-wall": { label: "Dale & Elf-Hedge", description: "Braces defensive lines (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold Ravenhill Spur! Not one step back!" },
+    },
+    startingCompanies: [
+      { id: "woodland-elves", name: "Woodland Elves", shortName: "Elf Bows", side: "free", faction: "elves", archetype: "archers", x: 210, y: 195, facing: 0, hpScale: 1.15 },
+      { id: "men-of-dale", name: "Men of Dale", shortName: "Dale Guard", side: "free", faction: "free-peoples", archetype: "infantry", x: 270, y: 345, facing: 0, hpScale: 1.2 },
+      { id: "iron-hills-guard", name: "Dwarven Guard", shortName: "Dwarf Guard", side: "free", faction: "dwarves", archetype: "heavy", x: 280, y: 225, facing: 0, soldiers: 4, hpScale: 0.9 },
+      { id: "gundabad-goblins", name: "Misty Goblins", shortName: "Goblins", side: "shadow", faction: "shadow", archetype: "infantry", x: 565, y: 205, facing: Math.PI, hpScale: 1.05 },
+      { id: "gundabad-wargs", name: "Warg Riders", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", x: 585, y: 365, facing: Math.PI, hpScale: 1.05 },
+      { id: "goblin-trackers", name: "Goblin Archers", shortName: "Goblin Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 690, y: 278, facing: Math.PI, hpScale: 1.0 },
+    ],
+    phase2Companies: [
+      { id: "thorin-sally", name: "Thorin's Sally", shortName: "Thorin", side: "free", faction: "dwarves", archetype: "cavalry", x: 135, y: 280, facing: 0, soldiers: 5, hpScale: 0.9, initialTarget: { x: 465, y: 278 } },
+      { id: "great-eagles-five", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", x: 440, y: 52, facing: Math.PI / 2, soldiers: 4, hpScale: 0.95, initialTarget: { x: 585, y: 235 } },
+      { id: "bolg-bodyguard", name: "Bolg's Bodyguard", shortName: "Bolg Guard", side: "shadow", faction: "shadow", archetype: "heavy", x: 845, y: 270, facing: Math.PI, hpScale: 1.25 },
+      { id: "bolg-warg-pack", name: "Northern Wargs", shortName: "Warg Pack", side: "shadow", faction: "shadow", archetype: "cavalry", x: 845, y: 405, facing: Math.PI, hpScale: 1.1 },
+    ],
+    terrain: {
+      theme: "mountain",
+      waterPolys: [[{ x: 760, y: 560 }, { x: 830, y: 495 }, { x: 960, y: 465 }, { x: 960, y: 560 }]],
+      wallArcs: [{ fill: "west", points: [{ x: 42, y: 20 }, { x: 84, y: 150 }, { x: 108, y: 280 }, { x: 84, y: 410 }, { x: 42, y: 540 }] }],
+      roads: [[{ x: 108, y: 280 }, { x: 380, y: 310 }, { x: 640, y: 360 }, { x: 860, y: 470 }]],
+      contours: [
+        [{ x: 310, y: 92 }, { x: 390, y: 74 }, { x: 468, y: 102 }],
+        [{ x: 520, y: 448 }, { x: 615, y: 424 }, { x: 695, y: 446 }],
+      ],
+      labels: [
+        { text: "EREBOR SPUR", x: 54, y: 74 },
+        { text: "VALE OF DALE", x: 480, y: 46 },
+        { text: "RIVER RUNNING", x: 878, y: 530, tone: "water" },
+      ],
+    },
+  },
+  {
+    id: "skirmish-weathertop",
+    battleId: "skirmish-weathertop",
+    title: "Skirmish at Weathertop",
+    dateLabel: "October 6, T.A. 3018",
+    theater: "Watchtower Ring of Amon Sûl",
+    briefing:
+      "Five Black Riders close around the hilltop ruins of Amon Sûl in the dead of night. Keep Aragorn, the Hobbits, and the firebrand circle alive for 45 seconds until the Nazgûl recoil from flame and Elbereth's name.",
+    victoryTitle: "Driven Back Into the Dark",
+    victoryEpilogue:
+      "Leaping forward with blazing brands in both hands, Strider drove the Witch-king's company back down the Weather Hills before daybreak.",
+    defeatTitle: "Overwhelmed on Amon Sûl",
+    defeatEpilogue:
+      "The Ringwraiths closed the dell and claimed the Ring before dawn. Keep your firebrands moving and guard the Hobbit watch.",
+    bounds: { minX: 54, maxX: 906, minY: 42, maxY: 518 },
+    objective: { mode: "survive", label: "Hold Dell", x: 480, y: 280, radius: 42, surviveSec: 45 },
+    phase2TriggerSec: 24,
+    phase2EarlyKillSec: 16,
+    phase2Banner: "The Witch-king and his Ringwraiths converge from all sides in the dark!",
+    abilityOverrides: {
+      horn: { label: "Firebrands", description: "+35% speed & attack damage as blazing brands scatter the shadow for 6s.", banner: "Firebrands ablaze! Aragorn strikes with flame!" },
+      "shield-wall": { label: "Stand Fast", description: "Braces the watch-ring (-45% dmg on Infantry, -25% on others) for 6s.", banner: "O Elbereth! Stand fast inside the stone ring!" },
+    },
+    startingCompanies: [
+      { id: "aragorn-strider", name: "Aragorn (Strider)", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "cavalry", x: 478, y: 245, facing: 0, soldiers: 2, hpScale: 1.75 },
+      { id: "hobbit-watch", name: "Hobbit Watch", shortName: "Hobbits", side: "free", faction: "free-peoples", archetype: "infantry", x: 450, y: 312, facing: Math.PI, soldiers: 4, hpScale: 1.3 },
+      { id: "firebrand-torches", name: "Firebrand Torches", shortName: "Torches", side: "free", faction: "free-peoples", archetype: "archers", x: 522, y: 306, facing: 0, soldiers: 5, hpScale: 1.35 },
+      { id: "nazgul-east", name: "Black Riders East", shortName: "Riders E.", side: "shadow", faction: "shadow", archetype: "infantry", x: 820, y: 180, facing: Math.PI, soldiers: 3, hpScale: 0.65 },
+      { id: "nazgul-west", name: "Black Riders West", shortName: "Riders W.", side: "shadow", faction: "shadow", archetype: "infantry", x: 140, y: 380, facing: 0, soldiers: 3, hpScale: 0.65 },
+    ],
+    phase2Companies: [
+      { id: "witch-king-sull", name: "The Witch-king", shortName: "Witch-king", side: "shadow", faction: "shadow", archetype: "heavy", x: 840, y: 280, facing: Math.PI, soldiers: 2, hpScale: 0.7 },
+      { id: "nazgul-north", name: "Shadow North", shortName: "Wraith N.", side: "shadow", faction: "shadow", archetype: "cavalry", x: 480, y: 60, facing: Math.PI / 2, soldiers: 3, hpScale: 0.65 },
+      { id: "nazgul-south", name: "Shadow South", shortName: "Wraith S.", side: "shadow", faction: "shadow", archetype: "cavalry", x: 480, y: 500, facing: -Math.PI / 2, soldiers: 3, hpScale: 0.65 },
+    ],
+    terrain: {
+      theme: "night",
+      wallArcs: [{ dashed: true, fill: "closed", points: [{ x: 425, y: 225 }, { x: 480, y: 205 }, { x: 535, y: 225 }, { x: 555, y: 280 }, { x: 535, y: 335 }, { x: 480, y: 355 }, { x: 425, y: 335 }, { x: 405, y: 280 }] }],
+      roads: [[{ x: 30, y: 485 }, { x: 360, y: 472 }, { x: 640, y: 480 }, { x: 930, y: 470 }]],
+      contours: [
+        [{ x: 325, y: 165 }, { x: 480, y: 120 }, { x: 635, y: 165 }],
+        [{ x: 325, y: 395 }, { x: 480, y: 440 }, { x: 635, y: 395 }],
+      ],
+      labels: [
+        { text: "AMON SÛL RUINS", x: 480, y: 112 },
+        { text: "GREAT EAST ROAD", x: 760, y: 458 },
+      ],
+    },
+  },
+  {
+    id: "breaking-fellowship",
+    battleId: "breaking-fellowship",
+    title: "Ambush at Amon Hen",
+    dateLabel: "February 26, T.A. 3019",
+    theater: "Parth Galen, West Shore of Anduin",
+    briefing:
+      "Saruman's Uruk-hai strike through the woods of Parth Galen while Frodo and Sam reach the Elven boats. Hold the eastern shore with Boromir, Aragorn, Legolas, and Gimli until the scouts are broken.",
+    victoryTitle: "The Boats Slip Safely East",
+    victoryEpilogue:
+      "Though the Fellowship fractured beneath the shadow of Amon Hen, the Uruk-hai were checked long enough for Frodo and Sam to cross the Great River toward Mordor.",
+    defeatTitle: "Parth Galen Fallen",
+    defeatEpilogue:
+      "Lurtz's pack swept down to the shingle and seized the boats. Keep Boromir and Legolas guarding the landing!",
+    bounds: { minX: 60, maxX: 842, minY: 36, maxY: 524 },
+    objective: { mode: "defend", label: "Anduin Boats", x: 860, y: 285, radius: 30, maxHp: 260 },
+    phase2TriggerSec: 18,
+    phase2EarlyKillSec: 10,
+    phase2Banner: "Lurtz's Uruk-hai Scouts and Bowmen burst from the western thickets!",
+    abilityOverrides: {
+      horn: { label: "Horn of Gondor", description: "+35% speed & attack damage as Boromir winds the Great Horn for 6s.", banner: "The Horn of Gondor echoes across Nen Hithoel!" },
+      "shield-wall": { label: "Stand of the Three", description: "Braces the Fellowship (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold the shore! Let none reach the boats!" },
+    },
+    startingCompanies: [
+      { id: "boromir-ward", name: "Boromir of Gondor", shortName: "Boromir", side: "free", faction: "gondor", archetype: "heavy", x: 675, y: 265, facing: Math.PI, soldiers: 2, hpScale: 1.15 },
+      { id: "aragorn-gimli", name: "Aragorn & Gimli", shortName: "Aragorn", side: "free", faction: "free-peoples", archetype: "infantry", x: 685, y: 360, facing: Math.PI, soldiers: 6, hpScale: 1.2 },
+      { id: "legolas-greenleaf", name: "Legolas Greenleaf", shortName: "Legolas", side: "free", faction: "elves", archetype: "archers", x: 755, y: 235, facing: Math.PI, soldiers: 5, hpScale: 1.2 },
+      { id: "uruk-raiders-1", name: "Isengard Raiders I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", x: 185, y: 190, facing: 0, hpScale: 0.85 },
+      { id: "uruk-raiders-2", name: "Isengard Raiders II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", x: 195, y: 380, facing: 0, hpScale: 0.85 },
+      { id: "uruk-trackers-a", name: "Uruk Trackers", shortName: "Trackers", side: "shadow", faction: "shadow", archetype: "archers", x: 125, y: 285, facing: 0, hpScale: 0.85 },
+    ],
+    phase2Companies: [
+      { id: "three-hunters-rally", name: "Rangers & Rohirrim Spy", shortName: "Rally", side: "free", faction: "free-peoples", archetype: "cavalry", x: 765, y: 80, facing: Math.PI * 0.75, soldiers: 4, hpScale: 0.9, initialTarget: { x: 460, y: 210 } },
+      { id: "lurtz-pack", name: "Lurtz's Champions", shortName: "Lurtz", side: "shadow", faction: "shadow", archetype: "heavy", x: 110, y: 280, facing: 0, hpScale: 0.9 },
+      { id: "ugluk-bowmen", name: "Uglúk's Bowmen", shortName: "Uruk Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 115, y: 150, facing: 0, hpScale: 0.85 },
+    ],
+    terrain: {
+      theme: "meadow",
+      waterPolys: [[{ x: 960, y: 0 }, { x: 878, y: 0 }, { x: 865, y: 140 }, { x: 872, y: 285 }, { x: 860, y: 420 }, { x: 885, y: 560 }, { x: 960, y: 560 }]],
+      wallArcs: [{ dashed: true, points: [{ x: 240, y: 130 }, { x: 278, y: 165 }, { x: 245, y: 205 }] }],
+      contours: [
+        [{ x: 140, y: 95 }, { x: 235, y: 120 }, { x: 310, y: 195 }],
+        [{ x: 340, y: 470 }, { x: 445, y: 435 }, { x: 560, y: 465 }],
+      ],
+      labels: [
+        { text: "AMON HEN", x: 220, y: 90 },
+        { text: "PARTH GALEN", x: 520, y: 46 },
+        { text: "NEN HITHOEL", x: 920, y: 170, rotate: Math.PI / 2, tone: "water" },
+      ],
+    },
+  },
+  {
+    id: "battle-helms-deep",
+    battleId: "battle-helms-deep",
+    title: "Battle of the Hornburg",
+    dateLabel: "March 3–4, T.A. 3019",
+    theater: "Helm's Deep & the Deeping Wall",
+    briefing:
+      "Through driving storm-rain, ten thousand Uruk-hai storm the Deeping Wall. Hold the breach with Rohirrim defenders and Lórien bowmen until Gandalf and Erkenbrand ride down the coomb at first light.",
+    victoryTitle: "First Light on the East",
+    victoryEpilogue:
+      "At dawn Théoden's horn sounded from the Hornburg as Gandalf and Erkenbrand charged into the valley, driving Saruman's host into the waiting Huorns.",
+    defeatTitle: "The Deeping Wall Breached",
+    defeatEpilogue:
+      "Isengard's berserkers broke through the Hornburg gate before dawn. Brace your infantry along the wall and focus archers on the heavy breachers.",
+    bounds: { minX: 112, maxX: 896, minY: 34, maxY: 526 },
+    objective: { mode: "defend", label: "Deeping Wall", x: 92, y: 280, radius: 32, maxHp: 320 },
+    phase2TriggerSec: 22,
+    phase2EarlyKillSec: 12,
+    phase2Banner: "Look to the East! Gandalf & Erkenbrand charge at dawn while Huorns close the coomb!",
+    abilityOverrides: {
+      horn: { label: "Horn of Helm", description: "+35% speed & attack damage for all defenders for 6s.", banner: "The Horn of Helm Hammerhand sounds in the Deep!" },
+      "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
+    },
+    startingCompanies: [
+      { id: "rohirrim-wall-1", name: "Rohirrim Wall Guard I", shortName: "Wall I", side: "free", faction: "rohan", archetype: "infantry", x: 235, y: 195, facing: 0 },
+      { id: "rohirrim-wall-2", name: "Rohirrim Wall Guard II", shortName: "Wall II", side: "free", faction: "rohan", archetype: "infantry", x: 235, y: 365, facing: 0 },
+      { id: "hornburg-bowmen", name: "Hornburg Bowmen", shortName: "Elven Bows", side: "free", faction: "elves", archetype: "archers", x: 158, y: 280, facing: 0 },
+      { id: "uruk-pikemen-1", name: "Uruk-hai Pikemen I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", x: 655, y: 195, facing: Math.PI, hpScale: 0.92 },
+      { id: "uruk-pikemen-2", name: "Uruk-hai Pikemen II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", x: 660, y: 365, facing: Math.PI, hpScale: 0.92 },
+      { id: "uruk-crossbows", name: "Isengard Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", x: 750, y: 280, facing: Math.PI, hpScale: 0.9 },
+    ],
+    phase2Companies: [
+      { id: "gandalf-erkenbrand", name: "Gandalf & Erkenbrand", shortName: "Gandalf", side: "free", faction: "rohan", archetype: "cavalry", x: 430, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 525, y: 235 } },
+      { id: "fangorn-huorns", name: "Huorn Wood", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "heavy", x: 720, y: 508, facing: -Math.PI / 2, soldiers: 4, hpScale: 0.9, initialTarget: { x: 625, y: 340 } },
+      { id: "uruk-berserkers", name: "Uruk Berserkers", shortName: "Berserkers", side: "shadow", faction: "shadow", archetype: "heavy", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
+      { id: "uruk-breachers", name: "Sapper Assault", shortName: "Breachers", side: "shadow", faction: "shadow", archetype: "infantry", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
+    ],
+    terrain: {
+      theme: "night",
+      waterPolys: [[{ x: 96, y: 340 }, { x: 420, y: 325 }, { x: 760, y: 350 }, { x: 960, y: 332 }, { x: 960, y: 358 }, { x: 760, y: 376 }, { x: 420, y: 350 }, { x: 96, y: 365 }]],
+      wallArcs: [
+        { fill: "west", points: [{ x: 34, y: 20 }, { x: 76, y: 135 }, { x: 92, y: 245 }, { x: 92, y: 315 }, { x: 76, y: 425 }, { x: 34, y: 540 }] },
+        { dashed: true, points: [{ x: 520, y: 36 }, { x: 558, y: 190 }, { x: 560, y: 370 }, { x: 522, y: 524 }] },
+      ],
+      roads: [[{ x: 92, y: 280 }, { x: 380, y: 278 }, { x: 760, y: 282 }, { x: 910, y: 280 }]],
+      contours: [
+        [{ x: 185, y: 76 }, { x: 325, y: 58 }, { x: 445, y: 82 }],
+        [{ x: 195, y: 486 }, { x: 335, y: 504 }, { x: 455, y: 478 }],
+      ],
+      labels: [
+        { text: "HORNBURG", x: 44, y: 74 },
+        { text: "DEEPING COOMB", x: 490, y: 44 },
+        { text: "HELM'S DIKE", x: 575, y: 520 },
+      ],
+    },
+  },
+  {
+    id: "destruction-isengard",
+    battleId: "destruction-isengard",
+    title: "Last March of the Ents",
+    dateLabel: "March 2–3, T.A. 3019",
+    theater: "Ring of Isengard & Nan Curunír",
+    briefing:
+      "Treebeard and the awakened shepherds of Fangorn descend upon Orthanc. Smash Saruman's garrison and breach the Ring of Isengard as the Ents break the dams of the River Isen.",
+    victoryTitle: "The Furnaces of Orthanc Drowned",
+    victoryEpilogue:
+      "Torn masonry tumbled into swirling floodwaters as the River Isen flooded the pits of Isengard, trapping Saruman inside black Orthanc.",
+    defeatTitle: "Check Before the Ring",
+    defeatEpilogue:
+      "Saruman's crossbows and fire-pits drove the Ents back toward Fangorn. Lead with Huorn infantry and break the Ring before Orthanc!",
+    bounds: { minX: 48, maxX: 878, minY: 36, maxY: 524 },
+    objective: { mode: "assault", label: "Ring of Isengard", x: 782, y: 280, radius: 38, maxHp: 280 },
+    phase2TriggerSec: 18,
+    phase2EarlyKillSec: 10,
+    phase2Banner: "The Ents break the dams! White waters of the Isen surge through Nan Curunír!",
+    abilityOverrides: {
+      horn: { label: "Ent-draught", description: "+35% speed & attack damage for Ents & Huorns for 6s.", banner: "Hoom, hom! To Isengard with doom!" },
+      "shield-wall": { label: "Iron Bark", description: "Hardens bark & root (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Iron Bark! Endure Saruman's fire and bolts!" },
+    },
+    startingCompanies: [
+      { id: "treebeard-quickbeam", name: "Treebeard & Quickbeam", shortName: "Ents", side: "free", faction: "free-peoples", archetype: "heavy", x: 255, y: 235, facing: 0, soldiers: 4, hpScale: 1.2 },
+      { id: "huorn-grove", name: "Huorn Grove", shortName: "Huorns", side: "free", faction: "free-peoples", archetype: "infantry", x: 245, y: 355, facing: 0, hpScale: 1.15 },
+      { id: "ent-stone-hurlers", name: "Stone-Hurlers", shortName: "Stones", side: "free", faction: "free-peoples", archetype: "archers", x: 165, y: 285, facing: 0, soldiers: 5, hpScale: 1.15 },
+      { id: "isengard-orcs", name: "Isengard Garrison", shortName: "Orcs", side: "shadow", faction: "shadow", archetype: "infantry", x: 615, y: 205, facing: Math.PI, hpScale: 0.88 },
+      { id: "dunland-raiders", name: "Dunland Guard", shortName: "Dunlendings", side: "shadow", faction: "shadow", archetype: "infantry", x: 615, y: 355, facing: Math.PI, hpScale: 0.88 },
+      { id: "orthanc-crossbows", name: "Orthanc Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", x: 705, y: 280, facing: Math.PI, hpScale: 0.85 },
+    ],
+    phase2Companies: [
+      { id: "isen-flood-ents", name: "River Isen Surge", shortName: "Flood Ents", side: "free", faction: "free-peoples", archetype: "heavy", x: 460, y: 50, facing: Math.PI / 2, soldiers: 3, hpScale: 1.0, initialTarget: { x: 635, y: 255 } },
+      { id: "saruman-wargs", name: "Isengard Warg Pack", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", x: 835, y: 470, facing: -Math.PI * 0.75, hpScale: 0.85 },
+    ],
+    terrain: {
+      theme: "flood",
+      waterPolys: [[{ x: 465, y: 0 }, { x: 505, y: 0 }, { x: 492, y: 240 }, { x: 515, y: 560 }, { x: 472, y: 560 }, { x: 458, y: 250 }]],
+      wallArcs: [{ fill: "closed", points: [{ x: 710, y: 215 }, { x: 782, y: 185 }, { x: 855, y: 215 }, { x: 882, y: 280 }, { x: 855, y: 345 }, { x: 782, y: 375 }, { x: 710, y: 345 }, { x: 682, y: 280 }] }],
+      roads: [[{ x: 120, y: 280 }, { x: 480, y: 280 }, { x: 782, y: 280 }]],
+      contours: [[{ x: 120, y: 110 }, { x: 240, y: 80 }, { x: 340, y: 118 }]],
+      labels: [
+        { text: "FANGORN APPROACH", x: 170, y: 48 },
+        { text: "RIVER ISEN", x: 440, y: 95, rotate: Math.PI / 2, tone: "water" },
+        { text: "ORTHANC", x: 782, y: 405 },
+      ],
+    },
+  },
+  {
+    id: "fall-osgiliath",
+    battleId: "fall-osgiliath",
+    title: "Fall of Osgiliath",
+    dateLabel: "March 11–12, T.A. 3019",
+    theater: "Ruined Bridges of the Anduin",
+    briefing:
+      "Morgul legions cross the River Anduin under cover of darkness. Hold the ruined West Bank for 50 seconds with Faramir's Rangers and Gondor's garrison while covering the retreat toward Minas Tirith.",
+    victoryTitle: "Ordered Retreat to the Causeway",
+    victoryEpilogue:
+      "Faramir's Rangers bled the vanguard across every broken arch before drawing back in good order toward the Rammas Echor.",
+    defeatTitle: "Shattered on the West Bank",
+    defeatEpilogue:
+      "Morgul rafts and Haradrim bowmen overwhelmed the shattered piers before the garrison could withdraw.",
+    bounds: { minX: 60, maxX: 896, minY: 36, maxY: 524 },
+    objective: { mode: "survive", label: "West Bank", x: 220, y: 280, radius: 34, surviveSec: 50 },
+    phase2TriggerSec: 25,
+    phase2EarlyKillSec: 16,
+    phase2Banner: "Morgul rafts swarm ashore with Haradrim bowmen and a Siege Troll!",
+    abilityOverrides: {
+      horn: { label: "Ithilien Volley", description: "+35% speed & attack damage for Faramir's garrison for 6s.", banner: "Loose! Hold the broken quays!" },
+      "shield-wall": { label: "Hold the Ruins", description: "Braces defenders in stone cover (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Stand to the ruined arches!" },
+    },
+    startingCompanies: [
+      { id: "osgiliath-guard-1", name: "Osgiliath Garrison I", shortName: "Garrison I", side: "free", faction: "gondor", archetype: "infantry", x: 300, y: 205, facing: 0, hpScale: 1.75 },
+      { id: "osgiliath-guard-2", name: "Osgiliath Garrison II", shortName: "Garrison II", side: "free", faction: "gondor", archetype: "infantry", x: 300, y: 355, facing: 0, hpScale: 1.75 },
+      { id: "faramir-rangers", name: "Faramir's Rangers", shortName: "Faramir", side: "free", faction: "gondor", archetype: "archers", x: 185, y: 280, facing: 0, hpScale: 1.65 },
+      { id: "morgul-rafts-1", name: "Morgul Vanguard I", shortName: "Morgul I", side: "shadow", faction: "shadow", archetype: "infantry", x: 690, y: 205, facing: Math.PI, hpScale: 0.65 },
+      { id: "morgul-rafts-2", name: "Morgul Vanguard II", shortName: "Morgul II", side: "shadow", faction: "shadow", archetype: "infantry", x: 690, y: 355, facing: Math.PI, hpScale: 0.65 },
+      { id: "morgul-skirmishers", name: "Morgul Skirmishers", shortName: "Skirmish", side: "shadow", faction: "shadow", archetype: "archers", x: 765, y: 280, facing: Math.PI, hpScale: 0.7 },
+    ],
+    phase2Companies: [
+      { id: "haradrim-osgiliath", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 838, y: 405, facing: Math.PI, hpScale: 0.65 },
+      { id: "gothmog-troll", name: "Morgul Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", x: 838, y: 278, facing: Math.PI, hpScale: 0.68 },
+      { id: "morgul-assault", name: "Morgul Assault", shortName: "Assault", side: "shadow", faction: "shadow", archetype: "infantry", x: 838, y: 155, facing: Math.PI, hpScale: 0.65 },
+    ],
+    terrain: {
+      theme: "night",
+      waterPolys: [[{ x: 520, y: 0 }, { x: 615, y: 0 }, { x: 600, y: 220 }, { x: 625, y: 380 }, { x: 595, y: 560 }, { x: 505, y: 560 }, { x: 532, y: 320 }]],
+      wallArcs: [
+        { dashed: true, points: [{ x: 220, y: 90 }, { x: 265, y: 165 }, { x: 255, y: 385 }, { x: 215, y: 470 }] },
+        { dashed: true, points: [{ x: 705, y: 100 }, { x: 680, y: 210 }, { x: 690, y: 370 }, { x: 720, y: 465 }] },
+      ],
+      roads: [[{ x: 40, y: 280 }, { x: 515, y: 280 }], [{ x: 615, y: 280 }, { x: 920, y: 280 }]],
+      labels: [
+        { text: "WEST OSGILIATH", x: 220, y: 48 },
+        { text: "RIVER ANDUIN", x: 566, y: 165, rotate: Math.PI / 2, tone: "water" },
+        { text: "EAST BANK", x: 775, y: 48 },
+      ],
+    },
+  },
+  PELENNOR_SCENARIO,
+  {
+    id: "battle-morannon",
+    battleId: "battle-morannon",
+    title: "Battle of the Morannon",
+    dateLabel: "March 25, T.A. 3019",
+    theater: "Slag-hills before the Black Gate",
+    briefing:
+      "Outnumbered before the Teeth of Mordor, hold the Slag-hills for 55 seconds so Sauron's Eye stays fixed upon your banners while Frodo and Sam reach the Cracks of Doom.",
+    victoryTitle: "The Ring Perishes in Fire",
+    victoryEpilogue:
+      "Just as the Nazgûl stooped and Olog-hai pressed the twin rings, Mount Doom thundered—the Black Gate collapsed, and the Great Eagles soared south toward Orodruin.",
+    defeatTitle: "The Captains of the West Fall",
+    defeatEpilogue:
+      "Mordor's endless legions broke the twin hills before Frodo could reach Sammath Naur. Rally Éomer's riders and shield the Rangers!",
+    bounds: { minX: 48, maxX: 850, minY: 36, maxY: 524 },
+    objective: { mode: "survive", label: "Slag-hills Stand", x: 265, y: 280, radius: 42, surviveSec: 55 },
+    phase2TriggerSec: 26,
+    phase2EarlyKillSec: 16,
+    phase2Banner: "The Eagles are coming! Gwaihir dives from the north as Olog-hai Trolls encircle the hills!",
+    abilityOverrides: {
+      horn: { label: "For Frodo!", description: "+35% speed & attack damage for the Men of the West for 6s.", banner: "For Frodo! Hold Sauron's gaze upon the Gate!" },
+      "shield-wall": { label: "Twin Rings", description: "Braces the Captains' circles (-45% dmg on Infantry, -25% on others) for 6s.", banner: "Stand firm upon the Slag-hills!" },
+    },
+    startingCompanies: [
+      { id: "gondor-host-m", name: "Host of Gondor", shortName: "Gondor", side: "free", faction: "gondor", archetype: "infantry", x: 320, y: 230, facing: 0, hpScale: 1.7 },
+      { id: "ithilien-rangers-m", name: "Rangers & Archers", shortName: "Rangers", side: "free", faction: "gondor", archetype: "archers", x: 205, y: 280, facing: 0, hpScale: 1.65 },
+      { id: "eomer-riders-m", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", x: 320, y: 355, facing: 0, hpScale: 1.6 },
+      { id: "morannon-orcs-1", name: "Morannon Guard I", shortName: "Mordor I", side: "shadow", faction: "shadow", archetype: "infantry", x: 665, y: 195, facing: Math.PI, hpScale: 0.68 },
+      { id: "morannon-orcs-2", name: "Morannon Guard II", shortName: "Mordor II", side: "shadow", faction: "shadow", archetype: "infantry", x: 665, y: 365, facing: Math.PI, hpScale: 0.68 },
+      { id: "easterling-bows", name: "Easterling Bowmen", shortName: "Rhûn Bows", side: "shadow", faction: "shadow", archetype: "archers", x: 750, y: 280, facing: Math.PI, hpScale: 0.68 },
+    ],
+    phase2Companies: [
+      { id: "great-eagles-morannon", name: "Great Eagles", shortName: "Eagles", side: "free", faction: "free-peoples", archetype: "cavalry", x: 465, y: 50, facing: Math.PI / 2, soldiers: 5, hpScale: 1.3, initialTarget: { x: 560, y: 260 } },
+      { id: "morannon-trolls", name: "Olog-hai Trolls", shortName: "Olog-hai", side: "shadow", faction: "shadow", archetype: "heavy", x: 825, y: 278, facing: Math.PI, hpScale: 0.72 },
+      { id: "morgul-north", name: "Black Gate Flank N.", shortName: "Flank N.", side: "shadow", faction: "shadow", archetype: "infantry", x: 815, y: 120, facing: Math.PI, hpScale: 0.66 },
+      { id: "morgul-south", name: "Black Gate Flank S.", shortName: "Flank S.", side: "shadow", faction: "shadow", archetype: "infantry", x: 815, y: 440, facing: Math.PI, hpScale: 0.66 },
+    ],
+    terrain: {
+      theme: "ash",
+      wallArcs: [{ fill: "east", points: [{ x: 920, y: 18 }, { x: 882, y: 140 }, { x: 862, y: 280 }, { x: 882, y: 420 }, { x: 920, y: 542 }] }],
+      roads: [[{ x: 60, y: 280 }, { x: 460, y: 280 }, { x: 865, y: 280 }]],
+      contours: [
+        [{ x: 185, y: 205 }, { x: 265, y: 175 }, { x: 350, y: 205 }],
+        [{ x: 185, y: 355 }, { x: 265, y: 385 }, { x: 350, y: 355 }],
+      ],
+      labels: [
+        { text: "SLAG-HILLS", x: 265, y: 158 },
+        { text: "BLACK GATE", x: 912, y: 72 },
+        { text: "DAGORLAD", x: 520, y: 46 },
+      ],
+    },
+  },
+];
 
 export const BATTLE_SCENARIO_BY_ID = new Map<string, BattleScenario>(
   BATTLE_SCENARIOS.map((scenario) => [scenario.battleId, scenario]),

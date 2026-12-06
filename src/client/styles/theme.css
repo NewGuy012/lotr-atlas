@@ -3088,6 +3088,25 @@ input {
   color: var(--ink-dark);
 }
 
+.battle-title-switcher-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.battle-switcher {
+  max-width: 240px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border-ink);
+  background: rgba(255, 250, 238, 0.85);
+  color: var(--ink-dark);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
 .battle-metrics {
   display: flex;
   align-items: center;
@@ -3134,6 +3153,14 @@ input {
 
 .battle-gate-progress::-webkit-progress-value {
   background: linear-gradient(90deg, #4b7d39 0%, #7ba34f 100%);
+}
+
+.battle-gate-progress.is-assault {
+  accent-color: #9c2820;
+}
+
+.battle-gate-progress.is-assault::-webkit-progress-value {
+  background: linear-gradient(90deg, #8f241d 0%, #c6392d 100%);
 }
 
 .battle-forces-pill {
@@ -3451,6 +3478,18 @@ input {
 
 .battle-squad-chip.is-gondor {
   border-left: 3px solid #264d6e;
+}
+
+.battle-squad-chip.is-elves {
+  border-left: 3px solid #2d6a6b;
+}
+
+.battle-squad-chip.is-dwarves {
+  border-left: 3px solid #8a5a2b;
+}
+
+.battle-squad-chip.is-free-peoples {
+  border-left: 3px solid #8b6914;
 }
 
 .battle-squad-chip.is-selected {

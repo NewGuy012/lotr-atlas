@@ -1541,6 +1541,7 @@ export function App() {
       <BattleModal
         open={Boolean(activeBattleId)}
         battleId={activeBattleId}
+        onSelectBattle={setActiveBattleId}
         onPlaySfx={(kind) => audioRef.current?.playSfx(kind)}
         onClose={() => setActiveBattleId(null)}
       />
