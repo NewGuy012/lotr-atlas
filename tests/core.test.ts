@@ -5,6 +5,7 @@ import { App } from "../src/client/App.tsx";
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
+import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import {
@@ -67,7 +68,13 @@ import {
   isChoiceAvailable,
   resolveQuestChoice,
 } from "../src/client/data/quest.ts";
-import type { QuestFlag } from "../src/client/data/types.ts";
+import {
+  GOLLUM_RIDDLES,
+  checkDurinAnswer,
+  checkGollumRiddleAnswer,
+} from "../src/client/data/riddles.ts";
+import { MiddleEarthAudioEngine, computeZoneWeights } from "../src/client/lib/audio.ts";
+import type { QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { buildCsp, getSecurityHeaders } from "../src/security.ts";
 import worker from "../src/worker/index.ts";
 
@@ -391,6 +398,60 @@ describe("UI render integrity", () => {
     );
     expect(endingHtml).toContain("The Pity of Bilbo");
     expect(endingHtml).not.toContain(' style="');
+
+    for (const puzzleId of ["doors-of-durin", "riddles-in-the-dark"] as const) {
+      const riddleHtml = renderToStaticMarkup(
+        createElement(RiddleModal, {
+          open: true,
+          puzzleId,
+          solvedPuzzles: new Set<RiddlePuzzleId>(),
+          onSwitchPuzzle: noop,
+          onSolvePuzzle: noop,
+          onWrongAttempt: noop,
+          onClose: noop,
+        }),
+      );
+      expect(riddleHtml).toContain("riddle-dialog");
+      expect(riddleHtml).not.toContain(' style="');
+    }
+  });
+});
+
+describe("Riddles, Doors of Durin & procedural audio weights", () => {
+  test("Doors of Durin accepts Mellon and provides contextual Gandalf feedback", () => {
+    expect(checkDurinAnswer("mellon").solved).toBe(true);
+    expect(checkDurinAnswer("  MELLON! ").solved).toBe(true);
+    expect(checkDurinAnswer("Pedo mellon a minno").solved).toBe(true);
+
+    const literal = checkDurinAnswer("friend");
+    expect(literal.solved).toBe(false);
+    expect(literal.reply).toContain("Sindarin");
+
+    expect(checkDurinAnswer("").solved).toBe(false);
+  });
+
+  test("Riddles in the Dark validate canonical answers across all 5 riddles", () => {
+    const expected = ["Mountain", "wind", "Darkness", "Fish", "time"];
+    expect(GOLLUM_RIDDLES.length).toBe(expected.length);
+    expected.forEach((ans, idx) => {
+      expect(checkGollumRiddleAnswer(idx, ans).correct).toBe(true);
+      expect(checkGollumRiddleAnswer(idx, "gondor").correct).toBe(false);
+    });
+  });
+
+  test("Audio engine remains inert while disabled and computes regional zone weights", () => {
+    const engine = new MiddleEarthAudioEngine();
+    expect(engine.isEnabled()).toBe(false);
+    engine.playSfx("beacon", 0);
+
+    const rivendellWeights = computeZoneWeights({ x: 725, y: 332 });
+    expect(rivendellWeights.elven).toBeGreaterThan(0.8);
+    expect(rivendellWeights.mordor).toBe(0);
+
+    const mordorWeights = computeZoneWeights({ x: 1185, y: 736 });
+    expect(mordorWeights.mordor).toBeGreaterThan(0.9);
+    expect(mordorWeights.elven).toBe(0);
+    engine.dispose();
   });
 });
 
