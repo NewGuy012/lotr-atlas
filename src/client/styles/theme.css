@@ -2485,6 +2485,21 @@ input {
 
 /* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
 
+@media (max-width: 1180px) and (min-width: 980px) {
+  .brand-subtitle,
+  .toggle-label {
+    display: none;
+  }
+
+  .layer-toggle {
+    padding: 5px 8px;
+  }
+
+  .search-field {
+    min-width: 110px;
+  }
+}
+
 @media (max-width: 979px) {
   .codex-drawer,
   .detail-drawer,
@@ -2520,6 +2535,12 @@ input {
   .atlas-main.has-detail .atlas-tools-dock {
     top: 10px;
     bottom: auto;
+    flex-direction: column-reverse;
+  }
+
+  .atlas-main.has-codex .atlas-toast,
+  .atlas-main.has-detail .atlas-toast {
+    top: 56px;
   }
 
   .timeline-party-grid {

@@ -24,6 +24,11 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 - **Cross-Linked Lore & 21 Bookplates** — Folios for 21 cities, 16 figures, and 9 Third Age battles with lightbox plates and URL deep links (`#location/minas-tirith`).
 - **Codex & Live Search** — Instant search and faction filtering across realms, Sindarin names, heroes, battles, and routes.
 - **Follow the Route** — Smooth animated playback with camera tracking for 5 Third Age journeys.
+- **Synchronized War of the Ring Timeline** — Multi-party simultaneous playback (`Sep 3018` → `Mar 3019`) with adaptive pacing, battle shockwaves, Dawnless Day shadow wash, Golden Dawn finale, and Eagle rescue flight.
+- **Choose Your Path Quest** — Branching adventure (*The Ring Goes South*) with Hope/Stealth/Shadow meters, clickable map choice beacons, and 6 canon & "What If?" endings.
+- **Moon-Letters & One Ring Lenses** — Night vellum mode revealing hidden passes (`M`) and Wraith-World mode featuring Nazgûl sightings and a cursor-tracking Eye of Sauron (`R`).
+- **Interactive Beacons, Riddles & Easter Eggs** — Light the 7 Beacons of Gondor (`B`), solve the Doors of Durin & Riddles in the Dark, sail a White Ship from Grey Havens, stir Mount Doom, puff Bag End smoke rings, summon Great Eagles, or spin the Compass Rose.
+- **Optional Web Audio Soundscape** — Opt-in procedural regional ambience and foley (muted by default, zero external audio assets).
 
 ## Controls
 
@@ -31,8 +36,9 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 | :--- | :--- |
 | **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the atlas |
 | **`0`** or **`⌖`** | Reset camera to fit Middle-earth |
-| **`Space`** / **`←`** **`→`** | Play, pause, or step through active journey routes |
-| **`Esc`** | Close lightbox → detail folio → route player → codex |
+| **`Space`** / **`←`** **`→`** | Play, pause, or step through active journey routes or War Timeline |
+| **`M`** / **`R`** / **`B`** | Toggle Moon-Letters, One Ring Wraith-World, or Light the Beacons |
+| **`Esc`** | Close riddle modal → lightbox → detail / quest → timeline / route → codex → active lens |
 
 ## Quick Start
 
