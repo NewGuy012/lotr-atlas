@@ -830,147 +830,197 @@ export function BattleModal({
             <div className="battle-overlay-scrim">
               <section className="battle-overlay-card is-briefing parchment-panel" aria-label="Battle briefing">
                 <div className="battle-briefing-head">
-                  <div>
-                    <p className="drawer-eyebrow">{scenario.theater}</p>
-                    <h3 className="battle-overlay-title">War Council Briefing</h3>
-                  </div>
-
-                  <div
-                    className="battle-briefing-toggle"
-                    role="tablist"
-                    aria-label="Inspect briefing forces"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={briefingSide === "free"}
-                      className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
-                      onClick={() => setBriefingSide("free")}
-                    >
-                      Your Forces ({freeBriefing.totalCompanies})
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={briefingSide === "shadow"}
-                      className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
-                      onClick={() => setBriefingSide("shadow")}
-                    >
-                      Enemy Forces ({shadowBriefing.totalCompanies})
-                    </button>
-                  </div>
+                  <p className="drawer-eyebrow">{scenario.theater}</p>
+                  <h3 className="battle-overlay-title">War Council Briefing</h3>
                 </div>
 
                 <p className="battle-overlay-prose">{scenario.briefing}</p>
 
-                <div
-                  className={`battle-briefing-intel ${briefingSide === "shadow" ? "is-shadow" : ""}`}
-                  aria-label={
-                    briefingSide === "shadow"
-                      ? "Enemy forces intelligence"
-                      : "Allied forces deployment"
-                  }
-                >
-                  <span>
-                    <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
-                    {activeBriefing.startingComposition}
-                  </span>
-                  {activeBriefing.phase2Summary && (
-                    <span>
-                      <strong>
-                        {briefingSide === "shadow" ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
-                        (~{scenario.phase2TriggerSec}s):
-                      </strong>{" "}
-                      {activeBriefing.phase2Summary}
-                    </span>
-                  )}
-                  {activeBriefing.behaviorNote && (
-                    <span>
-                      <strong>Tactics:</strong> {activeBriefing.behaviorNote}
-                    </span>
-                  )}
-                </div>
-
-                <div
-                  className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
-                  role="tabpanel"
-                  aria-label={
-                    briefingSide === "shadow"
-                      ? "Enemy Shadow forces"
-                      : "Starting Free Peoples forces"
-                  }
-                >
-                  {activeBriefing.cards.map((card) => (
-                    <BattleUnitCard key={`${briefingSide}:${card.name}`} data={card} compact />
-                  ))}
-                </div>
-
-                <div className="battle-counter-strip">
-                  <div className="battle-counter-item">
-                    <strong>Cavalry ▸ Archers</strong>
-                    <span>Swift flank charges shatter bow and skirmisher lines.</span>
-                  </div>
-                  <div className="battle-counter-item">
-                    <strong>Infantry ▸ Hold Line</strong>
-                    <span>Infantry shield walls brace against cavalry &amp; anchor the field.</span>
-                  </div>
-                  <div className="battle-counter-item">
-                    <strong>Archers ▸ Heavy Shock</strong>
-                    <span>Focused volleys bring down heavy trolls, ents, and siege guards fast.</span>
-                  </div>
-                </div>
-
-                <div className="battle-stance-briefing" aria-label="Tactical stances">
-                  {BRIEFING_STANCE_ORDER.map((stance) => {
-                    const spec = STANCE_MODIFIERS[stance];
-                    return (
-                      <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
-                        <strong>
-                          [{spec.hotkey}] {spec.label}
-                        </strong>
-                        <span>{spec.effectSummary}</span>
-                        <span className="battle-stance-pursuit">{spec.pursuitSummary}</span>
+                <div className="battle-briefing-body">
+                  <section
+                    className="battle-briefing-section"
+                    aria-labelledby="briefing-units-heading"
+                  >
+                    <div className="battle-briefing-section-head">
+                      <div className="battle-briefing-section-meta">
+                        <h4 id="briefing-units-heading" className="battle-briefing-section-title">
+                          Units
+                        </h4>
+                        <span className="battle-briefing-section-hint">
+                          Field Roster &amp; Counter Matchups
+                        </span>
                       </div>
-                    );
-                  })}
-                </div>
 
-                <div className="battle-ability-briefing" aria-label="Battlefield special abilities">
-                  {hud.abilities.map((ability) => (
-                    <div key={ability.id} className="battle-ability-briefing-item">
-                      <strong>
-                        [{ability.hotkey}] {ability.label}
-                      </strong>
+                      <div
+                        className="battle-briefing-toggle"
+                        role="tablist"
+                        aria-label="Inspect briefing forces"
+                      >
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={briefingSide === "free"}
+                          className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
+                          onClick={() => setBriefingSide("free")}
+                        >
+                          Your Forces ({freeBriefing.totalCompanies})
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={briefingSide === "shadow"}
+                          className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
+                          onClick={() => setBriefingSide("shadow")}
+                        >
+                          Enemy Forces ({shadowBriefing.totalCompanies})
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`battle-briefing-intel ${briefingSide === "shadow" ? "is-shadow" : ""}`}
+                      aria-label={
+                        briefingSide === "shadow"
+                          ? "Enemy forces intelligence"
+                          : "Allied forces deployment"
+                      }
+                    >
                       <span>
-                        {ability.description} ({ability.cooldownSec}s cooldown)
+                        <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
+                        {activeBriefing.startingComposition}
+                      </span>
+                      {activeBriefing.phase2Summary && (
+                        <span>
+                          <strong>
+                            {briefingSide === "shadow" ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
+                            (~{scenario.phase2TriggerSec}s):
+                          </strong>{" "}
+                          {activeBriefing.phase2Summary}
+                        </span>
+                      )}
+                      {activeBriefing.behaviorNote && (
+                        <span>
+                          <strong>Tactics:</strong> {activeBriefing.behaviorNote}
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
+                      role="tabpanel"
+                      aria-label={
+                        briefingSide === "shadow"
+                          ? "Enemy Shadow forces"
+                          : "Starting Free Peoples forces"
+                      }
+                    >
+                      {activeBriefing.cards.map((card) => (
+                        <BattleUnitCard key={`${briefingSide}:${card.name}`} data={card} compact />
+                      ))}
+                    </div>
+
+                    <div className="battle-counter-strip" aria-label="Unit archetype matchups">
+                      <div className="battle-counter-item">
+                        <strong>Cavalry ▸ Archers</strong>
+                        <span>Swift flank charges shatter bow and skirmisher lines.</span>
+                      </div>
+                      <div className="battle-counter-item">
+                        <strong>Infantry ▸ Hold Line</strong>
+                        <span>Infantry shield walls brace against cavalry &amp; anchor the field.</span>
+                      </div>
+                      <div className="battle-counter-item">
+                        <strong>Archers ▸ Heavy Shock</strong>
+                        <span>Focused volleys bring down heavy trolls, ents, and siege guards fast.</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section
+                    className="battle-briefing-section"
+                    aria-labelledby="briefing-abilities-heading"
+                  >
+                    <div className="battle-briefing-section-head">
+                      <h4 id="briefing-abilities-heading" className="battle-briefing-section-title">
+                        Abilities
+                      </h4>
+                      <span className="battle-briefing-section-hint">
+                        [1 / 2] Global · [3 / 4] Targeted on Map
                       </span>
                     </div>
-                  ))}
-                  {hud.powers.map((power) => (
-                    <div key={power.id} className="battle-ability-briefing-item is-power">
-                      <strong>
-                        [{power.hotkey}] {power.label}
-                      </strong>
-                      <span>
-                        {power.description} ({power.cooldownSec}s cooldown)
-                      </span>
+
+                    <div className="battle-ability-briefing" aria-label="Battlefield abilities">
+                      {hud.abilities.map((ability) => (
+                        <div key={ability.id} className="battle-ability-briefing-item">
+                          <div className="battle-ability-briefing-head">
+                            <strong>
+                              [{ability.hotkey}] {ability.label}
+                            </strong>
+                            <span className="battle-ability-kind-tag">Global</span>
+                          </div>
+                          <span>
+                            {ability.description} ({ability.cooldownSec}s cooldown)
+                          </span>
+                        </div>
+                      ))}
+                      {hud.powers.map((power) => (
+                        <div key={power.id} className="battle-ability-briefing-item is-power">
+                          <div className="battle-ability-briefing-head">
+                            <strong>
+                              [{power.hotkey}] {power.label}
+                            </strong>
+                            <span className="battle-ability-kind-tag is-targeted">Targeted</span>
+                          </div>
+                          <span>
+                            {power.description} ({power.cooldownSec}s cooldown)
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </section>
+
+                  <section
+                    className="battle-briefing-section"
+                    aria-labelledby="briefing-stances-heading"
+                  >
+                    <div className="battle-briefing-section-head">
+                      <h4 id="briefing-stances-heading" className="battle-briefing-section-title">
+                        Stances
+                      </h4>
+                      <span className="battle-briefing-section-hint">Hotkeys: Z · X · C</span>
+                    </div>
+
+                    <div className="battle-stance-briefing" aria-label="Tactical stances">
+                      {BRIEFING_STANCE_ORDER.map((stance) => {
+                        const spec = STANCE_MODIFIERS[stance];
+                        return (
+                          <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
+                            <strong>
+                              [{spec.hotkey}] {spec.label}
+                            </strong>
+                            <span>{spec.effectSummary}</span>
+                            <span className="battle-stance-pursuit">{spec.pursuitSummary}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
                 </div>
 
-                <p className="battle-controls-note">
-                  Left-click or drag-box to select · Right-click (or Tap-Move) to move ·{" "}
-                  <strong>Z / X / C</strong> switches Stances · <strong>1 / 2</strong> triggers
-                  Commands · <strong>3 / 4</strong> aims Powers · <strong>Space</strong> pauses.
-                </p>
+                <div className="battle-briefing-footer">
+                  <p className="battle-controls-note">
+                    Left-click or drag-box to select · Right-click (or Tap-Move) to move ·{" "}
+                    <strong>1–4</strong> triggers Abilities (<strong>3 / 4</strong> aimed) ·{" "}
+                    <strong>Z / X / C</strong> switches Stances · <strong>Space</strong> pauses.
+                  </p>
 
-                <div className="battle-overlay-actions">
-                  <button type="button" className="btn-primary" onClick={handleBeginBattle}>
-                    Begin Battle
-                  </button>
-                  <button type="button" className="btn-secondary" onClick={onClose}>
-                    Return to Atlas
-                  </button>
+                  <div className="battle-overlay-actions">
+                    <button type="button" className="btn-primary" onClick={handleBeginBattle}>
+                      Begin Battle
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={onClose}>
+                      Return to Atlas
+                    </button>
+                  </div>
                 </div>
               </section>
             </div>

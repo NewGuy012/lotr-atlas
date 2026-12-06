@@ -27,7 +27,7 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 - **Pure SVG Cartography** — Pan-and-zoom map with biome washes, terrain contours, roads, beacons, and Mount Doom embers.
 - **Cross-Linked Lore & 21 Bookplates** — Folios for 21 cities, 16 figures, and 9 Third Age battles with lightbox plates and URL deep links (`#location/minas-tirith`).
 - **Animated Battle Tactics Overlays** — Multi-phase tactical maneuver diagrams (flanking wedges, siege encirclements, river fleets, dawn charges) for all 9 Third Age battles via **Replay Battle Plan**.
-- **War-Table Tactical RTS (All 9 Battles)** — Real-time-with-pause tactical command across all 9 Third Age battles (`Azanulbizar`, `Five Armies`, `Weathertop`, `Amon Hen`, `Helm's Deep`, `Isengard`, `Osgiliath`, `Pelennor Fields`, and `Morannon`) with Defend, Assault, and Survive objectives, 4 counter-matrix unit archetypes, tactical stances (`Aggressive` / `Battle` / `Hold Ground`), targeted powers (`Heal Ring` / `Arrow Volley`), a Palantír minimap HUD with unit portraits, and Phase 2 reinforcements (`Command Battle` from any battle folio or the TopBar **Battle** switcher).
+- **War-Table Tactical RTS (All 9 Battles)** — Real-time-with-pause tactical command across all 9 Third Age battles (`Azanulbizar`, `Five Armies`, `Weathertop`, `Amon Hen`, `Helm's Deep`, `Isengard`, `Osgiliath`, `Pelennor Fields`, and `Morannon`) with Defend, Assault, and Survive objectives, 4 counter-matrix unit archetypes, tactical stances (`Aggressive` / `Battle` / `Hold Ground`), global & targeted abilities (`Horn` / `Shield Wall` / `Heal Ring` / `Arrow Volley`), a Palantír minimap HUD with unit portraits, and Phase 2 reinforcements (`Command Battle` from any battle folio or the TopBar **Battle** switcher).
 - **Codex & Live Search** — Instant search and faction filtering across realms, Sindarin names, heroes, battles, and routes.
 - **Follow the Route** — Smooth animated playback with camera tracking for 6 Middle-earth journeys (including King Elessar's Peace & the Fourth Age aftermath).
 - **Synchronized War of the Ring Timeline** — Multi-party simultaneous playback (`Sep 3018` → `Mar 3019`) with adaptive pacing, battle shockwaves, Dawnless Day shadow wash, Golden Dawn finale, and Eagle rescue flight.
@@ -44,7 +44,7 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 | **`0`** or **`⌖`** | Reset camera to fit Middle-earth |
 | **`Space`** / **`←`** **`→`** | Play, pause, or step through active journey routes or War Timeline |
 | **`M`** / **`R`** / **`B`** / **`P`** | Toggle Moon-Letters, One Ring Wraith-World, Light the Beacons, or Palantíri Network |
-| **`1`** **`2`** / **`3`** **`4`** / **`Z`** **`X`** **`C`** / **`A`** / **`Space`** *(War Table)* | Trigger abilities (`1`/`2`), cast targeted powers (`3`/`4`), set stances (`Z`/`X`/`C`), select all companies, or toggle pause |
+| **`1`** **`2`** / **`3`** **`4`** / **`Z`** **`X`** **`C`** / **`A`** / **`Space`** *(War Table)* | Trigger global (`1`/`2`) or targeted (`3`/`4`) abilities, set stances (`Z`/`X`/`C`), select all companies, or toggle pause |
 | **`Esc`** | Close active modal → lightbox → battle tactics → detail / quest → timeline / route → codex → active lens |
 
 ## Quick Start

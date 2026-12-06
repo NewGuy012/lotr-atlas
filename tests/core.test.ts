@@ -549,6 +549,10 @@ describe("UI render integrity", () => {
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
       "Battle of the Pelennor Fields",
       "War Council Briefing",
+      "battle-briefing-section",
+      "briefing-units-heading",
+      "briefing-abilities-heading",
+      "briefing-stances-heading",
       "Your Forces (",
       "Enemy Forces (",
       "battle-briefing-toggle",
@@ -570,6 +574,7 @@ describe("UI render integrity", () => {
       "battle-footer-squads",
       "battle-footer-abilities",
       "battle-footer-orders",
+      ">Abilities<",
       "Collapse command bar",
       "unit-profile-card",
       "Phase II",
@@ -579,6 +584,8 @@ describe("UI render integrity", () => {
       "Hold Ground",
     );
     expect(battleModalHtml).not.toContain("Collapse battle header");
+    expect(battleModalHtml).not.toContain(">Powers<");
+    expect(battleModalHtml).not.toContain("aims Powers");
     expect(battleModalHtml).toMatch(/Restart<\/button>\s*<button[^>]*battle-return-btn/);
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
 
@@ -658,7 +665,7 @@ describe("UI render integrity", () => {
         defaultHoverTarget: { kind: "power", id: "heal-ring" },
       }),
       "battle-hud-popover is-right is-power",
-      "Targeted Power",
+      "Targeted Ability",
       "95u radius",
       "Restores +42% max HP",
     );

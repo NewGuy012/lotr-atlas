@@ -170,7 +170,7 @@ export function BattlePalantirHud({
             </span>
           </div>
           <p className="hud-popover-meta">
-            Global Command · {hoveredAbility.durationSec}s duration · {hoveredAbility.cooldownSec}s
+            Global Ability · {hoveredAbility.durationSec}s duration · {hoveredAbility.cooldownSec}s
             cooldown
           </p>
           <p className="hud-popover-summary">{hoveredAbility.effectSummary}</p>
@@ -197,7 +197,7 @@ export function BattlePalantirHud({
             </span>
           </div>
           <p className="hud-popover-meta">
-            Targeted Power · {hoveredPower.radius}u radius · {hoveredPower.cooldownSec}s cooldown
+            Targeted Ability · {hoveredPower.radius}u radius · {hoveredPower.cooldownSec}s cooldown
           </p>
           <p className="hud-popover-summary">{hoveredPower.effectSummary}</p>
           <p className="hud-popover-desc">
@@ -473,14 +473,14 @@ export function BattlePalantirHud({
             </div>
           </div>
 
-          {/* Right: BFME Powers + Orders & Collapse */}
+          {/* Right: Battlefield Abilities + Orders & Collapse */}
           <div className="battle-footer-side">
             <div className="battle-footer-group battle-footer-abilities">
-              <span className="battle-footer-label">Powers</span>
+              <span className="battle-footer-label">Abilities</span>
               <div
                 className="battle-powers-grid"
                 role="group"
-                aria-label="Battlefield command abilities and powers"
+                aria-label="Battlefield abilities"
               >
                 {hud.abilities.map((ability) => {
                   const isActive = ability.activeRemainingSec > 0;

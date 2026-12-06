@@ -3807,20 +3807,85 @@ input {
 .battle-overlay-card.is-briefing {
   width: min(96%, 860px);
   padding: 10px 14px;
-  gap: 5px;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .battle-overlay-card.is-briefing .battle-overlay-prose {
   font-size: 0.85rem;
   line-height: 1.3;
+  flex-shrink: 0;
 }
 
 .battle-briefing-head {
   display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.battle-briefing-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.battle-briefing-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-ink);
+}
+
+.battle-briefing-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(72, 47, 27, 0.24);
+  background: rgba(255, 250, 238, 0.34);
+}
+
+.battle-briefing-section-head {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 10px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(72, 47, 27, 0.16);
+}
+
+.battle-briefing-section-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.battle-briefing-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+}
+
+.battle-briefing-section-hint {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .battle-briefing-toggle {
@@ -3979,13 +4044,48 @@ input {
 .battle-counter-item,
 .battle-stance-briefing-item,
 .battle-ability-briefing-item {
-  padding: 5px 8px;
+  padding: 4px 7px;
   border-radius: 5px;
   border: 1px solid var(--border-ink);
-  background: rgba(255, 250, 238, 0.62);
+  background: rgba(255, 250, 238, 0.72);
   display: flex;
   flex-direction: column;
   gap: 1px;
+}
+
+.battle-ability-briefing-item {
+  border-left: 3px solid #b68627;
+}
+
+.battle-ability-briefing-item.is-power {
+  border-left-color: #3f76a8;
+}
+
+.battle-ability-briefing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.battle-ability-kind-tag {
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 134, 39, 0.48);
+  background: rgba(182, 134, 39, 0.14);
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6b4c0b;
+  white-space: nowrap;
+}
+
+.battle-ability-kind-tag.is-targeted {
+  border-color: rgba(63, 118, 168, 0.5);
+  background: rgba(63, 118, 168, 0.14);
+  color: #1f4b73;
 }
 
 .battle-stance-briefing-item.is-aggressive {
@@ -4004,16 +4104,26 @@ input {
 .battle-stance-briefing-item strong,
 .battle-ability-briefing-item strong {
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   color: var(--ink-dark);
 }
 
 .battle-counter-item span,
 .battle-stance-briefing-item span,
 .battle-ability-briefing-item span {
-  font-size: 0.75rem;
-  line-height: 1.24;
+  font-size: 0.74rem;
+  line-height: 1.22;
   color: var(--ink-sepia);
+}
+
+.battle-ability-briefing-head .battle-ability-kind-tag {
+  font-size: 0.54rem;
+  line-height: 1.15;
+  color: #6b4c0b;
+}
+
+.battle-ability-briefing-head .battle-ability-kind-tag.is-targeted {
+  color: #1f4b73;
 }
 
 .battle-stance-pursuit {
