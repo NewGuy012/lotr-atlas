@@ -7,7 +7,7 @@ export function buildCsp(isDev: boolean): string {
     ? "'self' 'unsafe-inline' https://fonts.googleapis.com"
     : "'self' https://fonts.googleapis.com";
 
-  return [
+  const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     `style-src ${styleSrc}`,
@@ -18,17 +18,31 @@ export function buildCsp(isDev: boolean): string {
     "base-uri 'self'",
     "frame-ancestors 'none'",
     "form-action 'none'",
-  ].join("; ");
+  ];
+
+  if (!isDev) {
+    directives.push("upgrade-insecure-requests");
+  }
+
+  return directives.join("; ");
 }
 
 export function getSecurityHeaders(isDev: boolean): Record<string, string> {
-  return {
+  const headers: Record<string, string> = {
     "Content-Security-Policy": buildCsp(isDev),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
   };
+
+  if (!isDev) {
+    headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+  }
+
+  return headers;
 }
 
 export function applySecurityHeaders(response: Response, isDev: boolean): Response {
