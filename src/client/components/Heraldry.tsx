@@ -1,0 +1,202 @@
+import type { Faction, LocationKind } from "../data/types.ts";
+
+export function FactionCrest({
+  faction,
+  size = 20,
+}: {
+  faction: Faction;
+  size?: number;
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="crest-icon"
+    >
+      {faction === "gondor" && (
+        <>
+          <path
+            d="M12 20V8M12 13c-3 0-5-2-5-4M12 13c3 0 5-2 5-4M12 10c-2-1-3-3-3-4M12 10c2-1 3-3 3-4"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="4" r="1.2" fill="currentColor" />
+          <circle cx="7.5" cy="5.5" r="0.9" fill="currentColor" />
+          <circle cx="16.5" cy="5.5" r="0.9" fill="currentColor" />
+        </>
+      )}
+      {faction === "rohan" && (
+        <path
+          d="M5 17c2-4 5-7 8-8l2-3 2 2-1 3c2 1 3 3 2 6h-2l-1-3-3 1-2 2H5Z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      )}
+      {faction === "elves" && (
+        <>
+          <path
+            d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinejoin="round"
+          />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+        </>
+      )}
+      {faction === "dwarves" && (
+        <>
+          <path
+            d="M5 11l3-5 4 3 4-3 3 5v6H5v-6Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M8 14h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </>
+      )}
+      {faction === "shire" && (
+        <>
+          <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+          <path d="M12 4.5v2M12 17.5v2" stroke="currentColor" strokeWidth="1.2" />
+        </>
+      )}
+      {faction === "free-peoples" && (
+        <>
+          <circle cx="12" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" strokeWidth="1.3" />
+        </>
+      )}
+      {faction === "shadow" && (
+        <>
+          <path
+            d="M3 12s3.8-5.5 9-5.5S21 12 21 12s-3.8 5.5-9 5.5S3 12 3 12Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+          <ellipse cx="12" cy="12" rx="1.6" ry="4" fill="currentColor" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function LocationGlyph({ kind }: { kind: LocationKind }) {
+  switch (kind) {
+    case "capital":
+      return (
+        <path
+          d="M-4 4V-1l2-2V-5l2-2 2 2v2l2 2v5h-8Z"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="0.9"
+        />
+      );
+    case "fortress":
+      return (
+        <path
+          d="M-4.5 4V-3h2v1.6h1.5V-3h2v1.6h1.5V-3h2V4h-9Z"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="0.9"
+        />
+      );
+    case "haven":
+      return (
+        <path
+          d="M0 -5.5L2 -1.2 6 0 2 1.2 0 5.5-2 1.2-6 0-2-1.2Z"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="0.8"
+        />
+      );
+    case "ruin":
+      return (
+        <path
+          d="M-4 4V-2l2.5-1.5V1l2.5-3.5L4 0v4h-8Z"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="0.9"
+        />
+      );
+    case "landmark":
+      return (
+        <path
+          d="M0 -5.5L5.2 4H-5.2L0 -5.5Z"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="0.9"
+        />
+      );
+    case "settlement":
+    default:
+      return (
+        <circle
+          cx="0"
+          cy="0"
+          r="3.8"
+          fill="currentColor"
+          stroke="var(--ink-dark, #24180f)"
+          strokeWidth="1"
+        />
+      );
+  }
+}
+
+export function BattleSwordsIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M4 16L15 5M12.5 4.5l3 0v3M16 16L5 5M7.5 4.5h-3v3"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CompassRose({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} className="compass-rose" aria-hidden="true">
+      <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.1" strokeOpacity="0.55" />
+      <circle r="48" fill="none" stroke="#5b3f28" strokeWidth="0.7" strokeDasharray="2 3" strokeOpacity="0.5" />
+      <path
+        d="M0 -46 L7 -9 L46 0 L7 9 L0 46 L-7 9 L-46 0 L-7 -9 Z"
+        fill="#d7bc8a"
+        fillOpacity="0.55"
+        stroke="#4a3220"
+        strokeWidth="1"
+      />
+      <path
+        d="M0 -46 L7 -9 L0 0 Z M46 0 L9 7 L0 0 Z M0 46 L-7 9 L0 0 Z M-46 0 L-9 -7 L0 0 Z"
+        fill="#5b3f28"
+        fillOpacity="0.72"
+      />
+      <path
+        d="M24 -24 L5 -2 L0 0 L2 -5 Z M24 24 L2 5 L0 0 L5 2 Z M-24 24 L-5 2 L0 0 L-2 5 Z M-24 -24 L-2 -5 L0 0 L-5 -2 Z"
+        fill="#8b6914"
+        fillOpacity="0.75"
+      />
+      <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" />
+      <text y="-58" textAnchor="middle" className="compass-cardinal">
+        N
+      </text>
+      <text y="68" textAnchor="middle" className="compass-cardinal">
+        S
+      </text>
+      <text x="64" y="4" textAnchor="middle" className="compass-cardinal">
+        E
+      </text>
+      <text x="-64" y="4" textAnchor="middle" className="compass-cardinal">
+        W
+      </text>
+    </g>
+  );
+}
