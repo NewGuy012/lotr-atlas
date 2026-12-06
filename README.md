@@ -35,7 +35,6 @@ An interactive Red Book cartographic atlas of Tolkien's Third Age — pure SVG g
 - **Interactive Palantíri Network** — Toggleable Seeing-stones overlay (`P`) linking all 7 canonical stones with crystal orb visions, cross-stone peering, and a Lidless Eye encounter twist.
 - **Moon-Letters & One Ring Lenses** — Night vellum mode revealing hidden passes (`M`) and Wraith-World mode featuring Nazgûl sightings and a cursor-tracking Eye of Sauron (`R`).
 - **Interactive Beacons, Riddles & Living Map Secrets** — Light the 7 Beacons of Gondor (`B`), solve the Doors of Durin & Riddles in the Dark, sail a White Ship from Grey Havens, stir Mount Doom, puff Bag End smoke rings, summon Great Eagles, spin the Compass Rose, trigger Minas Morgul's corpselight beam, scatter Lothlórien mallorn leaves, flood Isengard's sluices, or vent dragon smoke from Erebor.
-- **Optional Web Audio Soundscape** — Opt-in procedural regional ambience and foley (muted by default, zero external audio assets).
 
 ## Controls
 

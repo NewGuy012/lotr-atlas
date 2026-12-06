@@ -784,9 +784,6 @@ export function App() {
           540,
         );
         if (nextNode.ending) {
-          audioRef.current?.playSfx(
-            nextNode.ending.tone === "shadow" ? "ending-shadow" : "ending-victory",
-          );
           setUnlockedEndings((prev) => {
             const nextSet = new Set(prev);
             nextSet.add(nextNode.ending!.id);
@@ -798,8 +795,6 @@ export function App() {
             nextNode.ending.subtitle,
             nextNode.ending.tone === "shadow" ? "crimson" : "gold",
           );
-        } else {
-          audioRef.current?.playSfx("quest-choice");
         }
       }
     },
@@ -831,13 +826,11 @@ export function App() {
         450,
       );
     }
-    audioRef.current?.playSfx("parchment");
   }, [activeCampaignId, questProgressByCampaign, flyToPoint]);
 
   const handleQuestRestart = useCallback(() => {
     const campaignId = activeCampaignId;
     const meta = QUEST_CAMPAIGNS[campaignId];
-    audioRef.current?.playSfx("parchment");
     setQuestProgressByCampaign((prev) => ({
       ...prev,
       [campaignId]: {
@@ -856,7 +849,6 @@ export function App() {
     setLitCount: setBeaconLitCount,
     onStart: () => {
       setAmbientFx(true);
-      audioRef.current?.playSfx("beacon", 0);
       flyToPoint(
         BEACON_STATIONS[0]!,
         Math.max(cameraScaleRef.current, 1.62),
@@ -872,7 +864,6 @@ export function App() {
       );
     },
     onStep: (step, total) => {
-      audioRef.current?.playSfx("beacon", step - 1);
       const station = BEACON_STATIONS[step - 1];
       if (station && (step === 4 || step === total)) {
         flyToPoint(
@@ -887,7 +878,6 @@ export function App() {
       }
     },
     onComplete: () => {
-      audioRef.current?.playSfx("rohan-horn");
       showToast(
         "The Beacons Are Lit!",
         "From Amon Dîn to Halifirien—Rohan will answer Gondor's call.",
@@ -895,7 +885,6 @@ export function App() {
     },
     onStop: () => {
       cancelCameraAnimation();
-      audioRef.current?.playSfx("parchment");
       setToast((prev) =>
         prev &&
         (prev.title === "Minas Tirith Calls for Aid!" || prev.title === "The Beacons Are Lit!")
@@ -917,7 +906,6 @@ export function App() {
     (id: EasterEggId) => {
       const spec = EASTER_EGGS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      audioRef.current?.playSfx(spec.sfx);
       if (spec.toast) showToast(...spec.toast);
       scheduleKeyedTimer(
         id,
@@ -947,11 +935,6 @@ export function App() {
     (target: "moon" | "ring") => {
       setMapLens((prev) => {
         const next: MapLens = prev === target ? "parchment" : target;
-        if (next === "ring" && activePalantirId) {
-          audioRef.current?.playSfx("palantir-eye");
-        } else {
-          audioRef.current?.playSfx("parchment");
-        }
         if (next === "moon") {
           showToast(
             "Moon-Letters Revealed",
@@ -968,21 +951,19 @@ export function App() {
         return next;
       });
     },
-    [activePalantirId, showToast],
+    [showToast],
   );
 
   const handleTogglePalantiri = useCallback(() => {
     setShowPalantiri((prev) => {
       const next = !prev;
       if (next) {
-        audioRef.current?.playSfx("palantir-gaze");
         showToast(
           "Palantíri Network Revealed",
           "Seven Seeing-stones shimmer across Arnor, Orthanc, and Gondor—click any orb to gaze.",
           "moon",
         );
       } else {
-        audioRef.current?.playSfx("parchment");
         setActivePalantirId(null);
       }
       return next;
@@ -998,14 +979,11 @@ export function App() {
       setPalantirVisionIdx(0);
       const vision = getPalantirVision(stoneId, 0, mapLens === "ring");
       if (vision.isEyeEncounter) {
-        audioRef.current?.playSfx("palantir-eye");
         showToast(
           "The Lidless Eye Answers!",
           "Wearing the One Ring inside a Seeing-stone draws Barad-dûr directly onto your mind.",
           "crimson",
         );
-      } else {
-        audioRef.current?.playSfx("palantir-gaze");
       }
       flyToPoint(
         stone.coords,
@@ -1023,14 +1001,11 @@ export function App() {
     setPalantirVisionIdx(nextIdx);
     const vision = getPalantirVision(activePalantirId, nextIdx, mapLens === "ring");
     if (vision.isEyeEncounter) {
-      audioRef.current?.playSfx("palantir-eye");
       showToast(
         "The Lidless Eye Locks On!",
         "You peered too deep toward Barad-dûr—wrench your gaze away!",
         "crimson",
       );
-    } else {
-      audioRef.current?.playSfx("palantir-gaze");
     }
   }, [activePalantirId, palantirVisionIdx, mapLens, showToast]);
 
@@ -1043,10 +1018,8 @@ export function App() {
         return next;
       });
       if (id === "doors-of-durin") {
-        audioRef.current?.playSfx("durin-open");
         showToast("Mellon!", "The West-gate of Khazad-dûm swings open in silver starlight.", "moon");
       } else {
-        audioRef.current?.playSfx("riddle-correct");
         showToast("Riddle-Master!", "You outwitted Gollum beneath the Misty Mountains.");
       }
     },
@@ -1056,13 +1029,11 @@ export function App() {
   const handleToggleBattleTactics = useCallback(
     (battleId: string) => {
       if (battleTacticState?.battleId === battleId) {
-        audioRef.current?.playSfx("parchment");
         setBattleTacticState(null);
         return;
       }
       const tactic = BATTLE_TACTICS_BY_ID.get(battleId);
       if (!tactic) return;
-      audioRef.current?.playSfx("tactic-phase");
       setBattleTacticState({ battleId, phaseIndex: 0, playing: true });
       flyToPoint(
         tactic.focusCoords,
@@ -1080,7 +1051,6 @@ export function App() {
       const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
       if (!tactic) return null;
       const clamped = Math.max(0, Math.min(tactic.phases.length - 1, phaseIndex));
-      audioRef.current?.playSfx("tactic-phase");
       return { ...prev, phaseIndex: clamped, playing: false };
     });
   }, []);
@@ -1091,7 +1061,6 @@ export function App() {
       const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
       if (!tactic) return null;
       if (!prev.playing && prev.phaseIndex >= tactic.phases.length - 1) {
-        audioRef.current?.playSfx("tactic-phase");
         return { ...prev, phaseIndex: 0, playing: true };
       }
       return { ...prev, playing: !prev.playing };
@@ -1099,7 +1068,6 @@ export function App() {
   }, []);
 
   const handleOpenBattle = useCallback((battleId = "battle-pelennor") => {
-    audioRef.current?.playSfx("parchment");
     setIsPlaying(false);
     setTimelinePlaying(false);
     setActiveRiddle(null);
@@ -1136,7 +1104,6 @@ export function App() {
         if (nextIdx >= tactic.phases.length) {
           return { ...prev, playing: false };
         }
-        audioRef.current?.playSfx("tactic-phase");
         return { ...prev, phaseIndex: nextIdx };
       });
     }, 2600);
@@ -1320,7 +1287,6 @@ export function App() {
         showBattles={showBattles}
         showTopography={showTopography}
         ambientFx={ambientFx}
-        audioEnabled={audioEnabled}
         onGoHome={handleGoHome}
         onSelectTab={handleSelectTab}
         onToggleTimeline={handleToggleTimeline}
@@ -1334,7 +1300,6 @@ export function App() {
           setAmbientFx(next);
           if (!next) beaconControllerRef.current?.stop(false);
         }}
-        onToggleAudio={handleToggleAudio}
       />
 
       <main className={mainClassName}>
@@ -1376,7 +1341,6 @@ export function App() {
           onTriggerBeacons={handleTriggerBeacons}
           onTriggerEgg={triggerEasterEgg}
           onOpenRiddle={(id) => {
-            audioRef.current?.playSfx("parchment");
             setActiveRiddle(id);
           }}
           onZoomIn={() => zoomBy(1.25)}
@@ -1394,7 +1358,6 @@ export function App() {
           onTriggerBeacons={handleTriggerBeacons}
           onTogglePalantiri={handleTogglePalantiri}
           onOpenRiddle={(id) => {
-            audioRef.current?.playSfx("parchment");
             setActiveRiddle(id);
           }}
         />
@@ -1497,8 +1460,6 @@ export function App() {
         solvedPuzzles={solvedRiddles}
         onSwitchPuzzle={(id) => setActiveRiddle(id)}
         onSolvePuzzle={handleSolveRiddle}
-        onCorrectAttempt={() => audioRef.current?.playSfx("riddle-correct")}
-        onWrongAttempt={() => audioRef.current?.playSfx("riddle-wrong")}
         onClose={() => setActiveRiddle(null)}
       />
 
@@ -1516,7 +1477,6 @@ export function App() {
         open={Boolean(activeBattleId)}
         battleId={activeBattleId}
         onSelectBattle={setActiveBattleId}
-        onPlaySfx={(kind) => audioRef.current?.playSfx(kind)}
         onClose={() => setActiveBattleId(null)}
       />
     </div>
