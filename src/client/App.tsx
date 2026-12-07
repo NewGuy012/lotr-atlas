@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
-import { BattleDrawer } from "./components/BattleDrawer.tsx";
 import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
@@ -33,7 +32,7 @@ import {
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
-import { getTimelineEra } from "./data/timeline.ts";
+import { TIMELINE_ERAS, getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
   BattleSide,
@@ -76,6 +75,8 @@ import {
 } from "./lib/timeline.ts";
 
 const STOP_SPEED = 0.26; // Stops traversed per second at 1× route playback.
+export const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
+export const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
@@ -256,7 +257,7 @@ export function App() {
 
   // Synchronized Era Timeline state (Second Age, War of the Ring, Fourth Age)
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>("war-of-the-ring");
+  const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>(DEFAULT_TIMELINE_ERA_ID);
   const timelineEraIdRef = useRef(timelineEraId);
   timelineEraIdRef.current = timelineEraId;
   const [timelineDay, setTimelineDay] = useState(0);
@@ -284,9 +285,8 @@ export function App() {
   // Battle Tactics phase animation state
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
 
-  // Battle right drawer & playable RTS War-Table Modal state
-  const [battleDrawerOpen, setBattleDrawerOpen] = useState(false);
-  const [selectedBattleId, setSelectedBattleId] = useState("battle-pelennor");
+  // Selected battle & playable RTS War-Table Modal state
+  const [selectedBattleId, setSelectedBattleId] = useState(DEFAULT_BATTLE_ID);
   const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
   const [battleLaunchSide, setBattleLaunchSide] = useState<BattleSide>("free");
 
@@ -430,7 +430,7 @@ export function App() {
 
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
-  const hasRightDrawer = Boolean(selection) || questOpen || timelineOpen || battleDrawerOpen;
+  const hasRightDrawer = Boolean(selection) || questOpen || timelineOpen;
   const hasRightDrawerRef = useRef(hasRightDrawer);
   hasRightDrawerRef.current = hasRightDrawer;
   const hasRouteRef = useRef(Boolean(activeRouteId));
@@ -529,12 +529,11 @@ export function App() {
   }, []);
 
   const closeModes = useCallback(
-    (keep?: "codex" | "selection" | "quest" | "timeline" | "battle" | "route") => {
+    (keep?: "codex" | "selection" | "quest" | "timeline" | "route") => {
       if (keep !== "codex") setCodexOpen(false);
       if (keep !== "selection") syncSelection(null);
       if (keep !== "quest") setQuestOpen(false);
       if (keep !== "timeline") closeTimeline();
-      if (keep !== "battle") setBattleDrawerOpen(false);
       if (keep !== "route") closeRoute();
     },
     [syncSelection, closeTimeline, closeRoute],
@@ -562,7 +561,9 @@ export function App() {
       syncSelection(next);
       if (!next) return;
 
-      if (next.kind === "location") {
+      if (next.kind === "battle") {
+        setSelectedBattleId(next.id);
+      } else if (next.kind === "location") {
         recordJournalUpdate((prev) => {
           const nextVisited = addUniqueId(prev.visitedLocations, next.id);
           return nextVisited === prev.visitedLocations
@@ -1286,7 +1287,7 @@ export function App() {
     });
   }, []);
 
-  const handleOpenBattle = useCallback((battleId = "battle-pelennor", side: BattleSide = "free") => {
+  const handleOpenBattle = useCallback((battleId = DEFAULT_BATTLE_ID, side: BattleSide = "free") => {
     setIsPlaying(false);
     setTimelinePlaying(false);
     setActiveRiddle(null);
@@ -1421,26 +1422,12 @@ export function App() {
   }, [showToast]);
 
   const handleToggleBattle = useCallback(() => {
-    if (battleDrawerOpen) {
-      setBattleDrawerOpen(false);
+    if (selection?.kind === "battle") {
+      syncSelection(null);
       return;
     }
-    closeModes("battle");
-    setBattleDrawerOpen(true);
-    requestAnimationFrame(() => {
-      const battle = BATTLE_BY_ID.get(selectedBattleId) ?? BATTLES[0];
-      if (battle) focusWithRightDrawer(battle.coords, 1.48);
-    });
-  }, [battleDrawerOpen, closeModes, selectedBattleId, focusWithRightDrawer]);
-
-  const handleSelectBattleInDrawer = useCallback(
-    (battleId: string) => {
-      setSelectedBattleId(battleId);
-      const battle = BATTLE_BY_ID.get(battleId);
-      if (battle) focusWithRightDrawer(battle.coords, 1.48);
-    },
-    [focusWithRightDrawer],
-  );
+    handleSelect({ kind: "battle", id: selectedBattleId });
+  }, [selection?.kind, syncSelection, handleSelect, selectedBattleId]);
 
   // Auto-advance active battle tactic phases while playing
   useEffect(() => {
@@ -1556,8 +1543,6 @@ export function App() {
           setBattleTacticState(null);
         } else if (selection) {
           syncSelection(null);
-        } else if (battleDrawerOpen) {
-          setBattleDrawerOpen(false);
         } else if (questOpen) {
           setQuestOpen(false);
         } else if (timelineOpen) {
@@ -1620,7 +1605,6 @@ export function App() {
     battleTacticState,
     selection,
     syncSelection,
-    battleDrawerOpen,
     questOpen,
     timelineOpen,
     activeRouteId,
@@ -1747,7 +1731,7 @@ export function App() {
           <ModesLauncher
             timelineOpen={timelineOpen}
             questOpen={questOpen}
-            battleOpen={battleDrawerOpen || Boolean(activeBattleId)}
+            battleOpen={selection?.kind === "battle" || Boolean(activeBattleId)}
             journalOpen={journalOpen}
             journalEarnedCount={journalEvaluation.earnedCount}
             journalTotalCount={journalEvaluation.totalCount}
@@ -1789,6 +1773,8 @@ export function App() {
         <DetailDrawer
           selection={selection}
           activeBattleTactic={battleTacticState}
+          freeWonBattleIds={freeWonBattleSet}
+          shadowWonBattleIds={shadowWonBattleSet}
           onSelect={handleSelect}
           onFocusPoint={focusPoint}
           onStartRoute={handleStartRoute}
@@ -1833,17 +1819,6 @@ export function App() {
             onClose={closeTimeline}
           />
         )}
-
-        <BattleDrawer
-          open={battleDrawerOpen}
-          selectedBattleId={selectedBattleId}
-          freeWonBattleIds={freeWonBattleSet}
-          shadowWonBattleIds={shadowWonBattleSet}
-          onSelectBattle={handleSelectBattleInDrawer}
-          onLaunchBattle={handleOpenBattle}
-          onInspectBattleFolio={(id) => handleSelect({ kind: "battle", id })}
-          onClose={() => setBattleDrawerOpen(false)}
-        />
       </main>
 
       {activeRoute && (
@@ -1891,7 +1866,13 @@ export function App() {
           open
           battleId={activeBattleId}
           defaultCommandSide={battleLaunchSide}
-          onSelectBattle={setActiveBattleId}
+          onSelectBattle={(nextId) => {
+            setSelectedBattleId(nextId);
+            setActiveBattleId(nextId);
+            if (selection?.kind === "battle") {
+              syncSelection({ kind: "battle", id: nextId });
+            }
+          }}
           onBattleComplete={handleBattleComplete}
           onOpenJournal={() => setJournalOpen(true)}
           onClose={() => setActiveBattleId(null)}

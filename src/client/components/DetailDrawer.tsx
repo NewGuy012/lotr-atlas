@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { hasBattleScenario } from "../data/battleScenarios.ts";
+import { BATTLE_SCENARIO_BY_ID, hasBattleScenario } from "../data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import {
   BATTLE_BY_ID,
+  BATTLES,
   CHARACTER_BY_ID,
   FACTION_META,
   LOCATION_BY_ID,
@@ -11,9 +12,10 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
-import type { EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
+import type { BattleSide, EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
+import { DrawerPicker } from "./DrawerPicker.tsx";
 import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
@@ -26,14 +28,44 @@ export interface ActiveBattleTacticState {
 interface DetailDrawerProps {
   selection: Selection;
   activeBattleTactic?: ActiveBattleTacticState | null;
+  freeWonBattleIds?: ReadonlySet<string>;
+  shadowWonBattleIds?: ReadonlySet<string>;
+  defaultBattleMenuOpen?: boolean;
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onStartRoute: (routeId: string) => void;
-  onLaunchBattle?: (battleId: string) => void;
+  onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
   onToggleBattleTacticPlay?: () => void;
   onClose: () => void;
+}
+
+function getBattlePickerBadge(
+  battleId: string,
+  date: string,
+  active: boolean,
+  freeWonBattleIds?: ReadonlySet<string>,
+  shadowWonBattleIds?: ReadonlySet<string>,
+): { label: string; className: string } {
+  const wonFree = freeWonBattleIds?.has(battleId) ?? false;
+  const wonShadow = shadowWonBattleIds?.has(battleId) ?? false;
+  if (wonFree && wonShadow) {
+    return { label: "Free · Shadow ✓", className: "codex-badge badge-gold" };
+  }
+  if (wonFree) {
+    return { label: "Free ✓", className: "codex-badge badge-gold" };
+  }
+  if (wonShadow) {
+    return { label: "Shadow ✓", className: "codex-badge badge-shadow" };
+  }
+  if (active) {
+    return { label: "Active", className: "codex-badge badge-gold" };
+  }
+  return {
+    label: date.startsWith("S.A.") ? "2nd Age" : "3rd Age",
+    className: "codex-badge",
+  };
 }
 
 interface DetailChip {
@@ -68,6 +100,9 @@ interface DetailViewModel {
 export function DetailDrawer({
   selection,
   activeBattleTactic = null,
+  freeWonBattleIds,
+  shadowWonBattleIds,
+  defaultBattleMenuOpen = false,
   onSelect,
   onFocusPoint,
   onStartRoute,
@@ -190,6 +225,7 @@ export function DetailDrawer({
     const battle = BATTLE_BY_ID.get(selection.id);
     if (battle) {
       const rel = getRelatedForBattle(battle);
+      const scenario = BATTLE_SCENARIO_BY_ID.get(battle.id);
       vm = {
         eyebrow: `${battle.date.startsWith("S.A.") ? "Second Age Battle" : "Third Age Battle"} · ${battle.date}`,
         title: battle.name,
@@ -200,6 +236,7 @@ export function DetailDrawer({
           { label: "Free Peoples", value: battle.belligerents.freePeoples },
           { label: "Shadow Forces", value: battle.belligerents.shadow },
           { label: "Outcome", value: battle.outcome },
+          ...(scenario ? [{ label: "War-Table Objective", value: scenario.objective.label }] : []),
         ],
         summary: battle.summary,
         secondHeading: "Strategic Significance",
@@ -235,32 +272,72 @@ export function DetailDrawer({
       : 0;
   const activePhase = tacticsActive && battleTactic ? battleTactic.phases[clampedPhaseIdx] : null;
 
+  const activeBattleIdx =
+    vm.isBattle ? BATTLES.findIndex((b) => b.id === selection.id) : -1;
+
   return (
     <>
       <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
-        <div className="drawer-header detail-header">
-          <div className="detail-title-row">
-            <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
-              {vm.isBattle ? (
-                <BattleSwordsIcon size={16} />
-              ) : (
-                <FactionCrest faction={vm.faction ?? "free-peoples"} size={16} />
-              )}
-            </span>
-            <div className="detail-title-text">
-              <p className="drawer-eyebrow">{vm.eyebrow}</p>
-              <h2 className="drawer-title">{vm.title}</h2>
-              {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+        <div className={`drawer-header detail-header ${vm.isBattle ? "has-picker" : ""}`}>
+          <div className="detail-header-top">
+            <div className="detail-title-row">
+              <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
+                {vm.isBattle ? (
+                  <BattleSwordsIcon size={16} />
+                ) : (
+                  <FactionCrest faction={vm.faction ?? "free-peoples"} size={16} />
+                )}
+              </span>
+              <div className="detail-title-text">
+                <p className="drawer-eyebrow">{vm.eyebrow}</p>
+                <h2 className="drawer-title">{vm.title}</h2>
+                {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+              </div>
             </div>
+            <button
+              type="button"
+              className="close-btn"
+              onClick={onClose}
+              aria-label="Close detail view"
+            >
+              ×
+            </button>
           </div>
-          <button
-            type="button"
-            className="close-btn"
-            onClick={onClose}
-            aria-label="Close detail view"
-          >
-            ×
-          </button>
+
+          {vm.isBattle && (
+            <DrawerPicker
+              triggerAriaLabel={`Battlefield: ${vm.title}`}
+              menuAriaLabel="Select battlefield"
+              activeIcon={<BattleSwordsIcon size={13} />}
+              activeTitle={vm.title}
+              activeTrail={
+                <span className="quest-campaign-era">
+                  {activeBattleIdx >= 0 ? activeBattleIdx + 1 : 1}/{BATTLES.length}
+                </span>
+              }
+              activeId={selection.id}
+              defaultOpen={defaultBattleMenuOpen}
+              onSelect={(battleId) => onSelect({ kind: "battle", id: battleId })}
+              options={BATTLES.map((item) => {
+                const active = item.id === selection.id;
+                const badge = getBattlePickerBadge(
+                  item.id,
+                  item.date,
+                  active,
+                  freeWonBattleIds,
+                  shadowWonBattleIds,
+                );
+                return {
+                  id: item.id,
+                  title: item.name,
+                  subtitle: `${item.date} · ${item.theater}`,
+                  icon: <BattleSwordsIcon size={13} />,
+                  badge: badge.label,
+                  badgeClassName: badge.className,
+                };
+              })}
+            />
+          )}
         </div>
 
         <div ref={detailBodyRef} className="detail-body">
@@ -300,14 +377,24 @@ export function DetailDrawer({
         {(vm.primaryLabel || vm.secondaryLabel || battleTactic || playableBattleId) && (
           <div className="detail-actions">
             {playableBattleId && onLaunchBattle && (
-              <button
-                type="button"
-                className="btn-primary btn-command-battle"
-                onClick={() => onLaunchBattle(playableBattleId)}
-              >
-                <BattleSwordsIcon size={14} />
-                <span>Command Battle</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-primary btn-command-battle"
+                  onClick={() => onLaunchBattle(playableBattleId, "free")}
+                >
+                  <BattleSwordsIcon size={14} />
+                  <span>Command Battle</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary btn-command-shadow"
+                  onClick={() => onLaunchBattle(playableBattleId, "shadow")}
+                >
+                  <FactionCrest faction="shadow" size={14} />
+                  <span>Command Shadow</span>
+                </button>
+              </>
             )}
             {vm.primaryLabel && vm.onPrimary && (
               <button

@@ -5,7 +5,6 @@ import {
   BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
   BATTLE_WORLD_WIDTH,
-  PELENNOR_SCENARIO,
 } from "../data/battleScenarios.ts";
 import type {
   BattleAbilityId,
@@ -213,8 +212,9 @@ export function BattleModal({
   onOpenJournal,
   onClose,
 }: BattleModalProps) {
+  const defaultScenario = BATTLE_SCENARIOS[0]!;
   const scenario: BattleScenario =
-    BATTLE_SCENARIO_BY_ID.get(battleId ?? PELENNOR_SCENARIO.id) ?? PELENNOR_SCENARIO;
+    (battleId ? BATTLE_SCENARIO_BY_ID.get(battleId) : undefined) ?? defaultScenario;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);

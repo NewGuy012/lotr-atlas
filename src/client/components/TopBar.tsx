@@ -179,7 +179,7 @@ export function TopBar({
                 <span className="tools-menu-item-main">
                   <span className="tools-menu-icon">{item.icon}</span>
                   <span className="tools-menu-label">
-                    {item.label}
+                    <span className="tools-menu-title">{item.label}</span>
                     <span className="tools-menu-sublabel">{item.subtitle}</span>
                   </span>
                 </span>
@@ -215,7 +215,7 @@ export function TopBar({
                       <AtmosphereIcon size={15} />
                     </span>
                     <span className="tools-menu-label">
-                      {preset.label}
+                      <span className="tools-menu-title">{preset.label}</span>
                       <span className="tools-menu-sublabel">{preset.subtitle}</span>
                     </span>
                   </span>

@@ -258,7 +258,7 @@ export function AtlasToolsDock({
                 <span className="tools-menu-item-main">
                   <span className="tools-menu-icon">{riddle.icon}</span>
                   <span className="tools-menu-label">
-                    {riddle.label}
+                    <span className="tools-menu-title">{riddle.label}</span>
                     <span className="tools-menu-sublabel">{riddle.subtitle}</span>
                   </span>
                 </span>

@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { App } from "../src/client/App.tsx";
+import { App, DEFAULT_BATTLE_ID, DEFAULT_TIMELINE_ERA_ID } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
-import { BattleDrawer } from "../src/client/components/BattleDrawer.tsx";
 import { BattleModal, buildBriefingRoster } from "../src/client/components/BattleModal.tsx";
 import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.tsx";
 import { BattleUnitCard, buildUnitCardDataFromSpawn } from "../src/client/components/BattleUnitCard.tsx";
@@ -362,9 +361,12 @@ describe("UI render integrity", () => {
       "Map Layers",
       "2/3",
       "Atmosphere",
+      '<span class="tools-menu-title">Terrain</span>',
+      '<span class="tools-menu-sublabel">Relief &amp; roads</span>',
       "Snows of Caradhras",
       "Hornburg Storm",
-      "Starlight of Lórien",
+      '<span class="tools-menu-title">Starlight of Lórien</span>',
+      '<span class="tools-menu-sublabel">Mallorn gold &amp; twilight</span>',
     );
 
     const modesBase = {
@@ -457,15 +459,19 @@ describe("UI render integrity", () => {
         selection.kind === "battle" ? "Command Battle" : "After the War",
       );
     }
+    expect(
+      expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age"),
+    ).not.toContain("drawer-picker");
     expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }),
-      "Prologue · End of the Second Age",
-    );
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "battle", id: "battle-last-alliance" }, onLaunchBattle: noop, ...detailBase }),
+      createElement(DetailDrawer, { selection: { kind: "battle", id: DEFAULT_BATTLE_ID }, onLaunchBattle: noop, ...detailBase }),
       "Second Age Battle",
       "Battle of the Last Alliance",
       "High King Gil-galad",
+      "War-Table Objective",
+      "Command Battle",
+      "Command Shadow",
+      'aria-expanded="false"',
+      "1/10",
     );
     expect(
       expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "Bree"),
@@ -523,6 +529,16 @@ describe("UI render integrity", () => {
       onSelectEntity: noop,
       onClose: noop,
     };
+    expect(DEFAULT_TIMELINE_ERA_ID).toBe(TIMELINE_ERAS[0]!.id);
+    expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(0, DEFAULT_TIMELINE_ERA_ID),
+        activeEraId: DEFAULT_TIMELINE_ERA_ID,
+        ...timelineBase,
+      }),
+      "The Last Alliance · Prologue",
+      "S.A. 3429",
+    );
     expect(
       expectCleanMarkup(
         createElement(TimelineBar, {
@@ -592,28 +608,27 @@ describe("UI render integrity", () => {
       "Dwarves",
     );
 
-    const battleDrawerBase = {
-      selectedBattleId: "battle-pelennor",
-      onSelectBattle: noop,
-      onLaunchBattle: noop,
-      onInspectBattleFolio: noop,
-      onClose: noop,
-    };
-    expect(expectCleanMarkup(createElement(BattleDrawer, { open: false, ...battleDrawerBase }))).toBe("");
-    const battleDrawerHtml = expectCleanMarkup(
-      createElement(BattleDrawer, {
-        open: true,
+    expect(DEFAULT_BATTLE_ID).toBe(BATTLES[0]!.id);
+    expect(DEFAULT_BATTLE_ID).toBe(BATTLE_SCENARIOS[0]!.id);
+    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");
+    const battleDetailDropdownHtml = expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "battle", id: DEFAULT_BATTLE_ID },
         freeWonBattleIds: new Set(["battle-pelennor"]),
         shadowWonBattleIds: new Set(["battle-helms-deep"]),
-        ...battleDrawerBase,
+        defaultBattleMenuOpen: true,
+        onLaunchBattle: noop,
+        ...detailBase,
       }),
-      "Battles &amp; Skirmishes",
+      "drawer-picker-menu",
+      'aria-expanded="true"',
+      `aria-label="${BATTLES[0]!.name}"`,
       "Command Battle",
       "Command Shadow",
       "Free ✓",
       "Shadow ✓",
     );
-    for (const b of BATTLES) expect(battleDrawerHtml).toContain(b.name);
+    for (const b of BATTLES) expect(battleDetailDropdownHtml).toContain(b.name);
 
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
     const questBase = {
@@ -698,6 +713,7 @@ describe("UI render integrity", () => {
       "Extinguish the Beacons of Gondor (B)",
       "Palantíri Network",
       "1/2",
+      '<span class="tools-menu-title">Riddles in the Dark</span>',
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
@@ -759,6 +775,15 @@ describe("UI render integrity", () => {
       'aria-label="Restore battle window size"',
       "Enemy Forces (",
       "Bolg&#x27;s Bodyguard",
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: null,
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      BATTLE_SCENARIOS[0]!.title,
     );
     expectCleanMarkup(
       createElement(BattleModal, {
@@ -1053,6 +1078,23 @@ describe("UI render integrity", () => {
       else expect(html).toContain(`map-atmosphere-layer is-${preset.id}`);
     }
     for (const mote of ATMOSPHERE_MOTES) expectInBounds(mote);
+  });
+
+  test("settings dropdown CSS stacks labels and prevents horizontal overlap", async () => {
+    const css = await Bun.file("src/client/styles/theme.css").text();
+    const dropdownBlock = css.match(/\.tools-dropdown-menu\s*\{[^}]+\}/)?.[0] ?? "";
+    const settingsLabelBlock = css.match(/\.layer-settings-menu\s+\.tools-menu-label\s*\{[^}]+\}/)?.[0] ?? "";
+    const settingsTextBlock = css.match(/\.layer-settings-menu\s+\.tools-menu-title,\s*\.layer-settings-menu\s+\.tools-menu-sublabel\s*\{[^}]+\}/)?.[0] ?? "";
+    const itemMainBlock = css.match(/\.tools-menu-item-main\s*\{[^}]+\}/)?.[0] ?? "";
+    const pillBlock = css.match(/\.layer-status-pill\s*\{[^}]+\}/)?.[0] ?? "";
+
+    expect(dropdownBlock).toContain("overflow-x: hidden");
+    expect(settingsLabelBlock).toContain("flex-direction: column");
+    expect(settingsTextBlock).toContain("white-space: normal");
+    expect(settingsTextBlock).not.toContain("white-space: nowrap");
+    expect(itemMainBlock).toContain("min-width: 0");
+    expect(itemMainBlock).toContain("overflow: hidden");
+    expect(pillBlock).toContain("white-space: nowrap");
   });
 });
 
