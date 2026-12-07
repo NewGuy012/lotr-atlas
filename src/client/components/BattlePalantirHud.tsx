@@ -114,7 +114,7 @@ export function BattlePalantirHud({
       const isActive = a.activeRemainingSec > 0;
       const onCd = !isActive && a.cooldownRemainingSec > 0;
       const statusText = isActive
-        ? `${Math.ceil(a.activeRemainingSec)}s`
+        ? `Active ${Math.ceil(a.activeRemainingSec)}s`
         : onCd
           ? `CD ${Math.ceil(a.cooldownRemainingSec)}s`
           : "Ready";
@@ -129,7 +129,7 @@ export function BattlePalantirHud({
         onCd,
         ariaPressed: undefined as boolean | undefined,
         statusText,
-        popoverBadge: isActive ? `Active ${Math.ceil(a.activeRemainingSec)}s` : statusText,
+        popoverBadge: statusText,
         metaLine: `Global Ability · ${a.durationSec}s duration · ${a.cooldownSec}s cooldown`,
         effectSummary: a.effectSummary,
         effectLine: a.effectSummary,
@@ -282,7 +282,10 @@ export function BattlePalantirHud({
       ) : (
         <>
           <div className="battle-footer-group battle-palantir-console-group">
-            <span className="battle-footer-label">Command</span>
+            <div className="battle-footer-group-head">
+              <span className="battle-footer-label">Command</span>
+              {tapMoveBtn}
+            </div>
             <div className="battle-palantir-console">
               <div className="palantir-minimap-stack">
                 <div
@@ -459,51 +462,47 @@ export function BattlePalantirHud({
             </div>
           </div>
 
-          <div className="battle-footer-side">
-            <div className="battle-footer-group battle-footer-abilities">
-              <span className="battle-footer-label">Abilities</span>
-              <div
-                className="battle-powers-grid"
-                role="group"
-                aria-label="Battlefield abilities"
+          <div className="battle-footer-group battle-footer-abilities">
+            <div className="battle-footer-group-head">
+              <div className="battle-footer-label-row">
+                <span className="battle-footer-label">Abilities</span>
+                <span className="battle-abilities-hint">1–2 Global · 3–4 Aim on Map</span>
+              </div>
+              <button
+                type="button"
+                className="battle-ctrl-btn battle-collapse-btn"
+                onClick={onToggleCollapse}
+                aria-label="Collapse command bar"
+                title="Collapse command bar"
               >
-                {hudActions.map((act) => (
-                  <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
-                    <button
-                      type="button"
-                      disabled={!isPlaying || !act.ready}
-                      aria-pressed={act.ariaPressed}
-                      className={`battle-ability-btn ${act.kind === "power" ? "is-power" : ""} ${act.isActive ? (act.kind === "power" ? "is-aiming" : "is-active") : ""} ${act.onCd ? "is-cooldown" : ""}`}
-                      onClick={act.onClick}
-                      {...focusHandlers(act.target)}
-                      title={act.title}
-                    >
-                      <span className="ability-btn-head">
-                        <span className="ability-hotkey">[{act.hotkey}]</span>
-                        <span className="ability-label">{act.label}</span>
-                        <span className="ability-status">{act.statusText}</span>
-                      </span>
-                      <span className="ability-effect">{act.effectLine}</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
+                ▼
+              </button>
             </div>
-
-            <div className="battle-footer-group battle-footer-orders">
-              <div className="battle-footer-group-head">
-                <span className="battle-footer-label">Orders</span>
-                <button
-                  type="button"
-                  className="battle-ctrl-btn battle-collapse-btn"
-                  onClick={onToggleCollapse}
-                  aria-label="Collapse command bar"
-                  title="Collapse command bar"
-                >
-                  ▼
-                </button>
-              </div>
-              {tapMoveBtn}
+            <div
+              className="battle-powers-grid"
+              role="group"
+              aria-label="Battlefield abilities"
+            >
+              {hudActions.map((act) => (
+                <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
+                  <button
+                    type="button"
+                    disabled={!isPlaying || !act.ready}
+                    aria-pressed={act.ariaPressed}
+                    className={`battle-ability-btn ${act.kind === "power" ? "is-power" : ""} ${act.isActive ? (act.kind === "power" ? "is-aiming" : "is-active") : ""} ${act.onCd ? "is-cooldown" : ""}`}
+                    onClick={act.onClick}
+                    {...focusHandlers(act.target)}
+                    title={act.title}
+                  >
+                    <span className="ability-btn-head">
+                      <span className="ability-hotkey">[{act.hotkey}]</span>
+                      <span className="ability-label">{act.label}</span>
+                      <span className="ability-status">{act.statusText}</span>
+                    </span>
+                    <span className="ability-effect">{act.effectLine}</span>
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         </>

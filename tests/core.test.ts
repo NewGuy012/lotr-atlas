@@ -572,6 +572,12 @@ describe("UI render integrity", () => {
       "Aggressive",
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
+    const briefingHeadIdx = battleModalHtml.indexOf("battle-briefing-head");
+    const briefingToggleIdx = battleModalHtml.indexOf("battle-briefing-toggle");
+    const briefingBodyIdx = battleModalHtml.indexOf("battle-briefing-body");
+    expect(briefingHeadIdx).toBeGreaterThan(-1);
+    expect(briefingToggleIdx).toBeGreaterThan(briefingHeadIdx);
+    expect(briefingToggleIdx).toBeLessThan(briefingBodyIdx);
     expectCleanMarkup(
       createElement(BattleModal, {
         open: true,
@@ -625,6 +631,12 @@ describe("UI render integrity", () => {
       "Targeted Ability",
       "95u radius",
       "Restores +42% max HP",
+      "1–2 Global · 3–4 Aim on Map",
+      "Tap-Move",
+      "Collapse command bar",
+      "-45% Infantry, -25% Ally Dmg Taken",
+      "Target Area: Heal +42% HP &amp; Rally Fallen",
+      "Target Area: 72 Damage to Enemies",
     );
 
     const activeEggs = {

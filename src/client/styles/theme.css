@@ -4347,9 +4347,18 @@ input {
 
 .battle-briefing-head {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  flex-shrink: 0;
+}
+
+.battle-briefing-title-stack {
+  display: flex;
   flex-direction: column;
   gap: 1px;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .battle-briefing-body {
@@ -4406,13 +4415,6 @@ input {
   gap: 4px 10px;
   padding-bottom: 3px;
   border-bottom: 1px solid rgba(72, 47, 27, 0.16);
-}
-
-.battle-briefing-section-meta {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 8px;
 }
 
 .battle-briefing-section-title {
@@ -4727,33 +4729,35 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  min-width: 0;
+}
+
+.battle-footer-label-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.battle-abilities-hint {
+  font-family: var(--font-display);
+  font-size: 0.52rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(244, 216, 140, 0.72);
+  line-height: 1.1;
 }
 
 .battle-footer-squads {
-  flex: 0 1 auto;
+  flex: 0 2 auto;
   min-width: 148px;
   overflow: hidden;
 }
 
-.battle-footer-side {
-  display: flex;
-  align-items: stretch;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 6px;
-  flex: 1 1 340px;
-  min-width: 0;
-  margin-left: 0;
-}
-
 .battle-footer-abilities {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.battle-footer-orders {
-  flex: 0 0 auto;
-  margin-left: 0;
+  flex: 1 1 420px;
+  min-width: 350px;
 }
 
 .hud-compact-slot {
@@ -4857,15 +4861,15 @@ input {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: center;
-  gap: 1px;
-  padding: 4px 6px;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 5px 8px;
   border-radius: 5px;
   border: 1px solid #8a6418;
-  background: linear-gradient(180deg, rgba(247, 226, 168, 0.92) 0%, rgba(224, 184, 92, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(247, 226, 168, 0.94) 0%, rgba(224, 184, 92, 0.9) 100%);
   color: #291b08;
   font-family: var(--font-display);
-  font-size: 0.61rem;
+  font-size: 0.66rem;
   text-align: left;
   cursor: pointer;
 }
@@ -4876,34 +4880,37 @@ input {
 
 .ability-btn-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   min-width: 0;
-  white-space: nowrap;
 }
 
 .ability-hotkey {
   font-weight: 700;
   opacity: 0.85;
   flex-shrink: 0;
+  line-height: 1.2;
 }
 
 .ability-label {
   font-weight: 700;
+  line-height: 1.2;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   flex: 1 1 auto;
 }
 
 .ability-status {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 0.56rem;
+  font-size: 0.53rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   padding: 1px 5px;
   border-radius: 999px;
   background: rgba(29, 20, 14, 0.14);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .battle-ability-btn.is-active .ability-status {
@@ -4912,12 +4919,10 @@ input {
 
 .ability-effect {
   font-family: var(--font-body);
-  font-size: 0.68rem;
-  line-height: 1.15;
-  color: #3a2611;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.22;
+  color: #2c1b0a;
 }
 
 .battle-ability-btn.is-active .ability-effect {
@@ -5072,12 +5077,10 @@ input {
   gap: 4px;
 }
 
-.battle-palantir-hud .battle-footer-orders {
-  justify-content: space-between;
-}
-
-.battle-palantir-hud .battle-footer-orders .battle-tapmove-btn {
-  margin: auto 0;
+.battle-palantir-hud .battle-footer-group-head .battle-tapmove-btn {
+  padding: 2px 6px;
+  font-size: 0.55rem;
+  line-height: 1.2;
 }
 
 .battle-palantir-hud .battle-footer-label {
@@ -5085,8 +5088,10 @@ input {
 }
 
 .battle-palantir-hud .battle-collapse-btn {
-  padding: 3px 6px;
-  min-width: 24px;
+  padding: 2px 6px;
+  min-width: 22px;
+  font-size: 0.6rem;
+  line-height: 1.2;
   border-color: rgba(228, 186, 89, 0.42);
   background: rgba(255, 248, 232, 0.08);
   color: #f6ead0;
@@ -5193,8 +5198,8 @@ input {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  width: clamp(214px, 20vw, 236px);
-  min-width: 214px;
+  width: clamp(206px, 19vw, 228px);
+  min-width: 206px;
 }
 
 .palantir-medallion-slot {
@@ -5455,7 +5460,7 @@ input {
 }
 
 .battle-roster-medallion {
-  width: 44px;
+  width: 42px;
   flex-shrink: 0;
   padding: 2px;
   border-radius: 6px;
@@ -5580,7 +5585,7 @@ input {
 }
 
 .battle-ability-btn.is-power .ability-effect {
-  color: #1d3954;
+  color: #0e263d;
 }
 
 .battle-ability-btn.is-aiming {
@@ -5897,9 +5902,10 @@ input {
     min-width: 205px;
   }
 
-  .battle-palantir-hud .battle-footer-side {
+  .battle-palantir-hud .battle-footer-abilities {
     flex: 1 1 100%;
     width: 100%;
+    min-width: 0;
   }
 
   .battle-powers-grid {
@@ -6019,10 +6025,6 @@ input {
   .battle-dialog.is-overlay-open .battle-stage {
     height: auto;
     min-height: min(66vh, 480px);
-  }
-
-  .battle-palantir-hud .battle-footer-side {
-    flex-wrap: wrap;
   }
 
   .battle-dialog.is-maximized .battle-stage {

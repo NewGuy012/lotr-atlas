@@ -856,8 +856,35 @@ export function BattleModal({
             <div className="battle-overlay-scrim">
               <section className="battle-overlay-card is-briefing parchment-panel" aria-label="Battle briefing">
                 <div className="battle-briefing-head">
-                  <p className="drawer-eyebrow">{scenario.theater}</p>
-                  <h3 className="battle-overlay-title">War Council Briefing</h3>
+                  <div className="battle-briefing-title-stack">
+                    <p className="drawer-eyebrow">{scenario.theater}</p>
+                    <h3 className="battle-overlay-title">War Council Briefing</h3>
+                  </div>
+
+                  <div
+                    className="battle-briefing-toggle"
+                    role="tablist"
+                    aria-label="Inspect briefing forces"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={briefingSide === "free"}
+                      className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
+                      onClick={() => setBriefingSide("free")}
+                    >
+                      Your Forces ({freeBriefing.totalCompanies})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={briefingSide === "shadow"}
+                      className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
+                      onClick={() => setBriefingSide("shadow")}
+                    >
+                      Enemy Forces ({shadowBriefing.totalCompanies})
+                    </button>
+                  </div>
                 </div>
 
                 <p className="battle-overlay-prose">{scenario.briefing}</p>
@@ -868,39 +895,12 @@ export function BattleModal({
                     aria-labelledby="briefing-units-heading"
                   >
                     <div className="battle-briefing-section-head">
-                      <div className="battle-briefing-section-meta">
-                        <h4 id="briefing-units-heading" className="battle-briefing-section-title">
-                          Units
-                        </h4>
-                        <span className="battle-briefing-section-hint">
-                          Field Roster &amp; Counter Matchups
-                        </span>
-                      </div>
-
-                      <div
-                        className="battle-briefing-toggle"
-                        role="tablist"
-                        aria-label="Inspect briefing forces"
-                      >
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={briefingSide === "free"}
-                          className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
-                          onClick={() => setBriefingSide("free")}
-                        >
-                          Your Forces ({freeBriefing.totalCompanies})
-                        </button>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected={briefingSide === "shadow"}
-                          className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
-                          onClick={() => setBriefingSide("shadow")}
-                        >
-                          Enemy Forces ({shadowBriefing.totalCompanies})
-                        </button>
-                      </div>
+                      <h4 id="briefing-units-heading" className="battle-briefing-section-title">
+                        Units
+                      </h4>
+                      <span className="battle-briefing-section-hint">
+                        Field Roster &amp; Counter Matchups
+                      </span>
                     </div>
 
                     <div
