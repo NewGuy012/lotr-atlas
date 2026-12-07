@@ -38,16 +38,16 @@ export function formatThirdAgeDay(day: number): string {
 }
 
 const PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, daysPerSec: number]> = [
-  [10, 2.6], // Sep 23 – Oct 3: Bag End -> Bree -> Weathertop approach
-  [17, 1.6], // Oct 3 – Oct 10: Weathertop ambush
-  [28, 2.8], // Oct 10 – Oct 21: Flight to the Ford -> Rivendell
-  [90, 12.0], // Oct 21 – Dec 23: Stationary Council & autumn/winter stay at Rivendell
-  [110, 3.2], // Dec 23 – Jan 13: Fellowship departs Rivendell toward Caradhras
-  [118, 1.6], // Jan 13 – Jan 21: Moria, Bridge of Khazad-dûm -> Lothlórien
-  [142, 6.0], // Jan 21 – Feb 15: Rest in Lothlórien & Celebdil duel
-  [151, 2.4], // Feb 15 – Feb 24: Sailing down the Great River Anduin
-  [181.5, 1.15], // Feb 24 – Mar 24: Breaking of Fellowship through Siege of Gondor
-  [Infinity, 0.5], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
+  [10, 1.05], // Sep 23 – Oct 3: Bag End -> Bree -> Weathertop approach
+  [17, 0.65], // Oct 3 – Oct 10: Weathertop ambush
+  [28, 1.15], // Oct 10 – Oct 21: Flight to the Ford -> Rivendell
+  [90, 7.5], // Oct 21 – Dec 23: Stationary Council & autumn/winter stay at Rivendell
+  [110, 1.35], // Dec 23 – Jan 13: Fellowship departs Rivendell toward Caradhras
+  [118, 0.7], // Jan 13 – Jan 21: Moria, Bridge of Khazad-dûm -> Lothlórien
+  [142, 3.5], // Jan 21 – Feb 15: Rest in Lothlórien & Celebdil duel
+  [151, 1.0], // Feb 15 – Feb 24: Sailing down the Great River Anduin
+  [181.5, 0.45], // Feb 24 – Mar 24: Breaking of Fellowship through Siege of Gondor
+  [Infinity, 0.2], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
 ];
 
 const HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text: string]> = [

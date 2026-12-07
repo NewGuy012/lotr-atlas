@@ -8,13 +8,60 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     subtitle: "The Forging of the Rings & Fall of Sauron at Orodruin",
     roleLabel: "Prologue",
     summary:
-      "After Sauron forged the One Ring in Mount Doom and Númenor fell beneath the Sea, Elendil and his sons founded Arnor and Gondor while Gil-galad gathered the Elves of Lindon. In S.A. 3434, the Last Alliance of Elves and Men marched from Mithlond and Imladris across the Misty Mountains, broke Sauron's host on the plain of Dagorlad, and besieged Barad-dûr for seven bitter years.",
+      "After Sauron forged the One Ring in Mount Doom and Númenor fell beneath the Sea, Elendil and his sons Isildur and Anárion founded Arnor and Gondor while High King Gil-galad and Círdan gathered the Elves of Lindon. In S.A. 3434, the Last Alliance—High Elves of Lindon and Imladris, Northern and Southern Dúnedain, Durin's Folk of Khazad-dûm, and Silvan Elves of Lórinand and Greenwood—broke Sauron's host of Orcs, Trolls, Easterlings, and Haradrim at Dagorlad and besieged Barad-dûr for seven bitter years.",
     transitionNote:
-      "Though Gil-galad and Elendil perished on the slopes of Orodruin, Isildur cut the One Ring from Sauron's hand with the broken hilt of Narsil—yet spared it from the fire, setting in motion the long shadow and final reckoning of the Third Age.",
+      "Though Gil-galad, Elendil, Anárion, Amdír, and Oropher perished in the war, Isildur cut the One Ring from Sauron's hand with the broken hilt of Narsil beside Elrond and Círdan—yet spared it from the fire, setting in motion the long shadow and final reckoning of the Third Age.",
+    parties: [
+      {
+        realm: "High Elves of Lindon",
+        leaders: "High King Gil-galad & Círdan",
+        role: "Noldor and Sindar of Mithlond & Eriador who anchored the Alliance vanguard.",
+      },
+      {
+        realm: "Elves of Imladris",
+        leaders: "Elrond & Glorfindel",
+        role: "Hosted the three-year muster; Elrond served as Gil-galad's herald to Orodruin.",
+      },
+      {
+        realm: "Dúnedain of Arnor",
+        leaders: "High King Elendil the Tall",
+        role: "Northern Exiles marching from Annúminas and Amon Sûl beside Gil-galad.",
+      },
+      {
+        realm: "Dúnedain of Gondor",
+        leaders: "Isildur & Anárion",
+        role: "Held Osgiliath and Minas Anor after Minas Ithil fell, then joined the siege of Mordor.",
+      },
+      {
+        realm: "Silvan Elves of Lórien & Greenwood",
+        leaders: "King Amdír, King Oropher & Thranduil",
+        role: "Wood-elven hosts of Lórinand and Greenwood the Great; both kings fell at Dagorlad.",
+      },
+      {
+        realm: "Dwarves of Khazad-dûm",
+        leaders: "Durin's Folk (Durin IV)",
+        role: "Sallied from Moria to fight alongside Elves and Men against Sauron's armies.",
+      },
+      {
+        realm: "Forces of Mordor",
+        leaders: "Sauron & the Nine Nazgûl",
+        role: "Orcs, Trolls, Easterlings, Haradrim, and Black Númenóreans arrayed against the West.",
+        side: "shadow",
+      },
+    ],
     routeId: "route-last-alliance",
     actionKind: "route",
     actionLabel: "Follow Last Alliance Route",
-    highlightLocationIds: ["grey-havens", "weathertop", "rivendell", "barad-dur", "mount-doom"],
+    highlightLocationIds: [
+      "grey-havens",
+      "weathertop",
+      "rivendell",
+      "moria",
+      "lothlorien",
+      "black-gate",
+      "barad-dur",
+      "mount-doom",
+    ],
     illustrationKind: "location",
     illustrationId: "mount-doom",
   },

@@ -155,7 +155,7 @@ export function CodexDrawer({
     {
       id: "battles",
       label: "Battles",
-      title: "Battles of the Third Age",
+      title: "Great Battles of the Ages",
       matchCount: filteredBattles.length,
       icon: <BattleSwordsIcon size={15} />,
     },
@@ -315,6 +315,26 @@ export function CodexDrawer({
                     <strong>Transition:</strong> {age.transitionNote}
                   </p>
 
+                  {age.parties && age.parties.length > 0 && (
+                    <div className="age-parties-box" aria-label="Parties involved">
+                      <h4 className="age-parties-heading">Parties Involved</h4>
+                      <ul className="age-parties-list">
+                        {age.parties.map((party) => (
+                          <li
+                            key={party.realm}
+                            className={`age-party-item ${party.side === "shadow" ? "is-shadow" : ""}`}
+                          >
+                            <div className="age-party-head">
+                              <strong className="age-party-realm">{party.realm}</strong>
+                              <span className="age-party-leaders">{party.leaders}</span>
+                            </div>
+                            <p className="age-party-role">{party.role}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   <div className="age-card-actions">
                     <button
                       type="button"
@@ -327,7 +347,7 @@ export function CodexDrawer({
                         }
                       }}
                     >
-                      {routeActive ? "Route Active" : age.actionLabel}
+                      {routeActive ? "Replay Route" : age.actionLabel}
                     </button>
                   </div>
 

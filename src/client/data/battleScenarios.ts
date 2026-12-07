@@ -310,6 +310,101 @@ export const PELENNOR_SCENARIO: BattleScenario = {
 
 export const BATTLE_SCENARIOS: BattleScenario[] = [
   {
+    id: "battle-last-alliance",
+    title: "Battle of the Last Alliance",
+    dateLabel: "S.A. 3434 – 3441",
+    theater: "Battle Plain of Dagorlad before Udûn",
+    briefing:
+      "Lead High King Gil-galad's Elves of Lindon, Elendil's Dúnedain, and Silvan Elves of Lórien and Greenwood across Dagorlad to break Sauron's vanguard and force the Gate of Udûn as Durin's Folk and Anárion arrive.",
+    shadowBriefing:
+      "Hold the Gate of Udûn with Mordor's legions, Easterlings of Rhûn, and Haradrim against the combined hosts of Elves, Dúnedain, and Durin's Folk until Sauron himself takes the field.",
+    victoryTitle: "The Gate of Udûn Forced",
+    victoryEpilogue:
+      "The Last Alliance shattered Sauron's armies across Dagorlad and drove them behind the walls of Mordor, beginning the seven-year siege that ended with Sauron's overthrow upon Mount Doom.",
+    defeatTitle: "Broken Upon Dagorlad",
+    defeatEpilogue:
+      "Sauron's Orcs, Easterlings, and Trolls held the Dead Marshes and barred the pass into Mordor. Reform Gil-galad's phalanx beside Elendil and strike the Udûn Gate anew.",
+    shadowVictoryTitle: "The Last Alliance Shattered",
+    shadowVictoryEpilogue:
+      "Sauron's hosts broke the united kings upon Dagorlad before the passes of Mordor could be forced, fastening the Dark Lord's dominion over Middle-earth.",
+    shadowDefeatTitle: "Mordor's Gate Breached",
+    shadowDefeatEpilogue:
+      "Elven spears, Dúnedain steel, and Durin's axes carried the plain of Dagorlad. Focus Haradrim and Easterling bows on the heavy Dwarves and shield the Udûn Gate.",
+    bounds: { minX: 48, maxX: 842, minY: 34, maxY: 526 },
+    objective: { mode: "assault", label: "Udûn Gate", x: 866, y: 280, radius: 34, maxHp: 300 },
+    phase2TriggerSec: 20,
+    phase2EarlyKillSec: 11,
+    phase2Banner:
+      "Durin's Folk and Anárion's knights surge into the flank as Sauron himself comes forth!",
+    abilityOverrides: {
+      horn: {
+        label: "Alliance Banners",
+        description: "+35% speed & attack damage for Elves, Dúnedain & Dwarves for 6s.",
+        banner: "Banners of Lindon and Elendil! For the Last Alliance!",
+      },
+      "shield-wall": {
+        label: "Noldor Phalanx",
+        description: "Locks Elven & Dúnedain shields (-45% dmg taken on Infantry, -25% on others) for 6s.",
+        banner: "Shield-wall of the West! Hold fast against Mordor!",
+      },
+    },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Silvan Volley",
+        description: "Archers of Lórien and Greenwood rain white-fletched shafts on the target zone.",
+        banner: "Silvan Volley! Arrows of Lórien and Greenwood sweep Dagorlad!",
+      },
+    },
+    shadowAbilityOverrides: {
+      horn: {
+        label: "The One's Command",
+        description: "+35% speed & attack damage for all Sauron's hosts for 6s.",
+        banner: "The Dark Lord commands! Crush the Alliance before Udûn!",
+      },
+    },
+    shadowPowerOverrides: {
+      "arrow-volley": {
+        label: "Rhûn & Harad Volley",
+        description: "Easterling and Haradrim bowmen loose a dark rain across Dagorlad.",
+        banner: "Easterling and Haradrim shafts darken the plain of Dagorlad!",
+      },
+    },
+    startingCompanies: [
+      { id: "gil-galad-lindon", name: "Gil-galad's High Elves", shortName: "Gil-galad", side: "free", faction: "elves", archetype: "infantry", unitProfileId: "gil-galad-host", isHero: true, x: 245, y: 195, facing: 0 },
+      { id: "elendil-arnor", name: "Elendil's Dúnedain", shortName: "Elendil", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "elendil-host", isHero: true, x: 245, y: 365, facing: 0 },
+      { id: "silvan-elves-alliance", name: "Lórien & Greenwood Bows", shortName: "Silvan Bows", side: "free", faction: "elves", archetype: "archers", unitProfileId: "woodland-elves", x: 160, y: 280, facing: 0 },
+      { id: "mordor-vanguard-1", name: "Mordor Vanguard I", shortName: "Mordor I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 645, y: 195, facing: Math.PI, hpScale: 0.92 },
+      { id: "mordor-vanguard-2", name: "Mordor Vanguard II", shortName: "Mordor II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 645, y: 365, facing: Math.PI, hpScale: 0.92 },
+      { id: "easterling-alliance-bows", name: "Easterlings of Rhûn", shortName: "Easterlings", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "easterling-bowmen", x: 735, y: 280, facing: Math.PI, hpScale: 0.92 },
+    ],
+    phase2Companies: [
+      { id: "durin-khazad-dum", name: "Durin's Folk of Moria", shortName: "Durin's Folk", side: "free", faction: "dwarves", archetype: "heavy", unitProfileId: "longbeard-axes", x: 350, y: 505, facing: -Math.PI / 2, soldiers: 4, hpScale: 0.95, initialTarget: { x: 560, y: 335 } },
+      { id: "anarion-knights", name: "Anárion & Imladris", shortName: "Anárion", side: "free", faction: "gondor", archetype: "cavalry", unitProfileId: "anarion-knights", isHero: true, x: 340, y: 50, facing: Math.PI / 2.4, initialTarget: { x: 585, y: 235 } },
+      { id: "sauron-black-guard", name: "Sauron the Dark Lord", shortName: "Sauron", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "sauron-mordor", isHero: true, x: 825, y: 278, facing: Math.PI, soldiers: 2, hpScale: 0.98 },
+      { id: "haradrim-alliance-bows", name: "Haradrim Bowmen", shortName: "Haradrim", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "haradrim-bowmen", x: 825, y: 165, facing: Math.PI, hpScale: 0.88 },
+      { id: "gorgoroth-troll-guard", name: "Gorgoroth Siege Trolls", shortName: "Trolls", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 825, y: 392, facing: Math.PI, hpScale: 0.85 },
+    ],
+    terrain: {
+      theme: "ash",
+      waterPolys: [
+        [{ x: 40, y: 475 }, { x: 195, y: 452 }, { x: 265, y: 510 }, { x: 245, y: 560 }, { x: 40, y: 560 }],
+      ],
+      wallArcs: [
+        { fill: "east", points: [{ x: 924, y: 18 }, { x: 886, y: 140 }, { x: 866, y: 280 }, { x: 886, y: 420 }, { x: 924, y: 542 }] },
+      ],
+      roads: [[{ x: 60, y: 280 }, { x: 455, y: 280 }, { x: 866, y: 280 }]],
+      contours: [
+        [{ x: 290, y: 92 }, { x: 410, y: 74 }, { x: 525, y: 98 }],
+        [{ x: 370, y: 468 }, { x: 485, y: 446 }, { x: 590, y: 472 }],
+      ],
+      labels: [
+        { text: "DAGORLAD", x: 465, y: 46 },
+        { text: "DEAD MARSHES", x: 145, y: 515, tone: "water" },
+        { text: "UDÛN GATE", x: 908, y: 74 },
+      ],
+    },
+  },
+  {
     id: "battle-azanulbizar",
     title: "Battle of Azanulbizar",
     dateLabel: "T.A. 2799",

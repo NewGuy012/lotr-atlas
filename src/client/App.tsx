@@ -74,7 +74,7 @@ import {
   getTimelinePlaybackRate,
 } from "./lib/timeline.ts";
 
-const STOP_SPEED = 0.55; // Stops traversed per second during route playback.
+const STOP_SPEED = 0.26; // Stops traversed per second at 1× route playback.
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
@@ -245,6 +245,8 @@ export function App() {
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [routeProgress, setRouteProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [routeSpeed, setRouteSpeed] = useState<1 | 2>(1);
+  const [routeFromTimeline, setRouteFromTimeline] = useState(false);
   const [followCamera, setFollowCamera] = useState(true);
   followCameraRef.current = followCamera;
 
@@ -517,6 +519,7 @@ export function App() {
   const closeRoute = useCallback(() => {
     setIsPlaying(false);
     setActiveRouteId(null);
+    setRouteFromTimeline(false);
   }, []);
 
   const closeModes = useCallback(
@@ -727,7 +730,7 @@ export function App() {
   );
 
   const handleStartRoute = useCallback(
-    (routeId: string) => {
+    (routeId: string, fromTimeline = false) => {
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
       recordJournalUpdate((prev) => {
@@ -736,6 +739,7 @@ export function App() {
       });
       closeModes("route");
       setActiveRouteId(route.id);
+      setRouteFromTimeline(fromTimeline);
       routeProgressRef.current = 0;
       setRouteProgress(0);
       setIsPlaying(true);
@@ -745,6 +749,29 @@ export function App() {
     },
     [closeModes, recordJournalUpdate],
   );
+
+  const handleRestartRoute = useCallback(() => {
+    if (!activeRoute) return;
+    routeProgressRef.current = 0;
+    setRouteProgress(0);
+    followCameraRef.current = true;
+    setFollowCamera(true);
+    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+    setIsPlaying(true);
+  }, [activeRoute]);
+
+  const handleReturnToTimeline = useCallback(() => {
+    closeModes("timeline");
+    setTimelineOpen(true);
+    setTimelinePlaying(false);
+    timelineAutoFollowRef.current = true;
+    requestAnimationFrame(() => {
+      const target = getTimelineFocusTarget(timelineDayRef.current, focusPartyRef.current);
+      if (target) {
+        flyToPoint(target.point, target.scale, target.insets, 500);
+      }
+    });
+  }, [closeModes, getTimelineFocusTarget, flyToPoint]);
 
   const handleStepTo = useCallback(
     (index: number) => {
@@ -777,7 +804,7 @@ export function App() {
       const dt = Math.min(0.1, (now - lastTime) / 1000);
       lastTime = now;
 
-      const next = Math.min(maxStep, routeProgressRef.current + dt * STOP_SPEED);
+      const next = Math.min(maxStep, routeProgressRef.current + dt * STOP_SPEED * routeSpeed);
       routeProgressRef.current = next;
       setRouteProgress(next);
 
@@ -816,7 +843,7 @@ export function App() {
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [activeRoute, isPlaying, followPoint, flyToPoint]);
+  }, [activeRoute, isPlaying, routeSpeed, followPoint, flyToPoint]);
 
   // Synchronized War of the Ring Timeline animation loop
   useEffect(() => {
@@ -1260,19 +1287,42 @@ export function App() {
           handleOpenBattle(selectedBattleId, "shadow");
           break;
         case "quest":
-          if (!questOpen) handleToggleQuest();
+          if (!questOpen) {
+            handleToggleQuest();
+          } else {
+            focusWithRightDrawer(currentQuestNode.coords, 1.48);
+          }
           break;
         case "riddle":
           setActiveRiddle("doors-of-durin");
           break;
         case "palantiri":
-          if (!showPalantiri) handleTogglePalantiri();
+          if (!showPalantiri) {
+            handleTogglePalantiri();
+          } else {
+            showToast(
+              "Palantíri Network Active",
+              "Click any glowing Seeing-stone orb across Arnor, Orthanc, or Gondor to gaze.",
+              "moon",
+            );
+          }
           break;
         case "beacons":
-          if (beaconLitCount === 0) handleTriggerBeacons();
+          if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
+            beaconControllerRef.current?.stop(false);
+          }
+          handleTriggerBeacons();
           break;
         case "sky-lens":
-          if (mapLens === "parchment") handleToggleLens("moon");
+          if (mapLens !== "moon") {
+            handleToggleLens("moon");
+          } else {
+            showToast(
+              "Moon-Letters Active",
+              "Crescent moonlight is already illuminating hidden passes across Middle-earth.",
+              "moon",
+            );
+          }
           break;
         case "easter-egg-hint":
           flyToPoint({ x: 432, y: 344 }, 1.45, getInsetsRef.current(false, false, false), 520);
@@ -1285,7 +1335,9 @@ export function App() {
     },
     [
       beaconLitCount,
+      currentQuestNode.coords,
       flyToPoint,
+      focusWithRightDrawer,
       handleOpenBattle,
       handleSelectTab,
       handleStartRoute,
@@ -1360,7 +1412,7 @@ export function App() {
         }
         return { ...prev, phaseIndex: nextIdx };
       });
-    }, 2600);
+    }, 3800);
 
     return () => window.clearInterval(timerId);
   }, [battleTacticState?.battleId, battleTacticState?.playing]);
@@ -1420,6 +1472,14 @@ export function App() {
     }
     setTimelinePlaying((p) => !p);
   }, [timelineOpen, timelinePlaying]);
+
+  const handleRestartTimeline = useCallback(() => {
+    if (!timelineOpen) return;
+    timelineDayRef.current = 0;
+    setTimelineDay(0);
+    timelineAutoFollowRef.current = true;
+    setTimelinePlaying(true);
+  }, [timelineOpen]);
 
   // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
   useEffect(() => {
@@ -1714,12 +1774,13 @@ export function App() {
             speed={timelineSpeed}
             focusParty={focusParty}
             onTogglePlay={handleToggleTimelinePlay}
+            onRestart={handleRestartTimeline}
             onSeekDay={handleSeekTimelineDay}
             onChangeSpeed={setTimelineSpeed}
             onFocusParty={handleFocusParty}
             onSelectEntity={handleSelect}
-            onStartPrologueRoute={() => handleStartRoute("route-last-alliance")}
-            onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
+            onStartPrologueRoute={() => handleStartRoute("route-last-alliance", true)}
+            onStartAftermathRoute={() => handleStartRoute("route-kings-peace", true)}
             onClose={closeTimeline}
           />
         )}
@@ -1742,10 +1803,14 @@ export function App() {
           currentStep={currentRouteStep}
           isPlaying={isPlaying}
           followCamera={followCamera}
+          speed={routeSpeed}
           onTogglePlay={handleTogglePlay}
+          onRestart={handleRestartRoute}
           onStepTo={handleStepTo}
           onToggleFollow={handleToggleFollow}
+          onToggleSpeed={() => setRouteSpeed((s) => (s === 1 ? 2 : 1))}
           onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
+          onBackToTimeline={routeFromTimeline ? handleReturnToTimeline : undefined}
           onClose={closeRoute}
         />
       )}

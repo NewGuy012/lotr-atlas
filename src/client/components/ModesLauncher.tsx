@@ -83,7 +83,7 @@ export function ModesLauncher({
       id: "battle",
       label: "Battle",
       subtitle: "Tactical war table",
-      title: "Command all 9 Third Age battles as Free Peoples or The Shadow",
+      title: "Command all 10 Second & Third Age battles as Free Peoples or The Shadow",
       faction: "shadow",
       active: battleOpen,
       icon: <BattleSwordsIcon size={17} />,

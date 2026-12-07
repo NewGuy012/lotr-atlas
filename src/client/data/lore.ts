@@ -386,7 +386,7 @@ export const LOCATIONS: Location[] = [
     summary:
       "Colossal iron barrier spanning the rocky cleft of Cirith Gorgor between the Towers of the Teeth, Narchost and Carchost.",
     secondAgeOrigin:
-      "Before the cleft lay the Battle Plain of Dagorlad, where in S.A. 3434 the Last Alliance of Elves and Men shattered Sauron's vanguard to force the passes of Udûn.",
+      "Before the cleft lay the Battle Plain of Dagorlad, where in S.A. 3434 the Last Alliance—High Elves of Lindon and Imladris, Silvan Elves of Lórinand and Greenwood, Dúnedain of Arnor and Gondor, and Durin's Folk of Khazad-dûm—shattered Sauron's host of Orcs, Trolls, Haradrim, and Easterlings to force the passes of Udûn.",
     thirdAgeSignificance:
       "Barred Frodo's northern entry into Mordor. Days later, Aragorn led the Host of the West here in a desperate feint to draw Sauron's Eye away from Mount Doom.",
     aftermath:
@@ -644,7 +644,7 @@ export const CHARACTERS: Character[] = [
       "After Sauron's defeat, Elrond brought Arwen to Minas Tirith at Midsummer to wed King Elessar before parting from Middle-earth forever. Bearing Vilya, whose power had faded, he sailed from the Grey Havens in T.A. 3021 to reunite with Celebrían in the West.",
     quote: "This is the hour of the Shire-folk, when they arise from their quiet fields.",
     locationIds: ["rivendell", "grey-havens", "minas-tirith"],
-    battleIds: [],
+    battleIds: ["battle-last-alliance"],
   },
   {
     id: "galadriel",
@@ -732,11 +732,40 @@ export const CHARACTERS: Character[] = [
       "Operated first as the Necromancer of Dol Guldur before rebuilding Barad-dûr and launching the War of the Ring—undone when his blind hubris overlooked the Hobbits.",
     quote: "There is no life in the void. Only death.",
     locationIds: ["dol-guldur", "barad-dur", "mount-doom", "black-gate", "minas-morgul"],
-    battleIds: ["fall-osgiliath", "battle-pelennor", "battle-morannon"],
+    battleIds: ["battle-last-alliance", "fall-osgiliath", "battle-pelennor", "battle-morannon"],
   },
 ];
 
 export const BATTLES: Battle[] = [
+  {
+    id: "battle-last-alliance",
+    name: "Battle of the Last Alliance",
+    date: "S.A. 3434 – 3441",
+    theater: "Dagorlad, Barad-dûr & Orodruin",
+    locationId: "black-gate",
+    coords: { x: 1072, y: 632 },
+    belligerents: {
+      freePeoples:
+        "High Elves (Lindon & Imladris), Silvan Elves (Lórien & Greenwood), Dúnedain (Arnor & Gondor) & Durin's Folk",
+      shadow: "Sauron, the Nine Nazgûl, Mordor Orcs, Trolls, Easterlings & Haradrim",
+    },
+    commanders: [
+      "High King Gil-galad",
+      "High King Elendil",
+      "Isildur & Anárion",
+      "Elrond & Círdan",
+      "Kings Amdír & Oropher",
+      "Durin IV",
+      "Sauron",
+    ],
+    outcome:
+      "Victory of the Last Alliance; Sauron overthrown though Gil-galad, Elendil, Anárion, Amdír & Oropher fell",
+    summary:
+      "The grand coalition of High and Silvan Elves, Northern and Southern Dúnedain, and Dwarves of Khazad-dûm broke Sauron's host on the Battle Plain of Dagorlad before besieging Barad-dûr for seven bitter years until Sauron was cast down on the slopes of Mount Doom.",
+    significance:
+      "Ended the Second Age and shattered Sauron's bodily dominion, yet Isildur's refusal to cast the severed One Ring into Orodruin ensured the Dark Lord's eventual return in the Third Age.",
+    characterIds: ["elrond", "sauron", "aragorn"],
+  },
   {
     id: "battle-azanulbizar",
     name: "Battle of Azanulbizar",
@@ -918,11 +947,11 @@ export const ROUTES: JourneyRoute[] = [
   {
     id: "route-last-alliance",
     name: "The Last Alliance — End of the Second Age",
-    travelers: "Gil-galad, Elendil, Isildur & Elrond",
-    era: "S.A. 3430 – 3441",
+    travelers: "Lindon, Imladris, Lórien, Greenwood, Arnor, Gondor & Durin's Folk",
+    era: "S.A. 3429 – 3441",
     color: "#4f4b86",
     summary:
-      "The grand march of High Elves and Dúnedain Exiles across Middle-earth to break Sauron at the close of the Second Age.",
+      "The great Second Age coalition of High and Silvan Elves, Northern and Southern Dúnedain, and Dwarves of Khazad-dûm uniting against Sauron's hosts of Mordor, Rhûn, and Harad.",
     characterIds: ["elrond", "galadriel", "sauron", "aragorn"],
     stops: [
       {
@@ -931,7 +960,11 @@ export const ROUTES: JourneyRoute[] = [
         coords: { x: 278, y: 342 },
         locationId: "grey-havens",
         chapter: "Of the Rings of Power",
-        note: "High King Gil-galad musters the Elves of Lindon to join Elendil's Northern Host.",
+        note: "After Sauron seizes Minas Ithil and burns the White Tree (S.A. 3429), High King Gil-galad and Círdan muster the Noldor and Sindar of Lindon to form the Last Alliance with High King Elendil.",
+        parties: [
+          { name: "High Elves of Lindon (Gil-galad & Círdan)" },
+          { name: "Dúnedain of Arnor (Elendil)" },
+        ],
       },
       {
         title: "Weathertop (Amon Sûl)",
@@ -939,7 +972,11 @@ export const ROUTES: JourneyRoute[] = [
         coords: { x: 592, y: 332 },
         locationId: "weathertop",
         chapter: "The Tale of Years",
-        note: "Elendil waits upon the hill of Amon Sûl until Gil-galad's banners arrive out of the West.",
+        note: "Elendil marshals the Dúnedain of Arnor upon Amon Sûl and watches westward until Gil-galad's Elven banners arrive from Lindon for the march east.",
+        parties: [
+          { name: "Dúnedain of Arnor (Elendil)" },
+          { name: "High Elves of Lindon (Gil-galad)" },
+        ],
       },
       {
         title: "Rivendell (Imladris)",
@@ -947,14 +984,52 @@ export const ROUTES: JourneyRoute[] = [
         coords: { x: 725, y: 332 },
         locationId: "rivendell",
         chapter: "The Council of Elrond",
-        note: "For three years the Last Alliance tarries in Imladris, forging spears and armor before crossing the Misty Mountains.",
+        note: "Hosted by Lord Elrond—Gil-galad's herald—and joined by Isildur and his sons out of Gondor, the combined Elven and Arnorian host halts three years to forge weapons and armor.",
+        parties: [
+          { name: "Elves of Imladris (Elrond & Glorfindel)" },
+          { name: "High Elves of Lindon (Gil-galad & Círdan)" },
+          { name: "Dúnedain of Arnor (Elendil)" },
+          { name: "Isildur & Sons (from Gondor)" },
+        ],
+      },
+      {
+        title: "Khazad-dûm (Moria) & Misty Mountains",
+        date: "S.A. 3434",
+        coords: { x: 774, y: 424 },
+        locationId: "moria",
+        chapter: "Appendix B · The Great Years",
+        note: "As the Alliance crosses the Misty Mountains, the Dwarves of Durin's Folk sally from Khazad-dûm under King Durin IV—the chief Dwarven kindred to take the field against Sauron.",
+        parties: [
+          { name: "Durin's Folk of Khazad-dûm (Durin IV)" },
+          { name: "High Elves & Arnorian Host" },
+        ],
+      },
+      {
+        title: "Lórien & Greenwood Mustering",
+        date: "S.A. 3434",
+        coords: { x: 842, y: 446 },
+        locationId: "lothlorien",
+        chapter: "The History of Galadriel & Celeborn",
+        note: "In the Vales of Anduin, two Silvan Elven realms join the banner: King Amdír marches from Lórinand (Lothlórien), while King Oropher and his son Thranduil lead the Wood-elves south from Greenwood the Great.",
+        parties: [
+          { name: "Silvan Elves of Lórinand (King Amdír)" },
+          { name: "Wood-elves of Greenwood (Oropher & Thranduil)" },
+          { name: "Lindon · Imladris · Arnor · Durin's Folk" },
+        ],
       },
       {
         title: "Battle Plain of Dagorlad",
         date: "S.A. 3434",
         coords: { x: 1084, y: 640 },
-        chapter: "The Passing of the Grey Company",
-        note: "Joined by Dwarves of Moria and Sylvan Elves, the Alliance wins the great pitched battle before Mordor's Gate.",
+        locationId: "black-gate",
+        chapter: "The Dead Marshes",
+        note: "United with Anárion's Dúnedain legions of Gondor from Osgiliath and Minas Anor, the Alliance breaks Sauron's host of Orcs, Trolls, Easterlings, Haradrim, and Black Númenóreans—though Kings Oropher and Amdír both fall in the assault.",
+        parties: [
+          { name: "Dúnedain of Gondor (Anárion & Isildur)" },
+          { name: "High & Silvan Elves (Gil-galad, Elrond, Amdír†, Oropher†)" },
+          { name: "Dúnedain of Arnor & Durin's Folk" },
+          { name: "Sauron's Host (Orcs, Trolls, Easterlings & Haradrim)", side: "shadow" },
+        ],
       },
       {
         title: "Siege of Barad-dûr",
@@ -962,7 +1037,12 @@ export const ROUTES: JourneyRoute[] = [
         coords: { x: 1236, y: 722 },
         locationId: "barad-dur",
         chapter: "The Shadow of the Past",
-        note: "For seven years the host surrounds the Dark Tower until Sauron himself comes forth in the final year.",
+        note: "For seven years the united Alliance encircles the Dark Tower through bitter sorties; in S.A. 3440 Anárion is slain by a stone cast from Barad-dûr before Sauron himself is forced out.",
+        parties: [
+          { name: "Allied Siege Host (Elves, Dúnedain & Durin's Folk)" },
+          { name: "Gondor Guard (Anárion† & Isildur)" },
+          { name: "Barad-dûr Garrison & the Nine Nazgûl", side: "shadow" },
+        ],
       },
       {
         title: "Slopes of Mount Doom (Orodruin)",
@@ -970,7 +1050,12 @@ export const ROUTES: JourneyRoute[] = [
         coords: { x: 1185, y: 736 },
         locationId: "mount-doom",
         chapter: "The Council of Elrond",
-        note: "Gil-galad and Elendil fall throwing down Sauron; Isildur cuts the One Ring free yet keeps it, opening the Third Age.",
+        note: "On Orodruin's slopes, High King Gil-galad and High King Elendil grapple with Sauron and fall in overthrowing him; with Elrond and Círdan standing beside him, Isildur severs the One Ring with Narsil's broken blade yet keeps it, opening the Third Age.",
+        parties: [
+          { name: "Gil-galad† (Lindon) & Elendil† (Arnor)" },
+          { name: "Elrond (Imladris), Círdan (Mithlond) & Isildur (Gondor)" },
+          { name: "Sauron the Dark Lord (One Ring)", side: "shadow" },
+        ],
       },
     ],
   },

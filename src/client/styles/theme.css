@@ -1187,6 +1187,74 @@ input {
   border-left: 2.5px solid var(--gold-burnished);
 }
 
+.age-parties-box {
+  padding: 8px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(79, 75, 134, 0.28);
+  background: rgba(244, 236, 218, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.age-parties-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-sepia);
+}
+
+.age-parties-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.age-party-item {
+  padding-left: 7px;
+  border-left: 2px solid #4f4b86;
+}
+
+.age-party-item.is-shadow {
+  border-left-color: var(--rubric-crimson);
+}
+
+.age-party-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 6px;
+}
+
+.age-party-realm {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  color: var(--ink-dark);
+}
+
+.age-party-item.is-shadow .age-party-realm {
+  color: var(--rubric-crimson);
+}
+
+.age-party-leaders {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-sepia);
+}
+
+.age-party-role {
+  margin: 1px 0 0;
+  font-size: 0.77rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
 .age-card-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1971,6 +2039,45 @@ input {
   color: var(--ink-dark);
 }
 
+.stop-parties-row {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stop-parties-label {
+  font-family: var(--font-display);
+  font-size: 0.63rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-sepia);
+  margin-right: 2px;
+}
+
+.stop-party-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(79, 75, 134, 0.36);
+  background: rgba(79, 75, 134, 0.1);
+  color: #2f2c58;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.stop-party-chip.is-shadow {
+  border-color: rgba(143, 36, 29, 0.42);
+  background: rgba(143, 36, 29, 0.1);
+  color: #7c1f19;
+}
+
+.route-back-timeline-btn {
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
 .route-inspect-btn {
   flex-shrink: 0;
   padding: 6px 11px;
@@ -2004,6 +2111,19 @@ input {
 .transport-btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
+}
+
+.transport-btn.is-active {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--gold-bright);
+}
+
+.transport-restart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 7px;
 }
 
 .transport-play {
@@ -3037,10 +3157,46 @@ input {
   color: var(--gold-bright);
 }
 
+.timeline-restart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-ink);
+  background: rgba(255, 250, 238, 0.72);
+  color: var(--ink-dark);
+  cursor: pointer;
+}
+
+.timeline-restart-btn:hover {
+  border-color: var(--gold-burnished);
+  background: #fff9ec;
+}
+
+.timeline-era-row {
+  padding: 6px 11px;
+  border-bottom: 1px solid var(--border-ink);
+  background: rgba(74, 50, 32, 0.04);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .timeline-inspect-btn {
   padding: 5px 9px;
   font-size: 0.66rem;
   white-space: nowrap;
+}
+
+.timeline-inspect-btn.is-highlighted {
+  border-color: var(--gold-burnished);
+  background: rgba(228, 186, 89, 0.24);
+  color: var(--ink-dark);
+  font-weight: 700;
 }
 
 .timeline-body {
@@ -4519,6 +4675,15 @@ input {
   align-items: center;
   flex-wrap: nowrap;
   gap: 5px;
+}
+
+.battle-speed-group {
+  border-color: var(--border-ink);
+}
+
+.battle-speed-btn {
+  padding: 4px 7px;
+  font-size: 0.64rem;
 }
 
 .battle-ctrl-btn {
@@ -6929,6 +7094,10 @@ input {
   gap: 6px;
   padding-top: 6px;
   border-top: 1px dashed rgba(72, 47, 27, 0.2);
+}
+
+.stamp-card-foot.is-earned {
+  border-top-color: rgba(182, 134, 39, 0.28);
 }
 
 .stamp-card-hint {

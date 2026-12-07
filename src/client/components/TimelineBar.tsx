@@ -1,6 +1,6 @@
 import { TIMELINE_MAX_DAY, TIMELINE_MILESTONES } from "../data/timeline.ts";
 import type { Selection, TimelinePartyId, TimelineSnapshot, TimelineSpeed } from "../data/types.ts";
-import { TimelineClockIcon } from "./Heraldry.tsx";
+import { RestartIcon, TimelineClockIcon } from "./Heraldry.tsx";
 
 interface TimelineBarProps {
   snapshot: TimelineSnapshot;
@@ -8,6 +8,7 @@ interface TimelineBarProps {
   speed: TimelineSpeed;
   focusParty: TimelinePartyId | "all";
   onTogglePlay: () => void;
+  onRestart?: () => void;
   onSeekDay: (day: number) => void;
   onChangeSpeed: (speed: TimelineSpeed) => void;
   onFocusParty: (party: TimelinePartyId | "all") => void;
@@ -17,7 +18,7 @@ interface TimelineBarProps {
   onClose: () => void;
 }
 
-const SPEEDS: TimelineSpeed[] = [1, 2, 4];
+const SPEEDS: TimelineSpeed[] = [0.5, 1, 2, 4];
 
 export function TimelineBar({
   snapshot,
@@ -25,6 +26,7 @@ export function TimelineBar({
   speed,
   focusParty,
   onTogglePlay,
+  onRestart,
   onSeekDay,
   onChangeSpeed,
   onFocusParty,
@@ -34,6 +36,7 @@ export function TimelineBar({
   onClose,
 }: TimelineBarProps) {
   const milestone = snapshot.activeMilestone;
+  const handleRestart = onRestart ?? (() => onSeekDay(0));
 
   return (
     <aside
@@ -71,6 +74,16 @@ export function TimelineBar({
             {isPlaying ? "Pause" : snapshot.day >= TIMELINE_MAX_DAY - 0.1 ? "Replay" : "Play"}
           </button>
 
+          <button
+            type="button"
+            className="timeline-restart-btn"
+            onClick={handleRestart}
+            title="Replay timeline from Sep 23 (Day 0)"
+            aria-label="Replay timeline from start"
+          >
+            <RestartIcon size={13} />
+          </button>
+
           <div className="timeline-speed-group" role="group" aria-label="Playback speed">
             {SPEEDS.map((s) => (
               <button
@@ -95,27 +108,31 @@ export function TimelineBar({
             Inspect Battle
           </button>
         )}
-
-        {snapshot.day <= 18 && onStartPrologueRoute && (
-          <button
-            type="button"
-            className="btn-secondary timeline-inspect-btn"
-            onClick={onStartPrologueRoute}
-          >
-            Prologue: Last Alliance
-          </button>
-        )}
-
-        {snapshot.dawnRadiance >= 0.65 && onStartAftermathRoute && (
-          <button
-            type="button"
-            className="btn-secondary timeline-inspect-btn"
-            onClick={onStartAftermathRoute}
-          >
-            Aftermath: King&apos;s Peace
-          </button>
-        )}
       </div>
+
+      {(onStartPrologueRoute || onStartAftermathRoute) && (
+        <div className="timeline-era-row" role="group" aria-label="Prologue and aftermath chronicles">
+          {onStartPrologueRoute && (
+            <button
+              type="button"
+              className={`btn-secondary timeline-inspect-btn ${snapshot.day <= 18 ? "is-highlighted" : ""}`}
+              onClick={onStartPrologueRoute}
+            >
+              Prologue: Last Alliance
+            </button>
+          )}
+
+          {onStartAftermathRoute && (
+            <button
+              type="button"
+              className={`btn-secondary timeline-inspect-btn ${snapshot.dawnRadiance >= 0.65 ? "is-highlighted" : ""}`}
+              onClick={onStartAftermathRoute}
+            >
+              Aftermath: King&apos;s Peace
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="detail-body timeline-body">
         <div className="timeline-chronicle-card">

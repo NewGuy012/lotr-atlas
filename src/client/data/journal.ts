@@ -25,6 +25,7 @@ export interface RedBookStampSpec {
   target: number;
   actionKind: RedBookActionKind;
   actionLabel: string;
+  replayLabel: string;
 }
 
 export interface RedBookRankSpec {
@@ -80,6 +81,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "route-last-alliance",
     actionLabel: "Follow Route",
+    replayLabel: "Replay Route",
   },
   {
     id: "third-age-wayfarer",
@@ -92,6 +94,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 5,
     actionKind: "codex-locations",
     actionLabel: "Browse Realms",
+    replayLabel: "Browse Realms",
   },
   {
     id: "fourth-age-dawn",
@@ -104,6 +107,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "route-kings-peace",
     actionLabel: "Follow Route",
+    replayLabel: "Replay Route",
   },
   {
     id: "free-captain",
@@ -116,6 +120,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "battle-free",
     actionLabel: "Open War Table",
+    replayLabel: "Replay Battle",
   },
   {
     id: "shadow-commander",
@@ -128,6 +133,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "battle-shadow",
     actionLabel: "Command Shadow",
+    replayLabel: "Replay Shadow",
   },
   {
     id: "war-master",
@@ -140,6 +146,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 3,
     actionKind: "battle-free",
     actionLabel: "Choose Battle",
+    replayLabel: "Open War Table",
   },
   {
     id: "fate-chronicler",
@@ -152,6 +159,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "quest",
     actionLabel: "Play Quest",
+    replayLabel: "Revisit Quest",
   },
   {
     id: "riddle-master",
@@ -164,6 +172,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "riddle",
     actionLabel: "Open Riddles",
+    replayLabel: "Revisit Riddles",
   },
   {
     id: "palantir-seer",
@@ -176,6 +185,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 3,
     actionKind: "palantiri",
     actionLabel: "Reveal Stones",
+    replayLabel: "Gaze Again",
   },
   {
     id: "beacons-lit",
@@ -188,6 +198,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 1,
     actionKind: "beacons",
     actionLabel: "Light Beacons",
+    replayLabel: "Relight Beacons",
   },
   {
     id: "sky-watcher",
@@ -200,6 +211,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 2,
     actionKind: "sky-lens",
     actionLabel: "Moon Lens",
+    replayLabel: "Moon Lens",
   },
   {
     id: "wonder-seeker",
@@ -212,6 +224,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     target: 3,
     actionKind: "easter-egg-hint",
     actionLabel: "Inspect Map",
+    replayLabel: "Inspect Map",
   },
 ];
 

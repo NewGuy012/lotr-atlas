@@ -24,6 +24,9 @@ import type {
 } from "../data/types.ts";
 import { clamp } from "./camera.ts";
 
+/** Real-time playback scale for 1× battle speed so unit clashes and abilities are easy to follow. */
+export const BATTLE_PLAYBACK_PACE = 0.45;
+
 export interface BattleRect {
   x1: number;
   y1: number;

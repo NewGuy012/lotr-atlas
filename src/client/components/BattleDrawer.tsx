@@ -39,7 +39,7 @@ export function BattleDrawer({
             <BattleSwordsIcon size={16} />
           </span>
           <div className="detail-title-text">
-            <p className="drawer-eyebrow">Third Age War Table</p>
+            <p className="drawer-eyebrow">Second &amp; Third Age War Table</p>
             <h2 className="drawer-title">Battles &amp; Skirmishes</h2>
             <p className="detail-subtitle">Choose a field to inspect or command</p>
           </div>

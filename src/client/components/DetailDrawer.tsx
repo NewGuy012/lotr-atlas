@@ -191,7 +191,7 @@ export function DetailDrawer({
     if (battle) {
       const rel = getRelatedForBattle(battle);
       vm = {
-        eyebrow: `Third Age Battle · ${battle.date}`,
+        eyebrow: `${battle.date.startsWith("S.A.") ? "Second Age Battle" : "Third Age Battle"} · ${battle.date}`,
         title: battle.name,
         subtitle: battle.theater,
         isBattle: true,

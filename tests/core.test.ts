@@ -82,6 +82,7 @@ import {
 import type { Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battleRenderer.ts";
 import {
+  BATTLE_PLAYBACK_PACE,
   STANCE_MODIFIERS,
   activateBattleAbility,
   castBattlePower,
@@ -94,6 +95,7 @@ import {
   issueMoveOrder,
   selectAllPlayerCompanies,
   selectCompanyById,
+  setBattleSpeed,
   setSelectedStance,
   startBattle,
   stepBattleState,
@@ -417,6 +419,9 @@ describe("UI render integrity", () => {
       createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop }),
       "Second to Fourth Age",
       "End of the Second Age",
+      "Parties Involved",
+      "High Elves of Lindon",
+      "Dwarves of Khazad-dûm",
       "Follow Last Alliance Route",
       "Follow King&#x27;s Peace Route",
     );
@@ -451,6 +456,12 @@ describe("UI render integrity", () => {
       createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }),
       "Prologue · End of the Second Age",
     );
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "battle", id: "battle-last-alliance" }, onLaunchBattle: noop, ...detailBase }),
+      "Second Age Battle",
+      "Battle of the Last Alliance",
+      "High King Gil-galad",
+    );
     expect(
       expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "Bree"),
     ).not.toContain("folio-plate");
@@ -470,12 +481,36 @@ describe("UI render integrity", () => {
       "King Elessar&#x27;s Peace",
       "Stop 1 / 8",
     );
+    expectCleanMarkup(
+      createElement(RoutePlayer, {
+        route: ROUTE_BY_ID.get("route-last-alliance")!,
+        currentStep: 5,
+        isPlaying: false,
+        followCamera: true,
+        speed: 1,
+        onTogglePlay: noop,
+        onRestart: noop,
+        onStepTo: noop,
+        onToggleFollow: noop,
+        onToggleSpeed: noop,
+        onInspectLocation: noop,
+        onBackToTimeline: noop,
+        onClose: noop,
+      }),
+      "Battle Plain of Dagorlad",
+      "Stop 6 / 8",
+      "Parties:",
+      "Dúnedain of Gondor",
+      "← Timeline",
+      "Replay route from start",
+    );
 
     const timelineBase = {
       isPlaying: false,
       speed: 1 as const,
       focusParty: "all" as const,
       onTogglePlay: noop,
+      onRestart: noop,
       onSeekDay: noop,
       onChangeSpeed: noop,
       onFocusParty: noop,
@@ -489,6 +524,8 @@ describe("UI render integrity", () => {
         ...timelineBase,
       }),
       "Prologue: Last Alliance",
+      "0.5×",
+      "Replay timeline from start",
     );
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(172), ...timelineBase }),
@@ -498,9 +535,11 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(TimelineBar, {
         snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY),
+        onStartPrologueRoute: noop,
         onStartAftermathRoute: noop,
         ...timelineBase,
       }),
+      "Prologue: Last Alliance",
       "Aftermath: King&#x27;s Peace",
     );
 
@@ -671,6 +710,17 @@ describe("UI render integrity", () => {
       'aria-label="Restore battle window size"',
       "Enemy Forces (",
       "Bolg&#x27;s Bodyguard",
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-last-alliance",
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      "Battle of the Last Alliance",
+      "Gil-galad&#x27;s High Elves",
+      "Elendil&#x27;s Dúnedain",
     );
     expectCleanMarkup(
       createElement(BattleModal, {
@@ -966,6 +1016,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(evaluateTimelineSnapshot(TIMELINE_MAX_DAY).headline).toContain("King Elessar");
     expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
     expect(getTimelinePlaybackRate(172, 2)).toBeCloseTo(getTimelinePlaybackRate(172, 1) * 2, 5);
+    expect(getTimelinePlaybackRate(172, 0.5)).toBeCloseTo(getTimelinePlaybackRate(172, 1) * 0.5, 5);
     expect(getTimelinePlaybackRate(172, 1)).toBeGreaterThan(getTimelinePlaybackRate(182, 1));
 
     let total1xSec = 0;
@@ -973,8 +1024,15 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     for (let d = 0; d < TIMELINE_MAX_DAY; d += stepDays) {
       total1xSec += stepDays / getTimelinePlaybackRate(d, 1);
     }
-    expect(total1xSec).toBeGreaterThan(55);
-    expect(total1xSec).toBeLessThan(80);
+    expect(total1xSec).toBeGreaterThan(135);
+    expect(total1xSec).toBeLessThan(180);
+
+    const lastAlliance = ROUTE_BY_ID.get("route-last-alliance")!;
+    expect(lastAlliance.stops.length).toBe(8);
+    for (const stop of lastAlliance.stops) {
+      expect(stop.parties && stop.parties.length).toBeGreaterThan(0);
+    }
+    expect(AGES_CHRONICLE[0]?.parties?.length).toBeGreaterThanOrEqual(6);
 
     expect(BATTLE_TACTICS.length).toBe(BATTLES.length);
     for (const b of BATTLES) {
@@ -1072,6 +1130,9 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "Keeper of the Red Book",
       "12 / 12 Seals Stamped",
       "Sealed ✓",
+      "Replay Route →",
+      "Replay Battle →",
+      "Revisit Quest →",
     );
   });
 
@@ -1194,11 +1255,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   });
 });
 
-describe("All 9 Third Age tactical RTS battles", () => {
+describe("All 10 Second & Third Age tactical RTS battles", () => {
   const totalSideHp = (sim: ReturnType<typeof createBattleState>, side: "free" | "shadow"): number =>
     sim.companies.filter((c) => c.side === side && c.hp > 0).reduce((sum, c) => sum + c.hp, 0);
 
-  test("all 9 battles have valid bounded scenarios and run cleanly through Phase 2", () => {
+  test("all 10 battles have valid bounded scenarios and run cleanly through Phase 2", () => {
+    expect(BATTLE_SCENARIOS.length).toBe(10);
     expect(BATTLE_SCENARIOS.length).toBe(BATTLES.length);
     expect(BATTLE_SCENARIO_BY_ID.size).toBe(BATTLES.length);
     for (const spec of Object.values(STANCE_MODIFIERS)) expect(spec.pursuitSummary.length).toBeGreaterThan(8);
@@ -1237,6 +1299,10 @@ describe("All 9 Third Age tactical RTS battles", () => {
     expect(getArchetypeMultiplier("heavy", "infantry")).toBeGreaterThan(1.2);
 
     const state = createBattleState(PELENNOR_SCENARIO);
+    expect(BATTLE_PLAYBACK_PACE).toBeLessThan(0.6);
+    setBattleSpeed(state, 0.5);
+    expect(state.speed).toBe(0.5);
+    setBattleSpeed(state, 1);
     startBattle(state);
     selectAllPlayerCompanies(state);
     togglePause(state);
@@ -1318,7 +1384,7 @@ describe("All 9 Third Age tactical RTS battles", () => {
     expect(surviveLose.phase).toBe("defeat");
   });
 
-  test("BFME unit profiles, tactical stances, targeted powers, and 2.5D renderers work across all 9 battles", () => {
+  test("BFME unit profiles, tactical stances, targeted powers, and 2.5D renderers work across all 10 battles", () => {
     for (const scenario of BATTLE_SCENARIOS) {
       for (const spawn of [...scenario.startingCompanies, ...scenario.phase2Companies]) {
         const profile = BATTLE_UNIT_PROFILES[spawn.unitProfileId];
@@ -1396,7 +1462,7 @@ describe("All 9 Third Age tactical RTS battles", () => {
       });
       renderBattleMinimap(mockCtx, renderSim, scenario, 112);
 
-      // Verify Command the Shadow simulation, AI, orders, abilities & win/loss across all 9 scenarios
+      // Verify Command the Shadow simulation, AI, orders, abilities & win/loss across all 10 scenarios
       const shadowSim = startBattle(createBattleState(scenario, "shadow"));
       expect(shadowSim.playerSide).toBe("shadow");
       expect(shadowSim.companies.some((c) => c.side === "shadow" && c.selected)).toBe(true);

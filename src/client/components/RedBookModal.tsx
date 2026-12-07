@@ -169,18 +169,16 @@ export function RedBookModal({
                       </div>
                     </div>
 
-                    {!earned && (
-                      <div className="stamp-card-foot">
-                        <p className="stamp-card-hint">{spec.hint}</p>
-                        <button
-                          type="button"
-                          className="btn-secondary stamp-action-btn"
-                          onClick={() => onPerformAction(spec.actionKind)}
-                        >
-                          {spec.actionLabel} →
-                        </button>
-                      </div>
-                    )}
+                    <div className={`stamp-card-foot ${earned ? "is-earned" : ""}`}>
+                      {!earned && <p className="stamp-card-hint">{spec.hint}</p>}
+                      <button
+                        type="button"
+                        className="btn-secondary stamp-action-btn"
+                        onClick={() => onPerformAction(spec.actionKind)}
+                      >
+                        {earned ? spec.replayLabel : spec.actionLabel} →
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>

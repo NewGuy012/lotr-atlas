@@ -2,6 +2,86 @@ import type { BattleTactic } from "./types.ts";
 
 export const BATTLE_TACTICS: BattleTactic[] = [
   {
+    battleId: "battle-last-alliance",
+    focusCoords: { x: 1126, y: 682 },
+    focusScale: 1.9,
+    phases: [
+      {
+        step: 1,
+        title: "Breaking Sauron's Host on Dagorlad",
+        summary:
+          "High Elves of Lindon and Imladris, Dúnedain of Arnor and Gondor, Durin's Folk, and Silvan Elves of Lórien and Greenwood clash with Orcs, Trolls, Easterlings, and Haradrim before Udûn.",
+        maneuvers: [
+          {
+            id: "la-1-main",
+            label: "Gil-galad & Elendil Advance",
+            side: "free",
+            kind: "advance",
+            path: "M 1038 616 C 1054 624, 1068 630, 1082 638",
+          },
+          {
+            id: "la-1-silvan",
+            label: "Silvan & Moria Flank",
+            side: "ally",
+            kind: "flank",
+            path: "M 1052 596 C 1066 610, 1078 622, 1086 634",
+          },
+          {
+            id: "la-1-shadow",
+            label: "Sauron's Vanguard Sortie",
+            side: "shadow",
+            kind: "advance",
+            path: "M 1106 656 C 1098 650, 1092 645, 1086 640",
+          },
+        ],
+      },
+      {
+        step: 2,
+        title: "Forcing Udûn & Seven-Year Siege of Barad-dûr",
+        summary:
+          "Though Kings Oropher and Amdír fall on Dagorlad, the Alliance forces the passes of Mordor and rings Barad-dûr for seven years, where Anárion falls in S.A. 3440.",
+        maneuvers: [
+          {
+            id: "la-2-breach",
+            label: "Pass of Udûn Forced",
+            side: "free",
+            kind: "siege",
+            path: "M 1088 644 C 1104 662, 1138 684, 1218 714",
+          },
+          {
+            id: "la-2-gondor",
+            label: "Anárion's Southern Encirclement",
+            side: "ally",
+            kind: "flank",
+            path: "M 1074 714 C 1126 720, 1178 724, 1226 722",
+          },
+        ],
+      },
+      {
+        step: 3,
+        title: "Final Combat on the Slopes of Orodruin",
+        summary:
+          "Sauron breaks forth to Mount Doom; Gil-galad and Elendil overthrow him at the cost of their lives, and Isildur cuts the One Ring free beside Elrond and Círdan.",
+        maneuvers: [
+          {
+            id: "la-3-sauron",
+            label: "Sauron's Break-Out",
+            side: "shadow",
+            kind: "advance",
+            path: "M 1232 722 C 1218 727, 1204 731, 1190 735",
+          },
+          {
+            id: "la-3-kings",
+            label: "Gil-galad & Elendil Confrontation",
+            side: "free",
+            kind: "hold",
+            path: "M 1170 736 L 1183 736",
+          },
+        ],
+      },
+    ],
+  },
+  {
     battleId: "battle-azanulbizar",
     focusCoords: { x: 800, y: 428 },
     focusScale: 2.35,

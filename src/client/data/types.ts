@@ -75,6 +75,11 @@ export interface Battle {
   characterIds: string[];
 }
 
+export interface RoutePartyTag {
+  name: string;
+  side?: "free" | "shadow";
+}
+
 export interface RouteStop {
   title: string;
   date: string;
@@ -82,6 +87,7 @@ export interface RouteStop {
   locationId?: string;
   chapter: string;
   note: string;
+  parties?: RoutePartyTag[];
 }
 
 export interface JourneyRoute {
@@ -100,6 +106,13 @@ export type CodexTab = "locations" | "characters" | "battles" | "routes" | "ages
 
 export type AgeId = "second-age" | "third-age" | "fourth-age";
 
+export interface AgePartyEntry {
+  realm: string;
+  leaders: string;
+  role: string;
+  side?: "free" | "shadow";
+}
+
 export interface AgeChronicle {
   id: AgeId;
   eraSpan: string;
@@ -108,6 +121,7 @@ export interface AgeChronicle {
   roleLabel: string;
   summary: string;
   transitionNote: string;
+  parties?: AgePartyEntry[];
   routeId?: string;
   actionKind: "route" | "timeline";
   actionLabel: string;
@@ -139,7 +153,7 @@ export type MapAtmosphere =
   | "lorien-starlight";
 
 export type TimelinePartyId = "frodo-sam" | "three-hunters" | "gandalf" | "merry-pippin";
-export type TimelineSpeed = 1 | 2 | 4;
+export type TimelineSpeed = 0.5 | 1 | 2 | 4;
 type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";
 type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
 
@@ -346,7 +360,7 @@ export type BattleStance = "aggressive" | "battle" | "defensive";
 export type BattleAbilityId = "horn" | "shield-wall";
 export type BattlePowerId = "heal-ring" | "arrow-volley";
 type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
-export type BattleSpeed = 1 | 2;
+export type BattleSpeed = 0.5 | 1 | 2;
 export type BattleObjectiveMode = "defend" | "assault" | "survive";
 export type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
 

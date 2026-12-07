@@ -1,15 +1,18 @@
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
 import legolasImg from "../assets/illustrations/characters/legolas.jpg";
+import sauronImg from "../assets/illustrations/characters/sauron.jpg";
 import aragornGimliImg from "../assets/illustrations/units/aragorn-gimli.jpg";
 import boromirGondorImg from "../assets/illustrations/units/boromir-gondor.jpg";
 import citadelArchersImg from "../assets/illustrations/units/citadel-archers.jpg";
 import dunlandGuardImg from "../assets/illustrations/units/dunland-guard.jpg";
 import dwarfVanguardImg from "../assets/illustrations/units/dwarf-vanguard.jpg";
 import easterlingBowmenImg from "../assets/illustrations/units/easterling-bowmen.jpg";
+import elendilHostImg from "../assets/illustrations/units/elendil-host.jpg";
 import entStoneHurlersImg from "../assets/illustrations/units/ent-stone-hurlers.jpg";
 import faramirRangersImg from "../assets/illustrations/units/faramir-rangers.jpg";
 import firebrandTorchesImg from "../assets/illustrations/units/firebrand-torches.jpg";
 import gandalfShadowfaxImg from "../assets/illustrations/units/gandalf-shadowfax.jpg";
+import gilGaladHostImg from "../assets/illustrations/units/gil-galad-host.jpg";
 import goblinHordeImg from "../assets/illustrations/units/goblin-horde.jpg";
 import gondorGuardImg from "../assets/illustrations/units/gondor-guard.jpg";
 import greatEaglesImg from "../assets/illustrations/units/great-eagles.jpg";
@@ -36,6 +39,46 @@ import woodlandElvesImg from "../assets/illustrations/units/woodland-elves.jpg";
 import type { BattleUnitProfile } from "./types.ts";
 
 export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
+  "gil-galad-host": {
+    factionLabel: "Lindon & Imladris",
+    visual: "gondor-infantry",
+    portraitSrc: gilGaladHostImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of High King Gil-galad's Noldor spearmen in crested helms beneath eagle banners",
+    wargear: "Aiglos · Silver-Crested Helm · Eagle Kite Shield",
+    specialTrait: "High Elven phalanx bracing against Mordor assaults",
+    isHero: true,
+  },
+  "elendil-host": {
+    factionLabel: "Arnor & Gondor",
+    visual: "hero-champion",
+    portraitSrc: elendilHostImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of High King Elendil raising Narsil before the White Tree banner and winged-helm Dúnedain",
+    wargear: "Narsil · Winged Sea-Helm · Starred Mail",
+    specialTrait: "High King's Dúnedain vanguard breaking dark lines",
+    isHero: true,
+  },
+  "anarion-knights": {
+    factionLabel: "Gondor & Imladris",
+    visual: "rohan-cavalry",
+    portraitSrc: elendilHostImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Second Age Dúnedain and Elven knights charging beneath the Seven Stars",
+    wargear: "Númenórean Lance · White-Tree Shield · Warhorse",
+    specialTrait: "Rapid flank relief sweeping Easterling & Haradrim bows",
+    isHero: true,
+  },
+  "sauron-mordor": {
+    factionLabel: "Barad-dûr · Dark Lord",
+    visual: "witch-king",
+    portraitSrc: sauronImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Sauron in blackened spiked iron armor emerging from ash and crimson firelight",
+    wargear: "The One Ring · Great Iron Mace · Obsidian Plate",
+    specialTrait: "Dread Lord of Mordor crushing frontline infantry",
+    isHero: true,
+  },
   "gondor-guard": {
     factionLabel: "Gondor",
     visual: "gondor-infantry",

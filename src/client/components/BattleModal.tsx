@@ -25,6 +25,7 @@ import {
   renderBattleMinimap,
 } from "../lib/battleRenderer.ts";
 import {
+  BATTLE_PLAYBACK_PACE,
   type BattleHudSnapshot,
   type BattleRect,
   STANCE_MODIFIERS,
@@ -378,7 +379,7 @@ export function BattleModal({
       const prevPhase = state.phase;
       const prevPhase2 = state.phase2Triggered;
 
-      stepBattleState(state, rawDt, scenario);
+      stepBattleState(state, rawDt * BATTLE_PLAYBACK_PACE, scenario);
       drawFrame();
 
       const phaseChanged =
@@ -673,8 +674,7 @@ export function BattleModal({
     syncHudAndDraw();
   };
 
-  const handleSpeedToggle = () => {
-    const next: BattleSpeed = simRef.current.speed === 1 ? 2 : 1;
+  const handleSetBattleSpeed = (next: BattleSpeed) => {
     setBattleSpeed(simRef.current, next);
     syncHudAndDraw();
   };
@@ -780,7 +780,7 @@ export function BattleModal({
               <h2 className="sr-only">{scenario.title}</h2>
               <select
                 className="battle-switcher"
-                aria-label="Choose Third Age battle"
+                aria-label="Choose Second or Third Age battle"
                 value={scenario.id}
                 onChange={(e) => onSelectBattle(e.target.value)}
               >
@@ -839,15 +839,24 @@ export function BattleModal({
                   >
                     {hud.paused ? "Resume" : "Pause"}
                   </button>
-                  <button
-                    type="button"
-                    className={`battle-ctrl-btn ${hud.speed === 2 ? "is-active" : ""}`}
-                    onClick={handleSpeedToggle}
-                    aria-pressed={hud.speed === 2}
-                    title="Toggle 1× / 2× battle speed"
+                  <div
+                    className="timeline-speed-group battle-speed-group"
+                    role="group"
+                    aria-label="Battle playback speed"
                   >
-                    {hud.speed}×
-                  </button>
+                    {([0.5, 1, 2] as const).map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        className={`timeline-speed-btn battle-speed-btn ${hud.speed === s ? "is-active" : ""}`}
+                        aria-pressed={hud.speed === s}
+                        onClick={() => handleSetBattleSpeed(s)}
+                        title={`Set battle speed to ${s}×`}
+                      >
+                        {s}×
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
 

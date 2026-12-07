@@ -1,6 +1,7 @@
 import battleAzanulbizarImg from "../assets/illustrations/battles/battle-azanulbizar.jpg";
 import battleFiveArmiesImg from "../assets/illustrations/battles/battle-five-armies.jpg";
 import battleHelmsDeepImg from "../assets/illustrations/battles/battle-helms-deep.jpg";
+import battleLastAllianceImg from "../assets/illustrations/battles/battle-last-alliance.jpg";
 import battleMorannonImg from "../assets/illustrations/battles/battle-morannon.jpg";
 import battlePelennorImg from "../assets/illustrations/battles/battle-pelennor.jpg";
 import breakingFellowshipImg from "../assets/illustrations/battles/breaking-fellowship.jpg";
@@ -100,6 +101,12 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
 };
 
 export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+  "battle-last-alliance": {
+    src: battleLastAllianceImg,
+    alt: "Panoramic watercolor battle painting of High Elves, winged-helm Dúnedain, and Dwarves of Khazad-dûm clashing on Dagorlad against Orcs, Trolls, Easterlings, and Haradrim before Barad-dûr and Mount Doom",
+    caption: "The Last Alliance of Elves, Men, and Dwarves breaks Sauron's host on the Battle Plain of Dagorlad (S.A. 3434–3441).",
+    framing: "landscape",
+  },
   "battle-azanulbizar": {
     src: battleAzanulbizarImg,
     alt: "Panoramic watercolor battle painting of the Seven Houses of the Dwarves fighting Orcs in Dimrill Dale before Moria's East Gate",
