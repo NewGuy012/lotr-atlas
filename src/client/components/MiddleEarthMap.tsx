@@ -29,6 +29,7 @@ import {
   TERRAIN_TEXTURES,
   WETLAND_CLUSTERS,
 } from "../data/topography.ts";
+import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { BATTLES, FACTION_META, LOCATIONS } from "../data/lore.ts";
 import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
@@ -38,6 +39,7 @@ import type {
   EasterEggId,
   JourneyRoute,
   Location,
+  MapAtmosphere,
   MapLens,
   PalantirId,
   Point,
@@ -431,6 +433,7 @@ interface MiddleEarthMapProps {
   camera: CameraState;
   selection: Selection;
   lens: MapLens;
+  atmosphere?: MapAtmosphere;
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
@@ -471,6 +474,7 @@ export function MiddleEarthMap({
   camera,
   selection,
   lens,
+  atmosphere = "clear",
   showBattles,
   showTopography,
   ambientFx,
@@ -647,6 +651,7 @@ export function MiddleEarthMap({
         "map-stage",
         isMoon ? "is-moon-lens" : "",
         isRing ? "is-ring-lens" : "",
+        atmosphere !== "clear" ? `atmosphere-${atmosphere}` : "",
         activeEggs.volcano ? "is-tremor" : "",
       ]
         .filter(Boolean)
@@ -2001,6 +2006,33 @@ export function MiddleEarthMap({
           />
         </g>
       </svg>
+
+      {atmosphere !== "clear" && (
+        <div className={`map-atmosphere-layer is-${atmosphere}`} aria-hidden="true">
+          {atmosphere === "helms-deep-storm" ? (
+            <>
+              <div className="atmo-storm-rain" />
+              <div className="atmo-storm-flash" />
+            </>
+          ) : (
+            <svg
+              className="map-atmosphere-svg"
+              viewBox="0 0 1600 1100"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              {ATMOSPHERE_MOTES.map((mote, idx) => (
+                <circle
+                  key={idx}
+                  cx={mote.x}
+                  cy={mote.y}
+                  r={atmosphere === "dawnless-day" ? mote.r * 1.15 : mote.r}
+                  className={`atmo-mote is-${atmosphere} delay-${mote.delay} path-${mote.variant}`}
+                />
+              ))}
+            </svg>
+          )}
+        </div>
+      )}
 
       {isRing && (
         <div

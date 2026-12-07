@@ -1,5 +1,8 @@
+import { ATMOSPHERE_BY_ID, ATMOSPHERE_PRESETS } from "../data/atmosphere.ts";
+import type { MapAtmosphere } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
+  AtmosphereIcon,
   BattleSwordsIcon,
   BeaconFlameIcon,
   ChevronDownIcon,
@@ -13,12 +16,14 @@ interface TopBarProps {
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
+  atmosphere?: MapAtmosphere;
   defaultLayersOpen?: boolean;
   onGoHome: () => void;
   onSearchChange: (value: string) => void;
   onToggleBattles: () => void;
   onToggleTopography: () => void;
   onToggleAmbientFx: () => void;
+  onChangeAtmosphere?: (next: MapAtmosphere) => void;
 }
 
 export function TopBar({
@@ -26,12 +31,14 @@ export function TopBar({
   showBattles,
   showTopography,
   ambientFx,
+  atmosphere = "clear",
   defaultLayersOpen = false,
   onGoHome,
   onSearchChange,
   onToggleBattles,
   onToggleTopography,
   onToggleAmbientFx,
+  onChangeAtmosphere,
 }: TopBarProps) {
   const {
     open: layersOpen,
@@ -75,6 +82,8 @@ export function TopBar({
   ];
 
   const activeLayerCount = layerItems.filter((item) => item.active).length;
+  const activeAtmosphere = ATMOSPHERE_BY_ID.get(atmosphere) ?? ATMOSPHERE_PRESETS[0]!;
+  const hasModified = activeLayerCount < layerItems.length || atmosphere !== "clear";
 
   return (
     <header className="top-bar">
@@ -125,13 +134,13 @@ export function TopBar({
           ref={layersTriggerRef}
           type="button"
           className={`layer-settings-trigger ${layersOpen ? "is-open" : ""} ${
-            activeLayerCount < layerItems.length ? "has-modified" : ""
+            hasModified ? "has-modified" : ""
           }`}
           aria-haspopup="menu"
           aria-expanded={layersOpen}
           aria-controls={layersOpen ? layersMenuId : undefined}
-          aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active)`}
-          title={layersOpen ? undefined : "Map layer settings — Terrain, Battles & Beacons"}
+          aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sky: ${activeAtmosphere.label})`}
+          title={layersOpen ? undefined : "Map layer & atmosphere settings"}
           onClick={() => setLayersOpen((prev) => !prev)}
           onKeyDown={handleLayersTriggerKeyDown}
         >
@@ -181,6 +190,43 @@ export function TopBar({
                 </span>
               </button>
             ))}
+
+            <div className="tools-menu-divider" role="separator" />
+
+            <div className="tools-menu-heading-row">
+              <p className="tools-menu-heading">Atmosphere</p>
+              <span className="dock-badge">{activeAtmosphere.shortLabel}</span>
+            </div>
+
+            {ATMOSPHERE_PRESETS.map((preset) => {
+              const active = atmosphere === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  className={`tools-menu-item layer-menu-item atmosphere-menu-item ${active ? "is-active" : ""}`}
+                  title={preset.subtitle}
+                  onClick={() => onChangeAtmosphere?.(preset.id)}
+                >
+                  <span className="tools-menu-item-main">
+                    <span className="tools-menu-icon">
+                      <AtmosphereIcon size={15} />
+                    </span>
+                    <span className="tools-menu-label">
+                      {preset.label}
+                      <span className="tools-menu-sublabel">{preset.subtitle}</span>
+                    </span>
+                  </span>
+                  <span className="tools-menu-meta">
+                    <span className={`layer-status-pill ${active ? "is-on" : ""}`}>
+                      {active ? "Active" : preset.shortLabel}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

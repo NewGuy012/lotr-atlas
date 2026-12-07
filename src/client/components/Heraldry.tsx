@@ -399,6 +399,25 @@ export function AgesHourglassIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function AtmosphereIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M5.5 13.5h8.2a2.8 2.8 0 0 0 .3-5.6A4.2 4.2 0 0 0 6 7.4a3 3 0 0 0-.5 6.1Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7 16.2l-.7 1.4M10 16.2l-.7 1.4M13 16.2l-.7 1.4"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
 export function RestartIcon({ size = 14 }: { size?: number }) {
   return (
     <Icon size={size}>

@@ -19,6 +19,7 @@ import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
 import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
+import { ATMOSPHERE_MOTES, ATMOSPHERE_PRESETS } from "../src/client/data/atmosphere.ts";
 import {
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
@@ -335,10 +336,19 @@ describe("UI render integrity", () => {
     const topBarCollapsed = expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"');
     expect(topBarCollapsed).not.toContain("layer-settings-menu");
     expectCleanMarkup(
-      createElement(TopBar, { ...topBarBase, showBattles: false, defaultLayersOpen: true }),
+      createElement(TopBar, {
+        ...topBarBase,
+        showBattles: false,
+        atmosphere: "caradhras-snow",
+        defaultLayersOpen: true,
+      }),
       'aria-expanded="true"',
       "Map Layers",
       "2/3",
+      "Atmosphere",
+      "Snows of Caradhras",
+      "Hornburg Storm",
+      "Starlight of Lórien",
     );
 
     const modesBase = {
@@ -769,6 +779,46 @@ describe("UI render integrity", () => {
       }),
       "SECOND AGE PROLOGUE · SA 3430–3441",
     );
+    for (const preset of ATMOSPHERE_PRESETS) {
+      const html = expectCleanMarkup(
+        createElement(MiddleEarthMap, {
+          svgRef: { current: null },
+          camera: { x: 0, y: 0, scale: 1 },
+          selection: null,
+          lens: "parchment",
+          atmosphere: preset.id,
+          showBattles: false,
+          showTopography: false,
+          ambientFx: false,
+          activeRoute: null,
+          routeProgress: 0,
+          timelineSnapshot: null,
+          focusParty: "all",
+          questOverlay: null,
+          battleTacticOverlay: null,
+          showPalantiri: false,
+          activePalantirId: null,
+          beaconLitCount: 0,
+          activeEggs: {},
+          durinSolved: false,
+          gollumSolved: false,
+          shouldIgnoreClick: () => false,
+          onSelect: noop,
+          onSelectRouteStop: noop,
+          onSelectTimelineParty: noop,
+          onTriggerBeacons: noop,
+          onTriggerEgg: noop,
+          onOpenRiddle: noop,
+          onZoomIn: noop,
+          onZoomOut: noop,
+          onResetView: noop,
+          handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
+        }),
+      );
+      if (preset.id === "clear") expect(html).not.toContain("map-atmosphere-layer");
+      else expect(html).toContain(`map-atmosphere-layer is-${preset.id}`);
+    }
+    for (const mote of ATMOSPHERE_MOTES) expectInBounds(mote);
   });
 });
 

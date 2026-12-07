@@ -131,6 +131,13 @@ export type Selection =
 
 export type MapLens = "parchment" | "moon" | "ring";
 
+export type MapAtmosphere =
+  | "clear"
+  | "dawnless-day"
+  | "caradhras-snow"
+  | "helms-deep-storm"
+  | "lorien-starlight";
+
 export type TimelinePartyId = "frodo-sam" | "three-hunters" | "gandalf" | "merry-pippin";
 export type TimelineSpeed = 1 | 2 | 4;
 type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";

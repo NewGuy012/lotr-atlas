@@ -297,6 +297,10 @@ input {
   display: block;
 }
 
+.map-stage {
+  position: relative;
+}
+
 .map-svg {
   cursor: grab;
   touch-action: none;
@@ -2097,7 +2101,10 @@ input {
   .morgul-beam-ray,
   .mallorn-leaf,
   .isen-flood-wave,
-  .dragon-smoke-curl {
+  .dragon-smoke-curl,
+  .atmo-mote,
+  .atmo-storm-rain,
+  .atmo-storm-flash {
     animation: none;
   }
 
@@ -2573,6 +2580,203 @@ input {
 
 .ring-vignette.is-close::after {
   opacity: 1;
+}
+
+/* ─── Atmospheric Presets ────────────────────────────────────────────────────── */
+
+.map-atmosphere-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.map-atmosphere-layer.is-dawnless-day {
+  background: radial-gradient(
+    circle at 76% 64%,
+    rgba(24, 14, 10, 0.24) 0%,
+    rgba(42, 22, 14, 0.28) 54%,
+    rgba(16, 8, 5, 0.46) 100%
+  );
+}
+
+.map-atmosphere-layer.is-caradhras-snow {
+  background: radial-gradient(
+    circle at center,
+    rgba(220, 234, 248, 0.04) 44%,
+    rgba(182, 206, 228, 0.22) 82%,
+    rgba(130, 162, 194, 0.36) 100%
+  );
+}
+
+.map-atmosphere-layer.is-helms-deep-storm {
+  background: radial-gradient(
+    circle at center,
+    rgba(14, 22, 34, 0.14) 38%,
+    rgba(12, 19, 30, 0.38) 78%,
+    rgba(8, 12, 20, 0.56) 100%
+  );
+}
+
+.map-atmosphere-layer.is-lorien-starlight {
+  background: radial-gradient(
+    circle at 52% 42%,
+    rgba(248, 222, 142, 0.1) 0%,
+    rgba(24, 34, 62, 0.16) 62%,
+    rgba(12, 18, 36, 0.34) 100%
+  );
+}
+
+.map-atmosphere-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes atmoSnowFall {
+  0% {
+    transform: translate3d(-12px, -36px, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(24px, 76px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes atmoAshDrift {
+  0% {
+    transform: translate3d(42px, 24px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(-68px, -40px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes atmoStarPulse {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.86;
+  }
+}
+
+@keyframes atmoRainFall {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -36px 140px;
+  }
+}
+
+@keyframes atmoStormLightning {
+  0%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  86% {
+    opacity: 0.14;
+  }
+  88% {
+    opacity: 0.02;
+  }
+  90% {
+    opacity: 0.11;
+  }
+  93% {
+    opacity: 0;
+  }
+}
+
+.atmo-mote {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.atmo-mote.is-caradhras-snow {
+  fill: #f4f9ff;
+  animation: atmoSnowFall 6.2s linear infinite;
+}
+
+.atmo-mote.is-dawnless-day {
+  fill: #d95d2b;
+  animation: atmoAshDrift 7.4s linear infinite;
+}
+
+.atmo-mote.is-dawnless-day.path-b {
+  fill: #2c1b15;
+}
+
+.atmo-mote.is-lorien-starlight {
+  fill: #ffe89c;
+  animation: atmoStarPulse 4.2s ease-in-out infinite;
+}
+
+.atmo-mote.is-lorien-starlight.path-b {
+  fill: #cde4ff;
+}
+
+.atmo-mote.path-b {
+  animation-duration: 8.2s;
+}
+
+.atmo-mote.path-c {
+  animation-duration: 5.4s;
+}
+
+.atmo-mote.delay-1 {
+  animation-delay: -1.6s;
+}
+
+.atmo-mote.delay-2 {
+  animation-delay: -3.1s;
+}
+
+.atmo-mote.delay-3 {
+  animation-delay: -4.7s;
+}
+
+.atmo-storm-rain {
+  position: absolute;
+  inset: -40px;
+  opacity: 0.42;
+  background-image: repeating-linear-gradient(
+    104deg,
+    rgba(210, 228, 248, 0) 0px,
+    rgba(210, 228, 248, 0) 18px,
+    rgba(210, 228, 248, 0.24) 18px,
+    rgba(210, 228, 248, 0.24) 19px
+  );
+  animation: atmoRainFall 1.15s linear infinite;
+}
+
+.atmo-storm-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 62% 24%, rgba(226, 238, 255, 0.72), transparent 68%);
+  opacity: 0;
+  animation: atmoStormLightning 9.5s ease-in-out infinite;
 }
 
 .nazgul-label {

@@ -13,6 +13,7 @@ import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS } from "./data/geography.ts";
 import {
@@ -38,6 +39,7 @@ import type {
   CodexTab,
   EasterEggId,
   Faction,
+  MapAtmosphere,
   MapLens,
   PalantirId,
   Point,
@@ -218,6 +220,7 @@ export function App() {
   const [showBattles, setShowBattles] = useState(true);
   const [ambientFx, setAmbientFx] = useState(true);
   const [mapLens, setMapLens] = useState<MapLens>("parchment");
+  const [atmosphere, setAtmosphere] = useState<MapAtmosphere>("clear");
   const [toast, setToast] = useState<AtlasToast | null>(null);
 
   const [selection, setSelection] = useState<Selection>(() => {
@@ -530,6 +533,7 @@ export function App() {
     setSearchQuery("");
     setFactionFilter("all");
     setMapLens("parchment");
+    setAtmosphere("clear");
     setShowPalantiri(false);
     setActivePalantirId(null);
     if (typeof window !== "undefined" && window.location.hash) {
@@ -995,6 +999,17 @@ export function App() {
     [mapLens, showToast],
   );
 
+  const handleChangeAtmosphere = useCallback(
+    (next: MapAtmosphere) => {
+      setAtmosphere(next);
+      const spec = ATMOSPHERE_BY_ID.get(next);
+      if (spec) {
+        showToast(spec.toastTitle, spec.toastMessage, spec.toastTone);
+      }
+    },
+    [showToast],
+  );
+
   const handleTogglePalantiri = useCallback(() => {
     const next = !showPalantiri;
     setShowPalantiri(next);
@@ -1251,6 +1266,8 @@ export function App() {
           beaconControllerRef.current?.stop(true);
         } else if (mapLens !== "parchment") {
           setMapLens("parchment");
+        } else if (atmosphere !== "clear") {
+          setAtmosphere("clear");
         }
       } else if (e.key === " " && activeRoute) {
         e.preventDefault();
@@ -1300,6 +1317,7 @@ export function App() {
     showPalantiri,
     beaconLitCount,
     mapLens,
+    atmosphere,
     activeRoute,
     closeTimeline,
     closeRoute,
@@ -1330,6 +1348,7 @@ export function App() {
         showBattles={showBattles}
         showTopography={showTopography}
         ambientFx={ambientFx}
+        atmosphere={atmosphere}
         onGoHome={handleGoHome}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
@@ -1339,6 +1358,7 @@ export function App() {
           setAmbientFx(next);
           if (!next) beaconControllerRef.current?.stop(false);
         }}
+        onChangeAtmosphere={handleChangeAtmosphere}
       />
 
       <main className={mainClassName}>
@@ -1347,6 +1367,7 @@ export function App() {
           camera={camera}
           selection={selection}
           lens={mapLens}
+          atmosphere={atmosphere}
           showBattles={showBattles}
           showTopography={showTopography}
           ambientFx={ambientFx}
