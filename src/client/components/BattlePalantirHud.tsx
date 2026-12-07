@@ -1,9 +1,13 @@
 import { type RefObject, useState } from "react";
-import { ARCHETYPE_STATS, BATTLE_WORLD_HEIGHT, BATTLE_WORLD_WIDTH } from "../data/battleScenarios.ts";
+import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type { BattleAbilityId, BattlePowerId, BattleStance, Point } from "../data/types.ts";
-import { type BattleHudSnapshot, STANCE_MODIFIERS, STANCE_ORDER } from "../lib/battleSim.ts";
-import { clamp } from "../lib/camera.ts";
+import {
+  type BattleHudSnapshot,
+  STANCE_MODIFIERS,
+  STANCE_ORDER,
+  clientToBattleWorldPoint,
+} from "../lib/battleSim.ts";
 import { PalantirOrbIcon } from "./Heraldry.tsx";
 
 export const PALANTIR_MINIMAP_SIZE = 112;
@@ -86,14 +90,8 @@ export function BattlePalantirHud({
   const handleMinimapPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isPlaying || (e.button !== 0 && e.button !== 2)) return;
     e.preventDefault();
-    const canvas = minimapCanvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    onMinimapOrder({
-      x: clamp((e.clientX - rect.left) / rect.width, 0, 1) * BATTLE_WORLD_WIDTH,
-      y: clamp((e.clientY - rect.top) / rect.height, 0, 1) * BATTLE_WORLD_HEIGHT,
-    });
+    const worldPoint = clientToBattleWorldPoint(minimapCanvasRef.current, e.clientX, e.clientY, true);
+    if (worldPoint) onMinimapOrder(worldPoint);
   };
 
   const activeStanceForReadout: BattleStance | null =

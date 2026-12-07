@@ -114,7 +114,6 @@ export function DetailDrawer({
 }: DetailDrawerProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const detailBodyRef = useRef<HTMLDivElement | null>(null);
-  const plateTriggerRef = useRef<HTMLButtonElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
 
@@ -128,10 +127,7 @@ export function DetailDrawer({
     }
   }, [selection]);
 
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-    plateTriggerRef.current?.focus();
-  };
+  const closeLightbox = () => setLightboxOpen(false);
 
   useModalEscape(lightboxOpen, closeLightbox, lightboxCloseRef);
 
@@ -344,7 +340,6 @@ export function DetailDrawer({
           {vm.illustration && (
             <figure className={`folio-plate is-${vm.illustration.framing}`}>
               <button
-                ref={plateTriggerRef}
                 type="button"
                 className="folio-plate-trigger"
                 onClick={() => setLightboxOpen(true)}

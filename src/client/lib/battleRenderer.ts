@@ -1555,8 +1555,7 @@ export function renderBattleMinimap(
           : "rgba(240, 196, 77, 0.75)";
     ctx.lineWidth = 1.2;
     ctx.globalAlpha = 1 - p;
-    ctx.beginPath();
-    ctx.arc(fx.x * sx, fx.y * sy, (fx.radius ?? 60) * sx * (0.4 + 0.6 * p), 0, Math.PI * 2);
+    circlePath(ctx, fx.x * sx, fx.y * sy, (fx.radius ?? 60) * sx * (0.4 + 0.6 * p));
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -1566,8 +1565,7 @@ export function renderBattleMinimap(
     const cx = c.x * sx;
     const cy = c.y * sy;
     const r = c.isHero ? 3.8 : 2.9;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    circlePath(ctx, cx, cy, r);
     ctx.fillStyle = c.side === "free" ? "#6ec0f5" : "#db4b3e";
     ctx.fill();
     if (c.selected) {
@@ -1579,8 +1577,7 @@ export function renderBattleMinimap(
 
   ctx.strokeStyle = "rgba(228, 186, 89, 0.35)";
   ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(half, half, half - 1, 0, Math.PI * 2);
+  circlePath(ctx, half, half, half - 1);
   ctx.stroke();
   ctx.restore();
 }

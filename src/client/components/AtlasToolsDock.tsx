@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { MapLens, RiddlePuzzleId } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
+import { RIDDLE_PUZZLE_IDS } from "../lib/journal.ts";
 import {
   AtlasToolsIcon,
   BeaconFlameIcon,
@@ -242,7 +243,9 @@ export function AtlasToolsDock({
           <div className="tools-menu-section">
             <div className="tools-menu-heading-row">
               <p className="tools-menu-heading">Riddles &amp; Hidden Doors</p>
-              <span className="dock-badge">{solvedCount}/2</span>
+              <span className="dock-badge">
+                {solvedCount}/{RIDDLE_PUZZLE_IDS.length}
+              </span>
             </div>
             {riddles.map((riddle) => (
               <button

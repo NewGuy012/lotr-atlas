@@ -1,5 +1,7 @@
 import {
   ARCHETYPE_STATS,
+  BATTLE_WORLD_HEIGHT,
+  BATTLE_WORLD_WIDTH,
   createInitialAbilities,
   createInitialPowers,
   getArchetypeMultiplier,
@@ -142,6 +144,23 @@ export interface BattleHudSnapshot {
 
 export function getEnemySide(side: BattleSide): BattleSide {
   return side === "free" ? "shadow" : "free";
+}
+
+export function clientToBattleWorldPoint(
+  canvas: HTMLCanvasElement | null,
+  clientX: number,
+  clientY: number,
+  clampNormalized = false,
+): Point | null {
+  if (!canvas) return null;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  const nx = (clientX - rect.left) / rect.width;
+  const ny = (clientY - rect.top) / rect.height;
+  return {
+    x: (clampNormalized ? clamp(nx, 0, 1) : nx) * BATTLE_WORLD_WIDTH,
+    y: (clampNormalized ? clamp(ny, 0, 1) : ny) * BATTLE_WORLD_HEIGHT,
+  };
 }
 
 export function canSideAttackObjective(scenario: BattleScenario, side: BattleSide): boolean {
@@ -907,6 +926,8 @@ export function stepBattleState(
     if (fx.ageSec >= fx.durationSec) state.effects.splice(i, 1);
   }
 
+  const companyById = new Map(state.companies.map((c) => [c.id, c]));
+
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const proj = state.projectiles[i]!;
     proj.progress += dt / proj.durationSec;
@@ -916,7 +937,7 @@ export function stepBattleState(
           applyDamageToObjective(state, scenario, proj.damage * 0.55);
         }
       } else if (proj.targetId !== "__fx__") {
-        const target = state.companies.find((c) => c.id === proj.targetId);
+        const target = companyById.get(proj.targetId);
         if (target && target.hp > 0) {
           applyDamageToCompany(state, target, proj.damage, proj.attackerArchetype);
         }
@@ -926,7 +947,6 @@ export function stepBattleState(
   }
 
   const living = state.companies.filter((c) => c.hp > 0);
-  const companyById = new Map(living.map((c) => [c.id, c]));
 
   for (const company of living) {
     company.cooldownTimer = Math.max(0, company.cooldownTimer - dt);
@@ -955,7 +975,7 @@ export function stepBattleState(
         }
       } else if (company.order.kind === "attack") {
         const ordered = companyById.get(company.order.targetId);
-        if (ordered) {
+        if (ordered && ordered.hp > 0) {
           attackTarget = ordered;
         } else {
           const fallback = findNearestEnemy(state, company, 175);
@@ -1090,35 +1110,25 @@ export function stepBattleState(
     state.objectiveHp = Math.max(0, (obj.surviveSec ?? state.objectiveMaxHp) - state.elapsedSec);
   }
 
-  const freeAlive = state.companies.some((c) => c.side === "free" && c.hp > 0);
-  const shadowAlive = state.companies.some((c) => c.side === "shadow" && c.hp > 0);
+  const playerAlive = state.companies.some((c) => c.side === state.playerSide && c.hp > 0);
+  const enemyAlive = state.companies.some((c) => c.side !== state.playerSide && c.hp > 0);
+  const playerAttacksObj = canSideAttackObjective(scenario, state.playerSide);
+  const enemyAttacksObj = canSideAttackObjective(scenario, getEnemySide(state.playerSide));
+  const surviveExpired = obj.mode === "survive" && state.objectiveHp <= 0;
+  const playerLost =
+    !playerAlive ||
+    (enemyAttacksObj && state.objectiveHp <= 0) ||
+    (state.playerSide === "shadow" && surviveExpired);
+  const playerWon =
+    (playerAttacksObj && state.objectiveHp <= 0) ||
+    (state.playerSide === "free" && surviveExpired) ||
+    ((state.phase2Triggered || (state.playerSide === "shadow" && obj.mode === "survive")) &&
+      !enemyAlive);
 
-  if (state.playerSide === "free") {
-    if (!freeAlive || (obj.mode === "defend" && state.objectiveHp <= 0)) {
-      state.phase = "defeat";
-      state.paused = false;
-      state.bannerText = null;
-    } else if (
-      (state.phase2Triggered && !shadowAlive) ||
-      ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)
-    ) {
-      state.phase = "victory";
-      state.paused = false;
-      state.bannerText = null;
-    }
-  } else {
-    if (!shadowAlive || ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)) {
-      state.phase = "defeat";
-      state.paused = false;
-      state.bannerText = null;
-    } else if (
-      (obj.mode === "defend" && state.objectiveHp <= 0) ||
-      ((obj.mode === "survive" || state.phase2Triggered) && !freeAlive)
-    ) {
-      state.phase = "victory";
-      state.paused = false;
-      state.bannerText = null;
-    }
+  if (playerLost || playerWon) {
+    state.phase = playerLost ? "defeat" : "victory";
+    state.paused = false;
+    state.bannerText = null;
   }
 
   return state;

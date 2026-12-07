@@ -57,6 +57,26 @@ export function useMapCamera(
     }
   }, []);
 
+  const releasePointerById = useCallback((pointerId: number, requireTracked = false) => {
+    if (requireTracked && !pointersRef.current.has(pointerId)) return;
+    pointersRef.current.delete(pointerId);
+    if (dragRef.current?.pointerId === pointerId) {
+      dragRef.current = null;
+    }
+    if (pointersRef.current.size < 2) {
+      pinchDistanceRef.current = null;
+    }
+    if (suppressClickRef.current) {
+      if (suppressClickTimerRef.current !== null) {
+        window.clearTimeout(suppressClickTimerRef.current);
+      }
+      suppressClickTimerRef.current = window.setTimeout(() => {
+        suppressClickTimerRef.current = null;
+        suppressClickRef.current = false;
+      }, 0);
+    }
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let removeMqListener: (() => void) | undefined;
@@ -69,27 +89,7 @@ export function useMapCamera(
       removeMqListener = () => mq.removeEventListener?.("change", onChange);
     }
 
-    const scheduleClickClear = () => {
-      if (suppressClickTimerRef.current !== null) {
-        window.clearTimeout(suppressClickTimerRef.current);
-      }
-      suppressClickTimerRef.current = window.setTimeout(() => {
-        suppressClickTimerRef.current = null;
-        suppressClickRef.current = false;
-      }, 0);
-    };
-
-    const onWindowPointerEnd = (e: PointerEvent) => {
-      if (!pointersRef.current.has(e.pointerId)) return;
-      pointersRef.current.delete(e.pointerId);
-      if (dragRef.current?.pointerId === e.pointerId) {
-        dragRef.current = null;
-      }
-      if (pointersRef.current.size < 2) {
-        pinchDistanceRef.current = null;
-      }
-      if (suppressClickRef.current) scheduleClickClear();
-    };
+    const onWindowPointerEnd = (e: PointerEvent) => releasePointerById(e.pointerId, true);
 
     const onWindowBlur = () => {
       pointersRef.current.clear();
@@ -110,7 +110,7 @@ export function useMapCamera(
         window.clearTimeout(suppressClickTimerRef.current);
       }
     };
-  }, []);
+  }, [releasePointerById]);
 
   const getLiveViewport = useCallback((): Viewport => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -315,24 +315,10 @@ export function useMapCamera(
     [],
   );
 
-  const releasePointer = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
-    pointersRef.current.delete(e.pointerId);
-    if (dragRef.current?.pointerId === e.pointerId) {
-      dragRef.current = null;
-    }
-    if (pointersRef.current.size < 2) {
-      pinchDistanceRef.current = null;
-    }
-    if (suppressClickRef.current) {
-      if (suppressClickTimerRef.current !== null) {
-        window.clearTimeout(suppressClickTimerRef.current);
-      }
-      suppressClickTimerRef.current = window.setTimeout(() => {
-        suppressClickTimerRef.current = null;
-        suppressClickRef.current = false;
-      }, 0);
-    }
-  }, []);
+  const releasePointer = useCallback(
+    (e: React.PointerEvent<SVGSVGElement>) => releasePointerById(e.pointerId),
+    [releasePointerById],
+  );
 
   useEffect(() => {
     const el = containerRef.current;

@@ -33,6 +33,7 @@ import {
   canSideAttackObjective,
   castBattlePower,
   clearSelection,
+  clientToBattleWorldPoint,
   createBattleState,
   extractBattleHud,
   extractCompanySnapshot,
@@ -504,16 +505,8 @@ export function BattleModal({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [open, syncHudAndDraw, handleTriggerPower, handleSetStance]);
 
-  const toWorldPoint = (clientX: number, clientY: number): Point | null => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return null;
-    return {
-      x: ((clientX - rect.left) / rect.width) * BATTLE_WORLD_WIDTH,
-      y: ((clientY - rect.top) / rect.height) * BATTLE_WORLD_HEIGHT,
-    };
-  };
+  const toWorldPoint = (clientX: number, clientY: number): Point | null =>
+    clientToBattleWorldPoint(canvasRef.current, clientX, clientY);
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const state = simRef.current;
@@ -726,32 +719,33 @@ export function BattleModal({
   const briefingHeadline =
     commandSide === "shadow" ? (scenario.shadowBriefing ?? scenario.briefing) : scenario.briefing;
 
-  const outcomeEyebrow =
-    hud.playerSide === "shadow"
-      ? hud.phase === "victory"
-        ? "Triumph of the Shadow"
-        : "The Free Peoples Endure"
-      : hud.phase === "victory"
-        ? "Victory of the Free Peoples"
-        : "The Shadow Prevails";
+  const isShadowPlayer = hud.playerSide === "shadow";
+  const won = hud.phase === "victory";
+  const outcome = isShadowPlayer
+    ? won
+      ? {
+          eyebrow: "Triumph of the Shadow",
+          title: scenario.shadowVictoryTitle ?? scenario.defeatTitle,
+          prose: scenario.shadowVictoryEpilogue ?? scenario.defeatEpilogue,
+        }
+      : {
+          eyebrow: "The Free Peoples Endure",
+          title: scenario.shadowDefeatTitle ?? scenario.victoryTitle,
+          prose: scenario.shadowDefeatEpilogue ?? scenario.victoryEpilogue,
+        }
+    : won
+      ? {
+          eyebrow: "Victory of the Free Peoples",
+          title: scenario.victoryTitle,
+          prose: scenario.victoryEpilogue,
+        }
+      : {
+          eyebrow: "The Shadow Prevails",
+          title: scenario.defeatTitle,
+          prose: scenario.defeatEpilogue,
+        };
 
-  const outcomeTitle =
-    hud.playerSide === "shadow"
-      ? hud.phase === "victory"
-        ? (scenario.shadowVictoryTitle ?? scenario.defeatTitle)
-        : (scenario.shadowDefeatTitle ?? scenario.victoryTitle)
-      : hud.phase === "victory"
-        ? scenario.victoryTitle
-        : scenario.defeatTitle;
-
-  const outcomeProse =
-    hud.playerSide === "shadow"
-      ? hud.phase === "victory"
-        ? (scenario.shadowVictoryEpilogue ?? scenario.defeatEpilogue)
-        : (scenario.shadowDefeatEpilogue ?? scenario.victoryEpilogue)
-      : hud.phase === "victory"
-        ? scenario.victoryEpilogue
-        : scenario.defeatEpilogue;
+  const aimingPowerSpec = aimingPower ? hud.powers.find((p) => p.id === aimingPower) ?? null : null;
 
   const hoveredCompany =
     hud.phase === "playing" && !aimingPower
@@ -912,10 +906,9 @@ export function BattleModal({
 
           {hud.phase === "playing" && (aimingPower || hud.paused || hud.bannerText) && (
             <div className="battle-stage-top-stack">
-              {aimingPower && (
+              {aimingPowerSpec && (
                 <div className="battle-aim-pill" role="status">
-                  Aiming [{hud.powers.find((p) => p.id === aimingPower)?.hotkey}]{" "}
-                  {hud.powers.find((p) => p.id === aimingPower)?.label} — Left-click map to cast · Press
+                  Aiming [{aimingPowerSpec.hotkey}] {aimingPowerSpec.label} — Left-click map to cast · Press
                   again to auto-target · Right-click or Esc cancels
                 </div>
               )}
@@ -935,13 +928,16 @@ export function BattleModal({
           )}
 
           {hoveredCompany && !inspectedOpen && (
-            <BattleUnitCard data={buildUnitCardDataFromHud(hoveredCompany)} variant="tooltip" />
+            <BattleUnitCard
+              data={buildUnitCardDataFromHud(hoveredCompany, hud.playerSide)}
+              variant="tooltip"
+            />
           )}
 
           {hud.phase === "playing" && inspectedOpen && hud.primarySelectedCompany && (
             <div className="battle-inspector-dock">
               <BattleUnitCard
-                data={buildUnitCardDataFromHud(hud.primarySelectedCompany)}
+                data={buildUnitCardDataFromHud(hud.primarySelectedCompany, hud.playerSide)}
                 onClose={() => setInspectedOpen(false)}
               />
             </div>
@@ -1173,9 +1169,9 @@ export function BattleModal({
                 className={`battle-overlay-card parchment-panel is-${hud.phase}`}
                 aria-label="Battle outcome chronicle"
               >
-                <p className="drawer-eyebrow">{outcomeEyebrow}</p>
-                <h3 className="battle-overlay-title">{outcomeTitle}</h3>
-                <p className="battle-overlay-prose">{outcomeProse}</p>
+                <p className="drawer-eyebrow">{outcome.eyebrow}</p>
+                <h3 className="battle-overlay-title">{outcome.title}</h3>
+                <p className="battle-overlay-prose">{outcome.prose}</p>
 
                 <dl className="battle-summary-grid">
                   <div>

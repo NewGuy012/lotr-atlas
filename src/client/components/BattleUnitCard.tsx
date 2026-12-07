@@ -58,7 +58,10 @@ export function buildUnitCardDataFromSpawn(
   };
 }
 
-export function buildUnitCardDataFromHud(company: BattleHudCompanySnapshot): BattleUnitCardData {
+export function buildUnitCardDataFromHud(
+  company: BattleHudCompanySnapshot,
+  playerSide: BattleSide = "free",
+): BattleUnitCardData {
   const profile = getBattleUnitProfile(company.unitProfileId);
   return {
     name: company.name,
@@ -74,7 +77,7 @@ export function buildUnitCardDataFromHud(company: BattleHudCompanySnapshot): Bat
     attackDamage: company.attackDamage,
     speed: company.speed,
     attackRange: company.attackRange,
-    stance: company.side === "free" ? company.stance : undefined,
+    stance: company.side === playerSide ? company.stance : undefined,
     profile,
   };
 }

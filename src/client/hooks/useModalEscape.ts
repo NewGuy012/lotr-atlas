@@ -10,6 +10,10 @@ export function useModalEscape(
 
   useEffect(() => {
     if (!active || typeof window === "undefined") return;
+    const prevFocus =
+      focusRef && typeof document !== "undefined" && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     focusRef?.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -20,6 +24,9 @@ export function useModalEscape(
       }
     };
     window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown, true);
+      if (prevFocus?.isConnected) prevFocus.focus();
+    };
   }, [active, focusRef]);
 }

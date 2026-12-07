@@ -190,6 +190,10 @@ function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProg
   };
 }
 
+type RedBookListField = {
+  [K in keyof RedBookProgress]: RedBookProgress[K] extends unknown[] ? K : never;
+}[keyof RedBookProgress];
+
 function getQuestNode(nodeId: string, campaignId: QuestCampaignId) {
   return (
     ALL_QUEST_NODE_BY_ID.get(nodeId) ??
@@ -367,6 +371,21 @@ export function App() {
     [showToast],
   );
 
+  const recordJournalId = useCallback(
+    <K extends RedBookListField>(
+      field: K,
+      value: RedBookProgress[K][number],
+      announceStamp = true,
+    ) => {
+      recordJournalUpdate((prev) => {
+        const list: readonly RedBookProgress[K][number][] = prev[field];
+        const nextList = addUniqueId(list, value);
+        return nextList === list ? prev : { ...prev, [field]: nextList };
+      }, announceStamp);
+    },
+    [recordJournalUpdate],
+  );
+
   useEffect(() => {
     const eggTimers = eggTimersRef.current;
     return () => {
@@ -542,12 +561,7 @@ export function App() {
       if (next.kind === "battle") {
         setSelectedBattleId(next.id);
       } else if (next.kind === "location") {
-        recordJournalUpdate((prev) => {
-          const nextVisited = addUniqueId(prev.visitedLocations, next.id);
-          return nextVisited === prev.visitedLocations
-            ? prev
-            : { ...prev, visitedLocations: nextVisited };
-        });
+        recordJournalId("visitedLocations", next.id);
       }
 
       const hadBottomBar = hasRouteRef.current;
@@ -559,7 +573,7 @@ export function App() {
         flyToSelection(next);
       }
     },
-    [syncSelection, closeModes, flyToSelection, recordJournalUpdate],
+    [syncSelection, closeModes, flyToSelection, recordJournalId],
   );
 
   // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
@@ -616,13 +630,10 @@ export function App() {
 
   const handleSelectTab = useCallback(
     (tab: CodexTab) => {
-      if (!codexOpen) {
-        closeModes("codex");
-        setCodexOpen(true);
-      }
+      if (!codexOpen) handleOpenCodex();
       setActiveTab(tab);
     },
-    [codexOpen, closeModes],
+    [codexOpen, handleOpenCodex],
   );
 
   const getTimelineFocusTarget = useCallback(
@@ -664,15 +675,21 @@ export function App() {
     resetView();
   }, [resetView]);
 
+  const flyToTimelineTarget = useCallback(
+    (day: number, party: TimelinePartyId | "all", eraId: TimelineEraId, durationMs: number) => {
+      timelineAutoFollowRef.current = true;
+      const target = getTimelineFocusTarget(day, party, eraId);
+      if (target) flyToPoint(target.point, target.scale, target.insets, durationMs);
+      return Boolean(target);
+    },
+    [getTimelineFocusTarget, flyToPoint],
+  );
+
   const openTimelineEra = useCallback(
     (eraId: TimelineEraId, restartFromZero = true) => {
       const era = getTimelineEra(eraId);
       if (era.linkedRouteId) {
-        const linkedRouteId = era.linkedRouteId;
-        recordJournalUpdate((prev) => {
-          const nextRoutes = addUniqueId(prev.followedRoutes, linkedRouteId);
-          return nextRoutes === prev.followedRoutes ? prev : { ...prev, followedRoutes: nextRoutes };
-        });
+        recordJournalId("followedRoutes", era.linkedRouteId);
       }
       closeModes("timeline");
       timelineEraIdRef.current = eraId;
@@ -687,15 +704,10 @@ export function App() {
       setTimelineDay(nextDay);
       setTimelinePlaying(false);
       requestAnimationFrame(() => {
-        const target = getTimelineFocusTarget(nextDay, "all", eraId);
-        if (target) {
-          flyToPoint(target.point, target.scale, target.insets, 560);
-        } else {
-          resetView();
-        }
+        if (!flyToTimelineTarget(nextDay, "all", eraId, 560)) resetView();
       });
     },
-    [closeModes, recordJournalUpdate, getTimelineFocusTarget, flyToPoint, resetView],
+    [closeModes, recordJournalId, flyToTimelineTarget, resetView],
   );
 
   const handleToggleTimeline = useCallback(
@@ -711,13 +723,6 @@ export function App() {
       openTimelineEra(timelineEraIdRef.current, false);
     },
     [timelineOpen, closeTimeline, openTimelineEra],
-  );
-
-  const handleSelectTimelineEra = useCallback(
-    (eraId: TimelineEraId) => {
-      openTimelineEra(eraId, true);
-    },
-    [openTimelineEra],
   );
 
   const handleToggleQuest = useCallback(() => {
@@ -742,13 +747,19 @@ export function App() {
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
-      if (value.trim() && !codexOpen) {
-        closeModes("codex");
-        setCodexOpen(true);
-      }
+      if (value.trim() && !codexOpen) handleOpenCodex();
     },
-    [codexOpen, closeModes],
+    [codexOpen, handleOpenCodex],
   );
+
+  const beginRoutePlayback = useCallback(() => {
+    routeProgressRef.current = 0;
+    setRouteProgress(0);
+    followCameraRef.current = true;
+    setFollowCamera(true);
+    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+    setIsPlaying(true);
+  }, []);
 
   const handleStartRoute = useCallback(
     (routeId: string) => {
@@ -759,31 +770,18 @@ export function App() {
       }
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
-      recordJournalUpdate((prev) => {
-        const nextRoutes = addUniqueId(prev.followedRoutes, route.id);
-        return nextRoutes === prev.followedRoutes ? prev : { ...prev, followedRoutes: nextRoutes };
-      });
+      recordJournalId("followedRoutes", route.id);
       closeModes("route");
       setActiveRouteId(route.id);
-      routeProgressRef.current = 0;
-      setRouteProgress(0);
-      setIsPlaying(true);
-      followCameraRef.current = true;
-      setFollowCamera(true);
-      followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
+      beginRoutePlayback();
     },
-    [closeModes, openTimelineEra, recordJournalUpdate],
+    [closeModes, openTimelineEra, recordJournalId, beginRoutePlayback],
   );
 
   const handleRestartRoute = useCallback(() => {
     if (!activeRoute) return;
-    routeProgressRef.current = 0;
-    setRouteProgress(0);
-    followCameraRef.current = true;
-    setFollowCamera(true);
-    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
-    setIsPlaying(true);
-  }, [activeRoute]);
+    beginRoutePlayback();
+  }, [activeRoute, beginRoutePlayback]);
 
   const handleStepTo = useCallback(
     (index: number) => {
@@ -909,30 +907,18 @@ export function App() {
       setTimelinePlaying(false);
       timelineDayRef.current = clamped;
       setTimelineDay(clamped);
-      timelineAutoFollowRef.current = true;
-      const target = getTimelineFocusTarget(clamped, focusPartyRef.current, era.id);
-      if (target) {
-        flyToPoint(target.point, target.scale, target.insets, 480);
-      }
+      flyToTimelineTarget(clamped, focusPartyRef.current, era.id, 480);
     },
-    [getTimelineFocusTarget, flyToPoint],
+    [flyToTimelineTarget],
   );
 
   const handleFocusParty = useCallback(
     (party: TimelinePartyId | "all") => {
       focusPartyRef.current = party;
       setFocusParty(party);
-      timelineAutoFollowRef.current = true;
-      const target = getTimelineFocusTarget(
-        timelineDayRef.current,
-        party,
-        timelineEraIdRef.current,
-      );
-      if (target) {
-        flyToPoint(target.point, target.scale, target.insets, 500);
-      }
+      flyToTimelineTarget(timelineDayRef.current, party, timelineEraIdRef.current, 500);
     },
-    [getTimelineFocusTarget, flyToPoint],
+    [flyToTimelineTarget],
   );
 
   // Choose Your Path Quest handlers (multi-campaign)
@@ -978,6 +964,7 @@ export function App() {
       if (nextNode) {
         focusWithRightDrawer(nextNode.coords, 1.52, 540);
         if (nextNode.ending) {
+          const hadAnyEnding = unlockedEndingsRef.current.size > 0;
           const nextSet = new Set(unlockedEndingsRef.current);
           nextSet.add(nextNode.ending.id);
           unlockedEndingsRef.current = nextSet;
@@ -985,7 +972,9 @@ export function App() {
           saveStoredSet(QUEST_ENDINGS_STORAGE_KEY, nextSet);
           showToast(
             `Ending Unlocked: ${nextNode.ending.title}`,
-            nextNode.ending.subtitle,
+            hadAnyEnding
+              ? nextNode.ending.subtitle
+              : `${nextNode.ending.subtitle} · Red Book Seal earned!`,
             nextNode.ending.tone === "shadow" ? "crimson" : "gold",
           );
         }
@@ -1086,10 +1075,7 @@ export function App() {
       const spec = EASTER_EGGS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
       if (spec.toast) showToast(...spec.toast);
-      recordJournalUpdate((prev) => {
-        const nextEggs = addUniqueId(prev.triggeredEggs, id);
-        return nextEggs === prev.triggeredEggs ? prev : { ...prev, triggeredEggs: nextEggs };
-      }, false);
+      recordJournalId("triggeredEggs", id, false);
       scheduleKeyedTimer(
         id,
         () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
@@ -1111,19 +1097,14 @@ export function App() {
         }
       }
     },
-    [handleSelect, recordJournalUpdate, scheduleKeyedTimer, showToast],
+    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast],
   );
 
   const handleToggleLens = useCallback(
     (target: "moon" | "ring") => {
       const next: MapLens = mapLens === target ? "parchment" : target;
       setMapLens(next);
-      if (next !== "parchment") {
-        recordJournalUpdate((prev) => {
-          const nextLenses = addUniqueId(prev.usedLenses, next);
-          return nextLenses === prev.usedLenses ? prev : { ...prev, usedLenses: nextLenses };
-        }, false);
-      }
+      if (next !== "parchment") recordJournalId("usedLenses", next, false);
       if (next === "moon") {
         showToast(
           "Moon-Letters Revealed",
@@ -1138,24 +1119,19 @@ export function App() {
         );
       }
     },
-    [mapLens, recordJournalUpdate, showToast],
+    [mapLens, recordJournalId, showToast],
   );
 
   const handleChangeAtmosphere = useCallback(
     (next: MapAtmosphere) => {
       setAtmosphere(next);
-      if (next !== "clear") {
-        recordJournalUpdate((prev) => {
-          const nextAtmo = addUniqueId(prev.usedAtmospheres, next);
-          return nextAtmo === prev.usedAtmospheres ? prev : { ...prev, usedAtmospheres: nextAtmo };
-        }, false);
-      }
+      if (next !== "clear") recordJournalId("usedAtmospheres", next, false);
       const spec = ATMOSPHERE_BY_ID.get(next);
       if (spec) {
         showToast(spec.toastTitle, spec.toastMessage, spec.toastTone);
       }
     },
-    [recordJournalUpdate, showToast],
+    [recordJournalId, showToast],
   );
 
   const handleTogglePalantiri = useCallback(() => {
@@ -1180,10 +1156,7 @@ export function App() {
       setActivePalantirId(stoneId);
       setPalantirVisionIdx(0);
       const vision = getPalantirVision(stoneId, 0, mapLens === "ring");
-      recordJournalUpdate((prev) => {
-        const nextStones = addUniqueId(prev.gazedPalantiri, stoneId);
-        return nextStones === prev.gazedPalantiri ? prev : { ...prev, gazedPalantiri: nextStones };
-      }, !vision.isEyeEncounter);
+      recordJournalId("gazedPalantiri", stoneId, !vision.isEyeEncounter);
       if (vision.isEyeEncounter) {
         showToast(
           "The Lidless Eye Answers!",
@@ -1198,7 +1171,7 @@ export function App() {
         520,
       );
     },
-    [mapLens, flyToPoint, recordJournalUpdate, showToast],
+    [mapLens, flyToPoint, recordJournalId, showToast],
   );
 
   const handleGazeDeeper = useCallback(() => {
@@ -1217,15 +1190,21 @@ export function App() {
 
   const handleSolveRiddle = useCallback(
     (id: RiddlePuzzleId) => {
+      const hadAnyRiddle = solvedRiddlesRef.current.size > 0;
       const next = new Set(solvedRiddlesRef.current);
       next.add(id);
       solvedRiddlesRef.current = next;
       setSolvedRiddles(next);
       saveStoredSet(RIDDLES_STORAGE_KEY, next);
+      const sealSuffix = hadAnyRiddle ? "" : " · Red Book Seal earned!";
       if (id === "doors-of-durin") {
-        showToast("Mellon!", "The West-gate of Khazad-dûm swings open in silver starlight.", "moon");
+        showToast(
+          "Mellon!",
+          `The West-gate of Khazad-dûm swings open in silver starlight.${sealSuffix}`,
+          "moon",
+        );
       } else {
-        showToast("Riddle-Master!", "You outwitted Gollum beneath the Misty Mountains.");
+        showToast("Riddle-Master!", `You outwitted Gollum beneath the Misty Mountains.${sealSuffix}`);
       }
     },
     [showToast],
@@ -1280,16 +1259,12 @@ export function App() {
   const handleBattleComplete = useCallback(
     (result: { battleId: string; side: BattleSide; outcome: "victory" | "defeat" }) => {
       if (result.outcome !== "victory") return;
-      recordJournalUpdate((prev) => {
-        if (result.side === "shadow") {
-          const nextWins = addUniqueId(prev.shadowBattleWins, result.battleId);
-          return nextWins === prev.shadowBattleWins ? prev : { ...prev, shadowBattleWins: nextWins };
-        }
-        const nextWins = addUniqueId(prev.freeBattleWins, result.battleId);
-        return nextWins === prev.freeBattleWins ? prev : { ...prev, freeBattleWins: nextWins };
-      });
+      recordJournalId(
+        result.side === "shadow" ? "shadowBattleWins" : "freeBattleWins",
+        result.battleId,
+      );
     },
-    [recordJournalUpdate],
+    [recordJournalId],
   );
 
   const handleRedBookAction = useCallback(
@@ -1493,119 +1468,82 @@ export function App() {
     setTimelinePlaying(true);
   }, [timelineOpen]);
 
-  // Global keyboard shortcuts (ignore when typing in inputs or handled by modals).
+  // Global keyboard shortcuts (registered once via ref; ignores typing & modal-captured keys).
+  const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandlerRef.current = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || activeBattleId || activeRiddle || e.metaKey || e.ctrlKey || e.altKey) {
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      if (e.key === "Escape") target.blur();
+      return;
+    }
+
+    if (activePalantirId || journalOpen) {
+      if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
+      if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
+      return;
+    }
+
+    if (e.key === "Escape") {
+      if (battleTacticState) setBattleTacticState(null);
+      else if (selection) syncSelection(null);
+      else if (questOpen) setQuestOpen(false);
+      else if (timelineOpen) closeTimeline();
+      else if (activeRouteId) closeRoute();
+      else if (codexOpen) setCodexOpen(false);
+      else if (showPalantiri) setShowPalantiri(false);
+      else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
+        beaconControllerRef.current?.stop(true);
+      } else if (mapLens !== "parchment") setMapLens("parchment");
+      else if (atmosphere !== "clear") setAtmosphere("clear");
+    } else if (e.key === " " && activeRoute) {
+      e.preventDefault();
+      handleTogglePlay();
+    } else if (e.key === " " && timelineOpen) {
+      e.preventDefault();
+      handleToggleTimelinePlay();
+    } else if (e.key === "ArrowRight" && activeRoute) {
+      handleStepTo(currentRouteStep + 1);
+    } else if (e.key === "ArrowLeft" && activeRoute) {
+      handleStepTo(currentRouteStep - 1);
+    } else if (e.key === "ArrowRight" && timelineOpen) {
+      const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
+      handleSeekTimelineDay(timelineDayRef.current + step);
+    } else if (e.key === "ArrowLeft" && timelineOpen) {
+      const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
+      handleSeekTimelineDay(timelineDayRef.current - step);
+    } else if (e.key === "+" || e.key === "=") {
+      zoomBy(1.25);
+    } else if (e.key === "-") {
+      zoomBy(0.8);
+    } else if (e.key === "0") {
+      handleManualResetView();
+    } else if (e.key.toLowerCase() === "m") {
+      handleToggleLens("moon");
+    } else if (e.key.toLowerCase() === "r") {
+      handleToggleLens("ring");
+    } else if (e.key.toLowerCase() === "b") {
+      handleTriggerBeacons();
+    } else if (e.key.toLowerCase() === "p") {
+      handleTogglePalantiri();
+    } else if (e.key.toLowerCase() === "j") {
+      setJournalOpen(true);
+    }
+  };
+
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || activeBattleId || activeRiddle || e.metaKey || e.ctrlKey || e.altKey) {
-        return;
-      }
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        if (e.key === "Escape") target.blur();
-        return;
-      }
-
-      if (activePalantirId || journalOpen) {
-        if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
-        if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
-        return;
-      }
-
-      if (e.key === "Escape") {
-        if (battleTacticState) {
-          setBattleTacticState(null);
-        } else if (selection) {
-          syncSelection(null);
-        } else if (questOpen) {
-          setQuestOpen(false);
-        } else if (timelineOpen) {
-          closeTimeline();
-        } else if (activeRouteId) {
-          closeRoute();
-        } else if (codexOpen) {
-          setCodexOpen(false);
-        } else if (showPalantiri) {
-          setShowPalantiri(false);
-        } else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
-          beaconControllerRef.current?.stop(true);
-        } else if (mapLens !== "parchment") {
-          setMapLens("parchment");
-        } else if (atmosphere !== "clear") {
-          setAtmosphere("clear");
-        }
-      } else if (e.key === " " && activeRoute) {
-        e.preventDefault();
-        handleTogglePlay();
-      } else if (e.key === " " && timelineOpen) {
-        e.preventDefault();
-        handleToggleTimelinePlay();
-      } else if (e.key === "ArrowRight" && activeRoute) {
-        handleStepTo(currentRouteStep + 1);
-      } else if (e.key === "ArrowLeft" && activeRoute) {
-        handleStepTo(currentRouteStep - 1);
-      } else if (e.key === "ArrowRight" && timelineOpen) {
-        const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
-        handleSeekTimelineDay(timelineDayRef.current + step);
-      } else if (e.key === "ArrowLeft" && timelineOpen) {
-        const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
-        handleSeekTimelineDay(timelineDayRef.current - step);
-      } else if (e.key === "+" || e.key === "=") {
-        zoomBy(1.25);
-      } else if (e.key === "-") {
-        zoomBy(0.8);
-      } else if (e.key === "0") {
-        handleManualResetView();
-      } else if (e.key.toLowerCase() === "m") {
-        handleToggleLens("moon");
-      } else if (e.key.toLowerCase() === "r") {
-        handleToggleLens("ring");
-      } else if (e.key.toLowerCase() === "b") {
-        handleTriggerBeacons();
-      } else if (e.key.toLowerCase() === "p") {
-        handleTogglePalantiri();
-      } else if (e.key.toLowerCase() === "j") {
-        setJournalOpen(true);
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    activeBattleId,
-    activeRiddle,
-    activePalantirId,
-    journalOpen,
-    battleTacticState,
-    selection,
-    syncSelection,
-    questOpen,
-    timelineOpen,
-    activeRouteId,
-    codexOpen,
-    showPalantiri,
-    beaconLitCount,
-    mapLens,
-    atmosphere,
-    activeRoute,
-    closeTimeline,
-    closeRoute,
-    handleTogglePlay,
-    handleToggleTimelinePlay,
-    handleStepTo,
-    handleSeekTimelineDay,
-    currentRouteStep,
-    zoomBy,
-    handleManualResetView,
-    handleToggleLens,
-    handleTriggerBeacons,
-    handleTogglePalantiri,
-  ]);
+    const listener = (e: KeyboardEvent) => keyHandlerRef.current(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
   const mainClassName = [
     "atlas-main",
@@ -1788,7 +1726,7 @@ export function App() {
             isPlaying={timelinePlaying}
             speed={timelineSpeed}
             focusParty={focusParty}
-            onSelectEra={handleSelectTimelineEra}
+            onSelectEra={openTimelineEra}
             onTogglePlay={handleToggleTimelinePlay}
             onRestart={handleRestartTimeline}
             onSeekDay={handleSeekTimelineDay}
