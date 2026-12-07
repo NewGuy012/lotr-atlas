@@ -536,7 +536,13 @@ describe("UI render integrity", () => {
     expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }), "Companies: 1/3");
     expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "stance", stance: "defensive" } }),
-      "Hold Ground Stance", "Dmg Taken: -28%",
+      "Hold Ground Stance", "Dmg Taken: -28%", "battle-roster-strip is-cols-1", "Gondor Guard I", "ability-title",
+    );
+    const phase2Free = startBattle(createBattleState(PELENNOR_SCENARIO, "free"));
+    for (let i = 0; i < 400 && !phase2Free.phase2Triggered; i++) stepBattleState(phase2Free, 0.05, PELENNOR_SCENARIO);
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: extractBattleHud(phase2Free, PELENNOR_SCENARIO), collapsed: false }),
+      "battle-roster-strip is-cols-2", "Riders of Éomer", "roster-medallion-meta",
     );
     expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "power", id: "heal-ring" } }),

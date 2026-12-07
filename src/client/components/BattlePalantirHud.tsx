@@ -174,6 +174,7 @@ export function BattlePalantirHud({
       ? hudActions.find((item) => item.kind === hoverTarget.kind && item.id === hoverTarget.id) ??
         null
       : null;
+  const isSingleColRoster = hud.playerCompanies.length <= 3;
 
   return (
     <footer
@@ -409,16 +410,10 @@ export function BattlePalantirHud({
           </div>
 
           <div className="battle-footer-group battle-footer-squads">
-            <span className="battle-footer-label">
-              {hud.playerSide === "shadow" ? "Shadow Host" : "Companies"}
-            </span>
-            <div
-              className="battle-roster-group"
-              role="group"
-              aria-label={
-                hud.playerSide === "shadow" ? "Shadow companies" : "Free Peoples companies"
-              }
-            >
+            <div className="battle-footer-group-head">
+              <span className="battle-footer-label">
+                {hud.playerSide === "shadow" ? "Shadow Host" : "Companies"}
+              </span>
               <button
                 type="button"
                 className="battle-all-btn"
@@ -428,43 +423,55 @@ export function BattlePalantirHud({
               >
                 All (A)
               </button>
-
-              <div className="battle-roster-strip">
-                {hud.playerCompanies.map((company) => {
-                  const profile = getBattleUnitProfile(company.unitProfileId);
-                  return (
-                    <button
-                      key={company.id}
-                      type="button"
-                      disabled={!company.alive || !isPlaying}
-                      className={`battle-roster-medallion is-${company.faction} ${company.selected ? "is-selected" : ""} ${!company.alive ? "is-fallen" : ""}`}
-                      onClick={(e) => onSelectCompany(company.id, e.shiftKey)}
-                      title={`${company.name} · ${ARCHETYPE_STATS[company.archetype].label} (${company.soldiers}/${company.maxSoldiers}) · ${STANCE_MODIFIERS[company.stance].label}`}
-                    >
-                      <div className="roster-portrait-wrap">
-                        <img src={profile.portraitSrc} alt={profile.portraitAlt} />
-                        {company.isHero && <span className="roster-hero-dot" aria-hidden="true" />}
-                        {company.alive && company.stance !== "battle" && (
-                          <span
-                            className={`roster-stance-pip is-${company.stance}`}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="roster-count-badge">
-                          {company.alive ? company.soldiers : "0"}
-                        </span>
-                      </div>
-                      <span className="roster-medallion-name">{company.shortName}</span>
+            </div>
+            <div
+              className={`battle-roster-strip ${isSingleColRoster ? "is-cols-1" : "is-cols-2"}`}
+              role="group"
+              aria-label={
+                hud.playerSide === "shadow" ? "Shadow companies" : "Free Peoples companies"
+              }
+            >
+              {hud.playerCompanies.map((company, idx) => {
+                const profile = getBattleUnitProfile(company.unitProfileId);
+                const useFullName =
+                  isSingleColRoster ||
+                  (hud.playerCompanies.length % 2 === 1 && idx === hud.playerCompanies.length - 1);
+                return (
+                  <button
+                    key={company.id}
+                    type="button"
+                    disabled={!company.alive || !isPlaying}
+                    className={`battle-roster-medallion is-${company.faction} ${company.selected ? "is-selected" : ""} ${!company.alive ? "is-fallen" : ""}`}
+                    onClick={(e) => onSelectCompany(company.id, e.shiftKey)}
+                    title={`${company.name} · ${ARCHETYPE_STATS[company.archetype].label} (${company.soldiers}/${company.maxSoldiers}) · ${STANCE_MODIFIERS[company.stance].label}`}
+                  >
+                    <div className="roster-portrait-wrap">
+                      <img src={profile.portraitSrc} alt={profile.portraitAlt} />
+                      {company.isHero && <span className="roster-hero-dot" aria-hidden="true" />}
+                      {company.alive && company.stance !== "battle" && (
+                        <span
+                          className={`roster-stance-pip is-${company.stance}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="roster-count-badge">
+                        {company.alive ? company.soldiers : "0"}
+                      </span>
+                    </div>
+                    <span className="roster-medallion-meta">
+                      <span className="roster-medallion-name">
+                        {useFullName ? company.name : company.shortName}
+                      </span>
                       <progress
                         className="battle-squad-hp"
                         value={company.hp}
                         max={company.maxHp}
                         aria-label={`${company.name} health`}
                       />
-                    </button>
-                  );
-                })}
-              </div>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -501,8 +508,10 @@ export function BattlePalantirHud({
                     title={act.title}
                   >
                     <span className="ability-btn-head">
-                      <span className="ability-hotkey">[{act.hotkey}]</span>
-                      <span className="ability-label">{act.label}</span>
+                      <span className="ability-title">
+                        <span className="ability-hotkey">[{act.hotkey}]</span>{" "}
+                        <span className="ability-label">{act.label}</span>
+                      </span>
                       <span className="ability-status">{act.statusText}</span>
                     </span>
                     <span className="ability-effect">{act.effectLine}</span>
