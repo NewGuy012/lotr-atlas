@@ -129,7 +129,11 @@ input {
   color: #fff2c4;
 }
 
-.brand-cluster:focus-visible {
+.brand-cluster:focus-visible,
+.layer-settings-trigger:focus-visible,
+.codex-launcher:focus-visible,
+.modes-launcher-trigger:focus-visible,
+.tools-dock-trigger:focus-visible {
   outline: 1.5px solid var(--gold-bright);
   outline-offset: 2px;
 }
@@ -238,11 +242,6 @@ input {
   border-color: var(--gold-bright);
   background: rgba(44, 30, 21, 0.92);
   color: var(--gold-bright);
-}
-
-.layer-settings-trigger:focus-visible {
-  outline: 1.5px solid var(--gold-bright);
-  outline-offset: 2px;
 }
 
 .layer-settings-trigger.has-modified::after {
@@ -431,7 +430,14 @@ input {
 }
 
 .map-pin,
-.route-waypoint {
+.route-waypoint,
+.beacon-hit,
+.easter-egg-btn,
+.secret-rune-pin,
+.compass-rose.is-interactive,
+.timeline-party-token,
+.quest-choice-pin,
+.palantir-stone-pin {
   cursor: pointer;
   outline: none;
 }
@@ -543,7 +549,8 @@ input {
   padding: 11px 14px 10px;
 }
 
-.codex-header-top {
+.codex-header-top,
+.timeline-header-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -692,7 +699,8 @@ input {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-.drawer-picker-option:focus-visible {
+.drawer-picker-option:focus-visible,
+.codex-card:focus-visible {
   outline: 1.5px solid var(--rubric-crimson);
   outline-offset: 1px;
 }
@@ -763,18 +771,6 @@ input {
   color: var(--rubric-crimson);
 }
 
-.drawer-picker-option > .badge-gold {
-  border-color: var(--gold-burnished);
-  background: rgba(182, 134, 39, 0.18);
-  color: #6b4c0b;
-}
-
-.drawer-picker-option > .badge-shadow {
-  border-color: rgba(143, 36, 29, 0.56);
-  background: rgba(143, 36, 29, 0.14);
-  color: #701a13;
-}
-
 .codex-launcher,
 .modes-launcher-trigger {
   display: inline-flex;
@@ -826,12 +822,6 @@ input {
 
 .modes-launcher-trigger.is-active {
   color: var(--gold-bright);
-}
-
-.codex-launcher:focus-visible,
-.modes-launcher-trigger:focus-visible {
-  outline: 1.5px solid var(--gold-bright);
-  outline-offset: 2px;
 }
 
 .modes-launcher .modes-menu {
@@ -1009,11 +999,6 @@ input {
   background: rgba(255, 250, 238, 0.88);
 }
 
-.codex-card:focus-visible {
-  outline: 1.5px solid var(--rubric-crimson);
-  outline-offset: 1px;
-}
-
 .codex-card.is-selected {
   border-color: var(--rubric-crimson);
   background: rgba(255, 248, 230, 0.96);
@@ -1053,24 +1038,18 @@ input {
   color: var(--ink-sepia);
 }
 
-.badge-gold {
+.badge-gold,
+.drawer-picker-option > .badge-gold {
   border-color: var(--gold-burnished);
   background: rgba(182, 134, 39, 0.18);
   color: #6b4c0b;
 }
 
-.badge-shadow {
+.badge-shadow,
+.drawer-picker-option > .badge-shadow {
   border-color: rgba(143, 36, 29, 0.56);
   background: rgba(143, 36, 29, 0.14);
   color: #701a13;
-}
-
-.battle-won-badges {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  flex-shrink: 0;
 }
 
 .empty-state {
@@ -1378,7 +1357,8 @@ input {
   max-height: 168px;
 }
 
-.detail-drawer .folio-plate-caption {
+.detail-drawer .folio-plate-caption,
+.quest-plate .folio-plate-caption {
   margin-top: 4px;
   font-size: 0.77rem;
   line-height: 1.22;
@@ -1389,7 +1369,8 @@ input {
   line-height: 1.38;
 }
 
-.detail-drawer .drop-cap::first-letter {
+.detail-drawer .drop-cap::first-letter,
+.quest-body .drop-cap::first-letter {
   font-size: 2rem;
   line-height: 0.85;
   padding: 2px 6px 0 0;
@@ -1401,7 +1382,8 @@ input {
   padding-bottom: 2px;
 }
 
-.detail-drawer .folio-quote {
+.detail-drawer .folio-quote,
+.quest-body .folio-quote {
   padding: 6px 9px;
   font-size: 0.86rem;
   line-height: 1.3;
@@ -1749,12 +1731,6 @@ input {
   background: rgba(182, 134, 39, 0.25);
 }
 
-.tactical-pip.is-active {
-  background: var(--rubric-crimson);
-  border-color: var(--rubric-crimson);
-  color: #fff6e6;
-}
-
 .tactical-phase-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1994,7 +1970,8 @@ input {
   color: var(--ink-dark);
 }
 
-.follow-toggle.is-active {
+.follow-toggle.is-active,
+.transport-btn.is-active {
   background: var(--ink-dark);
   border-color: var(--ink-dark);
   color: var(--gold-bright);
@@ -2071,45 +2048,6 @@ input {
   color: var(--ink-dark);
 }
 
-.stop-parties-row {
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.stop-parties-label {
-  font-family: var(--font-display);
-  font-size: 0.63rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--ink-sepia);
-  margin-right: 2px;
-}
-
-.stop-party-chip {
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid rgba(79, 75, 134, 0.36);
-  background: rgba(79, 75, 134, 0.1);
-  color: #2f2c58;
-  font-size: 0.72rem;
-  line-height: 1.2;
-}
-
-.stop-party-chip.is-shadow {
-  border-color: rgba(143, 36, 29, 0.42);
-  background: rgba(143, 36, 29, 0.1);
-  color: #7c1f19;
-}
-
-.route-back-timeline-btn {
-  padding: 4px 10px;
-  font-size: 0.68rem;
-  white-space: nowrap;
-}
-
 .route-inspect-btn {
   flex-shrink: 0;
   padding: 6px 11px;
@@ -2143,12 +2081,6 @@ input {
 .transport-btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
-}
-
-.transport-btn.is-active {
-  background: var(--ink-dark);
-  border-color: var(--ink-dark);
-  color: var(--gold-bright);
 }
 
 .transport-restart-btn {
@@ -2186,12 +2118,6 @@ input {
 
 .stop-bead.is-visited {
   background: rgba(182, 134, 39, 0.3);
-}
-
-.stop-bead.is-current {
-  background: var(--rubric-crimson);
-  border-color: var(--rubric-crimson);
-  color: #fff6e6;
 }
 
 /* ─── Light Cartographic Animations ──────────────────────────────────────────── */
@@ -2349,11 +2275,6 @@ input {
   background: rgba(44, 30, 21, 0.96);
   border-color: rgba(228, 186, 89, 0.74);
   color: #fff6e0;
-}
-
-.tools-dock-trigger:focus-visible {
-  outline: 1.5px solid var(--gold-bright);
-  outline-offset: 2px;
 }
 
 .tools-dock-trigger.is-moon.is-active {
@@ -3006,16 +2927,6 @@ input {
   animation: eyePulse 2.4s ease-in-out infinite;
 }
 
-.beacon-hit,
-.easter-egg-btn,
-.secret-rune-pin,
-.compass-rose.is-interactive,
-.timeline-party-token,
-.quest-choice-pin {
-  cursor: pointer;
-  outline: none;
-}
-
 .beacon-peak-label {
   font-family: var(--font-display);
   font-size: 8.5px;
@@ -3167,13 +3078,6 @@ input {
   gap: 8px;
   padding: 10px 12px;
   flex-shrink: 0;
-}
-
-.timeline-header-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
 }
 
 .timeline-title-meta {
@@ -3417,6 +3321,8 @@ input {
   color: var(--ink-dark);
 }
 
+.tactical-pip.is-active,
+.stop-bead.is-current,
 .milestone-chip.is-active {
   background: var(--rubric-crimson);
   border-color: var(--rubric-crimson);
@@ -3787,27 +3693,9 @@ input {
   max-height: 152px;
 }
 
-.quest-plate .folio-plate-caption {
-  margin-top: 4px;
-  font-size: 0.77rem;
-  line-height: 1.22;
-}
-
 .quest-body .folio-prose {
   font-size: 0.91rem;
   line-height: 1.38;
-}
-
-.quest-body .drop-cap::first-letter {
-  font-size: 2rem;
-  line-height: 0.85;
-  padding: 2px 6px 0 0;
-}
-
-.quest-body .folio-quote {
-  padding: 6px 9px;
-  font-size: 0.86rem;
-  line-height: 1.3;
 }
 
 .quest-flags-row {
@@ -4281,11 +4169,6 @@ input {
   animation: routeMarch 2.6s linear infinite;
 }
 
-.palantir-stone-pin {
-  cursor: pointer;
-  outline: none;
-}
-
 .palantir-stone-pin:focus-visible circle {
   stroke: #ffe187;
   stroke-width: 2.6;
@@ -4592,6 +4475,14 @@ input {
   background: rgba(255, 250, 238, 0.44);
 }
 
+.battle-footer-group {
+  justify-content: flex-start;
+  border-color: rgba(228, 186, 89, 0.24);
+  background: rgba(255, 248, 232, 0.04);
+  padding: 4px 6px;
+  gap: 4px;
+}
+
 .battle-header-label,
 .battle-footer-label {
   font-family: var(--font-display);
@@ -4601,6 +4492,10 @@ input {
   text-transform: uppercase;
   color: var(--ink-muted);
   line-height: 1;
+}
+
+.battle-footer-label {
+  color: rgba(244, 216, 140, 0.8);
 }
 
 .battle-header-battle {
@@ -4703,10 +4598,17 @@ input {
 }
 
 .battle-gate-progress,
-.battle-squad-hp {
-  width: 100%;
+.battle-squad-hp,
+.palantir-selected-hp,
+.bfme-tooltip-progress,
+.red-book-progress {
   border-radius: 999px;
   overflow: hidden;
+}
+
+.battle-gate-progress,
+.battle-squad-hp {
+  width: 100%;
   background: rgba(37, 25, 16, 0.16);
   accent-color: #4f7f3c;
 }
@@ -5724,22 +5626,10 @@ input {
   padding: 4px 10px;
 }
 
-.battle-palantir-hud .battle-footer-group {
-  justify-content: flex-start;
-  border-color: rgba(228, 186, 89, 0.24);
-  background: rgba(255, 248, 232, 0.04);
-  padding: 4px 6px;
-  gap: 4px;
-}
-
 .battle-palantir-hud .battle-footer-group-head .battle-tapmove-btn {
   padding: 2px 6px;
   font-size: 0.55rem;
   line-height: 1.2;
-}
-
-.battle-palantir-hud .battle-footer-label {
-  color: rgba(244, 216, 140, 0.8);
 }
 
 .battle-palantir-hud .battle-collapse-btn {
@@ -5980,8 +5870,6 @@ input {
   min-width: 0;
   height: 5px;
   border: 0;
-  border-radius: 999px;
-  overflow: hidden;
   background: rgba(255, 250, 238, 0.14);
 }
 
@@ -6349,8 +6237,6 @@ input {
   flex: 1 1 auto;
   height: 5px;
   border: 0;
-  border-radius: 999px;
-  overflow: hidden;
   background: rgba(255, 250, 238, 0.16);
 }
 
@@ -6533,308 +6419,6 @@ input {
   margin: 0;
 }
 
-/* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
-
-@media (max-width: 1020px) {
-  .brand-subtitle {
-    display: none;
-  }
-}
-
-@media (max-width: 959px) {
-  .battle-stage {
-    min-height: min(38vh, 220px);
-  }
-
-  .battle-palantir-hud {
-    flex-wrap: wrap;
-    padding: 6px 8px;
-    gap: 6px;
-  }
-
-  .battle-palantir-hud .battle-footer-squads {
-    flex: 1 1 205px;
-    min-width: 205px;
-  }
-
-  .battle-palantir-hud .battle-footer-abilities {
-    flex: 1 1 100%;
-    width: 100%;
-    min-width: 0;
-  }
-
-  .battle-powers-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .battle-header {
-    flex-wrap: wrap;
-    padding: 5px 10px;
-  }
-
-  .battle-header-battle {
-    order: 1;
-    flex: 1 1 220px;
-  }
-
-  .battle-switcher {
-    max-width: min(100%, 300px);
-  }
-
-  .battle-header-controls {
-    order: 2;
-    margin-left: auto;
-  }
-
-  .battle-header-status {
-    order: 3;
-    flex: 1 1 100%;
-  }
-}
-
-@media (max-width: 979px) {
-  .codex-drawer,
-  .detail-drawer,
-  .quest-drawer,
-  .timeline-bar {
-    top: auto;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    width: auto;
-    max-height: min(62vh, calc(100% - 16px));
-  }
-
-  .drawer-picker-menu {
-    max-height: min(260px, calc(62vh - 130px));
-  }
-
-  .map-bottom-dock {
-    bottom: 10px;
-  }
-
-  .codex-launcher {
-    top: 10px;
-    left: 10px;
-  }
-
-  .modes-launcher {
-    top: 10px;
-    right: 10px;
-  }
-
-  .atlas-toast {
-    top: 54px;
-  }
-
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock {
-    top: 52px;
-    bottom: auto;
-  }
-
-  .atlas-main.has-codex .atlas-tools-dock .tools-dropdown-menu,
-  .atlas-main.has-detail .atlas-tools-dock .tools-dropdown-menu {
-    top: calc(100% + 8px);
-    bottom: auto;
-  }
-
-  .atlas-main.has-codex .atlas-toast,
-  .atlas-main.has-detail .atlas-toast {
-    top: 98px;
-  }
-
-  .battle-briefing-units.is-four-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .battle-counter-strip,
-  .battle-stance-briefing,
-  .battle-ability-briefing {
-    grid-template-columns: 1fr;
-  }
-
-  .top-bar {
-    padding: 8px 12px;
-  }
-
-  .route-subtitle {
-    display: none;
-  }
-}
-
-@media (max-width: 899px) {
-  .battle-modal-backdrop {
-    padding: 8px;
-  }
-
-  .battle-dialog {
-    height: auto;
-    max-height: 95vh;
-    overflow-y: auto;
-  }
-
-  .battle-stage {
-    flex: 0 0 auto;
-    height: min(56vh, calc((100vw - 24px) * 560 / 960 + 12px));
-    min-height: 200px;
-  }
-
-  .battle-dialog.is-overlay-open .battle-stage {
-    height: auto;
-    min-height: min(66vh, 480px);
-  }
-
-  .battle-dialog.is-maximized .battle-stage {
-    flex: 1 1 0;
-    height: auto;
-    min-height: 200px;
-  }
-}
-
-@media (max-width: 720px) {
-  .battle-briefing-units,
-  .battle-briefing-units.is-two-cards,
-  .battle-briefing-units.is-four-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .battle-briefing-footer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .battle-briefing-footer .battle-controls-note {
-    white-space: normal;
-  }
-}
-
-@media (max-width: 639px) {
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .layer-settings {
-    margin-left: auto;
-  }
-
-  .search-field {
-    order: 3;
-    flex: 1 1 100%;
-    min-width: 0;
-    max-width: none;
-  }
-}
-
-@media (max-width: 619px) {
-  .route-player {
-    padding: 7px 10px 8px;
-  }
-
-  .route-stop-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .stop-chapter {
-    display: none;
-  }
-
-  .route-inspect-btn {
-    align-self: flex-start;
-  }
-
-  .battle-header-actions,
-  .battle-metrics {
-    flex-wrap: wrap;
-  }
-
-  .battle-overlay-card {
-    padding: 12px 14px;
-  }
-
-  .battle-palantir-console-group,
-  .battle-palantir-hud .battle-footer-squads {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .battle-palantir-console {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .palantir-command-hub {
-    width: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .battle-powers-grid {
-    grid-template-columns: 1fr;
-    width: 100%;
-  }
-}
-
-@media (max-height: 760px) {
-  .battle-dialog.is-overlay-open .battle-palantir-hud {
-    display: none;
-  }
-
-  .battle-dialog.is-overlay-open .battle-stage {
-    min-height: min(66vh, 460px);
-  }
-}
-
-@media (max-height: 700px) {
-  .battle-dialog {
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 420px) {
-  .battle-summary-grid,
-  .highlight-list {
-    grid-template-columns: 1fr;
-  }
-  .top-bar {
-    padding: 7px 10px;
-    gap: 6px 8px;
-  }
-
-  .brand-seal {
-    width: 28px;
-    height: 28px;
-  }
-
-  .brand-title {
-    font-size: 0.84rem;
-    letter-spacing: 0.06em;
-  }
-
-  .quest-meters-grid {
-    gap: 4px;
-  }
-
-  .quest-meter {
-    padding: 4px 5px;
-  }
-
-  .quest-meter-head {
-    font-size: 0.58rem;
-  }
-
-  .quest-fates-pill {
-    padding: 1px 6px;
-    font-size: 0.58rem;
-  }
-}
-
 /* ─── Red Book of Westmarch Collector's Stamp Journal ───────────────────────── */
 
 .red-book-dialog {
@@ -6930,8 +6514,6 @@ input {
 .red-book-progress {
   width: 100%;
   height: 7px;
-  border-radius: 999px;
-  overflow: hidden;
   border: 1px solid rgba(72, 47, 27, 0.32);
   background: rgba(72, 47, 27, 0.12);
 }
@@ -7251,7 +6833,164 @@ input {
   color: var(--rubric-crimson);
 }
 
+/* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
+
+@media (max-width: 1020px) {
+  .brand-subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 979px) {
+  .codex-drawer,
+  .detail-drawer,
+  .quest-drawer,
+  .timeline-bar {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: min(62vh, calc(100% - 16px));
+  }
+
+  .drawer-picker-menu {
+    max-height: min(260px, calc(62vh - 130px));
+  }
+
+  .map-bottom-dock {
+    bottom: 10px;
+  }
+
+  .codex-launcher {
+    top: 10px;
+    left: 10px;
+  }
+
+  .modes-launcher {
+    top: 10px;
+    right: 10px;
+  }
+
+  .atlas-toast {
+    top: 54px;
+  }
+
+  .atlas-main.has-codex .map-bottom-dock,
+  .atlas-main.has-detail .map-bottom-dock {
+    top: 52px;
+    bottom: auto;
+  }
+
+  .atlas-main.has-codex .atlas-tools-dock .tools-dropdown-menu,
+  .atlas-main.has-detail .atlas-tools-dock .tools-dropdown-menu {
+    top: calc(100% + 8px);
+    bottom: auto;
+  }
+
+  .atlas-main.has-codex .atlas-toast,
+  .atlas-main.has-detail .atlas-toast {
+    top: 98px;
+  }
+
+  .battle-briefing-units.is-four-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .battle-counter-strip,
+  .battle-stance-briefing,
+  .battle-ability-briefing {
+    grid-template-columns: 1fr;
+  }
+
+  .top-bar {
+    padding: 8px 12px;
+  }
+
+  .route-subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .battle-stage {
+    min-height: min(38vh, 220px);
+  }
+
+  .battle-palantir-hud {
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .battle-palantir-hud .battle-footer-squads {
+    flex: 1 1 205px;
+    min-width: 205px;
+  }
+
+  .battle-palantir-hud .battle-footer-abilities {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .battle-powers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .battle-header {
+    flex-wrap: wrap;
+    padding: 5px 10px;
+  }
+
+  .battle-header-battle {
+    order: 1;
+    flex: 1 1 220px;
+  }
+
+  .battle-switcher {
+    max-width: min(100%, 300px);
+  }
+
+  .battle-header-controls {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .battle-header-status {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
 @media (max-width: 899px) {
+  .battle-modal-backdrop {
+    padding: 8px;
+  }
+
+  .battle-dialog {
+    height: auto;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+
+  .battle-stage {
+    flex: 0 0 auto;
+    height: min(56vh, calc((100vw - 24px) * 560 / 960 + 12px));
+    min-height: 200px;
+  }
+
+  .battle-dialog.is-overlay-open .battle-stage {
+    height: auto;
+    min-height: min(66vh, 480px);
+  }
+
+  .battle-dialog.is-maximized .battle-stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 200px;
+  }
+
   .red-book-tally-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -7261,7 +7000,94 @@ input {
   }
 }
 
+@media (max-width: 720px) {
+  .battle-briefing-units,
+  .battle-briefing-units.is-two-cards,
+  .battle-briefing-units.is-four-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .battle-briefing-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .battle-briefing-footer .battle-controls-note {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 639px) {
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .layer-settings {
+    margin-left: auto;
+  }
+
+  .search-field {
+    order: 3;
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 @media (max-width: 619px) {
+  .route-player {
+    padding: 7px 10px 8px;
+  }
+
+  .route-stop-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .stop-chapter {
+    display: none;
+  }
+
+  .route-inspect-btn {
+    align-self: flex-start;
+  }
+
+  .battle-header-actions,
+  .battle-metrics {
+    flex-wrap: wrap;
+  }
+
+  .battle-overlay-card {
+    padding: 12px 14px;
+  }
+
+  .battle-palantir-console-group,
+  .battle-palantir-hud .battle-footer-squads {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .battle-palantir-console {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .palantir-command-hub {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .battle-powers-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
   .red-book-tally-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -7282,5 +7108,59 @@ input {
   .red-book-chapter-img {
     position: absolute;
     inset: 0;
+  }
+}
+
+@media (max-height: 760px) {
+  .battle-dialog.is-overlay-open .battle-palantir-hud {
+    display: none;
+  }
+
+  .battle-dialog.is-overlay-open .battle-stage {
+    min-height: min(66vh, 460px);
+  }
+}
+
+@media (max-height: 700px) {
+  .battle-dialog {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .battle-summary-grid,
+  .highlight-list {
+    grid-template-columns: 1fr;
+  }
+  .top-bar {
+    padding: 7px 10px;
+    gap: 6px 8px;
+  }
+
+  .brand-seal {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-title {
+    font-size: 0.84rem;
+    letter-spacing: 0.06em;
+  }
+
+  .quest-meters-grid {
+    gap: 4px;
+  }
+
+  .quest-meter {
+    padding: 4px 5px;
+  }
+
+  .quest-meter-head {
+    font-size: 0.58rem;
+  }
+
+  .quest-fates-pill {
+    padding: 1px 6px;
+    font-size: 0.58rem;
   }
 }
