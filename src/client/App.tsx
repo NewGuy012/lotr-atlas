@@ -229,7 +229,6 @@ export function App() {
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
 
-  // Single-route playback state
   const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
   const [routeProgress, setRouteProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -237,7 +236,6 @@ export function App() {
   const [followCamera, setFollowCamera] = useState(true);
   followCameraRef.current = followCamera;
 
-  // Synchronized Era Timeline state (Second Age, War of the Ring, Fourth Age)
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>(DEFAULT_TIMELINE_ERA_ID);
   const timelineEraIdRef = useRef(timelineEraId);
@@ -251,7 +249,6 @@ export function App() {
   focusPartyRef.current = focusParty;
   const timelineAutoFollowRef = useRef(true);
 
-  // Choose Your Path Quest state (supports multiple campaigns)
   const [questOpen, setQuestOpen] = useState(false);
   const [activeCampaignId, setActiveCampaignId] = useState<QuestCampaignId>("ring-goes-south");
   const [questProgressByCampaign, setQuestProgressByCampaign] = useState<
@@ -264,20 +261,15 @@ export function App() {
   const unlockedEndingsRef = useRef(unlockedEndings);
   unlockedEndingsRef.current = unlockedEndings;
 
-  // Battle Tactics phase animation state
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
-
-  // Selected battle & playable RTS War-Table Modal state
   const [selectedBattleId, setSelectedBattleId] = useState(DEFAULT_BATTLE_ID);
   const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
   const [battleLaunchSide, setBattleLaunchSide] = useState<BattleSide>("free");
 
-  // Palantíri Seeing-Stones Network state
   const [showPalantiri, setShowPalantiri] = useState(false);
   const [activePalantirId, setActivePalantirId] = useState<PalantirId | null>(null);
   const [palantirVisionIdx, setPalantirVisionIdx] = useState(0);
 
-  // Riddles & Beacons & Living Map Easter Eggs
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
   const [solvedRiddles, setSolvedRiddles] = useState<Set<RiddlePuzzleId>>(() =>
     loadStoredSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS),
@@ -287,7 +279,6 @@ export function App() {
   const [beaconLitCount, setBeaconLitCount] = useState(0);
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
 
-  // Red Book of Westmarch Collector's Stamp Journal
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
   const journalProgressRef = useRef(journalProgress);
@@ -803,7 +794,6 @@ export function App() {
     [activeRoute, flyToPoint],
   );
 
-  // Single-route animation loop
   useEffect(() => {
     if (!activeRoute || !isPlaying) return;
     const maxStep = activeRoute.stops.length - 1;
@@ -855,7 +845,6 @@ export function App() {
     return () => cancelAnimationFrame(frameId);
   }, [activeRoute, isPlaying, routeSpeed, followPoint, flyToPoint]);
 
-  // Synchronized Era Timeline animation loop
   useEffect(() => {
     if (!timelineOpen || !timelinePlaying) return;
     const era = getTimelineEra(timelineEraId);
@@ -921,7 +910,6 @@ export function App() {
     [flyToTimelineTarget],
   );
 
-  // Choose Your Path Quest handlers (multi-campaign)
   const handleSwitchQuestCampaign = useCallback(
     (nextCampaignId: QuestCampaignId) => {
       if (nextCampaignId === activeCampaignId) return;
@@ -1014,7 +1002,6 @@ export function App() {
     focusWithRightDrawer(startNode.coords, 1.52);
   }, [activeCampaignId, focusWithRightDrawer]);
 
-  // Interactive Beacons of Gondor chain sequence (toggleable on/off)
   beaconCallbacksRef.current = {
     setLitCount: setBeaconLitCount,
     onStart: () => {
@@ -1383,7 +1370,6 @@ export function App() {
     handleSelect({ kind: "battle", id: selectedBattleId });
   }, [selection?.kind, syncSelection, handleSelect, selectedBattleId]);
 
-  // Auto-advance active battle tactic phases while playing
   useEffect(() => {
     if (!battleTacticState?.playing) return;
     const tactic = BATTLE_TACTICS_BY_ID.get(battleTacticState.battleId);

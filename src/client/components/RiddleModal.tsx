@@ -29,14 +29,12 @@ export function RiddleModal({
 }: RiddleModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Doors of Durin state
   const [durinInput, setDurinInput] = useState("");
   const [durinReply, setDurinReply] = useState(
     "Trace the silver moon-letters carved into the western cliff of Khazad-dûm.",
   );
   const [showHint, setShowHint] = useState(false);
 
-  // Riddles in the Dark state
   const [riddleIdx, setRiddleIdx] = useState(0);
   const [riddleInput, setRiddleInput] = useState("");
   const [riddleFeedback, setRiddleFeedback] = useState(
@@ -150,7 +148,6 @@ export function RiddleModal({
                   strokeOpacity="0.65"
                 />
 
-                {/* Twin glowing gate leaves that part when solved */}
                 <g className="durin-door-left">
                   <path
                     d="M 52 190 L 52 100 A 88 88 0 0 1 140 12 L 140 190 Z"
@@ -158,7 +155,6 @@ export function RiddleModal({
                     stroke="#a8c9eb"
                     strokeWidth="1.2"
                   />
-                  {/* Holly Tree Left */}
                   <path d="M 88 184 V 118 M 88 150 L 72 136 M 88 138 L 104 124" stroke="#b9d8f4" strokeWidth="1.4" fill="none" />
                   <circle cx="72" cy="134" r="10" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
                   <circle cx="104" cy="122" r="9" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
@@ -171,13 +167,11 @@ export function RiddleModal({
                     stroke="#a8c9eb"
                     strokeWidth="1.2"
                   />
-                  {/* Holly Tree Right */}
                   <path d="M 192 184 V 118 M 192 150 L 176 136 M 192 138 L 208 124" stroke="#b9d8f4" strokeWidth="1.4" fill="none" />
                   <circle cx="176" cy="134" r="9" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
                   <circle cx="208" cy="122" r="10" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
                 </g>
 
-                {/* Central Star of Fëanor, Crown of Durin, and Seven Stars */}
                 <g className="durin-crest-emblem">
                   <path
                     d="M 140 48 L 144 62 L 158 66 L 144 70 L 140 84 L 136 70 L 122 66 L 136 62 Z"
@@ -199,7 +193,6 @@ export function RiddleModal({
                       fill="#e5f3ff"
                     />
                   ))}
-                  {/* Hammer and Anvil */}
                   <path d="M 131 118 H 149 L 145 126 H 135 Z" fill="#9ec4e8" />
                 </g>
               </svg>

@@ -91,7 +91,6 @@ export function PalantirModal({
                 </radialGradient>
               </defs>
 
-              {/* Outer bronze/silver cradle rings */}
               <circle
                 cx="110"
                 cy="110"
@@ -113,7 +112,6 @@ export function PalantirModal({
                 strokeWidth="1.5"
               />
 
-              {/* Crystal sphere */}
               <circle
                 cx="110"
                 cy="110"
@@ -165,7 +163,6 @@ export function PalantirModal({
                 </g>
               )}
 
-              {/* Specular glass reflection */}
               <ellipse
                 cx="84"
                 cy="74"

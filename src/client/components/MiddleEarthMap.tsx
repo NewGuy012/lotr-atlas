@@ -808,7 +808,6 @@ export function MiddleEarthMap({
             <stop offset="100%" stopColor="#c42b16" stopOpacity="0" />
           </radialGradient>
 
-          {/* ── Moon-Letters Night & One Ring Wraith Lenses ── */}
           <radialGradient id="parchment-moon" cx="52%" cy="48%" r="76%">
             <stop offset="0%" stopColor="#1b263b" />
             <stop offset="60%" stopColor="#141d2f" />
@@ -867,7 +866,6 @@ export function MiddleEarthMap({
             <feGaussianBlur stdDeviation="14" />
           </filter>
 
-          {/* ── Hand-inked Mountain & Hill Variants (sunlit west, shaded east) ── */}
           <g id="peak-alpine">
             <path d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z" fill="#dfc496" fillOpacity="0.85" />
             <path d="M-1.5 -10 L3 -4 L11 7 L-2 7 L1 1 Z" fill="#826341" fillOpacity="0.42" />
@@ -955,7 +953,6 @@ export function MiddleEarthMap({
             />
           </g>
 
-          {/* ── Hand-inked Varied Woodland Tree Glyphs ── */}
           <g id="tree-oak">
             <path
               d="M0 -6.5 C3.6 -6.2, 5.4 -3, 4 0 C5.2 2, 2.8 4.4, 0 4.4 C-2.8 4.4, -5.2 2, -4 0 C-5.4 -3, -3.6 -6.2, 0 -6.5 Z"
@@ -1003,7 +1000,6 @@ export function MiddleEarthMap({
             <path d="M0 4 V7.6" stroke="#856835" strokeWidth="0.95" />
           </g>
 
-          {/* ── Battle Tactics Arrowheads ── */}
           {TACTIC_ARROW_MARKERS.map((m) => (
             <marker
               key={m.id}
@@ -1053,7 +1049,6 @@ export function MiddleEarthMap({
           <g filter={isRing ? "url(#wraith-filter)" : undefined}>
           <StaticCartographyLayer isMoon={isMoon} showTopography={showTopography} />
 
-          {/* Progressive Topographic, Range, River & Landmark Labels */}
           {visibleDetailLabels.length > 0 && (
             <g pointerEvents="none">
               {visibleDetailLabels.map((lbl) => (
@@ -1072,7 +1067,6 @@ export function MiddleEarthMap({
           )}
           </g>
 
-          {/* Moon-Letters Night Lens: Starfield, Hidden Passes & Silver Inscriptions */}
           {isMoon && (
             <g className="moon-letters-layer" pointerEvents="none">
               {STARFIELD_POINTS.map((star, idx) => (
@@ -1122,7 +1116,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Synchronized Timeline World Mood: Dawnless Day Shadow & Golden Dawn */}
           {timelineSnapshot && timelineSnapshot.shadowSpread > 0 && (
             <circle
               cx={BARAD_DUR_COORDS.x}
@@ -1145,7 +1138,6 @@ export function MiddleEarthMap({
             />
           )}
 
-          {/* Light Ambient Cartographic Animations & Interactive Beacons of Gondor */}
           {(ambientFx || effectiveLitBeacons > 0) && (
             <g>
               {ambientFx && (
@@ -1233,9 +1225,7 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Living Map Easter Eggs & Secret Puzzle Runes */}
           <g className="easter-eggs-layer">
-            {/* Grey Havens White Ship */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.whiteShip.x} ${EASTER_EGG_COORDS.whiteShip.y}) scale(${pinScale})`}
               className={`easter-egg-btn white-ship ${activeEggs.ship ? "is-sailing" : ""}`}
@@ -1261,7 +1251,6 @@ export function MiddleEarthMap({
               </g>
             </g>
 
-            {/* Bag End Pipe-Weed Chimney Smoke Rings */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.bagEndSmoke.x} ${EASTER_EGG_COORDS.bagEndSmoke.y}) scale(${pinScale})`}
               className={`easter-egg-btn bag-end-smoke ${activeEggs.smoke ? "is-puffing" : ""}`}
@@ -1275,7 +1264,6 @@ export function MiddleEarthMap({
               <circle cx="-1" cy="-14" r="3.6" fill="none" stroke="#c7d8e0" strokeWidth="0.9" className="smoke-ring ring-3" />
             </g>
 
-            {/* Mount Doom Interactive Caldera Trigger & Eruption Particles */}
             <g
               transform={`translate(${MOUNT_DOOM_COORDS.x} ${MOUNT_DOOM_COORDS.y}) scale(${pinScale})`}
               className={`easter-egg-btn volcano-caldera ${activeEggs.volcano ? "is-erupting" : ""}`}
@@ -1293,7 +1281,6 @@ export function MiddleEarthMap({
               )}
             </g>
 
-            {/* Misty Mountains Great Eagles Eyrie */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.eaglesEyrie.x} ${EASTER_EGG_COORDS.eaglesEyrie.y}) scale(${pinScale})`}
               className={`easter-egg-btn eagles-eyrie ${activeEggs.eagles ? "is-soaring" : ""}`}
@@ -1320,7 +1307,6 @@ export function MiddleEarthMap({
               </g>
             </g>
 
-            {/* Doors of Durin Secret Sigil beside West-gate of Moria */}
             <g
               transform={`translate(${SECRET_PUZZLE_COORDS.doorsOfDurin.x} ${SECRET_PUZZLE_COORDS.doorsOfDurin.y}) scale(${pinScale})`}
               className={`secret-rune-pin ${durinSolved ? "is-solved" : ""} ${isMoon ? "is-moon-bright" : ""}`}
@@ -1335,7 +1321,6 @@ export function MiddleEarthMap({
               />
             </g>
 
-            {/* High Pass Riddles in the Dark Shimmer */}
             <g
               transform={`translate(${SECRET_PUZZLE_COORDS.highPassRiddles.x} ${SECRET_PUZZLE_COORDS.highPassRiddles.y}) scale(${pinScale})`}
               className={`secret-rune-pin ${gollumSolved ? "is-solved" : ""}`}
@@ -1347,7 +1332,6 @@ export function MiddleEarthMap({
               <circle r="3.8" fill="none" stroke={gollumSolved ? "#ffe587" : "#d6b052"} strokeWidth="1.6" />
             </g>
 
-            {/* Minas Morgul Corpselight Crystal & Ghostly Signal Beam */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.morgulBeam.x} ${EASTER_EGG_COORDS.morgulBeam.y}) scale(${pinScale})`}
               className={`easter-egg-btn morgul-crystal ${activeEggs.morgul ? "is-beaming" : ""}`}
@@ -1381,7 +1365,6 @@ export function MiddleEarthMap({
               )}
             </g>
 
-            {/* Lothlórien Golden Mallorn Bough */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.lothlorienLeaves.x} ${EASTER_EGG_COORDS.lothlorienLeaves.y}) scale(${pinScale})`}
               className={`easter-egg-btn lothlorien-bough ${activeEggs.leaves ? "is-drifting" : ""}`}
@@ -1412,7 +1395,6 @@ export function MiddleEarthMap({
               )}
             </g>
 
-            {/* Isengard Sluice / River Isen Ent Flood */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.isengardFlood.x} ${EASTER_EGG_COORDS.isengardFlood.y}) scale(${pinScale})`}
               className={`easter-egg-btn isengard-sluice ${activeEggs.flood ? "is-flooding" : ""}`}
@@ -1449,7 +1431,6 @@ export function MiddleEarthMap({
               )}
             </g>
 
-            {/* Erebor Mountain Gate Dragon Smoke & Ember */}
             <g
               transform={`translate(${EASTER_EGG_COORDS.ereborSmoke.x} ${EASTER_EGG_COORDS.ereborSmoke.y}) scale(${pinScale})`}
               className={`easter-egg-btn erebor-dragon-gate ${activeEggs.dragon ? "is-smoking" : ""}`}
@@ -1475,7 +1456,6 @@ export function MiddleEarthMap({
             </g>
           </g>
 
-          {/* One Ring Wraith-World Layer: Eye of Sauron & Closing Nazgûl Pursuit */}
           {isRing && (
             <WraithWorldLayer
               eyeOrigin={EYE_ORIGIN}
@@ -1485,10 +1465,8 @@ export function MiddleEarthMap({
             />
           )}
 
-          {/* Synchronized Era Timeline Overlay */}
           {timelineSnapshot && (
             <g className="timeline-overlay-layer">
-              {/* Progressive trails for all parties */}
               {timelineSnapshot.parties.map((party) => (
                 <path
                   key={`trail-${party.id}`}
@@ -1511,7 +1489,6 @@ export function MiddleEarthMap({
                 />
               ))}
 
-              {/* Active Battle Shockwaves */}
               {timelineSnapshot.battleFlares.map((flare) => (
                 <g
                   key={`flare-${flare.battleId}`}
@@ -1532,7 +1509,6 @@ export function MiddleEarthMap({
                 </g>
               ))}
 
-              {/* Great Eagles rescue flight on Mar 25–26 */}
               {timelineSnapshot.eagleFlightProgress > 0 && (
                 <g
                   transform={`translate(${(1098 + 87 * timelineSnapshot.eagleFlightProgress).toFixed(1)} ${(664 + 72 * timelineSnapshot.eagleFlightProgress).toFixed(1)}) scale(${pinScale})`}
@@ -1543,7 +1519,6 @@ export function MiddleEarthMap({
                 </g>
               )}
 
-              {/* Moving Party Markers (distinct shapes & crests by kindred, fanned cleanly when clustered) */}
               {timelineSnapshot.parties.map((party, idx) => {
                 const placement = timelinePlacements[idx] ?? {
                   x: party.point.x,
@@ -1591,7 +1566,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Choose Your Path Quest Map Overlay */}
           {questOverlay && (
             <g className="quest-map-layer">
               {questTrailD && (
@@ -1651,7 +1625,6 @@ export function MiddleEarthMap({
                 );
               })}
 
-              {/* Current Quest Traveler Pin */}
               <g
                 transform={`translate(${questOverlay.currentNode.coords.x} ${questOverlay.currentNode.coords.y}) scale(${pinScale})`}
                 pointerEvents="none"
@@ -1662,7 +1635,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Active Character / Party Journey Route */}
           {activeRoute && (
             <g className="route-layer">
               <path
@@ -1742,7 +1714,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* City, Stronghold & Landmark Pins */}
           <g>
             {LOCATIONS.map((loc) => {
               const selected = isSelectedLocation(loc);
@@ -1801,7 +1772,6 @@ export function MiddleEarthMap({
             })}
           </g>
 
-          {/* Toggleable Third Age Battle Markers */}
           {showBattles && (
             <g>
               {BATTLES.map((battle) => {
@@ -1853,7 +1823,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Animated Battle Tactics Phase Diagram Overlay */}
           {battleTacticOverlay && (() => {
             const { tactic, phaseIndex } = battleTacticOverlay;
             const phase = tactic.phases[clamp(phaseIndex, 0, tactic.phases.length - 1)];
@@ -1938,7 +1907,6 @@ export function MiddleEarthMap({
             );
           })()}
 
-          {/* Palantíri Seeing-Stones Network Layer */}
           {showPalantiri && (
             <g className="palantir-network-layer">
               {PALANTIR_LEY_EDGES.map((edge) => (
@@ -2026,7 +1994,6 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {/* Compass Rose, Illuminated Map Cartouche & Miles Scale Bar */}
           <CompassRose
             x={152}
             y={910}
