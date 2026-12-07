@@ -1,20 +1,36 @@
-import { TIMELINE_MAX_DAY, TIMELINE_MILESTONES } from "../data/timeline.ts";
-import type { Selection, TimelinePartyId, TimelineSnapshot, TimelineSpeed } from "../data/types.ts";
-import { RestartIcon, TimelineClockIcon } from "./Heraldry.tsx";
+import { TIMELINE_ERAS, getTimelineEra } from "../data/timeline.ts";
+import type {
+  Selection,
+  TimelineEraId,
+  TimelineMarkerKind,
+  TimelinePartyId,
+  TimelineSnapshot,
+  TimelineSpeed,
+} from "../data/types.ts";
+import { DrawerPicker } from "./DrawerPicker.tsx";
+import {
+  AgesHourglassIcon,
+  FactionCrest,
+  RestartIcon,
+  TIMELINE_MARKER_META,
+  TimelineClockIcon,
+  TimelineMarkerIcon,
+} from "./Heraldry.tsx";
 
 interface TimelineBarProps {
   snapshot: TimelineSnapshot;
+  activeEraId?: TimelineEraId;
   isPlaying: boolean;
   speed: TimelineSpeed;
   focusParty: TimelinePartyId | "all";
+  defaultMenuOpen?: boolean;
+  onSelectEra?: (eraId: TimelineEraId) => void;
   onTogglePlay: () => void;
   onRestart?: () => void;
   onSeekDay: (day: number) => void;
   onChangeSpeed: (speed: TimelineSpeed) => void;
   onFocusParty: (party: TimelinePartyId | "all") => void;
   onSelectEntity: (selection: Selection) => void;
-  onStartPrologueRoute?: () => void;
-  onStartAftermathRoute?: () => void;
   onClose: () => void;
 }
 
@@ -22,46 +38,83 @@ const SPEEDS: TimelineSpeed[] = [0.5, 1, 2, 4];
 
 export function TimelineBar({
   snapshot,
+  activeEraId,
   isPlaying,
   speed,
   focusParty,
+  defaultMenuOpen = false,
+  onSelectEra,
   onTogglePlay,
   onRestart,
   onSeekDay,
   onChangeSpeed,
   onFocusParty,
   onSelectEntity,
-  onStartPrologueRoute,
-  onStartAftermathRoute,
   onClose,
 }: TimelineBarProps) {
+  const era = getTimelineEra(activeEraId ?? snapshot.eraId);
   const milestone = snapshot.activeMilestone;
   const handleRestart = onRestart ?? (() => onSeekDay(0));
+
+  const legendKinds: Array<{ kind: TimelineMarkerKind; label: string }> = [];
+  const seenKinds = new Set<TimelineMarkerKind>();
+  for (const party of snapshot.parties) {
+    if (!seenKinds.has(party.kind)) {
+      seenKinds.add(party.kind);
+      const label = Object.hasOwn(TIMELINE_MARKER_META, party.kind)
+        ? TIMELINE_MARKER_META[party.kind].label
+        : party.kindLabel;
+      legendKinds.push({ kind: party.kind, label });
+    }
+  }
 
   return (
     <aside
       className="timeline-bar parchment-panel"
-      aria-label="Synchronized War of the Ring Timeline"
+      aria-label={`${era.title} Timeline`}
     >
-      <div className="drawer-header detail-header timeline-top-row">
-        <div className="detail-title-row timeline-title-meta">
-          <span className="detail-crest" data-faction="free-peoples">
-            <TimelineClockIcon size={16} />
-          </span>
-          <div className="detail-title-text">
-            <p className="drawer-eyebrow">War of the Ring</p>
-            <h2 className="drawer-title timeline-date-heading">{snapshot.dateLabel}</h2>
+      <div className="drawer-header timeline-drawer-header">
+        <div className="timeline-header-top">
+          <div className="detail-title-row timeline-title-meta">
+            <span className="detail-crest" data-faction={era.crestFaction}>
+              <TimelineClockIcon size={16} />
+            </span>
+            <div className="detail-title-text">
+              <p className="drawer-eyebrow">
+                {era.title} · {era.roleLabel}
+              </p>
+              <h2 className="drawer-title timeline-date-heading">{snapshot.dateLabel}</h2>
+            </div>
           </div>
+
+          <button
+            type="button"
+            className="close-btn"
+            onClick={onClose}
+            aria-label="Exit Atlas Timeline"
+          >
+            ×
+          </button>
         </div>
 
-        <button
-          type="button"
-          className="close-btn"
-          onClick={onClose}
-          aria-label="Exit War of the Ring Timeline"
-        >
-          ×
-        </button>
+        <DrawerPicker
+          triggerAriaLabel={`Timeline era: ${era.title} (${era.span})`}
+          menuAriaLabel="Chronicle timelines"
+          activeIcon={<AgesHourglassIcon size={13} />}
+          activeTitle={era.title}
+          activeTrail={<span className="quest-campaign-era">{era.span}</span>}
+          activeId={era.id}
+          defaultOpen={defaultMenuOpen}
+          onSelect={(id) => onSelectEra?.(id)}
+          options={TIMELINE_ERAS.map((item) => ({
+            id: item.id,
+            title: item.title,
+            subtitle: `${item.span} · ${item.subtitle}`,
+            icon: <FactionCrest faction={item.crestFaction} size={13} />,
+            badge: item.id === era.id ? "Active" : item.roleLabel,
+            badgeClassName: `codex-badge ${item.id === era.id ? "badge-gold" : ""}`,
+          }))}
+        />
       </div>
 
       <div className="timeline-transport">
@@ -71,14 +124,14 @@ export function TimelineBar({
             className="btn-primary transport-play"
             onClick={onTogglePlay}
           >
-            {isPlaying ? "Pause" : snapshot.day >= TIMELINE_MAX_DAY - 0.1 ? "Replay" : "Play"}
+            {isPlaying ? "Pause" : snapshot.day >= era.maxDay - 0.1 ? "Replay" : "Play"}
           </button>
 
           <button
             type="button"
             className="timeline-restart-btn"
             onClick={handleRestart}
-            title="Replay timeline from Sep 23 (Day 0)"
+            title={`Replay ${era.title} timeline from start`}
             aria-label="Replay timeline from start"
           >
             <RestartIcon size={13} />
@@ -99,7 +152,7 @@ export function TimelineBar({
           </div>
         </div>
 
-        {milestone?.battleId && (
+        {milestone?.battleId ? (
           <button
             type="button"
             className="btn-secondary timeline-inspect-btn"
@@ -107,70 +160,96 @@ export function TimelineBar({
           >
             Inspect Battle
           </button>
+        ) : (
+          milestone?.locationId && (
+            <button
+              type="button"
+              className="btn-secondary timeline-inspect-btn"
+              onClick={() => onSelectEntity({ kind: "location", id: milestone.locationId! })}
+            >
+              Inspect Site
+            </button>
+          )
         )}
       </div>
-
-      {(onStartPrologueRoute || onStartAftermathRoute) && (
-        <div className="timeline-era-row" role="group" aria-label="Prologue and aftermath chronicles">
-          {onStartPrologueRoute && (
-            <button
-              type="button"
-              className={`btn-secondary timeline-inspect-btn ${snapshot.day <= 18 ? "is-highlighted" : ""}`}
-              onClick={onStartPrologueRoute}
-            >
-              Prologue: Last Alliance
-            </button>
-          )}
-
-          {onStartAftermathRoute && (
-            <button
-              type="button"
-              className={`btn-secondary timeline-inspect-btn ${snapshot.dawnRadiance >= 0.65 ? "is-highlighted" : ""}`}
-              onClick={onStartAftermathRoute}
-            >
-              Aftermath: King&apos;s Peace
-            </button>
-          )}
-        </div>
-      )}
 
       <div className="detail-body timeline-body">
         <div className="timeline-chronicle-card">
           <p className="timeline-headline">{snapshot.headline}</p>
 
           <label className="sr-only" htmlFor="war-timeline-range">
-            Chronicle calendar date
+            Chronicle timeline position
           </label>
           <input
             id="war-timeline-range"
             type="range"
             min={0}
-            max={TIMELINE_MAX_DAY}
-            step={0.25}
+            max={era.maxDay}
+            step={era.maxDay > 150 ? 0.25 : 0.5}
             value={Number(snapshot.day.toFixed(2))}
             onChange={(e) => onSeekDay(Number(e.target.value))}
             className="timeline-range"
           />
+
+          {onSelectEra && era.id === "last-alliance" && snapshot.day >= era.maxDay - 3 && (
+            <button
+              type="button"
+              className="btn-secondary timeline-next-era-btn"
+              onClick={() => onSelectEra("war-of-the-ring")}
+            >
+              Continue to War of the Ring →
+            </button>
+          )}
+
+          {onSelectEra && era.id === "war-of-the-ring" && snapshot.dawnRadiance >= 0.65 && (
+            <button
+              type="button"
+              className="btn-secondary timeline-next-era-btn"
+              onClick={() => onSelectEra("kings-peace")}
+            >
+              Continue to Aftermath: King&apos;s Peace →
+            </button>
+          )}
         </div>
 
-        <section className="timeline-section" aria-label="Fellowship Parties">
-          <h3 className="timeline-section-heading">Fellowship Parties</h3>
-          <div className="timeline-party-grid" role="group" aria-label="Follow Fellowship party">
+        <section className="timeline-section" aria-label={era.partySectionTitle}>
+          <div className="timeline-section-head">
+            <h3 className="timeline-section-heading">{era.partySectionTitle}</h3>
+            {legendKinds.length > 1 && (
+              <div className="timeline-legend-strip" aria-label="Marker legend">
+                {legendKinds.map((entry) => (
+                  <span key={entry.kind} className="timeline-legend-chip">
+                    <TimelineMarkerIcon kind={entry.kind} size={13} />
+                    <span>{entry.label}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="timeline-party-grid" role="group" aria-label="Follow party">
             <button
               type="button"
               className={`party-pill party-all ${focusParty === "all" ? "is-active" : ""}`}
               aria-pressed={focusParty === "all"}
               onClick={() => onFocusParty("all")}
-              title="Auto-frame all Fellowship parties across the active theater"
+              title={`Auto-frame all parties across ${era.title}`}
             >
               <span className="party-pill-head">
                 <span className="party-pill-name">All Middle-earth</span>
-                <span className="party-overview-sub">Active theater</span>
+                <span className="party-overview-sub">{era.overviewNote}</span>
               </span>
             </button>
 
             {snapshot.parties.map((p) => {
               const active = focusParty === p.id;
+              const statusTag =
+                p.statusTag ??
+                (p.status === "fallen"
+                  ? "Fallen"
+                  : p.status === "captive"
+                    ? "Captive"
+                    : undefined);
               return (
                 <button
                   key={p.id}
@@ -180,12 +259,16 @@ export function TimelineBar({
                   onClick={() => onFocusParty(active ? "all" : p.id)}
                 >
                   <span className="party-pill-head">
-                    <svg className="party-pill-dot" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-                      <circle cx="5" cy="5" r="4.2" fill={p.color} stroke="#2a1a0e" strokeWidth="1" />
-                    </svg>
+                    <TimelineMarkerIcon
+                      kind={p.kind}
+                      color={p.color}
+                      badge={p.badge}
+                      size={18}
+                      className="party-pill-dot"
+                    />
                     <span className="party-pill-name">{p.name}</span>
-                    {p.status === "fallen" && <span className="party-status-tag">Abyss</span>}
-                    {p.status === "captive" && <span className="party-status-tag">Captive</span>}
+                    <span className={`party-kind-tag is-${p.kind}`}>{p.kindLabel}</span>
+                    {statusTag && <span className="party-status-tag">{statusTag}</span>}
                   </span>
                   <span className="party-pill-note" title={p.note}>{p.note}</span>
                 </button>
@@ -196,13 +279,13 @@ export function TimelineBar({
 
         <section className="timeline-section" aria-label="Key Chronicle Dates">
           <h3 className="timeline-section-heading">Key Chronicle Dates</h3>
-          <div className="timeline-milestones" role="group" aria-label="Key War of the Ring dates">
-            {TIMELINE_MILESTONES.map((m) => {
-              const active = Math.abs(snapshot.day - m.day) <= 1.8;
+          <div className="timeline-milestones" role="group" aria-label={`Key ${era.title} dates`}>
+            {era.milestones.map((m) => {
+              const active = Math.abs(snapshot.day - m.day) <= era.milestoneWindow;
               const passed = snapshot.day >= m.day;
               return (
                 <button
-                  key={m.day}
+                  key={`${m.day}-${m.label}`}
                   type="button"
                   className={`milestone-chip ${active ? "is-active" : ""} ${passed ? "is-passed" : ""}`}
                   onClick={() => onSeekDay(m.day)}

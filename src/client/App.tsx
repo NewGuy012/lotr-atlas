@@ -33,7 +33,7 @@ import {
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
-import { TIMELINE_MAX_DAY } from "./data/timeline.ts";
+import { getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
   BattleSide,
@@ -52,6 +52,7 @@ import type {
   RedBookProgress,
   RiddlePuzzleId,
   Selection,
+  TimelineEraId,
   TimelinePartyId,
   TimelineSpeed,
 } from "./data/types.ts";
@@ -80,6 +81,10 @@ const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark"]);
+const ROUTE_TIMELINE_ERA: Record<string, TimelineEraId> = {
+  "route-last-alliance": "last-alliance",
+  "route-kings-peace": "kings-peace",
+};
 
 interface EasterEggSpec {
   durationMs: number;
@@ -246,12 +251,14 @@ export function App() {
   const [routeProgress, setRouteProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [routeSpeed, setRouteSpeed] = useState<1 | 2>(1);
-  const [routeFromTimeline, setRouteFromTimeline] = useState(false);
   const [followCamera, setFollowCamera] = useState(true);
   followCameraRef.current = followCamera;
 
-  // Synchronized War of the Ring Timeline state
+  // Synchronized Era Timeline state (Second Age, War of the Ring, Fourth Age)
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>("war-of-the-ring");
+  const timelineEraIdRef = useRef(timelineEraId);
+  timelineEraIdRef.current = timelineEraId;
   const [timelineDay, setTimelineDay] = useState(0);
   const timelineDayRef = useRef(0);
   const [timelinePlaying, setTimelinePlaying] = useState(false);
@@ -435,8 +442,8 @@ export function App() {
   );
 
   const timelineSnapshot = useMemo(
-    () => (timelineOpen ? evaluateTimelineSnapshot(timelineDay) : null),
-    [timelineOpen, timelineDay],
+    () => (timelineOpen ? evaluateTimelineSnapshot(timelineDay, timelineEraId) : null),
+    [timelineOpen, timelineDay, timelineEraId],
   );
 
   const activeCampaign = QUEST_CAMPAIGNS[activeCampaignId];
@@ -519,7 +526,6 @@ export function App() {
   const closeRoute = useCallback(() => {
     setIsPlaying(false);
     setActiveRouteId(null);
-    setRouteFromTimeline(false);
   }, []);
 
   const closeModes = useCallback(
@@ -641,15 +647,20 @@ export function App() {
   );
 
   const getTimelineFocusTarget = useCallback(
-    (day: number, party: TimelinePartyId | "all", vp = getLiveViewport()) => {
+    (
+      day: number,
+      party: TimelinePartyId | "all",
+      eraId: TimelineEraId = timelineEraIdRef.current,
+      vp = getLiveViewport(),
+    ) => {
       const insets = getInsetsRef.current(true, false, false);
       if (party !== "all") {
-        const pt = evaluateTimelinePartyPoint(party, day);
+        const pt = evaluateTimelinePartyPoint(party, day, eraId);
         return pt
           ? { point: pt, scale: Math.max(cameraScaleRef.current, 1.48), insets }
           : null;
       }
-      const bounds = evaluateTimelineFocusBounds(day);
+      const bounds = evaluateTimelineFocusBounds(day, eraId);
       const availW = Math.max(120, vp.width - (insets.left ?? 0) - (insets.right ?? 0));
       const availH = Math.max(120, vp.height - (insets.top ?? 0) - (insets.bottom ?? 0));
       const fitScale = Math.min(
@@ -674,30 +685,61 @@ export function App() {
     resetView();
   }, [resetView]);
 
-  const handleToggleTimeline = useCallback(() => {
-    if (timelineOpen) {
-      closeTimeline();
-      return;
-    }
-    closeModes("timeline");
-    setTimelineOpen(true);
-    setFocusParty("all");
-    focusPartyRef.current = "all";
-    timelineAutoFollowRef.current = true;
-    if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.5) {
-      timelineDayRef.current = 0;
-      setTimelineDay(0);
-    }
-    setTimelinePlaying(true);
-    requestAnimationFrame(() => {
-      const target = getTimelineFocusTarget(timelineDayRef.current, "all");
-      if (target) {
-        flyToPoint(target.point, target.scale, target.insets, 560);
-      } else {
-        resetView();
+  const openTimelineEra = useCallback(
+    (eraId: TimelineEraId, restartFromZero = true) => {
+      const era = getTimelineEra(eraId);
+      if (era.linkedRouteId) {
+        const linkedRouteId = era.linkedRouteId;
+        recordJournalUpdate((prev) => {
+          const nextRoutes = addUniqueId(prev.followedRoutes, linkedRouteId);
+          return nextRoutes === prev.followedRoutes ? prev : { ...prev, followedRoutes: nextRoutes };
+        });
       }
-    });
-  }, [timelineOpen, closeTimeline, closeModes, getTimelineFocusTarget, flyToPoint, resetView]);
+      closeModes("timeline");
+      timelineEraIdRef.current = eraId;
+      setTimelineEraId(eraId);
+      setTimelineOpen(true);
+      setFocusParty("all");
+      focusPartyRef.current = "all";
+      timelineAutoFollowRef.current = true;
+      const nextDay =
+        restartFromZero || timelineDayRef.current >= era.maxDay - 0.5 ? 0 : timelineDayRef.current;
+      timelineDayRef.current = nextDay;
+      setTimelineDay(nextDay);
+      setTimelinePlaying(true);
+      requestAnimationFrame(() => {
+        const target = getTimelineFocusTarget(nextDay, "all", eraId);
+        if (target) {
+          flyToPoint(target.point, target.scale, target.insets, 560);
+        } else {
+          resetView();
+        }
+      });
+    },
+    [closeModes, recordJournalUpdate, getTimelineFocusTarget, flyToPoint, resetView],
+  );
+
+  const handleToggleTimeline = useCallback(
+    (eraId?: TimelineEraId) => {
+      if (eraId) {
+        openTimelineEra(eraId, true);
+        return;
+      }
+      if (timelineOpen) {
+        closeTimeline();
+        return;
+      }
+      openTimelineEra(timelineEraIdRef.current, false);
+    },
+    [timelineOpen, closeTimeline, openTimelineEra],
+  );
+
+  const handleSelectTimelineEra = useCallback(
+    (eraId: TimelineEraId) => {
+      openTimelineEra(eraId, true);
+    },
+    [openTimelineEra],
+  );
 
   const handleToggleQuest = useCallback(() => {
     if (questOpen) {
@@ -730,7 +772,11 @@ export function App() {
   );
 
   const handleStartRoute = useCallback(
-    (routeId: string, fromTimeline = false) => {
+    (routeId: string) => {
+      if (Object.hasOwn(ROUTE_TIMELINE_ERA, routeId)) {
+        openTimelineEra(ROUTE_TIMELINE_ERA[routeId]!, true);
+        return;
+      }
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
       recordJournalUpdate((prev) => {
@@ -739,7 +785,6 @@ export function App() {
       });
       closeModes("route");
       setActiveRouteId(route.id);
-      setRouteFromTimeline(fromTimeline);
       routeProgressRef.current = 0;
       setRouteProgress(0);
       setIsPlaying(true);
@@ -747,7 +792,7 @@ export function App() {
       setFollowCamera(true);
       followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
     },
-    [closeModes, recordJournalUpdate],
+    [closeModes, openTimelineEra, recordJournalUpdate],
   );
 
   const handleRestartRoute = useCallback(() => {
@@ -759,19 +804,6 @@ export function App() {
     followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
     setIsPlaying(true);
   }, [activeRoute]);
-
-  const handleReturnToTimeline = useCallback(() => {
-    closeModes("timeline");
-    setTimelineOpen(true);
-    setTimelinePlaying(false);
-    timelineAutoFollowRef.current = true;
-    requestAnimationFrame(() => {
-      const target = getTimelineFocusTarget(timelineDayRef.current, focusPartyRef.current);
-      if (target) {
-        flyToPoint(target.point, target.scale, target.insets, 500);
-      }
-    });
-  }, [closeModes, getTimelineFocusTarget, flyToPoint]);
 
   const handleStepTo = useCallback(
     (index: number) => {
@@ -845,9 +877,10 @@ export function App() {
     return () => cancelAnimationFrame(frameId);
   }, [activeRoute, isPlaying, routeSpeed, followPoint, flyToPoint]);
 
-  // Synchronized War of the Ring Timeline animation loop
+  // Synchronized Era Timeline animation loop
   useEffect(() => {
     if (!timelineOpen || !timelinePlaying) return;
+    const era = getTimelineEra(timelineEraId);
     let lastTime = performance.now();
     let frameId = 0;
 
@@ -856,13 +889,13 @@ export function App() {
       lastTime = now;
 
       const prevDay = timelineDayRef.current;
-      const rate = getTimelinePlaybackRate(prevDay, timelineSpeed);
-      const nextDay = Math.min(TIMELINE_MAX_DAY, prevDay + dt * rate);
+      const rate = getTimelinePlaybackRate(prevDay, timelineSpeed, timelineEraId);
+      const nextDay = Math.min(era.maxDay, prevDay + dt * rate);
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
 
       if (timelineAutoFollowRef.current) {
-        const target = getTimelineFocusTarget(nextDay, focusPartyRef.current);
+        const target = getTimelineFocusTarget(nextDay, focusPartyRef.current, timelineEraId);
         if (target) {
           const rateFactor = focusPartyRef.current === "all" ? 4.2 : 5.2;
           const alpha = 1 - Math.exp(-dt * rateFactor);
@@ -870,7 +903,7 @@ export function App() {
         }
       }
 
-      if (nextDay >= TIMELINE_MAX_DAY) {
+      if (nextDay >= era.maxDay) {
         setTimelinePlaying(false);
         return;
       }
@@ -880,16 +913,24 @@ export function App() {
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [timelineOpen, timelinePlaying, timelineSpeed, getTimelineFocusTarget, followPoint]);
+  }, [
+    timelineOpen,
+    timelinePlaying,
+    timelineSpeed,
+    timelineEraId,
+    getTimelineFocusTarget,
+    followPoint,
+  ]);
 
   const handleSeekTimelineDay = useCallback(
     (day: number) => {
-      const clamped = clamp(day, 0, TIMELINE_MAX_DAY);
+      const era = getTimelineEra(timelineEraIdRef.current);
+      const clamped = clamp(day, 0, era.maxDay);
       setTimelinePlaying(false);
       timelineDayRef.current = clamped;
       setTimelineDay(clamped);
       timelineAutoFollowRef.current = true;
-      const target = getTimelineFocusTarget(clamped, focusPartyRef.current);
+      const target = getTimelineFocusTarget(clamped, focusPartyRef.current, era.id);
       if (target) {
         flyToPoint(target.point, target.scale, target.insets, 480);
       }
@@ -902,7 +943,11 @@ export function App() {
       focusPartyRef.current = party;
       setFocusParty(party);
       timelineAutoFollowRef.current = true;
-      const target = getTimelineFocusTarget(timelineDayRef.current, party);
+      const target = getTimelineFocusTarget(
+        timelineDayRef.current,
+        party,
+        timelineEraIdRef.current,
+      );
       if (target) {
         flyToPoint(target.point, target.scale, target.insets, 500);
       }
@@ -1463,8 +1508,9 @@ export function App() {
 
   const handleToggleTimelinePlay = useCallback(() => {
     if (!timelineOpen) return;
+    const era = getTimelineEra(timelineEraIdRef.current);
     if (!timelinePlaying) {
-      if (timelineDayRef.current >= TIMELINE_MAX_DAY - 0.1) {
+      if (timelineDayRef.current >= era.maxDay - 0.1) {
         timelineDayRef.current = 0;
         setTimelineDay(0);
       }
@@ -1540,9 +1586,11 @@ export function App() {
       } else if (e.key === "ArrowLeft" && activeRoute) {
         handleStepTo(currentRouteStep - 1);
       } else if (e.key === "ArrowRight" && timelineOpen) {
-        handleSeekTimelineDay(timelineDayRef.current + 5);
+        const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
+        handleSeekTimelineDay(timelineDayRef.current + step);
       } else if (e.key === "ArrowLeft" && timelineOpen) {
-        handleSeekTimelineDay(timelineDayRef.current - 5);
+        const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
+        handleSeekTimelineDay(timelineDayRef.current - step);
       } else if (e.key === "+" || e.key === "=") {
         zoomBy(1.25);
       } else if (e.key === "-") {
@@ -1703,7 +1751,7 @@ export function App() {
             journalOpen={journalOpen}
             journalEarnedCount={journalEvaluation.earnedCount}
             journalTotalCount={journalEvaluation.totalCount}
-            onToggleTimeline={handleToggleTimeline}
+            onToggleTimeline={() => handleToggleTimeline()}
             onToggleQuest={handleToggleQuest}
             onToggleBattle={handleToggleBattle}
             onToggleJournal={() => setJournalOpen((v) => !v)}
@@ -1729,6 +1777,7 @@ export function App() {
           factionFilter={factionFilter}
           selection={selection}
           activeRouteId={activeRouteId}
+          activeTimelineEra={timelineOpen ? timelineEraId : null}
           onSelectTab={handleSelectTab}
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
@@ -1770,17 +1819,17 @@ export function App() {
         {timelineOpen && timelineSnapshot && (
           <TimelineBar
             snapshot={timelineSnapshot}
+            activeEraId={timelineEraId}
             isPlaying={timelinePlaying}
             speed={timelineSpeed}
             focusParty={focusParty}
+            onSelectEra={handleSelectTimelineEra}
             onTogglePlay={handleToggleTimelinePlay}
             onRestart={handleRestartTimeline}
             onSeekDay={handleSeekTimelineDay}
             onChangeSpeed={setTimelineSpeed}
             onFocusParty={handleFocusParty}
             onSelectEntity={handleSelect}
-            onStartPrologueRoute={() => handleStartRoute("route-last-alliance", true)}
-            onStartAftermathRoute={() => handleStartRoute("route-kings-peace", true)}
             onClose={closeTimeline}
           />
         )}
@@ -1810,7 +1859,6 @@ export function App() {
           onToggleFollow={handleToggleFollow}
           onToggleSpeed={() => setRouteSpeed((s) => (s === 1 ? 2 : 1))}
           onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
-          onBackToTimeline={routeFromTimeline ? handleReturnToTimeline : undefined}
           onClose={closeRoute}
         />
       )}

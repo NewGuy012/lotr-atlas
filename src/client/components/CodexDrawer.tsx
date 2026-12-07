@@ -2,7 +2,8 @@ import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { AGES_CHRONICLE } from "../data/ages.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATION_BY_ID, LOCATIONS, ROUTES } from "../data/lore.ts";
-import type { CodexTab, Faction, Selection } from "../data/types.ts";
+import { getTimelineEra } from "../data/timeline.ts";
+import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
@@ -30,14 +31,20 @@ interface CodexDrawerProps {
   factionFilter: Faction | "all";
   selection: Selection;
   activeRouteId: string | null;
+  activeTimelineEra?: TimelineEraId | null;
   defaultMenuOpen?: boolean;
   onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onStartRoute: (routeId: string) => void;
-  onOpenTimeline?: () => void;
+  onOpenTimeline?: (eraId?: TimelineEraId) => void;
   onClose: () => void;
 }
+
+const ROUTE_TIMELINE_ERAS: Record<string, TimelineEraId> = {
+  "route-last-alliance": "last-alliance",
+  "route-kings-peace": "kings-peace",
+};
 
 const FACTIONS: Array<Faction | "all"> = [
   "all",
@@ -62,6 +69,7 @@ export function CodexDrawer({
   factionFilter,
   selection,
   activeRouteId,
+  activeTimelineEra = null,
   defaultMenuOpen = false,
   onSelectTab,
   onFactionFilterChange,
@@ -212,20 +220,30 @@ export function CodexDrawer({
               onClick: () => onSelect({ kind: "battle", id: battle.id }),
             }))
           : filteredRoutes.map((route) => {
-              const active = activeRouteId === route.id;
+              const linkedEra = Object.hasOwn(ROUTE_TIMELINE_ERAS, route.id)
+                ? ROUTE_TIMELINE_ERAS[route.id]
+                : undefined;
+              const active = linkedEra
+                ? activeTimelineEra === linkedEra
+                : activeRouteId === route.id;
               return {
                 key: route.id,
                 active,
                 className: "route-card",
-                crest: (
+                crest: linkedEra ? (
+                  <FactionCrest faction={getTimelineEra(linkedEra).crestFaction} size={18} />
+                ) : (
                   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
                     <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
                   </svg>
                 ),
                 title: route.name,
                 meta: `${route.era} · ${route.stops.length} stops`,
-                badge: { label: active ? "Active" : "Follow", gold: true },
-                onClick: () => onStartRoute(route.id),
+                badge: { label: active ? "Active" : linkedEra ? "Timeline" : "Follow", gold: true },
+                onClick: () =>
+                  linkedEra && onOpenTimeline
+                    ? onOpenTimeline(linkedEra)
+                    : onStartRoute(route.id),
               };
             });
 
@@ -290,7 +308,10 @@ export function CodexDrawer({
         {activeTab === "ages" ? (
           filteredAges.map((age) => {
             const plate = getEntityIllustration(age.illustrationKind, age.illustrationId);
-            const routeActive = Boolean(age.routeId && activeRouteId === age.routeId);
+            const eraActive = Boolean(
+              (age.timelineEraId && activeTimelineEra === age.timelineEraId) ||
+                (age.routeId && activeRouteId === age.routeId),
+            );
             return (
               <article key={age.id} className={`age-chronicle-card is-${age.id}`}>
                 {plate && (
@@ -338,16 +359,18 @@ export function CodexDrawer({
                   <div className="age-card-actions">
                     <button
                       type="button"
-                      className={routeActive ? "btn-secondary" : "btn-primary"}
+                      className={eraActive ? "btn-secondary" : "btn-primary"}
                       onClick={() => {
-                        if (age.actionKind === "route" && age.routeId) {
+                        if (age.timelineEraId && onOpenTimeline) {
+                          onOpenTimeline(age.timelineEraId);
+                        } else if (age.actionKind === "route" && age.routeId) {
                           onStartRoute(age.routeId);
                         } else {
                           onOpenTimeline?.();
                         }
                       }}
                     >
-                      {routeActive ? "Replay Route" : age.actionLabel}
+                      {eraActive ? "Replay Timeline" : age.actionLabel}
                     </button>
                   </div>
 

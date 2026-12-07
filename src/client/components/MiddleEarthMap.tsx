@@ -49,12 +49,18 @@ import type {
   RiddlePuzzleId,
   Selection,
   TimelinePartyId,
+  TimelinePartyState,
   TimelineSnapshot,
 } from "../data/types.ts";
 import { type CameraState, clamp } from "../lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
-import { BattleSwordsIcon, CompassRose, LocationGlyph } from "./Heraldry.tsx";
+import {
+  BattleSwordsIcon,
+  CompassRose,
+  LocationGlyph,
+  TimelineMarkerBadge,
+} from "./Heraldry.tsx";
 import { WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
 type LabelSide = "top" | "bottom" | "left" | "right";
@@ -112,12 +118,105 @@ function labelPosition(side: LabelSide, offset: number) {
   }
 }
 
-const PARTY_CLUSTER_OFFSETS: Record<TimelinePartyId, Point> = {
-  "frodo-sam": { x: -1, y: -1 },
-  "three-hunters": { x: 1, y: -1 },
-  gandalf: { x: -1, y: 1 },
-  "merry-pippin": { x: 1, y: 1 },
-};
+interface PartyTokenPlacement {
+  x: number;
+  y: number;
+  labelX: number;
+  labelY: number;
+  labelAnchor: "start" | "middle" | "end";
+}
+
+function computePartyClusterPlacements(
+  parties: readonly TimelinePartyState[],
+  pinScale: number,
+): PartyTokenPlacement[] {
+  const visited = new Array<boolean>(parties.length).fill(false);
+  const result = new Array<PartyTokenPlacement>(parties.length);
+
+  for (let i = 0; i < parties.length; i++) {
+    if (visited[i]) continue;
+    const component: number[] = [i];
+    visited[i] = true;
+    for (let cursor = 0; cursor < component.length; cursor++) {
+      const a = parties[component[cursor]!]!;
+      for (let j = 0; j < parties.length; j++) {
+        if (visited[j]) continue;
+        const b = parties[j]!;
+        if (Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y) < 20) {
+          visited[j] = true;
+          component.push(j);
+        }
+      }
+    }
+
+    if (component.length === 1) {
+      const p = parties[component[0]!]!.point;
+      result[component[0]!] = {
+        x: p.x,
+        y: p.y,
+        labelX: 0,
+        labelY: -15,
+        labelAnchor: "middle",
+      };
+      continue;
+    }
+
+    let sumX = 0;
+    let sumY = 0;
+    for (const idx of component) {
+      sumX += parties[idx]!.point.x;
+      sumY += parties[idx]!.point.y;
+    }
+    const cx = sumX / component.length;
+    const cy = sumY / component.length;
+
+    if (component.length === 2) {
+      const offsetX = 14 * pinScale;
+      const offsetY = 7 * pinScale;
+      result[component[0]!] = {
+        x: cx - offsetX,
+        y: cy - offsetY,
+        labelX: 0,
+        labelY: -15,
+        labelAnchor: "middle",
+      };
+      result[component[1]!] = {
+        x: cx + offsetX,
+        y: cy + offsetY,
+        labelX: 0,
+        labelY: 20,
+        labelAnchor: "middle",
+      };
+      continue;
+    }
+
+    const radius = (component.length <= 4 ? 18 : 24) * pinScale;
+    component.forEach((partyIdx, slot) => {
+      const angle = -Math.PI / 2 + (2 * Math.PI * slot) / component.length;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      let labelX = 0;
+      let labelY = -15;
+      let labelAnchor: "start" | "middle" | "end" = "middle";
+      if (sin > 0.28) {
+        labelY = 20;
+      } else if (Math.abs(sin) <= 0.28) {
+        labelX = cos >= 0 ? 13 : -13;
+        labelY = 3;
+        labelAnchor = cos >= 0 ? "start" : "end";
+      }
+      result[partyIdx] = {
+        x: cx + cos * radius,
+        y: cy + sin * radius,
+        labelX,
+        labelY,
+        labelAnchor,
+      };
+    });
+  }
+
+  return result;
+}
 
 const TACTIC_ARROW_MARKERS = [
   { id: "tactic-arrow-free", fill: "#f3bd49", stroke: "#3b2109" },
@@ -545,6 +644,14 @@ export function MiddleEarthMap({
     (selection?.kind === "location" && selection.id === loc.id) ||
     activeRouteLocationId === loc.id ||
     questOverlay?.currentNode.locationId === loc.id;
+
+  const timelinePlacements = useMemo(
+    () =>
+      timelineSnapshot
+        ? computePartyClusterPlacements(timelineSnapshot.parties, pinScale)
+        : [],
+    [timelineSnapshot, pinScale],
+  );
 
   const visibleDetailLabels = useMemo(() => {
     if (!showTopography) return [];
@@ -1375,10 +1482,10 @@ export function MiddleEarthMap({
             />
           )}
 
-          {/* Synchronized War of the Ring Timeline Overlay */}
+          {/* Synchronized Era Timeline Overlay */}
           {timelineSnapshot && (
             <g className="timeline-overlay-layer">
-              {/* Progressive trails for all 4 parties */}
+              {/* Progressive trails for all parties */}
               {timelineSnapshot.parties.map((party) => (
                 <path
                   key={`trail-${party.id}`}
@@ -1386,6 +1493,15 @@ export function MiddleEarthMap({
                   fill="none"
                   stroke={party.color}
                   strokeWidth={focusParty === party.id ? 3.5 * pinScale : 2.4 * pinScale}
+                  strokeDasharray={
+                    party.kind === "men"
+                      ? `${5.2 * pinScale} ${3.2 * pinScale}`
+                      : party.kind === "dwarves"
+                        ? `${2.4 * pinScale} ${2.4 * pinScale}`
+                        : party.kind === "shadow"
+                          ? `${4 * pinScale} ${2.6 * pinScale}`
+                          : undefined
+                  }
                   strokeOpacity={focusParty === "all" || focusParty === party.id ? 0.88 : 0.32}
                   strokeLinecap="round"
                   pointerEvents="none"
@@ -1424,44 +1540,46 @@ export function MiddleEarthMap({
                 </g>
               )}
 
-              {/* Moving Party Medallions (fan out slightly when clustered at same city) */}
-              {timelineSnapshot.parties.map((party) => {
-                const isClustered = timelineSnapshot.parties.some(
-                  (other) =>
-                    other.id !== party.id &&
-                    Math.hypot(other.point.x - party.point.x, other.point.y - party.point.y) < 16,
-                );
-                const clusterOffset = PARTY_CLUSTER_OFFSETS[party.id];
-                const dx = isClustered ? clusterOffset.x * 11.5 * pinScale : 0;
-                const dy = isClustered ? clusterOffset.y * 11.5 * pinScale : 0;
+              {/* Moving Party Markers (distinct shapes & crests by kindred, fanned cleanly when clustered) */}
+              {timelineSnapshot.parties.map((party, idx) => {
+                const placement = timelinePlacements[idx] ?? {
+                  x: party.point.x,
+                  y: party.point.y,
+                  labelX: 0,
+                  labelY: -15,
+                  labelAnchor: "middle" as const,
+                };
                 const isFocused = focusParty === party.id;
+                const fillColor =
+                  party.id === "gandalf" && party.status === "fallen" ? "#415268" : party.color;
 
                 return (
                   <g
                     key={`party-${party.id}`}
-                    transform={`translate(${(party.point.x + dx).toFixed(1)} ${(party.point.y + dy).toFixed(1)}) scale(${pinScale})`}
+                    data-marker-kind={party.kind}
+                    transform={`translate(${placement.x.toFixed(1)} ${placement.y.toFixed(1)}) scale(${pinScale})`}
                     className={`timeline-party-token ${isFocused ? "is-focused" : ""}`}
-                    {...svgTriggerProps(`Follow ${party.name}`, () => onSelectTimelineParty(party.id))}
+                    {...svgTriggerProps(
+                      `Follow ${party.name} (${party.kindLabel})`,
+                      () => onSelectTimelineParty(party.id),
+                    )}
                   >
                     {(isFocused || party.status === "fallen") && (
                       <circle
-                        r="14"
+                        r="14.5"
                         fill="none"
                         stroke={party.status === "fallen" ? "#c2e0ff" : "#f7d46c"}
                         strokeWidth="1.8"
                         className="pin-pulse-ring"
                       />
                     )}
-                    <circle
-                      r="9.5"
-                      fill={party.status === "fallen" ? "#415268" : party.color}
-                      stroke="#fbf2dd"
-                      strokeWidth="1.8"
-                    />
-                    <text y="3.2" textAnchor="middle" className="timeline-token-badge">
-                      {party.badge}
-                    </text>
-                    <text y="-13" textAnchor="middle" className="timeline-token-label">
+                    <TimelineMarkerBadge kind={party.kind} fill={fillColor} badge={party.badge} />
+                    <text
+                      x={placement.labelX}
+                      y={placement.labelY}
+                      textAnchor={placement.labelAnchor}
+                      className="timeline-token-label"
+                    >
                       {party.shortLabel}
                     </text>
                   </g>
@@ -1940,11 +2058,13 @@ export function MiddleEarthMap({
               MIDDLE-EARTH
             </text>
             <text x="128" y="48" textAnchor="middle" className="cartouche-sub">
-              {activeRoute?.id === "route-last-alliance"
-                ? "SECOND AGE PROLOGUE · SA 3430–3441"
-                : activeRoute?.id === "route-kings-peace"
-                  ? "FOURTH AGE TRANSITION · TA 3019–FA 120"
-                  : "THE THIRD AGE · TA 2799–3021"}
+              {timelineSnapshot
+                ? timelineSnapshot.cartoucheLabel
+                : activeRoute?.id === "route-last-alliance"
+                  ? "SECOND AGE PROLOGUE · SA 3430–3441"
+                  : activeRoute?.id === "route-kings-peace"
+                    ? "FOURTH AGE TRANSITION · TA 3019–FA 120"
+                    : "THE THIRD AGE · TA 2799–3021"}
             </text>
             <text x="128" y="61" textAnchor="middle" className="cartouche-meta">
               Westmarch Atlas &amp; Chronicles

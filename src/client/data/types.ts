@@ -123,6 +123,7 @@ export interface AgeChronicle {
   transitionNote: string;
   parties?: AgePartyEntry[];
   routeId?: string;
+  timelineEraId?: TimelineEraId;
   actionKind: "route" | "timeline";
   actionLabel: string;
   highlightLocationIds: string[];
@@ -152,7 +153,31 @@ export type MapAtmosphere =
   | "helms-deep-storm"
   | "lorien-starlight";
 
-export type TimelinePartyId = "frodo-sam" | "three-hunters" | "gandalf" | "merry-pippin";
+export type TimelineEraId = "last-alliance" | "war-of-the-ring" | "kings-peace";
+export type TimelineMarkerKind =
+  | "elves"
+  | "men"
+  | "dwarves"
+  | "hobbits"
+  | "wizard"
+  | "shadow";
+export type TimelinePartyId =
+  | "frodo-sam"
+  | "three-hunters"
+  | "gandalf"
+  | "merry-pippin"
+  | "high-elves"
+  | "silvan-elves"
+  | "men-arnor"
+  | "men-gondor"
+  | "durins-folk"
+  | "sauron-host"
+  | "elessar-arwen"
+  | "gandalf-peace"
+  | "shire-return"
+  | "elven-keepers"
+  | "legolas-ithilien"
+  | "gimli-dwarves";
 export type TimelineSpeed = 0.5 | 1 | 2 | 4;
 type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";
 type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
@@ -162,6 +187,7 @@ export interface TimelineKeyframe {
   coords: Point;
   locationId?: string;
   status: TimelinePartyStatus;
+  statusTag?: string;
   note: string;
 }
 
@@ -169,6 +195,8 @@ export interface TimelineTrack {
   id: TimelinePartyId;
   name: string;
   shortLabel: string;
+  kind: TimelineMarkerKind;
+  kindLabel: string;
   color: string;
   badge: string;
   keyframes: TimelineKeyframe[];
@@ -185,15 +213,26 @@ export interface TimelineMilestone {
   note: string;
 }
 
+export interface TimelineBattlePeak {
+  battleId: string;
+  name: string;
+  coords: Point;
+  peakDay: number;
+  windowDays: number;
+}
+
 export interface TimelinePartyState {
   id: TimelinePartyId;
   name: string;
   shortLabel: string;
+  kind: TimelineMarkerKind;
+  kindLabel: string;
   color: string;
   badge: string;
   point: Point;
   trailPath: string;
   status: TimelinePartyStatus;
+  statusTag?: string;
   note: string;
   locationId?: string;
 }
@@ -206,6 +245,11 @@ export interface TimelineBattleFlare {
 }
 
 export interface TimelineSnapshot {
+  eraId: TimelineEraId;
+  eraTitle: string;
+  eraSpan: string;
+  maxDay: number;
+  cartoucheLabel: string;
   day: number;
   dateLabel: string;
   headline: string;
@@ -216,6 +260,33 @@ export interface TimelineSnapshot {
   dawnRadiance: number;
   beaconWaveProgress: number;
   eagleFlightProgress: number;
+}
+
+export interface TimelineEraConfig {
+  id: TimelineEraId;
+  title: string;
+  subtitle: string;
+  span: string;
+  roleLabel: string;
+  crestFaction: Faction;
+  cartoucheLabel: string;
+  maxDay: number;
+  milestoneWindow: number;
+  linkedRouteId?: string;
+  partySectionTitle: string;
+  overviewNote: string;
+  tracks: TimelineTrack[];
+  milestones: TimelineMilestone[];
+  battlePeaks: TimelineBattlePeak[];
+  playbackBands: ReadonlyArray<readonly [maxDayExclusive: number, ratePerSec: number]>;
+  headlineBands: ReadonlyArray<readonly [maxDayExclusive: number, text: string]>;
+  formatDate: (day: number) => string;
+  evaluateAtmosphere: (day: number) => {
+    shadowSpread: number;
+    dawnRadiance: number;
+    beaconWaveProgress: number;
+    eagleFlightProgress: number;
+  };
 }
 
 export type QuestCampaignId = "ring-goes-south" | "there-and-back-again";

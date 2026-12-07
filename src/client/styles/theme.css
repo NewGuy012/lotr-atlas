@@ -3091,10 +3091,23 @@ input {
   opacity: 1;
 }
 
-/* ─── Synchronized War of the Ring Vertical Timeline Drawer ────────────────────── */
+/* ─── Synchronized Era Vertical Timeline Drawer ──────────────────────────────── */
 
-.timeline-top-row {
+.timeline-drawer-header {
+  position: relative;
+  z-index: 4;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
   flex-shrink: 0;
+}
+
+.timeline-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .timeline-title-meta {
@@ -3176,27 +3189,10 @@ input {
   background: #fff9ec;
 }
 
-.timeline-era-row {
-  padding: 6px 11px;
-  border-bottom: 1px solid var(--border-ink);
-  background: rgba(74, 50, 32, 0.04);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .timeline-inspect-btn {
   padding: 5px 9px;
   font-size: 0.66rem;
   white-space: nowrap;
-}
-
-.timeline-inspect-btn.is-highlighted {
-  border-color: var(--gold-burnished);
-  background: rgba(228, 186, 89, 0.24);
-  color: var(--ink-dark);
-  font-weight: 700;
 }
 
 .timeline-body {
@@ -3228,10 +3224,22 @@ input {
   cursor: pointer;
 }
 
+.timeline-next-era-btn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  font-size: 0.66rem;
+}
+
 .timeline-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.timeline-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .timeline-section-heading {
@@ -3243,6 +3251,26 @@ input {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink-sepia);
+}
+
+.timeline-legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.timeline-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 50, 32, 0.2);
+  background: rgba(255, 250, 238, 0.66);
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-dark);
 }
 
 .timeline-milestones {
@@ -3426,6 +3454,54 @@ input {
   opacity: 0.88;
 }
 
+.party-kind-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 50, 32, 0.22);
+  background: rgba(74, 50, 32, 0.08);
+  color: var(--ink-sepia);
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+}
+
+.party-kind-tag.is-elves {
+  border-color: rgba(26, 109, 112, 0.38);
+  background: rgba(26, 109, 112, 0.13);
+  color: #165557;
+}
+
+.party-kind-tag.is-men {
+  border-color: rgba(39, 82, 130, 0.38);
+  background: rgba(39, 82, 130, 0.13);
+  color: #1f426b;
+}
+
+.party-kind-tag.is-dwarves {
+  border-color: rgba(139, 83, 31, 0.38);
+  background: rgba(139, 83, 31, 0.13);
+  color: #6b3f15;
+}
+
+.party-kind-tag.is-hobbits {
+  border-color: rgba(88, 114, 54, 0.38);
+  background: rgba(88, 114, 54, 0.13);
+  color: #415726;
+}
+
+.party-kind-tag.is-wizard {
+  border-color: rgba(182, 134, 39, 0.44);
+  background: rgba(182, 134, 39, 0.16);
+  color: #705010;
+}
+
+.party-kind-tag.is-shadow {
+  border-color: rgba(143, 36, 29, 0.42);
+  background: rgba(143, 36, 29, 0.14);
+  color: #7c1f19;
+}
+
 .party-status-tag {
   margin-left: auto;
   flex-shrink: 0;
@@ -3434,6 +3510,10 @@ input {
   background: rgba(143, 36, 29, 0.16);
   color: var(--rubric-crimson);
   font-size: 0.6rem;
+}
+
+.party-kind-tag + .party-status-tag {
+  margin-left: 0;
 }
 
 .party-pill.is-active .party-status-tag {

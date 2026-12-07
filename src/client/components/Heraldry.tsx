@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import type { Faction, LocationKind, RedBookStampId } from "../data/types.ts";
+import type {
+  Faction,
+  LocationKind,
+  RedBookStampId,
+  TimelineMarkerKind,
+} from "../data/types.ts";
 
 export function FactionCrest({
   faction,
@@ -585,5 +590,175 @@ export function CompassRose({
         W
       </text>
     </g>
+  );
+}
+
+export const TIMELINE_MARKER_META: Record<
+  TimelineMarkerKind,
+  { label: string; color: string }
+> = {
+  elves: { label: "Elves", color: "#1a6d70" },
+  men: { label: "Men", color: "#275282" },
+  dwarves: { label: "Dwarves", color: "#8b531f" },
+  hobbits: { label: "Hobbits", color: "#587236" },
+  wizard: { label: "Wizard", color: "#b68627" },
+  shadow: { label: "Shadow", color: "#8f241d" },
+};
+
+/** Shared SVG marker silhouette & crest glyph for map tokens, party cards, and legends. */
+export function TimelineMarkerBadge({
+  kind,
+  fill,
+  badge,
+}: {
+  kind: TimelineMarkerKind;
+  fill: string;
+  badge?: string;
+}) {
+  switch (kind) {
+    case "elves":
+      return (
+        <g>
+          <path
+            d="M 0 -11.5 L 10.5 0 L 0 11.5 L -10.5 0 Z"
+            fill={fill}
+            stroke="#eef9f6"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0 -6 L 1.7 -1.7 L 6 0 L 1.7 1.7 L 0 6 L -1.7 1.7 L -6 0 L -1.7 -1.7 Z"
+            fill="#fff9ea"
+          />
+        </g>
+      );
+    case "men":
+      return (
+        <g>
+          <path
+            d="M -8.8 -9.4 H 8.8 V 0.2 C 8.8 6.4 0 11.4 0 11.4 C 0 11.4 -8.8 6.4 -8.8 0.2 Z"
+            fill={fill}
+            stroke="#fbf2dd"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M -4.8 2.8 L -5.4 -2.4 L -2.1 0.2 L 0 -4.1 L 2.1 0.2 L 5.4 -2.4 L 4.8 2.8 Z"
+            fill="#fff8e7"
+          />
+          <path
+            d="M -4.6 4.8 H 4.6"
+            stroke="#fff8e7"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+    case "dwarves":
+      return (
+        <g>
+          <path
+            d="M -5 -9.5 H 5 L 9.5 -5 V 5 L 5 9.5 H -5 L -9.5 5 V -5 Z"
+            fill={fill}
+            stroke="#fbf2dd"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M -4.8 1.2 L -2.5 -4 L 0 -1.4 L 2.5 -4 L 4.8 1.2 V 4.4 H -4.8 Z"
+            fill="#fff8e7"
+          />
+        </g>
+      );
+    case "shadow":
+      return (
+        <g>
+          <path
+            d="M 0 -11.5 L 4.4 -4.4 L 11.5 0 L 4.4 4.4 L 0 11.5 L -4.4 4.4 L -11.5 0 L -4.4 -4.4 Z"
+            fill={fill}
+            stroke="#ffd29d"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M -5.4 0 Q 0 -3.6 5.4 0 Q 0 3.6 -5.4 0 Z"
+            fill="none"
+            stroke="#fff2d6"
+            strokeWidth="1.25"
+          />
+          <ellipse cx="0" cy="0" rx="1.15" ry="2.5" fill="#fff2d6" />
+        </g>
+      );
+    case "wizard":
+      return (
+        <g>
+          <path
+            d="M 0 -12.2 V -9.6 M 0 9.6 V 12.2 M -12.2 0 H -9.6 M 9.6 0 H 12.2"
+            stroke="#fff6d6"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="0" cy="0" r="9.5" fill={fill} stroke="#fbf2dd" strokeWidth="1.8" />
+          {badge ? (
+            <text y="3.2" textAnchor="middle" className="timeline-token-badge">
+              {badge}
+            </text>
+          ) : (
+            <circle cx="0" cy="0" r="2.6" fill="#fff8e7" />
+          )}
+        </g>
+      );
+    case "hobbits":
+    default:
+      return (
+        <g>
+          <circle cx="0" cy="0" r="9.5" fill={fill} stroke="#fbf2dd" strokeWidth="1.8" />
+          <circle
+            cx="0"
+            cy="0"
+            r="7"
+            fill="none"
+            stroke="#fff8e7"
+            strokeOpacity="0.34"
+            strokeWidth="0.8"
+          />
+          {badge ? (
+            <text y="3.2" textAnchor="middle" className="timeline-token-badge">
+              {badge}
+            </text>
+          ) : (
+            <circle cx="0" cy="0" r="2.4" fill="#fff8e7" />
+          )}
+        </g>
+      );
+  }
+}
+
+export function TimelineMarkerIcon({
+  kind,
+  color,
+  badge,
+  size = 18,
+  className,
+}: {
+  kind: TimelineMarkerKind;
+  color?: string;
+  badge?: string;
+  size?: number;
+  className?: string;
+}) {
+  const meta = Object.hasOwn(TIMELINE_MARKER_META, kind)
+    ? TIMELINE_MARKER_META[kind]
+    : TIMELINE_MARKER_META.hobbits;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="-14 -14 28 28"
+      aria-hidden="true"
+      className={className}
+    >
+      <TimelineMarkerBadge kind={kind} fill={color ?? meta.color} badge={badge} />
+    </svg>
   );
 }

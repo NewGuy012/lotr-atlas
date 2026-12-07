@@ -71,7 +71,12 @@ import {
   resolveQuestChoice,
 } from "../src/client/data/quest.ts";
 import { GOLLUM_RIDDLES, checkDurinAnswer, checkGollumRiddleAnswer } from "../src/client/data/riddles.ts";
-import { TIMELINE_MAX_DAY, TIMELINE_MILESTONES, TIMELINE_TRACKS } from "../src/client/data/timeline.ts";
+import {
+  TIMELINE_ERAS,
+  TIMELINE_MAX_DAY,
+  TIMELINE_MILESTONES,
+  TIMELINE_TRACKS,
+} from "../src/client/data/timeline.ts";
 import {
   BIOME_WASHES,
   DETAIL_LABELS,
@@ -422,8 +427,8 @@ describe("UI render integrity", () => {
       "Parties Involved",
       "High Elves of Lindon",
       "Dwarves of Khazad-dûm",
-      "Follow Last Alliance Route",
-      "Follow King&#x27;s Peace Route",
+      "Open Last Alliance Timeline",
+      "Open King&#x27;s Peace Timeline",
     );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }),
@@ -509,6 +514,7 @@ describe("UI render integrity", () => {
       isPlaying: false,
       speed: 1 as const,
       focusParty: "all" as const,
+      onSelectEra: noop,
       onTogglePlay: noop,
       onRestart: noop,
       onSeekDay: noop,
@@ -517,16 +523,19 @@ describe("UI render integrity", () => {
       onSelectEntity: noop,
       onClose: noop,
     };
-    expectCleanMarkup(
-      createElement(TimelineBar, {
-        snapshot: evaluateTimelineSnapshot(0),
-        onStartPrologueRoute: noop,
-        ...timelineBase,
-      }),
-      "Prologue: Last Alliance",
-      "0.5×",
-      "Replay timeline from start",
-    );
+    expect(
+      expectCleanMarkup(
+        createElement(TimelineBar, {
+          snapshot: evaluateTimelineSnapshot(0, "war-of-the-ring"),
+          activeEraId: "war-of-the-ring",
+          ...timelineBase,
+        }),
+        'aria-expanded="false"',
+        "War of the Ring",
+        "0.5×",
+        "Replay timeline from start",
+      ),
+    ).not.toContain("drawer-picker-menu");
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(172), ...timelineBase }),
       "Mar 15, T.A. 3019",
@@ -534,13 +543,52 @@ describe("UI render integrity", () => {
     );
     expectCleanMarkup(
       createElement(TimelineBar, {
-        snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY),
-        onStartPrologueRoute: noop,
-        onStartAftermathRoute: noop,
+        snapshot: evaluateTimelineSnapshot(70, "last-alliance"),
+        activeEraId: "last-alliance",
+        defaultMenuOpen: true,
         ...timelineBase,
       }),
-      "Prologue: Last Alliance",
-      "Aftermath: King&#x27;s Peace",
+      'aria-expanded="true"',
+      "drawer-picker-menu",
+      "The Last Alliance",
+      "The King&#x27;s Peace",
+      "S.A. 3434",
+      "High Elves of Lindon &amp; Imladris",
+      "Dúnedain of Arnor (Elendil)",
+      "Dúnedain of Gondor (Isildur &amp; Anárion)",
+      "Elves",
+      "Men",
+      "Dwarves",
+      "Shadow",
+      "Inspect Battle",
+    );
+    expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY, "war-of-the-ring"),
+        activeEraId: "war-of-the-ring",
+        ...timelineBase,
+      }),
+      "Continue to Aftermath: King&#x27;s Peace →",
+    );
+    expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(20, "kings-peace"),
+        activeEraId: "kings-peace",
+        ...timelineBase,
+      }),
+      "The King&#x27;s Peace",
+      "Aftermath",
+      "Aug, T.A. 3019",
+      "King Elessar &amp; Arwen",
+      "Gandalf the White",
+      "Elrond, Galadriel &amp; Celeborn",
+      "Legolas &amp; Elves of Ithilien",
+      "Gimli &amp; Dwarves of Erebor",
+      "Men",
+      "Wizard",
+      "Hobbits",
+      "Elves",
+      "Dwarves",
     );
 
     const battleDrawerBase = {
@@ -837,6 +885,98 @@ describe("UI render integrity", () => {
       );
       if (lens === "ring") expect(mapHtml).toContain("wraith-world-layer");
     }
+    const lastAllianceMapHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, {
+        svgRef: { current: null },
+        camera: { x: 0, y: 0, scale: 1 },
+        selection: null,
+        lens: "parchment",
+        showBattles: false,
+        showTopography: false,
+        ambientFx: false,
+        activeRoute: null,
+        routeProgress: 0,
+        timelineSnapshot: evaluateTimelineSnapshot(70, "last-alliance"),
+        focusParty: "all",
+        questOverlay: null,
+        battleTacticOverlay: null,
+        showPalantiri: false,
+        activePalantirId: null,
+        beaconLitCount: 0,
+        activeEggs: {},
+        durinSolved: false,
+        gollumSolved: false,
+        shouldIgnoreClick: () => false,
+        onSelect: noop,
+        onSelectRouteStop: noop,
+        onSelectTimelineParty: noop,
+        onTriggerBeacons: noop,
+        onTriggerEgg: noop,
+        onOpenRiddle: noop,
+        onZoomIn: noop,
+        onZoomOut: noop,
+        onResetView: noop,
+        handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
+      }),
+      "SECOND AGE PROLOGUE · SA 3430–3441",
+      'data-marker-kind="elves"',
+      'data-marker-kind="men"',
+      'data-marker-kind="dwarves"',
+      'data-marker-kind="shadow"',
+      "Battle of Dagorlad",
+    );
+    expect(lastAllianceMapHtml).toContain("High Elves");
+    expect(lastAllianceMapHtml).toContain("Men of Arnor");
+    const partyTokenMatches = Array.from(
+      lastAllianceMapHtml.matchAll(/data-marker-kind="[^"]+" transform="translate\(([^)]+)\)/g),
+    ).map((m) => m[1]);
+    expect(partyTokenMatches.length).toBe(6);
+    expect(new Set(partyTokenMatches).size).toBe(6);
+    const kingsPeaceMapHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, {
+        svgRef: { current: null },
+        camera: { x: 0, y: 0, scale: 1 },
+        selection: null,
+        lens: "parchment",
+        showBattles: false,
+        showTopography: false,
+        ambientFx: false,
+        activeRoute: null,
+        routeProgress: 0,
+        timelineSnapshot: evaluateTimelineSnapshot(64, "kings-peace"),
+        focusParty: "all",
+        questOverlay: null,
+        battleTacticOverlay: null,
+        showPalantiri: false,
+        activePalantirId: null,
+        beaconLitCount: 0,
+        activeEggs: {},
+        durinSolved: false,
+        gollumSolved: false,
+        shouldIgnoreClick: () => false,
+        onSelect: noop,
+        onSelectRouteStop: noop,
+        onSelectTimelineParty: noop,
+        onTriggerBeacons: noop,
+        onTriggerEgg: noop,
+        onOpenRiddle: noop,
+        onZoomIn: noop,
+        onZoomOut: noop,
+        onResetView: noop,
+        handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
+      }),
+      "FOURTH AGE TRANSITION · TA 3019–FA 120",
+      'data-marker-kind="elves"',
+      'data-marker-kind="men"',
+      'data-marker-kind="dwarves"',
+      'data-marker-kind="hobbits"',
+      'data-marker-kind="wizard"',
+    );
+    const kingsPeaceMatches = Array.from(
+      kingsPeaceMapHtml.matchAll(/data-marker-kind="[^"]+" transform="translate\(([^)]+)\)/g),
+    ).map((m) => m[1]);
+    expect(kingsPeaceMatches.length).toBe(6);
+    expect(new Set(kingsPeaceMatches).size).toBe(6);
     expectCleanMarkup(
       createElement(MiddleEarthMap, {
         svgRef: { current: null },
@@ -1033,6 +1173,40 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       expect(stop.parties && stop.parties.length).toBeGreaterThan(0);
     }
     expect(AGES_CHRONICLE[0]?.parties?.length).toBeGreaterThanOrEqual(6);
+
+    expect(TIMELINE_ERAS.map((e) => e.id)).toEqual(["last-alliance", "war-of-the-ring", "kings-peace"]);
+    for (const era of TIMELINE_ERAS) {
+      expect(era.tracks.length).toBeGreaterThanOrEqual(4);
+      expect(era.milestones.length).toBeGreaterThanOrEqual(7);
+      for (const track of era.tracks) {
+        expect(track.keyframes.length).toBeGreaterThanOrEqual(5);
+        for (const kf of track.keyframes) {
+          expectInBounds(kf.coords);
+          if (kf.locationId) expect(LOCATION_BY_ID.has(kf.locationId)).toBe(true);
+        }
+      }
+      for (const m of era.milestones) {
+        if (m.battleId) expect(BATTLE_BY_ID.has(m.battleId)).toBe(true);
+        if (m.locationId) expect(LOCATION_BY_ID.has(m.locationId)).toBe(true);
+      }
+      for (const sampleDay of [0, era.maxDay * 0.5, era.maxDay]) {
+        const snap = evaluateTimelineSnapshot(sampleDay, era.id);
+        expect(snap.parties.length).toBe(era.tracks.length);
+        expectInBounds(evaluateTimelineFocusBounds(sampleDay, era.id).center);
+        for (const party of snap.parties) {
+          const fastPt = evaluateTimelinePartyPoint(party.id, sampleDay, era.id)!;
+          expect(fastPt.x).toBeCloseTo(party.point.x, 5);
+          expect(fastPt.y).toBeCloseTo(party.point.y, 5);
+        }
+      }
+    }
+    const laDagorlad = evaluateTimelineSnapshot(70, "last-alliance");
+    expect(laDagorlad.dateLabel).toBe("S.A. 3434");
+    expect(laDagorlad.battleFlares.some((f) => f.battleId === "battle-last-alliance")).toBe(true);
+    expect(new Set(laDagorlad.parties.map((p) => p.kind))).toEqual(
+      new Set(["elves", "men", "dwarves", "shadow"]),
+    );
+    expect(evaluateTimelineSnapshot(20, "kings-peace").dawnRadiance).toBeGreaterThan(0.4);
 
     expect(BATTLE_TACTICS.length).toBe(BATTLES.length);
     for (const b of BATTLES) {

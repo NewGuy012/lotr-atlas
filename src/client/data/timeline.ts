@@ -1,4 +1,14 @@
-import type { TimelineMilestone, TimelineTrack } from "./types.ts";
+import type {
+  TimelineBattlePeak,
+  TimelineEraConfig,
+  TimelineEraId,
+  TimelineMilestone,
+  TimelineTrack,
+} from "./types.ts";
+
+function clampUnit(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
 
 /**
  * Shire-calendar day offsets from Sep 23, T.A. 3018 (Day 0) through Mar 26, T.A. 3019 (Day 183).
@@ -178,6 +188,8 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
     id: "frodo-sam",
     name: "Frodo & Sam",
     shortLabel: "Ring-bearers",
+    kind: "hobbits",
+    kindLabel: "Hobbits",
     color: "#9e2a22",
     badge: "FS",
     keyframes: [
@@ -202,6 +214,8 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
     id: "three-hunters",
     name: "Aragorn, Legolas & Gimli",
     shortLabel: "Three Hunters",
+    kind: "men",
+    kindLabel: "Men & Allies",
     color: "#2c5b7c",
     badge: "3H",
     keyframes: [
@@ -229,6 +243,8 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
     id: "gandalf",
     name: "Gandalf",
     shortLabel: "Mithrandir",
+    kind: "wizard",
+    kindLabel: "Wizard",
     color: "#b68627",
     badge: "G",
     keyframes: [
@@ -236,8 +252,8 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
       { day: 10, coords: { x: 592, y: 332 }, locationId: "weathertop", status: "active", note: "Battling the Nazgûl through the night on Amon Sûl." },
       { day: 25, coords: { x: 725, y: 332 }, locationId: "rivendell", status: "active", note: "Awaiting Frodo at the Ford of Bruinen." },
       { day: 92, coords: { x: 725, y: 332 }, locationId: "rivendell", status: "active", note: "Guiding the Fellowship toward the Misty Mountains." },
-      { day: 112, coords: { x: 774, y: 424 }, locationId: "moria", status: "fallen", note: "Shattering the Bridge of Khazad-dûm against Durin's Bane." },
-      { day: 122, coords: { x: 774, y: 408 }, status: "fallen", note: "Pursuing the Balrog up the Endless Stair to Celebdil's peak." },
+      { day: 112, coords: { x: 774, y: 424 }, locationId: "moria", status: "fallen", statusTag: "Abyss", note: "Shattering the Bridge of Khazad-dûm against Durin's Bane." },
+      { day: 122, coords: { x: 774, y: 408 }, status: "fallen", statusTag: "Abyss", note: "Pursuing the Balrog up the Endless Stair to Celebdil's peak." },
       { day: 144, coords: { x: 842, y: 446 }, locationId: "lothlorien", status: "active", note: "Returned as Gandalf the White; healed by Galadriel." },
       { day: 158, coords: { x: 830, y: 582 }, locationId: "fangorn", status: "active", note: "Appearing in dazzling white to the Three Hunters." },
       { day: 159, coords: { x: 856, y: 678 }, locationId: "edoras", status: "active", note: "Breaking Saruman's hold over King Théoden." },
@@ -253,6 +269,8 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
     id: "merry-pippin",
     name: "Merry & Pippin",
     shortLabel: "Shire-folk",
+    kind: "hobbits",
+    kindLabel: "Hobbits",
     color: "#587236",
     badge: "MP",
     keyframes: [
@@ -264,7 +282,7 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
       { day: 112, coords: { x: 774, y: 424 }, locationId: "moria", status: "active", note: "Escaping the Orcs of Moria into sunlight." },
       { day: 114, coords: { x: 842, y: 446 }, locationId: "lothlorien", status: "active", note: "Resting in the Golden Wood." },
       { day: 143, coords: { x: 842, y: 446 }, locationId: "lothlorien", status: "active", note: "Rowing south down the Anduin." },
-      { day: 153, coords: { x: 955, y: 622 }, locationId: "amon-hen", status: "captive", note: "Captured by Uruk-hai after Boromir's heroic last stand." },
+      { day: 153, coords: { x: 955, y: 622 }, locationId: "amon-hen", status: "captive", statusTag: "Captive", note: "Captured by Uruk-hai after Boromir's heroic last stand." },
       { day: 156, coords: { x: 822, y: 572 }, locationId: "fangorn", status: "split", note: "Slipping free in Éomer's raid; awakening Treebeard." },
       { day: 160, coords: { x: 742, y: 582 }, locationId: "isengard", status: "split", note: "Marching with the Ents to shatter Isengard." },
       { day: 164, coords: { x: 856, y: 678 }, locationId: "edoras", status: "split", note: "Pippin rides with Gandalf to Gondor; Merry swears to Théoden." },
@@ -274,3 +292,631 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
     ],
   },
 ];
+
+const LAST_ALLIANCE_MAX_DAY = 120;
+
+export const LAST_ALLIANCE_MILESTONES: TimelineMilestone[] = [
+  {
+    day: 0,
+    label: "S.A. 3429",
+    title: "Fall of Minas Ithil",
+    shortTitle: "Minas Ithil",
+    kind: "shadow",
+    locationId: "minas-morgul",
+    note: "Sauron storms Minas Ithil and burns Isildur's White Tree; Anárion holds Osgiliath while Isildur rides north.",
+  },
+  {
+    day: 10,
+    label: "S.A. 3430",
+    title: "The Last Alliance Formed",
+    shortTitle: "Grey Havens",
+    kind: "milestone",
+    locationId: "grey-havens",
+    note: "High King Gil-galad of Lindon and High King Elendil of Arnor swear the Last Alliance of Elves and Men.",
+  },
+  {
+    day: 20,
+    label: "S.A. 3431",
+    title: "Muster at Amon Sûl",
+    shortTitle: "Weathertop",
+    kind: "milestone",
+    locationId: "weathertop",
+    note: "Elendil's Dúnedain await Gil-galad's Elven banners on Weathertop before marching east together.",
+  },
+  {
+    day: 32,
+    label: "S.A. 3431–34",
+    title: "Three Years at Imladris",
+    shortTitle: "Rivendell",
+    kind: "milestone",
+    locationId: "rivendell",
+    note: "Hosted by Elrond and joined by Isildur, High Elves and Northern Men forge spears and armor for three years.",
+  },
+  {
+    day: 55,
+    label: "S.A. 3434",
+    title: "Durin's Folk Sally from Moria",
+    shortTitle: "Khazad-dûm",
+    kind: "milestone",
+    locationId: "moria",
+    note: "Crossing the Misty Mountains, the host is joined by King Durin IV's Dwarves of Khazad-dûm.",
+  },
+  {
+    day: 61,
+    label: "S.A. 3434",
+    title: "Lórien & Greenwood Join",
+    shortTitle: "Lórien",
+    kind: "milestone",
+    locationId: "lothlorien",
+    note: "Silvan Elves under King Amdír of Lórinand and King Oropher & Thranduil of Greenwood join the march south.",
+  },
+  {
+    day: 70,
+    label: "S.A. 3434",
+    title: "Battle Plain of Dagorlad",
+    shortTitle: "Dagorlad",
+    kind: "battle",
+    battleId: "battle-last-alliance",
+    locationId: "black-gate",
+    note: "United with Anárion's Gondor legions, Elves, Men, and Dwarves shatter Sauron's host—though Amdír & Oropher fall.",
+  },
+  {
+    day: 86,
+    label: "S.A. 3434–40",
+    title: "Seven-Year Siege of Barad-dûr",
+    shortTitle: "Barad-dûr",
+    kind: "shadow",
+    locationId: "barad-dur",
+    note: "The Alliance rings the Dark Tower for seven years; in S.A. 3440 Anárion is slain by a stone from the walls.",
+  },
+  {
+    day: 118,
+    label: "S.A. 3441",
+    title: "Overthrow on Mount Doom",
+    shortTitle: "Mount Doom",
+    kind: "dawn",
+    battleId: "battle-last-alliance",
+    locationId: "mount-doom",
+    note: "Gil-galad and Elendil fall throwing down Sauron; beside Elrond and Círdan, Isildur cuts the One Ring free.",
+  },
+];
+
+export const LAST_ALLIANCE_BATTLE_PEAKS: TimelineBattlePeak[] = [
+  {
+    battleId: "battle-last-alliance",
+    name: "Battle of Dagorlad",
+    coords: { x: 1084, y: 640 },
+    peakDay: 70,
+    windowDays: 5.5,
+  },
+];
+
+export const LAST_ALLIANCE_TRACKS: TimelineTrack[] = [
+  {
+    id: "high-elves",
+    name: "High Elves of Lindon & Imladris",
+    shortLabel: "High Elves",
+    kind: "elves",
+    kindLabel: "Elves",
+    color: "#1a6d70",
+    badge: "EL",
+    keyframes: [
+      { day: 0, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "active", note: "Gil-galad & Círdan receive news that Sauron has struck Minas Ithil." },
+      { day: 10, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "active", note: "High King Gil-galad musters the Noldor and Sindar at Mithlond." },
+      { day: 20, coords: { x: 592, y: 326 }, locationId: "weathertop", status: "active", note: "Elven banners meet Elendil's Northern Men beneath Amon Sûl." },
+      { day: 30, coords: { x: 725, y: 326 }, locationId: "rivendell", status: "active", note: "Hosted by Elrond & Glorfindel at Imladris to forge spears and armor." },
+      { day: 48, coords: { x: 725, y: 326 }, locationId: "rivendell", status: "active", note: "Three years of preparation complete; High Elves march toward the passes." },
+      { day: 55, coords: { x: 774, y: 416 }, locationId: "moria", status: "active", note: "Crossing the Misty Mountains beside Durin's Folk." },
+      { day: 61, coords: { x: 842, y: 438 }, locationId: "lothlorien", status: "active", note: "Advancing through the Vales of Anduin toward Dagorlad." },
+      { day: 70, coords: { x: 1084, y: 632 }, locationId: "black-gate", status: "active", note: "Gil-galad's silver spears anchor the Alliance van at Dagorlad." },
+      { day: 78, coords: { x: 1230, y: 714 }, locationId: "barad-dur", status: "active", note: "Besieging Barad-dûr for seven years beside Elendil and Isildur." },
+      { day: 112, coords: { x: 1230, y: 714 }, locationId: "barad-dur", status: "active", note: "Closing the ring of steel as Sauron is driven from his tower." },
+      { day: 118, coords: { x: 1185, y: 730 }, locationId: "mount-doom", status: "fallen", statusTag: "King Falls", note: "Gil-galad falls grappling with Sauron; Elrond & Círdan stand beside Isildur." },
+      { day: 120, coords: { x: 1185, y: 730 }, locationId: "mount-doom", status: "triumph", statusTag: "Ring Spared", note: "Elrond urges Isildur in vain to cast the One Ring into Orodruin." },
+    ],
+  },
+  {
+    id: "silvan-elves",
+    name: "Silvan Elves of Lórien & Greenwood",
+    shortLabel: "Silvan Elves",
+    kind: "elves",
+    kindLabel: "Elves",
+    color: "#2c855e",
+    badge: "SE",
+    keyframes: [
+      { day: 0, coords: { x: 1020, y: 248 }, status: "active", note: "King Oropher & Thranduil muster the Wood-elves in Greenwood the Great." },
+      { day: 28, coords: { x: 1002, y: 368 }, status: "active", note: "Marching south beneath Greenwood's canopy toward Lórinand." },
+      { day: 48, coords: { x: 985, y: 458 }, locationId: "dol-guldur", status: "active", note: "Descending from southern Greenwood to meet King Amdír's host." },
+      { day: 61, coords: { x: 862, y: 452 }, locationId: "lothlorien", status: "active", note: "Silvan Elves of Lórinand (Amdír) & Greenwood (Oropher) join the march." },
+      { day: 70, coords: { x: 1094, y: 632 }, locationId: "black-gate", status: "fallen", statusTag: "Kings Fall", note: "Amdír & Oropher fall charging at Dagorlad; Thranduil rallies the remnant." },
+      { day: 78, coords: { x: 1244, y: 718 }, locationId: "barad-dur", status: "split", statusTag: "Thranduil", note: "Thranduil's Silvan bowmen hold the eastern siege lines around Barad-dûr." },
+      { day: 112, coords: { x: 1244, y: 718 }, locationId: "barad-dur", status: "split", statusTag: "Thranduil", note: "Maintaining the eastern watch until Sauron sallies to Orodruin." },
+      { day: 120, coords: { x: 1196, y: 726 }, locationId: "mount-doom", status: "triumph", note: "Sauron overthrown, Thranduil leads the surviving Silvan host homeward." },
+    ],
+  },
+  {
+    id: "men-arnor",
+    name: "Dúnedain of Arnor (Elendil)",
+    shortLabel: "Men of Arnor",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#275282",
+    badge: "MA",
+    keyframes: [
+      { day: 0, coords: { x: 425, y: 278 }, status: "active", note: "High King Elendil rallies the Northern Dúnedain at Annúminas." },
+      { day: 10, coords: { x: 488, y: 312 }, status: "active", note: "Marching eastward across Arnor toward the Weather Hills." },
+      { day: 20, coords: { x: 592, y: 338 }, locationId: "weathertop", status: "active", note: "Elendil watches west from Amon Sûl until Gil-galad arrives." },
+      { day: 30, coords: { x: 725, y: 338 }, locationId: "rivendell", status: "active", note: "Elendil bears Narsil into Imladris beside Isildur from the south." },
+      { day: 48, coords: { x: 725, y: 338 }, locationId: "rivendell", status: "active", note: "Northern Dúnedain forge arms alongside the High Elves for three years." },
+      { day: 55, coords: { x: 766, y: 424 }, locationId: "moria", status: "active", note: "Crossing the Misty Mountains as Durin's Folk march out of Moria." },
+      { day: 61, coords: { x: 834, y: 452 }, locationId: "lothlorien", status: "active", note: "Advancing down the Anduin valley alongside Elven banners." },
+      { day: 70, coords: { x: 1076, y: 644 }, locationId: "black-gate", status: "active", note: "Elendil's Northern Dúnedain break Sauron's lines upon Dagorlad." },
+      { day: 78, coords: { x: 1226, y: 728 }, locationId: "barad-dur", status: "active", note: "Encircling Barad-dûr through seven bitter years of siege." },
+      { day: 112, coords: { x: 1226, y: 728 }, locationId: "barad-dur", status: "active", note: "Narsil blazes as Sauron is driven down toward Mount Doom." },
+      { day: 118, coords: { x: 1180, y: 742 }, locationId: "mount-doom", status: "fallen", statusTag: "King Falls", note: "High King Elendil falls overthrowing Sauron; Narsil shatters beneath him." },
+      { day: 120, coords: { x: 1180, y: 742 }, locationId: "mount-doom", status: "triumph", statusTag: "Narsil", note: "Elendil's sacrifice breaks the Dark Lord's power at the end of the Age." },
+    ],
+  },
+  {
+    id: "men-gondor",
+    name: "Dúnedain of Gondor (Isildur & Anárion)",
+    shortLabel: "Men of Gondor",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#4a4888",
+    badge: "MG",
+    keyframes: [
+      { day: 0, coords: { x: 1048, y: 746 }, locationId: "osgiliath", status: "active", note: "As Minas Ithil falls, Isildur sails north while Anárion holds Osgiliath." },
+      { day: 25, coords: { x: 1018, y: 748 }, locationId: "minas-tirith", status: "active", note: "Anárion defends Minas Anor and drives Mordor's vanguard across Anduin." },
+      { day: 52, coords: { x: 1048, y: 734 }, locationId: "osgiliath", status: "active", note: "Gondor's legions muster along the Anduin to join the northern kings." },
+      { day: 70, coords: { x: 1078, y: 656 }, locationId: "black-gate", status: "active", note: "Anárion & Isildur unite Gondor's hosts with Elendil and Gil-galad at Dagorlad." },
+      { day: 78, coords: { x: 1236, y: 732 }, locationId: "barad-dur", status: "active", note: "Gondor's Men hold the southern siege works before Barad-dûr." },
+      { day: 108, coords: { x: 1236, y: 732 }, locationId: "barad-dur", status: "fallen", statusTag: "Anárion†", note: "In S.A. 3440 Anárion is slain by a stone cast from the Dark Tower." },
+      { day: 118, coords: { x: 1190, y: 742 }, locationId: "mount-doom", status: "triumph", statusTag: "One Ring", note: "Isildur cuts the One Ring from Sauron's hand with Narsil's broken blade." },
+      { day: 120, coords: { x: 1190, y: 742 }, locationId: "mount-doom", status: "triumph", statusTag: "One Ring", note: "Claiming the Ring as weregild for Elendil & Anárion, Isildur keeps it." },
+    ],
+  },
+  {
+    id: "durins-folk",
+    name: "Durin's Folk of Khazad-dûm",
+    shortLabel: "Dwarves",
+    kind: "dwarves",
+    kindLabel: "Dwarves",
+    color: "#8b531f",
+    badge: "DW",
+    keyframes: [
+      { day: 0, coords: { x: 774, y: 424 }, locationId: "moria", status: "active", note: "King Durin IV prepares the warriors of Khazad-dûm beneath the mountains." },
+      { day: 48, coords: { x: 774, y: 424 }, locationId: "moria", status: "active", note: "Durin's Folk muster at the East Gate as the Alliance nears the passes." },
+      { day: 56, coords: { x: 782, y: 428 }, locationId: "moria", status: "active", note: "Dwarves sally out of Moria to march beside High Elves and Men." },
+      { day: 61, coords: { x: 842, y: 454 }, locationId: "lothlorien", status: "active", note: "Marching south down the Vales of Anduin toward Mordor." },
+      { day: 70, coords: { x: 1088, y: 648 }, locationId: "black-gate", status: "active", note: "Moria's heavy axes shatter Orc and Troll vanguard lines at Dagorlad." },
+      { day: 78, coords: { x: 1244, y: 726 }, locationId: "barad-dur", status: "active", note: "Durin's sappers and axemen press the seven-year siege of Barad-dûr." },
+      { day: 120, coords: { x: 1200, y: 734 }, locationId: "mount-doom", status: "triumph", note: "Sauron cast down, Durin's Folk return in honor to Khazad-dûm." },
+    ],
+  },
+  {
+    id: "sauron-host",
+    name: "Sauron's Host (Mordor)",
+    shortLabel: "Sauron's Host",
+    kind: "shadow",
+    kindLabel: "Shadow",
+    color: "#8f241d",
+    badge: "SH",
+    keyframes: [
+      { day: 0, coords: { x: 1236, y: 722 }, locationId: "barad-dur", status: "active", note: "Sauron strikes first from Barad-dûr before the realms in exile can unite." },
+      { day: 8, coords: { x: 1094, y: 752 }, locationId: "minas-morgul", status: "active", note: "Storming Minas Ithil and burning the White Tree in S.A. 3429." },
+      { day: 25, coords: { x: 1064, y: 744 }, status: "active", note: "Raiding across the Anduin until Anárion holds Osgiliath." },
+      { day: 52, coords: { x: 1098, y: 664 }, locationId: "black-gate", status: "active", note: "Orcs, Trolls, Easterlings, Haradrim & Nazgûl muster before Udûn." },
+      { day: 70, coords: { x: 1094, y: 646 }, locationId: "black-gate", status: "split", statusTag: "Routed", note: "Broken on Dagorlad, Sauron's host retreats behind the Black Gate." },
+      { day: 78, coords: { x: 1236, y: 722 }, locationId: "barad-dur", status: "captive", statusTag: "Besieged", note: "Pinned inside Barad-dûr through seven years of relentless siege." },
+      { day: 112, coords: { x: 1212, y: 730 }, locationId: "barad-dur", status: "active", note: "Forced out at last, Sauron fights his way toward Orodruin." },
+      { day: 118, coords: { x: 1185, y: 736 }, locationId: "mount-doom", status: "fallen", statusTag: "Overthrown", note: "Cast down by Gil-galad & Elendil as Isildur cuts the Ring from his hand." },
+      { day: 120, coords: { x: 1185, y: 736 }, locationId: "mount-doom", status: "fallen", statusTag: "Defeated", note: "His form ruined, Sauron's spirit flees into the dark until the Third Age." },
+    ],
+  },
+];
+
+const LAST_ALLIANCE_PLAYBACK_BANDS: ReadonlyArray<readonly [number, number]> = [
+  [28, 3.2], // S.A. 3429–3431: Minas Ithil, alliance formation, Weathertop -> Rivendell
+  [48, 8.0], // S.A. 3431–3434: Three-year stay & forging at Imladris
+  [65, 2.6], // S.A. 3434: Moria, Lórien, Greenwood convergence
+  [76, 1.5], // S.A. 3434: Battle of Dagorlad
+  [112, 8.5], // S.A. 3434–3440: Seven-year Siege of Barad-dûr
+  [Infinity, 1.2], // S.A. 3441: Duel on Mount Doom & Isildur takes the Ring
+];
+
+const LAST_ALLIANCE_HEADLINES: ReadonlyArray<readonly [number, string]> = [
+  [10, "Sauron burns Minas Ithil while Anárion defends Osgiliath and Isildur sails north."],
+  [20, "High King Gil-galad and High King Elendil form the Last Alliance of Elves and Men."],
+  [30, "High Elves of Lindon join Elendil's Northern Dúnedain at Weathertop."],
+  [50, "Hosted by Elrond at Imladris, Elves and Men forge spears and armor for three years."],
+  [64, "Durin's Folk sally from Khazad-dûm as Silvan Elves march from Lórien and Greenwood."],
+  [76, "Allied Elves, Men, and Dwarves shatter Sauron's host on the Battle Plain of Dagorlad."],
+  [113, "For seven bitter years the Last Alliance besieges the Dark Tower of Barad-dûr."],
+  [Infinity, "On Orodruin, Gil-galad and Elendil cast down Sauron and Isildur claims the One Ring."],
+];
+
+const LAST_ALLIANCE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
+  [10, "S.A. 3429"],
+  [20, "S.A. 3430"],
+  [30, "S.A. 3431"],
+  [40, "S.A. 3432"],
+  [50, "S.A. 3433"],
+  [75, "S.A. 3434"],
+  [82, "S.A. 3435"],
+  [89, "S.A. 3436"],
+  [96, "S.A. 3437"],
+  [102, "S.A. 3438"],
+  [108, "S.A. 3439"],
+  [114, "S.A. 3440"],
+  [Infinity, "S.A. 3441"],
+];
+
+function formatLastAllianceDate(day: number): string {
+  const clamped = clampUnit(day, 0, LAST_ALLIANCE_MAX_DAY);
+  return (
+    LAST_ALLIANCE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ?? "S.A. 3441"
+  );
+}
+
+const KINGS_PEACE_MAX_DAY = 120;
+
+export const KINGS_PEACE_MILESTONES: TimelineMilestone[] = [
+  {
+    day: 0,
+    label: "May–Jul 3019",
+    title: "Coronation of King Elessar",
+    shortTitle: "Minas Tirith",
+    kind: "dawn",
+    locationId: "minas-tirith",
+    note: "Aragorn is crowned beneath the newly bloomed White Tree, weds Arwen Undómiel, and frees Mordor's thralls to Lake Núrnen.",
+  },
+  {
+    day: 20,
+    label: "Aug 3019",
+    title: "Oath Renewed at Edoras",
+    shortTitle: "Edoras",
+    kind: "milestone",
+    locationId: "edoras",
+    note: "After escorting King Théoden's bier home, King Elessar and King Éomer renew the Oath of Eorl in lasting peace.",
+  },
+  {
+    day: 30,
+    label: "Aug 3019",
+    title: "Aglarond & Restored Isengard",
+    shortTitle: "Isengard",
+    kind: "milestone",
+    locationId: "isengard",
+    note: "Gimli becomes Lord of the Glittering Caves, and Elessar entrusts Orthanc's restored orchard to Treebeard.",
+  },
+  {
+    day: 46,
+    label: "Sep–Oct 3019",
+    title: "Homeward via Rivendell & Bree",
+    shortTitle: "Rivendell",
+    kind: "milestone",
+    locationId: "rivendell",
+    note: "Gandalf and the Hobbits rest beside Bilbo in the Hall of Fire, while Galadriel & Celeborn cleanse Dol Guldur.",
+  },
+  {
+    day: 64,
+    label: "Nov 3019–20",
+    title: "Scouring & Year of Plenty",
+    shortTitle: "Hobbiton",
+    kind: "milestone",
+    locationId: "hobbiton",
+    note: "After the Battle of Bywater, Samwise plants Galadriel's mallorn seed and Elessar decrees the Shire a Free Land.",
+  },
+  {
+    day: 84,
+    label: "Sep 29, 3021",
+    title: "Sailing from the Grey Havens",
+    shortTitle: "Grey Havens",
+    kind: "milestone",
+    locationId: "grey-havens",
+    note: "Elrond, Galadriel, Gandalf, Bilbo, and Frodo sail into the West along the Straight Road, ending the Third Age.",
+  },
+  {
+    day: 102,
+    label: "F.A. 15–61",
+    title: "Annúminas & Mithril Gates",
+    shortTitle: "Reunited Realm",
+    kind: "dawn",
+    locationId: "erebor",
+    note: "King Elessar rebuilds Annúminas and Osgiliath; Gimli's Dwarves forge new mithril gates and Legolas's Elves garden Ithilien.",
+  },
+  {
+    day: 118,
+    label: "F.A. 120",
+    title: "End of Elessar's Reign",
+    shortTitle: "F.A. 120",
+    kind: "dawn",
+    locationId: "grey-havens",
+    note: "After 120 years of peace, Elessar passes the crown to Eldarion; Legolas builds a grey ship and sails West with Gimli.",
+  },
+];
+
+export const KINGS_PEACE_TRACKS: TimelineTrack[] = [
+  {
+    id: "elessar-arwen",
+    name: "King Elessar & Arwen",
+    shortLabel: "King Elessar",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#315382",
+    badge: "KE",
+    keyframes: [
+      { day: 0, coords: { x: 1018, y: 748 }, locationId: "minas-tirith", status: "triumph", note: "Crowned in Minas Tirith, Elessar weds Arwen, pardons foes, and frees Lake Núrnen's thralls." },
+      { day: 20, coords: { x: 856, y: 678 }, locationId: "edoras", status: "triumph", note: "Escorting Théoden's funeral train; renewing the Oath of Eorl with Éomer." },
+      { day: 27, coords: { x: 782, y: 655 }, locationId: "helms-deep", status: "triumph", note: "Confirming Gimli as Lord of the Glittering Caves of Aglarond." },
+      { day: 33, coords: { x: 742, y: 582 }, locationId: "isengard", status: "triumph", note: "Granting the Treegarth of Orthanc to Treebeard before turning south." },
+      { day: 64, coords: { x: 1048, y: 746 }, locationId: "osgiliath", status: "triumph", note: "Rebuilding Osgiliath's domes and granting Ithilien to Faramir & Éowyn." },
+      { day: 102, coords: { x: 425, y: 278 }, status: "triumph", note: "Rebuilding Annúminas by Lake Evendim and protecting the Shire's borders." },
+      { day: 120, coords: { x: 1018, y: 748 }, locationId: "minas-tirith", status: "triumph", statusTag: "120 Years", note: "Passing the Winged Crown peacefully to his son Eldarion in F.A. 120." },
+    ],
+  },
+  {
+    id: "gandalf-peace",
+    name: "Gandalf the White",
+    shortLabel: "Mithrandir",
+    kind: "wizard",
+    kindLabel: "Wizard",
+    color: "#b68627",
+    badge: "G",
+    keyframes: [
+      { day: 0, coords: { x: 1012, y: 742 }, locationId: "minas-tirith", status: "triumph", note: "Crowns King Elessar and finds the sapling of the White Tree on Mindolluin." },
+      { day: 20, coords: { x: 850, y: 672 }, locationId: "edoras", status: "active", note: "Riding homeward beside Théoden's bier through Rohan." },
+      { day: 33, coords: { x: 736, y: 582 }, locationId: "isengard", status: "active", note: "Parting from Treebeard and King Elessar at the restored Ring of Isengard." },
+      { day: 46, coords: { x: 725, y: 326 }, locationId: "rivendell", status: "active", note: "Tarrying with Elrond and Bilbo before riding toward Bree." },
+      { day: 56, coords: { x: 492, y: 364 }, locationId: "bree", status: "active", note: "Turning aside near Bree to speak long with Tom Bombadil." },
+      { day: 84, coords: { x: 278, y: 332 }, locationId: "grey-havens", status: "triumph", statusTag: "Narya West", note: "Bearing Narya, the Ring of Fire, into the West with the Ring-bearers." },
+      { day: 120, coords: { x: 278, y: 332 }, locationId: "grey-havens", status: "triumph", statusTag: "Undying Lands", note: "His errand in Middle-earth complete, Mithrandir passes beyond the Sea." },
+    ],
+  },
+  {
+    id: "shire-return",
+    name: "Frodo, Sam, Merry & Pippin",
+    shortLabel: "Hobbits",
+    kind: "hobbits",
+    kindLabel: "Hobbits",
+    color: "#587236",
+    badge: "SH",
+    keyframes: [
+      { day: 0, coords: { x: 1026, y: 740 }, locationId: "minas-tirith", status: "triumph", note: "Honored on Cormallen and at Elessar's coronation in Minas Tirith." },
+      { day: 20, coords: { x: 864, y: 672 }, locationId: "edoras", status: "active", note: "Riding north beside Théoden's bier and Arwen's escort." },
+      { day: 33, coords: { x: 748, y: 576 }, locationId: "isengard", status: "active", note: "Parting ways with Legolas, Gimli, and King Elessar at Orthanc." },
+      { day: 46, coords: { x: 725, y: 338 }, locationId: "rivendell", status: "active", note: "Resting beside Bilbo in Rivendell's Hall of Fire in autumn T.A. 3019." },
+      { day: 55, coords: { x: 518, y: 342 }, locationId: "bree", status: "active", note: "Telling amazed Barliman Butterbur that Strider is High King." },
+      { day: 64, coords: { x: 432, y: 344 }, locationId: "hobbiton", status: "triumph", note: "Winning the Battle of Bywater and planting Galadriel's mallorn seed." },
+      { day: 84, coords: { x: 278, y: 348 }, locationId: "grey-havens", status: "split", statusTag: "Frodo Sails", note: "Frodo & Bilbo sail West with Gandalf; Sam returns as Mayor for seven terms." },
+      { day: 112, coords: { x: 278, y: 348 }, locationId: "grey-havens", status: "triumph", statusTag: "F.A. 61", note: "After long years in the Shire, Samwise follows across Belegaer." },
+      { day: 120, coords: { x: 432, y: 344 }, locationId: "hobbiton", status: "triumph", note: "Merry and Pippin's lineage flourishes in the Free Land of the Shire." },
+    ],
+  },
+  {
+    id: "elven-keepers",
+    name: "Elrond, Galadriel & Celeborn",
+    shortLabel: "High Elves",
+    kind: "elves",
+    kindLabel: "Elves",
+    color: "#1a6d70",
+    badge: "EL",
+    keyframes: [
+      { day: 0, coords: { x: 842, y: 446 }, locationId: "lothlorien", status: "active", note: "Having repelled Mordor's assaults, Galadriel & Celeborn cross the Anduin." },
+      { day: 18, coords: { x: 985, y: 458 }, locationId: "dol-guldur", status: "triumph", note: "Galadriel throws down Dol Guldur's walls; Mirkwood blooms as Eryn Lasgalen." },
+      { day: 46, coords: { x: 842, y: 446 }, locationId: "lothlorien", status: "active", note: "As Nenya's power fades, Galadriel prepares to cross the mountains west." },
+      { day: 68, coords: { x: 725, y: 332 }, locationId: "rivendell", status: "active", note: "Elrond, Galadriel, and Bilbo unite for the final journey to the Sea." },
+      { day: 84, coords: { x: 278, y: 340 }, locationId: "grey-havens", status: "triumph", statusTag: "Sails West", note: "On Sep 29, T.A. 3021, Keepers of Vilya & Nenya sail from Mithlond with Círdan." },
+      { day: 120, coords: { x: 278, y: 340 }, locationId: "grey-havens", status: "triumph", statusTag: "Third Age Ends", note: "Celeborn dwells awhile in East Lórien & Rivendell before taking the last ship." },
+    ],
+  },
+  {
+    id: "legolas-ithilien",
+    name: "Legolas & Elves of Ithilien",
+    shortLabel: "Silvan Elves",
+    kind: "elves",
+    kindLabel: "Elves",
+    color: "#2c855e",
+    badge: "LE",
+    keyframes: [
+      { day: 0, coords: { x: 1024, y: 754 }, locationId: "minas-tirith", status: "triumph", note: "Legolas lingers in Gondor beside Gimli after the War of the Ring." },
+      { day: 27, coords: { x: 782, y: 655 }, locationId: "helms-deep", status: "active", note: "Visiting the Glittering Caves of Aglarond to keep his pledge to Gimli." },
+      { day: 33, coords: { x: 742, y: 582 }, locationId: "isengard", status: "active", note: "Walking Fangorn Forest with Gimli before turning south to Ithilien." },
+      { day: 64, coords: { x: 1072, y: 742 }, status: "triumph", statusTag: "Ithilien", note: "Leading Silvan Elves from Greenwood to make Ithilien the fairest garden of Gondor." },
+      { day: 108, coords: { x: 1072, y: 742 }, status: "triumph", statusTag: "Ithilien", note: "Serving alongside Faramir and Éowyn through a century of Fourth Age peace." },
+      { day: 120, coords: { x: 278, y: 356 }, locationId: "grey-havens", status: "triumph", statusTag: "F.A. 120", note: "After Elessar's passing, Legolas builds a grey ship and sails West with Gimli." },
+    ],
+  },
+  {
+    id: "gimli-dwarves",
+    name: "Gimli & Dwarves of Erebor",
+    shortLabel: "Dwarves",
+    kind: "dwarves",
+    kindLabel: "Dwarves",
+    color: "#8b531f",
+    badge: "DW",
+    keyframes: [
+      { day: 0, coords: { x: 1010, y: 756 }, locationId: "minas-tirith", status: "triumph", note: "Gimli stands in honor at King Elessar's coronation before the shattered Gate." },
+      { day: 27, coords: { x: 782, y: 662 }, locationId: "helms-deep", status: "triumph", note: "Named Lord of the Glittering Caves of Aglarond." },
+      { day: 56, coords: { x: 1185, y: 215 }, locationId: "erebor", status: "active", note: "Gathering master Dwarven smiths from the Lonely Mountain." },
+      { day: 96, coords: { x: 1018, y: 756 }, locationId: "minas-tirith", status: "triumph", statusTag: "Mithril Gate", note: "Forging Minas Tirith's radiant new Great Gate of mithril and steel." },
+      { day: 120, coords: { x: 278, y: 364 }, locationId: "grey-havens", status: "triumph", statusTag: "Elf-friend", note: "In F.A. 120, Gimli Elf-friend sails across the Sea alongside Legolas." },
+    ],
+  },
+];
+
+const KINGS_PEACE_PLAYBACK_BANDS: ReadonlyArray<readonly [number, number]> = [
+  [35, 2.2],
+  [88, 2.4],
+  [Infinity, 2.0],
+];
+
+const KINGS_PEACE_HEADLINES: ReadonlyArray<readonly [number, string]> = [
+  [18, "King Elessar is crowned, weds Arwen, frees Mordor's thralls, and renews Rohan's oath."],
+  [38, "Gimli claims Aglarond, Treebeard tends Isengard, and Galadriel purges Dol Guldur."],
+  [60, "The Hobbits rest with Bilbo at Rivendell and return through Bree to a changed Shire."],
+  [82, "Samwise replants the Shire under King Elessar's protection in the Year of Plenty."],
+  [96, "On Sep 29, T.A. 3021, the Keepers of the Three and Ring-bearers sail from Grey Havens."],
+  [Infinity, "Through 120 years of peace, Annúminas and Minas Tirith flourish before Legolas & Gimli sail West."],
+];
+
+const KINGS_PEACE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
+  [16, "May–Jul, T.A. 3019"],
+  [36, "Aug, T.A. 3019"],
+  [56, "Sep–Oct, T.A. 3019"],
+  [76, "Nov T.A. 3019 – 3020"],
+  [94, "Sep 29, T.A. 3021"],
+  [114, "F.A. 15 – 61"],
+  [Infinity, "F.A. 120"],
+];
+
+function formatKingsPeaceDate(day: number): string {
+  const clamped = clampUnit(day, 0, KINGS_PEACE_MAX_DAY);
+  return (
+    KINGS_PEACE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ?? "F.A. 120"
+  );
+}
+
+const WAR_PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, daysPerSec: number]> = [
+  [10, 1.05], // Sep 23 – Oct 3: Bag End -> Bree -> Weathertop approach
+  [17, 0.65], // Oct 3 – Oct 10: Weathertop ambush
+  [28, 1.15], // Oct 10 – Oct 21: Flight to the Ford -> Rivendell
+  [90, 7.5], // Oct 21 – Dec 23: Stationary Council & autumn/winter stay at Rivendell
+  [110, 1.35], // Dec 23 – Jan 13: Fellowship departs Rivendell toward Caradhras
+  [118, 0.7], // Jan 13 – Jan 21: Moria, Bridge of Khazad-dûm -> Lothlórien
+  [142, 3.5], // Jan 21 – Feb 15: Rest in Lothlórien & Celebdil duel
+  [151, 1.0], // Feb 15 – Feb 24: Sailing down the Great River Anduin
+  [181.5, 0.45], // Feb 24 – Mar 24: Breaking of Fellowship through Siege of Gondor
+  [Infinity, 0.2], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
+];
+
+const WAR_HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text: string]> = [
+  [13, "Hobbits flee through the Shire & Bree while Nazgûl ride west."],
+  [27, "Racing toward the Ford of Bruinen against the Morgul-poison."],
+  [92, "Elrond's council convenes in Imladris as scouts range Eriador."],
+  [112, "The Nine Walkers brave Caradhras and enter the dark of Moria."],
+  [143, "Grieving Gandalf's fall, the Company rests in Lothlórien."],
+  [153, "Sailing south down the Great River Anduin toward Rauros."],
+  [160, "The Fellowship breaks: war erupts across Rohan & Fangorn."],
+  [167, "Isengard falls and Gondor lights the warning beacons across the ridges."],
+  [172, "The Dawnless Day covers the West as armies converge on Minas Tirith."],
+  [182, "While Gondor wins Pelennor Fields, Frodo and Sam crawl across Gorgoroth."],
+  [Infinity, "At the Black Gate and Mount Doom, the Third Age reaches its final hour."],
+];
+
+export function formatWarOfTheRingDay(day: number): string {
+  const whole = Math.round(clampUnit(day, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
+  for (const seg of TIMELINE_MONTH_SEGMENTS) {
+    if (whole >= seg.startDay && whole < seg.startDay + seg.length) {
+      const dom = seg.firstDayOfMonth + (whole - seg.startDay);
+      return `${seg.month} ${dom}, T.A. ${seg.year}`;
+    }
+  }
+  return "Mar 26, T.A. 3019";
+}
+
+export const TIMELINE_ERAS: TimelineEraConfig[] = [
+  {
+    id: "last-alliance",
+    title: "The Last Alliance",
+    subtitle: "End of the Second Age",
+    span: "S.A. 3429–3441",
+    roleLabel: "Prologue",
+    crestFaction: "elves",
+    cartoucheLabel: "SECOND AGE PROLOGUE · SA 3430–3441",
+    maxDay: LAST_ALLIANCE_MAX_DAY,
+    milestoneWindow: 3.5,
+    linkedRouteId: "route-last-alliance",
+    partySectionTitle: "Allied & Shadow Hosts",
+    overviewNote: "Elves, Men, Dwarves & Mordor",
+    tracks: LAST_ALLIANCE_TRACKS,
+    milestones: LAST_ALLIANCE_MILESTONES,
+    battlePeaks: LAST_ALLIANCE_BATTLE_PEAKS,
+    playbackBands: LAST_ALLIANCE_PLAYBACK_BANDS,
+    headlineBands: LAST_ALLIANCE_HEADLINES,
+    formatDate: formatLastAllianceDate,
+    evaluateAtmosphere: (day) => {
+      let shadowSpread = 0;
+      if (day >= 68 && day < 116) {
+        shadowSpread = clampUnit((day - 68) / 14, 0.25, 0.72);
+      } else if (day >= 116 && day < 119) {
+        shadowSpread = clampUnit((1 - (day - 116) / 3) * 0.72, 0, 0.72);
+      }
+      const dawnRadiance = day >= 117.5 ? clampUnit((day - 117.5) / 2.5, 0, 0.55) : 0;
+      return {
+        shadowSpread,
+        dawnRadiance,
+        beaconWaveProgress: 0,
+        eagleFlightProgress: 0,
+      };
+    },
+  },
+  {
+    id: "war-of-the-ring",
+    title: "War of the Ring",
+    subtitle: "Fellowship & Siege of Gondor",
+    span: "T.A. 3018–3019",
+    roleLabel: "Third Age",
+    crestFaction: "free-peoples",
+    cartoucheLabel: "THE THIRD AGE · TA 3018–3019",
+    maxDay: TIMELINE_MAX_DAY,
+    milestoneWindow: 1.8,
+    partySectionTitle: "Fellowship Parties",
+    overviewNote: "Active theater",
+    tracks: TIMELINE_TRACKS,
+    milestones: TIMELINE_MILESTONES,
+    battlePeaks: TIMELINE_BATTLE_PEAKS,
+    playbackBands: WAR_PLAYBACK_RATE_BANDS,
+    headlineBands: WAR_HEADLINE_BANDS,
+    formatDate: formatWarOfTheRingDay,
+    evaluateAtmosphere: (day) => {
+      let shadowSpread = 0;
+      if (day >= 166.5 && day < 182) {
+        shadowSpread = clampUnit((day - 166.5) / 10, 0, 1);
+      } else if (day >= 182 && day < 182.35) {
+        shadowSpread = clampUnit(1 - (day - 182) / 0.35, 0, 1);
+      }
+      return {
+        shadowSpread,
+        dawnRadiance: day >= 182 ? clampUnit((day - 182) / 0.85, 0, 1) : 0,
+        beaconWaveProgress:
+          day >= 163.8 && day <= 167.2 ? clampUnit((day - 163.8) / 2.2, 0, 1) : 0,
+        eagleFlightProgress: day >= 182 ? clampUnit((day - 182) / 1.0, 0, 1) : 0,
+      };
+    },
+  },
+  {
+    id: "kings-peace",
+    title: "The King's Peace",
+    subtitle: "Aftermath & Fourth Age",
+    span: "T.A. 3019–F.A. 120",
+    roleLabel: "Aftermath",
+    crestFaction: "gondor",
+    cartoucheLabel: "FOURTH AGE TRANSITION · TA 3019–FA 120",
+    maxDay: KINGS_PEACE_MAX_DAY,
+    milestoneWindow: 4.5,
+    linkedRouteId: "route-kings-peace",
+    partySectionTitle: "Peoples & Voyagers",
+    overviewNote: "Men, Elves, Hobbits, Dwarves & Wizard",
+    tracks: KINGS_PEACE_TRACKS,
+    milestones: KINGS_PEACE_MILESTONES,
+    battlePeaks: [],
+    playbackBands: KINGS_PEACE_PLAYBACK_BANDS,
+    headlineBands: KINGS_PEACE_HEADLINES,
+    formatDate: formatKingsPeaceDate,
+    evaluateAtmosphere: (day) => ({
+      shadowSpread: 0,
+      dawnRadiance: clampUnit(0.45 + (day / KINGS_PEACE_MAX_DAY) * 0.45, 0, 0.9),
+      beaconWaveProgress: 0,
+      eagleFlightProgress: 0,
+    }),
+  },
+];
+
+export const TIMELINE_ERA_BY_ID = new Map<TimelineEraId, TimelineEraConfig>(
+  TIMELINE_ERAS.map((era) => [era.id, era]),
+);
+
+export function getTimelineEra(eraId: TimelineEraId = "war-of-the-ring"): TimelineEraConfig {
+  return TIMELINE_ERA_BY_ID.get(eraId) ?? TIMELINE_ERAS[1]!;
+}

@@ -1,14 +1,13 @@
 import {
-  TIMELINE_BATTLE_PEAKS,
-  TIMELINE_MAX_DAY,
-  TIMELINE_MILESTONES,
-  TIMELINE_MONTH_SEGMENTS,
   TIMELINE_START_DAY,
-  TIMELINE_TRACKS,
+  formatWarOfTheRingDay,
+  getTimelineEra,
 } from "../data/timeline.ts";
 import type {
   Point,
   TimelineBattleFlare,
+  TimelineEraConfig,
+  TimelineEraId,
   TimelineKeyframe,
   TimelineMilestone,
   TimelinePartyId,
@@ -27,46 +26,17 @@ import {
 
 /** Format continuous day index [0..183] into canonical Shire-Reckoning display date. */
 export function formatThirdAgeDay(day: number): string {
-  const whole = Math.round(clamp(day, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
-  for (const seg of TIMELINE_MONTH_SEGMENTS) {
-    if (whole >= seg.startDay && whole < seg.startDay + seg.length) {
-      const dom = seg.firstDayOfMonth + (whole - seg.startDay);
-      return `${seg.month} ${dom}, T.A. ${seg.year}`;
-    }
-  }
-  return "Mar 26, T.A. 3019";
+  return formatWarOfTheRingDay(day);
 }
 
-const PLAYBACK_RATE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, daysPerSec: number]> = [
-  [10, 1.05], // Sep 23 – Oct 3: Bag End -> Bree -> Weathertop approach
-  [17, 0.65], // Oct 3 – Oct 10: Weathertop ambush
-  [28, 1.15], // Oct 10 – Oct 21: Flight to the Ford -> Rivendell
-  [90, 7.5], // Oct 21 – Dec 23: Stationary Council & autumn/winter stay at Rivendell
-  [110, 1.35], // Dec 23 – Jan 13: Fellowship departs Rivendell toward Caradhras
-  [118, 0.7], // Jan 13 – Jan 21: Moria, Bridge of Khazad-dûm -> Lothlórien
-  [142, 3.5], // Jan 21 – Feb 15: Rest in Lothlórien & Celebdil duel
-  [151, 1.0], // Feb 15 – Feb 24: Sailing down the Great River Anduin
-  [181.5, 0.45], // Feb 24 – Mar 24: Breaking of Fellowship through Siege of Gondor
-  [Infinity, 0.2], // Mar 25 – Mar 26: Morannon, Mount Doom, Golden Dawn & Eagle rescue
-];
-
-const HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text: string]> = [
-  [13, "Hobbits flee through the Shire & Bree while Nazgûl ride west."],
-  [27, "Racing toward the Ford of Bruinen against the Morgul-poison."],
-  [92, "Elrond's council convenes in Imladris as scouts range Eriador."],
-  [112, "The Nine Walkers brave Caradhras and enter the dark of Moria."],
-  [143, "Grieving Gandalf's fall, the Company rests in Lothlórien."],
-  [153, "Sailing south down the Great River Anduin toward Rauros."],
-  [160, "The Fellowship breaks: war erupts across Rohan & Fangorn."],
-  [167, "Isengard falls and Gondor lights the warning beacons across the ridges."],
-  [172, "The Dawnless Day covers the West as armies converge on Minas Tirith."],
-  [182, "While Gondor wins Pelennor Fields, Frodo and Sam crawl across Gorgoroth."],
-  [Infinity, "At the Black Gate and Mount Doom, the Third Age reaches its final hour."],
-];
-
-/** Adaptive days-per-second curve tailored to key narrative beats. */
-export function getTimelinePlaybackRate(day: number, speedMultiplier: number): number {
-  const baseRate = PLAYBACK_RATE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ?? 0.5;
+/** Adaptive playback rate curve tailored to key narrative beats for an era timeline. */
+export function getTimelinePlaybackRate(
+  day: number,
+  speedMultiplier: number,
+  eraId: TimelineEraId = "war-of-the-ring",
+): number {
+  const era = getTimelineEra(eraId);
+  const baseRate = era.playbackBands.find(([maxDay]) => day < maxDay)?.[1] ?? 1.0;
   return baseRate * speedMultiplier;
 }
 
@@ -101,8 +71,8 @@ function evaluateTrackPoint(track: TimelineTrack, day: number): Point {
     : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
-function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState {
-  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
+function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): TimelinePartyState {
+  const day = clamp(rawDay, TIMELINE_START_DAY, maxDay);
   const frames = track.keyframes;
   const first = frames[0]!;
   const last = frames[frames.length - 1]!;
@@ -112,11 +82,14 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
       id: track.id,
       name: track.name,
       shortLabel: track.shortLabel,
+      kind: track.kind,
+      kindLabel: track.kindLabel,
       color: track.color,
       badge: track.badge,
       point: first.coords,
       trailPath: `M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`,
       status: first.status,
+      statusTag: first.statusTag,
       note: first.note,
       locationId: first.locationId,
     };
@@ -147,30 +120,42 @@ function evaluateTrack(track: TimelineTrack, rawDay: number): TimelinePartyState
     id: track.id,
     name: track.name,
     shortLabel: track.shortLabel,
+    kind: track.kind,
+    kindLabel: track.kindLabel,
     color: track.color,
     badge: track.badge,
     point,
     trailPath: commands.join(" "),
     status: activeFrame.status,
+    statusTag: activeFrame.statusTag,
     note: activeFrame.note,
     locationId: activeFrame.locationId,
   };
 }
 
 /** Fast position-only lookup along a single party track during playback ticks. */
-export function evaluateTimelinePartyPoint(partyId: TimelinePartyId, rawDay: number): Point | null {
-  const track = TIMELINE_TRACKS.find((t) => t.id === partyId);
+export function evaluateTimelinePartyPoint(
+  partyId: TimelinePartyId,
+  rawDay: number,
+  eraId: TimelineEraId = "war-of-the-ring",
+): Point | null {
+  const era = getTimelineEra(eraId);
+  const track = era.tracks.find((t) => t.id === partyId);
   if (!track) return null;
-  return evaluateTrackPoint(track, clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
+  return evaluateTrackPoint(track, clamp(rawDay, TIMELINE_START_DAY, era.maxDay));
 }
 
 /** Bounding center and padded span of active parties and battle flares for timeline auto-framing. */
-export function evaluateTimelineFocusBounds(rawDay: number): {
+export function evaluateTimelineFocusBounds(
+  rawDay: number,
+  eraId: TimelineEraId = "war-of-the-ring",
+): {
   center: Point;
   spanWidth: number;
   spanHeight: number;
 } {
-  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
+  const era = getTimelineEra(eraId);
+  const day = clamp(rawDay, TIMELINE_START_DAY, era.maxDay);
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -183,10 +168,10 @@ export function evaluateTimelineFocusBounds(rawDay: number): {
     if (pt.y > maxY) maxY = pt.y;
   };
 
-  for (const track of TIMELINE_TRACKS) {
+  for (const track of era.tracks) {
     expand(evaluateTrackPoint(track, day));
   }
-  for (const b of TIMELINE_BATTLE_PEAKS) {
+  for (const b of era.battlePeaks) {
     if (Math.abs(day - b.peakDay) <= b.windowDays) {
       expand(b.coords);
     }
@@ -199,12 +184,12 @@ export function evaluateTimelineFocusBounds(rawDay: number): {
   };
 }
 
-function findNearestMilestone(day: number): TimelineMilestone | null {
+function findNearestMilestone(era: TimelineEraConfig, day: number): TimelineMilestone | null {
   let closest: TimelineMilestone | null = null;
   let bestDiff = Infinity;
-  for (const m of TIMELINE_MILESTONES) {
+  for (const m of era.milestones) {
     const diff = Math.abs(day - m.day);
-    if (diff <= 1.8 && diff < bestDiff) {
+    if (diff <= era.milestoneWindow && diff < bestDiff) {
       closest = m;
       bestDiff = diff;
     }
@@ -212,24 +197,32 @@ function findNearestMilestone(day: number): TimelineMilestone | null {
   return closest;
 }
 
-function buildHeadline(day: number, nearest: TimelineMilestone | null): string {
-  if (day >= 182.75) {
+function buildHeadline(
+  era: TimelineEraConfig,
+  day: number,
+  nearest: TimelineMilestone | null,
+): string {
+  if (era.id === "war-of-the-ring" && day >= 182.75) {
     return "The One Ring is unmade and Barad-dûr falls—heralding King Elessar's coronation and the long Fourth Age peace.";
   }
   if (nearest) return `${nearest.title} — ${nearest.note}`;
   return (
-    HEADLINE_BANDS.find(([maxDay]) => day < maxDay)?.[1] ??
-    HEADLINE_BANDS[HEADLINE_BANDS.length - 1]![1]
+    era.headlineBands.find(([maxDay]) => day < maxDay)?.[1] ??
+    era.headlineBands[era.headlineBands.length - 1]![1]
   );
 }
 
-/** Evaluate synchronized world state across all parties, battles, beacons, and Sauron's shadow. */
-export function evaluateTimelineSnapshot(rawDay: number): TimelineSnapshot {
-  const day = clamp(rawDay, TIMELINE_START_DAY, TIMELINE_MAX_DAY);
-  const parties = TIMELINE_TRACKS.map((track) => evaluateTrack(track, day));
+/** Evaluate synchronized world state across all parties, battles, beacons, and atmosphere for an era. */
+export function evaluateTimelineSnapshot(
+  rawDay: number,
+  eraId: TimelineEraId = "war-of-the-ring",
+): TimelineSnapshot {
+  const era = getTimelineEra(eraId);
+  const day = clamp(rawDay, TIMELINE_START_DAY, era.maxDay);
+  const parties = era.tracks.map((track) => evaluateTrack(track, day, era.maxDay));
 
   const battleFlares: TimelineBattleFlare[] = [];
-  for (const b of TIMELINE_BATTLE_PEAKS) {
+  for (const b of era.battlePeaks) {
     const dist = Math.abs(day - b.peakDay);
     if (dist <= b.windowDays) {
       battleFlares.push({
@@ -241,29 +234,24 @@ export function evaluateTimelineSnapshot(rawDay: number): TimelineSnapshot {
     }
   }
 
-  let shadowSpread = 0;
-  if (day >= 166.5 && day < 182) {
-    shadowSpread = clamp((day - 166.5) / 10, 0, 1);
-  } else if (day >= 182 && day < 182.35) {
-    shadowSpread = clamp(1 - (day - 182) / 0.35, 0, 1);
-  }
-
-  const dawnRadiance = day >= 182 ? clamp((day - 182) / 0.85, 0, 1) : 0;
-  const beaconWaveProgress =
-    day >= 163.8 && day <= 167.2 ? clamp((day - 163.8) / 2.2, 0, 1) : 0;
-  const eagleFlightProgress = day >= 182 ? clamp((day - 182) / 1.0, 0, 1) : 0;
-  const activeMilestone = findNearestMilestone(day);
+  const atmosphere = era.evaluateAtmosphere(day);
+  const activeMilestone = findNearestMilestone(era, day);
 
   return {
+    eraId: era.id,
+    eraTitle: era.title,
+    eraSpan: era.span,
+    maxDay: era.maxDay,
+    cartoucheLabel: era.cartoucheLabel,
     day,
-    dateLabel: formatThirdAgeDay(day),
-    headline: buildHeadline(day, activeMilestone),
+    dateLabel: era.formatDate(day),
+    headline: buildHeadline(era, day, activeMilestone),
     activeMilestone,
     parties,
     battleFlares,
-    shadowSpread,
-    dawnRadiance,
-    beaconWaveProgress,
-    eagleFlightProgress,
+    shadowSpread: atmosphere.shadowSpread,
+    dawnRadiance: atmosphere.dawnRadiance,
+    beaconWaveProgress: atmosphere.beaconWaveProgress,
+    eagleFlightProgress: atmosphere.eagleFlightProgress,
   };
 }

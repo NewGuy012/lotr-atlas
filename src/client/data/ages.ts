@@ -50,8 +50,9 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       },
     ],
     routeId: "route-last-alliance",
-    actionKind: "route",
-    actionLabel: "Follow Last Alliance Route",
+    timelineEraId: "last-alliance",
+    actionKind: "timeline",
+    actionLabel: "Open Last Alliance Timeline",
     highlightLocationIds: [
       "grey-havens",
       "weathertop",
@@ -75,6 +76,7 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "For three millennia the Three Rings preserved fading Elven havens while Arnor splintered in the north and Gondor stood watch over Mordor. Across the Watchful Peace, the Quest of Erebor, and the War of the Ring, forgotten Hobbits and scattered Free Peoples carried the burden that kings and wizards could not take by force.",
     transitionNote:
       "On March 25, T.A. 3019, the One Ring perished in Sammath Naur and Barad-dûr fell forever. Two years later, on September 29, T.A. 3021, the Keepers of the Three and the Ring-bearers sailed west from Mithlond, closing the Third Age.",
+    timelineEraId: "war-of-the-ring",
     actionKind: "timeline",
     actionLabel: "Open War Timeline",
     highlightLocationIds: ["hobbiton", "moria", "edoras", "minas-tirith"],
@@ -86,14 +88,42 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     eraSpan: "F.A. 1 – 120+",
     title: "Dawn of the Fourth Age · The King's Peace",
     subtitle: "The Reunited Kingdom & the Age of Men",
-    roleLabel: "Epilogue",
+    roleLabel: "Aftermath",
     summary:
       "Crowned beneath the newly bloomed White Tree, King Elessar Telcontar wedded Arwen Undómiel and united Gondor and Arnor in a century of renewal. Osgiliath and Annúminas rose from ruin, Minas Morgul was unmade, Mirkwood bloomed anew as Eryn Lasgalen, and Gimli's Dwarves forged new gates of mithril and steel for Minas Tirith.",
     transitionNote:
       "As the Elves passed over Sea and the Shire flourished under Samwise's mallorn tree, the elder magic faded gently into memory—passing the stewardship of Middle-earth into the hands of Men.",
+    parties: [
+      {
+        realm: "Reunited Kingdom (Men)",
+        leaders: "King Elessar, Arwen, Éomer, Faramir & Éowyn",
+        role: "Rebuilt Osgiliath & Annúminas, renewed Rohan's oath, freed Mordor's thralls, and guarded Ithilien.",
+      },
+      {
+        realm: "The Shire (Hobbits)",
+        leaders: "Frodo, Samwise, Merry & Pippin",
+        role: "Scoured the Shire at Bywater; Samwise replanted Bag End with Galadriel's mallorn seed.",
+      },
+      {
+        realm: "Keepers & Silvan Elves",
+        leaders: "Elrond, Galadriel, Celeborn & Legolas",
+        role: "Galadriel razed Dol Guldur; Keepers sailed West in T.A. 3021 while Legolas gardened Ithilien.",
+      },
+      {
+        realm: "Dwarves of Aglarond & Erebor",
+        leaders: "Gimli Elf-friend & Durin's Folk",
+        role: "Forged Minas Tirith's gates of mithril and steel before Gimli sailed West with Legolas in F.A. 120.",
+      },
+      {
+        realm: "Istari (Wizard)",
+        leaders: "Gandalf the White",
+        role: "Crowned King Elessar and sailed West from the Grey Havens bearing Narya, Ring of Fire.",
+      },
+    ],
     routeId: "route-kings-peace",
-    actionKind: "route",
-    actionLabel: "Follow King's Peace Route",
+    timelineEraId: "kings-peace",
+    actionKind: "timeline",
+    actionLabel: "Open King's Peace Timeline",
     highlightLocationIds: ["minas-tirith", "hobbiton", "helms-deep", "grey-havens"],
     illustrationKind: "location",
     illustrationId: "minas-tirith",
