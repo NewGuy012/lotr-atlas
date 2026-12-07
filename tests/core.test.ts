@@ -489,6 +489,7 @@ describe("UI render integrity", () => {
       createElement(BattleDrawer, { open: true, ...battleDrawerBase }),
       "Battles &amp; Skirmishes",
       "Command Battle",
+      "Command Shadow",
     );
     for (const b of BATTLES) expect(battleDrawerHtml).toContain(b.name);
 
@@ -618,6 +619,19 @@ describe("UI render integrity", () => {
       "Enemy Forces (",
       "Bolg&#x27;s Bodyguard",
     );
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-pelennor",
+        defaultCommandSide: "shadow",
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      "is-shadow-command",
+      "Your Forces (",
+      "Grond&#x27;s Advance",
+      "Dark Rally",
+    );
 
     const pelennorCardData = buildUnitCardDataFromSpawn(PELENNOR_SCENARIO.startingCompanies[0]!);
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I", "Winged Steel Helm");
@@ -664,6 +678,16 @@ describe("UI render integrity", () => {
       "-45% Infantry, -25% Ally Dmg Taken",
       "Target Area: Heal +42% HP &amp; Rally Fallen",
       "Target Area: 72 Damage to Enemies",
+    );
+    const shadowHud = extractBattleHud(
+      startBattle(createBattleState(PELENNOR_SCENARIO, "shadow")),
+      PELENNOR_SCENARIO,
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: shadowHud, collapsed: false }),
+      "is-shadow-command",
+      "Shadow Host",
+      "Grond&#x27;s Advance",
     );
 
     const activeEggs = {
@@ -1200,7 +1224,57 @@ describe("All 9 Third Age tactical RTS battles", () => {
         hoverWorldPoint: { x: 420, y: 280 },
       });
       renderBattleMinimap(mockCtx, renderSim, scenario, 112);
+
+      // Verify Command the Shadow simulation, AI, orders, abilities & win/loss across all 9 scenarios
+      const shadowSim = startBattle(createBattleState(scenario, "shadow"));
+      expect(shadowSim.playerSide).toBe("shadow");
+      expect(shadowSim.companies.some((c) => c.side === "shadow" && c.selected)).toBe(true);
+      expect(activateBattleAbility(shadowSim, "horn")).toBe(true);
+      expect(activateBattleAbility(shadowSim, "shield-wall")).toBe(true);
+      selectAllPlayerCompanies(shadowSim);
+      expect(setSelectedStance(shadowSim, "aggressive")).toBe(true);
+      for (let i = 0; i < 600 && shadowSim.phase === "playing"; i++) {
+        stepBattleState(shadowSim, 0.05, scenario);
+      }
+      expect(shadowSim.phase2Triggered).toBe(true);
+      for (const c of shadowSim.companies) {
+        expect(Number.isFinite(c.x) && Number.isFinite(c.y)).toBe(true);
+        if (c.hp > 0) expectInBounds(c, scenario.bounds);
+      }
+      renderBattleCanvas(mockCtx, shadowSim, scenario, {
+        hoveredCompanyId: null,
+        marqueeRect: null,
+        aimingPower: "arrow-volley",
+        hoverWorldPoint: { x: 250, y: 280 },
+      });
     }
+
+    // Verify Shadow victory & defeat conditions across defend, assault, and survive modes
+    const shadowPelennorWin = startBattle(createBattleState(PELENNOR_SCENARIO, "shadow"));
+    selectAllPlayerCompanies(shadowPelennorWin);
+    expect(issueAttackObjectiveOrder(shadowPelennorWin, PELENNOR_SCENARIO)).toBe(true);
+    shadowPelennorWin.objectiveHp = 0;
+    stepBattleState(shadowPelennorWin, 0.05, PELENNOR_SCENARIO);
+    expect(shadowPelennorWin.phase).toBe("victory");
+
+    const shadowAzanLose = startBattle(
+      createBattleState(BATTLE_SCENARIO_BY_ID.get("battle-azanulbizar")!, "shadow"),
+    );
+    expect(issueAttackObjectiveOrder(shadowAzanLose, BATTLE_SCENARIO_BY_ID.get("battle-azanulbizar")!)).toBe(false);
+    shadowAzanLose.objectiveHp = 0;
+    stepBattleState(shadowAzanLose, 0.05, BATTLE_SCENARIO_BY_ID.get("battle-azanulbizar")!);
+    expect(shadowAzanLose.phase).toBe("defeat");
+
+    const weathertopScenario = BATTLE_SCENARIO_BY_ID.get("skirmish-weathertop")!;
+    const shadowSurviveWin = startBattle(createBattleState(weathertopScenario, "shadow"));
+    for (const c of shadowSurviveWin.companies) if (c.side === "free") c.hp = 0;
+    stepBattleState(shadowSurviveWin, 0.05, weathertopScenario);
+    expect(shadowSurviveWin.phase).toBe("victory");
+
+    const shadowSurviveLose = startBattle(createBattleState(weathertopScenario, "shadow"));
+    shadowSurviveLose.elapsedSec = (weathertopScenario.objective.surviveSec ?? 45) + 0.1;
+    stepBattleState(shadowSurviveLose, 0.05, weathertopScenario);
+    expect(shadowSurviveLose.phase).toBe("defeat");
     expect(ctxOps.length).toBeGreaterThan(500);
   });
 });

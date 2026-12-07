@@ -30,6 +30,7 @@ import {
   STANCE_MODIFIERS,
   STANCE_ORDER,
   activateBattleAbility,
+  canSideAttackObjective,
   castBattlePower,
   clearSelection,
   createBattleState,
@@ -37,6 +38,7 @@ import {
   extractCompanySnapshot,
   findBestPowerTarget,
   findCompanyAtPoint,
+  getEnemySide,
   hasSelectedPlayerCompanies,
   issueAttackObjectiveOrder,
   issueAttackOrder,
@@ -65,9 +67,15 @@ import { ModalDialog } from "./ModalDialog.tsx";
 interface BattleModalProps {
   open: boolean;
   battleId: string | null;
+  defaultCommandSide?: BattleSide;
   defaultBriefingSide?: BattleSide;
   defaultMaximized?: boolean;
   onSelectBattle: (battleId: string) => void;
+  onBattleComplete?: (result: {
+    battleId: string;
+    side: BattleSide;
+    outcome: "victory" | "defeat";
+  }) => void;
   onClose: () => void;
 }
 
@@ -94,6 +102,7 @@ function summarizeArchetypes(spawns: BattleCompanySpawn[]): string {
 export function buildBriefingRoster(
   scenario: BattleScenario,
   side: BattleSide,
+  playerSide: BattleSide = "free",
 ): BriefingRosterSummary {
   const starting = scenario.startingCompanies.filter((s) => s.side === side);
   const phase2 = scenario.phase2Companies.filter((s) => s.side === side);
@@ -118,13 +127,16 @@ export function buildBriefingRoster(
       : null;
 
   let behaviorNote: string | null = null;
-  if (side === "shadow") {
-    if (scenario.objective.mode === "defend") {
+  if (side !== playerSide) {
+    if (canSideAttackObjective(scenario, side)) {
       behaviorNote = `Pushes to destroy ${scenario.objective.label} — intercept melee and shield the breach.`;
-    } else if (scenario.objective.mode === "assault") {
-      behaviorNote = `Garrisons ${scenario.objective.label} — break their defenders to storm the objective.`;
+    } else if (scenario.objective.mode === "survive") {
+      behaviorNote =
+        side === "free"
+          ? `Holds the perimeter for ${scenario.objective.surviveSec ?? 45}s — shatter them before time runs out.`
+          : `Converges relentlessly on your forces for ${scenario.objective.surviveSec ?? 45}s.`;
     } else {
-      behaviorNote = `Converges relentlessly on your forces for ${scenario.objective.surviveSec ?? 45}s.`;
+      behaviorNote = `Garrisons ${scenario.objective.label} — break their defenders to storm the objective.`;
     }
   }
 
@@ -179,10 +191,10 @@ function tryAttackAtPoint(
   scenario: BattleScenario,
   enemyPad: number,
 ): boolean {
-  const enemy = findCompanyAtPoint(state, pt, "shadow", enemyPad);
+  const enemy = findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), enemyPad);
   if (enemy) return issueAttackOrder(state, enemy.id);
   const hitObjective =
-    scenario.objective.mode === "assault" &&
+    canSideAttackObjective(scenario, state.playerSide) &&
     Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
       scenario.objective.radius + 14;
   return hitObjective ? issueAttackObjectiveOrder(state, scenario) : false;
@@ -191,9 +203,11 @@ function tryAttackAtPoint(
 export function BattleModal({
   open,
   battleId,
-  defaultBriefingSide = "free",
+  defaultCommandSide = "free",
+  defaultBriefingSide,
   defaultMaximized = false,
   onSelectBattle,
+  onBattleComplete,
   onClose,
 }: BattleModalProps) {
   const scenario: BattleScenario =
@@ -202,9 +216,15 @@ export function BattleModal({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [initialSim] = useState(() => createBattleState(scenario));
+  const [commandSide, setCommandSide] = useState<BattleSide>(defaultCommandSide);
+  const commandSideRef = useRef<BattleSide>(defaultCommandSide);
+  commandSideRef.current = commandSide;
+  const [initialSim] = useState(() => createBattleState(scenario, defaultCommandSide));
   const simRef = useRef<BattleState>(initialSim);
-  const initializedScenarioRef = useRef<string | null>(scenario.id);
+  const initializedKeyRef = useRef<string | null>(`${scenario.id}:${defaultCommandSide}`);
+  const reportedResultRef = useRef(false);
+  const onBattleCompleteRef = useRef(onBattleComplete);
+  onBattleCompleteRef.current = onBattleComplete;
   const interactionRef = useRef<BattleRenderInteraction>({
     hoveredCompanyId: null,
     marqueeRect: null,
@@ -221,11 +241,21 @@ export function BattleModal({
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(defaultMaximized);
-  const [briefingSide, setBriefingSide] = useState<BattleSide>(defaultBriefingSide);
+  const [briefingSide, setBriefingSide] = useState<BattleSide>(
+    defaultBriefingSide ?? defaultCommandSide,
+  );
 
-  const freeBriefing = useMemo(() => buildBriefingRoster(scenario, "free"), [scenario]);
-  const shadowBriefing = useMemo(() => buildBriefingRoster(scenario, "shadow"), [scenario]);
+  const freeBriefing = useMemo(
+    () => buildBriefingRoster(scenario, "free", commandSide),
+    [scenario, commandSide],
+  );
+  const shadowBriefing = useMemo(
+    () => buildBriefingRoster(scenario, "shadow", commandSide),
+    [scenario, commandSide],
+  );
   const activeBriefing = briefingSide === "shadow" ? shadowBriefing : freeBriefing;
+  const yourBriefing = commandSide === "shadow" ? shadowBriefing : freeBriefing;
+  const enemyBriefing = commandSide === "shadow" ? freeBriefing : shadowBriefing;
 
   const drawFrame = useCallback(() => {
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
@@ -262,10 +292,14 @@ export function BattleModal({
   }, [drawFrame, scenario]);
 
   const resetBattle = useCallback(
-    (autoStart = false) => {
-      const fresh = createBattleState(scenario);
+    (autoStart = false, sideOverride?: BattleSide, briefingOverride?: BattleSide) => {
+      const nextSide = sideOverride ?? commandSideRef.current;
+      commandSideRef.current = nextSide;
+      setCommandSide(nextSide);
+      const fresh = createBattleState(scenario, nextSide);
       if (autoStart) startBattle(fresh);
       simRef.current = fresh;
+      reportedResultRef.current = false;
       interactionRef.current = {
         hoveredCompanyId: null,
         marqueeRect: null,
@@ -277,10 +311,10 @@ export function BattleModal({
       setAimingPower(null);
       setHoveredCompanyId(null);
       setInspectedOpen(false);
-      setBriefingSide(defaultBriefingSide);
+      setBriefingSide(briefingOverride ?? nextSide);
       syncHudAndDraw();
     },
-    [defaultBriefingSide, scenario, syncHudAndDraw],
+    [scenario, syncHudAndDraw],
   );
 
   const handleModalEscape = useCallback(() => {
@@ -298,20 +332,21 @@ export function BattleModal({
 
   useModalEscape(open, handleModalEscape, closeBtnRef);
 
-  // Reset simulation cleanly when switching scenario or reopening
+  // Reset simulation cleanly when switching scenario, command side, or reopening
   useEffect(() => {
     if (!open) {
-      initializedScenarioRef.current = null;
+      initializedKeyRef.current = null;
       setMaximized(defaultMaximized);
       return;
     }
-    if (initializedScenarioRef.current === scenario.id) {
+    const nextKey = `${scenario.id}:${defaultCommandSide}`;
+    if (initializedKeyRef.current === nextKey) {
       drawFrame();
       return;
     }
-    initializedScenarioRef.current = scenario.id;
-    resetBattle(false);
-  }, [open, scenario.id, resetBattle, drawFrame, defaultMaximized]);
+    initializedKeyRef.current = nextKey;
+    resetBattle(false, defaultCommandSide, defaultBriefingSide ?? defaultCommandSide);
+  }, [open, scenario.id, defaultCommandSide, defaultBriefingSide, resetBattle, drawFrame, defaultMaximized]);
 
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
@@ -349,6 +384,18 @@ export function BattleModal({
       if (phaseChanged || now - lastHudSync >= 100) {
         lastHudSync = now;
         setHud(extractBattleHud(state, scenario));
+      }
+
+      if (
+        (state.phase === "victory" || state.phase === "defeat") &&
+        !reportedResultRef.current
+      ) {
+        reportedResultRef.current = true;
+        onBattleCompleteRef.current?.({
+          battleId: scenario.id,
+          side: state.playerSide,
+          outcome: state.phase,
+        });
       }
 
       if (state.phase === "playing") {
@@ -536,7 +583,8 @@ export function BattleModal({
     }
 
     const hovered =
-      findCompanyAtPoint(state, pt, "free", 10) ?? findCompanyAtPoint(state, pt, "shadow", 10);
+      findCompanyAtPoint(state, pt, state.playerSide, 10) ??
+      findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), 10);
     const nextHoverId = hovered?.id ?? null;
     const hoveredChanged = nextHoverId !== interactionRef.current.hoveredCompanyId;
     if (hoveredChanged) {
@@ -583,7 +631,7 @@ export function BattleModal({
     }
 
     // Tap / Click interaction
-    const friendly = findCompanyAtPoint(state, pt, "free", 12);
+    const friendly = findCompanyAtPoint(state, pt, state.playerSide, 12);
     if (friendly) {
       selectCompaniesAtPoint(state, pt, e.shiftKey);
       syncHudAndDraw();
@@ -665,7 +713,43 @@ export function BattleModal({
     syncHudAndDraw();
   };
 
+  const handleSwitchCommandSide = (nextSide: BattleSide) => {
+    if (nextSide === commandSide) return;
+    resetBattle(false, nextSide, nextSide);
+  };
+
   if (!open) return null;
+
+  const enemySide = getEnemySide(commandSide);
+  const briefingHeadline =
+    commandSide === "shadow" ? (scenario.shadowBriefing ?? scenario.briefing) : scenario.briefing;
+
+  const outcomeEyebrow =
+    hud.playerSide === "shadow"
+      ? hud.phase === "victory"
+        ? "Triumph of the Shadow"
+        : "The Free Peoples Endure"
+      : hud.phase === "victory"
+        ? "Victory of the Free Peoples"
+        : "The Shadow Prevails";
+
+  const outcomeTitle =
+    hud.playerSide === "shadow"
+      ? hud.phase === "victory"
+        ? (scenario.shadowVictoryTitle ?? scenario.defeatTitle)
+        : (scenario.shadowDefeatTitle ?? scenario.victoryTitle)
+      : hud.phase === "victory"
+        ? scenario.victoryTitle
+        : scenario.defeatTitle;
+
+  const outcomeProse =
+    hud.playerSide === "shadow"
+      ? hud.phase === "victory"
+        ? (scenario.shadowVictoryEpilogue ?? scenario.defeatEpilogue)
+        : (scenario.shadowDefeatEpilogue ?? scenario.victoryEpilogue)
+      : hud.phase === "victory"
+        ? scenario.victoryEpilogue
+        : scenario.defeatEpilogue;
 
   const hoveredCompany =
     hud.phase === "playing" && !aimingPower
@@ -681,7 +765,7 @@ export function BattleModal({
     <ModalDialog
       label={`${scenario.title} War Table`}
       backdropClassName={`battle-modal-backdrop ${maximized ? "is-maximized" : ""}`}
-      dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""}`}
+      dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""} ${commandSide === "shadow" ? "is-shadow-command" : ""}`}
       onClose={onClose}
     >
         <header className="battle-header">
@@ -861,33 +945,59 @@ export function BattleModal({
                     <h3 className="battle-overlay-title">War Council Briefing</h3>
                   </div>
 
-                  <div
-                    className="battle-briefing-toggle"
-                    role="tablist"
-                    aria-label="Inspect briefing forces"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={briefingSide === "free"}
-                      className={`battle-briefing-tab ${briefingSide === "free" ? "is-active" : ""}`}
-                      onClick={() => setBriefingSide("free")}
+                  <div className="battle-briefing-controls">
+                    <div
+                      className="battle-command-toggle"
+                      role="group"
+                      aria-label="Choose commanding side"
                     >
-                      Your Forces ({freeBriefing.totalCompanies})
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={briefingSide === "shadow"}
-                      className={`battle-briefing-tab is-shadow ${briefingSide === "shadow" ? "is-active" : ""}`}
-                      onClick={() => setBriefingSide("shadow")}
+                      <span className="battle-command-label">Command:</span>
+                      <button
+                        type="button"
+                        aria-pressed={commandSide === "free"}
+                        className={`battle-briefing-tab ${commandSide === "free" ? "is-active" : ""}`}
+                        onClick={() => handleSwitchCommandSide("free")}
+                      >
+                        Free Peoples
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={commandSide === "shadow"}
+                        className={`battle-briefing-tab is-shadow ${commandSide === "shadow" ? "is-active" : ""}`}
+                        onClick={() => handleSwitchCommandSide("shadow")}
+                      >
+                        The Shadow
+                      </button>
+                    </div>
+
+                    <div
+                      className="battle-briefing-toggle"
+                      role="tablist"
+                      aria-label="Inspect briefing forces"
                     >
-                      Enemy Forces ({shadowBriefing.totalCompanies})
-                    </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={briefingSide === commandSide}
+                        className={`battle-briefing-tab ${commandSide === "shadow" ? "is-shadow" : ""} ${briefingSide === commandSide ? "is-active" : ""}`}
+                        onClick={() => setBriefingSide(commandSide)}
+                      >
+                        Your Forces ({yourBriefing.totalCompanies})
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={briefingSide === enemySide}
+                        className={`battle-briefing-tab ${enemySide === "shadow" ? "is-shadow" : ""} ${briefingSide === enemySide ? "is-active" : ""}`}
+                        onClick={() => setBriefingSide(enemySide)}
+                      >
+                        Enemy Forces ({enemyBriefing.totalCompanies})
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <p className="battle-overlay-prose">{scenario.briefing}</p>
+                <p className="battle-overlay-prose">{briefingHeadline}</p>
 
                 <div className="battle-briefing-body">
                   <section
@@ -906,7 +1016,7 @@ export function BattleModal({
                     <div
                       className={`battle-briefing-intel ${briefingSide === "shadow" ? "is-shadow" : ""}`}
                       aria-label={
-                        briefingSide === "shadow"
+                        briefingSide === enemySide
                           ? "Enemy forces intelligence"
                           : "Allied forces deployment"
                       }
@@ -918,7 +1028,7 @@ export function BattleModal({
                       {activeBriefing.phase2Summary && (
                         <span>
                           <strong>
-                            {briefingSide === "shadow" ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
+                            {briefingSide === enemySide ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
                             (~{scenario.phase2TriggerSec}s):
                           </strong>{" "}
                           {activeBriefing.phase2Summary}
@@ -936,8 +1046,8 @@ export function BattleModal({
                       role="tabpanel"
                       aria-label={
                         briefingSide === "shadow"
-                          ? "Enemy Shadow forces"
-                          : "Starting Free Peoples forces"
+                          ? "Shadow forces"
+                          : "Free Peoples forces"
                       }
                     >
                       {activeBriefing.cards.map((card) => (
@@ -1052,15 +1162,9 @@ export function BattleModal({
                 className={`battle-overlay-card parchment-panel is-${hud.phase}`}
                 aria-label="Battle outcome chronicle"
               >
-                <p className="drawer-eyebrow">
-                  {hud.phase === "victory" ? "Victory of the Free Peoples" : "The Shadow Prevails"}
-                </p>
-                <h3 className="battle-overlay-title">
-                  {hud.phase === "victory" ? scenario.victoryTitle : scenario.defeatTitle}
-                </h3>
-                <p className="battle-overlay-prose">
-                  {hud.phase === "victory" ? scenario.victoryEpilogue : scenario.defeatEpilogue}
-                </p>
+                <p className="drawer-eyebrow">{outcomeEyebrow}</p>
+                <h3 className="battle-overlay-title">{outcomeTitle}</h3>
+                <p className="battle-overlay-prose">{outcomeProse}</p>
 
                 <dl className="battle-summary-grid">
                   <div>
@@ -1096,6 +1200,16 @@ export function BattleModal({
                     onClick={() => resetBattle(true)}
                   >
                     Fight Again
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => {
+                      const flipped = getEnemySide(commandSide);
+                      resetBattle(false, flipped, flipped);
+                    }}
+                  >
+                    Command {commandSide === "free" ? "The Shadow" : "Free Peoples"}
                   </button>
                 </div>
               </section>

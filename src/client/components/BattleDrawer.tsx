@@ -1,13 +1,14 @@
 import { BATTLE_SCENARIO_BY_ID } from "../data/battleScenarios.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { BATTLE_BY_ID, BATTLES } from "../data/lore.ts";
-import { BattleSwordsIcon } from "./Heraldry.tsx";
+import type { BattleSide } from "../data/types.ts";
+import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
 
 interface BattleDrawerProps {
   open: boolean;
   selectedBattleId: string;
   onSelectBattle: (battleId: string) => void;
-  onLaunchBattle: (battleId: string) => void;
+  onLaunchBattle: (battleId: string, side?: BattleSide) => void;
   onInspectBattleFolio: (battleId: string) => void;
   onClose: () => void;
 }
@@ -92,10 +93,18 @@ export function BattleDrawer({
             <button
               type="button"
               className="btn-primary btn-command-battle"
-              onClick={() => onLaunchBattle(battle.id)}
+              onClick={() => onLaunchBattle(battle.id, "free")}
             >
               <BattleSwordsIcon size={14} />
               <span>Command Battle</span>
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-command-shadow"
+              onClick={() => onLaunchBattle(battle.id, "shadow")}
+            >
+              <FactionCrest faction="shadow" size={14} />
+              <span>Command Shadow</span>
             </button>
             <button
               type="button"

@@ -179,7 +179,7 @@ export function BattlePalantirHud({
 
   return (
     <footer
-      className={`battle-palantir-hud ${collapsed ? "is-collapsed" : ""}`}
+      className={`battle-palantir-hud ${collapsed ? "is-collapsed" : ""} ${hud.playerSide === "shadow" ? "is-shadow-command" : ""}`}
       aria-label="Battlefield Palantír command console"
       onMouseLeave={() => setHoverTarget(null)}
     >
@@ -238,7 +238,7 @@ export function BattlePalantirHud({
         <div className="battle-footer-compact">
           <div className="battle-footer-compact-summary">
             <span className="battle-footer-compact-pill">
-              Companies: {hud.selectedCount}/{hud.freeAliveCount}
+              Companies: {hud.selectedCount}/{hud.playerAliveCount}
             </span>
             <button
               type="button"
@@ -316,7 +316,7 @@ export function BattlePalantirHud({
                 <div className="palantir-minimap-foot" aria-label="Battalions on the field">
                   <span>{hud.freeAliveCount} Free</span>
                   <span className="palantir-foot-sep">·</span>
-                  <span>{hud.shadowAliveCount} Foe</span>
+                  <span>{hud.shadowAliveCount} Shadow</span>
                 </div>
               </div>
 
@@ -411,8 +411,16 @@ export function BattlePalantirHud({
           </div>
 
           <div className="battle-footer-group battle-footer-squads">
-            <span className="battle-footer-label">Companies</span>
-            <div className="battle-roster-group" role="group" aria-label="Free Peoples companies">
+            <span className="battle-footer-label">
+              {hud.playerSide === "shadow" ? "Shadow Host" : "Companies"}
+            </span>
+            <div
+              className="battle-roster-group"
+              role="group"
+              aria-label={
+                hud.playerSide === "shadow" ? "Shadow companies" : "Free Peoples companies"
+              }
+            >
               <button
                 type="button"
                 className="battle-all-btn"

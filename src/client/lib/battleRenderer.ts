@@ -816,7 +816,7 @@ function drawOrders(
 ): void {
   let companyById: Map<string, BattleCompany> | null = null;
   for (const company of state.companies) {
-    if (company.side !== "free" || company.hp <= 0 || !company.selected) continue;
+    if (company.side !== state.playerSide || company.hp <= 0 || !company.selected) continue;
     if (company.order.kind === "move") {
       drawOrderLine(
         ctx,
@@ -863,6 +863,7 @@ const STANCE_RING_STYLE: Record<BattleStance, { stroke: string; fill: string }> 
 function drawContouredSelectionRing(
   ctx: CanvasRenderingContext2D,
   company: BattleCompany,
+  playerSide: BattleState["playerSide"],
   hovered: boolean,
 ): void {
   const padX = company.archetype === "cavalry" ? 13 : 10;
@@ -903,7 +904,11 @@ function drawContouredSelectionRing(
     }
   } else if (hovered) {
     ctx.strokeStyle =
-      company.side === "free" ? "rgba(228, 186, 89, 0.72)" : "rgba(186, 46, 36, 0.78)";
+      company.side === playerSide
+        ? "rgba(228, 186, 89, 0.72)"
+        : company.side === "shadow"
+          ? "rgba(186, 46, 36, 0.78)"
+          : "rgba(92, 152, 206, 0.82)";
     ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 3]);
     ctx.stroke();
@@ -1238,9 +1243,9 @@ function drawCompany(
 ): void {
   const palette = FACTION_PALETTE[company.faction];
   const hpRatio = Math.max(0, company.hp / company.maxHp);
-  const hornActive = company.side === "free" && state.abilities.horn.activeRemainingSec > 0;
-  const shieldActive =
-    company.side === "free" && state.abilities["shield-wall"].activeRemainingSec > 0;
+  const isPlayerUnit = company.side === state.playerSide;
+  const hornActive = isPlayerUnit && state.abilities.horn.activeRemainingSec > 0;
+  const shieldActive = isPlayerUnit && state.abilities["shield-wall"].activeRemainingSec > 0;
 
   ctx.save();
   ctx.translate(company.x, company.y);
@@ -1252,19 +1257,21 @@ function drawCompany(
 
   if (hornActive) {
     circlePath(ctx, 0, 0, company.radius + 8);
-    ctx.strokeStyle = "rgba(228, 186, 89, 0.78)";
+    ctx.strokeStyle =
+      state.playerSide === "shadow" ? "rgba(235, 110, 56, 0.82)" : "rgba(228, 186, 89, 0.78)";
     ctx.lineWidth = 1.9;
     ctx.stroke();
   }
   if (shieldActive) {
     circlePath(ctx, 0, 0, company.radius + 5);
-    ctx.strokeStyle = "rgba(74, 134, 184, 0.88)";
+    ctx.strokeStyle =
+      state.playerSide === "shadow" ? "rgba(162, 174, 190, 0.85)" : "rgba(74, 134, 184, 0.88)";
     ctx.lineWidth = 2.1;
     ctx.stroke();
   }
 
   if (company.selected || hovered) {
-    drawContouredSelectionRing(ctx, company, hovered);
+    drawContouredSelectionRing(ctx, company, state.playerSide, hovered);
   }
 
   const cos = Math.cos(company.facing);
@@ -1299,7 +1306,7 @@ function drawCompany(
   ctx.font = '700 8.5px "Cinzel", Georgia, serif';
   const measuredW =
     typeof ctx.measureText === "function" ? ctx.measureText(company.shortName).width : company.shortName.length * 5.2;
-  const stanceTagWidth = company.side === "free" && company.stance !== "battle" ? 9 : 0;
+  const stanceTagWidth = isPlayerUnit && company.stance !== "battle" ? 9 : 0;
   const badgeW = Math.max(58, Math.ceil(measuredW + 24 + stanceTagWidth));
   const badgeH = 15;
   const badgeY = -company.radius - 18;
@@ -1319,7 +1326,7 @@ function drawCompany(
   ctx.textBaseline = "middle";
   ctx.fillText(company.shortName, -badgeW / 2 + 16, badgeY + 0.5);
 
-  if (company.side === "free" && company.stance !== "battle") {
+  if (isPlayerUnit && company.stance !== "battle") {
     ctx.fillStyle = company.stance === "aggressive" ? "#b83b22" : "#285d8f";
     circlePath(ctx, badgeW / 2 - 6, badgeY, 2.7);
     ctx.fill();

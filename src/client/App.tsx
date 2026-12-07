@@ -34,6 +34,7 @@ import {
 import { TIMELINE_MAX_DAY } from "./data/timeline.ts";
 import type {
   AtlasToast,
+  BattleSide,
   CodexTab,
   EasterEggId,
   Faction,
@@ -264,6 +265,7 @@ export function App() {
   const [battleDrawerOpen, setBattleDrawerOpen] = useState(false);
   const [selectedBattleId, setSelectedBattleId] = useState("battle-pelennor");
   const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
+  const [battleLaunchSide, setBattleLaunchSide] = useState<BattleSide>("free");
 
   // Palantíri Seeing-Stones Network state
   const [showPalantiri, setShowPalantiri] = useState(false);
@@ -1097,11 +1099,12 @@ export function App() {
     });
   }, []);
 
-  const handleOpenBattle = useCallback((battleId = "battle-pelennor") => {
+  const handleOpenBattle = useCallback((battleId = "battle-pelennor", side: BattleSide = "free") => {
     setIsPlaying(false);
     setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
+    setBattleLaunchSide(side);
     setSelectedBattleId(battleId);
     setActiveBattleId(battleId);
   }, []);
@@ -1544,6 +1547,7 @@ export function App() {
         <BattleModal
           open
           battleId={activeBattleId}
+          defaultCommandSide={battleLaunchSide}
           onSelectBattle={setActiveBattleId}
           onClose={() => setActiveBattleId(null)}
         />

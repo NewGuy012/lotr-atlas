@@ -540,10 +540,15 @@ export interface BattleScenario {
   dateLabel: string;
   theater: string;
   briefing: string;
+  shadowBriefing?: string;
   victoryTitle: string;
   victoryEpilogue: string;
   defeatTitle: string;
   defeatEpilogue: string;
+  shadowVictoryTitle?: string;
+  shadowVictoryEpilogue?: string;
+  shadowDefeatTitle?: string;
+  shadowDefeatEpilogue?: string;
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
   objective: BattleObjective;
   phase2TriggerSec: number;
@@ -551,6 +556,8 @@ export interface BattleScenario {
   phase2Banner: string;
   abilityOverrides?: Partial<Record<BattleAbilityId, BattleTextOverride>>;
   powerOverrides?: Partial<Record<BattlePowerId, BattleTextOverride>>;
+  shadowAbilityOverrides?: Partial<Record<BattleAbilityId, BattleTextOverride>>;
+  shadowPowerOverrides?: Partial<Record<BattlePowerId, BattleTextOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
   terrain: BattleTerrainSpec;
@@ -564,6 +571,7 @@ interface BattleStatsSummary {
 }
 
 export interface BattleState {
+  playerSide: BattleSide;
   phase: BattlePhase;
   paused: boolean;
   speed: BattleSpeed;

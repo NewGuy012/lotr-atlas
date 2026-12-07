@@ -5,6 +5,7 @@ import type {
   BattlePowerId,
   BattlePowerState,
   BattleScenario,
+  BattleSide,
 } from "./types.ts";
 
 export const BATTLE_WORLD_WIDTH = 960;
@@ -114,12 +115,42 @@ const DEFAULT_ABILITIES: Record<
   },
 };
 
+const DEFAULT_SHADOW_ABILITIES: Record<
+  BattleAbilityId,
+  Omit<BattleAbilityState, "activeRemainingSec" | "cooldownRemainingSec">
+> = {
+  horn: {
+    id: "horn",
+    label: "Dark War-Drums",
+    hotkey: "1",
+    effectSummary: "Allies: +35% Speed & Attack · 6s",
+    description: "+35% speed & attack damage for all Shadow companies for 6s.",
+    banner: "Drums in the deep! Shadow legions surge forward!",
+    durationSec: 6,
+    cooldownSec: 20,
+  },
+  "shield-wall": {
+    id: "shield-wall",
+    label: "Iron Phalanx",
+    hotkey: "2",
+    effectSummary: "-45% Infantry, -25% Ally Dmg Taken · 6s",
+    description: "Braces Shadow lines (-45% dmg taken on Infantry, -25% on others) for 6s.",
+    banner: "Iron Phalanx! Lock shields and press the line!",
+    durationSec: 6,
+    cooldownSec: 18,
+  },
+};
+
 export function createInitialAbilities(
   scenario?: BattleScenario,
+  playerSide: BattleSide = "free",
 ): Record<BattleAbilityId, BattleAbilityState> {
+  const defaults = playerSide === "shadow" ? DEFAULT_SHADOW_ABILITIES : DEFAULT_ABILITIES;
+  const overrides =
+    playerSide === "shadow" ? scenario?.shadowAbilityOverrides : scenario?.abilityOverrides;
   const build = (id: BattleAbilityId): BattleAbilityState => ({
-    ...DEFAULT_ABILITIES[id],
-    ...scenario?.abilityOverrides?.[id],
+    ...defaults[id],
+    ...overrides?.[id],
     activeRemainingSec: 0,
     cooldownRemainingSec: 0,
   });
@@ -152,12 +183,42 @@ const DEFAULT_POWERS: Record<
   },
 };
 
+const DEFAULT_SHADOW_POWERS: Record<
+  BattlePowerId,
+  Omit<BattlePowerState, "cooldownRemainingSec">
+> = {
+  "heal-ring": {
+    id: "heal-ring",
+    label: "Dark Rally",
+    hotkey: "3",
+    effectSummary: "Target Area: Rally +42% HP & Reform Ranks",
+    description: "Drives Shadow companies forward, restoring +42% HP and reforming fallen ranks.",
+    banner: "Fear drives the host! Broken ranks surge back into battle!",
+    radius: 95,
+    cooldownSec: 26,
+  },
+  "arrow-volley": {
+    id: "arrow-volley",
+    label: "Black Volley",
+    hotkey: "4",
+    effectSummary: "Target Area: 72 Damage to Free Peoples",
+    description: "Unleashes a dark storm of poisoned shafts across the targeted enemy ground.",
+    banner: "Black Volley! Dark-fletched shafts rain upon the Free Peoples!",
+    radius: 88,
+    cooldownSec: 30,
+  },
+};
+
 export function createInitialPowers(
   scenario?: BattleScenario,
+  playerSide: BattleSide = "free",
 ): Record<BattlePowerId, BattlePowerState> {
+  const defaults = playerSide === "shadow" ? DEFAULT_SHADOW_POWERS : DEFAULT_POWERS;
+  const overrides =
+    playerSide === "shadow" ? scenario?.shadowPowerOverrides : scenario?.powerOverrides;
   const build = (id: BattlePowerId): BattlePowerState => ({
-    ...DEFAULT_POWERS[id],
-    ...scenario?.powerOverrides?.[id],
+    ...defaults[id],
+    ...overrides?.[id],
     cooldownRemainingSec: 0,
   });
   return { "heal-ring": build("heal-ring"), "arrow-volley": build("arrow-volley") };
@@ -170,12 +231,20 @@ export const PELENNOR_SCENARIO: BattleScenario = {
   theater: "Before the Great Gate of Minas Tirith",
   briefing:
     "The Dawnless Day lies heavy over the Pelennor. Hold the Great Gate of Minas Tirith with the Tower Guard and Citadel Archers against the Morgul vanguard until the Horns of Rohan sound from the north.",
+  shadowBriefing:
+    "Lead the Witch-king's Morgul legions across the Pelennor Fields under the Dawnless Day. Batter down the Great Gate of Minas Tirith and crush the Tower Guard before Théoden's Rohirrim break your flank.",
   victoryTitle: "Dawn Breaks Over the Pelennor",
   victoryEpilogue:
     "Théoden's riders and Gondor's shield-wall shattered the hosts of Mordor upon the green fields. Though hard-bought, the White City stands unbroken.",
   defeatTitle: "The Great Gate Falls",
   defeatEpilogue:
     "The legions of Minas Morgul breached the shattered gate and swept across the lower circle. Rally your companies and hold the Pelennor anew.",
+  shadowVictoryTitle: "The Great Gate Shattered",
+  shadowVictoryEpilogue:
+    "Beneath Grond's iron blows and Morgul steel, the Great Gate fell and the White City lay open to Barad-dûr's host.",
+  shadowDefeatTitle: "Morgul Broken on the Pelennor",
+  shadowDefeatEpilogue:
+    "The Horns of Rohan and Gondor's sortie shattered your vanguard before the Great Gate. Reform your siege lines and strike harder at the gate.",
   bounds: { minX: 108, maxX: 882, minY: 34, maxY: 526 },
   objective: { mode: "defend", label: "Great Gate", x: 86, y: 280, radius: 30, maxHp: 300 },
   phase2TriggerSec: 22,
@@ -187,6 +256,16 @@ export const PELENNOR_SCENARIO: BattleScenario = {
       label: "Citadel Volley",
       description: "Citadel archers rain a concentrated volley upon the targeted field.",
       banner: "Citadel Volley! White-fletched shafts darken the Pelennor!",
+    },
+  },
+  shadowAbilityOverrides: {
+    horn: { label: "Grond's Advance", description: "+35% speed & attack damage for all Mordor hosts for 6s.", banner: "Grond! The Great Gate shall tremble!" },
+  },
+  shadowPowerOverrides: {
+    "arrow-volley": {
+      label: "Morgul Siege Rain",
+      description: "Haradrim and Morgul bowmen loose a dark hail across the defenders.",
+      banner: "Morgul Volley! Shadow shafts darken the White City's wall!",
     },
   },
   startingCompanies: [
@@ -237,12 +316,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Dimrill Dale before Moria's East Gate",
     briefing:
       "At the climax of the War of the Dwarves and Orcs, lead Durin's Houses across Dimrill Dale to shatter Azog's garrison and break the East Gate of Khazad-dûm before Dáin Ironfoot charges from the south.",
+    shadowBriefing:
+      "Command Azog's Moria garrison before the East Gate of Khazad-dûm. Hold the threshold against Durin's Seven Houses and repel Dáin Ironfoot's southern charge.",
     victoryTitle: "Azog Falls Before the Gate",
     victoryEpilogue:
       "Dáin Ironfoot slew Azog upon the steps of Moria while Thorin earned the name Oakenshield—breaking the Orcs of the Misty Mountains for generations.",
     defeatTitle: "Repulsed in Dimrill Dale",
     defeatEpilogue:
       "Azog's dark host drove the Seven Houses back toward Mirrormere. Rally the Longbeards and storm the East Gate anew.",
+    shadowVictoryTitle: "Khazad-dûm Remains Dark",
+    shadowVictoryEpilogue:
+      "Azog's Orcs and Trolls broke Durin's Seven Houses across Dimrill Dale, keeping the East Gate barred beneath the Misty Mountains.",
+    shadowDefeatTitle: "The East Gate Breached",
+    shadowDefeatEpilogue:
+      "Longbeard axes and Dáin's Iron Hills host shattered your line before Khazad-dûm. Protect the Gate and focus bows on the heavy Dwarves.",
     bounds: { minX: 112, maxX: 904, minY: 36, maxY: 524 },
     objective: { mode: "assault", label: "Moria East Gate", x: 88, y: 280, radius: 32, maxHp: 260 },
     phase2TriggerSec: 18,
@@ -258,6 +345,9 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         description: "Dwarven throwing-axes and crag stones shatter Orc formations in the zone.",
         banner: "Throwing Axes! Khazâd steel rains before Moria's Gate!",
       },
+    },
+    shadowAbilityOverrides: {
+      horn: { label: "Azog's War-Cry", description: "+35% speed & attack damage for all Moria Orcs for 6s.", banner: "Gundabad and Moria! Tear them from the steps!" },
     },
     startingCompanies: [
       { id: "dwarven-vanguard-1", name: "Dwarven Vanguard I", shortName: "Dwarves I", side: "free", faction: "dwarves", archetype: "infantry", unitProfileId: "dwarf-vanguard", x: 640, y: 205, facing: Math.PI },
@@ -296,12 +386,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Ravenhill & the Valley of Dale",
     briefing:
       "Bolg's Goblin and Warg legions pour down from Mount Gundabad. Hold the Ravenhill spur with Elves of Mirkwood, Men of Dale, and Dáin's Dwarves until Thorin's sally and the Great Eagles turn the tide.",
+    shadowBriefing:
+      "Command Bolg's Goblin and Warg host descending from Mount Gundabad. Swarm the Ravenhill Spur and break the uneasy alliance of Elves, Men, and Dwarves before the Great Eagles arrive.",
     victoryTitle: "The Skies Clear Over Erebor",
     victoryEpilogue:
       "Out of the northern clouds swept the Great Eagles as Beorn and Thorin's sally shattered Bolg's bodyguard, securing Dale and the Lonely Mountain.",
     defeatTitle: "Ravenhill Overrun",
     defeatEpilogue:
       "Wargs and Mountain Goblins broke the spur above Dale. Reunite Elves, Men, and Dwarves to hold the Mountain.",
+    shadowVictoryTitle: "Erebor Falls to the North",
+    shadowVictoryEpilogue:
+      "Bolg's Goblin vanguard and Warg packs overran Ravenhill Spur, claiming the wealth of the Lonely Mountain for Mount Gundabad.",
+    shadowDefeatTitle: "Gundabad Scattered in Dale",
+    shadowDefeatEpilogue:
+      "Thorin's sally and the Great Eagles scattered your northern horde. Flank the Woodland Elves early with Warg Riders.",
     bounds: { minX: 112, maxX: 894, minY: 36, maxY: 524 },
     objective: { mode: "defend", label: "Ravenhill Spur", x: 108, y: 280, radius: 28, maxHp: 280 },
     phase2TriggerSec: 20,
@@ -355,12 +453,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Watchtower Ring of Amon Sûl",
     briefing:
       "Five Black Riders close around the hilltop ruins of Amon Sûl in the dead of night. Keep Aragorn, the Hobbits, and the firebrand circle alive for 45 seconds until the Nazgûl recoil from flame and Elbereth's name.",
+    shadowBriefing:
+      "Lead the Witch-king and the Black Riders up the dark slopes of Amon Sûl. Crush Strider and the Hobbit watch inside the 45-second night window before dawn and firebrands drive you back.",
     victoryTitle: "Driven Back Into the Dark",
     victoryEpilogue:
       "Leaping forward with blazing brands in both hands, Strider drove the Witch-king's company back down the Weather Hills before daybreak.",
     defeatTitle: "Overwhelmed on Amon Sûl",
     defeatEpilogue:
       "The Ringwraiths closed the dell and claimed the Ring before dawn. Keep your firebrands moving and guard the Hobbit watch.",
+    shadowVictoryTitle: "The Ring Reclaimed on Amon Sûl",
+    shadowVictoryEpilogue:
+      "Beneath the pale terror of the Nazgûl, the Ranger fell and the One Ring was borne swiftly eastward toward Barad-dûr.",
+    shadowDefeatTitle: "Repulsed by Flame & Elbereth",
+    shadowDefeatEpilogue:
+      "Strider's firebrands held the dell until dawn broke over the Weather Hills. Converge from both sides and target the torches early.",
     bounds: { minX: 54, maxX: 906, minY: 42, maxY: 518 },
     objective: { mode: "survive", label: "Hold Dell", x: 480, y: 280, radius: 42, surviveSec: 45 },
     phase2TriggerSec: 24,
@@ -375,6 +481,16 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         label: "Firebrand Hail",
         description: "Blazing brands and stone-throws drive back Wraiths inside the targeted circle.",
         banner: "Blazing firebrands rain down across Amon Sûl!",
+      },
+    },
+    shadowAbilityOverrides: {
+      horn: { label: "Fell Screech", description: "+35% speed & attack damage for all Ringwraiths for 6s.", banner: "The Black Breath descends upon Amon Sûl!" },
+    },
+    shadowPowerOverrides: {
+      "arrow-volley": {
+        label: "Morgul Terror",
+        description: "Spectral darts and dread chill strike the defenders inside the stone ring.",
+        banner: "Morgul chill pierces the watch-circle of Amon Sûl!",
       },
     },
     startingCompanies: [
@@ -410,12 +526,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Parth Galen, West Shore of Anduin",
     briefing:
       "Saruman's Uruk-hai strike through the woods of Parth Galen while Frodo and Sam reach the Elven boats. Hold the eastern shore with Boromir, Aragorn, Legolas, and Gimli until the scouts are broken.",
+    shadowBriefing:
+      "Command Lurtz's Uruk-hai raiding pack through the woods of Parth Galen. Break the Fellowship's shore line and smash the Elven boats on the shingle before the Hobbits cross the Anduin.",
     victoryTitle: "The Boats Slip Safely East",
     victoryEpilogue:
       "Though the Fellowship fractured beneath the shadow of Amon Hen, the Uruk-hai were checked long enough for Frodo and Sam to cross the Great River toward Mordor.",
     defeatTitle: "Parth Galen Fallen",
     defeatEpilogue:
       "Lurtz's pack swept down to the shingle and seized the boats. Keep Boromir and Legolas guarding the landing!",
+    shadowVictoryTitle: "The Halflings Taken at Parth Galen",
+    shadowVictoryEpilogue:
+      "Lurtz's Uruk-hai overwhelmed the Fellowship on the western shingle, seizing the Elven boats and turning back toward Isengard with their prize.",
+    shadowDefeatTitle: "Ambushed by the Fellowship",
+    shadowDefeatEpilogue:
+      "Boromir's stand and Legolas's shafts broke the Uruk-hai pack before the shingle. Focus crossbows on Legolas while Uruks tie down Boromir.",
     bounds: { minX: 60, maxX: 842, minY: 36, maxY: 524 },
     objective: { mode: "defend", label: "Anduin Boats", x: 860, y: 285, radius: 30, maxHp: 260 },
     phase2TriggerSec: 18,
@@ -467,12 +591,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Helm's Deep & the Deeping Wall",
     briefing:
       "Through driving storm-rain, ten thousand Uruk-hai storm the Deeping Wall. Hold the breach with Rohirrim defenders and Lórien bowmen until Gandalf and Erkenbrand ride down the coomb at first light.",
+    shadowBriefing:
+      "March Saruman's Uruk-hai host up the Deeping Coomb under storm-dark skies. Shatter the Deeping Wall and break the Rohirrim garrison before Gandalf charges down from the east ridge at dawn.",
     victoryTitle: "First Light on the East",
     victoryEpilogue:
       "At dawn Théoden's horn sounded from the Hornburg as Gandalf and Erkenbrand charged into the valley, driving Saruman's host into the waiting Huorns.",
     defeatTitle: "The Deeping Wall Breached",
     defeatEpilogue:
       "Isengard's berserkers broke through the Hornburg gate before dawn. Brace your infantry along the wall and focus archers on the heavy breachers.",
+    shadowVictoryTitle: "The Hornburg Shattered in Night",
+    shadowVictoryEpilogue:
+      "Isengard's blasting-fire and Uruk-hai pikemen carried the Deeping Wall, ending the line of Rohan's defense inside the Coomb.",
+    shadowDefeatTitle: "Isengard Broken at Dawn",
+    shadowDefeatEpilogue:
+      "Gandalf's dawn charge and the Huorns trapped your army in the Deeping Coomb. Press the Deeping Wall hard with your Uruk Berserkers.",
     bounds: { minX: 112, maxX: 896, minY: 34, maxY: 526 },
     objective: { mode: "defend", label: "Deeping Wall", x: 92, y: 280, radius: 32, maxHp: 320 },
     phase2TriggerSec: 22,
@@ -529,12 +661,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Ring of Isengard & Nan Curunír",
     briefing:
       "Treebeard and the awakened shepherds of Fangorn descend upon Orthanc. Smash Saruman's garrison and breach the Ring of Isengard as the Ents break the dams of the River Isen.",
+    shadowBriefing:
+      "Defend the Ring of Isengard and Saruman's furnaces against Treebeard's enraged Ents and Huorns. Hold the wall and kite the slow giant tree-shepherds with Orthanc's crossbows and Wargs.",
     victoryTitle: "The Furnaces of Orthanc Drowned",
     victoryEpilogue:
       "Torn masonry tumbled into swirling floodwaters as the River Isen flooded the pits of Isengard, trapping Saruman inside black Orthanc.",
     defeatTitle: "Check Before the Ring",
     defeatEpilogue:
       "Saruman's crossbows and fire-pits drove the Ents back toward Fangorn. Lead with Huorn infantry and break the Ring before Orthanc!",
+    shadowVictoryTitle: "Fangorn Checked Before Orthanc",
+    shadowVictoryEpilogue:
+      "Isengard's crossbows, fire-pits, and Warg packs felled the advancing Ents before the Ringwall, keeping Orthanc's forges burning.",
+    shadowDefeatTitle: "Isengard Drowned Beneath the Isen",
+    shadowDefeatEpilogue:
+      "The Ents shattered Orthanc's ringwall and loosed the River Isen into the caverns. Focus archers on Treebeard's heavy Ents and shield the wall.",
     bounds: { minX: 48, maxX: 878, minY: 36, maxY: 524 },
     objective: { mode: "assault", label: "Ring of Isengard", x: 782, y: 280, radius: 38, maxHp: 280 },
     phase2TriggerSec: 18,
@@ -583,12 +723,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Ruined Bridges of the Anduin",
     briefing:
       "Morgul legions cross the River Anduin under cover of darkness. Hold the ruined West Bank for 50 seconds with Faramir's Rangers and Gondor's garrison while covering the retreat toward Minas Tirith.",
+    shadowBriefing:
+      "Lead the Witch-king's river vanguard across the shattered bridges of Osgiliath. Overwhelm Faramir's Rangers and Gondor's West Bank garrison before the 50-second retreat window closes.",
     victoryTitle: "Ordered Retreat to the Causeway",
     victoryEpilogue:
       "Faramir's Rangers bled the vanguard across every broken arch before drawing back in good order toward the Rammas Echor.",
     defeatTitle: "Shattered on the West Bank",
     defeatEpilogue:
       "Morgul rafts and Haradrim bowmen overwhelmed the shattered piers before the garrison could withdraw.",
+    shadowVictoryTitle: "Osgiliath Swept Clean",
+    shadowVictoryEpilogue:
+      "Morgul blades and Haradrim arrows crushed the West Bank garrison in the dark, clearing the Great Road straight to the Pelennor.",
+    shadowDefeatTitle: "Gondor's Retreat Holds",
+    shadowDefeatEpilogue:
+      "Faramir's Rangers slipped back toward the Causeway intact before your siege troll could close. Push across both flanks and burst Faramir with Black Volley.",
     bounds: { minX: 60, maxX: 896, minY: 36, maxY: 524 },
     objective: { mode: "survive", label: "West Bank", x: 220, y: 280, radius: 34, surviveSec: 50 },
     phase2TriggerSec: 25,
@@ -641,12 +789,20 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     theater: "Slag-hills before the Black Gate",
     briefing:
       "Outnumbered before the Teeth of Mordor, hold the Slag-hills for 55 seconds so Sauron's Eye stays fixed upon your banners while Frodo and Sam reach the Cracks of Doom.",
+    shadowBriefing:
+      "Unleash Mordor's hosts from the Teeth of the Black Gate! Annihilate the outnumbered Captains of the West upon the Slag-hills before 55 seconds expire and doom strikes Mount Doom.",
     victoryTitle: "The Ring Perishes in Fire",
     victoryEpilogue:
       "Just as the Nazgûl stooped and Olog-hai pressed the twin rings, Mount Doom thundered—the Black Gate collapsed, the Great Eagles soared south toward Orodruin, and the long peace of King Elessar's reign dawned across Middle-earth.",
     defeatTitle: "The Captains of the West Fall",
     defeatEpilogue:
       "Mordor's endless legions broke the twin hills before Frodo could reach Sammath Naur. Rally Éomer's riders and shield the Rangers!",
+    shadowVictoryTitle: "The Last Host Broken at the Gate",
+    shadowVictoryEpilogue:
+      "Sauron's Olog-hai and Easterlings overran the Slag-hills in overwhelming numbers, extinguishing the final muster of Gondor and Rohan.",
+    shadowDefeatTitle: "Mount Doom Erupts!",
+    shadowDefeatEpilogue:
+      "The Captains of the West bought the Ring-bearer his final hour! Press both rings aggressively with Dark War-Drums and Olog-hai shock before time expires.",
     bounds: { minX: 48, maxX: 850, minY: 36, maxY: 524 },
     objective: { mode: "survive", label: "Slag-hills Stand", x: 265, y: 280, radius: 42, surviveSec: 55 },
     phase2TriggerSec: 26,

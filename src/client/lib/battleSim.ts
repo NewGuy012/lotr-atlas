@@ -112,6 +112,8 @@ export interface BattleHudCompanySnapshot {
 }
 
 export interface BattleHudSnapshot {
+  playerSide: BattleSide;
+  canAttackObjective: boolean;
   phase: BattleState["phase"];
   paused: boolean;
   speed: BattleSpeed;
@@ -124,6 +126,8 @@ export interface BattleHudSnapshot {
   bannerText: string | null;
   freeAliveCount: number;
   shadowAliveCount: number;
+  playerAliveCount: number;
+  enemyAliveCount: number;
   selectedCount: number;
   selectedStance: BattleStance | "mixed" | null;
   primarySelectedCompany: BattleHudCompanySnapshot | null;
@@ -133,6 +137,17 @@ export interface BattleHudSnapshot {
   stats: BattleState["stats"];
 }
 
+export function getEnemySide(side: BattleSide): BattleSide {
+  return side === "free" ? "shadow" : "free";
+}
+
+export function canSideAttackObjective(scenario: BattleScenario, side: BattleSide): boolean {
+  return (
+    (side === "free" && scenario.objective.mode === "assault") ||
+    (side === "shadow" && scenario.objective.mode === "defend")
+  );
+}
+
 function clampToBounds(pt: Point, bounds: BattleScenario["bounds"], margin = 0): Point {
   return {
     x: clamp(pt.x, bounds.minX + margin, bounds.maxX - margin),
@@ -140,12 +155,12 @@ function clampToBounds(pt: Point, bounds: BattleScenario["bounds"], margin = 0):
   };
 }
 
-function getSelectedFreeCompanies(state: BattleState): BattleCompany[] {
-  return state.companies.filter((c) => c.side === "free" && c.hp > 0 && c.selected);
+function getSelectedPlayerCompanies(state: BattleState): BattleCompany[] {
+  return state.companies.filter((c) => c.side === state.playerSide && c.hp > 0 && c.selected);
 }
 
 export function hasSelectedPlayerCompanies(state: BattleState): boolean {
-  return state.companies.some((c) => c.side === "free" && c.hp > 0 && c.selected);
+  return state.companies.some((c) => c.side === state.playerSide && c.hp > 0 && c.selected);
 }
 
 function syncSoldiersFromHp(company: BattleCompany): number {
@@ -216,7 +231,7 @@ export function resolveSpawnStats(spawn: BattleCompanySpawn) {
   };
 }
 
-function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
+function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): BattleCompany {
   const { stats, profile, maxHp, maxSoldiers, isHero } = resolveSpawnStats(spawn);
 
   return {
@@ -240,7 +255,7 @@ function spawnCompany(spawn: BattleCompanySpawn): BattleCompany {
     radius: stats.radius,
     selected: false,
     order:
-      spawn.side === "free" && spawn.initialTarget
+      spawn.side === playerSide && spawn.initialTarget
         ? { kind: "move", target: spawn.initialTarget }
         : { kind: "hold" },
     cooldownTimer: 0.2,
@@ -270,16 +285,20 @@ function pushFx(
   });
 }
 
-export function createBattleState(scenario: BattleScenario): BattleState {
-  const companies = scenario.startingCompanies.map(spawnCompany);
-  const firstFree = companies.find((c) => c.side === "free");
-  if (firstFree) firstFree.selected = true;
+export function createBattleState(
+  scenario: BattleScenario,
+  playerSide: BattleSide = "free",
+): BattleState {
+  const companies = scenario.startingCompanies.map((spawn) => spawnCompany(spawn, playerSide));
+  const firstPlayer = companies.find((c) => c.side === playerSide);
+  if (firstPlayer) firstPlayer.selected = true;
   const objectiveMaxHp =
     scenario.objective.mode === "survive"
       ? (scenario.objective.surviveSec ?? 45)
       : (scenario.objective.maxHp ?? 300);
 
   return {
+    playerSide,
     phase: "briefing",
     paused: false,
     speed: 1,
@@ -292,8 +311,8 @@ export function createBattleState(scenario: BattleScenario): BattleState {
     companies,
     projectiles: [],
     effects: [],
-    abilities: createInitialAbilities(scenario),
-    powers: createInitialPowers(scenario),
+    abilities: createInitialAbilities(scenario, playerSide),
+    powers: createInitialPowers(scenario, playerSide),
     stats: {
       freeKilledSoldiers: 0,
       shadowKilledSoldiers: 0,
@@ -347,14 +366,14 @@ function applyCompanySelection(state: BattleState, target: BattleCompany, additi
     return;
   }
   for (const c of state.companies) {
-    if (c.side === "free") c.selected = c.id === target.id;
+    if (c.side === state.playerSide) c.selected = c.id === target.id;
   }
 }
 
 export function selectCompaniesAtPoint(state: BattleState, pt: Point, additive = false): boolean {
-  const hit = findCompanyAtPoint(state, pt, "free", 11);
+  const hit = findCompanyAtPoint(state, pt, state.playerSide, 11);
   if (!hit) {
-    if (!additive) clearSelection(state, "free");
+    if (!additive) clearSelection(state, state.playerSide);
     return false;
   }
   applyCompanySelection(state, hit, additive);
@@ -373,7 +392,7 @@ export function selectCompaniesInRect(
 
   let count = 0;
   for (const c of state.companies) {
-    if (c.side !== "free" || c.hp <= 0) {
+    if (c.side !== state.playerSide || c.hp <= 0) {
       if (!additive) c.selected = false;
       continue;
     }
@@ -393,13 +412,15 @@ export function selectCompaniesInRect(
 }
 
 export function selectCompanyById(state: BattleState, companyId: string, additive = false): void {
-  const target = state.companies.find((c) => c.id === companyId && c.side === "free" && c.hp > 0);
+  const target = state.companies.find(
+    (c) => c.id === companyId && c.side === state.playerSide && c.hp > 0,
+  );
   if (target) applyCompanySelection(state, target, additive);
 }
 
 export function selectAllPlayerCompanies(state: BattleState): void {
   for (const c of state.companies) {
-    if (c.side === "free" && c.hp > 0) c.selected = true;
+    if (c.side === state.playerSide && c.hp > 0) c.selected = true;
   }
 }
 
@@ -414,7 +435,7 @@ export function issueMoveOrder(
   targetPoint: Point,
   scenario: BattleScenario,
 ): boolean {
-  const selected = getSelectedFreeCompanies(state);
+  const selected = getSelectedPlayerCompanies(state);
   if (selected.length === 0) return false;
 
   const clampedTarget = clampToBounds(targetPoint, scenario.bounds, 12);
@@ -439,17 +460,25 @@ export function issueMoveOrder(
     });
   }
 
-  pushFx(state, "ripple", clampedTarget.x, clampedTarget.y, 0.55, "#b68627");
+  pushFx(
+    state,
+    "ripple",
+    clampedTarget.x,
+    clampedTarget.y,
+    0.55,
+    state.playerSide === "shadow" ? "#c95b42" : "#b68627",
+  );
   return true;
 }
 
 export function issueAttackOrder(state: BattleState, enemyCompanyId: string): boolean {
+  const enemySide = getEnemySide(state.playerSide);
   const enemy = state.companies.find(
-    (c) => c.id === enemyCompanyId && c.side === "shadow" && c.hp > 0,
+    (c) => c.id === enemyCompanyId && c.side === enemySide && c.hp > 0,
   );
   if (!enemy) return false;
 
-  const selected = getSelectedFreeCompanies(state);
+  const selected = getSelectedPlayerCompanies(state);
   if (selected.length === 0) return false;
 
   for (const company of selected) {
@@ -460,8 +489,8 @@ export function issueAttackOrder(state: BattleState, enemyCompanyId: string): bo
 }
 
 export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleScenario): boolean {
-  if (scenario.objective.mode !== "assault" || state.objectiveHp <= 0) return false;
-  const selected = getSelectedFreeCompanies(state);
+  if (!canSideAttackObjective(scenario, state.playerSide) || state.objectiveHp <= 0) return false;
+  const selected = getSelectedPlayerCompanies(state);
   if (selected.length === 0) return false;
 
   for (const company of selected) {
@@ -473,7 +502,7 @@ export function issueAttackObjectiveOrder(state: BattleState, scenario: BattleSc
 
 export function setSelectedStance(state: BattleState, stance: BattleStance): boolean {
   if (state.phase !== "playing") return false;
-  const selected = getSelectedFreeCompanies(state);
+  const selected = getSelectedPlayerCompanies(state);
   if (selected.length === 0) return false;
 
   const rippleColor =
@@ -492,9 +521,10 @@ export function findBestPowerTarget(
 ): Point {
   const power = state.powers[powerId];
   const radius = power?.radius ?? 90;
+  const enemySide = getEnemySide(state.playerSide);
 
   if (powerId === "heal-ring") {
-    const allies = state.companies.filter((c) => c.side === "free" && c.hp > 0);
+    const allies = state.companies.filter((c) => c.side === state.playerSide && c.hp > 0);
     if (allies.length === 0) return { x: scenario.objective.x, y: scenario.objective.y };
     const wounded = allies.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
     if (wounded[0] && wounded[0].hp < wounded[0].maxHp) {
@@ -506,9 +536,9 @@ export function findBestPowerTarget(
     };
   }
 
-  const enemies = state.companies.filter((c) => c.side === "shadow" && c.hp > 0);
+  const enemies = state.companies.filter((c) => c.side === enemySide && c.hp > 0);
   if (enemies.length === 0) {
-    return scenario.objective.mode === "assault"
+    return canSideAttackObjective(scenario, state.playerSide)
       ? { x: scenario.objective.x, y: scenario.objective.y }
       : { x: 480, y: 280 };
   }
@@ -540,31 +570,57 @@ export function castBattlePower(
   const power = state.powers[powerId];
   if (!power || power.cooldownRemainingSec > 0) return false;
 
+  const enemySide = getEnemySide(state.playerSide);
   const pt = clampToBounds(targetPoint, scenario.bounds, 0);
   power.cooldownRemainingSec = power.cooldownSec;
   state.bannerText = power.banner;
   state.bannerTimerSec = 3.4;
 
   if (powerId === "heal-ring") {
-    pushFx(state, "heal-ring", pt.x, pt.y, 1.15, "#78d958", power.radius);
+    pushFx(
+      state,
+      "heal-ring",
+      pt.x,
+      pt.y,
+      1.15,
+      state.playerSide === "shadow" ? "#e56e52" : "#78d958",
+      power.radius,
+    );
     for (const company of state.companies) {
-      if (company.side !== "free" || company.hp <= 0) continue;
+      if (company.side !== state.playerSide || company.hp <= 0) continue;
       const dist = Math.hypot(company.x - pt.x, company.y - pt.y);
       if (dist <= power.radius + company.radius * 0.4) {
         company.hp = Math.min(company.maxHp, company.hp + company.maxHp * 0.42);
         syncSoldiersFromHp(company);
-        pushFx(state, "spawn", company.x, company.y, 0.7, "#8be66b");
+        pushFx(
+          state,
+          "spawn",
+          company.x,
+          company.y,
+          0.7,
+          state.playerSide === "shadow" ? "#e56e52" : "#8be66b",
+        );
       }
     }
   } else {
-    pushFx(state, "volley-rain", pt.x, pt.y, 0.95, "#e4ba59", power.radius);
+    pushFx(
+      state,
+      "volley-rain",
+      pt.x,
+      pt.y,
+      0.95,
+      state.playerSide === "shadow" ? "#cf4032" : "#e4ba59",
+      power.radius,
+    );
 
-    const originX = scenario.objective.x <= 480 ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
+    const originOnLeft =
+      state.playerSide === "free" ? scenario.objective.x <= 480 : scenario.objective.x > 480;
+    const originX = originOnLeft ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
       const spread = (i % 2 === 0 ? 0.35 : 0.62) * power.radius;
       state.projectiles.push({
-        side: "free",
+        side: state.playerSide,
         startX: originX,
         startY: Math.max(24, pt.y - 110 + (i - 2.5) * 18),
         targetX: pt.x + Math.cos(ang) * spread,
@@ -578,16 +634,23 @@ export function castBattlePower(
     }
 
     for (const enemy of state.companies) {
-      if (enemy.side !== "shadow" || enemy.hp <= 0) continue;
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
       const dist = Math.hypot(enemy.x - pt.x, enemy.y - pt.y);
       if (dist <= power.radius + enemy.radius * 0.45) {
         applyDamageToCompany(state, enemy, 72, "archers");
-        pushFx(state, "clash", enemy.x, enemy.y, 0.3, "#e4ba59");
+        pushFx(
+          state,
+          "clash",
+          enemy.x,
+          enemy.y,
+          0.3,
+          state.playerSide === "shadow" ? "#cf4032" : "#e4ba59",
+        );
       }
     }
 
     if (
-      scenario.objective.mode === "assault" &&
+      canSideAttackObjective(scenario, state.playerSide) &&
       state.objectiveHp > 0 &&
       Math.hypot(scenario.objective.x - pt.x, scenario.objective.y - pt.y) <=
         power.radius + scenario.objective.radius
@@ -611,12 +674,31 @@ export function activateBattleAbility(state: BattleState, abilityId: BattleAbili
 
   if (abilityId === "horn") {
     const anchor =
-      state.companies.find((c) => c.side === "free" && c.hp > 0 && c.faction === "rohan") ??
-      state.companies.find((c) => c.side === "free" && c.hp > 0);
-    if (anchor) pushFx(state, "horn-wave", anchor.x, anchor.y, 1.0, "#e4ba59");
+      state.companies.find(
+        (c) => c.side === state.playerSide && c.hp > 0 && (c.faction === "rohan" || c.isHero),
+      ) ?? state.companies.find((c) => c.side === state.playerSide && c.hp > 0);
+    if (anchor) {
+      pushFx(
+        state,
+        "horn-wave",
+        anchor.x,
+        anchor.y,
+        1.0,
+        state.playerSide === "shadow" ? "#d94f3d" : "#e4ba59",
+      );
+    }
   } else {
     for (const c of state.companies) {
-      if (c.side === "free" && c.hp > 0) pushFx(state, "spawn", c.x, c.y, 0.6, "#3a6585");
+      if (c.side === state.playerSide && c.hp > 0) {
+        pushFx(
+          state,
+          "spawn",
+          c.x,
+          c.y,
+          0.6,
+          state.playerSide === "shadow" ? "#9c2820" : "#3a6585",
+        );
+      }
     }
   }
   return true;
@@ -631,7 +713,7 @@ function applyDamageToCompany(
   if (target.hp <= 0) return;
 
   let multiplier = getArchetypeMultiplier(attackerArchetype, target.archetype);
-  if (target.side === "free") {
+  if (target.side === state.playerSide) {
     multiplier *= STANCE_MODIFIERS[target.stance].damageTakenMult;
     if (state.abilities["shield-wall"].activeRemainingSec > 0) {
       multiplier *= target.archetype === "infantry" ? 0.55 : 0.75;
@@ -689,8 +771,9 @@ function findNearestEnemy(
 function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): void {
   if (state.phase2Triggered) return;
   const byTime = state.elapsedSec >= scenario.phase2TriggerSec;
-  const byKill =
-    state.elapsedSec >= scenario.phase2EarlyKillSec && state.stats.shadowCompaniesRouted >= 1;
+  const enemyRoutedCount =
+    state.playerSide === "free" ? state.stats.shadowCompaniesRouted : state.stats.freeCompaniesLost;
+  const byKill = state.elapsedSec >= scenario.phase2EarlyKillSec && enemyRoutedCount >= 1;
   if (!byTime && !byKill) return;
 
   state.phase2Triggered = true;
@@ -698,7 +781,7 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
   state.bannerTimerSec = 5.0;
 
   for (const spawn of scenario.phase2Companies) {
-    const company = spawnCompany(spawn);
+    const company = spawnCompany(spawn, state.playerSide);
     state.companies.push(company);
     pushFx(
       state,
@@ -714,7 +797,7 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
 function computeAttackDamage(state: BattleState, attacker: BattleCompany): number {
   const stats = ARCHETYPE_STATS[attacker.archetype];
   let damage = stats.attackDamage * (0.55 + 0.45 * (attacker.hp / attacker.maxHp));
-  if (attacker.side === "free") {
+  if (attacker.side === state.playerSide) {
     damage *= STANCE_MODIFIERS[attacker.stance].attackMult;
     if (state.abilities.horn.activeRemainingSec > 0) damage *= 1.35;
   }
@@ -848,7 +931,7 @@ export function stepBattleState(
 
     const stats = ARCHETYPE_STATS[company.archetype];
     let speed = stats.speed;
-    if (company.side === "free") {
+    if (company.side === state.playerSide) {
       speed *= STANCE_MODIFIERS[company.stance].speedMult;
       if (state.abilities.horn.activeRemainingSec > 0) speed *= 1.35;
       if (state.abilities["shield-wall"].activeRemainingSec > 0) speed *= 0.75;
@@ -858,8 +941,9 @@ export function stepBattleState(
     let attackTarget: BattleCompany | null = null;
     let attackObjective = false;
     const distToObj = Math.hypot(obj.x - company.x, obj.y - company.y);
+    const companyAttacksObjective = canSideAttackObjective(scenario, company.side);
 
-    if (company.side === "free") {
+    if (company.side === state.playerSide) {
       if (company.order.kind === "move") {
         if (Math.hypot(company.order.target.x - company.x, company.order.target.y - company.y) <= 7) {
           company.order = { kind: "hold" };
@@ -880,7 +964,7 @@ export function stepBattleState(
           }
         }
       } else if (company.order.kind === "attack-objective") {
-        if (obj.mode === "assault" && state.objectiveHp > 0) attackObjective = true;
+        if (companyAttacksObjective && state.objectiveHp > 0) attackObjective = true;
         else company.order = { kind: "hold" };
       }
 
@@ -892,7 +976,7 @@ export function stepBattleState(
         attackTarget = findNearestEnemy(state, company, range);
         if (
           !attackTarget &&
-          obj.mode === "assault" &&
+          companyAttacksObjective &&
           state.objectiveHp > 0 &&
           distToObj <= stats.attackRange + obj.radius + (stats.isRanged ? 15 : 35)
         ) {
@@ -900,15 +984,16 @@ export function stepBattleState(
         }
       }
     } else {
+      const searchGlobal =
+        (company.side === "shadow" && obj.mode === "survive") ||
+        (state.phase2Triggered && !companyAttacksObjective && obj.mode !== "survive");
       const nearestPlayer = findNearestEnemy(
         state,
         company,
-        obj.mode === "survive" || (obj.mode === "assault" && state.phase2Triggered)
-          ? Infinity
-          : stats.aggroRange,
+        searchGlobal ? Infinity : stats.aggroRange,
       );
 
-      if (obj.mode === "defend") {
+      if (companyAttacksObjective) {
         if (stats.isRanged) {
           if (nearestPlayer) attackTarget = nearestPlayer;
           else if (distToObj <= stats.attackRange + obj.radius) attackObjective = true;
@@ -1005,25 +1090,40 @@ export function stepBattleState(
   const freeAlive = state.companies.some((c) => c.side === "free" && c.hp > 0);
   const shadowAlive = state.companies.some((c) => c.side === "shadow" && c.hp > 0);
 
-  if (!freeAlive || (obj.mode === "defend" && state.objectiveHp <= 0)) {
-    state.phase = "defeat";
-    state.paused = false;
-    state.bannerText = null;
-  } else if (
-    (state.phase2Triggered && !shadowAlive) ||
-    ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)
-  ) {
-    state.phase = "victory";
-    state.paused = false;
-    state.bannerText = null;
+  if (state.playerSide === "free") {
+    if (!freeAlive || (obj.mode === "defend" && state.objectiveHp <= 0)) {
+      state.phase = "defeat";
+      state.paused = false;
+      state.bannerText = null;
+    } else if (
+      (state.phase2Triggered && !shadowAlive) ||
+      ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)
+    ) {
+      state.phase = "victory";
+      state.paused = false;
+      state.bannerText = null;
+    }
+  } else {
+    if (!shadowAlive || ((obj.mode === "assault" || obj.mode === "survive") && state.objectiveHp <= 0)) {
+      state.phase = "defeat";
+      state.paused = false;
+      state.bannerText = null;
+    } else if (
+      (obj.mode === "defend" && state.objectiveHp <= 0) ||
+      ((obj.mode === "survive" || state.phase2Triggered) && !freeAlive)
+    ) {
+      state.phase = "victory";
+      state.paused = false;
+      state.bannerText = null;
+    }
   }
 
   return state;
 }
 
-function toCompanySnapshot(c: BattleCompany): BattleHudCompanySnapshot {
+function toCompanySnapshot(c: BattleCompany, playerSide: BattleSide): BattleHudCompanySnapshot {
   const stats = ARCHETYPE_STATS[c.archetype];
-  const stanceMod = c.side === "free" ? STANCE_MODIFIERS[c.stance] : STANCE_MODIFIERS.battle;
+  const stanceMod = c.side === playerSide ? STANCE_MODIFIERS[c.stance] : STANCE_MODIFIERS.battle;
   return {
     id: c.id,
     name: c.name,
@@ -1053,14 +1153,17 @@ export function extractCompanySnapshot(
 ): BattleHudCompanySnapshot | null {
   if (!companyId) return null;
   const company = state.companies.find((c) => c.id === companyId && c.hp > 0);
-  return company ? toCompanySnapshot(company) : null;
+  return company ? toCompanySnapshot(company, state.playerSide) : null;
 }
 
 export function extractBattleHud(state: BattleState, scenario: BattleScenario): BattleHudSnapshot {
   const freeCompanies = state.companies.filter((c) => c.side === "free");
   const shadowCompanies = state.companies.filter((c) => c.side === "shadow");
-  const playerSnapshots = freeCompanies.map(toCompanySnapshot);
+  const playerSideCompanies = state.playerSide === "free" ? freeCompanies : shadowCompanies;
+  const playerSnapshots = playerSideCompanies.map((c) => toCompanySnapshot(c, state.playerSide));
   const selectedAlive = playerSnapshots.filter((c) => c.alive && c.selected);
+  const freeAliveCount = freeCompanies.filter((c) => c.hp > 0).length;
+  const shadowAliveCount = shadowCompanies.filter((c) => c.hp > 0).length;
 
   let selectedStance: BattleStance | "mixed" | null = null;
   if (selectedAlive.length > 0) {
@@ -1072,6 +1175,8 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     selectedAlive.find((c) => c.isHero) ?? selectedAlive[0] ?? null;
 
   return {
+    playerSide: state.playerSide,
+    canAttackObjective: canSideAttackObjective(scenario, state.playerSide),
     phase: state.phase,
     paused: state.paused,
     speed: state.speed,
@@ -1082,8 +1187,10 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     objectiveMaxHp: state.objectiveMaxHp,
     phase2Triggered: state.phase2Triggered,
     bannerText: state.bannerText,
-    freeAliveCount: freeCompanies.filter((c) => c.hp > 0).length,
-    shadowAliveCount: shadowCompanies.filter((c) => c.hp > 0).length,
+    freeAliveCount,
+    shadowAliveCount,
+    playerAliveCount: state.playerSide === "free" ? freeAliveCount : shadowAliveCount,
+    enemyAliveCount: state.playerSide === "free" ? shadowAliveCount : freeAliveCount,
     selectedCount: selectedAlive.length,
     selectedStance,
     primarySelectedCompany,
