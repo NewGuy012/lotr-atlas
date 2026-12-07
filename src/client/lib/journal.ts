@@ -156,7 +156,7 @@ export function addUniqueId<T extends string>(list: readonly T[], value: T): T[]
   return list.includes(value) ? (list as T[]) : [...list, value];
 }
 
-export interface EvaluatedRedBookStamp {
+interface EvaluatedRedBookStamp {
   spec: RedBookStampSpec;
   current: number;
   target: number;
@@ -181,7 +181,7 @@ export interface RedBookEvaluation {
   };
 }
 
-export interface RedBookEvalExtras {
+interface RedBookEvalExtras {
   solvedRiddles: ReadonlySet<RiddlePuzzleId>;
   unlockedEndings: ReadonlySet<string>;
 }

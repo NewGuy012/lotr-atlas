@@ -1,6 +1,6 @@
 import type { AtlasToast, MapAtmosphere } from "./types.ts";
 
-export interface AtmospherePresetSpec {
+interface AtmospherePresetSpec {
   id: MapAtmosphere;
   label: string;
   shortLabel: string;
@@ -64,7 +64,7 @@ export const ATMOSPHERE_BY_ID = new Map<MapAtmosphere, AtmospherePresetSpec>(
 
 export const ATMOSPHERE_IDS = new Set<string>(ATMOSPHERE_PRESETS.map((p) => p.id));
 
-export interface AtmosphereMote {
+interface AtmosphereMote {
   x: number;
   y: number;
   r: number;

@@ -75,11 +75,6 @@ export interface Battle {
   characterIds: string[];
 }
 
-export interface RoutePartyTag {
-  name: string;
-  side?: "free" | "shadow";
-}
-
 export interface RouteStop {
   title: string;
   date: string;
@@ -87,7 +82,6 @@ export interface RouteStop {
   locationId?: string;
   chapter: string;
   note: string;
-  parties?: RoutePartyTag[];
 }
 
 export interface JourneyRoute {
@@ -104,9 +98,9 @@ export interface JourneyRoute {
 export type EntityKind = "location" | "character" | "battle";
 export type CodexTab = "locations" | "characters" | "battles" | "routes" | "ages";
 
-export type AgeId = "second-age" | "third-age" | "fourth-age";
+type AgeId = "second-age" | "third-age" | "fourth-age";
 
-export interface AgePartyEntry {
+interface AgePartyEntry {
   realm: string;
   leaders: string;
   role: string;
@@ -123,8 +117,7 @@ export interface AgeChronicle {
   transitionNote: string;
   parties?: AgePartyEntry[];
   routeId?: string;
-  timelineEraId?: TimelineEraId;
-  actionKind: "route" | "timeline";
+  timelineEraId: TimelineEraId;
   actionLabel: string;
   highlightLocationIds: string[];
   illustrationKind: EntityKind;

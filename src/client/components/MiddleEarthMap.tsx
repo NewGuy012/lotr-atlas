@@ -31,7 +31,7 @@ import {
 } from "../data/topography.ts";
 import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
-import { BATTLES, FACTION_META, LOCATIONS } from "../data/lore.ts";
+import { BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
 import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
@@ -64,6 +64,10 @@ import {
 import { WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
 type LabelSide = "top" | "bottom" | "left" | "right";
+
+const BARAD_DUR_COORDS = LOCATION_BY_ID.get("barad-dur")!.coords;
+const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
+const EYE_ORIGIN: Point = { x: BARAD_DUR_COORDS.x, y: BARAD_DUR_COORDS.y - 20 };
 
 const LABEL_SIDE: Record<string, LabelSide> = {
   "grey-havens": "left",
@@ -749,7 +753,6 @@ export function MiddleEarthMap({
     lastPointerClientRef.current = null;
   };
 
-  const eyeOrigin = { x: 1236, y: 702 };
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
 
   return (
@@ -1122,8 +1125,8 @@ export function MiddleEarthMap({
           {/* Synchronized Timeline World Mood: Dawnless Day Shadow & Golden Dawn */}
           {timelineSnapshot && timelineSnapshot.shadowSpread > 0 && (
             <circle
-              cx="1236"
-              cy="722"
+              cx={BARAD_DUR_COORDS.x}
+              cy={BARAD_DUR_COORDS.y}
               r={130 + timelineSnapshot.shadowSpread * 640}
               fill="url(#shadow-storm)"
               fillOpacity={0.22 + timelineSnapshot.shadowSpread * 0.44}
@@ -1157,8 +1160,8 @@ export function MiddleEarthMap({
                     className="ambient-mist"
                   />
                   <circle
-                    cx="1185"
-                    cy="736"
+                    cx={MOUNT_DOOM_COORDS.x}
+                    cy={MOUNT_DOOM_COORDS.y}
                     r={activeEggs.volcano ? 42 : 26}
                     fill="url(#ember-glow)"
                     className="mount-doom-ember"
@@ -1274,7 +1277,7 @@ export function MiddleEarthMap({
 
             {/* Mount Doom Interactive Caldera Trigger & Eruption Particles */}
             <g
-              transform={`translate(1185 736) scale(${pinScale})`}
+              transform={`translate(${MOUNT_DOOM_COORDS.x} ${MOUNT_DOOM_COORDS.y}) scale(${pinScale})`}
               className={`easter-egg-btn volcano-caldera ${activeEggs.volcano ? "is-erupting" : ""}`}
               {...svgTriggerProps("Stir the fires of Mount Doom", () => onTriggerEgg("volcano"))}
             >
@@ -1475,7 +1478,7 @@ export function MiddleEarthMap({
           {/* One Ring Wraith-World Layer: Eye of Sauron & Closing Nazgûl Pursuit */}
           {isRing && (
             <WraithWorldLayer
-              eyeOrigin={eyeOrigin}
+              eyeOrigin={EYE_ORIGIN}
               eyeTarget={eyeTarget}
               pinScale={pinScale}
               onThreatChange={setIsWraithClose}
@@ -2058,13 +2061,7 @@ export function MiddleEarthMap({
               MIDDLE-EARTH
             </text>
             <text x="128" y="48" textAnchor="middle" className="cartouche-sub">
-              {timelineSnapshot
-                ? timelineSnapshot.cartoucheLabel
-                : activeRoute?.id === "route-last-alliance"
-                  ? "SECOND AGE PROLOGUE · SA 3430–3441"
-                  : activeRoute?.id === "route-kings-peace"
-                    ? "FOURTH AGE TRANSITION · TA 3019–FA 120"
-                    : "THE THIRD AGE · TA 2799–3021"}
+              {timelineSnapshot ? timelineSnapshot.cartoucheLabel : "THE THIRD AGE · TA 2799–3021"}
             </text>
             <text x="128" y="61" textAnchor="middle" className="cartouche-meta">
               Westmarch Atlas &amp; Chronicles
@@ -2137,7 +2134,7 @@ export function MiddleEarthMap({
           ) : (
             <svg
               className="map-atmosphere-svg"
-              viewBox="0 0 1600 1100"
+              viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
               preserveAspectRatio="xMidYMid slice"
             >
               {ATMOSPHERE_MOTES.map((mote, idx) => (

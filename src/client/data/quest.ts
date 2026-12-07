@@ -1,3 +1,4 @@
+import { clamp } from "../lib/camera.ts";
 import type {
   QuestCampaignId,
   QuestCampaignMeta,
@@ -37,11 +38,10 @@ export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
 };
 
 function clampQuestStats(stats: QuestStats): QuestStats {
-  const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
   return {
-    hope: clampPct(stats.hope),
-    stealth: clampPct(stats.stealth),
-    shadow: clampPct(stats.shadow),
+    hope: clamp(Math.round(stats.hope), 0, 100),
+    stealth: clamp(Math.round(stats.stealth), 0, 100),
+    shadow: clamp(Math.round(stats.shadow), 0, 100),
   };
 }
 

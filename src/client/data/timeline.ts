@@ -1,3 +1,4 @@
+import { clamp } from "../lib/camera.ts";
 import type {
   TimelineBattlePeak,
   TimelineEraConfig,
@@ -6,10 +7,6 @@ import type {
   TimelineTrack,
 } from "./types.ts";
 
-function clampUnit(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
-
 /**
  * Shire-calendar day offsets from Sep 23, T.A. 3018 (Day 0) through Mar 26, T.A. 3019 (Day 183).
  * Months use 30 days each (matching Appendix D & lore.ts dates including Feb 29, 3019).
@@ -17,7 +14,7 @@ function clampUnit(value: number, min: number, max: number): number {
 export const TIMELINE_START_DAY = 0;
 export const TIMELINE_MAX_DAY = 183;
 
-export const TIMELINE_MONTH_SEGMENTS = [
+const TIMELINE_MONTH_SEGMENTS = [
   { month: "Sep", year: 3018, startDay: 0, firstDayOfMonth: 23, length: 8 }, // Sep 23–30 (0..7)
   { month: "Oct", year: 3018, startDay: 8, firstDayOfMonth: 1, length: 30 }, // Oct 1–30 (8..37)
   { month: "Nov", year: 3018, startDay: 38, firstDayOfMonth: 1, length: 30 }, // Nov 1–30 (38..67)
@@ -125,7 +122,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   },
 ];
 
-export const TIMELINE_BATTLE_PEAKS: Array<{
+const TIMELINE_BATTLE_PEAKS: Array<{
   battleId: string;
   name: string;
   coords: { x: number; y: number };
@@ -295,7 +292,7 @@ export const TIMELINE_TRACKS: TimelineTrack[] = [
 
 const LAST_ALLIANCE_MAX_DAY = 120;
 
-export const LAST_ALLIANCE_MILESTONES: TimelineMilestone[] = [
+const LAST_ALLIANCE_MILESTONES: TimelineMilestone[] = [
   {
     day: 0,
     label: "S.A. 3429",
@@ -381,7 +378,7 @@ export const LAST_ALLIANCE_MILESTONES: TimelineMilestone[] = [
   },
 ];
 
-export const LAST_ALLIANCE_BATTLE_PEAKS: TimelineBattlePeak[] = [
+const LAST_ALLIANCE_BATTLE_PEAKS: TimelineBattlePeak[] = [
   {
     battleId: "battle-last-alliance",
     name: "Battle of Dagorlad",
@@ -391,7 +388,7 @@ export const LAST_ALLIANCE_BATTLE_PEAKS: TimelineBattlePeak[] = [
   },
 ];
 
-export const LAST_ALLIANCE_TRACKS: TimelineTrack[] = [
+const LAST_ALLIANCE_TRACKS: TimelineTrack[] = [
   {
     id: "high-elves",
     name: "High Elves of Lindon & Imladris",
@@ -553,7 +550,7 @@ const LAST_ALLIANCE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
 ];
 
 function formatLastAllianceDate(day: number): string {
-  const clamped = clampUnit(day, 0, LAST_ALLIANCE_MAX_DAY);
+  const clamped = clamp(day, 0, LAST_ALLIANCE_MAX_DAY);
   return (
     LAST_ALLIANCE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ?? "S.A. 3441"
   );
@@ -561,7 +558,7 @@ function formatLastAllianceDate(day: number): string {
 
 const KINGS_PEACE_MAX_DAY = 120;
 
-export const KINGS_PEACE_MILESTONES: TimelineMilestone[] = [
+const KINGS_PEACE_MILESTONES: TimelineMilestone[] = [
   {
     day: 0,
     label: "May–Jul 3019",
@@ -636,7 +633,7 @@ export const KINGS_PEACE_MILESTONES: TimelineMilestone[] = [
   },
 ];
 
-export const KINGS_PEACE_TRACKS: TimelineTrack[] = [
+const KINGS_PEACE_TRACKS: TimelineTrack[] = [
   {
     id: "elessar-arwen",
     name: "King Elessar & Arwen",
@@ -771,7 +768,7 @@ const KINGS_PEACE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
 ];
 
 function formatKingsPeaceDate(day: number): string {
-  const clamped = clampUnit(day, 0, KINGS_PEACE_MAX_DAY);
+  const clamped = clamp(day, 0, KINGS_PEACE_MAX_DAY);
   return (
     KINGS_PEACE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ?? "F.A. 120"
   );
@@ -805,7 +802,7 @@ const WAR_HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text:
 ];
 
 export function formatWarOfTheRingDay(day: number): string {
-  const whole = Math.round(clampUnit(day, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
+  const whole = Math.round(clamp(day, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
   for (const seg of TIMELINE_MONTH_SEGMENTS) {
     if (whole >= seg.startDay && whole < seg.startDay + seg.length) {
       const dom = seg.firstDayOfMonth + (whole - seg.startDay);
@@ -838,11 +835,11 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
     evaluateAtmosphere: (day) => {
       let shadowSpread = 0;
       if (day >= 68 && day < 116) {
-        shadowSpread = clampUnit((day - 68) / 14, 0.25, 0.72);
+        shadowSpread = clamp((day - 68) / 14, 0.25, 0.72);
       } else if (day >= 116 && day < 119) {
-        shadowSpread = clampUnit((1 - (day - 116) / 3) * 0.72, 0, 0.72);
+        shadowSpread = clamp((1 - (day - 116) / 3) * 0.72, 0, 0.72);
       }
-      const dawnRadiance = day >= 117.5 ? clampUnit((day - 117.5) / 2.5, 0, 0.55) : 0;
+      const dawnRadiance = day >= 117.5 ? clamp((day - 117.5) / 2.5, 0, 0.55) : 0;
       return {
         shadowSpread,
         dawnRadiance,
@@ -872,16 +869,16 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
     evaluateAtmosphere: (day) => {
       let shadowSpread = 0;
       if (day >= 166.5 && day < 182) {
-        shadowSpread = clampUnit((day - 166.5) / 10, 0, 1);
+        shadowSpread = clamp((day - 166.5) / 10, 0, 1);
       } else if (day >= 182 && day < 182.35) {
-        shadowSpread = clampUnit(1 - (day - 182) / 0.35, 0, 1);
+        shadowSpread = clamp(1 - (day - 182) / 0.35, 0, 1);
       }
       return {
         shadowSpread,
-        dawnRadiance: day >= 182 ? clampUnit((day - 182) / 0.85, 0, 1) : 0,
+        dawnRadiance: day >= 182 ? clamp((day - 182) / 0.85, 0, 1) : 0,
         beaconWaveProgress:
-          day >= 163.8 && day <= 167.2 ? clampUnit((day - 163.8) / 2.2, 0, 1) : 0,
-        eagleFlightProgress: day >= 182 ? clampUnit((day - 182) / 1.0, 0, 1) : 0,
+          day >= 163.8 && day <= 167.2 ? clamp((day - 163.8) / 2.2, 0, 1) : 0,
+        eagleFlightProgress: day >= 182 ? clamp((day - 182) / 1.0, 0, 1) : 0,
       };
     },
   },
@@ -906,15 +903,19 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
     formatDate: formatKingsPeaceDate,
     evaluateAtmosphere: (day) => ({
       shadowSpread: 0,
-      dawnRadiance: clampUnit(0.45 + (day / KINGS_PEACE_MAX_DAY) * 0.45, 0, 0.9),
+      dawnRadiance: clamp(0.45 + (day / KINGS_PEACE_MAX_DAY) * 0.45, 0, 0.9),
       beaconWaveProgress: 0,
       eagleFlightProgress: 0,
     }),
   },
 ];
 
-export const TIMELINE_ERA_BY_ID = new Map<TimelineEraId, TimelineEraConfig>(
+const TIMELINE_ERA_BY_ID = new Map<TimelineEraId, TimelineEraConfig>(
   TIMELINE_ERAS.map((era) => [era.id, era]),
+);
+
+export const TIMELINE_ERA_BY_ROUTE_ID = new Map<string, TimelineEraId>(
+  TIMELINE_ERAS.flatMap((era) => (era.linkedRouteId ? [[era.linkedRouteId, era.id]] : [])),
 );
 
 export function getTimelineEra(eraId: TimelineEraId = "war-of-the-ring"): TimelineEraConfig {

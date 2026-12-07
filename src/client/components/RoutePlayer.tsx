@@ -14,7 +14,6 @@ interface RoutePlayerProps {
   onToggleFollow: () => void;
   onToggleSpeed?: () => void;
   onInspectLocation: (locationId: string) => void;
-  onBackToTimeline?: () => void;
   onClose: () => void;
 }
 
@@ -30,7 +29,6 @@ export function RoutePlayer({
   onToggleFollow,
   onToggleSpeed,
   onInspectLocation,
-  onBackToTimeline,
   onClose,
 }: RoutePlayerProps) {
   const maxStep = route.stops.length - 1;
@@ -121,15 +119,6 @@ export function RoutePlayer({
           </div>
 
           <div className="route-top-controls">
-            {onBackToTimeline && (
-              <button
-                type="button"
-                className="btn-secondary route-back-timeline-btn"
-                onClick={onBackToTimeline}
-              >
-                ← Timeline
-              </button>
-            )}
             <button
               type="button"
               className={`follow-toggle ${followCamera ? "is-active" : ""}`}
@@ -166,19 +155,6 @@ export function RoutePlayer({
               <span className="stop-chapter">· {stop.chapter}</span>
             </div>
             <p className="stop-note">{stop.note}</p>
-            {stop.parties && stop.parties.length > 0 && (
-              <div className="stop-parties-row" aria-label="Parties involved">
-                <span className="stop-parties-label">Parties:</span>
-                {stop.parties.map((party) => (
-                  <span
-                    key={party.name}
-                    className={`stop-party-chip ${party.side === "shadow" ? "is-shadow" : ""}`}
-                  >
-                    {party.name}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
           {linkedLoc && (
             <button

@@ -33,7 +33,7 @@ import {
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
-import { TIMELINE_ERAS, getTimelineEra } from "./data/timeline.ts";
+import { TIMELINE_ERAS, TIMELINE_ERA_BY_ROUTE_ID, getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
   BattleSide,
@@ -86,10 +86,6 @@ const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
-const ROUTE_TIMELINE_ERA: Record<string, TimelineEraId> = {
-  "route-last-alliance": "last-alliance",
-  "route-kings-peace": "kings-peace",
-};
 
 interface EasterEggSpec {
   durationMs: number;
@@ -756,8 +752,9 @@ export function App() {
 
   const handleStartRoute = useCallback(
     (routeId: string) => {
-      if (Object.hasOwn(ROUTE_TIMELINE_ERA, routeId)) {
-        openTimelineEra(ROUTE_TIMELINE_ERA[routeId]!, true);
+      const timelineEra = TIMELINE_ERA_BY_ROUTE_ID.get(routeId);
+      if (timelineEra) {
+        openTimelineEra(timelineEra, true);
         return;
       }
       const route = ROUTE_BY_ID.get(routeId);

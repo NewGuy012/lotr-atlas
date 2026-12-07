@@ -1,8 +1,4 @@
-import {
-  TIMELINE_START_DAY,
-  formatWarOfTheRingDay,
-  getTimelineEra,
-} from "../data/timeline.ts";
+import { TIMELINE_START_DAY, getTimelineEra } from "../data/timeline.ts";
 import type {
   Point,
   TimelineBattleFlare,
@@ -23,11 +19,6 @@ import {
   segmentControlPoints,
   sliceCubicTo,
 } from "./route.ts";
-
-/** Format continuous day index [0..183] into canonical Shire-Reckoning display date. */
-export function formatThirdAgeDay(day: number): string {
-  return formatWarOfTheRingDay(day);
-}
 
 /** Adaptive playback rate curve tailored to key narrative beats for an era timeline. */
 export function getTimelinePlaybackRate(
@@ -76,45 +67,35 @@ function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): Ti
   const frames = track.keyframes;
   const first = frames[0]!;
   const last = frames[frames.length - 1]!;
+  const startMove = `M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`;
 
-  if (day <= first.day) {
-    return {
-      id: track.id,
-      name: track.name,
-      shortLabel: track.shortLabel,
-      kind: track.kind,
-      kindLabel: track.kindLabel,
-      color: track.color,
-      badge: track.badge,
-      point: first.coords,
-      trailPath: `M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`,
-      status: first.status,
-      statusTag: first.statusTag,
-      note: first.note,
-      locationId: first.locationId,
-    };
-  }
+  let point = first.coords;
+  let trailPath = startMove;
+  let activeFrame = first;
 
-  const { segIndex, frameA, frameB, localT } = resolveTrackSegment(frames, day);
-  const commands = [`M ${first.coords.x.toFixed(1)} ${first.coords.y.toFixed(1)}`];
-  for (let i = 0; i < segIndex; i++) {
-    const seg = segmentControlPoints(frames, i);
-    if (!isSamePoint(seg.p1, seg.p2)) {
-      commands.push(formatCubicSegment(seg.cp1, seg.cp2, seg.p2));
+  if (day > first.day) {
+    const { segIndex, frameA, frameB, localT } = resolveTrackSegment(frames, day);
+    const commands = [startMove];
+    for (let i = 0; i < segIndex; i++) {
+      const seg = segmentControlPoints(frames, i);
+      if (!isSamePoint(seg.p1, seg.p2)) {
+        commands.push(formatCubicSegment(seg.cp1, seg.cp2, seg.p2));
+      }
     }
+
+    const seg = segmentControlPoints(frames, segIndex);
+    point = isSamePoint(seg.p1, seg.p2)
+      ? seg.p1
+      : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
+
+    if (!isSamePoint(seg.p1, seg.p2) && localT > 0.001) {
+      const partial = sliceCubicTo(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
+      commands.push(formatCubicSegment(partial.cp1, partial.cp2, partial.end));
+    }
+
+    trailPath = commands.join(" ");
+    activeFrame = localT > 0.72 || day >= last.day ? frameB : frameA;
   }
-
-  const seg = segmentControlPoints(frames, segIndex);
-  const point = isSamePoint(seg.p1, seg.p2)
-    ? seg.p1
-    : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
-
-  if (!isSamePoint(seg.p1, seg.p2) && localT > 0.001) {
-    const partial = sliceCubicTo(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
-    commands.push(formatCubicSegment(partial.cp1, partial.cp2, partial.end));
-  }
-
-  const activeFrame = localT > 0.72 || day >= last.day ? frameB : frameA;
 
   return {
     id: track.id,
@@ -125,7 +106,7 @@ function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): Ti
     color: track.color,
     badge: track.badge,
     point,
-    trailPath: commands.join(" "),
+    trailPath,
     status: activeFrame.status,
     statusTag: activeFrame.statusTag,
     note: activeFrame.note,

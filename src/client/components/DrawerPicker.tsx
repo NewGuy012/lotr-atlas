@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import { ChevronDownIcon } from "./Heraldry.tsx";
 
-export interface DrawerPickerOption<T extends string> {
+interface DrawerPickerOption<T extends string> {
   id: T;
   title: string;
   subtitle: string;

@@ -5,7 +5,7 @@ import type {
   RedBookStampId,
 } from "./types.ts";
 
-export interface RedBookChapterSpec {
+interface RedBookChapterSpec {
   id: RedBookChapterId;
   roman: string;
   title: string;

@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { AGES_CHRONICLE } from "../data/ages.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { BATTLES, CHARACTERS, FACTION_META, LOCATION_BY_ID, LOCATIONS, ROUTES } from "../data/lore.ts";
-import { getTimelineEra } from "../data/timeline.ts";
+import { TIMELINE_ERA_BY_ROUTE_ID, getTimelineEra } from "../data/timeline.ts";
 import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
@@ -40,11 +40,6 @@ interface CodexDrawerProps {
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
   onClose: () => void;
 }
-
-const ROUTE_TIMELINE_ERAS: Record<string, TimelineEraId> = {
-  "route-last-alliance": "last-alliance",
-  "route-kings-peace": "kings-peace",
-};
 
 const FACTIONS: Array<Faction | "all"> = [
   "all",
@@ -220,9 +215,7 @@ export function CodexDrawer({
               onClick: () => onSelect({ kind: "battle", id: battle.id }),
             }))
           : filteredRoutes.map((route) => {
-              const linkedEra = Object.hasOwn(ROUTE_TIMELINE_ERAS, route.id)
-                ? ROUTE_TIMELINE_ERAS[route.id]
-                : undefined;
+              const linkedEra = TIMELINE_ERA_BY_ROUTE_ID.get(route.id);
               const active = linkedEra
                 ? activeTimelineEra === linkedEra
                 : activeRouteId === route.id;
@@ -360,15 +353,7 @@ export function CodexDrawer({
                     <button
                       type="button"
                       className={eraActive ? "btn-secondary" : "btn-primary"}
-                      onClick={() => {
-                        if (age.timelineEraId && onOpenTimeline) {
-                          onOpenTimeline(age.timelineEraId);
-                        } else if (age.actionKind === "route" && age.routeId) {
-                          onStartRoute(age.routeId);
-                        } else {
-                          onOpenTimeline?.();
-                        }
-                      }}
+                      onClick={() => onOpenTimeline?.(age.timelineEraId)}
                     >
                       {eraActive ? "Replay Timeline" : age.actionLabel}
                     </button>

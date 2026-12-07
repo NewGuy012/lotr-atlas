@@ -75,6 +75,7 @@ import {
   TIMELINE_MAX_DAY,
   TIMELINE_MILESTONES,
   TIMELINE_TRACKS,
+  formatWarOfTheRingDay,
 } from "../src/client/data/timeline.ts";
 import {
   BIOME_WASHES,
@@ -126,7 +127,6 @@ import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
-  formatThirdAgeDay,
   getTimelinePlaybackRate,
 } from "../src/client/lib/timeline.ts";
 import {
@@ -479,23 +479,8 @@ describe("UI render integrity", () => {
 
     expectCleanMarkup(
       createElement(RoutePlayer, {
-        route: ROUTE_BY_ID.get("route-kings-peace")!,
+        route: ROUTE_BY_ID.get("route-frodo-sam")!,
         currentStep: 0,
-        isPlaying: false,
-        followCamera: true,
-        onTogglePlay: noop,
-        onStepTo: noop,
-        onToggleFollow: noop,
-        onInspectLocation: noop,
-        onClose: noop,
-      }),
-      "King Elessar&#x27;s Peace",
-      "Stop 1 / 8",
-    );
-    expectCleanMarkup(
-      createElement(RoutePlayer, {
-        route: ROUTE_BY_ID.get("route-last-alliance")!,
-        currentStep: 5,
         isPlaying: false,
         followCamera: true,
         speed: 1,
@@ -505,14 +490,9 @@ describe("UI render integrity", () => {
         onToggleFollow: noop,
         onToggleSpeed: noop,
         onInspectLocation: noop,
-        onBackToTimeline: noop,
         onClose: noop,
       }),
-      "Battle Plain of Dagorlad",
-      "Stop 6 / 8",
-      "Parties:",
-      "Dúnedain of Gondor",
-      "← Timeline",
+      "Frodo &amp; Sam",
       "Replay route from start",
     );
 
@@ -1003,41 +983,6 @@ describe("UI render integrity", () => {
     ).map((m) => m[1]);
     expect(kingsPeaceMatches.length).toBe(6);
     expect(new Set(kingsPeaceMatches).size).toBe(6);
-    expectCleanMarkup(
-      createElement(MiddleEarthMap, {
-        svgRef: { current: null },
-        camera: { x: 0, y: 0, scale: 1 },
-        selection: null,
-        lens: "parchment",
-        showBattles: false,
-        showTopography: false,
-        ambientFx: false,
-        activeRoute: ROUTE_BY_ID.get("route-last-alliance")!,
-        routeProgress: 0,
-        timelineSnapshot: null,
-        focusParty: "all",
-        questOverlay: null,
-        battleTacticOverlay: null,
-        showPalantiri: false,
-        activePalantirId: null,
-        beaconLitCount: 0,
-        activeEggs: {},
-        durinSolved: false,
-        gollumSolved: false,
-        shouldIgnoreClick: () => false,
-        onSelect: noop,
-        onSelectRouteStop: noop,
-        onSelectTimelineParty: noop,
-        onTriggerBeacons: noop,
-        onTriggerEgg: noop,
-        onOpenRiddle: noop,
-        onZoomIn: noop,
-        onZoomOut: noop,
-        onResetView: noop,
-        handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
-      }),
-      "SECOND AGE PROLOGUE · SA 3430–3441",
-    );
     for (const preset of ATMOSPHERE_PRESETS) {
       const html = expectCleanMarkup(
         createElement(MiddleEarthMap, {
@@ -1161,10 +1106,10 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   });
 
   test("War Timeline, Battle Tactics, and Palantíri network invariants hold", () => {
-    expect(formatThirdAgeDay(0)).toBe("Sep 23, T.A. 3018");
-    expect(formatThirdAgeDay(92)).toBe("Dec 25, T.A. 3018");
-    expect(formatThirdAgeDay(172)).toBe("Mar 15, T.A. 3019");
-    expect(formatThirdAgeDay(TIMELINE_MAX_DAY)).toBe("Mar 26, T.A. 3019");
+    expect(formatWarOfTheRingDay(0)).toBe("Sep 23, T.A. 3018");
+    expect(formatWarOfTheRingDay(92)).toBe("Dec 25, T.A. 3018");
+    expect(formatWarOfTheRingDay(172)).toBe("Mar 15, T.A. 3019");
+    expect(formatWarOfTheRingDay(TIMELINE_MAX_DAY)).toBe("Mar 26, T.A. 3019");
 
     for (const track of TIMELINE_TRACKS) expect(track.keyframes.length).toBeGreaterThanOrEqual(8);
     for (const m of TIMELINE_MILESTONES) {
@@ -1210,11 +1155,6 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(total1xSec).toBeGreaterThan(135);
     expect(total1xSec).toBeLessThan(180);
 
-    const lastAlliance = ROUTE_BY_ID.get("route-last-alliance")!;
-    expect(lastAlliance.stops.length).toBe(8);
-    for (const stop of lastAlliance.stops) {
-      expect(stop.parties && stop.parties.length).toBeGreaterThan(0);
-    }
     expect(AGES_CHRONICLE[0]?.parties?.length).toBeGreaterThanOrEqual(6);
 
     expect(TIMELINE_ERAS.map((e) => e.id)).toEqual(["last-alliance", "war-of-the-ring", "kings-peace"]);

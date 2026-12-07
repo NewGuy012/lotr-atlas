@@ -51,7 +51,6 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     ],
     routeId: "route-last-alliance",
     timelineEraId: "last-alliance",
-    actionKind: "timeline",
     actionLabel: "Open Last Alliance Timeline",
     highlightLocationIds: [
       "grey-havens",
@@ -77,7 +76,6 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     transitionNote:
       "On March 25, T.A. 3019, the One Ring perished in Sammath Naur and Barad-dûr fell forever. Two years later, on September 29, T.A. 3021, the Keepers of the Three and the Ring-bearers sailed west from Mithlond, closing the Third Age.",
     timelineEraId: "war-of-the-ring",
-    actionKind: "timeline",
     actionLabel: "Open War Timeline",
     highlightLocationIds: ["hobbiton", "moria", "edoras", "minas-tirith"],
     illustrationKind: "battle",
@@ -122,7 +120,6 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     ],
     routeId: "route-kings-peace",
     timelineEraId: "kings-peace",
-    actionKind: "timeline",
     actionLabel: "Open King's Peace Timeline",
     highlightLocationIds: ["minas-tirith", "hobbiton", "helms-deep", "grey-havens"],
     illustrationKind: "location",

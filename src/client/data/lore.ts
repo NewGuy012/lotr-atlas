@@ -961,10 +961,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "grey-havens",
         chapter: "Of the Rings of Power",
         note: "After Sauron seizes Minas Ithil and burns the White Tree (S.A. 3429), High King Gil-galad and Círdan muster the Noldor and Sindar of Lindon to form the Last Alliance with High King Elendil.",
-        parties: [
-          { name: "High Elves of Lindon (Gil-galad & Círdan)" },
-          { name: "Dúnedain of Arnor (Elendil)" },
-        ],
       },
       {
         title: "Weathertop (Amon Sûl)",
@@ -973,10 +969,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "weathertop",
         chapter: "The Tale of Years",
         note: "Elendil marshals the Dúnedain of Arnor upon Amon Sûl and watches westward until Gil-galad's Elven banners arrive from Lindon for the march east.",
-        parties: [
-          { name: "Dúnedain of Arnor (Elendil)" },
-          { name: "High Elves of Lindon (Gil-galad)" },
-        ],
       },
       {
         title: "Rivendell (Imladris)",
@@ -985,12 +977,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "rivendell",
         chapter: "The Council of Elrond",
         note: "Hosted by Lord Elrond—Gil-galad's herald—and joined by Isildur and his sons out of Gondor, the combined Elven and Arnorian host halts three years to forge weapons and armor.",
-        parties: [
-          { name: "Elves of Imladris (Elrond & Glorfindel)" },
-          { name: "High Elves of Lindon (Gil-galad & Círdan)" },
-          { name: "Dúnedain of Arnor (Elendil)" },
-          { name: "Isildur & Sons (from Gondor)" },
-        ],
       },
       {
         title: "Khazad-dûm (Moria) & Misty Mountains",
@@ -999,10 +985,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "moria",
         chapter: "Appendix B · The Great Years",
         note: "As the Alliance crosses the Misty Mountains, the Dwarves of Durin's Folk sally from Khazad-dûm under King Durin IV—the chief Dwarven kindred to take the field against Sauron.",
-        parties: [
-          { name: "Durin's Folk of Khazad-dûm (Durin IV)" },
-          { name: "High Elves & Arnorian Host" },
-        ],
       },
       {
         title: "Lórien & Greenwood Mustering",
@@ -1011,11 +993,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "lothlorien",
         chapter: "The History of Galadriel & Celeborn",
         note: "In the Vales of Anduin, two Silvan Elven realms join the banner: King Amdír marches from Lórinand (Lothlórien), while King Oropher and his son Thranduil lead the Wood-elves south from Greenwood the Great.",
-        parties: [
-          { name: "Silvan Elves of Lórinand (King Amdír)" },
-          { name: "Wood-elves of Greenwood (Oropher & Thranduil)" },
-          { name: "Lindon · Imladris · Arnor · Durin's Folk" },
-        ],
       },
       {
         title: "Battle Plain of Dagorlad",
@@ -1024,12 +1001,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "black-gate",
         chapter: "The Dead Marshes",
         note: "United with Anárion's Dúnedain legions of Gondor from Osgiliath and Minas Anor, the Alliance breaks Sauron's host of Orcs, Trolls, Easterlings, Haradrim, and Black Númenóreans—though Kings Oropher and Amdír both fall in the assault.",
-        parties: [
-          { name: "Dúnedain of Gondor (Anárion & Isildur)" },
-          { name: "High & Silvan Elves (Gil-galad, Elrond, Amdír†, Oropher†)" },
-          { name: "Dúnedain of Arnor & Durin's Folk" },
-          { name: "Sauron's Host (Orcs, Trolls, Easterlings & Haradrim)", side: "shadow" },
-        ],
       },
       {
         title: "Siege of Barad-dûr",
@@ -1038,11 +1009,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "barad-dur",
         chapter: "The Shadow of the Past",
         note: "For seven years the united Alliance encircles the Dark Tower through bitter sorties; in S.A. 3440 Anárion is slain by a stone cast from Barad-dûr before Sauron himself is forced out.",
-        parties: [
-          { name: "Allied Siege Host (Elves, Dúnedain & Durin's Folk)" },
-          { name: "Gondor Guard (Anárion† & Isildur)" },
-          { name: "Barad-dûr Garrison & the Nine Nazgûl", side: "shadow" },
-        ],
       },
       {
         title: "Slopes of Mount Doom (Orodruin)",
@@ -1051,11 +1017,6 @@ export const ROUTES: JourneyRoute[] = [
         locationId: "mount-doom",
         chapter: "The Council of Elrond",
         note: "On Orodruin's slopes, High King Gil-galad and High King Elendil grapple with Sauron and fall in overthrowing him; with Elrond and Círdan standing beside him, Isildur severs the One Ring with Narsil's broken blade yet keeps it, opening the Third Age.",
-        parties: [
-          { name: "Gil-galad† (Lindon) & Elendil† (Arnor)" },
-          { name: "Elrond (Imladris), Círdan (Mithlond) & Isildur (Gondor)" },
-          { name: "Sauron the Dark Lord (One Ring)", side: "shadow" },
-        ],
       },
     ],
   },
