@@ -1935,7 +1935,11 @@ export function MiddleEarthMap({
               MIDDLE-EARTH
             </text>
             <text x="128" y="48" textAnchor="middle" className="cartouche-sub">
-              THE THIRD AGE · TA 2799–3021
+              {activeRoute?.id === "route-last-alliance"
+                ? "SECOND AGE PROLOGUE · SA 3430–3441"
+                : activeRoute?.id === "route-kings-peace"
+                  ? "FOURTH AGE TRANSITION · TA 3019–FA 120"
+                  : "THE THIRD AGE · TA 2799–3021"}
             </text>
             <text x="128" y="61" textAnchor="middle" className="cartouche-meta">
               Westmarch Atlas &amp; Chronicles

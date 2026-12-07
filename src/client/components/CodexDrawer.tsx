@@ -1,8 +1,15 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import { BATTLES, CHARACTERS, FACTION_META, LOCATIONS, ROUTES } from "../data/lore.ts";
+import { AGES_CHRONICLE } from "../data/ages.ts";
+import { getEntityIllustration } from "../data/illustrations.ts";
+import { BATTLES, CHARACTERS, FACTION_META, LOCATION_BY_ID, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection } from "../data/types.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
-import { BattleSwordsIcon, CompendiumBookIcon, FactionCrest } from "./Heraldry.tsx";
+import {
+  AgesHourglassIcon,
+  BattleSwordsIcon,
+  CompendiumBookIcon,
+  FactionCrest,
+} from "./Heraldry.tsx";
 
 interface CodexCardItem {
   key: string;
@@ -28,6 +35,7 @@ interface CodexDrawerProps {
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onStartRoute: (routeId: string) => void;
+  onOpenTimeline?: () => void;
   onClose: () => void;
 }
 
@@ -59,6 +67,7 @@ export function CodexDrawer({
   onFactionFilterChange,
   onSelect,
   onStartRoute,
+  onOpenTimeline,
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -109,6 +118,17 @@ export function CodexDrawer({
     [q],
   );
 
+  const filteredAges = useMemo(
+    () =>
+      AGES_CHRONICLE.filter((age) =>
+        matchesQuery(
+          [age.title, age.subtitle, age.eraSpan, age.roleLabel, age.summary, age.transitionNote],
+          q,
+        ),
+      ),
+    [q],
+  );
+
   if (!open) return null;
 
   const chapters: Array<{
@@ -145,6 +165,13 @@ export function CodexDrawer({
       title: "Fellowship Routes",
       matchCount: filteredRoutes.length,
       icon: <CompendiumBookIcon size={15} />,
+    },
+    {
+      id: "ages",
+      label: "Ages",
+      title: "Second to Fourth Age",
+      matchCount: filteredAges.length,
+      icon: <AgesHourglassIcon size={15} />,
     },
   ];
 
@@ -260,29 +287,95 @@ export function CodexDrawer({
       )}
 
       <div ref={listRef} className="codex-list">
-        {cards.map((card) => (
-          <button
-            key={card.key}
-            type="button"
-            className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
-            onClick={card.onClick}
-          >
-            <span className="codex-crest" data-faction={card.factionAttr}>
-              {card.crest}
-            </span>
-            <span className="codex-card-body">
-              <span className="codex-card-title">{card.title}</span>
-              <span className="codex-card-meta">{card.meta}</span>
-            </span>
-            {card.badge && (
-              <span className={`codex-badge ${card.badge.gold ? "badge-gold" : ""}`}>
-                {card.badge.label}
-              </span>
-            )}
-          </button>
-        ))}
+        {activeTab === "ages" ? (
+          filteredAges.map((age) => {
+            const plate = getEntityIllustration(age.illustrationKind, age.illustrationId);
+            const routeActive = Boolean(age.routeId && activeRouteId === age.routeId);
+            return (
+              <article key={age.id} className={`age-chronicle-card is-${age.id}`}>
+                {plate && (
+                  <div className="age-card-banner">
+                    <img
+                      src={plate.src}
+                      alt={plate.alt}
+                      className="age-card-banner-img"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="age-card-role-badge">{age.roleLabel}</span>
+                    <span className="age-card-span-badge">{age.eraSpan}</span>
+                  </div>
+                )}
 
-        {cards.length === 0 && (
+                <div className="age-card-body">
+                  <h3 className="age-card-title">{age.title}</h3>
+                  <p className="age-card-subtitle">{age.subtitle}</p>
+                  <p className="age-card-prose">{age.summary}</p>
+                  <p className="age-card-transition">
+                    <strong>Transition:</strong> {age.transitionNote}
+                  </p>
+
+                  <div className="age-card-actions">
+                    <button
+                      type="button"
+                      className={routeActive ? "btn-secondary" : "btn-primary"}
+                      onClick={() => {
+                        if (age.actionKind === "route" && age.routeId) {
+                          onStartRoute(age.routeId);
+                        } else {
+                          onOpenTimeline?.();
+                        }
+                      }}
+                    >
+                      {routeActive ? "Route Active" : age.actionLabel}
+                    </button>
+                  </div>
+
+                  <div className="crosslink-row">
+                    {age.highlightLocationIds.map((locId) => {
+                      const loc = LOCATION_BY_ID.get(locId);
+                      if (!loc) return null;
+                      return (
+                        <button
+                          key={locId}
+                          type="button"
+                          className="crosslink-chip"
+                          onClick={() => onSelect({ kind: "location", id: locId })}
+                        >
+                          {loc.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        ) : (
+          cards.map((card) => (
+            <button
+              key={card.key}
+              type="button"
+              className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
+              onClick={card.onClick}
+            >
+              <span className="codex-crest" data-faction={card.factionAttr}>
+                {card.crest}
+              </span>
+              <span className="codex-card-body">
+                <span className="codex-card-title">{card.title}</span>
+                <span className="codex-card-meta">{card.meta}</span>
+              </span>
+              {card.badge && (
+                <span className={`codex-badge ${card.badge.gold ? "badge-gold" : ""}`}>
+                  {card.badge.label}
+                </span>
+              )}
+            </button>
+          ))
+        )}
+
+        {(activeTab === "ages" ? filteredAges.length === 0 : cards.length === 0) && (
           <div className="codex-empty-wrap">
             <p className="empty-state">No chronicles match your search in this chapter.</p>
             {otherMatches.length > 0 && (

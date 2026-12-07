@@ -1442,6 +1442,7 @@ export function App() {
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
           onStartRoute={handleStartRoute}
+          onOpenTimeline={handleToggleTimeline}
           onClose={() => setCodexOpen(false)}
         />
 
@@ -1486,6 +1487,7 @@ export function App() {
             onChangeSpeed={setTimelineSpeed}
             onFocusParty={handleFocusParty}
             onSelectEntity={handleSelect}
+            onStartPrologueRoute={() => handleStartRoute("route-last-alliance")}
             onStartAftermathRoute={() => handleStartRoute("route-kings-peace")}
             onClose={closeTimeline}
           />

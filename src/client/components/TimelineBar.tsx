@@ -12,6 +12,7 @@ interface TimelineBarProps {
   onChangeSpeed: (speed: TimelineSpeed) => void;
   onFocusParty: (party: TimelinePartyId | "all") => void;
   onSelectEntity: (selection: Selection) => void;
+  onStartPrologueRoute?: () => void;
   onStartAftermathRoute?: () => void;
   onClose: () => void;
 }
@@ -28,6 +29,7 @@ export function TimelineBar({
   onChangeSpeed,
   onFocusParty,
   onSelectEntity,
+  onStartPrologueRoute,
   onStartAftermathRoute,
   onClose,
 }: TimelineBarProps) {
@@ -91,6 +93,16 @@ export function TimelineBar({
             onClick={() => onSelectEntity({ kind: "battle", id: milestone.battleId! })}
           >
             Inspect Battle
+          </button>
+        )}
+
+        {snapshot.day <= 18 && onStartPrologueRoute && (
+          <button
+            type="button"
+            className="btn-secondary timeline-inspect-btn"
+            onClick={onStartPrologueRoute}
+          >
+            Prologue: Last Alliance
           </button>
         )}
 

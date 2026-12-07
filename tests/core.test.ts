@@ -18,6 +18,7 @@ import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
+import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
 import {
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
@@ -164,6 +165,12 @@ describe("Third Age lore integrity", () => {
         expectInBounds(stop.coords);
         if (stop.locationId) expect(LOCATION_BY_ID.has(stop.locationId)).toBe(true);
       }
+    }
+    expect(AGES_CHRONICLE.length).toBe(3);
+    for (const age of AGES_CHRONICLE) {
+      if (age.routeId) expect(ROUTE_BY_ID.has(age.routeId)).toBe(true);
+      for (const lid of age.highlightLocationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
+      expect(getEntityIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
     }
   });
 
@@ -377,6 +384,14 @@ describe("UI render integrity", () => {
       "Characters",
       "Battles",
       "Routes",
+      "Ages",
+    );
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop }),
+      "Second to Fourth Age",
+      "End of the Second Age",
+      "Follow Last Alliance Route",
+      "Follow King&#x27;s Peace Route",
     );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }),
@@ -405,6 +420,10 @@ describe("UI render integrity", () => {
         selection.kind === "battle" ? "Command Battle" : "After the War",
       );
     }
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }),
+      "Prologue · End of the Second Age",
+    );
     expect(
       expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "Bree"),
     ).not.toContain("folio-plate");
@@ -436,6 +455,14 @@ describe("UI render integrity", () => {
       onSelectEntity: noop,
       onClose: noop,
     };
+    expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(0),
+        onStartPrologueRoute: noop,
+        ...timelineBase,
+      }),
+      "Prologue: Last Alliance",
+    );
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(172), ...timelineBase }),
       "Mar 15, T.A. 3019",
@@ -683,6 +710,41 @@ describe("UI render integrity", () => {
       );
       if (lens === "ring") expect(mapHtml).toContain("wraith-world-layer");
     }
+    expectCleanMarkup(
+      createElement(MiddleEarthMap, {
+        svgRef: { current: null },
+        camera: { x: 0, y: 0, scale: 1 },
+        selection: null,
+        lens: "parchment",
+        showBattles: false,
+        showTopography: false,
+        ambientFx: false,
+        activeRoute: ROUTE_BY_ID.get("route-last-alliance")!,
+        routeProgress: 0,
+        timelineSnapshot: null,
+        focusParty: "all",
+        questOverlay: null,
+        battleTacticOverlay: null,
+        showPalantiri: false,
+        activePalantirId: null,
+        beaconLitCount: 0,
+        activeEggs: {},
+        durinSolved: false,
+        gollumSolved: false,
+        shouldIgnoreClick: () => false,
+        onSelect: noop,
+        onSelectRouteStop: noop,
+        onSelectTimelineParty: noop,
+        onTriggerBeacons: noop,
+        onTriggerEgg: noop,
+        onOpenRiddle: noop,
+        onZoomIn: noop,
+        onZoomOut: noop,
+        onResetView: noop,
+        handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
+      }),
+      "SECOND AGE PROLOGUE · SA 3430–3441",
+    );
   });
 });
 

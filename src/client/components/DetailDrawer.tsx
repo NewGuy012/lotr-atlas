@@ -51,6 +51,7 @@ interface DetailViewModel {
   illustration?: EntityIllustration;
   meta: Array<{ label: string; value: string }>;
   summary: string;
+  secondAgeOrigin?: string;
   secondHeading: string;
   secondBody: string;
   aftermath?: string;
@@ -135,6 +136,7 @@ export function DetailDrawer({
           { label: "Founded", value: loc.founded },
         ],
         summary: loc.summary,
+        secondAgeOrigin: loc.secondAgeOrigin,
         secondHeading: "Third Age Chronicle",
         secondBody: loc.thirdAgeSignificance,
         aftermath: loc.aftermath,
@@ -165,6 +167,7 @@ export function DetailDrawer({
           { label: "Era Active", value: char.eraActive },
         ],
         summary: char.summary,
+        secondAgeOrigin: char.secondAgeOrigin,
         secondHeading: "Role in the Third Age",
         secondBody: char.thirdAgeRole,
         aftermath: char.aftermath,
@@ -402,6 +405,13 @@ export function DetailDrawer({
         )}
 
         <p className="folio-prose drop-cap">{vm.summary}</p>
+
+        {vm.secondAgeOrigin && (
+          <section className="folio-section">
+            <h3>Prologue · End of the Second Age</h3>
+            <p className="folio-prose">{vm.secondAgeOrigin}</p>
+          </section>
+        )}
 
         <section className="folio-section">
           <h3>{vm.secondHeading}</h3>

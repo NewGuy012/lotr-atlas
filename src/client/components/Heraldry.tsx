@@ -385,6 +385,20 @@ export function ModesIcon({ size = 14 }: { size?: number }) {
   );
 }
 
+export function AgesHourglassIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M5.5 3.5h9M5.5 16.5h9M6.5 3.5c0 3.2 3.5 4.7 3.5 6.5s-3.5 3.3-3.5 6.5M13.5 3.5c0 3.2-3.5 4.7-3.5 6.5s3.5 3.3 3.5 6.5"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Icon>
+  );
+}
+
 export function RestartIcon({ size = 14 }: { size?: number }) {
   return (
     <Icon size={size}>

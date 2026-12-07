@@ -30,6 +30,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 1",
     summary:
       "Ancient Elven port at the head of the Gulf of Lune, where white ships sail along the Straight Road out of the circles of the world.",
+    secondAgeOrigin:
+      "Founded by High King Gil-galad and Círdan at the dawn of the Second Age as the last western realm of the High Elves in Eriador. From Mithlond's quays, Gil-galad marched east in S.A. 3430 beside Elendil to form the Last Alliance against Sauron.",
     thirdAgeSignificance:
       "Círdan sheltered the Ring of Fire, Narya, before entrusting it to Gandalf. At the close of the Third Age, Elrond, Galadriel, Gandalf, Bilbo, and Frodo departed from these quays.",
     aftermath:
@@ -86,6 +88,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 3320",
     summary:
       "Windswept ring of shattered white masonry crowning the southernmost peak of the Weather Hills.",
+    secondAgeOrigin:
+      "Raised by Elendil after the Downfall of Númenor (S.A. 3320) as Arnor's chief watchtower and northern seat of a palantír. Here Elendil watched westward and awaited Gil-galad before the Last Alliance marched east.",
     thirdAgeSignificance:
       "Once held the chief northern palantír before falling to Angmar. In October TA 3018, five Nazgûl ambushed Aragorn and the Hobbits here, wounding Frodo with a Morgul-blade.",
     quote: "Out of the shadows stepped five tall figures, black-cloaked and merciless.",
@@ -103,6 +107,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 1697",
     summary:
       "The Last Homely House East of the Sea, hidden inside a steep pine-and-waterfall gorge beside the Bruinen river.",
+    secondAgeOrigin:
+      "Established by Elrond in S.A. 1697 as a refuge for the survivors of Eregion when Sauron overran Eriador after forging the One Ring. Two millennia later, the hosts of Gil-galad and Elendil halted here for three years to forge weapons before crossing the Misty Mountains in the War of the Last Alliance.",
     thirdAgeSignificance:
       "Healed Frodo from his Morgul wound, reforged Narsil into Andúril, and hosted the Council of Elrond where the Nine Walkers of the Fellowship were chosen.",
     aftermath:
@@ -122,6 +128,8 @@ export const LOCATIONS: Location[] = [
     founded: "First Age",
     summary:
       "Colossal subterranean realm of pillared halls, mithril shafts, and abyssal bridges carved deep beneath Caradhras, Celebdil, and Fanuidhol.",
+    secondAgeOrigin:
+      "During Khazad-dûm's golden Second Age, Durin's Folk forged deep friendship with the Elven-smiths of Eregion, carving the West-gate with ithildin script. When Sauron assaulted Eregion, Durin's warriors sallied to cover Elrond's retreat, and Dwarves of Moria later fought alongside the Last Alliance.",
     thirdAgeSignificance:
       "Abandoned after awakening a Balrog in TA 1980. Balin's colony perished here in TA 2994. During the Fellowship's desperate crossing, Gandalf fell fighting Durin's Bane on the Bridge of Khazad-dûm.",
     aftermath:
@@ -141,6 +149,8 @@ export const LOCATIONS: Location[] = [
     founded: "Second Age",
     summary:
       "Golden woodland of towering mallorn trees untouched by decay, centered upon the terraced city of Caras Galadhon.",
+    secondAgeOrigin:
+      "Ruled in the Second Age by King Amdír, whose Sylvan Elves crossed the Anduin to join the Last Alliance at Dagorlad, where Amdír fell in battle before Galadriel and Celeborn later became guardians of the wood.",
     thirdAgeSignificance:
       "Protected by Nenya, Ring of Adamant. Grieving Gandalf's fall, the Fellowship rested here, looked into Galadriel's Mirror, and received Elven cloaks, lembas, and phial-light.",
     aftermath:
@@ -234,6 +244,8 @@ export const LOCATIONS: Location[] = [
     founded: "Second Age",
     summary:
       "Mile-wide ringwall enclosing the unbreakable obsidian spire of Orthanc at the southern feet of the Misty Mountains.",
+    secondAgeOrigin:
+      "Built in the closing years of the Second Age by Númenórean exiles of Gondor to guard the Gap of Rohan, housing one of the seven Seeing-stones brought across the Sea from Westernesse.",
     thirdAgeSignificance:
       "Turned into a blackened forge of Uruk-hai legions by Saruman's treason, until the Ents broke the dams of the Isen and drowned its pits.",
     aftermath:
@@ -253,6 +265,8 @@ export const LOCATIONS: Location[] = [
     founded: "Second Age",
     summary:
       "High stone Seat of Seeing overlooking Nen Hithoel above the roaring Falls of Rauros.",
+    secondAgeOrigin:
+      "Erected as a border watch of the early Realms in Exile along the Anduin approaches, where Gondor watched the eastern plains toward Dagorlad.",
     thirdAgeSignificance:
       "Site of the Breaking of the Fellowship: Boromir fell defending Merry and Pippin from Saruman's Uruk-hai, while Frodo and Sam slipped eastward across the lake.",
     quote: "I would have followed you, my brother... my captain... my king.",
@@ -270,6 +284,8 @@ export const LOCATIONS: Location[] = [
     founded: "Second Age",
     summary:
       "Gorge fortress anchored by the towering Hornburg, the Deeping Wall, and the Glittering Caves of Aglarond.",
+    secondAgeOrigin:
+      "Carved by Númenórean stonemasons of Gondor under the White Mountains as Aglarond, guarding the western marches centuries before Eorl the Young was granted Calenardhon.",
     thirdAgeSignificance:
       "Withstood the night-long siege of Saruman's ten-thousand-strong Uruk-hai host until Gandalf and Éomer charged down the east ridge with the dawn.",
     aftermath:
@@ -307,6 +323,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 3320",
     summary:
       "Seven-tiered White City carved into Mount Mindolluin, pierced by a great prow of stone rising to the Citadel and the White Tree.",
+    secondAgeOrigin:
+      "Built in S.A. 3320 as Minas Anor, the Tower of the Sun, by Anárion son of Elendil when Gondor was founded; here Isildur planted a sapling of the White Tree before marching against Mordor.",
     thirdAgeSignificance:
       "Survived the Witch-king's siege and witnessed the Battle of the Pelennor Fields before Aragorn was crowned King Elessar beneath the newly bloomed White Tree.",
     aftermath:
@@ -325,6 +343,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 3320",
     summary:
       "Shattered former capital of Gondor straddling the River Anduin along shattered marble domes and broken stone bridges.",
+    secondAgeOrigin:
+      "Founded jointly by Isildur and Anárion in S.A. 3320 as Gondor's great twin-ruled capital; within its Dome of Stars rested the master palantír of the South-kingdom.",
     thirdAgeSignificance:
       "Faramir's rangers held the western shore heroically until overwhelmed by Sauron's river assault, opening the siege road toward Minas Tirith.",
     aftermath:
@@ -344,6 +364,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 3320 (fell T.A. 2002)",
     summary:
       "Once the moon-white Tower of the Rising Moon, twisted into a pale corpse-lit citadel guarding the high pass of Cirith Ungol.",
+    secondAgeOrigin:
+      "Built by Isildur in S.A. 3320 as Minas Ithil, the Tower of the Moon, overlooking the Shadow Mountains until Sauron burned his White Tree in S.A. 3429, sparking the War of the Last Alliance.",
     thirdAgeSignificance:
       "As Frodo, Sam, and Gollum climbed the Secret Stair above the vale, a terrible green beam pierced the sky and the Witch-king rode forth to war.",
     aftermath:
@@ -363,6 +385,8 @@ export const LOCATIONS: Location[] = [
     founded: "Built by Gondor; seized by Mordor",
     summary:
       "Colossal iron barrier spanning the rocky cleft of Cirith Gorgor between the Towers of the Teeth, Narchost and Carchost.",
+    secondAgeOrigin:
+      "Before the cleft lay the Battle Plain of Dagorlad, where in S.A. 3434 the Last Alliance of Elves and Men shattered Sauron's vanguard to force the passes of Udûn.",
     thirdAgeSignificance:
       "Barred Frodo's northern entry into Mordor. Days later, Aragorn led the Host of the West here in a desperate feint to draw Sauron's Eye away from Mount Doom.",
     aftermath:
@@ -382,6 +406,8 @@ export const LOCATIONS: Location[] = [
     founded: "First Age",
     summary:
       "Volcanic cone brooding over ash-choked Gorgoroth, housing the Sammath Naur—the Cracks of Doom where the One Ring was forged.",
+    secondAgeOrigin:
+      "Around S.A. 1600, Sauron forged the One Ring in secret within Sammath Naur. At the climax of the Last Alliance in S.A. 3441, Gil-galad and Elendil overthrew Sauron on its slopes and Isildur cut the Ring from his hand, refusing to cast it into the fire.",
     thirdAgeSignificance:
       "Destination of the entire Quest of the Ring. Here Frodo claimed the Ring and Gollum plunged into the fire, unmaking Sauron's power forever.",
     quote: "I am glad you are here with me. Here at the end of all things, Sam.",
@@ -399,6 +425,8 @@ export const LOCATIONS: Location[] = [
     founded: "S.A. 1000 (rebuilt T.A. 2951)",
     summary:
       "Immeasurable fortress of iron and black stone anchored on foundations woven with the power of the One Ring.",
+    secondAgeOrigin:
+      "Raised by Sauron with the One Ring between S.A. 1000 and 1600, and besieged for seven years by the Last Alliance (S.A. 3434–3441) until leveled to its indestructible Ring-wrought foundations.",
     thirdAgeSignificance:
       "Seat of the Lidless Eye surveying all Middle-earth. When the One Ring perished in Orodruin on March 25, TA 3019, the Dark Tower collapsed into ruin.",
     aftermath:
@@ -457,6 +485,8 @@ export const CHARACTERS: Character[] = [
     eraActive: "T.A. 2931 – F.A. 120",
     summary:
       "Sixteenth Chieftain of the Dúnedain who walked the wilds as Strider before claiming Andúril and uniting the Free Peoples.",
+    secondAgeOrigin:
+      "Thirty-ninth heir in unbroken line from Elendil and Isildur—who led the Dúnedain out of fallen Númenor and cast down Sauron in the War of the Last Alliance—Aragorn inherited both Narsil's shards and the unfinished oath of the Second Age.",
     thirdAgeRole:
       "Guided the Hobbits to Rivendell, led the Fellowship after Moria, rallied Rohan at Helm's Deep, summoned the Dead, and challenged Sauron at the Black Gate.",
     aftermath:
@@ -606,6 +636,8 @@ export const CHARACTERS: Character[] = [
     eraActive: "First Age – T.A. 3021",
     summary:
       "Master of wisdom and healing who preserved the House of Isildur and bore Vilya, the mightiest of the Three Rings.",
+    secondAgeOrigin:
+      "Founded Imladris in S.A. 1697 and marched beside High King Gil-galad as his herald in the War of the Last Alliance, standing on the slopes of Orodruin where he urged Isildur in vain to destroy the One Ring.",
     thirdAgeRole:
       "Convened the Council of Elrond, sent the Grey Company to Aragorn, and forged Andúril for the King's return.",
     aftermath:
@@ -624,6 +656,8 @@ export const CHARACTERS: Character[] = [
     eraActive: "Years of the Trees – T.A. 3021",
     summary:
       "Ancient Noldorin princess and bearer of Nenya who resisted the lure of the One Ring when Frodo freely offered it.",
+    secondAgeOrigin:
+      "Distrusted Sauron when he walked among the Elven-smiths of Eregion as Annatar, and safeguarded Nenya across the war that followed until Celebrimbor's Rings were hidden from the Dark Lord.",
     thirdAgeRole:
       "Gifted the Fellowship light and sustenance for the dark road ahead, and later threw down the walls of Dol Guldur.",
     aftermath:
@@ -692,6 +726,8 @@ export const CHARACTERS: Character[] = [
     eraActive: "First Age – T.A. 3019",
     summary:
       "Fallen Maia of Aulë who forged the One Ring in Orodruin and sought absolute dominion over Middle-earth.",
+    secondAgeOrigin:
+      "Deceived the Elven-smiths of Eregion, forged the One Ring around S.A. 1600, engineered the Downfall of Númenor, and lost his fair form before being overthrown on Mount Doom by Gil-galad and Elendil in S.A. 3441.",
     thirdAgeRole:
       "Operated first as the Necromancer of Dol Guldur before rebuilding Barad-dûr and launching the War of the Ring—undone when his blind hubris overlooked the Hobbits.",
     quote: "There is no life in the void. Only death.",
@@ -879,6 +915,65 @@ export const BATTLES: Battle[] = [
 ];
 
 export const ROUTES: JourneyRoute[] = [
+  {
+    id: "route-last-alliance",
+    name: "The Last Alliance — End of the Second Age",
+    travelers: "Gil-galad, Elendil, Isildur & Elrond",
+    era: "S.A. 3430 – 3441",
+    color: "#4f4b86",
+    summary:
+      "The grand march of High Elves and Dúnedain Exiles across Middle-earth to break Sauron at the close of the Second Age.",
+    characterIds: ["elrond", "galadriel", "sauron", "aragorn"],
+    stops: [
+      {
+        title: "Grey Havens (Mithlond)",
+        date: "S.A. 3430",
+        coords: { x: 278, y: 342 },
+        locationId: "grey-havens",
+        chapter: "Of the Rings of Power",
+        note: "High King Gil-galad musters the Elves of Lindon to join Elendil's Northern Host.",
+      },
+      {
+        title: "Weathertop (Amon Sûl)",
+        date: "S.A. 3431",
+        coords: { x: 592, y: 332 },
+        locationId: "weathertop",
+        chapter: "The Tale of Years",
+        note: "Elendil waits upon the hill of Amon Sûl until Gil-galad's banners arrive out of the West.",
+      },
+      {
+        title: "Rivendell (Imladris)",
+        date: "S.A. 3431 – 3434",
+        coords: { x: 725, y: 332 },
+        locationId: "rivendell",
+        chapter: "The Council of Elrond",
+        note: "For three years the Last Alliance tarries in Imladris, forging spears and armor before crossing the Misty Mountains.",
+      },
+      {
+        title: "Battle Plain of Dagorlad",
+        date: "S.A. 3434",
+        coords: { x: 1084, y: 640 },
+        chapter: "The Passing of the Grey Company",
+        note: "Joined by Dwarves of Moria and Sylvan Elves, the Alliance wins the great pitched battle before Mordor's Gate.",
+      },
+      {
+        title: "Siege of Barad-dûr",
+        date: "S.A. 3434 – 3441",
+        coords: { x: 1236, y: 722 },
+        locationId: "barad-dur",
+        chapter: "The Shadow of the Past",
+        note: "For seven years the host surrounds the Dark Tower until Sauron himself comes forth in the final year.",
+      },
+      {
+        title: "Slopes of Mount Doom (Orodruin)",
+        date: "S.A. 3441",
+        coords: { x: 1185, y: 736 },
+        locationId: "mount-doom",
+        chapter: "The Council of Elrond",
+        note: "Gil-galad and Elendil fall throwing down Sauron; Isildur cuts the One Ring free yet keeps it, opening the Third Age.",
+      },
+    ],
+  },
   {
     id: "route-frodo-sam",
     name: "Frodo & Sam — The Quest of the Ring",

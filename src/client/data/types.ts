@@ -31,6 +31,7 @@ export interface Location {
   ruler: string;
   founded: string;
   summary: string;
+  secondAgeOrigin?: string;
   thirdAgeSignificance: string;
   aftermath?: string;
   quote?: string;
@@ -46,6 +47,7 @@ export interface Character {
   homeLocationId: string;
   eraActive: string;
   summary: string;
+  secondAgeOrigin?: string;
   thirdAgeRole: string;
   aftermath?: string;
   quote: string;
@@ -94,7 +96,25 @@ export interface JourneyRoute {
 }
 
 export type EntityKind = "location" | "character" | "battle";
-export type CodexTab = "locations" | "characters" | "battles" | "routes";
+export type CodexTab = "locations" | "characters" | "battles" | "routes" | "ages";
+
+export type AgeId = "second-age" | "third-age" | "fourth-age";
+
+export interface AgeChronicle {
+  id: AgeId;
+  eraSpan: string;
+  title: string;
+  subtitle: string;
+  roleLabel: string;
+  summary: string;
+  transitionNote: string;
+  routeId?: string;
+  actionKind: "route" | "timeline";
+  actionLabel: string;
+  highlightLocationIds: string[];
+  illustrationKind: EntityKind;
+  illustrationId: string;
+}
 
 export interface EntityIllustration {
   src: string;
