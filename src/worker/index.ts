@@ -10,14 +10,19 @@ export default {
       return applySecurityHeaders(
         new Response("Method Not Allowed", {
           status: 405,
-          headers: { Allow: "GET, HEAD" },
+          headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" },
         }),
       );
     }
     try {
       return applySecurityHeaders(await env.ASSETS.fetch(request));
     } catch {
-      return applySecurityHeaders(new Response("Internal Server Error", { status: 500 }));
+      return applySecurityHeaders(
+        new Response("Internal Server Error", {
+          status: 500,
+          headers: { "Cache-Control": "no-store" },
+        }),
+      );
     }
   },
 };

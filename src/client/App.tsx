@@ -14,6 +14,7 @@ import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
+import { BATTLE_SCENARIO_BY_ID } from "./data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS } from "./data/geography.ts";
 import {
@@ -59,12 +60,15 @@ import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
 import {
+  RIDDLE_PUZZLE_IDS,
   addUniqueId,
   createEmptyJournalProgress,
   evaluateRedBookStamps,
   getNewlyEarnedStamps,
   loadJournalProgress,
+  loadStoredSet,
   saveJournalProgress,
+  saveStoredSet,
 } from "./lib/journal.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
@@ -81,7 +85,7 @@ const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
-const VALID_RIDDLE_IDS = new Set<string>(["doors-of-durin", "riddles-in-the-dark"]);
+const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
 const ROUTE_TIMELINE_ERA: Record<string, TimelineEraId> = {
   "route-last-alliance": "last-alliance",
   "route-kings-peace": "kings-peace",
@@ -158,28 +162,6 @@ function isReloadNavigation(): boolean {
     | PerformanceNavigationTiming
     | undefined;
   return navEntry?.type === "reload";
-}
-
-function loadStoredSet<T extends string>(key: string, validIds: Set<string>): Set<T> {
-  if (typeof window === "undefined") return new Set();
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return new Set();
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return new Set();
-    return new Set(parsed.filter((item): item is T => typeof item === "string" && validIds.has(item)));
-  } catch {
-    return new Set();
-  }
-}
-
-function saveStoredSet(key: string, values: ReadonlySet<string>): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(Array.from(values)));
-  } catch {
-    // Ignore storage quota or private mode restrictions
-  }
 }
 
 interface QuestHistoryEntry {
@@ -1867,6 +1849,7 @@ export function App() {
           battleId={activeBattleId}
           defaultCommandSide={battleLaunchSide}
           onSelectBattle={(nextId) => {
+            if (!BATTLE_SCENARIO_BY_ID.has(nextId)) return;
             setSelectedBattleId(nextId);
             setActiveBattleId(nextId);
             if (selection?.kind === "battle") {

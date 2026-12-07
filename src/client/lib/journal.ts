@@ -12,10 +12,15 @@ import type {
   RiddlePuzzleId,
 } from "../data/types.ts";
 
-export const RED_BOOK_STORAGE_KEY = "lotr-atlas-red-book-v1";
+const RED_BOOK_STORAGE_KEY = "lotr-atlas-red-book-v1";
+const MAX_STORED_ITEMS = 128;
 
-const VALID_LENSES = new Set<string>(["moon", "ring"]);
-const VALID_EASTER_EGG_IDS = new Set<string>([
+export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = [
+  "doors-of-durin",
+  "riddles-in-the-dark",
+];
+
+export const EASTER_EGG_IDS: readonly EasterEggId[] = [
   "ship",
   "volcano",
   "compass",
@@ -25,7 +30,45 @@ const VALID_EASTER_EGG_IDS = new Set<string>([
   "leaves",
   "flood",
   "dragon",
-]);
+];
+
+const VALID_LENSES = new Set<string>(["moon", "ring"]);
+const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
+
+function readStorageJson(key: string): unknown {
+  if (typeof window === "undefined") return undefined;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeStorageJson(key: string, value: unknown): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or private mode restrictions.
+  }
+}
+
+export function loadStoredSet<T extends string>(key: string, validIds: ReadonlySet<string>): Set<T> {
+  const parsed = readStorageJson(key);
+  if (!Array.isArray(parsed)) return new Set();
+  const out = new Set<T>();
+  const limit = Math.min(parsed.length, MAX_STORED_ITEMS);
+  for (let i = 0; i < limit; i++) {
+    const item: unknown = parsed[i];
+    if (typeof item === "string" && validIds.has(item)) out.add(item as T);
+  }
+  return out;
+}
+
+export function saveStoredSet(key: string, values: ReadonlySet<string>): void {
+  writeStorageJson(key, Array.from(values));
+}
 
 export function createEmptyJournalProgress(): RedBookProgress {
   return {
@@ -47,73 +90,66 @@ function sanitizeIdList<T extends string>(
 ): T[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<T>();
-  for (const item of raw) {
-    if (typeof item === "string" && isValid(item)) {
-      seen.add(item);
-    }
+  const limit = Math.min(raw.length, MAX_STORED_ITEMS);
+  for (let i = 0; i < limit; i++) {
+    const item: unknown = raw[i];
+    if (typeof item === "string" && isValid(item)) seen.add(item);
   }
   return Array.from(seen);
 }
 
+function ownField(rec: Record<string, unknown>, key: string): unknown {
+  return Object.hasOwn(rec, key) ? rec[key] : undefined;
+}
+
 export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
-  if (!raw || typeof raw !== "object") return createEmptyJournalProgress();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return createEmptyJournalProgress();
   const rec = raw as Record<string, unknown>;
 
   return {
     visitedLocations: sanitizeIdList(
-      rec.visitedLocations,
+      ownField(rec, "visitedLocations"),
       (v): v is string => LOCATION_BY_ID.has(v),
     ),
     followedRoutes: sanitizeIdList(
-      rec.followedRoutes,
+      ownField(rec, "followedRoutes"),
       (v): v is string => ROUTE_BY_ID.has(v),
     ),
     freeBattleWins: sanitizeIdList(
-      rec.freeBattleWins,
+      ownField(rec, "freeBattleWins"),
       (v): v is string => BATTLE_BY_ID.has(v),
     ),
     shadowBattleWins: sanitizeIdList(
-      rec.shadowBattleWins,
+      ownField(rec, "shadowBattleWins"),
       (v): v is string => BATTLE_BY_ID.has(v),
     ),
     gazedPalantiri: sanitizeIdList(
-      rec.gazedPalantiri,
+      ownField(rec, "gazedPalantiri"),
       (v): v is PalantirId => PALANTIR_BY_ID.has(v as PalantirId),
     ),
     usedLenses: sanitizeIdList(
-      rec.usedLenses,
+      ownField(rec, "usedLenses"),
       (v): v is Exclude<MapLens, "parchment"> => VALID_LENSES.has(v),
     ),
     usedAtmospheres: sanitizeIdList(
-      rec.usedAtmospheres,
+      ownField(rec, "usedAtmospheres"),
       (v): v is Exclude<MapAtmosphere, "clear"> => v !== "clear" && ATMOSPHERE_IDS.has(v),
     ),
     triggeredEggs: sanitizeIdList(
-      rec.triggeredEggs,
+      ownField(rec, "triggeredEggs"),
       (v): v is EasterEggId => VALID_EASTER_EGG_IDS.has(v),
     ),
-    litBeacons: rec.litBeacons === true,
+    litBeacons: ownField(rec, "litBeacons") === true,
   };
 }
 
 export function loadJournalProgress(): RedBookProgress {
-  if (typeof window === "undefined") return createEmptyJournalProgress();
-  try {
-    const raw = window.localStorage.getItem(RED_BOOK_STORAGE_KEY);
-    if (!raw) return createEmptyJournalProgress();
-    return sanitizeJournalProgress(JSON.parse(raw));
-  } catch {
-    return createEmptyJournalProgress();
-  }
+  const parsed = readStorageJson(RED_BOOK_STORAGE_KEY);
+  return parsed === undefined ? createEmptyJournalProgress() : sanitizeJournalProgress(parsed);
 }
 
 export function saveJournalProgress(progress: RedBookProgress): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(RED_BOOK_STORAGE_KEY, JSON.stringify(progress));
-  } catch {
-    // Ignore storage quota or private mode restrictions
-  }
+  writeStorageJson(RED_BOOK_STORAGE_KEY, progress);
 }
 
 export function addUniqueId<T extends string>(list: readonly T[], value: T): T[] {

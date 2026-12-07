@@ -1583,6 +1583,7 @@ export function getRelatedForBattle(battle: Battle) {
 /** Strict URL hash validator preventing invalid/injected selection IDs. */
 export function parseHashSelection(hash: string): Selection {
   const clean = hash.replace(/^#/, "");
+  if (clean.length === 0 || clean.length > 64) return null;
   const parts = clean.split("/");
   if (parts.length !== 2) return null;
   const [kind, id] = parts;

@@ -1745,7 +1745,7 @@ export function MiddleEarthMap({
               const selected = isSelectedLocation(loc);
               const hovered = hoveredPinId === loc.id;
               const factionColor = FACTION_META[loc.faction].color;
-              const side = LABEL_SIDE[loc.id] ?? "bottom";
+              const side = Object.hasOwn(LABEL_SIDE, loc.id) ? LABEL_SIDE[loc.id]! : "bottom";
               const pos = labelPosition(side, loc.kind === "capital" ? 15 : 13);
               const showLabel =
                 selected ||
