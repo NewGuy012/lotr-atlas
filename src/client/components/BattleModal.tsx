@@ -69,7 +69,6 @@ interface BattleModalProps {
   open: boolean;
   battleId: string | null;
   defaultCommandSide?: BattleSide;
-  defaultBriefingSide?: BattleSide;
   defaultMaximized?: boolean;
   onSelectBattle: (battleId: string) => void;
   onBattleComplete?: (result: {
@@ -88,7 +87,6 @@ interface BriefingRosterSummary {
   phase2Count: number;
   startingComposition: string;
   phase2Summary: string | null;
-  behaviorNote: string | null;
 }
 
 function summarizeArchetypes(spawns: BattleCompanySpawn[]): string {
@@ -104,7 +102,6 @@ function summarizeArchetypes(spawns: BattleCompanySpawn[]): string {
 export function buildBriefingRoster(
   scenario: BattleScenario,
   side: BattleSide,
-  playerSide: BattleSide = "free",
 ): BriefingRosterSummary {
   const starting = scenario.startingCompanies.filter((s) => s.side === side);
   const phase2 = scenario.phase2Companies.filter((s) => s.side === side);
@@ -128,20 +125,6 @@ export function buildBriefingRoster(
       ? phase2.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
       : null;
 
-  let behaviorNote: string | null = null;
-  if (side !== playerSide) {
-    if (canSideAttackObjective(scenario, side)) {
-      behaviorNote = `Pushes to destroy ${scenario.objective.label} — intercept melee and shield the breach.`;
-    } else if (scenario.objective.mode === "survive") {
-      behaviorNote =
-        side === "free"
-          ? `Holds the perimeter for ${scenario.objective.surviveSec ?? 45}s — shatter them before time runs out.`
-          : `Converges relentlessly on your forces for ${scenario.objective.surviveSec ?? 45}s.`;
-    } else {
-      behaviorNote = `Garrisons ${scenario.objective.label} — break their defenders to storm the objective.`;
-    }
-  }
-
   return {
     cards: allCards.slice(0, 4),
     totalCompanies: starting.length + phase2.length,
@@ -149,8 +132,18 @@ export function buildBriefingRoster(
     phase2Count: phase2.length,
     startingComposition: summarizeArchetypes(starting),
     phase2Summary,
-    behaviorNote,
   };
+}
+
+function formatBriefingObjective(scenario: BattleScenario, side: BattleSide): string {
+  if (canSideAttackObjective(scenario, side)) {
+    return `Assault ${scenario.objective.label} (${scenario.objective.maxHp} HP)`;
+  }
+  if (scenario.objective.mode === "survive") {
+    const duration = formatClock(scenario.objective.surviveSec ?? 45);
+    return side === "free" ? `Survive ${duration}` : `Break defenders in ${duration}`;
+  }
+  return `Defend ${scenario.objective.label} (${scenario.objective.maxHp} HP)`;
 }
 
 interface DragGesture {
@@ -206,7 +199,6 @@ export function BattleModal({
   open,
   battleId,
   defaultCommandSide = "free",
-  defaultBriefingSide,
   defaultMaximized = false,
   onSelectBattle,
   onBattleComplete,
@@ -245,21 +237,11 @@ export function BattleModal({
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(defaultMaximized);
-  const [briefingSide, setBriefingSide] = useState<BattleSide>(
-    defaultBriefingSide ?? defaultCommandSide,
-  );
 
-  const freeBriefing = useMemo(
-    () => buildBriefingRoster(scenario, "free", commandSide),
+  const activeBriefing = useMemo(
+    () => buildBriefingRoster(scenario, commandSide),
     [scenario, commandSide],
   );
-  const shadowBriefing = useMemo(
-    () => buildBriefingRoster(scenario, "shadow", commandSide),
-    [scenario, commandSide],
-  );
-  const activeBriefing = briefingSide === "shadow" ? shadowBriefing : freeBriefing;
-  const yourBriefing = commandSide === "shadow" ? shadowBriefing : freeBriefing;
-  const enemyBriefing = commandSide === "shadow" ? freeBriefing : shadowBriefing;
 
   const drawFrame = useCallback(() => {
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
@@ -296,7 +278,7 @@ export function BattleModal({
   }, [drawFrame, scenario]);
 
   const resetBattle = useCallback(
-    (autoStart = false, sideOverride?: BattleSide, briefingOverride?: BattleSide) => {
+    (autoStart = false, sideOverride?: BattleSide) => {
       const nextSide = sideOverride ?? commandSideRef.current;
       commandSideRef.current = nextSide;
       setCommandSide(nextSide);
@@ -315,7 +297,6 @@ export function BattleModal({
       setAimingPower(null);
       setHoveredCompanyId(null);
       setInspectedOpen(false);
-      setBriefingSide(briefingOverride ?? nextSide);
       syncHudAndDraw();
     },
     [scenario, syncHudAndDraw],
@@ -349,8 +330,8 @@ export function BattleModal({
       return;
     }
     initializedKeyRef.current = nextKey;
-    resetBattle(false, defaultCommandSide, defaultBriefingSide ?? defaultCommandSide);
-  }, [open, scenario.id, defaultCommandSide, defaultBriefingSide, resetBattle, drawFrame, defaultMaximized]);
+    resetBattle(false, defaultCommandSide);
+  }, [open, scenario.id, defaultCommandSide, resetBattle, drawFrame, defaultMaximized]);
 
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
@@ -710,14 +691,14 @@ export function BattleModal({
 
   const handleSwitchCommandSide = (nextSide: BattleSide) => {
     if (nextSide === commandSide) return;
-    resetBattle(false, nextSide, nextSide);
+    resetBattle(false, nextSide);
   };
 
   if (!open) return null;
 
-  const enemySide = getEnemySide(commandSide);
   const briefingHeadline =
     commandSide === "shadow" ? (scenario.shadowBriefing ?? scenario.briefing) : scenario.briefing;
+  const briefingObjective = formatBriefingObjective(scenario, commandSide);
 
   const isShadowPlayer = hud.playerSide === "shadow";
   const won = hud.phase === "victory";
@@ -764,19 +745,37 @@ export function BattleModal({
       dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""} ${commandSide === "shadow" ? "is-shadow-command" : ""}`}
       onClose={onClose}
     >
-        <header className="battle-header">
+        <header className={`battle-header ${hud.phase === "briefing" ? "is-briefing" : ""}`}>
           <div className="battle-header-group battle-header-battle">
             <span className="battle-crest" aria-hidden="true">
               <BattleSwordsIcon size={16} />
             </span>
             <div className="battle-identity-stack">
-              <span className="battle-header-label">War Table · {scenario.dateLabel}</span>
-              <h2 className="sr-only">{scenario.title}</h2>
+              <span
+                className="battle-header-label"
+                title={
+                  hud.phase === "briefing"
+                    ? `War Council Briefing · ${scenario.dateLabel}`
+                    : `War Table · ${scenario.dateLabel}`
+                }
+              >
+                {hud.phase === "briefing"
+                  ? `War Council Briefing · ${scenario.dateLabel}`
+                  : scenario.dateLabel}
+              </span>
+              <h2 className="sr-only">
+                {hud.phase === "briefing"
+                  ? `War Council Briefing — ${scenario.title}`
+                  : scenario.title}
+              </h2>
               <select
                 className="battle-switcher"
                 aria-label="Choose Second or Third Age battle"
                 value={scenario.id}
-                onChange={(e) => onSelectBattle(e.target.value)}
+                onChange={(e) => {
+                  onSelectBattle(e.target.value);
+                  e.currentTarget.blur();
+                }}
               >
                 {BATTLE_SCENARIOS.map((item) => (
                   <option key={item.id} value={item.id}>
@@ -787,41 +786,73 @@ export function BattleModal({
             </div>
           </div>
 
-          <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
-            <span className="sr-only">Status</span>
-            <div className="battle-metrics">
-              <div className="battle-gate-meter" title={`${hud.objectiveLabel}: ${objectiveText}`}>
-                <div className="battle-gate-labels">
-                  <span className="battle-gate-name">{hud.objectiveLabel}</span>
-                  <span className="battle-gate-value">{objectiveText}</span>
-                </div>
-                <progress
-                  className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
-                  value={
-                    hud.objectiveMode === "survive"
-                      ? hud.objectiveMaxHp - hud.objectiveHp
-                      : hud.objectiveHp
-                  }
-                  max={hud.objectiveMaxHp}
-                  aria-label={`${hud.objectiveLabel} status`}
-                />
+          {hud.phase === "briefing" ? (
+            <div className="battle-header-command">
+              <div
+                className="battle-command-toggle"
+                role="group"
+                aria-label="Choose commanding side"
+              >
+                <span className="battle-command-label">Command:</span>
+                <button
+                  type="button"
+                  aria-pressed={commandSide === "free"}
+                  className={`battle-briefing-tab ${commandSide === "free" ? "is-active" : ""}`}
+                  onClick={() => handleSwitchCommandSide("free")}
+                >
+                  Free Peoples
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={commandSide === "shadow"}
+                  className={`battle-briefing-tab is-shadow ${commandSide === "shadow" ? "is-active" : ""}`}
+                  onClick={() => handleSwitchCommandSide("shadow")}
+                >
+                  The Shadow
+                </button>
               </div>
-
-              <div className="battle-forces-pill" aria-label="Active companies on the field">
-                <span className="force-free">Free {hud.freeAliveCount}</span>
-                <span className="force-sep">vs</span>
-                <span className="force-shadow">Shadow {hud.shadowAliveCount}</span>
-              </div>
-
-              <span className="battle-clock" aria-label="Battle elapsed time">
-                {formatClock(hud.elapsedSec)}
-              </span>
             </div>
-          </div>
+          ) : (
+            <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
+              <span className="sr-only">Status</span>
+              <div className="battle-metrics">
+                <div className="battle-gate-meter" title={`${hud.objectiveLabel}: ${objectiveText}`}>
+                  <div className="battle-gate-labels">
+                    <span className="battle-gate-name">{hud.objectiveLabel}</span>
+                    <span className="battle-gate-value">{objectiveText}</span>
+                  </div>
+                  <progress
+                    className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
+                    value={
+                      hud.objectiveMode === "survive"
+                        ? hud.objectiveMaxHp - hud.objectiveHp
+                        : hud.objectiveHp
+                    }
+                    max={hud.objectiveMaxHp}
+                    aria-label={`${hud.objectiveLabel} status`}
+                  />
+                </div>
+
+                <span className="battle-clock" aria-label="Battle elapsed time">
+                  {formatClock(hud.elapsedSec)}
+                </span>
+              </div>
+            </div>
+          )}
 
           <div className="battle-header-group battle-header-controls">
             <span className="sr-only">Controls</span>
             <div className="battle-header-actions">
+              {hud.phase === "briefing" && (
+                <button
+                  type="button"
+                  className="btn-primary battle-begin-btn"
+                  onClick={handleBeginBattle}
+                >
+                  Begin Battle
+                </button>
+              )}
+
               {hud.phase === "playing" && (
                 <>
                   <button
@@ -833,36 +864,36 @@ export function BattleModal({
                   >
                     {hud.paused ? "Resume" : "Pause"}
                   </button>
-                  <div
-                    className="timeline-speed-group battle-speed-group"
-                    role="group"
+                  <select
+                    className="battle-speed-select"
                     aria-label="Battle playback speed"
+                    title="Battle playback speed"
+                    value={String(hud.speed)}
+                    onChange={(e) => {
+                      handleSetBattleSpeed(Number(e.target.value) as BattleSpeed);
+                      e.currentTarget.blur();
+                    }}
                   >
                     {([0.5, 1, 2] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        className={`timeline-speed-btn battle-speed-btn ${hud.speed === s ? "is-active" : ""}`}
-                        aria-pressed={hud.speed === s}
-                        onClick={() => handleSetBattleSpeed(s)}
-                        title={`Set battle speed to ${s}×`}
-                      >
+                      <option key={s} value={String(s)}>
                         {s}×
-                      </button>
+                      </option>
                     ))}
-                  </div>
+                  </select>
                 </>
               )}
 
-              <button
-                type="button"
-                className="battle-ctrl-btn battle-icon-btn battle-restart-btn"
-                onClick={() => resetBattle(hud.phase !== "briefing")}
-                title="Restart the battle"
-                aria-label="Restart battle"
-              >
-                <RestartIcon size={14} />
-              </button>
+              {hud.phase !== "briefing" && (
+                <button
+                  type="button"
+                  className="battle-ctrl-btn battle-icon-btn battle-restart-btn"
+                  onClick={() => resetBattle(true)}
+                  title="Restart the battle"
+                  aria-label="Restart battle"
+                >
+                  <RestartIcon size={14} />
+                </button>
+              )}
 
               <button
                 type="button"
@@ -944,219 +975,125 @@ export function BattleModal({
           )}
 
           {hud.phase === "briefing" && (
-            <div className="battle-overlay-scrim">
-              <section className="battle-overlay-card is-briefing parchment-panel" aria-label="Battle briefing">
-                <div className="battle-briefing-head">
-                  <div className="battle-briefing-title-stack">
-                    <p className="drawer-eyebrow">{scenario.theater}</p>
-                    <h3 className="battle-overlay-title">War Council Briefing</h3>
-                  </div>
-
-                  <div className="battle-briefing-controls">
-                    <div
-                      className="battle-command-toggle"
-                      role="group"
-                      aria-label="Choose commanding side"
-                    >
-                      <span className="battle-command-label">Command:</span>
-                      <button
-                        type="button"
-                        aria-pressed={commandSide === "free"}
-                        className={`battle-briefing-tab ${commandSide === "free" ? "is-active" : ""}`}
-                        onClick={() => handleSwitchCommandSide("free")}
-                      >
-                        Free Peoples
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={commandSide === "shadow"}
-                        className={`battle-briefing-tab is-shadow ${commandSide === "shadow" ? "is-active" : ""}`}
-                        onClick={() => handleSwitchCommandSide("shadow")}
-                      >
-                        The Shadow
-                      </button>
-                    </div>
-
-                    <div
-                      className="battle-briefing-toggle"
-                      role="tablist"
-                      aria-label="Inspect briefing forces"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={briefingSide === commandSide}
-                        className={`battle-briefing-tab ${commandSide === "shadow" ? "is-shadow" : ""} ${briefingSide === commandSide ? "is-active" : ""}`}
-                        onClick={() => setBriefingSide(commandSide)}
-                      >
-                        Your Forces ({yourBriefing.totalCompanies})
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={briefingSide === enemySide}
-                        className={`battle-briefing-tab ${enemySide === "shadow" ? "is-shadow" : ""} ${briefingSide === enemySide ? "is-active" : ""}`}
-                        onClick={() => setBriefingSide(enemySide)}
-                      >
-                        Enemy Forces ({enemyBriefing.totalCompanies})
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="battle-overlay-prose">{briefingHeadline}</p>
-
+            <div className="battle-overlay-scrim is-briefing">
+              <section
+                className="battle-overlay-card is-briefing parchment-panel"
+                aria-label="War Council Briefing"
+              >
                 <div className="battle-briefing-body">
-                  <section
-                    className="battle-briefing-section"
-                    aria-labelledby="briefing-units-heading"
-                  >
-                    <div className="battle-briefing-section-head">
-                      <h4 id="briefing-units-heading" className="battle-briefing-section-title">
-                        Units
-                      </h4>
-                      <span className="battle-briefing-section-hint">
-                        Field Roster &amp; Counter Matchups
-                      </span>
-                    </div>
+                  <p className="battle-overlay-prose">{briefingHeadline}</p>
 
-                    <div
-                      className={`battle-briefing-intel ${briefingSide === "shadow" ? "is-shadow" : ""}`}
-                      aria-label={
-                        briefingSide === enemySide
-                          ? "Enemy forces intelligence"
-                          : "Allied forces deployment"
-                      }
-                    >
+                  <div
+                    className={`battle-briefing-intel ${commandSide === "shadow" ? "is-shadow" : ""}`}
+                    aria-label="Battlefield deployment and objective"
+                  >
+                    <span>
+                      <strong>Theater:</strong> {scenario.theater}
+                    </span>
+                    <span>
+                      <strong>Objective:</strong> {briefingObjective}
+                    </span>
+                    <span>
+                      <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
+                      {activeBriefing.startingComposition}
+                    </span>
+                    {activeBriefing.phase2Summary && (
                       <span>
-                        <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
-                        {activeBriefing.startingComposition}
+                        <strong>Phase II (~{scenario.phase2TriggerSec}s):</strong>{" "}
+                        {activeBriefing.phase2Summary}
                       </span>
-                      {activeBriefing.phase2Summary && (
-                        <span>
-                          <strong>
-                            {briefingSide === enemySide ? "Phase II Surge" : "Phase II Reinforcements"}{" "}
-                            (~{scenario.phase2TriggerSec}s):
-                          </strong>{" "}
-                          {activeBriefing.phase2Summary}
-                        </span>
-                      )}
-                      {activeBriefing.behaviorNote && (
-                        <span>
-                          <strong>Tactics:</strong> {activeBriefing.behaviorNote}
-                        </span>
-                      )}
-                    </div>
+                    )}
+                  </div>
 
-                    <div
-                      className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
-                      role="tabpanel"
-                      aria-label={
-                        briefingSide === "shadow"
-                          ? "Shadow forces"
-                          : "Free Peoples forces"
-                      }
+                  <div
+                    className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
+                    aria-label={commandSide === "shadow" ? "Shadow forces" : "Free Peoples forces"}
+                  >
+                    {activeBriefing.cards.map((card) => (
+                      <BattleUnitCard key={`${commandSide}:${card.name}`} data={card} compact />
+                    ))}
+                  </div>
+
+                  <div className="battle-counter-strip" aria-label="Unit archetype matchups">
+                    <span className="battle-counter-label">Counters</span>
+                    <span>
+                      <strong>Cavalry</strong> ▸ Archers
+                    </span>
+                    <span>
+                      <strong>Archers</strong> ▸ Heavy Shock
+                    </span>
+                    <span>
+                      <strong>Heavy Shock</strong> ▸ Infantry
+                    </span>
+                    <span>
+                      <strong>Infantry</strong> ▸ Cavalry
+                    </span>
+                  </div>
+
+                  <div className="battle-briefing-tactics">
+                    <section
+                      className="battle-briefing-section"
+                      aria-labelledby="briefing-abilities-heading"
                     >
-                      {activeBriefing.cards.map((card) => (
-                        <BattleUnitCard key={`${briefingSide}:${card.name}`} data={card} compact />
-                      ))}
-                    </div>
-
-                    <div className="battle-counter-strip" aria-label="Unit archetype matchups">
-                      <div className="battle-counter-item">
-                        <strong>Cavalry ▸ Archers</strong>
-                        <span>Swift flank charges shatter bow and skirmisher lines.</span>
+                      <div className="battle-briefing-section-head">
+                        <h4 id="briefing-abilities-heading" className="battle-briefing-section-title">
+                          Abilities
+                        </h4>
+                        <span className="battle-briefing-section-hint">
+                          1–2 Global · 3–4 Aimed
+                        </span>
                       </div>
-                      <div className="battle-counter-item">
-                        <strong>Infantry ▸ Hold Line</strong>
-                        <span>Infantry shield walls brace against cavalry &amp; anchor the field.</span>
-                      </div>
-                      <div className="battle-counter-item">
-                        <strong>Archers ▸ Heavy Shock</strong>
-                        <span>Focused volleys bring down heavy trolls, ents, and siege guards fast.</span>
-                      </div>
-                    </div>
-                  </section>
 
-                  <section
-                    className="battle-briefing-section"
-                    aria-labelledby="briefing-abilities-heading"
-                  >
-                    <div className="battle-briefing-section-head">
-                      <h4 id="briefing-abilities-heading" className="battle-briefing-section-title">
-                        Abilities
-                      </h4>
-                      <span className="battle-briefing-section-hint">
-                        [1 / 2] Global · [3 / 4] Targeted on Map
-                      </span>
-                    </div>
-
-                    <div className="battle-ability-briefing" aria-label="Battlefield abilities">
-                      {[
-                        ...hud.abilities.map((a) => ({ ...a, isPower: false })),
-                        ...hud.powers.map((p) => ({ ...p, isPower: true })),
-                      ].map((item) => (
-                        <div
-                          key={item.id}
-                          className={`battle-ability-briefing-item ${item.isPower ? "is-power" : ""}`}
-                        >
-                          <div className="battle-ability-briefing-head">
-                            <strong>
-                              [{item.hotkey}] {item.label}
-                            </strong>
-                            <span
-                              className={`battle-ability-kind-tag ${item.isPower ? "is-targeted" : ""}`}
-                            >
-                              {item.isPower ? "Targeted" : "Global"}
-                            </span>
+                      <div className="battle-ability-briefing" aria-label="Battlefield abilities">
+                        {[
+                          ...hud.abilities.map((a) => ({ ...a, isPower: false })),
+                          ...hud.powers.map((p) => ({ ...p, isPower: true })),
+                        ].map((item) => (
+                          <div
+                            key={item.id}
+                            className={`battle-ability-briefing-item ${item.isPower ? "is-power" : ""}`}
+                          >
+                            <div className="battle-ability-briefing-head">
+                              <strong>
+                                [{item.hotkey}] {item.label}
+                              </strong>
+                              <span
+                                className={`battle-ability-kind-tag ${item.isPower ? "is-targeted" : ""}`}
+                              >
+                                {item.isPower ? "Aimed" : "Global"} · {item.cooldownSec}s
+                              </span>
+                            </div>
+                            <span>{item.effectSummary.replace(/^Target Area:\s*/i, "")}</span>
                           </div>
-                          <span>
-                            {item.description} ({item.cooldownSec}s cooldown)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                        ))}
+                      </div>
+                    </section>
 
-                  <section
-                    className="battle-briefing-section"
-                    aria-labelledby="briefing-stances-heading"
-                  >
-                    <div className="battle-briefing-section-head">
-                      <h4 id="briefing-stances-heading" className="battle-briefing-section-title">
-                        Stances
-                      </h4>
-                      <span className="battle-briefing-section-hint">Hotkeys: Z · X · C</span>
-                    </div>
+                    <section
+                      className="battle-briefing-section"
+                      aria-labelledby="briefing-stances-heading"
+                    >
+                      <div className="battle-briefing-section-head">
+                        <h4 id="briefing-stances-heading" className="battle-briefing-section-title">
+                          Stances
+                        </h4>
+                        <span className="battle-briefing-section-hint">Z · X · C</span>
+                      </div>
 
-                    <div className="battle-stance-briefing" aria-label="Tactical stances">
-                      {STANCE_ORDER.map((stance) => {
-                        const spec = STANCE_MODIFIERS[stance];
-                        return (
-                          <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
-                            <strong>
-                              [{spec.hotkey}] {spec.label}
-                            </strong>
-                            <span>{spec.effectSummary}</span>
-                            <span className="battle-stance-pursuit">{spec.pursuitSummary}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                </div>
-
-                <div className="battle-briefing-footer">
-                  <p className="battle-controls-note">
-                    Click/drag select · Right-click/Tap-Move move · <strong>1–4</strong> Abilities (
-                    <strong>3/4</strong> aimed) · <strong>Z/X/C</strong> Stances ·{" "}
-                    <strong>Space</strong> pause
-                  </p>
-
-                  <div className="battle-overlay-actions">
-                    <button type="button" className="btn-primary" onClick={handleBeginBattle}>
-                      Begin Battle
-                    </button>
+                      <div className="battle-stance-briefing" aria-label="Tactical stances">
+                        {STANCE_ORDER.map((stance) => {
+                          const spec = STANCE_MODIFIERS[stance];
+                          return (
+                            <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
+                              <strong>
+                                [{spec.hotkey}] {spec.label}
+                              </strong>
+                              <span>{spec.effectSummary}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
                   </div>
                 </div>
               </section>
@@ -1213,7 +1150,7 @@ export function BattleModal({
                     className="btn-secondary"
                     onClick={() => {
                       const flipped = getEnemySide(commandSide);
-                      resetBattle(false, flipped, flipped);
+                      resetBattle(false, flipped);
                     }}
                   >
                     Command {commandSide === "free" ? "The Shadow" : "Free Peoples"}

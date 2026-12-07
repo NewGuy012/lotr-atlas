@@ -494,17 +494,22 @@ describe("UI render integrity", () => {
 
     const battleModalHtml = expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
-      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Heal Ring",
+      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", "Begin Battle", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Heal Ring",
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
-    const briefingHeadIdx = battleModalHtml.indexOf("battle-briefing-head");
-    const briefingToggleIdx = battleModalHtml.indexOf("battle-briefing-toggle");
-    const briefingBodyIdx = battleModalHtml.indexOf("battle-briefing-body");
-    expect(briefingHeadIdx).toBeGreaterThan(-1);
-    expect(briefingToggleIdx).toBeGreaterThan(briefingHeadIdx);
-    expect(briefingToggleIdx).toBeLessThan(briefingBodyIdx);
+    for (const removed of ["Your Forces", "Enemy Forces", "battle-briefing-toggle", "battle-briefing-head", "battle-briefing-footer", "battle-controls-note"]) {
+      expect(battleModalHtml).not.toContain(removed);
+    }
+    const headerIdx = battleModalHtml.indexOf("battle-header is-briefing");
+    const commandToggleIdx = battleModalHtml.indexOf("battle-command-toggle");
+    const beginBtnIdx = battleModalHtml.indexOf("battle-begin-btn");
+    const stageIdx = battleModalHtml.indexOf("battle-stage");
+    expect(headerIdx).toBeGreaterThan(-1);
+    expect(commandToggleIdx).toBeGreaterThan(headerIdx);
+    expect(beginBtnIdx).toBeGreaterThan(commandToggleIdx);
+    expect(beginBtnIdx).toBeLessThan(stageIdx);
     expectCleanMarkup(
-      createElement(BattleModal, { open: true, battleId: "battle-five-armies", defaultBriefingSide: "shadow", defaultMaximized: true, onSelectBattle: noop, onClose: noop }),
+      createElement(BattleModal, { open: true, battleId: "battle-five-armies", defaultCommandSide: "shadow", defaultMaximized: true, onSelectBattle: noop, onClose: noop }),
       'aria-label="Restore battle window size"', "Bolg&#x27;s Bodyguard",
     );
     expectCleanMarkup(createElement(BattleModal, { open: true, battleId: null, onSelectBattle: noop, onClose: noop }), BATTLE_SCENARIOS[0]!.title);
@@ -534,10 +539,13 @@ describe("UI render integrity", () => {
       onActivateAbility: noop, onTriggerPower: noop, onToggleInspect: noop, onToggleTapMove: noop,
     };
     expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }), "Companies: 1/3");
-    expectCleanMarkup(
+    const stanceHudHtml = expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "stance", stance: "defensive" } }),
       "Hold Ground Stance", "Dmg Taken: -28%", "battle-roster-strip is-cols-1", "Gondor Guard I", "ability-title",
     );
+    expect(stanceHudHtml).not.toContain("palantir-stance-readout");
+    expect(stanceHudHtml).not.toMatch(/class="palantir-stance-btn[^"]*"[^>]*\btitle="/);
+    expect(stanceHudHtml).not.toMatch(/class="battle-ability-btn[^"]*"[^>]*\btitle="/);
     const phase2Free = startBattle(createBattleState(PELENNOR_SCENARIO, "free"));
     for (let i = 0; i < 400 && !phase2Free.phase2Triggered; i++) stepBattleState(phase2Free, 0.05, PELENNOR_SCENARIO);
     expectCleanMarkup(

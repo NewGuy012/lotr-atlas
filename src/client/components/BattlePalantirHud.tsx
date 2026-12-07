@@ -94,19 +94,6 @@ export function BattlePalantirHud({
     if (worldPoint) onMinimapOrder(worldPoint);
   };
 
-  const activeStanceForReadout: BattleStance | null =
-    hoverTarget?.kind === "stance"
-      ? hoverTarget.stance
-      : hud.selectedStance && hud.selectedStance !== "mixed"
-        ? hud.selectedStance
-        : null;
-
-  const stanceReadoutText = activeStanceForReadout
-    ? `${STANCE_MODIFIERS[activeStanceForReadout].label}: ${STANCE_MODIFIERS[activeStanceForReadout].effectSummary}`
-    : hud.selectedStance === "mixed"
-      ? "Mixed stances · Hover Z / X / C for details"
-      : "Z / X / C switches tactical stance";
-
   const hudActions = [
     ...hud.abilities.map((a) => {
       const isActive = a.activeRemainingSec > 0;
@@ -128,12 +115,9 @@ export function BattlePalantirHud({
         ariaPressed: undefined as boolean | undefined,
         statusText,
         popoverBadge: statusText,
-        metaLine: `Global Ability · ${a.durationSec}s duration · ${a.cooldownSec}s cooldown`,
-        effectSummary: a.effectSummary,
+        metaLine: `Global Ability · ${a.durationSec}s · ${a.cooldownSec}s CD`,
         effectLine: a.effectSummary,
         descLine: a.description,
-        title: `${a.label} — ${a.description} (${a.cooldownSec}s cooldown)`,
-        compactTitle: `${a.description} (${a.cooldownSec}s cooldown)`,
         onClick: () => onActivateAbility(a.id),
       };
     }),
@@ -157,12 +141,9 @@ export function BattlePalantirHud({
         ariaPressed: isAiming,
         statusText,
         popoverBadge: statusText,
-        metaLine: `Targeted Ability · ${p.radius}u radius · ${p.cooldownSec}s cooldown`,
-        effectSummary: p.effectSummary,
+        metaLine: `Targeted Ability · ${p.radius}u · ${p.cooldownSec}s CD`,
         effectLine: isAiming ? "Click ground (or press again)" : p.effectSummary,
-        descLine: `${p.description} Click battlefield to cast, or press [${p.hotkey}] again to auto-target.`,
-        title: `${p.label} — ${p.description} Click battlefield to cast, or press again to auto-cast (${p.cooldownSec}s cooldown).`,
-        compactTitle: `${p.description} (${p.cooldownSec}s cooldown)`,
+        descLine: `${p.description} Click map to cast, or press [${p.hotkey}] again to auto-target.`,
         onClick: () => onTriggerPower(p.id),
       };
     }),
@@ -208,10 +189,7 @@ export function BattlePalantirHud({
               Dmg Taken: {formatPctDelta(STANCE_MODIFIERS[hoveredStance].damageTakenMult)}
             </span>
           </div>
-          <p className="hud-popover-desc">
-            <strong>Auto-Engage:</strong> {STANCE_MODIFIERS[hoveredStance].pursuitSummary}.{" "}
-            {STANCE_MODIFIERS[hoveredStance].tacticalTip}
-          </p>
+          <p className="hud-popover-desc">{STANCE_MODIFIERS[hoveredStance].pursuitSummary}</p>
         </aside>
       )}
 
@@ -228,7 +206,6 @@ export function BattlePalantirHud({
             <span className="hud-popover-badge">{hoveredAction.popoverBadge}</span>
           </div>
           <p className="hud-popover-meta">{hoveredAction.metaLine}</p>
-          <p className="hud-popover-summary">{hoveredAction.effectSummary}</p>
           <p className="hud-popover-desc">{hoveredAction.descLine}</p>
         </aside>
       )}
@@ -257,7 +234,6 @@ export function BattlePalantirHud({
                   className={`battle-compact-ability ${act.isActive ? "is-active" : ""} ${act.onCd ? "is-cooldown" : ""}`}
                   onClick={act.onClick}
                   {...focusHandlers(act.target)}
-                  title={act.compactTitle}
                 >
                   [{act.hotkey}] {act.label}
                 </button>
@@ -390,7 +366,6 @@ export function BattlePalantirHud({
                           className={`palantir-stance-btn is-${stance} ${isActive ? "is-active" : ""}`}
                           onClick={() => onSetStance(stance)}
                           {...focusHandlers(target)}
-                          title={`[${spec.hotkey}] ${spec.label}: ${spec.effectSummary} · ${spec.pursuitSummary}`}
                         >
                           <span className="stance-key">[{spec.hotkey}]</span>
                           <span className="stance-name">{spec.label}</span>
@@ -399,12 +374,6 @@ export function BattlePalantirHud({
                     );
                   })}
                 </div>
-
-                <p
-                  className={`palantir-stance-readout ${activeStanceForReadout ? `is-${activeStanceForReadout}` : ""}`}
-                >
-                  {stanceReadoutText}
-                </p>
               </div>
             </div>
           </div>
@@ -505,7 +474,6 @@ export function BattlePalantirHud({
                     className={`battle-ability-btn ${act.kind === "power" ? "is-power" : ""} ${act.isActive ? (act.kind === "power" ? "is-aiming" : "is-active") : ""} ${act.onCd ? "is-cooldown" : ""}`}
                     onClick={act.onClick}
                     {...focusHandlers(act.target)}
-                    title={act.title}
                   >
                     <span className="ability-btn-head">
                       <span className="ability-title">
