@@ -15,7 +15,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 </p>
 
 <p>
-  <strong>Live App:</strong> <a href="https://lotr-maps.juyoung-m-yoo.workers.dev/">https://lotr-maps.juyoung-m-yoo.workers.dev/</a>
+  <strong>Live App:</strong> <a href="https://lotr-atlas.juyoung-m-yoo.workers.dev/">https://lotr-atlas.juyoung-m-yoo.workers.dev/</a>
 </p>
 
 <img src="./assets/preview.jpg" alt="Middle-Earth Atlas showing Rohan, Gondor, and Mordor alongside the illustrated Minas Tirith folio across the Second, Third, and Fourth Ages" width="100%" />
