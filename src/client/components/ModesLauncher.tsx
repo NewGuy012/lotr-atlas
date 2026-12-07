@@ -6,6 +6,7 @@ import {
   ChevronDownIcon,
   ModesIcon,
   QuestScrollIcon,
+  RedBookSealIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
 
@@ -13,20 +14,28 @@ interface ModesLauncherProps {
   timelineOpen: boolean;
   questOpen: boolean;
   battleOpen?: boolean;
+  journalOpen?: boolean;
+  journalEarnedCount?: number;
+  journalTotalCount?: number;
   defaultOpen?: boolean;
   onToggleTimeline: () => void;
   onToggleQuest: () => void;
   onToggleBattle: () => void;
+  onToggleJournal?: () => void;
 }
 
 export function ModesLauncher({
   timelineOpen,
   questOpen,
   battleOpen = false,
+  journalOpen = false,
+  journalEarnedCount = 0,
+  journalTotalCount = 12,
   defaultOpen = false,
   onToggleTimeline,
   onToggleQuest,
   onToggleBattle,
+  onToggleJournal,
 }: ModesLauncherProps) {
   const {
     open,
@@ -46,6 +55,7 @@ export function ModesLauncher({
     title: string;
     faction: Faction;
     active: boolean;
+    badgeLabel?: string;
     icon: ReactNode;
     onSelect: () => void;
   }> = [
@@ -73,11 +83,22 @@ export function ModesLauncher({
       id: "battle",
       label: "Battle",
       subtitle: "Tactical war table",
-      title: "Command all 9 Third Age battles in tactical War-Table real-time mode",
+      title: "Command all 9 Third Age battles as Free Peoples or The Shadow",
       faction: "shadow",
       active: battleOpen,
       icon: <BattleSwordsIcon size={17} />,
       onSelect: onToggleBattle,
+    },
+    {
+      id: "red-book",
+      label: "Red Book",
+      subtitle: "Stamp Journal (J)",
+      title: "Open the Red Book of Westmarch Collector's Stamp Journal (J)",
+      faction: "shire",
+      active: journalOpen,
+      badgeLabel: journalOpen ? "Active" : `${journalEarnedCount}/${journalTotalCount}`,
+      icon: <RedBookSealIcon size={17} />,
+      onSelect: () => onToggleJournal?.(),
     },
   ];
 
@@ -154,8 +175,8 @@ export function ModesLauncher({
                   <span className="codex-card-title">{item.label}</span>
                   <span className="codex-card-meta">{item.subtitle}</span>
                 </span>
-                <span className={`codex-badge ${item.active ? "badge-gold" : ""}`}>
-                  {item.active ? "Active" : "Open"}
+                <span className={`codex-badge ${item.active || item.badgeLabel ? "badge-gold" : ""}`}>
+                  {item.badgeLabel ?? (item.active ? "Active" : "Open")}
                 </span>
               </button>
             ))}

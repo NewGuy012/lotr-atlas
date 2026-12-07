@@ -7,6 +7,8 @@ import { BattleSwordsIcon, FactionCrest } from "./Heraldry.tsx";
 interface BattleDrawerProps {
   open: boolean;
   selectedBattleId: string;
+  freeWonBattleIds?: ReadonlySet<string>;
+  shadowWonBattleIds?: ReadonlySet<string>;
   onSelectBattle: (battleId: string) => void;
   onLaunchBattle: (battleId: string, side?: BattleSide) => void;
   onInspectBattleFolio: (battleId: string) => void;
@@ -16,6 +18,8 @@ interface BattleDrawerProps {
 export function BattleDrawer({
   open,
   selectedBattleId,
+  freeWonBattleIds,
+  shadowWonBattleIds,
   onSelectBattle,
   onLaunchBattle,
   onInspectBattleFolio,
@@ -121,6 +125,8 @@ export function BattleDrawer({
           <div className="battle-drawer-list">
             {BATTLES.map((item) => {
               const selected = item.id === battle.id;
+              const wonFree = freeWonBattleIds?.has(item.id) ?? false;
+              const wonShadow = shadowWonBattleIds?.has(item.id) ?? false;
               return (
                 <button
                   key={item.id}
@@ -137,6 +143,12 @@ export function BattleDrawer({
                       {item.date} · {item.theater}
                     </span>
                   </span>
+                  {(wonFree || wonShadow) && (
+                    <span className="battle-won-badges">
+                      {wonFree && <span className="codex-badge badge-gold">Free ✓</span>}
+                      {wonShadow && <span className="codex-badge badge-shadow">Shadow ✓</span>}
+                    </span>
+                  )}
                 </button>
               );
             })}

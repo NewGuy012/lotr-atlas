@@ -613,3 +613,44 @@ export type EasterEggId =
   | "leaves"
   | "flood"
   | "dragon";
+
+export type RedBookChapterId = "ages" | "war-table" | "lore-quests" | "living-map";
+
+export type RedBookStampId =
+  | "last-alliance"
+  | "third-age-wayfarer"
+  | "fourth-age-dawn"
+  | "free-captain"
+  | "shadow-commander"
+  | "war-master"
+  | "fate-chronicler"
+  | "riddle-master"
+  | "palantir-seer"
+  | "beacons-lit"
+  | "sky-watcher"
+  | "wonder-seeker";
+
+export type RedBookActionKind =
+  | "route-last-alliance"
+  | "codex-locations"
+  | "route-kings-peace"
+  | "battle-free"
+  | "battle-shadow"
+  | "quest"
+  | "riddle"
+  | "palantiri"
+  | "beacons"
+  | "sky-lens"
+  | "easter-egg-hint";
+
+export interface RedBookProgress {
+  visitedLocations: string[];
+  followedRoutes: string[];
+  freeBattleWins: string[];
+  shadowBattleWins: string[];
+  gazedPalantiri: PalantirId[];
+  usedLenses: Array<Exclude<MapLens, "parchment">>;
+  usedAtmospheres: Array<Exclude<MapAtmosphere, "clear">>;
+  triggeredEggs: EasterEggId[];
+  litBeacons: boolean;
+}

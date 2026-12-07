@@ -9,6 +9,7 @@ import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
+import { RedBookModal } from "./components/RedBookModal.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
@@ -47,6 +48,8 @@ import type {
   QuestChoice,
   QuestFlag,
   QuestStats,
+  RedBookActionKind,
+  RedBookProgress,
   RiddlePuzzleId,
   Selection,
   TimelinePartyId,
@@ -55,6 +58,14 @@ import type {
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
+import {
+  addUniqueId,
+  createEmptyJournalProgress,
+  evaluateRedBookStamps,
+  getNewlyEarnedStamps,
+  loadJournalProgress,
+  saveJournalProgress,
+} from "./lib/journal.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
   evaluateTimelineFocusBounds,
@@ -285,6 +296,29 @@ export function App() {
   const [beaconLitCount, setBeaconLitCount] = useState(0);
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
 
+  // Red Book of Westmarch Collector's Stamp Journal
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
+  const journalProgressRef = useRef(journalProgress);
+  journalProgressRef.current = journalProgress;
+
+  const journalEvaluation = useMemo(
+    () =>
+      evaluateRedBookStamps(journalProgress, {
+        solvedRiddles,
+        unlockedEndings,
+      }),
+    [journalProgress, solvedRiddles, unlockedEndings],
+  );
+  const freeWonBattleSet = useMemo(
+    () => new Set(journalProgress.freeBattleWins),
+    [journalProgress.freeBattleWins],
+  );
+  const shadowWonBattleSet = useMemo(
+    () => new Set(journalProgress.shadowBattleWins),
+    [journalProgress.shadowBattleWins],
+  );
+
   const scheduleKeyedTimer = useCallback(
     (key: EasterEggId, fn: () => void, ms: number) => {
       if (typeof window === "undefined") return;
@@ -312,6 +346,38 @@ export function App() {
       }, ms);
     },
     [],
+  );
+
+  const recordJournalUpdate = useCallback(
+    (updater: (prev: RedBookProgress) => RedBookProgress, announceStamp = true) => {
+      const prev = journalProgressRef.current;
+      const next = updater(prev);
+      if (next === prev) return;
+      journalProgressRef.current = next;
+      setJournalProgress(next);
+      saveJournalProgress(next);
+
+      if (!announceStamp) return;
+      const extras = {
+        solvedRiddles: solvedRiddlesRef.current,
+        unlockedEndings: unlockedEndingsRef.current,
+      };
+      const newlyEarned = getNewlyEarnedStamps(
+        evaluateRedBookStamps(prev, extras),
+        evaluateRedBookStamps(next, extras),
+      );
+      if (newlyEarned.length > 0) {
+        const first = newlyEarned[0]!;
+        showToast(
+          `Red Book Seal Earned: ${first.spec.title}`,
+          newlyEarned.length > 1
+            ? `${newlyEarned.length} new Westmarch seals unlocked in your journal.`
+            : first.spec.description,
+          first.spec.tone === "crimson" ? "crimson" : first.spec.tone === "moon" ? "moon" : "gold",
+        );
+      }
+    },
+    [showToast],
   );
 
   useEffect(() => {
@@ -487,6 +553,15 @@ export function App() {
       syncSelection(next);
       if (!next) return;
 
+      if (next.kind === "location") {
+        recordJournalUpdate((prev) => {
+          const nextVisited = addUniqueId(prev.visitedLocations, next.id);
+          return nextVisited === prev.visitedLocations
+            ? prev
+            : { ...prev, visitedLocations: nextVisited };
+        });
+      }
+
       const hadBottomBar = hasRouteRef.current;
       closeModes("selection");
 
@@ -496,7 +571,7 @@ export function App() {
         flyToSelection(next);
       }
     },
-    [syncSelection, closeModes, flyToSelection],
+    [syncSelection, closeModes, flyToSelection, recordJournalUpdate],
   );
 
   // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
@@ -655,6 +730,10 @@ export function App() {
     (routeId: string) => {
       const route = ROUTE_BY_ID.get(routeId);
       if (!route || route.stops.length === 0) return;
+      recordJournalUpdate((prev) => {
+        const nextRoutes = addUniqueId(prev.followedRoutes, route.id);
+        return nextRoutes === prev.followedRoutes ? prev : { ...prev, followedRoutes: nextRoutes };
+      });
       closeModes("route");
       setActiveRouteId(route.id);
       routeProgressRef.current = 0;
@@ -664,7 +743,7 @@ export function App() {
       setFollowCamera(true);
       followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
     },
-    [closeModes],
+    [closeModes, recordJournalUpdate],
   );
 
   const handleStepTo = useCallback(
@@ -899,6 +978,7 @@ export function App() {
     setLitCount: setBeaconLitCount,
     onStart: () => {
       setAmbientFx(true);
+      recordJournalUpdate((prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }), false);
       flyToPoint(
         BEACON_STATIONS[0]!,
         Math.max(cameraScaleRef.current, 1.62),
@@ -954,6 +1034,10 @@ export function App() {
       const spec = EASTER_EGGS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
       if (spec.toast) showToast(...spec.toast);
+      recordJournalUpdate((prev) => {
+        const nextEggs = addUniqueId(prev.triggeredEggs, id);
+        return nextEggs === prev.triggeredEggs ? prev : { ...prev, triggeredEggs: nextEggs };
+      }, false);
       scheduleKeyedTimer(
         id,
         () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
@@ -975,13 +1059,19 @@ export function App() {
         }
       }
     },
-    [handleSelect, scheduleKeyedTimer, showToast],
+    [handleSelect, recordJournalUpdate, scheduleKeyedTimer, showToast],
   );
 
   const handleToggleLens = useCallback(
     (target: "moon" | "ring") => {
       const next: MapLens = mapLens === target ? "parchment" : target;
       setMapLens(next);
+      if (next !== "parchment") {
+        recordJournalUpdate((prev) => {
+          const nextLenses = addUniqueId(prev.usedLenses, next);
+          return nextLenses === prev.usedLenses ? prev : { ...prev, usedLenses: nextLenses };
+        }, false);
+      }
       if (next === "moon") {
         showToast(
           "Moon-Letters Revealed",
@@ -996,18 +1086,24 @@ export function App() {
         );
       }
     },
-    [mapLens, showToast],
+    [mapLens, recordJournalUpdate, showToast],
   );
 
   const handleChangeAtmosphere = useCallback(
     (next: MapAtmosphere) => {
       setAtmosphere(next);
+      if (next !== "clear") {
+        recordJournalUpdate((prev) => {
+          const nextAtmo = addUniqueId(prev.usedAtmospheres, next);
+          return nextAtmo === prev.usedAtmospheres ? prev : { ...prev, usedAtmospheres: nextAtmo };
+        }, false);
+      }
       const spec = ATMOSPHERE_BY_ID.get(next);
       if (spec) {
         showToast(spec.toastTitle, spec.toastMessage, spec.toastTone);
       }
     },
-    [showToast],
+    [recordJournalUpdate, showToast],
   );
 
   const handleTogglePalantiri = useCallback(() => {
@@ -1032,6 +1128,10 @@ export function App() {
       setActivePalantirId(stoneId);
       setPalantirVisionIdx(0);
       const vision = getPalantirVision(stoneId, 0, mapLens === "ring");
+      recordJournalUpdate((prev) => {
+        const nextStones = addUniqueId(prev.gazedPalantiri, stoneId);
+        return nextStones === prev.gazedPalantiri ? prev : { ...prev, gazedPalantiri: nextStones };
+      }, !vision.isEyeEncounter);
       if (vision.isEyeEncounter) {
         showToast(
           "The Lidless Eye Answers!",
@@ -1046,7 +1146,7 @@ export function App() {
         520,
       );
     },
-    [mapLens, flyToPoint, showToast],
+    [mapLens, flyToPoint, recordJournalUpdate, showToast],
   );
 
   const handleGazeDeeper = useCallback(() => {
@@ -1119,10 +1219,109 @@ export function App() {
     setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
+    setJournalOpen(false);
     setBattleLaunchSide(side);
     setSelectedBattleId(battleId);
     setActiveBattleId(battleId);
   }, []);
+
+  const handleBattleComplete = useCallback(
+    (result: { battleId: string; side: BattleSide; outcome: "victory" | "defeat" }) => {
+      if (result.outcome !== "victory") return;
+      recordJournalUpdate((prev) => {
+        if (result.side === "shadow") {
+          const nextWins = addUniqueId(prev.shadowBattleWins, result.battleId);
+          return nextWins === prev.shadowBattleWins ? prev : { ...prev, shadowBattleWins: nextWins };
+        }
+        const nextWins = addUniqueId(prev.freeBattleWins, result.battleId);
+        return nextWins === prev.freeBattleWins ? prev : { ...prev, freeBattleWins: nextWins };
+      });
+    },
+    [recordJournalUpdate],
+  );
+
+  const handleRedBookAction = useCallback(
+    (action: RedBookActionKind) => {
+      setJournalOpen(false);
+      switch (action) {
+        case "route-last-alliance":
+          handleStartRoute("route-last-alliance");
+          break;
+        case "route-kings-peace":
+          handleStartRoute("route-kings-peace");
+          break;
+        case "codex-locations":
+          handleSelectTab("locations");
+          break;
+        case "battle-free":
+          handleOpenBattle(selectedBattleId, "free");
+          break;
+        case "battle-shadow":
+          handleOpenBattle(selectedBattleId, "shadow");
+          break;
+        case "quest":
+          if (!questOpen) handleToggleQuest();
+          break;
+        case "riddle":
+          setActiveRiddle("doors-of-durin");
+          break;
+        case "palantiri":
+          if (!showPalantiri) handleTogglePalantiri();
+          break;
+        case "beacons":
+          if (beaconLitCount === 0) handleTriggerBeacons();
+          break;
+        case "sky-lens":
+          if (mapLens === "parchment") handleToggleLens("moon");
+          break;
+        case "easter-egg-hint":
+          flyToPoint({ x: 432, y: 344 }, 1.45, getInsetsRef.current(false, false, false), 520);
+          showToast(
+            "Hidden Map Wonders",
+            "Click Bag End's smoke rings, Grey Havens' ship, Mount Doom, Lórien's leaves, or the Compass Rose.",
+          );
+          break;
+      }
+    },
+    [
+      beaconLitCount,
+      flyToPoint,
+      handleOpenBattle,
+      handleSelectTab,
+      handleStartRoute,
+      handleToggleLens,
+      handleTogglePalantiri,
+      handleToggleQuest,
+      handleTriggerBeacons,
+      mapLens,
+      questOpen,
+      selectedBattleId,
+      showPalantiri,
+      showToast,
+    ],
+  );
+
+  const handleResetJournalProgress = useCallback(() => {
+    const empty = createEmptyJournalProgress();
+    journalProgressRef.current = empty;
+    setJournalProgress(empty);
+    saveJournalProgress(empty);
+
+    const emptySet = new Set<string>();
+    unlockedEndingsRef.current = emptySet;
+    setUnlockedEndings(emptySet);
+    saveStoredSet(QUEST_ENDINGS_STORAGE_KEY, emptySet);
+
+    const emptyRiddles = new Set<RiddlePuzzleId>();
+    solvedRiddlesRef.current = emptyRiddles;
+    setSolvedRiddles(emptyRiddles);
+    saveStoredSet(RIDDLES_STORAGE_KEY, emptyRiddles);
+
+    showToast(
+      "Red Book Reset",
+      "Your Westmarch Stamp Journal has been cleared to blank parchment.",
+    );
+  }, [showToast]);
 
   const handleToggleBattle = useCallback(() => {
     if (battleDrawerOpen) {
@@ -1240,8 +1439,9 @@ export function App() {
         return;
       }
 
-      if (activePalantirId) {
-        if (e.key.toLowerCase() === "r") handleToggleLens("ring");
+      if (activePalantirId || journalOpen) {
+        if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
+        if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
         return;
       }
 
@@ -1297,6 +1497,8 @@ export function App() {
         handleTriggerBeacons();
       } else if (e.key.toLowerCase() === "p") {
         handleTogglePalantiri();
+      } else if (e.key.toLowerCase() === "j") {
+        setJournalOpen(true);
       }
     };
 
@@ -1306,6 +1508,7 @@ export function App() {
     activeBattleId,
     activeRiddle,
     activePalantirId,
+    journalOpen,
     battleTacticState,
     selection,
     syncSelection,
@@ -1437,9 +1640,13 @@ export function App() {
             timelineOpen={timelineOpen}
             questOpen={questOpen}
             battleOpen={battleDrawerOpen || Boolean(activeBattleId)}
+            journalOpen={journalOpen}
+            journalEarnedCount={journalEvaluation.earnedCount}
+            journalTotalCount={journalEvaluation.totalCount}
             onToggleTimeline={handleToggleTimeline}
             onToggleQuest={handleToggleQuest}
             onToggleBattle={handleToggleBattle}
+            onToggleJournal={() => setJournalOpen((v) => !v)}
           />
         )}
 
@@ -1520,6 +1727,8 @@ export function App() {
         <BattleDrawer
           open={battleDrawerOpen}
           selectedBattleId={selectedBattleId}
+          freeWonBattleIds={freeWonBattleSet}
+          shadowWonBattleIds={shadowWonBattleSet}
           onSelectBattle={handleSelectBattleInDrawer}
           onLaunchBattle={handleOpenBattle}
           onInspectBattleFolio={(id) => handleSelect({ kind: "battle", id })}
@@ -1570,7 +1779,19 @@ export function App() {
           battleId={activeBattleId}
           defaultCommandSide={battleLaunchSide}
           onSelectBattle={setActiveBattleId}
+          onBattleComplete={handleBattleComplete}
+          onOpenJournal={() => setJournalOpen(true)}
           onClose={() => setActiveBattleId(null)}
+        />
+      )}
+
+      {journalOpen && (
+        <RedBookModal
+          open
+          evaluation={journalEvaluation}
+          onPerformAction={handleRedBookAction}
+          onResetProgress={handleResetJournalProgress}
+          onClose={() => setJournalOpen(false)}
         />
       )}
     </div>

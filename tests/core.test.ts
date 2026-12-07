@@ -14,6 +14,7 @@ import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
+import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
@@ -40,6 +41,7 @@ import {
   MOUNTAIN_GLYPHS,
   RIVER_PATHS,
 } from "../src/client/data/geography.ts";
+import { RED_BOOK_CHAPTERS, RED_BOOK_STAMPS } from "../src/client/data/journal.ts";
 import {
   BATTLE_ILLUSTRATIONS,
   CHARACTER_ILLUSTRATIONS,
@@ -106,6 +108,13 @@ import {
   getFitCamera,
   zoomAtPoint,
 } from "../src/client/lib/camera.ts";
+import {
+  addUniqueId,
+  createEmptyJournalProgress,
+  evaluateRedBookStamps,
+  getNewlyEarnedStamps,
+  sanitizeJournalProgress,
+} from "../src/client/lib/journal.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
 import {
   evaluateTimelineFocusBounds,
@@ -363,12 +372,20 @@ describe("UI render integrity", () => {
       "modes-menu",
     );
     expectCleanMarkup(
-      createElement(ModesLauncher, { ...modesBase, questOpen: true, defaultOpen: true }),
+      createElement(ModesLauncher, {
+        ...modesBase,
+        questOpen: true,
+        journalEarnedCount: 4,
+        journalTotalCount: 12,
+        defaultOpen: true,
+      }),
       'aria-expanded="true"',
       "Atlas Modes",
       "Timeline",
       "Quest",
       "Battle",
+      "Red Book",
+      "4/12",
       "Active",
     );
 
@@ -496,10 +513,17 @@ describe("UI render integrity", () => {
     };
     expect(expectCleanMarkup(createElement(BattleDrawer, { open: false, ...battleDrawerBase }))).toBe("");
     const battleDrawerHtml = expectCleanMarkup(
-      createElement(BattleDrawer, { open: true, ...battleDrawerBase }),
+      createElement(BattleDrawer, {
+        open: true,
+        freeWonBattleIds: new Set(["battle-pelennor"]),
+        shadowWonBattleIds: new Set(["battle-helms-deep"]),
+        ...battleDrawerBase,
+      }),
       "Battles &amp; Skirmishes",
       "Command Battle",
       "Command Shadow",
+      "Free ✓",
+      "Shadow ✓",
     );
     for (const b of BATTLES) expect(battleDrawerHtml).toContain(b.name);
 
@@ -595,6 +619,25 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(PalantirModal, { ...palantirBase, stoneId: "orthanc", isRingMode: true }),
       "The Lidless Eye Answers!",
+    );
+
+    const emptyJournalEval = evaluateRedBookStamps(createEmptyJournalProgress(), {
+      solvedRiddles: new Set<RiddlePuzzleId>(),
+      unlockedEndings: new Set<string>(),
+    });
+    expectCleanMarkup(
+      createElement(RedBookModal, {
+        open: true,
+        evaluation: emptyJournalEval,
+        onPerformAction: noop,
+        onResetProgress: noop,
+        onClose: noop,
+      }),
+      'role="dialog"',
+      "Collector&#x27;s Stamp Journal",
+      "Shire Chronicler",
+      "0 / 12 Seals Stamped",
+      "Reset Journal",
     );
 
     const battleModalHtml = expectCleanMarkup(
@@ -952,6 +995,84 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(getPalantirVision("minas-anor", 0, false).isEyeEncounter).toBe(false);
     expect(getPalantirVision("minas-anor", 0, true).isEyeEncounter).toBe(true);
     expect(getPalantirVision("orthanc", 3, false).isEyeEncounter).toBe(true);
+  });
+
+  test("Red Book Stamp Journal evaluates 12 seals, ranks, newly-earned diffs, and sanitizes storage", () => {
+    expect(RED_BOOK_CHAPTERS.length).toBe(4);
+    expect(RED_BOOK_STAMPS.length).toBe(12);
+    for (const ch of RED_BOOK_CHAPTERS) {
+      expect(getEntityIllustration(ch.illustrationKind, ch.illustrationId)).toBeDefined();
+    }
+
+    const sanitized = sanitizeJournalProgress({
+      visitedLocations: ["hobbiton", "hobbiton", "invalid-place", 42],
+      followedRoutes: ["route-last-alliance", "evil-route"],
+      freeBattleWins: ["battle-pelennor", "not-a-battle"],
+      shadowBattleWins: ["battle-helms-deep"],
+      gazedPalantiri: ["orthanc", "bad-stone"],
+      usedLenses: ["moon", "parchment", "hack"],
+      usedAtmospheres: ["clear", "caradhras-snow", "bogus"],
+      triggeredEggs: ["ship", "dragon", "fake-egg"],
+      litBeacons: "yes",
+    });
+    expect(sanitized.visitedLocations).toEqual(["hobbiton"]);
+    expect(sanitized.followedRoutes).toEqual(["route-last-alliance"]);
+    expect(sanitized.freeBattleWins).toEqual(["battle-pelennor"]);
+    expect(sanitized.shadowBattleWins).toEqual(["battle-helms-deep"]);
+    expect(sanitized.gazedPalantiri).toEqual(["orthanc"]);
+    expect(sanitized.usedLenses).toEqual(["moon"]);
+    expect(sanitized.usedAtmospheres).toEqual(["caradhras-snow"]);
+    expect(sanitized.triggeredEggs).toEqual(["ship", "dragon"]);
+    expect(sanitized.litBeacons).toBe(false);
+    expect(addUniqueId(sanitized.visitedLocations, "hobbiton")).toBe(sanitized.visitedLocations);
+
+    const baseEval = evaluateRedBookStamps(createEmptyJournalProgress(), {
+      solvedRiddles: new Set<RiddlePuzzleId>(),
+      unlockedEndings: new Set<string>(),
+    });
+    expect(baseEval.earnedCount).toBe(0);
+    expect(baseEval.rank.title).toBe("Shire Chronicler");
+
+    const fullProgress = {
+      visitedLocations: ["hobbiton", "bree", "rivendell", "edoras", "minas-tirith"],
+      followedRoutes: ["route-last-alliance", "route-kings-peace"],
+      freeBattleWins: ["battle-pelennor", "battle-morannon"],
+      shadowBattleWins: ["battle-helms-deep"],
+      gazedPalantiri: ["orthanc", "minas-anor", "amon-sul"] as const,
+      usedLenses: ["moon"] as const,
+      usedAtmospheres: ["dawnless-day"] as const,
+      triggeredEggs: ["ship", "volcano", "compass"] as const,
+      litBeacons: true,
+    };
+    const fullEval = evaluateRedBookStamps(
+      {
+        ...fullProgress,
+        gazedPalantiri: [...fullProgress.gazedPalantiri],
+        usedLenses: [...fullProgress.usedLenses],
+        usedAtmospheres: [...fullProgress.usedAtmospheres],
+        triggeredEggs: [...fullProgress.triggeredEggs],
+      },
+      {
+        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
+        unlockedEndings: new Set(["ending-canon"]),
+      },
+    );
+    expect(fullEval.earnedCount).toBe(12);
+    expect(fullEval.rank.title).toBe("Keeper of the Red Book");
+    expect(fullEval.nextRank).toBeNull();
+    expect(getNewlyEarnedStamps(baseEval, fullEval).length).toBe(12);
+    expectCleanMarkup(
+      createElement(RedBookModal, {
+        open: true,
+        evaluation: fullEval,
+        onPerformAction: () => {},
+        onResetProgress: () => {},
+        onClose: () => {},
+      }),
+      "Keeper of the Red Book",
+      "12 / 12 Seals Stamped",
+      "Sealed ✓",
+    );
   });
 
   test("One Ring mode Nazgûl pursuit moves all wraiths closer and tightens encirclement", () => {

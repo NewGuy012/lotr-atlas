@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Faction, LocationKind } from "../data/types.ts";
+import type { Faction, LocationKind, RedBookStampId } from "../data/types.ts";
 
 export function FactionCrest({
   faction,
@@ -416,6 +416,48 @@ export function AtmosphereIcon({ size = 15 }: { size?: number }) {
       />
     </Icon>
   );
+}
+
+export function RedBookSealIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M5 3.6h9.6a1.4 1.4 0 0 1 1.4 1.4v10a1.4 1.4 0 0 1-1.4 1.4H5a1.5 1.5 0 0 1-1.5-1.5V5.1A1.5 1.5 0 0 1 5 3.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M6.8 3.6v12.8" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="11.4" cy="10" r="2.2" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.2" />
+    </Icon>
+  );
+}
+
+export function StampSigilIcon({ stampId, size = 18 }: { stampId: RedBookStampId; size?: number }) {
+  switch (stampId) {
+    case "last-alliance":
+    case "fourth-age-dawn":
+      return <AgesHourglassIcon size={size} />;
+    case "third-age-wayfarer":
+      return <CompendiumBookIcon size={size} />;
+    case "free-captain":
+    case "war-master":
+      return <BattleSwordsIcon size={size} />;
+    case "shadow-commander":
+      return <FactionCrest faction="shadow" size={size} />;
+    case "fate-chronicler":
+      return <QuestScrollIcon size={size} />;
+    case "riddle-master":
+      return <DurinRuneIcon size={size} />;
+    case "palantir-seer":
+      return <PalantirOrbIcon size={size} />;
+    case "beacons-lit":
+      return <BeaconFlameIcon size={size} />;
+    case "sky-watcher":
+      return <AtmosphereIcon size={size} />;
+    case "wonder-seeker":
+      return <AtlasToolsIcon size={size} />;
+  }
 }
 
 export function RestartIcon({ size = 14 }: { size?: number }) {

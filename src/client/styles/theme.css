@@ -1043,6 +1043,20 @@ input {
   color: #6b4c0b;
 }
 
+.badge-shadow {
+  border-color: rgba(143, 36, 29, 0.56);
+  background: rgba(143, 36, 29, 0.14);
+  color: #701a13;
+}
+
+.battle-won-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
 .empty-state {
   text-align: center;
   font-style: italic;
@@ -1393,7 +1407,8 @@ input {
 .folio-lightbox-dialog,
 .riddle-dialog,
 .palantir-dialog,
-.battle-dialog {
+.battle-dialog,
+.red-book-dialog {
   max-height: 92vh;
   display: flex;
   flex-direction: column;
@@ -6545,5 +6560,451 @@ input {
   .quest-fates-pill {
     padding: 1px 6px;
     font-size: 0.58rem;
+  }
+}
+
+/* ─── Red Book of Westmarch Collector's Stamp Journal ───────────────────────── */
+
+.red-book-dialog {
+  width: min(94vw, 940px);
+  border-radius: 8px;
+  border: 2px solid #75221a;
+  box-shadow:
+    0 24px 64px rgba(8, 4, 2, 0.78),
+    inset 0 0 0 1px rgba(228, 186, 89, 0.35);
+}
+
+.red-book-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-ink);
+  background: linear-gradient(180deg, rgba(143, 36, 29, 0.14) 0%, rgba(182, 134, 39, 0.08) 100%);
+}
+
+.red-book-title-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.red-book-crest {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff6e6;
+  background: linear-gradient(180deg, #9d2b22 0%, #6e1812 100%);
+  border: 1.5px solid rgba(228, 186, 89, 0.72);
+  box-shadow: 0 3px 10px rgba(89, 20, 15, 0.32);
+}
+
+.red-book-title-stack {
+  min-width: 0;
+}
+
+.red-book-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.18;
+  color: var(--ink-dark);
+}
+
+.red-book-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--ink-sepia);
+}
+
+.red-book-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border-ink);
+  background: rgba(255, 250, 238, 0.45);
+}
+
+.red-book-rank-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.red-book-rank-labels {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.86rem;
+  color: var(--ink-sepia);
+}
+
+.red-book-rank-labels strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--rubric-crimson);
+}
+
+.red-book-progress {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(72, 47, 27, 0.32);
+  background: rgba(72, 47, 27, 0.12);
+}
+
+.red-book-progress::-webkit-progress-bar {
+  background: rgba(72, 47, 27, 0.12);
+}
+
+.red-book-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #8f241d 0%, #c98f28 100%);
+}
+
+.red-book-tally-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.red-book-tally-item {
+  padding: 4px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(72, 47, 27, 0.2);
+  background: rgba(255, 250, 238, 0.72);
+  text-align: center;
+}
+
+.red-book-tally-item dt {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.red-book-tally-item dd {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.red-book-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.red-book-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.red-book-chapter-banner {
+  position: relative;
+  height: 72px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(72, 47, 27, 0.42);
+  background: var(--walnut-dark);
+}
+
+.red-book-chapter-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: sepia(18%) brightness(0.74);
+}
+
+.red-book-chapter-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 13, 8, 0.88) 0%, rgba(20, 13, 8, 0.48) 65%, rgba(20, 13, 8, 0.72) 100%);
+}
+
+.red-book-chapter-meta {
+  position: absolute;
+  inset: 0;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.red-book-chapter-eyebrow {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e4ba59;
+}
+
+.red-book-chapter-title {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: #fff6e6;
+}
+
+.red-book-chapter-sub {
+  margin: 1px 0 0;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: rgba(246, 234, 208, 0.86);
+}
+
+.red-book-chapter-count {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 186, 89, 0.56);
+  background: rgba(20, 13, 8, 0.76);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f8e5b4;
+  white-space: nowrap;
+}
+
+.red-book-stamps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.red-book-stamp-card {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(72, 47, 27, 0.24);
+  background: rgba(255, 250, 238, 0.52);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.red-book-stamp-card.is-earned {
+  border-color: rgba(182, 134, 39, 0.66);
+  background: linear-gradient(180deg, rgba(255, 252, 240, 0.94) 0%, rgba(246, 231, 194, 0.76) 100%);
+  box-shadow: 0 3px 10px rgba(46, 28, 12, 0.1);
+}
+
+.red-book-stamp-card.is-earned.tone-crimson {
+  border-color: rgba(143, 36, 29, 0.62);
+}
+
+.red-book-stamp-card.is-earned.tone-moon {
+  border-color: rgba(58, 95, 148, 0.58);
+}
+
+.stamp-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 1.5px dashed rgba(72, 47, 27, 0.36);
+  background: rgba(72, 47, 27, 0.08);
+  color: var(--ink-muted);
+}
+
+.wax-seal.is-earned {
+  border-style: solid;
+  color: #fff8ea;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.25),
+    0 3px 8px rgba(29, 20, 14, 0.26);
+}
+
+.wax-seal.is-earned.tone-gold {
+  border-color: #f3cf74;
+  background: radial-gradient(circle at 32% 28%, #d49f35 0%, #996b14 100%);
+}
+
+.wax-seal.is-earned.tone-crimson {
+  border-color: #df8274;
+  background: radial-gradient(circle at 32% 28%, #b33227 0%, #6d1610 100%);
+}
+
+.wax-seal.is-earned.tone-moon {
+  border-color: #a9caf7;
+  background: radial-gradient(circle at 32% 28%, #3c659c 0%, #1d3459 100%);
+}
+
+.wax-seal.is-earned.tone-emerald {
+  border-color: #a8d48c;
+  background: radial-gradient(circle at 32% 28%, #4d7835 0%, #2d4c1c 100%);
+}
+
+.wax-seal-tag {
+  font-family: var(--font-display);
+  font-size: 0.46rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+.stamp-card-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stamp-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.stamp-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--ink-dark);
+}
+
+.stamp-status-pill {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border-ink);
+  background: rgba(72, 47, 27, 0.06);
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.stamp-status-pill.is-earned {
+  border-color: rgba(182, 134, 39, 0.72);
+  background: rgba(182, 134, 39, 0.22);
+  color: #5b3f04;
+}
+
+.stamp-card-desc {
+  margin: 3px 0 0;
+  font-size: 0.79rem;
+  line-height: 1.28;
+  color: var(--ink-sepia);
+}
+
+.stamp-card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(72, 47, 27, 0.2);
+}
+
+.stamp-card-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.stamp-action-btn {
+  align-self: flex-start;
+  padding: 4px 9px;
+  font-size: 0.64rem;
+}
+
+.red-book-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-ink);
+  background: rgba(72, 47, 27, 0.06);
+}
+
+.red-book-footer-note {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--ink-muted);
+}
+
+.red-book-reset-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.red-book-reset-warn {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rubric-crimson);
+}
+
+@media (max-width: 899px) {
+  .red-book-tally-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .red-book-stamps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 619px) {
+  .red-book-tally-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .red-book-stamps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .red-book-chapter-banner {
+    height: auto;
+    min-height: 76px;
+  }
+
+  .red-book-chapter-meta {
+    position: relative;
+  }
+
+  .red-book-chapter-img {
+    position: absolute;
+    inset: 0;
   }
 }

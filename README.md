@@ -24,11 +24,12 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 
 ## Features
 
-- 🗺️ **Interactive Map** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, and animated Beacons of Gondor.
-- 📖 **Illustrated Lore & Codex** — Search and filter 21 cities, 16 figures, and 9 major battles, each with painted artwork and cross-linked Third Age history.
-- ⚔️ **War-Table Battles** — Command all 9 Third Age battles in real time with tactical pause, unit stances, global and targeted abilities, and full enemy briefings.
-- 🧭 **Journeys & War Timeline** — Follow 6 classic routes across the map or watch the Fellowship parties move together from the Shire to Mount Doom.
+- 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, animated Beacons of Gondor, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
+- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 21 cities, 16 figures, and 9 major battles with painted artwork plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
+- ⚔️ **War-Table Battles (Free Peoples & Shadow)** — Command all 9 Third Age battles from either side in real time with tactical pause, unit stances, global and targeted abilities, and full force briefings.
+- 🧭 **Journeys & War Timeline** — Follow 7 classic routes from the Last Alliance to the Fourth Age or watch the Fellowship parties move together from the Shire to Mount Doom.
 - 📜 **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
+- 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders (`J`).
 - 🔮 **Lenses, Palantíri & Secrets** — Switch to Moon-Letters or One Ring Wraith-World mode, peer into the 7 Palantíri, solve classic riddles, and uncover hidden map easter eggs.
 
 ## Controls
@@ -38,7 +39,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 | **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the map |
 | **`0`** or **`⌖`** | Reset map view |
 | **`Space`** / **`←`** **`→`** | Play, pause, or step through routes and the War Timeline |
-| **`M`** / **`R`** / **`B`** / **`P`** | Toggle Moon-Letters, One Ring mode, Beacons, or Palantíri |
+| **`M`** / **`R`** / **`B`** / **`P`** / **`J`** | Toggle Moon-Letters, One Ring mode, Beacons, Palantíri, or Red Book Journal |
 | **`1–4`** / **`Z`** **`X`** **`C`** / **`A`** / **`Space`** | *(Battle)* Use abilities, switch stances, select all, or pause |
 | **`Esc`** | Close the active modal, drawer, or lens |
 

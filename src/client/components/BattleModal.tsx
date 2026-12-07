@@ -76,6 +76,7 @@ interface BattleModalProps {
     side: BattleSide;
     outcome: "victory" | "defeat";
   }) => void;
+  onOpenJournal?: () => void;
   onClose: () => void;
 }
 
@@ -208,6 +209,7 @@ export function BattleModal({
   defaultMaximized = false,
   onSelectBattle,
   onBattleComplete,
+  onOpenJournal,
   onClose,
 }: BattleModalProps) {
   const scenario: BattleScenario =
@@ -1211,6 +1213,18 @@ export function BattleModal({
                   >
                     Command {commandSide === "free" ? "The Shadow" : "Free Peoples"}
                   </button>
+                  {onOpenJournal && (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => {
+                        onClose();
+                        onOpenJournal();
+                      }}
+                    >
+                      Red Book
+                    </button>
+                  )}
                 </div>
               </section>
             </div>
