@@ -534,6 +534,7 @@ describe("UI render integrity", () => {
         "War of the Ring",
         "0.5×",
         "Replay timeline from start",
+        "Choose an era above and press Play to begin.",
       ),
     ).not.toContain("drawer-picker-menu");
     expectCleanMarkup(

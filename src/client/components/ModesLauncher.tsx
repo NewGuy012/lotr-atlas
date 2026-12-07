@@ -62,8 +62,8 @@ export function ModesLauncher({
     {
       id: "timeline",
       label: "Timeline",
-      subtitle: "War of the Ring tracker",
-      title: "Watch all Fellowship parties move simultaneously across the War of the Ring",
+      subtitle: "Second to Fourth Age",
+      title: "Explore synchronized timelines for the Last Alliance, War of the Ring, and King's Peace",
       faction: "free-peoples",
       active: timelineOpen,
       icon: <TimelineClockIcon size={17} />,

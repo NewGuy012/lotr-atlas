@@ -191,6 +191,12 @@ export function TimelineBar({
             className="timeline-range"
           />
 
+          {!isPlaying && snapshot.day <= 0.01 && (
+            <p className="timeline-ready-hint">
+              Choose an era above and press Play to begin.
+            </p>
+          )}
+
           {onSelectEra && era.id === "last-alliance" && snapshot.day >= era.maxDay - 3 && (
             <button
               type="button"

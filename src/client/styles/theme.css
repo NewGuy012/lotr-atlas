@@ -3224,6 +3224,13 @@ input {
   cursor: pointer;
 }
 
+.timeline-ready-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  font-style: italic;
+  color: var(--ink-sepia);
+}
+
 .timeline-next-era-btn {
   align-self: flex-start;
   padding: 5px 10px;
@@ -3295,9 +3302,9 @@ input {
   position: relative;
   min-width: 0;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: minmax(108px, max-content) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 6px 9px;
   border-radius: 5px;
   border: 1px solid rgba(74, 50, 32, 0.2);
@@ -3423,7 +3430,9 @@ input {
   font-size: 0.76rem;
   line-height: 1.2;
   color: var(--ink-sepia);
-  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .party-pill-head {

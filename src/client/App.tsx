@@ -706,7 +706,7 @@ export function App() {
         restartFromZero || timelineDayRef.current >= era.maxDay - 0.5 ? 0 : timelineDayRef.current;
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
-      setTimelinePlaying(true);
+      setTimelinePlaying(false);
       requestAnimationFrame(() => {
         const target = getTimelineFocusTarget(nextDay, "all", eraId);
         if (target) {
