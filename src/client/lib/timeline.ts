@@ -177,6 +177,34 @@ function findNearestMilestone(era: TimelineEraConfig, day: number): TimelineMile
   return closest;
 }
 
+/** Step to the previous or next chronicle milestone/stop relative to the current timeline day. */
+export function findAdjacentTimelineMilestone(
+  era: TimelineEraConfig,
+  day: number,
+  direction: -1 | 1,
+): TimelineMilestone | null {
+  const eps = 0.25;
+  if (direction > 0) {
+    return era.milestones.find((m) => m.day > day + eps) ?? null;
+  }
+  for (let i = era.milestones.length - 1; i >= 0; i--) {
+    if (era.milestones[i]!.day < day - eps) return era.milestones[i]!;
+  }
+  return null;
+}
+
+/** Resolve the initial timeline day for a location (first matching milestone, else track keyframe, else 0). */
+export function findTimelineDayForLocation(eraId: TimelineEraId, locationId: string): number {
+  const era = getTimelineEra(eraId);
+  const milestone = era.milestones.find((m) => m.locationId === locationId);
+  if (milestone) return milestone.day;
+  for (const track of era.tracks) {
+    const kf = track.keyframes.find((frame) => frame.locationId === locationId);
+    if (kf) return kf.day;
+  }
+  return 0;
+}
+
 function buildHeadline(
   era: TimelineEraConfig,
   day: number,

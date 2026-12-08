@@ -195,6 +195,8 @@ import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
+  findAdjacentTimelineMilestone,
+  findTimelineDayForLocation,
   getTimelinePlaybackRate,
 } from "../src/client/lib/timeline.ts";
 import {
@@ -1531,10 +1533,20 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(total1xSec).toBeGreaterThan(135);
     expect(total1xSec).toBeLessThan(180);
 
-    expect(TIMELINE_ERAS.map((e) => e.id)).toEqual(["last-alliance", "war-of-the-ring", "kings-peace"]);
+    expect(TIMELINE_ERAS.map((e) => e.id)).toEqual([
+      "last-alliance",
+      "war-of-the-ring",
+      "kings-peace",
+      "bilbo-thorin",
+      "frodo-sam",
+      "three-hunters",
+      "gandalf",
+      "merry-pippin",
+    ]);
     for (const era of TIMELINE_ERAS) {
-      expect(era.tracks.length).toBeGreaterThanOrEqual(4);
-      expect(era.milestones.length).toBeGreaterThanOrEqual(7);
+      expect(era.tracks.length).toBeGreaterThanOrEqual(era.scope === "era" ? 4 : 1);
+      expect(era.milestones.length).toBeGreaterThanOrEqual(era.scope === "era" ? 7 : 6);
+      for (const cid of era.characterIds) expect(CHARACTER_BY_ID.has(cid)).toBe(true);
       for (const track of era.tracks) {
         expect(track.keyframes.length).toBeGreaterThanOrEqual(5);
         for (const kf of track.keyframes) {
@@ -1559,6 +1571,16 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         }
       }
     }
+    const threeHunters = TIMELINE_ERAS.find((e) => e.id === "three-hunters")!;
+    expect(findTimelineDayForLocation("three-hunters", "moria")).toBe(10);
+    expect(findTimelineDayForLocation("three-hunters", "erebor")).toBe(0);
+    expect(findAdjacentTimelineMilestone(threeHunters, 0, -1)).toBeNull();
+    expect(findAdjacentTimelineMilestone(threeHunters, 0, 1)?.locationId).toBe("moria");
+    expect(findAdjacentTimelineMilestone(threeHunters, 10, -1)?.locationId).toBe("rivendell");
+    expect(findAdjacentTimelineMilestone(threeHunters, threeHunters.maxDay, 1)).toBeNull();
+    expect(evaluateTimelineSnapshot(10, "three-hunters").activeMilestone?.chapter).toBe("Lothlórien");
+    expect(evaluateTimelineSnapshot(5, "bilbo-thorin").dateLabel).toBe("Apr 27, 2941");
+    expect(evaluateTimelineSnapshot(5.1, "bilbo-thorin").dateLabel).toBe("Jun 2941");
     const laDagorlad = evaluateTimelineSnapshot(70, "last-alliance");
     expect(laDagorlad.dateLabel).toBe("S.A. 3434");
     expect(laDagorlad.battleFlares.some((f) => f.battleId === "battle-last-alliance")).toBe(true);

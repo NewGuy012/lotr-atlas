@@ -4,6 +4,7 @@ import { ChevronDownIcon } from "./Heraldry.tsx";
 
 interface DrawerPickerOption<T extends string> {
   id: T;
+  group?: string;
   title: string;
   subtitle: string;
   icon: ReactNode;
@@ -78,29 +79,40 @@ export function DrawerPicker<T extends string>({
           aria-label={menuAriaLabel}
           onKeyDown={handleMenuKeyDown}
         >
-          {options.map((opt) => {
+          {options.map((opt, idx) => {
             const active = opt.id === activeId;
+            const prevGroup = idx > 0 ? options[idx - 1]?.group : undefined;
+            const showGroupHeading = Boolean(opt.group && opt.group !== prevGroup);
             return (
-              <button
-                key={opt.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={active}
-                className={`drawer-picker-option ${active ? "is-active" : ""}`}
-                onClick={() => {
-                  setOpen(false);
-                  onSelect(opt.id);
-                }}
-              >
-                <span className="drawer-picker-option-main">
-                  <span className="drawer-picker-icon">{opt.icon}</span>
-                  <span className="drawer-picker-option-copy">
-                    <span className="drawer-picker-option-title">{opt.title}</span>
-                    <span className="drawer-picker-option-sub">{opt.subtitle}</span>
+              <div key={opt.id} className="drawer-picker-entry" role="none">
+                {showGroupHeading && (
+                  <div
+                    className={`drawer-picker-group-label ${idx > 0 ? "has-divider" : ""}`}
+                    role="presentation"
+                  >
+                    {opt.group}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  className={`drawer-picker-option ${active ? "is-active" : ""}`}
+                  onClick={() => {
+                    setOpen(false);
+                    onSelect(opt.id);
+                  }}
+                >
+                  <span className="drawer-picker-option-main">
+                    <span className="drawer-picker-icon">{opt.icon}</span>
+                    <span className="drawer-picker-option-copy">
+                      <span className="drawer-picker-option-title">{opt.title}</span>
+                      <span className="drawer-picker-option-sub">{opt.subtitle}</span>
+                    </span>
                   </span>
-                </span>
-                <span className={opt.badgeClassName}>{opt.badge}</span>
-              </button>
+                  <span className={opt.badgeClassName}>{opt.badge}</span>
+                </button>
+              </div>
             );
           })}
         </div>

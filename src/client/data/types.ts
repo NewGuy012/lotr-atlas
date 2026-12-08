@@ -54,6 +54,7 @@ export interface Character {
   locationIds: string[];
   battleIds: string[];
   routeId?: string;
+  timelineId?: TimelineEraId;
 }
 
 export interface Battle {
@@ -145,7 +146,17 @@ export type MapAtmosphere =
   | "helms-deep-storm"
   | "lorien-starlight";
 
-export type TimelineEraId = "last-alliance" | "war-of-the-ring" | "kings-peace";
+export type TimelineScope = "era" | "journey";
+
+export type TimelineEraId =
+  | "last-alliance"
+  | "war-of-the-ring"
+  | "kings-peace"
+  | "bilbo-thorin"
+  | "frodo-sam"
+  | "three-hunters"
+  | "gandalf"
+  | "merry-pippin";
 export type TimelineMarkerKind =
   | "elves"
   | "men"
@@ -158,6 +169,7 @@ export type TimelinePartyId =
   | "three-hunters"
   | "gandalf"
   | "merry-pippin"
+  | "bilbo-thorin"
   | "high-elves"
   | "silvan-elves"
   | "men-arnor"
@@ -171,7 +183,7 @@ export type TimelinePartyId =
   | "legolas-ithilien"
   | "gimli-dwarves";
 export type TimelineSpeed = 0.5 | 1 | 2 | 4;
-type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
+export type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
 
 export interface TimelineKeyframe {
   day: number;
@@ -198,6 +210,7 @@ export interface TimelineMilestone {
   label: string;
   title: string;
   shortTitle?: string;
+  chapter?: string;
   battleId?: string;
   locationId?: string;
   note: string;
@@ -250,10 +263,14 @@ export interface TimelineSnapshot {
 
 export interface TimelineEraConfig {
   id: TimelineEraId;
+  scope: TimelineScope;
   title: string;
   subtitle: string;
   span: string;
   roleLabel: string;
+  travelers: string;
+  summary: string;
+  characterIds: string[];
   crestFaction: Faction;
   cartoucheLabel: string;
   maxDay: number;
