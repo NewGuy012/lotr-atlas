@@ -173,6 +173,10 @@ import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
 import { createSteppedSequenceController } from "../src/client/lib/sequence.ts";
 import { AtlasSoundEngine, type SoundContextLike } from "../src/client/lib/sound.ts";
 import {
+  BATTLE_HUD_DEFAULT_HEIGHT,
+  BATTLE_HUD_EXPANDED_HEIGHT,
+  BATTLE_HUD_MAX_CAP,
+  BATTLE_HUD_MIN_HEIGHT,
   DRAWER_MAX_CAP,
   LEFT_DRAWER_DEFAULT_BASE,
   LEFT_DRAWER_DEFAULT_CAP,
@@ -180,9 +184,11 @@ import {
   RIGHT_DRAWER_DEFAULT_BASE,
   RIGHT_DRAWER_DEFAULT_CAP,
   RIGHT_DRAWER_MIN_WIDTH,
+  getBattleHudHeightBounds,
   getDefaultDrawerWidth,
   getDrawerInsetPx,
   getDrawerWidthBounds,
+  resolveBattleHudHeightSpec,
   resolveDrawerWidthSpec,
   sanitizeStoredDrawerWidth,
 } from "../src/client/lib/drawerLayout.ts";
@@ -452,6 +458,19 @@ describe("Camera & route math", () => {
     expect(sanitizeStoredDrawerWidth("abc")).toBeNull();
     expect(sanitizeStoredDrawerWidth("-50")).toBeNull();
     expect(sanitizeStoredDrawerWidth("524.6")).toBe(525);
+
+    expect(getBattleHudHeightBounds(900, false)).toEqual({
+      minHeight: BATTLE_HUD_MIN_HEIGHT,
+      maxHeight: BATTLE_HUD_MAX_CAP,
+    });
+    expect(getBattleHudHeightBounds(600, false).maxHeight).toBe(256);
+    expect(resolveBattleHudHeightSpec(null, 900, false)).toMatchObject({
+      height: BATTLE_HUD_DEFAULT_HEIGHT,
+      defaultHeight: BATTLE_HUD_DEFAULT_HEIGHT,
+      expandedHeight: BATTLE_HUD_EXPANDED_HEIGHT,
+    });
+    expect(resolveBattleHudHeightSpec(50, 900, false).height).toBe(BATTLE_HUD_MIN_HEIGHT);
+    expect(resolveBattleHudHeightSpec(500, 600, false).height).toBe(256);
   });
 
   test("route path builds cubic curves and clamps endpoint interpolation", () => {
@@ -621,6 +640,20 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(PanelResizeHandle, { edge: "right", panelLabel: "Lore Compendium panel", ...leftResizeMock }),
       'role="separator"', 'aria-orientation="vertical"', 'aria-valuenow="440"', "is-edge-right",
+    );
+    expectCleanMarkup(
+      createElement(PanelResizeHandle, {
+        edge: "top",
+        panelLabel: "battle command bar",
+        height: 118,
+        minHeight: 96,
+        maxHeight: 320,
+        defaultHeight: 118,
+        onPreviewHeight: noop,
+        onCommitHeight: noop,
+        onResetHeight: noop,
+      }),
+      'role="separator"', 'aria-orientation="horizontal"', 'aria-valuenow="118"', "is-edge-top",
     );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "all", resize: leftResizeMock }),
@@ -1024,10 +1057,12 @@ describe("UI render integrity", () => {
       onToggleCollapse: noop, onMinimapOrder: noop, onSelectCompany: noop, onSelectAll: noop, onSetStance: noop,
       onActivateAbility: noop, onTriggerPower: noop, onToggleInspect: noop, onToggleTapMove: noop,
     };
-    expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }), "Companies: 1/3");
+    expect(
+      expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: true }), "Companies: 1/3"),
+    ).not.toContain("is-edge-top");
     expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "stance", stance: "defensive" } }),
-      "Hold Ground Stance", "Dmg Taken: -28%", "battle-roster-strip is-cols-1", "Gondor Guard I", "ability-title",
+      "Hold Ground Stance", "Dmg Taken: -28%", "battle-roster-strip is-cols-1", "Gondor Guard I", "ability-title", "is-edge-top", 'aria-orientation="horizontal"',
     );
     const phase2Free = startBattle(createBattleState(PELENNOR_SCENARIO, "free"));
     for (let i = 0; i < 400 && !phase2Free.phase2Triggered; i++) stepBattleState(phase2Free, 0.05, PELENNOR_SCENARIO);

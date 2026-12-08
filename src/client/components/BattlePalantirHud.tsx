@@ -1,4 +1,4 @@
-import { type RefObject, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type { BattleAbilityId, BattlePowerId, BattleStance, Point } from "../data/types.ts";
@@ -8,7 +8,17 @@ import {
   STANCE_ORDER,
   clientToBattleWorldPoint,
 } from "../lib/battleSim.ts";
+import { clamp } from "../lib/camera.ts";
+import {
+  BATTLE_HUD_EXPANDED_THRESHOLD,
+  BATTLE_HUD_STORAGE_KEY,
+  BATTLE_HUD_TIGHT_THRESHOLD,
+  loadStoredDrawerWidth,
+  resolveBattleHudHeightSpec,
+  saveStoredDrawerWidth,
+} from "../lib/drawerLayout.ts";
 import { PalantirOrbIcon } from "./Heraldry.tsx";
+import { PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 export const PALANTIR_MINIMAP_SIZE = 112;
 
@@ -25,6 +35,7 @@ interface BattlePalantirHudProps {
   tapMoveMode: boolean;
   inspectedOpen: boolean;
   collapsed: boolean;
+  maximized?: boolean;
   defaultHoverTarget?: HudHoverTarget;
   onToggleCollapse: () => void;
   onMinimapOrder: (worldPoint: Point) => void;
@@ -50,6 +61,7 @@ export function BattlePalantirHud({
   tapMoveMode,
   inspectedOpen,
   collapsed,
+  maximized = false,
   defaultHoverTarget = null,
   onToggleCollapse,
   onMinimapOrder,
@@ -61,10 +73,65 @@ export function BattlePalantirHud({
   onToggleInspect,
   onToggleTapMove,
 }: BattlePalantirHudProps) {
+  const footerRef = useRef<HTMLElement | null>(null);
   const [hoverTarget, setHoverTarget] = useState<HudHoverTarget>(defaultHoverTarget);
+  const [viewportHeight, setViewportHeight] = useState(() =>
+    typeof window !== "undefined" ? window.innerHeight : 900,
+  );
+  const [customHeight, setCustomHeight] = useState<number | null>(() =>
+    loadStoredDrawerWidth(BATTLE_HUD_STORAGE_KEY),
+  );
+  const heightSpec = useMemo(
+    () => resolveBattleHudHeightSpec(customHeight, viewportHeight, maximized),
+    [customHeight, viewportHeight, maximized],
+  );
+  const [liveHeight, setLiveHeight] = useState(heightSpec.height);
+
+  useEffect(() => {
+    setLiveHeight(heightSpec.height);
+  }, [heightSpec.height]);
+
+  useEffect(() => {
+    footerRef.current?.style.setProperty("--battle-hud-height", `${liveHeight}px`);
+  }, [liveHeight]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setViewportHeight(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const handlePreviewHeight = (next: number) => {
+    setLiveHeight(clamp(Math.round(next), heightSpec.minHeight, heightSpec.maxHeight));
+  };
+
+  const handleCommitHeight = (next: number) => {
+    const clamped = clamp(Math.round(next), heightSpec.minHeight, heightSpec.maxHeight);
+    setLiveHeight(clamped);
+    saveStoredDrawerWidth(BATTLE_HUD_STORAGE_KEY, clamped);
+    setCustomHeight(clamped);
+  };
+
+  const handleResetOrToggleHeight = () => {
+    if (Math.abs(liveHeight - heightSpec.defaultHeight) <= 2) {
+      handleCommitHeight(heightSpec.expandedHeight);
+      return;
+    }
+    saveStoredDrawerWidth(BATTLE_HUD_STORAGE_KEY, null);
+    setCustomHeight(null);
+  };
+
   const isPlaying = hud.phase === "playing";
   const primary = hud.primarySelectedCompany;
   const primaryProfile = primary ? getBattleUnitProfile(primary.unitProfileId) : null;
+  const heightTierClass = collapsed
+    ? ""
+    : liveHeight >= BATTLE_HUD_EXPANDED_THRESHOLD
+      ? "is-hud-expanded"
+      : liveHeight < BATTLE_HUD_TIGHT_THRESHOLD
+        ? "is-hud-tight"
+        : "";
 
   const hoverHandlers = (target: NonNullable<HudHoverTarget>) => ({
     onMouseEnter: () => setHoverTarget(target),
@@ -159,10 +226,24 @@ export function BattlePalantirHud({
 
   return (
     <footer
-      className={`battle-palantir-hud ${collapsed ? "is-collapsed" : ""} ${hud.playerSide === "shadow" ? "is-shadow-command" : ""}`}
+      ref={footerRef}
+      className={`battle-palantir-hud ${collapsed ? "is-collapsed" : ""} ${heightTierClass} ${hud.playerSide === "shadow" ? "is-shadow-command" : ""}`}
       aria-label="Battlefield Palantír command console"
       onMouseLeave={() => setHoverTarget(null)}
     >
+      {!collapsed && (
+        <PanelResizeHandle
+          edge="top"
+          panelLabel="battle command bar"
+          height={liveHeight}
+          minHeight={heightSpec.minHeight}
+          maxHeight={heightSpec.maxHeight}
+          defaultHeight={heightSpec.defaultHeight}
+          onPreviewHeight={handlePreviewHeight}
+          onCommitHeight={handleCommitHeight}
+          onResetHeight={handleResetOrToggleHeight}
+        />
+      )}
       {hoveredStance && (
         <aside
           className={`battle-hud-popover is-left is-stance is-${hoveredStance}`}

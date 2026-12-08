@@ -433,7 +433,10 @@ export function BattleModal({
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          (e.key === " " && target.getAttribute("role") === "separator"))
       ) {
         return;
       }
@@ -1182,6 +1185,7 @@ export function BattleModal({
           tapMoveMode={tapMoveMode}
           inspectedOpen={inspectedOpen}
           collapsed={footerCollapsed}
+          maximized={maximized}
           onToggleCollapse={() => setFooterCollapsed((v) => !v)}
           onMinimapOrder={handleMinimapOrder}
           onSelectCompany={handleSelectSquadPill}

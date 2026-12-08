@@ -950,6 +950,17 @@ input {
   left: -6px;
 }
 
+.drawer-resize-handle.is-edge-top {
+  top: -6px;
+  bottom: auto;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  height: 12px;
+  z-index: 24;
+  cursor: ns-resize;
+}
+
 .drawer-resize-handle::before {
   content: "";
   position: absolute;
@@ -971,6 +982,23 @@ input {
   pointer-events: none;
 }
 
+.drawer-resize-handle.is-edge-top::before {
+  top: 5px;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(182, 134, 39, 0.85) 12%,
+    rgba(228, 186, 89, 0.96) 50%,
+    rgba(182, 134, 39, 0.85) 88%,
+    transparent 100%
+  );
+}
+
 .drawer-resize-grip {
   position: relative;
   width: 6px;
@@ -989,6 +1017,12 @@ input {
     background 0.15s ease;
 }
 
+.drawer-resize-handle.is-edge-top .drawer-resize-grip {
+  width: 46px;
+  height: 6px;
+  background: linear-gradient(90deg, #f3e2bb 0%, #dfc183 50%, #c79f55 100%);
+}
+
 .drawer-resize-grip::after {
   content: "";
   position: absolute;
@@ -1002,6 +1036,12 @@ input {
   box-shadow:
     0 -6px 0 rgba(72, 47, 27, 0.65),
     0 6px 0 rgba(72, 47, 27, 0.65);
+}
+
+.drawer-resize-handle.is-edge-top .drawer-resize-grip::after {
+  box-shadow:
+    -6px 0 0 rgba(72, 47, 27, 0.65),
+    6px 0 0 rgba(72, 47, 27, 0.65);
 }
 
 .drawer-resize-handle:hover::before,
@@ -1019,6 +1059,13 @@ input {
   transform: scaleY(1.08);
 }
 
+.drawer-resize-handle.is-edge-top:hover .drawer-resize-grip,
+.drawer-resize-handle.is-edge-top:focus-visible .drawer-resize-grip,
+.drawer-resize-handle.is-edge-top.is-dragging .drawer-resize-grip {
+  background: linear-gradient(90deg, #fff1c6 0%, #e4ba59 55%, #c48c27 100%);
+  transform: scaleX(1.08);
+}
+
 .drawer-resize-handle:focus-visible .drawer-resize-grip {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
@@ -1027,6 +1074,12 @@ input {
 body.is-resizing-drawer,
 body.is-resizing-drawer * {
   cursor: ew-resize !important;
+  user-select: none !important;
+}
+
+body.is-resizing-panel-y,
+body.is-resizing-panel-y * {
+  cursor: ns-resize !important;
   user-select: none !important;
 }
 
@@ -5128,8 +5181,10 @@ body.is-resizing-drawer .atlas-toast {
   justify-content: flex-start;
   border-color: rgba(228, 186, 89, 0.24);
   background: rgba(255, 248, 232, 0.04);
-  padding: 4px 6px;
-  gap: 4px;
+  padding: 3px 6px;
+  gap: 3px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .battle-header-label,
@@ -5984,15 +6039,29 @@ body.is-resizing-drawer .atlas-toast {
   justify-content: space-between;
   gap: 6px;
   min-width: 0;
+  min-height: 16px;
+  flex-shrink: 0;
+}
+
+.battle-palantir-hud .battle-footer-label-row {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.battle-palantir-hud .battle-footer-label {
+  flex-shrink: 0;
 }
 
 .battle-abilities-hint {
   font-family: var(--font-display);
-  font-size: 0.52rem;
+  font-size: 0.5rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(244, 216, 140, 0.72);
   line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .battle-footer-squads,
@@ -6112,7 +6181,7 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .battle-squad-hp {
-  height: 4px;
+  height: 3px;
   border: 0;
 }
 
@@ -6123,23 +6192,26 @@ body.is-resizing-drawer .atlas-toast {
 .battle-power-slot {
   display: flex;
   min-width: 0;
+  min-height: 0;
 }
 
 .battle-ability-btn {
   width: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: flex-start;
-  gap: 3px;
-  padding: 5px 8px;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 6px;
   border-radius: 5px;
   border: 1px solid #8a6418;
   background: linear-gradient(180deg, rgba(247, 226, 168, 0.94) 0%, rgba(224, 184, 92, 0.9) 100%);
   color: #291b08;
   font-family: var(--font-display);
-  font-size: 0.64rem;
+  font-size: 0.61rem;
   text-align: left;
+  overflow: hidden;
   cursor: pointer;
 }
 
@@ -6149,19 +6221,22 @@ body.is-resizing-drawer .atlas-toast {
 
 .ability-btn-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 2px 6px;
+  gap: 4px;
   min-width: 0;
+  width: 100%;
 }
 
 .ability-title {
-  flex: 1 1 116px;
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
-  line-height: 1.2;
-  overflow-wrap: break-word;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ability-hotkey {
@@ -6176,14 +6251,14 @@ body.is-resizing-drawer .atlas-toast {
 .ability-status {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 0.55rem;
+  font-size: 0.49rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  padding: 1px 5px;
+  padding: 1px 4px;
   border-radius: 999px;
   background: rgba(29, 20, 14, 0.14);
-  line-height: 1.25;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
@@ -6193,10 +6268,13 @@ body.is-resizing-drawer .atlas-toast {
 
 .ability-effect {
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  line-height: 1.22;
+  line-height: 1.15;
   color: #2c1b0a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .battle-ability-btn.is-active .ability-effect {
@@ -6231,7 +6309,7 @@ body.is-resizing-drawer .atlas-toast {
   grid-template-columns: minmax(338px, 1.42fr) minmax(194px, 0.78fr) minmax(318px, 1.2fr);
   align-items: stretch;
   gap: 6px;
-  padding: 5px 8px;
+  padding: 5px 8px 4px;
   border-top: 2px solid rgba(228, 186, 89, 0.52);
   background: linear-gradient(180deg, #2d1f14 0%, #18100a 100%);
   color: var(--parchment-light);
@@ -6363,15 +6441,15 @@ body.is-resizing-drawer .atlas-toast {
 
 .battle-palantir-hud .battle-footer-group-head .battle-tapmove-btn,
 .battle-palantir-hud .battle-footer-group-head .battle-all-btn {
-  padding: 2px 6px;
-  font-size: 0.56rem;
+  padding: 1px 6px;
+  font-size: 0.54rem;
   line-height: 1.2;
 }
 
 .battle-palantir-hud .battle-collapse-btn {
-  padding: 2px 6px;
+  padding: 1px 6px;
   min-width: 22px;
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   line-height: 1.2;
   border-color: rgba(228, 186, 89, 0.42);
   background: rgba(255, 248, 232, 0.08);
@@ -6386,8 +6464,8 @@ body.is-resizing-drawer .atlas-toast {
 .battle-palantir-console {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 8px;
+  align-items: center;
+  gap: 7px;
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -6397,16 +6475,16 @@ body.is-resizing-drawer .atlas-toast {
   grid-template-rows: 1fr auto;
   justify-items: center;
   align-items: center;
-  gap: 4px;
-  padding-top: 5px;
+  gap: 2px;
+  padding-top: 2px;
 }
 
 .palantir-minimap-ring {
   position: relative;
-  width: 74px;
-  height: 74px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 2.5px solid #9e7324;
+  border: 2px solid #9e7324;
   background: #120c07;
   box-shadow:
     inset 0 0 12px rgba(0, 0, 0, 0.88),
@@ -6426,11 +6504,11 @@ body.is-resizing-drawer .atlas-toast {
 
 .palantir-jewel-cap {
   position: absolute;
-  top: -6px;
+  top: -5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   border: 1.5px solid #e4ba59;
   background: radial-gradient(circle at 35% 35%, #72a9ff 0%, #24457a 65%, #121e38 100%);
@@ -6448,22 +6526,22 @@ body.is-resizing-drawer .atlas-toast {
 
 .palantir-minimap-canvas {
   display: block;
-  width: 66px;
-  height: 66px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   cursor: crosshair;
 }
 
 .palantir-minimap-foot {
-  padding: 1px 6px;
+  padding: 0 5px;
   border-radius: 999px;
   border: 1px solid rgba(228, 186, 89, 0.55);
   background: #23170e;
   color: #f4d88c;
   font-family: var(--font-display);
-  font-size: 0.54rem;
+  font-size: 0.5rem;
   letter-spacing: 0.03em;
-  line-height: 1.25;
+  line-height: 1.3;
   white-space: nowrap;
 }
 
@@ -6475,22 +6553,23 @@ body.is-resizing-drawer .atlas-toast {
 .palantir-command-hub {
   display: grid;
   grid-template-rows: auto auto;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
+  min-height: 0;
   align-content: center;
 }
 
 .palantir-medallion-slot {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
 
 .palantir-portrait-medallion {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   padding: 0;
   overflow: hidden;
@@ -6535,7 +6614,7 @@ body.is-resizing-drawer .atlas-toast {
 .palantir-selected-meta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   flex: 1 1 0;
 }
@@ -6543,18 +6622,19 @@ body.is-resizing-drawer .atlas-toast {
 .palantir-selected-head {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 2px 5px;
+  flex-wrap: nowrap;
+  gap: 4px;
   min-width: 0;
 }
 
 .medallion-hero-crown {
-  padding: 1px 5px;
+  padding: 0 4px;
   border-radius: 999px;
   background: rgba(168, 118, 22, 0.92);
   color: #fff6dc;
   font-family: var(--font-display);
-  font-size: 0.49rem;
+  font-size: 0.47rem;
+  line-height: 1.3;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   flex-shrink: 0;
@@ -6563,7 +6643,7 @@ body.is-resizing-drawer .atlas-toast {
 .palantir-selected-hp-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -6574,8 +6654,8 @@ body.is-resizing-drawer .atlas-toast {
   border: 1px solid rgba(228, 186, 89, 0.42);
   color: #f6ead0;
   font-family: var(--font-display);
-  font-size: 0.54rem;
-  line-height: 1.3;
+  font-size: 0.52rem;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
@@ -6583,24 +6663,28 @@ body.is-resizing-drawer .atlas-toast {
 
 .palantir-selected-title {
   font-family: var(--font-display);
-  font-size: 0.73rem;
-  line-height: 1.18;
+  font-size: 0.69rem;
+  line-height: 1.15;
   color: #ffe39c;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
 
 .palantir-selected-sub {
-  font-size: 0.71rem;
-  line-height: 1.2;
+  font-size: 0.66rem;
+  line-height: 1.15;
   color: rgba(246, 234, 208, 0.74);
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .palantir-selected-hp {
   flex: 1 1 auto;
   min-width: 0;
-  height: 5px;
+  height: 4px;
   border: 0;
   background: rgba(255, 250, 238, 0.14);
 }
@@ -6631,8 +6715,8 @@ body.is-resizing-drawer .atlas-toast {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  padding: 4px 4px;
+  gap: 0;
+  padding: 2px 4px;
   border-radius: 5px;
   border: 1px solid rgba(228, 186, 89, 0.32);
   background: rgba(255, 248, 232, 0.07);
@@ -6673,29 +6757,31 @@ body.is-resizing-drawer .atlas-toast {
 
 .stance-key {
   opacity: 0.78;
-  font-size: 0.52rem;
-  line-height: 1.1;
+  font-size: 0.48rem;
+  line-height: 1.05;
 }
 
 .stance-name {
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 0.63rem;
-  line-height: 1.15;
+  font-size: 0.58rem;
+  line-height: 1.1;
   letter-spacing: 0;
   max-width: 100%;
   text-align: center;
-  overflow-wrap: break-word;
+  white-space: nowrap;
 }
 
 .battle-roster-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 4px;
+  grid-auto-rows: minmax(22px, 1fr);
+  gap: 3px;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .battle-roster-strip.is-cols-1 {
@@ -6706,15 +6792,16 @@ body.is-resizing-drawer .atlas-toast {
   width: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 3px 5px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(228, 186, 89, 0.3);
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(228, 186, 89, 0.3);
+  border-bottom-width: 2px;
   background: rgba(20, 14, 9, 0.86);
   color: #f6ead0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   cursor: pointer;
   text-align: left;
   transition: border-color 0.14s ease, transform 0.12s ease;
@@ -6766,17 +6853,17 @@ body.is-resizing-drawer .atlas-toast {
 
 .roster-portrait-wrap {
   position: relative;
-  width: 34px;
-  height: 26px;
-  border-radius: 4px;
+  width: 28px;
+  height: 17px;
+  border-radius: 3px;
   overflow: hidden;
   background: #140e09;
   flex-shrink: 0;
 }
 
 .battle-roster-strip.is-cols-1 .roster-portrait-wrap {
-  width: 38px;
-  height: 26px;
+  width: 30px;
+  height: 17px;
 }
 
 .roster-hero-dot {
@@ -6811,13 +6898,14 @@ body.is-resizing-drawer .atlas-toast {
 .roster-count-badge {
   position: absolute;
   bottom: 1px;
-  right: 2px;
-  padding: 0 4px;
+  right: 1px;
+  padding: 0 3px;
   border-radius: 999px;
   background: rgba(18, 12, 8, 0.85);
   color: #f6ead0;
   font-family: var(--font-display);
-  font-size: 0.56rem;
+  font-size: 0.5rem;
+  line-height: 1.2;
   font-weight: 700;
 }
 
@@ -6825,25 +6913,29 @@ body.is-resizing-drawer .atlas-toast {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .roster-medallion-name {
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  line-height: 1.15;
-  overflow-wrap: break-word;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .battle-powers-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 4px;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 3px;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .battle-ability-btn.is-power {
@@ -6865,6 +6957,165 @@ body.is-resizing-drawer .atlas-toast {
 
 .battle-ability-btn.is-aiming .ability-effect {
   color: rgba(235, 255, 225, 0.92);
+}
+
+@media (min-width: 960px) {
+  .battle-palantir-hud:not(.is-collapsed) {
+    height: var(--battle-hud-height, 118px);
+  }
+
+  .battle-palantir-hud.is-hud-tight .palantir-minimap-ring {
+    width: 46px;
+    height: 46px;
+  }
+
+  .battle-palantir-hud.is-hud-tight .palantir-minimap-canvas {
+    width: 40px;
+    height: 40px;
+  }
+
+  .battle-palantir-hud.is-hud-tight .palantir-jewel-cap {
+    width: 11px;
+    height: 11px;
+    top: -4px;
+  }
+
+  .battle-palantir-hud.is-hud-tight .palantir-portrait-medallion {
+    width: 26px;
+    height: 26px;
+  }
+
+  .battle-palantir-hud.is-hud-tight .palantir-minimap-foot,
+  .battle-palantir-hud.is-hud-tight .palantir-selected-sub,
+  .battle-palantir-hud.is-hud-tight .ability-effect {
+    display: none;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-footer-group {
+    padding: 4px 7px;
+    gap: 4px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-minimap-ring {
+    width: 74px;
+    height: 74px;
+    border-width: 2.5px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-minimap-canvas {
+    width: 66px;
+    height: 66px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-jewel-cap {
+    width: 16px;
+    height: 16px;
+    top: -6px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-minimap-foot {
+    padding: 1px 6px;
+    font-size: 0.54rem;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-portrait-medallion {
+    width: 38px;
+    height: 38px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-selected-head {
+    flex-wrap: wrap;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-selected-title {
+    font-size: 0.73rem;
+    white-space: normal;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-selected-sub {
+    font-size: 0.71rem;
+    white-space: normal;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-selected-hp {
+    height: 5px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .palantir-stance-btn {
+    padding: 4px;
+    gap: 1px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .stance-key {
+    font-size: 0.52rem;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .stance-name {
+    font-size: 0.63rem;
+    white-space: normal;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-roster-strip {
+    gap: 4px;
+    grid-auto-rows: minmax(28px, 1fr);
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-roster-medallion {
+    padding: 3px 5px;
+    gap: 6px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .roster-portrait-wrap {
+    width: 34px;
+    height: 26px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-roster-strip.is-cols-1 .roster-portrait-wrap {
+    width: 38px;
+    height: 26px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .roster-medallion-name {
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-squad-hp {
+    height: 4px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-powers-grid {
+    gap: 4px;
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+
+  .battle-palantir-hud.is-hud-expanded .battle-ability-btn {
+    padding: 5px 8px;
+    gap: 3px;
+    justify-content: flex-start;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .ability-btn-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .ability-title {
+    flex: 1 1 116px;
+    font-size: 0.64rem;
+    white-space: normal;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .ability-status {
+    font-size: 0.55rem;
+    padding: 1px 5px;
+  }
+
+  .battle-palantir-hud.is-hud-expanded .ability-effect {
+    font-size: 0.72rem;
+    line-height: 1.22;
+    white-space: normal;
+  }
 }
 
 /* ─── BFME Hover Tooltip & Tabletop Unit Profile Cards ─────────────────────── */
@@ -7691,18 +7942,22 @@ body.is-resizing-drawer .atlas-toast {
     gap: 6px;
   }
 
+  .battle-palantir-hud .drawer-resize-handle.is-edge-top {
+    display: none;
+  }
+
   .battle-palantir-hud .battle-footer-abilities {
     grid-column: 1 / -1;
   }
 
   .palantir-minimap-ring {
-    width: 72px;
-    height: 72px;
+    width: 54px;
+    height: 54px;
   }
 
   .palantir-minimap-canvas {
-    width: 64px;
-    height: 64px;
+    width: 46px;
+    height: 46px;
   }
 
   .battle-powers-grid {

@@ -80,3 +80,48 @@ export function loadStoredDrawerWidth(key: string): number | null {
 export function saveStoredDrawerWidth(key: string, width: number | null): void {
   writeStorageRaw(key, width === null ? null : String(Math.round(width)));
 }
+
+export const BATTLE_HUD_STORAGE_KEY = "lotr-atlas-battle-hud-height";
+export const BATTLE_HUD_MIN_HEIGHT = 96;
+export const BATTLE_HUD_DEFAULT_HEIGHT = 118;
+export const BATTLE_HUD_EXPANDED_HEIGHT = 204;
+export const BATTLE_HUD_MAX_CAP = 320;
+export const BATTLE_HUD_TIGHT_THRESHOLD = 110;
+export const BATTLE_HUD_EXPANDED_THRESHOLD = 172;
+
+interface BattleHudHeightSpec {
+  height: number;
+  minHeight: number;
+  maxHeight: number;
+  defaultHeight: number;
+  expandedHeight: number;
+}
+
+export function getBattleHudHeightBounds(
+  viewportHeight: number,
+  maximized: boolean,
+): { minHeight: number; maxHeight: number } {
+  const safeViewport = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 900;
+  const dialogHeight = maximized
+    ? safeViewport
+    : Math.min(Math.round(safeViewport * 0.92), 890);
+  const minStage = Math.min(Math.round(safeViewport * 0.4), 240);
+  const available = dialogHeight - 56 - minStage;
+  const maxHeight = Math.max(BATTLE_HUD_MIN_HEIGHT, Math.min(BATTLE_HUD_MAX_CAP, available));
+  return { minHeight: BATTLE_HUD_MIN_HEIGHT, maxHeight };
+}
+
+export function resolveBattleHudHeightSpec(
+  customHeight: number | null,
+  viewportHeight: number,
+  maximized: boolean,
+): BattleHudHeightSpec {
+  const { minHeight, maxHeight } = getBattleHudHeightBounds(viewportHeight, maximized);
+  const defaultHeight = clamp(BATTLE_HUD_DEFAULT_HEIGHT, minHeight, maxHeight);
+  const expandedHeight = clamp(BATTLE_HUD_EXPANDED_HEIGHT, minHeight, maxHeight);
+  const height =
+    customHeight !== null && Number.isFinite(customHeight)
+      ? clamp(Math.round(customHeight), minHeight, maxHeight)
+      : defaultHeight;
+  return { height, minHeight, maxHeight, defaultHeight, expandedHeight };
+}
