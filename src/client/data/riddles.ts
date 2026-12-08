@@ -103,7 +103,7 @@ export const DURIN_SECRET_LORE = {
 };
 
 function normalizeAnswer(raw: string): string {
-  return normalizeSearchText(raw)
+  return normalizeSearchText(raw.slice(0, 120))
     .replace(/[^a-z\s]/g, "")
     .replace(/\s+/g, " ")
     .trim();

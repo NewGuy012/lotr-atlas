@@ -523,6 +523,20 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     });
     expect(notModifiedRes.status).toBe(304);
     expect(notModifiedRes.headers.get("Referrer-Policy")).toBe("no-referrer");
+
+    const uriTooLongRes = await worker.fetch(
+      new Request(`https://example.com/${"a".repeat(2100)}`, { method: "GET" }),
+      { ASSETS: { fetch: () => Promise.resolve(new Response("ok")) } },
+    );
+    expect(uriTooLongRes.status).toBe(414);
+    expect(uriTooLongRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const headFailRes = await worker.fetch(new Request("https://example.com/", { method: "HEAD" }), {
+      ASSETS: { fetch: () => Promise.reject(new Error("asset store error")) },
+    });
+    expect(headFailRes.status).toBe(500);
+    expect(await headFailRes.text()).toBe("");
+    expect(headFailRes.headers.get("Cache-Control")).toBe("no-store");
   });
 
   test("parseHashSelection validates strictly and enforces length cap", () => {

@@ -387,6 +387,7 @@ export function RiddleModal({
                 <input
                   id={passwordSpec.inputId}
                   type="text"
+                  maxLength={120}
                   value={inputs[passwordSpec.id] ?? ""}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -486,6 +487,7 @@ export function RiddleModal({
             <input
               id="gollum-answer-input"
               type="text"
+              maxLength={120}
               value={riddleInput}
               onChange={(e) => setRiddleInput(e.target.value)}
               placeholder="Or type your answer…"

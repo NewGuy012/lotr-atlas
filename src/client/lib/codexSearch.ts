@@ -35,6 +35,8 @@ interface IndexedEntity<T> {
   allJoined: string;
 }
 
+const MAX_SEARCH_QUERY_LEN = 120;
+
 /** Fold diacritics, apostrophes, and case so searches like "theoden" or "helms deep" match. */
 export function normalizeSearchText(value: string): string {
   return value
@@ -256,7 +258,7 @@ export function searchCodexEntries(
   rawQuery: string,
   factionFilter: Faction | "all" = "all",
 ): CodexSearchResults {
-  const normQuery = normalizeSearchText(rawQuery.trim());
+  const normQuery = normalizeSearchText(rawQuery.trim().slice(0, MAX_SEARCH_QUERY_LEN));
   const queryTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
   const scopedLocations =

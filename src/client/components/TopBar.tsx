@@ -123,6 +123,7 @@ export function TopBar({
         <input
           type="search"
           value={searchQuery}
+          maxLength={120}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search realms, heroes, battles…"
           aria-label="Search realms, heroes, and battles"
