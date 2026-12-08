@@ -101,9 +101,9 @@ import {
 } from "./lib/timeline.ts";
 
 const STOP_SPEED = 0.26; // Stops traversed per second at 1× route playback.
-export const DEFAULT_CODEX_TAB: CodexTab = "all";
-export const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
-export const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
+const DEFAULT_CODEX_TAB: CodexTab = "all";
+const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
+const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 

@@ -24,8 +24,8 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 
 ## Features
 
-- 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, animated Beacons of Gondor, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
-- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 22 realms & landmarks (including **The Argonath / Nen Hithoel**), 16 figures, and 10 major battles with painted artwork plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
+- 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, Living Map ambient motion & water ripples, animated Beacons of Gondor, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
+- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 22 realms & landmarks (including **The Argonath / Nen Hithoel**), 16 figures, and 10 major battles with expandable fullscreen painted bookplates plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
 - ⚔️ **War-Table Battles (Free Peoples & Shadow)** — Command all 10 Second and Third Age battles from either side in real time with tactical pause, unit stances, global and targeted abilities, and full force briefings.
 - 🧭 **Unified Era Timelines & Journeys** — Follow 7 classic routes or scrub 3 synchronized era timelines (*The Last Alliance*, *War of the Ring*, and *The King's Peace*) with distinct kindred markers across Middle-earth.
 - 📜 **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
@@ -78,7 +78,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 | Shortcut | Action |
 | :--- | :--- |
 | **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the map |
-| **`0`** or **`⌖`** | Reset map view |
+| **`0`**, **`⌖`**, or **Double-click** | Reset map view |
 | **`Space`** / **`←`** **`→`** | Play, pause, or step through routes and Chronicle Timelines |
 | **`M`** / **`R`** / **`L`** / **`W`** | Toggle *Moon-Letters*, *One Ring*, *Phial of Galadriel*, or *Rings & Wards* lens |
 | **`B`** / **`P`** / **`S`** / **`O`** / **`H`** / **`D`** / **`E`** | Toggle *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Horns*, *Delvings*, or *Eagles* |

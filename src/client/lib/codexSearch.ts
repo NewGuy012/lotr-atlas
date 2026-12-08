@@ -258,7 +258,7 @@ export function searchCodexEntries(
   rawQuery: string,
   factionFilter: Faction | "all" = "all",
 ): CodexSearchResults {
-  const normQuery = normalizeSearchText(rawQuery.trim().slice(0, MAX_SEARCH_QUERY_LEN));
+  const normQuery = normalizeSearchText(rawQuery.trim().slice(0, MAX_SEARCH_QUERY_LEN).trim());
   const queryTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
   const scopedLocations =
