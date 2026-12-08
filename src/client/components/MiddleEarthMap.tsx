@@ -28,7 +28,11 @@ import {
   TERRAIN_TEXTURES,
   WETLAND_CLUSTERS,
 } from "../data/topography.ts";
-import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
+import {
+  AMBIENT_DRIFT_LAYERS,
+  AMBIENT_REGIONAL_MOTES,
+  ATMOSPHERE_MOTES,
+} from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
 import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
@@ -1286,7 +1290,7 @@ export function MiddleEarthMap({
           {(ambientFx || effectiveLitBeacons > 0) && (
             <g>
               {ambientFx && (
-                <g pointerEvents="none">
+                <g pointerEvents="none" className="ambient-life-layer">
                   <ellipse
                     cx="1240"
                     cy="770"
@@ -1296,6 +1300,18 @@ export function MiddleEarthMap({
                     fillOpacity="0.16"
                     className="ambient-mist"
                   />
+                  {AMBIENT_DRIFT_LAYERS.map((drift) => (
+                    <g
+                      key={drift.id}
+                      transform={`translate(${drift.x} ${drift.y})${drift.rotate ? ` rotate(${drift.rotate})` : ""}`}
+                    >
+                      <ellipse
+                        rx={drift.rx}
+                        ry={drift.ry}
+                        className={`ambient-drift is-${drift.kind} phase-${drift.phase}`}
+                      />
+                    </g>
+                  ))}
                   <circle
                     cx={MOUNT_DOOM_COORDS.x}
                     cy={MOUNT_DOOM_COORDS.y}
@@ -1303,6 +1319,15 @@ export function MiddleEarthMap({
                     fill="url(#ember-glow)"
                     className="mount-doom-ember"
                   />
+                  {AMBIENT_REGIONAL_MOTES.map((mote) => (
+                    <circle
+                      key={mote.id}
+                      cx={mote.x}
+                      cy={mote.y}
+                      r={mote.r}
+                      className={`ambient-mote is-${mote.kind} phase-${mote.phase}`}
+                    />
+                  ))}
                 </g>
               )}
 

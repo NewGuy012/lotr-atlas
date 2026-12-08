@@ -95,3 +95,45 @@ export const ATMOSPHERE_MOTES: readonly AtmosphereMote[] = [
   { x: 640, y: 965, r: 2.4, delay: 0, variant: "b" },
   { x: 1140, y: 950, r: 2.0, delay: 3, variant: "c" },
 ];
+
+export interface AmbientDriftEllipsoid {
+  id: string;
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  rotate?: number;
+  kind: "ash-plume" | "mountain-wisp" | "mirkwood-haze" | "rauros-spray";
+  phase: 0 | 1 | 2;
+}
+
+export interface AmbientMotePoint {
+  id: string;
+  x: number;
+  y: number;
+  r: number;
+  kind: "doom-ember" | "orthanc-smoke" | "lorien-mote";
+  phase: 0 | 1 | 2 | 3;
+}
+
+export const AMBIENT_DRIFT_LAYERS: readonly AmbientDriftEllipsoid[] = [
+  { id: "doom-ash-plume", x: 1216, y: 730, rx: 42, ry: 15, rotate: -10, kind: "ash-plume", phase: 0 },
+  { id: "hithaeglir-wisp-north", x: 778, y: 298, rx: 32, ry: 10, rotate: -6, kind: "mountain-wisp", phase: 0 },
+  { id: "hithaeglir-wisp-caradhras", x: 774, y: 404, rx: 28, ry: 9, rotate: 4, kind: "mountain-wisp", phase: 1 },
+  { id: "mirkwood-haze", x: 992, y: 432, rx: 46, ry: 22, rotate: -8, kind: "mirkwood-haze", phase: 2 },
+  { id: "rauros-mist", x: 960, y: 637, rx: 6.5, ry: 3.6, kind: "rauros-spray", phase: 0 },
+];
+
+export const AMBIENT_REGIONAL_MOTES: readonly AmbientMotePoint[] = [
+  { id: "doom-ember-1", x: 1181, y: 730, r: 1.5, kind: "doom-ember", phase: 0 },
+  { id: "doom-ember-2", x: 1188, y: 727, r: 1.2, kind: "doom-ember", phase: 1 },
+  { id: "doom-ember-3", x: 1184, y: 724, r: 1.6, kind: "doom-ember", phase: 2 },
+  { id: "doom-ember-4", x: 1191, y: 732, r: 1.3, kind: "doom-ember", phase: 3 },
+  { id: "orthanc-smoke-1", x: 741, y: 575, r: 2.6, kind: "orthanc-smoke", phase: 0 },
+  { id: "orthanc-smoke-2", x: 744, y: 570, r: 3.4, kind: "orthanc-smoke", phase: 1 },
+  { id: "orthanc-smoke-3", x: 747, y: 564, r: 4.1, kind: "orthanc-smoke", phase: 2 },
+  { id: "lorien-mote-1", x: 830, y: 438, r: 1.5, kind: "lorien-mote", phase: 0 },
+  { id: "lorien-mote-2", x: 846, y: 434, r: 1.3, kind: "lorien-mote", phase: 1 },
+  { id: "lorien-mote-3", x: 854, y: 448, r: 1.6, kind: "lorien-mote", phase: 2 },
+  { id: "lorien-mote-4", x: 836, y: 454, r: 1.3, kind: "lorien-mote", phase: 3 },
+];

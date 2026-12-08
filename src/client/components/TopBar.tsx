@@ -72,9 +72,9 @@ export function TopBar({
     },
     {
       id: "beacons",
-      label: "Beacons",
-      subtitle: "Embers & flames",
-      title: "Toggle Mount Doom embers & Beacons of Gondor",
+      label: "Living Map",
+      subtitle: "Beacons, waters & drift",
+      title: "Toggle passive map animations, beacons, river shimmer & regional mists",
       active: ambientFx,
       icon: <BeaconFlameIcon size={15} />,
       onToggle: onToggleAmbientFx,

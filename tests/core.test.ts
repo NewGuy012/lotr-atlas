@@ -30,7 +30,12 @@ import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
 import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
-import { ATMOSPHERE_MOTES, ATMOSPHERE_PRESETS } from "../src/client/data/atmosphere.ts";
+import {
+  AMBIENT_DRIFT_LAYERS,
+  AMBIENT_REGIONAL_MOTES,
+  ATMOSPHERE_MOTES,
+  ATMOSPHERE_PRESETS,
+} from "../src/client/data/atmosphere.ts";
 import {
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
@@ -542,6 +547,8 @@ describe("UI render integrity", () => {
       '<div class="map-bottom-dock"><div class="map-controls"',
     );
     expect(appHtml.indexOf("map-top-dock")).toBeLessThan(appHtml.indexOf("map-bottom-dock"));
+    expect(appHtml).toContain("has-ambient-fx");
+    expect(appHtml).toContain("ambient-life-layer");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
     expect(bottomDockSlice).not.toContain("atlas-tools-dock");
     const crashedBoundary = new ErrorBoundary({ children: null });
@@ -555,7 +562,7 @@ describe("UI render integrity", () => {
     expect(expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"')).not.toContain("layer-settings-menu");
     expectCleanMarkup(
       createElement(TopBar, { ...topBarBase, showBattles: false, atmosphere: "caradhras-snow", defaultLayersOpen: true }),
-      'aria-expanded="true"', "Map Layers", "2/3", "Snows of Caradhras", "Starlight of Lórien",
+      'aria-expanded="true"', "Map Layers", "Living Map", "Beacons, waters &amp; drift", "2/3", "Snows of Caradhras", "Starlight of Lórien",
     );
 
     const modesBase = {
@@ -1024,11 +1031,16 @@ describe("UI render integrity", () => {
       else expect(html).toContain(`map-atmosphere-layer is-${preset.id}`);
     }
     for (const mote of ATMOSPHERE_MOTES) expectInBounds(mote);
+    for (const drift of AMBIENT_DRIFT_LAYERS) expectInBounds(drift);
+    for (const mote of AMBIENT_REGIONAL_MOTES) expectInBounds(mote);
 
     const { ambientFx: _omitAmbient, ...mapDefaultAmbientProps } = mapBaseProps;
     const defaultLivingHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, mapDefaultAmbientProps),
       "has-ambient-fx",
+      "ambient-life-layer",
+      "ambient-drift",
+      "ambient-mote",
       "coast-ripple",
       "lake-ripple",
       "river-current",
@@ -1046,6 +1058,7 @@ describe("UI render integrity", () => {
       "river-current",
     );
     expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
+    expect(disabledAmbientHtml).not.toContain("ambient-life-layer");
     expect(disabledAmbientHtml).not.toContain("mount-doom-ember");
   });
 });
