@@ -136,7 +136,7 @@ export function TopBar({
           value={searchQuery}
           maxLength={120}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search realms, heroes, battles…"
+          placeholder="Search"
           aria-label="Search realms, heroes, and battles"
         />
       </label>
