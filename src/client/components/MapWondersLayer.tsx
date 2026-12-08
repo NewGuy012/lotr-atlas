@@ -14,15 +14,11 @@ import type {
   GreatHornSpec,
   Point,
 } from "../data/types.ts";
-import { buildCurvedArcPath } from "../lib/camera.ts";
-import { type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
+import { buildUndirectedArcEdges } from "../lib/camera.ts";
+import type { DividerMeasurement, DividerWaypoint } from "../lib/dividers.ts";
 import { type EagleFlightArcSpec, sampleEagleFlight } from "../lib/eagleRelay.ts";
 import type { LabelOffset } from "../lib/mapLabels.ts";
-import {
-  DEFAULT_SEAT_TARGET,
-  type SeatOfSeeingResult,
-  evaluateSeatOfSeeing,
-} from "../lib/seatOfSeeing.ts";
+import type { SeatOfSeeingResult } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
 const DEFAULT_WONDER_LABEL: LabelOffset = { x: 0, y: -12, anchor: "middle" };
@@ -31,7 +27,6 @@ const DEFAULT_BANNER_LABEL: LabelOffset = { x: 0, y: -15, anchor: "middle" };
 interface MapWondersLayerProps {
   pinScale: number;
   cursorMapPt: Point | null;
-  isRingMode: boolean;
   showSeatOfSeeing: boolean;
   seatState?: SeatOfSeeingResult | null;
   oathbreakersStage: number;
@@ -44,6 +39,7 @@ interface MapWondersLayerProps {
   customEagleOrigin: Point | null;
   dividersActive: boolean;
   dividerWaypoints: readonly DividerWaypoint[];
+  dividerMeasurement?: DividerMeasurement | null;
   oathLabels?: ReadonlyMap<string, LabelOffset>;
   bannerLabel?: LabelOffset | null;
   hornLabels?: ReadonlyMap<string, LabelOffset>;
@@ -55,26 +51,17 @@ interface MapWondersLayerProps {
   onTriggerOathbreakers: () => void;
 }
 
-const DELVING_EDGES: Array<{ key: string; d: string }> = (() => {
-  const seen = new Set<string>();
-  const edges: Array<{ key: string; d: string }> = [];
-  for (const d of DWARVEN_DELVINGS) {
-    for (const targetId of d.linkedIds) {
-      const target = DELVING_BY_ID.get(targetId);
-      if (!target) continue;
-      const key = d.id < target.id ? `${d.id}--${target.id}` : `${target.id}--${d.id}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push({ key, d: buildCurvedArcPath(d.coords, target.coords, 0.14, 24) });
-    }
-  }
-  return edges;
-})();
+const DELVING_EDGES = buildUndirectedArcEdges(
+  DWARVEN_DELVINGS,
+  DELVING_BY_ID,
+  (d) => d.linkedIds,
+  0.14,
+  24,
+);
 
 export function MapWondersLayer({
   pinScale,
   cursorMapPt,
-  isRingMode,
   showSeatOfSeeing,
   seatState: providedSeatState = null,
   oathbreakersStage,
@@ -87,6 +74,7 @@ export function MapWondersLayer({
   customEagleOrigin,
   dividersActive,
   dividerWaypoints,
+  dividerMeasurement = null,
   oathLabels,
   bannerLabel,
   hornLabels,
@@ -105,6 +93,10 @@ export function MapWondersLayer({
       return;
     }
     const maxProgress = activeEagleFlight.blocked ? 0.56 : 1;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setEagleProgress(maxProgress);
+      return;
+    }
     const durationMs = activeEagleFlight.blocked ? 1850 : 2800;
     const start = performance.now();
     let frameId = 0;
@@ -121,12 +113,7 @@ export function MapWondersLayer({
     return () => cancelAnimationFrame(frameId);
   }, [activeEagleFlight]);
 
-  const seatState = showSeatOfSeeing
-    ? (providedSeatState ?? evaluateSeatOfSeeing(cursorMapPt ?? DEFAULT_SEAT_TARGET, isRingMode))
-    : null;
-
-  const dividerMeasurement =
-    dividersActive && dividerWaypoints.length > 0 ? measureDividerPath(dividerWaypoints) : null;
+  const seatState = showSeatOfSeeing ? providedSeatState : null;
   const dividerPolyline =
     dividerWaypoints.length >= 2
       ? dividerWaypoints.map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`).join(" ")
@@ -319,7 +306,7 @@ export function MapWondersLayer({
           {DELVING_EDGES.map((edge) => (
             <g key={edge.key} pointerEvents="none">
               <path
-                d={edge.d}
+                d={edge.path}
                 fill="none"
                 stroke="#3d2410"
                 strokeOpacity="0.45"
@@ -327,7 +314,7 @@ export function MapWondersLayer({
                 strokeLinecap="round"
               />
               <path
-                d={edge.d}
+                d={edge.path}
                 fill="none"
                 stroke="#e09e55"
                 strokeOpacity="0.88"

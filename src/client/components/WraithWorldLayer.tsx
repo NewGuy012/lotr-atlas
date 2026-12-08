@@ -80,14 +80,18 @@ export function WraithWorldLayer({
   }, [activeSanctuary]);
 
   useEffect(() => {
-    const startTime = performance.now();
-    let lastTime = startTime;
+    let elapsedSec = 0;
+    let lastTime = performance.now();
     let frameId = 0;
 
     const tick = (now: number) => {
+      if (typeof document !== "undefined" && document.hidden) {
+        frameId = 0;
+        return;
+      }
       const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
-      const elapsedSec = Math.max(0, (now - startTime) / 1000);
+      elapsedSec += dt;
 
       const nextUnits = stepNazgulPursuit(
         unitsRef.current,
@@ -108,9 +112,31 @@ export function WraithWorldLayer({
       frameId = requestAnimationFrame(tick);
     };
 
-    frameId = requestAnimationFrame(tick);
+    const schedule = () => {
+      if (frameId === 0 && (typeof document === "undefined" || !document.hidden)) {
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden && frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else if (!document.hidden) {
+        schedule();
+      }
+    };
+
+    schedule();
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
     return () => {
-      cancelAnimationFrame(frameId);
+      if (frameId !== 0) cancelAnimationFrame(frameId);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
       if (lastIsCloseRef.current) {
         lastIsCloseRef.current = false;
         onThreatChangeRef.current?.(false);
@@ -137,6 +163,18 @@ export function WraithWorldLayer({
   const showConvergenceRing = threat.minDist <= 105 * clamp(pinScale, 0.55, 1.25);
 
   const isInBombadilGlade = activeSanctuary?.id === "old-forest";
+  const wraithLabels = resolveDynamicUnitLabels(
+    nazgulUnits.map((wraith) => ({
+      id: wraith.id,
+      text: wraith.label,
+      x: wraith.x,
+      y: wraith.y,
+      scale: pinScale * (0.92 + wraith.proximity * 0.32),
+      fontSize: 8.5,
+      baseRadius: 11,
+    })),
+    occupiedLabelBoxes,
+  );
 
   return (
     <g className="wraith-world-layer" pointerEvents="none">
@@ -176,65 +214,51 @@ export function WraithWorldLayer({
         </g>
       )}
 
-      {(() => {
-        const wraithLabels = resolveDynamicUnitLabels(
-          nazgulUnits.map((wraith) => ({
-            id: wraith.id,
-            text: wraith.label,
-            x: wraith.x,
-            y: wraith.y,
-            scale: pinScale * (0.92 + wraith.proximity * 0.32),
-            fontSize: 8.5,
-            baseRadius: 11,
-          })),
-          occupiedLabelBoxes,
-        );
-        return nazgulUnits.map((wraith) => {
-          const wraithScale = pinScale * (0.92 + wraith.proximity * 0.32);
-          const isNear = wraith.proximity >= 0.72;
-          const lbl = wraithLabels.get(wraith.id);
-          return (
-            <g
-              key={wraith.id}
-              transform={`translate(${wraith.x.toFixed(2)} ${wraith.y.toFixed(2)}) scale(${wraithScale.toFixed(3)})`}
-              className={`nazgul-wraith ${isNear ? "is-near" : ""}`}
-            >
-              <circle
-                r="11"
-                fill="#1a0909"
-                fillOpacity={0.55 + wraith.proximity * 0.25}
-                stroke={isNear ? "#ff683b" : "#df3f28"}
-                strokeOpacity={0.6 + wraith.proximity * 0.4}
-                strokeWidth={1.15 + wraith.proximity * 0.45}
-                className="pin-pulse-ring"
+      {nazgulUnits.map((wraith) => {
+        const wraithScale = pinScale * (0.92 + wraith.proximity * 0.32);
+        const isNear = wraith.proximity >= 0.72;
+        const lbl = wraithLabels.get(wraith.id);
+        return (
+          <g
+            key={wraith.id}
+            transform={`translate(${wraith.x.toFixed(2)} ${wraith.y.toFixed(2)}) scale(${wraithScale.toFixed(3)})`}
+            className={`nazgul-wraith ${isNear ? "is-near" : ""}`}
+          >
+            <circle
+              r="11"
+              fill="#1a0909"
+              fillOpacity={0.55 + wraith.proximity * 0.25}
+              stroke={isNear ? "#ff683b" : "#df3f28"}
+              strokeOpacity={0.6 + wraith.proximity * 0.4}
+              strokeWidth={1.15 + wraith.proximity * 0.45}
+              className="pin-pulse-ring"
+            />
+            <g transform={`rotate(${wraith.headingDeg.toFixed(1)})`}>
+              <path
+                d="M -2.8 3 Q 0 10.5 0 15.5 Q 0 10.5 2.8 3 Z"
+                fill="#9b1c12"
+                fillOpacity={0.32 + wraith.proximity * 0.4}
               />
-              <g transform={`rotate(${wraith.headingDeg.toFixed(1)})`}>
-                <path
-                  d="M -2.8 3 Q 0 10.5 0 15.5 Q 0 10.5 2.8 3 Z"
-                  fill="#9b1c12"
-                  fillOpacity={0.32 + wraith.proximity * 0.4}
-                />
-                <path
-                  d="M0 -6.5 L4.8 4.2 L0 1.8 L-4.8 4.2 Z"
-                  fill="#f7ebe4"
-                  stroke="#8a1a11"
-                  strokeWidth="0.95"
-                />
-              </g>
-              {lbl && (
-                <text
-                  x={lbl.x}
-                  y={lbl.y}
-                  textAnchor={lbl.anchor}
-                  className={`nazgul-label ${isNear ? "is-near" : ""}`}
-                >
-                  {wraith.label}
-                </text>
-              )}
+              <path
+                d="M0 -6.5 L4.8 4.2 L0 1.8 L-4.8 4.2 Z"
+                fill="#f7ebe4"
+                stroke="#8a1a11"
+                strokeWidth="0.95"
+              />
             </g>
-          );
-        });
-      })()}
+            {lbl && (
+              <text
+                x={lbl.x}
+                y={lbl.y}
+                textAnchor={lbl.anchor}
+                className={`nazgul-label ${isNear ? "is-near" : ""}`}
+              >
+                {wraith.label}
+              </text>
+            )}
+          </g>
+        );
+      })}
 
       {/* The Lidless Eye of Sauron atop Barad-dûr tracking the cursor */}
       <g transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}>

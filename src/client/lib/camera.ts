@@ -51,6 +51,28 @@ export function buildCurvedArcPath(
   return `M ${a.x} ${a.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}`;
 }
 
+export function buildUndirectedArcEdges<T extends { id: string; coords: Point }>(
+  nodes: readonly T[],
+  byId: ReadonlyMap<string, T>,
+  getLinkedIds: (node: T) => readonly string[],
+  bendFactor: number,
+  maxBend: number,
+): Array<{ key: string; path: string; a: T; b: T }> {
+  const seen = new Set<string>();
+  const edges: Array<{ key: string; path: string; a: T; b: T }> = [];
+  for (const a of nodes) {
+    for (const targetId of getLinkedIds(a)) {
+      const b = byId.get(targetId);
+      if (!b) continue;
+      const key = a.id < b.id ? `${a.id}--${b.id}` : `${b.id}--${a.id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push({ key, path: buildCurvedArcPath(a.coords, b.coords, bendFactor, maxBend), a, b });
+    }
+  }
+  return edges;
+}
+
 export function getFitCamera(viewport: Viewport): CameraState {
   const pad = 16;
   const availW = Math.max(120, viewport.width - pad * 2);

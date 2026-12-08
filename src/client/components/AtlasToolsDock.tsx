@@ -1,8 +1,7 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { RIDDLE_PUZZLE_LIST } from "../data/riddles.ts";
 import type { MapLens, RiddlePuzzleId } from "../data/types.ts";
-import { handleRovingMenuKeyDown, useOutsidePointerDismiss } from "../hooks/useDropdownMenu.ts";
-import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { handleRovingMenuKeyDown, useDropdownEffects } from "../hooks/useDropdownMenu.ts";
 import {
   AtlasToolsIcon,
   BeaconFlameIcon,
@@ -16,21 +15,13 @@ import {
   OneRingIcon,
   PalantirOrbIcon,
   PhialStarIcon,
-  QuestScrollIcon,
+  RiddlePuzzleIcon,
   RingWardsIcon,
   SeatOfSeeingIcon,
   WarHornIcon,
 } from "./Heraldry.tsx";
 
 type DockGroupId = "lenses" | "wonders" | "riddles";
-
-const RIDDLE_DOCK_ICONS: Record<RiddlePuzzleId, ReactNode> = {
-  "doors-of-durin": <DurinRuneIcon size={15} />,
-  "riddles-in-the-dark": <QuestScrollIcon size={15} />,
-  "erebor-keyhole": <DwarfDelvingIcon size={15} />,
-  "dimholt-door": <OathbreakersIcon size={15} />,
-  "cirith-ungol-watchers": <PhialStarIcon size={15} />,
-};
 
 interface AtlasToolsDockProps {
   lens: MapLens;
@@ -123,19 +114,18 @@ export function AtlasToolsDock({
   });
   const focusFirstOnOpenRef = useRef(false);
 
-  useModalEscape(openGroup !== null, () => {
-    const group = openGroup;
-    setOpenGroup(null);
-    if (group) triggerRefs.current[group]?.focus();
-  });
-
-  useOutsidePointerDismiss(openGroup !== null, dockRef, () => setOpenGroup(null));
-
-  useEffect(() => {
-    if (!openGroup || !focusFirstOnOpenRef.current) return;
-    focusFirstOnOpenRef.current = false;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
-  }, [openGroup]);
+  useDropdownEffects(
+    openGroup !== null,
+    dockRef,
+    menuRef,
+    focusFirstOnOpenRef,
+    () => setOpenGroup(null),
+    () => {
+      const group = openGroup;
+      setOpenGroup(null);
+      if (group) triggerRefs.current[group]?.focus();
+    },
+  );
 
   const lensItems: LensItem[] = [
     {
@@ -264,7 +254,7 @@ export function AtlasToolsDock({
       subtitle: spec.dockSubtitle,
       solved,
       statusLabel: solved ? spec.solvedLabel : spec.lockedLabel,
-      icon: RIDDLE_DOCK_ICONS[spec.id],
+      icon: <RiddlePuzzleIcon puzzleId={spec.id} />,
     };
   });
 

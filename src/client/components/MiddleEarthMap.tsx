@@ -58,8 +58,8 @@ import type {
   TimelinePartyState,
   TimelineSnapshot,
 } from "../data/types.ts";
-import { type CameraState, buildCurvedArcPath, clamp } from "../lib/camera.ts";
-import type { DividerWaypoint } from "../lib/dividers.ts";
+import { type CameraState, buildUndirectedArcEdges, clamp } from "../lib/camera.ts";
+import { type DividerMeasurement, type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import {
   type LabelSide,
@@ -91,9 +91,7 @@ const EYE_ORIGIN: Point = { x: BARAD_DUR_COORDS.x, y: BARAD_DUR_COORDS.y - 20 };
 interface PartyTokenPlacement {
   x: number;
   y: number;
-  labelX: number;
-  labelY: number;
-  labelAnchor: "start" | "middle" | "end";
+  preferredSide: LabelSide;
 }
 
 function computePartyClusterPlacements(
@@ -121,13 +119,7 @@ function computePartyClusterPlacements(
 
     if (component.length === 1) {
       const p = parties[component[0]!]!.point;
-      result[component[0]!] = {
-        x: p.x,
-        y: p.y,
-        labelX: 0,
-        labelY: -15,
-        labelAnchor: "middle",
-      };
+      result[component[0]!] = { x: p.x, y: p.y, preferredSide: "top" };
       continue;
     }
 
@@ -143,20 +135,8 @@ function computePartyClusterPlacements(
     if (component.length === 2) {
       const offsetX = 14 * pinScale;
       const offsetY = 7 * pinScale;
-      result[component[0]!] = {
-        x: cx - offsetX,
-        y: cy - offsetY,
-        labelX: 0,
-        labelY: -15,
-        labelAnchor: "middle",
-      };
-      result[component[1]!] = {
-        x: cx + offsetX,
-        y: cy + offsetY,
-        labelX: 0,
-        labelY: 20,
-        labelAnchor: "middle",
-      };
+      result[component[0]!] = { x: cx - offsetX, y: cy - offsetY, preferredSide: "top" };
+      result[component[1]!] = { x: cx + offsetX, y: cy + offsetY, preferredSide: "bottom" };
       continue;
     }
 
@@ -165,22 +145,12 @@ function computePartyClusterPlacements(
       const angle = -Math.PI / 2 + (2 * Math.PI * slot) / component.length;
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      let labelX = 0;
-      let labelY = -15;
-      let labelAnchor: "start" | "middle" | "end" = "middle";
-      if (sin > 0.28) {
-        labelY = 20;
-      } else if (Math.abs(sin) <= 0.28) {
-        labelX = cos >= 0 ? 13 : -13;
-        labelY = 3;
-        labelAnchor = cos >= 0 ? "start" : "end";
-      }
+      const preferredSide: LabelSide =
+        sin > 0.28 ? "bottom" : Math.abs(sin) <= 0.28 ? (cos >= 0 ? "right" : "left") : "top";
       result[partyIdx] = {
         x: cx + cos * radius,
         y: cy + sin * radius,
-        labelX,
-        labelY,
-        labelAnchor,
+        preferredSide,
       };
     });
   }
@@ -470,25 +440,17 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
   );
 });
 
-const PALANTIR_LEY_EDGES: Array<{ key: string; path: string; perilous: boolean }> = (() => {
-  const seen = new Set<string>();
-  const edges: Array<{ key: string; path: string; perilous: boolean }> = [];
-  for (const a of PALANTIRI) {
-    for (const targetId of a.linkedIds) {
-      const b = PALANTIR_BY_ID.get(targetId);
-      if (!b) continue;
-      const key = a.id < b.id ? `${a.id}--${b.id}` : `${b.id}--${a.id}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push({
-        key,
-        path: buildCurvedArcPath(a.coords, b.coords, 0.14, 26),
-        perilous: Boolean(a.perilous || b.perilous),
-      });
-    }
-  }
-  return edges;
-})();
+const PALANTIR_LEY_EDGES = buildUndirectedArcEdges(
+  PALANTIRI,
+  PALANTIR_BY_ID,
+  (a) => a.linkedIds,
+  0.14,
+  26,
+).map((e) => ({
+  key: e.key,
+  path: e.path,
+  perilous: Boolean(e.a.perilous || e.b.perilous),
+}));
 
 interface QuestMapOverlay {
   currentNode: QuestNode;
@@ -525,6 +487,7 @@ interface MiddleEarthMapProps {
   solvedRiddles?: ReadonlySet<RiddlePuzzleId>;
   dividersActive?: boolean;
   dividerWaypoints?: readonly DividerWaypoint[];
+  dividerMeasurement?: DividerMeasurement | null;
   showSeatOfSeeing?: boolean;
   oathbreakersStage?: number;
   showHorns?: boolean;
@@ -590,6 +553,7 @@ export function MiddleEarthMap({
   solvedRiddles,
   dividersActive = false,
   dividerWaypoints = [],
+  dividerMeasurement: providedDividerMeasurement,
   showSeatOfSeeing = false,
   oathbreakersStage = 0,
   showHorns = false,
@@ -662,18 +626,19 @@ export function MiddleEarthMap({
     [timelineSnapshot, pinScale],
   );
 
-  const visibleDetailLabels = useMemo(() => {
-    if (!showTopography) return [];
-    return DETAIL_LABELS.filter((lbl) => {
-      if (lbl.tier === "overview") return true;
-      if (lbl.tier === "medium") return camera.scale >= 1.02;
-      return camera.scale >= 1.48;
-    });
-  }, [showTopography, camera.scale]);
-
   const effectiveLitBeacons = Math.max(
     beaconLitCount,
     timelineSnapshot ? Math.round(timelineSnapshot.beaconWaveProgress * BEACON_STATIONS.length) : 0,
+  );
+
+  const computedDividerMeasurement = useMemo(
+    () =>
+      providedDividerMeasurement !== undefined
+        ? providedDividerMeasurement
+        : dividersActive && dividerWaypoints.length > 0
+          ? measureDividerPath(dividerWaypoints)
+          : null,
+    [providedDividerMeasurement, dividersActive, dividerWaypoints],
   );
 
   const questTrailD = useMemo(() => {
@@ -713,21 +678,12 @@ export function MiddleEarthMap({
     const timelinePartyInputs = timelineSnapshot
       ? timelineSnapshot.parties.map((party, idx) => {
           const pl = timelinePlacements[idx];
-          const preferredSide: LabelSide = !pl
-            ? "top"
-            : pl.labelY > 10
-              ? "bottom"
-              : pl.labelX > 0
-                ? "right"
-                : pl.labelX < 0
-                  ? "left"
-                  : "top";
           return {
             id: party.id,
             shortLabel: party.shortLabel,
             x: pl?.x ?? party.point.x,
             y: pl?.y ?? party.point.y,
-            preferredSide,
+            preferredSide: pl?.preferredSide ?? "top",
           };
         })
       : [];
@@ -781,8 +737,11 @@ export function MiddleEarthMap({
   ]);
 
   const filteredDetailLabels = useMemo(
-    () => visibleDetailLabels.filter((lbl) => labelLayout.visibleDetailKeys.has(lbl.text)),
-    [visibleDetailLabels, labelLayout.visibleDetailKeys],
+    () =>
+      showTopography
+        ? DETAIL_LABELS.filter((lbl) => labelLayout.visibleDetailKeys.has(lbl.text))
+        : [],
+    [showTopography, labelLayout.visibleDetailKeys],
   );
 
   const solvedSet = useMemo(() => solvedRiddles ?? new Set<RiddlePuzzleId>(), [solvedRiddles]);
@@ -1450,7 +1409,6 @@ export function MiddleEarthMap({
           <MapWondersLayer
             pinScale={pinScale}
             cursorMapPt={cursorMapPt}
-            isRingMode={isRing}
             showSeatOfSeeing={showSeatOfSeeing}
             seatState={seatEval}
             oathbreakersStage={oathbreakersStage}
@@ -1463,6 +1421,7 @@ export function MiddleEarthMap({
             customEagleOrigin={customEagleOrigin}
             dividersActive={dividersActive}
             dividerWaypoints={dividerWaypoints}
+            dividerMeasurement={computedDividerMeasurement}
             oathLabels={labelLayout.oathLabels}
             bannerLabel={labelLayout.bannerLabel}
             hornLabels={labelLayout.hornLabels}
@@ -1542,9 +1501,6 @@ export function MiddleEarthMap({
                 const placement = timelinePlacements[idx] ?? {
                   x: party.point.x,
                   y: party.point.y,
-                  labelX: 0,
-                  labelY: -15,
-                  labelAnchor: "middle" as const,
                 };
                 const isFocused = focusParty === party.id;
                 const fillColor =

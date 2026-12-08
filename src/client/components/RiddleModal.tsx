@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DURIN_INSCRIPTION,
   GOLLUM_RIDDLES,
@@ -11,14 +11,7 @@ import {
 import type { RiddlePuzzleId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
-import {
-  CloseIcon,
-  DurinRuneIcon,
-  DwarfDelvingIcon,
-  OathbreakersIcon,
-  PhialStarIcon,
-  QuestScrollIcon,
-} from "./Heraldry.tsx";
+import { CloseIcon, RiddlePuzzleIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface RiddleModalProps {
@@ -36,14 +29,6 @@ interface RiddleModalProps {
 
 const SUN_PHASES = ["High Sun", "Waning Afternoon", "Last Light (Autumn)"] as const;
 const MOON_PHASES = ["Full Moon", "Dark Tide", "New Crescent"] as const;
-
-const PUZZLE_ICONS: Record<RiddlePuzzleId, ReactNode> = {
-  "doors-of-durin": <DurinRuneIcon size={15} />,
-  "riddles-in-the-dark": <QuestScrollIcon size={15} />,
-  "erebor-keyhole": <DwarfDelvingIcon size={15} />,
-  "dimholt-door": <OathbreakersIcon size={15} />,
-  "cirith-ungol-watchers": <PhialStarIcon size={15} />,
-};
 
 function renderDoorArchSvg(
   id: PasswordPuzzleId,
@@ -283,7 +268,7 @@ export function RiddleModal({
           <DrawerPicker
             triggerAriaLabel={`Switch puzzle (${activeMeta.title})`}
             menuAriaLabel="Riddles and hidden doors"
-            activeIcon={PUZZLE_ICONS[activeMeta.id]}
+            activeIcon={<RiddlePuzzleIcon puzzleId={activeMeta.id} />}
             activeTitle={activeMeta.title}
             activeTrail={
               <span className="riddle-picker-count">
@@ -296,7 +281,7 @@ export function RiddleModal({
                 id: p.id,
                 title: p.title,
                 subtitle: p.subtitle,
-                icon: PUZZLE_ICONS[p.id],
+                icon: <RiddlePuzzleIcon puzzleId={p.id} />,
                 badge: solved ? "Solved ✓" : "Locked",
                 badgeClassName: `codex-badge ${solved ? "badge-gold" : ""}`,
               };

@@ -8,8 +8,7 @@ import {
 } from "react";
 import { useModalEscape } from "./useModalEscape.ts";
 
-/** Closes an open menu or popup when a pointer press occurs outside its container. */
-export function useOutsidePointerDismiss(
+function useOutsidePointerDismiss(
   active: boolean,
   containerRef: RefObject<HTMLElement | null>,
   onDismiss: () => void,
@@ -27,6 +26,24 @@ export function useOutsidePointerDismiss(
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [active, containerRef]);
+}
+
+export function useDropdownEffects(
+  active: boolean,
+  containerRef: RefObject<HTMLElement | null>,
+  menuRef: RefObject<HTMLElement | null>,
+  focusFirstOnOpenRef: RefObject<boolean>,
+  onOutsideDismiss: () => void,
+  onEscapeDismiss: () => void,
+): void {
+  useModalEscape(active, onEscapeDismiss);
+  useOutsidePointerDismiss(active, containerRef, onOutsideDismiss);
+
+  useEffect(() => {
+    if (!active || !focusFirstOnOpenRef.current) return;
+    focusFirstOnOpenRef.current = false;
+    menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
+  }, [active, menuRef, focusFirstOnOpenRef]);
 }
 
 /** Roving ArrowUp/ArrowDown/Home/End focus navigation across `[role^="menuitem"]` children. */
@@ -62,18 +79,17 @@ export function useDropdownMenu(defaultOpen = false) {
   const menuRef = useRef<HTMLDivElement>(null);
   const focusFirstOnOpenRef = useRef(false);
 
-  useModalEscape(open, () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  });
-
-  useOutsidePointerDismiss(open, containerRef, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open || !focusFirstOnOpenRef.current) return;
-    focusFirstOnOpenRef.current = false;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
-  }, [open]);
+  useDropdownEffects(
+    open,
+    containerRef,
+    menuRef,
+    focusFirstOnOpenRef,
+    () => setOpen(false),
+    () => {
+      setOpen(false);
+      triggerRef.current?.focus();
+    },
+  );
 
   const handleTriggerKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowDown" && !open) {

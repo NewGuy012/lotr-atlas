@@ -1,6 +1,6 @@
 import { HISTORIC_EAGLE_ARCS } from "../data/mapWonders.ts";
 import type { DwarvenDelving, Point, RingOfPowerNode } from "../data/types.ts";
-import { type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
+import { type DividerMeasurement, type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import type { SeatTrayState } from "../lib/seatOfSeeing.ts";
 import {
@@ -14,6 +14,7 @@ import {
 interface MapToolTrayProps {
   dividersActive: boolean;
   dividerWaypoints: readonly DividerWaypoint[];
+  dividerMeasurement?: DividerMeasurement | null;
   onUndoDivider: () => void;
   onClearDividers: () => void;
   onCloseDividers: () => void;
@@ -34,6 +35,7 @@ interface MapToolTrayProps {
 export function MapToolTray({
   dividersActive,
   dividerWaypoints,
+  dividerMeasurement: providedDividerMeasurement,
   onUndoDivider,
   onClearDividers,
   onCloseDividers,
@@ -58,7 +60,9 @@ export function MapToolTray({
     Boolean(selectedRing);
   if (!showAnything) return null;
 
-  const measurement = dividersActive ? measureDividerPath(dividerWaypoints) : null;
+  const measurement = dividersActive
+    ? (providedDividerMeasurement ?? measureDividerPath(dividerWaypoints))
+    : null;
 
   return (
     <div className="map-tool-tray" role="region" aria-label="Active cartographic tool details">

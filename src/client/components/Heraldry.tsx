@@ -3,8 +3,12 @@ import type {
   Faction,
   LocationKind,
   RedBookStampId,
+  RiddlePuzzleId,
   TimelineMarkerKind,
 } from "../data/types.ts";
+import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
+
+const staticSvgTrigger = createSvgTriggerProps();
 
 export function FactionCrest({
   faction,
@@ -674,27 +678,9 @@ export function CompassRose({
     <g
       transform={`translate(${x} ${y})`}
       className={`compass-rose ${onActivate ? "is-interactive" : ""} ${spinning ? "is-spinning" : ""}`}
-      role={onActivate ? "button" : undefined}
-      tabIndex={onActivate ? 0 : undefined}
-      aria-label={onActivate ? "Spin Compass Rose for an Unexpected Journey" : undefined}
-      onClick={
-        onActivate
-          ? (e) => {
-              e.stopPropagation();
-              onActivate();
-            }
-          : undefined
-      }
-      onKeyDown={
-        onActivate
-          ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onActivate();
-              }
-            }
-          : undefined
-      }
+      {...(onActivate
+        ? staticSvgTrigger("Spin Compass Rose for an Unexpected Journey", onActivate)
+        : {})}
     >
       <circle r="58" fill="transparent" />
       <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.15" strokeOpacity="0.58" />
@@ -905,4 +891,25 @@ export function TimelineMarkerIcon({
       <TimelineMarkerBadge kind={kind} fill={color ?? meta.color} badge={badge} />
     </svg>
   );
+}
+
+export function RiddlePuzzleIcon({
+  puzzleId,
+  size = 15,
+}: {
+  puzzleId: RiddlePuzzleId;
+  size?: number;
+}) {
+  switch (puzzleId) {
+    case "doors-of-durin":
+      return <DurinRuneIcon size={size} />;
+    case "riddles-in-the-dark":
+      return <QuestScrollIcon size={size} />;
+    case "erebor-keyhole":
+      return <DwarfDelvingIcon size={size} />;
+    case "dimholt-door":
+      return <OathbreakersIcon size={size} />;
+    case "cirith-ungol-watchers":
+      return <PhialStarIcon size={size} />;
+  }
 }

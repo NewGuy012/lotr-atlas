@@ -31,9 +31,9 @@ export type LabelSide =
   | "bottom-left"
   | "bottom-right";
 
-export type TextAnchor = "start" | "middle" | "end";
+type TextAnchor = "start" | "middle" | "end";
 
-export type FontKind = "display" | "body";
+type FontKind = "display" | "body";
 
 export interface LabelOffset {
   x: number;
@@ -66,7 +66,7 @@ export const ALWAYS_LABELED_LOCATION_IDS: ReadonlySet<string> = new Set([
   "barad-dur",
 ]);
 
-export const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
+const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
   "grey-havens": "left",
   hobbiton: "bottom",
   bree: "top",
@@ -91,11 +91,8 @@ export const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
   "barad-dur": "right",
 };
 
-/**
- * Per-battle pin diamond offsets (in unscaled pin-space units) chosen so battle icons
- * sit beside their theater without colliding with nearby city pins or labels.
- */
-export const BATTLE_PIN_OFFSETS: Record<string, Point> = {
+/** Pin diamond offsets (unscaled pin-space) keeping battle pins clear of city labels. */
+const BATTLE_PIN_OFFSETS: Record<string, Point> = {
   "battle-last-alliance": { x: 0, y: 2 },
   "battle-azanulbizar": { x: 13, y: -10 },
   "battle-five-armies": { x: 15, y: 6 },
@@ -159,19 +156,13 @@ const DELVING_PREFERRED_SIDE: Record<string, LabelSide> = {
   aglarond: "top",
 };
 
-export function getLocationLabelSide(locationId: string): LabelSide {
-  return Object.hasOwn(LOCATION_LABEL_SIDE, locationId)
-    ? LOCATION_LABEL_SIDE[locationId]!
-    : "bottom";
-}
-
 export function getBattlePinOffset(battleId: string): Point {
   return Object.hasOwn(BATTLE_PIN_OFFSETS, battleId)
     ? BATTLE_PIN_OFFSETS[battleId]!
     : DEFAULT_BATTLE_OFFSET;
 }
 
-export function getPinLabelOffset(side: LabelSide, radiusOffset: number): LabelOffset {
+function getPinLabelOffset(side: LabelSide, radiusOffset: number): LabelOffset {
   switch (side) {
     case "top":
       return { x: 0, y: -radiusOffset, anchor: "middle" };
@@ -192,11 +183,7 @@ export function getPinLabelOffset(side: LabelSide, radiusOffset: number): LabelO
   }
 }
 
-/**
- * Calibrated conservative glyph bounding box estimator for Cinzel ("display") and
- * EB Garamond ("body") SVG text, including letter-spacing and stroke halo padding.
- */
-export function estimateSvgTextSize(
+function estimateSvgTextSize(
   text: string,
   fontSize: number,
   fontKind: FontKind,
@@ -223,7 +210,25 @@ export function estimateSvgTextSize(
   return { width, height };
 }
 
-export function createLabelBox(
+function createAxisBox(id: string, left: number, top: number, width: number, height: number): LabelBox {
+  const right = left + width;
+  const bottom = top + height;
+  return {
+    id,
+    corners: [
+      { x: left, y: top },
+      { x: right, y: top },
+      { x: right, y: bottom },
+      { x: left, y: bottom },
+    ],
+    minX: left,
+    maxX: right,
+    minY: top,
+    maxY: bottom,
+  };
+}
+
+function createLabelBox(
   id: string,
   anchorX: number,
   baselineY: number,
@@ -238,23 +243,7 @@ export function createLabelBox(
     anchor === "middle" ? anchorX - width / 2 : anchor === "start" ? anchorX : anchorX - width;
   const top = baselineY - height * 0.76;
 
-  if (rotateDeg === 0) {
-    const right = left + width;
-    const bottom = top + height;
-    return {
-      id,
-      corners: [
-        { x: left, y: top },
-        { x: right, y: top },
-        { x: right, y: bottom },
-        { x: left, y: bottom },
-      ],
-      minX: left,
-      maxX: right,
-      minY: top,
-      maxY: bottom,
-    };
-  }
+  if (rotateDeg === 0) return createAxisBox(id, left, top, width, height);
 
   const rad = (rotateDeg * Math.PI) / 180;
   const cos = Math.cos(rad);
@@ -277,41 +266,20 @@ export function createLabelBox(
   };
 }
 
-export function createObstacleBox(
-  id: string,
-  cx: number,
-  cy: number,
-  halfW: number,
-  halfH: number,
-): LabelBox {
-  const left = cx - halfW;
-  const right = cx + halfW;
-  const top = cy - halfH;
-  const bottom = cy + halfH;
-  return {
-    id,
-    corners: [
-      { x: left, y: top },
-      { x: right, y: top },
-      { x: right, y: bottom },
-      { x: left, y: bottom },
-    ],
-    minX: left,
-    maxX: right,
-    minY: top,
-    maxY: bottom,
-  };
-}
-
 export function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
   if (a.maxX <= b.minX || b.maxX <= a.minX || a.maxY <= b.minY || b.maxY <= a.minY) {
     return false;
   }
+  // Axis-aligned rectangles are decided strictly by their AABB overlap above.
+  if (a.corners[0].y === a.corners[1].y && b.corners[0].y === b.corners[1].y) {
+    return true;
+  }
   const polys = [a.corners, b.corners] as const;
   for (const poly of polys) {
-    for (let i = 0; i < 4; i++) {
+    // Opposite rectangle edges are parallel, so only 2 orthogonal axes per box need projection.
+    for (let i = 0; i < 2; i++) {
       const p1 = poly[i]!;
-      const p2 = poly[(i + 1) % 4]!;
+      const p2 = poly[i + 1]!;
       const ax = -(p2.y - p1.y);
       const ay = p2.x - p1.x;
       let minA = Infinity;
@@ -334,7 +302,11 @@ export function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
   return true;
 }
 
-export function isBoxInsideMapBorder(box: LabelBox, margin = 26): boolean {
+function createObstacleBox(id: string, cx: number, cy: number, halfW: number, halfH: number): LabelBox {
+  return createAxisBox(id, cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+}
+
+function isBoxInsideMapBorder(box: LabelBox, margin = 26): boolean {
   return (
     box.minX >= margin &&
     box.maxX <= MAP_WIDTH - margin &&
@@ -354,11 +326,8 @@ const ALL_SIDES: readonly LabelSide[] = [
   "bottom-left",
 ];
 
-/**
- * Lightweight greedy OBB placer that guarantees zero text overlaps across map labels
- * and dynamic overlay pins.
- */
-export class MapLabelPlacer {
+/** Greedy OBB placer ensuring zero text overlaps across map labels and overlay pins. */
+class MapLabelPlacer {
   private readonly placed: LabelBox[] = [];
 
   constructor(initialBoxes?: readonly LabelBox[]) {
@@ -474,7 +443,7 @@ export class MapLabelPlacer {
   }
 }
 
-export function createBaseObstacles(): LabelBox[] {
+function createBaseObstacles(): LabelBox[] {
   return [
     createObstacleBox("ui:cartouche", 275 + 128, 918 + 37, 130, 39),
     createObstacleBox("ui:compass", 152, 910, 72, 72),
@@ -482,7 +451,7 @@ export function createBaseObstacles(): LabelBox[] {
   ];
 }
 
-export function getDetailLabelStyle(
+function getDetailLabelStyle(
   kind: "mountain" | "water" | "region" | "landmark",
   tier: "overview" | "medium" | "close",
 ): { fontSize: number; fontKind: FontKind; letterSpacingEm: number } {
@@ -504,7 +473,7 @@ export function getDetailLabelStyle(
   return { fontSize, fontKind, letterSpacingEm };
 }
 
-export interface TimelinePartyLabelInput {
+interface TimelinePartyLabelInput {
   id: string;
   shortLabel: string;
   x: number;
@@ -512,14 +481,14 @@ export interface TimelinePartyLabelInput {
   preferredSide: LabelSide;
 }
 
-export interface QuestChoiceLabelInput {
+interface QuestChoiceLabelInput {
   id: string;
   targetLabel: string;
   x: number;
   y: number;
 }
 
-export interface MapLabelLayoutInput {
+interface MapLabelLayoutInput {
   scale: number;
   pinScale: number;
   showTopography: boolean;
@@ -541,7 +510,7 @@ export interface MapLabelLayoutInput {
   battleTacticOverlay?: { tactic: BattleTactic; phaseIndex: number } | null;
 }
 
-export interface MapLabelLayout {
+interface MapLabelLayout {
   locationLabels: ReadonlyMap<string, LabelOffset>;
   battleLabels: ReadonlyMap<string, LabelOffset>;
   visibleDetailKeys: ReadonlySet<string>;
@@ -566,11 +535,45 @@ function getPreferredSide(table: Record<string, LabelSide>, id: string, fallback
   return Object.hasOwn(table, id) ? table[id]! : fallback;
 }
 
-/**
- * Computes a collision-free placement plan for every visible map label and active overlay.
- * Base region labels and well-spaced location/detail labels hold their canonical spots,
- * while dense overlays and extreme zoom-out scales automatically adapt without overlaps.
- */
+function placePinSeries<T>(
+  placer: MapLabelPlacer,
+  items: readonly T[],
+  out: Map<string, LabelOffset>,
+  cfg: {
+    getKey: (item: T) => string;
+    idPrefix: string;
+    getText: (item: T) => string;
+    getPoint: (item: T) => Point;
+    pinScale: number | ((item: T) => number);
+    fontSize: number | ((item: T) => number);
+    strokePad?: number;
+    baseRadius: number | ((item: T) => number);
+    getPreferredSide?: (item: T, idx: number) => LabelSide;
+    extraRadii?: readonly number[];
+  },
+): void {
+  items.forEach((item, idx) => {
+    const pt = cfg.getPoint(item);
+    const key = cfg.getKey(item);
+    const placed = placer.placePinLabel({
+      id: `${cfg.idPrefix}:${key}`,
+      text: cfg.getText(item),
+      pinX: pt.x,
+      pinY: pt.y,
+      pinScale: typeof cfg.pinScale === "function" ? cfg.pinScale(item) : cfg.pinScale,
+      fontSize: typeof cfg.fontSize === "function" ? cfg.fontSize(item) : cfg.fontSize,
+      letterSpacingEm: 0.04,
+      strokePad: cfg.strokePad ?? 1.5,
+      baseRadius: typeof cfg.baseRadius === "function" ? cfg.baseRadius(item) : cfg.baseRadius,
+      preferredSide: cfg.getPreferredSide ? cfg.getPreferredSide(item, idx) : "top",
+      extraRadii: cfg.extraRadii ?? [0, 9, 18, 28],
+      allowFallback: false,
+    });
+    if (placed) out.set(key, placed);
+  });
+}
+
+/** Computes a collision-free placement plan for visible map labels and active overlays. */
 export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayout {
   const {
     scale,
@@ -695,7 +698,7 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       letterSpacingEm: 0.04,
       strokePad: 2.0,
       baseRadius: loc.kind === "capital" ? 15 : 13,
-      preferredSide: getLocationLabelSide(loc.id),
+      preferredSide: getPreferredSide(LOCATION_LABEL_SIDE, loc.id, "bottom"),
       extraRadii: prioritized ? [0, 8, 16] : [0, 8],
       ignoreObstacleIds: new Set([`pin:${loc.id}`]),
       allowFallback: prioritized,
@@ -703,128 +706,89 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
     if (placed) locationLabels.set(loc.id, placed);
   }
 
-  // 4. Active Overlay Labels (Timeline, Quest, Battle Tactics, Palantiri, Beacons, Wards, Wonders, Moon)
+  // 4. Active Overlay Labels
   if (timelineSnapshot) {
-    for (const flare of timelineSnapshot.battleFlares) {
-      const placed = placer.placePinLabel({
-        id: `flare:${flare.battleId}`,
-        text: `⚔ ${flare.name}`,
-        pinX: flare.coords.x,
-        pinY: flare.coords.y,
-        pinScale,
-        fontSize: 9,
-        letterSpacingEm: 0.04,
-        strokePad: 1.6,
-        baseRadius: 22,
-        preferredSide: "top",
-        extraRadii: [0, 10, 20],
-        allowFallback: false,
-      });
-      if (placed) timelineFlareLabels.set(flare.battleId, placed);
-    }
-
-    for (const party of timelinePartyInputs) {
-      const placed = placer.placePinLabel({
-        id: `party:${party.id}`,
-        text: party.shortLabel,
-        pinX: party.x,
-        pinY: party.y,
-        pinScale,
-        fontSize: 9,
-        letterSpacingEm: 0.04,
-        strokePad: 1.6,
-        baseRadius: 15,
-        preferredSide: party.preferredSide,
-        extraRadii: [0, 9, 18],
-        allowFallback: false,
-      });
-      if (placed) timelinePartyLabels.set(party.id, placed);
-    }
-  }
-
-  for (const qc of questChoiceInputs) {
-    const placed = placer.placePinLabel({
-      id: `quest:${qc.id}`,
-      text: qc.targetLabel,
-      pinX: qc.x,
-      pinY: qc.y,
+    placePinSeries(placer, timelineSnapshot.battleFlares, timelineFlareLabels, {
+      getKey: (f) => f.battleId,
+      idPrefix: "flare",
+      getText: (f) => `⚔ ${f.name}`,
+      getPoint: (f) => f.coords,
       pinScale,
-      fontSize: 9.2,
-      letterSpacingEm: 0.04,
+      fontSize: 9,
       strokePad: 1.6,
-      baseRadius: 13,
-      preferredSide: "top",
-      extraRadii: [0, 9, 18],
-      allowFallback: false,
+      baseRadius: 22,
+      extraRadii: [0, 10, 20],
     });
-    if (placed) questChoiceLabels.set(qc.id, placed);
+    placePinSeries(placer, timelinePartyInputs, timelinePartyLabels, {
+      getKey: (p) => p.id,
+      idPrefix: "party",
+      getText: (p) => p.shortLabel,
+      getPoint: (p) => p,
+      pinScale,
+      fontSize: 9,
+      strokePad: 1.6,
+      baseRadius: 15,
+      getPreferredSide: (p) => p.preferredSide,
+      extraRadii: [0, 9, 18],
+    });
   }
+
+  placePinSeries(placer, questChoiceInputs, questChoiceLabels, {
+    getKey: (q) => q.id,
+    idPrefix: "quest",
+    getText: (q) => q.targetLabel,
+    getPoint: (q) => q,
+    pinScale,
+    fontSize: 9.2,
+    strokePad: 1.6,
+    baseRadius: 13,
+    extraRadii: [0, 9, 18],
+  });
 
   if (battleTacticOverlay) {
     const { tactic, phaseIndex } = battleTacticOverlay;
     const phase = tactic.phases[clamp(phaseIndex, 0, tactic.phases.length - 1)];
     if (phase) {
-      phase.maneuvers.forEach((maneuver, idx) => {
-        const anchor = getManeuverAnchor(maneuver.path);
-        const placed = placer.placePinLabel({
-          id: `tactic:${maneuver.id}`,
-          text: maneuver.label,
-          pinX: anchor.x,
-          pinY: anchor.y,
-          pinScale,
-          fontSize: 7.8,
-          letterSpacingEm: 0.04,
-          strokePad: 1.5,
-          baseRadius: 9,
-          preferredSide: idx % 2 === 0 ? "top" : "bottom",
-          extraRadii: [0, 8, 16],
-          allowFallback: false,
-        });
-        if (placed) tacticLabels.set(maneuver.id, placed);
+      placePinSeries(placer, phase.maneuvers, tacticLabels, {
+        getKey: (m) => m.id,
+        idPrefix: "tactic",
+        getText: (m) => m.label,
+        getPoint: (m) => getManeuverAnchor(m.path),
+        pinScale,
+        fontSize: 7.8,
+        baseRadius: 9,
+        getPreferredSide: (_, idx) => (idx % 2 === 0 ? "top" : "bottom"),
+        extraRadii: [0, 8, 16],
       });
     }
   }
 
   if (showPalantiri) {
-    for (const stone of PALANTIRI) {
-      const placed = placer.placePinLabel({
-        id: `palantir:${stone.id}`,
-        text: stone.name,
-        pinX: stone.coords.x,
-        pinY: stone.coords.y,
-        pinScale,
-        fontSize: 9,
-        letterSpacingEm: 0.04,
-        strokePad: 1.6,
-        baseRadius: 15,
-        preferredSide: getPreferredSide(PALANTIR_PREFERRED_SIDE, stone.id, "top"),
-        extraRadii: [0, 9, 18, 28],
-        allowFallback: false,
-      });
-      if (placed) palantirLabels.set(stone.id, placed);
-    }
+    placePinSeries(placer, PALANTIRI, palantirLabels, {
+      getKey: (s) => s.id,
+      idPrefix: "palantir",
+      getText: (s) => s.name,
+      getPoint: (s) => s.coords,
+      pinScale,
+      fontSize: 9,
+      strokePad: 1.6,
+      baseRadius: 15,
+      getPreferredSide: (s) => getPreferredSide(PALANTIR_PREFERRED_SIDE, s.id, "top"),
+    });
   }
 
   if (effectiveLitBeacons > 0) {
-    const count = Math.min(effectiveLitBeacons, BEACON_STATIONS.length);
-    for (let idx = 0; idx < count; idx++) {
-      const pt = BEACON_STATIONS[idx]!;
-      const placed = placer.placePinLabel({
-        id: `beacon:${pt.name}`,
-        text: pt.name,
-        pinX: pt.x,
-        pinY: pt.y,
-        pinScale: 1,
-        fontSize: 8.5,
-        letterSpacingEm: 0.04,
-        strokePad: 1.5,
-        baseRadius: 10,
-        preferredSide: idx % 2 === 0 ? "top-right" : "bottom-left",
-        extraRadii: [0, 8, 16, 24],
-        allowFallback: false,
-      });
-      if (placed) beaconLabels.set(pt.name, placed);
-    }
+    placePinSeries(placer, BEACON_STATIONS.slice(0, Math.min(effectiveLitBeacons, BEACON_STATIONS.length)), beaconLabels, {
+      getKey: (b) => b.name,
+      idPrefix: "beacon",
+      getText: (b) => b.name,
+      getPoint: (b) => b,
+      pinScale: 1,
+      fontSize: 8.5,
+      baseRadius: 10,
+      getPreferredSide: (_, idx) => (idx % 2 === 0 ? "top-right" : "bottom-left"),
+      extraRadii: [0, 8, 16, 24],
+    });
   }
 
   let forgeLabel: LabelOffset | null = null;
@@ -843,45 +807,35 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       extraRadii: [0, 9, 18],
       allowFallback: false,
     });
-    for (const ring of RINGS_OF_POWER) {
-      const placed = placer.placePinLabel({
-        id: `ward:${ring.id}`,
-        text: ring.name,
-        pinX: ring.coords.x,
-        pinY: ring.coords.y,
-        pinScale,
-        fontSize: 8.4,
-        letterSpacingEm: 0.04,
-        strokePad: 1.5,
-        baseRadius: 14,
-        preferredSide: getPreferredSide(RING_PREFERRED_SIDE, ring.id, "top"),
-        extraRadii: [0, 9, 18, 28],
-        allowFallback: false,
-      });
-      if (placed) ringLabels.set(ring.id, placed);
-    }
+    placePinSeries(placer, RINGS_OF_POWER, ringLabels, {
+      getKey: (r) => r.id,
+      idPrefix: "ward",
+      getText: (r) => r.name,
+      getPoint: (r) => r.coords,
+      pinScale,
+      fontSize: 8.4,
+      baseRadius: 14,
+      getPreferredSide: (r) => getPreferredSide(RING_PREFERRED_SIDE, r.id, "top"),
+    });
   }
 
   let bannerLabel: LabelOffset | null = null;
   if (oathbreakersStage > 0) {
-    for (let idx = 0; idx < Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length); idx++) {
-      const station = OATHBREAKERS_STATIONS[idx]!;
-      const placed = placer.placePinLabel({
-        id: `oath:${station.id}`,
-        text: station.name,
-        pinX: station.coords.x,
-        pinY: station.coords.y,
+    placePinSeries(
+      placer,
+      OATHBREAKERS_STATIONS.slice(0, Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length)),
+      oathLabels,
+      {
+        getKey: (s) => s.id,
+        idPrefix: "oath",
+        getText: (s) => s.name,
+        getPoint: (s) => s.coords,
         pinScale,
         fontSize: 8.4,
-        letterSpacingEm: 0.04,
-        strokePad: 1.5,
         baseRadius: 14.5,
-        preferredSide: getPreferredSide(OATH_PREFERRED_SIDE, station.id, "top"),
-        extraRadii: [0, 9, 18, 28],
-        allowFallback: false,
-      });
-      if (placed) oathLabels.set(station.id, placed);
-    }
+        getPreferredSide: (s) => getPreferredSide(OATH_PREFERRED_SIDE, s.id, "top"),
+      },
+    );
     if (oathbreakersStage >= 6) {
       bannerLabel = placer.placePinLabel({
         id: "oath:banner",
@@ -901,43 +855,29 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   }
 
   if (showHorns) {
-    for (const horn of GREAT_HORNS) {
-      const placed = placer.placePinLabel({
-        id: `horn:${horn.id}`,
-        text: horn.name,
-        pinX: horn.coords.x,
-        pinY: horn.coords.y,
-        pinScale,
-        fontSize: 8.4,
-        letterSpacingEm: 0.04,
-        strokePad: 1.5,
-        baseRadius: 14.5,
-        preferredSide: getPreferredSide(HORN_PREFERRED_SIDE, horn.id, "top"),
-        extraRadii: [0, 9, 18, 28],
-        allowFallback: false,
-      });
-      if (placed) hornLabels.set(horn.id, placed);
-    }
+    placePinSeries(placer, GREAT_HORNS, hornLabels, {
+      getKey: (h) => h.id,
+      idPrefix: "horn",
+      getText: (h) => h.name,
+      getPoint: (h) => h.coords,
+      pinScale,
+      fontSize: 8.4,
+      baseRadius: 14.5,
+      getPreferredSide: (h) => getPreferredSide(HORN_PREFERRED_SIDE, h.id, "top"),
+    });
   }
 
   if (showDelvings) {
-    for (const delving of DWARVEN_DELVINGS) {
-      const placed = placer.placePinLabel({
-        id: `delving:${delving.id}`,
-        text: delving.name,
-        pinX: delving.coords.x,
-        pinY: delving.coords.y,
-        pinScale,
-        fontSize: 8.4,
-        letterSpacingEm: 0.04,
-        strokePad: 1.5,
-        baseRadius: 14.5,
-        preferredSide: getPreferredSide(DELVING_PREFERRED_SIDE, delving.id, "top"),
-        extraRadii: [0, 9, 18, 28],
-        allowFallback: false,
-      });
-      if (placed) delvingLabels.set(delving.id, placed);
-    }
+    placePinSeries(placer, DWARVEN_DELVINGS, delvingLabels, {
+      getKey: (d) => d.id,
+      idPrefix: "delving",
+      getText: (d) => d.name,
+      getPoint: (d) => d.coords,
+      pinScale,
+      fontSize: 8.4,
+      baseRadius: 14.5,
+      getPreferredSide: (d) => getPreferredSide(DELVING_PREFERRED_SIDE, d.id, "top"),
+    });
   }
 
   if (isMoon) {
@@ -1011,10 +951,7 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   };
 }
 
-/**
- * Resolves non-overlapping label offsets for animated moving units (e.g. Ringwraiths,
- * Phial creatures & shrines) against both static map labels and each other.
- */
+/** Resolves non-overlapping label offsets for animated moving units and shrines. */
 export function resolveDynamicUnitLabels(
   units: ReadonlyArray<{
     id: string;
@@ -1030,22 +967,16 @@ export function resolveDynamicUnitLabels(
 ): Map<string, LabelOffset> {
   const placer = new MapLabelPlacer(occupiedBoxes);
   const result = new Map<string, LabelOffset>();
-  for (const unit of units) {
-    const placed = placer.placePinLabel({
-      id: `dyn:${unit.id}`,
-      text: unit.text,
-      pinX: unit.x,
-      pinY: unit.y,
-      pinScale: unit.scale,
-      fontSize: unit.fontSize,
-      letterSpacingEm: 0.04,
-      strokePad: 1.5,
-      baseRadius: unit.baseRadius,
-      preferredSide: unit.preferredSide ?? "top",
-      extraRadii: [0, 8, 16],
-      allowFallback: false,
-    });
-    if (placed) result.set(unit.id, placed);
-  }
+  placePinSeries(placer, units, result, {
+    getKey: (u) => u.id,
+    idPrefix: "dyn",
+    getText: (u) => u.text,
+    getPoint: (u) => u,
+    pinScale: (u) => u.scale,
+    fontSize: (u) => u.fontSize,
+    baseRadius: (u) => u.baseRadius,
+    getPreferredSide: (u) => u.preferredSide ?? "top",
+    extraRadii: [0, 8, 16],
+  });
   return result;
 }

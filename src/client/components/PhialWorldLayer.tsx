@@ -81,6 +81,10 @@ export function PhialWorldLayer({
     let frameId = 0;
 
     const tick = (now: number) => {
+      if (typeof document !== "undefined" && document.hidden) {
+        frameId = 0;
+        return;
+      }
       const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -93,8 +97,32 @@ export function PhialWorldLayer({
       frameId = requestAnimationFrame(tick);
     };
 
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+    const schedule = () => {
+      if (frameId === 0 && (typeof document === "undefined" || !document.hidden)) {
+        lastTime = performance.now();
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden && frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else if (!document.hidden) {
+        schedule();
+      }
+    };
+
+    schedule();
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+    return () => {
+      if (frameId !== 0) cancelAnimationFrame(frameId);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+      }
+    };
   }, []);
 
   const illuminated = getIlluminatedShrines(lanternTarget, PHIAL_LANTERN_RADIUS);
