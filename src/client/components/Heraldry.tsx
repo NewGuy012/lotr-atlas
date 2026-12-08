@@ -930,3 +930,31 @@ export function RiddlePuzzleIcon({
       return <PhialStarIcon size={size} />;
   }
 }
+
+export function SoundIcon({ size = 15, enabled }: { size?: number; enabled: boolean }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M3.5 8.2h2.8l3.7-3.2v10l-3.7-3.2H3.5a.8.8 0 0 1-.8-.8V9a.8.8 0 0 1 .8-.8Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {enabled ? (
+        <path
+          d="M12.6 7.4a3.6 3.6 0 0 1 0 5.2M14.8 5.4a6.4 6.4 0 0 1 0 9.2"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="M12.6 7.6l4.2 4.8M16.8 7.6l-4.2 4.8"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      )}
+    </Icon>
+  );
+}

@@ -565,10 +565,14 @@ describe("UI render integrity", () => {
       searchQuery: "", showBattles: true, showTopography: true, ambientFx: true,
       onGoHome: noop, onSearchChange: noop, onToggleBattles: noop, onToggleTopography: noop, onToggleAmbientFx: noop,
     };
-    expect(expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"')).not.toContain("layer-settings-menu");
+    expect(expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"', "sound: off")).not.toContain("layer-settings-menu");
     expectCleanMarkup(
       createElement(TopBar, { ...topBarBase, showBattles: false, atmosphere: "caradhras-snow", defaultLayersOpen: true }),
-      'aria-expanded="true"', "Map Layers", "Living Map", "Beacons, waters &amp; drift", "2/3", "Snows of Caradhras", "Starlight of Lórien",
+      'aria-expanded="true"', "Map Layers", "Living Map", "Beacons, waters &amp; drift", "2/3", "Sound Effects", "Horns, beacons &amp; wonders", 'aria-checked="false"', "Snows of Caradhras", "Starlight of Lórien",
+    );
+    expectCleanMarkup(
+      createElement(TopBar, { ...topBarBase, soundEnabled: true, defaultLayersOpen: true }),
+      "has-modified", "sound: on", "Sound Effects", 'aria-checked="true"',
     );
 
     const modesBase = {

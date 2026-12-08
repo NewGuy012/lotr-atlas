@@ -9,6 +9,7 @@ import {
   ChevronDownIcon,
   FactionCrest,
   SettingsGearIcon,
+  SoundIcon,
   TerrainContourIcon,
 } from "./Heraldry.tsx";
 
@@ -17,6 +18,7 @@ interface TopBarProps {
   showBattles: boolean;
   showTopography: boolean;
   ambientFx: boolean;
+  soundEnabled?: boolean;
   atmosphere?: MapAtmosphere;
   defaultLayersOpen?: boolean;
   tools?: ReactNode;
@@ -25,6 +27,7 @@ interface TopBarProps {
   onToggleBattles: () => void;
   onToggleTopography: () => void;
   onToggleAmbientFx: () => void;
+  onToggleSound?: () => void;
   onChangeAtmosphere?: (next: MapAtmosphere) => void;
 }
 
@@ -33,6 +36,7 @@ export function TopBar({
   showBattles,
   showTopography,
   ambientFx,
+  soundEnabled = false,
   atmosphere = "clear",
   defaultLayersOpen = false,
   tools,
@@ -41,6 +45,7 @@ export function TopBar({
   onToggleBattles,
   onToggleTopography,
   onToggleAmbientFx,
+  onToggleSound,
   onChangeAtmosphere,
 }: TopBarProps) {
   const {
@@ -86,7 +91,8 @@ export function TopBar({
 
   const activeLayerCount = layerItems.filter((item) => item.active).length;
   const activeAtmosphere = ATMOSPHERE_BY_ID.get(atmosphere) ?? ATMOSPHERE_PRESETS[0]!;
-  const hasModified = activeLayerCount < layerItems.length || atmosphere !== "clear";
+  const hasModified =
+    activeLayerCount < layerItems.length || atmosphere !== "clear" || soundEnabled;
 
   return (
     <header className="top-bar">
@@ -145,8 +151,8 @@ export function TopBar({
           aria-haspopup="menu"
           aria-expanded={layersOpen}
           aria-controls={layersOpen ? layersMenuId : undefined}
-          aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sky: ${activeAtmosphere.label})`}
-          title={layersOpen ? undefined : "Map layer & atmosphere settings"}
+          aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sound: ${soundEnabled ? "on" : "off"}, sky: ${activeAtmosphere.label})`}
+          title={layersOpen ? undefined : "Map layer, sound & atmosphere settings"}
           onClick={() => setLayersOpen((prev) => !prev)}
           onKeyDown={handleLayersTriggerKeyDown}
         >
@@ -196,6 +202,37 @@ export function TopBar({
                 </span>
               </button>
             ))}
+
+            <div className="tools-menu-divider" role="separator" />
+
+            <div className="tools-menu-heading-row">
+              <p className="tools-menu-heading">Sound</p>
+              <span className="dock-badge">{soundEnabled ? "On" : "Off"}</span>
+            </div>
+
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={soundEnabled}
+              className={`tools-menu-item layer-menu-item ${soundEnabled ? "is-active" : ""}`}
+              title="Toggle subtle sound effects for horns, beacons & map wonders (off by default)"
+              onClick={() => onToggleSound?.()}
+            >
+              <span className="tools-menu-item-main">
+                <span className="tools-menu-icon">
+                  <SoundIcon size={15} enabled={soundEnabled} />
+                </span>
+                <span className="tools-menu-label">
+                  <span className="tools-menu-title">Sound Effects</span>
+                  <span className="tools-menu-sublabel">Horns, beacons &amp; wonders</span>
+                </span>
+              </span>
+              <span className="tools-menu-meta">
+                <span className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}>
+                  {soundEnabled ? "On" : "Off"}
+                </span>
+              </span>
+            </button>
 
             <div className="tools-menu-divider" role="separator" />
 
