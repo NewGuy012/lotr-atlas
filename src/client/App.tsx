@@ -2005,6 +2005,31 @@ export function App() {
         showTopography={showTopography}
         ambientFx={ambientFx}
         atmosphere={atmosphere}
+        tools={
+          <AtlasToolsDock
+            lens={mapLens}
+            beaconsLighting={beaconLitCount > 0}
+            showPalantiri={showPalantiri}
+            showSeatOfSeeing={showSeatOfSeeing}
+            oathbreakersActive={oathbreakersStage > 0}
+            showHorns={showHorns}
+            showDelvings={showDelvings}
+            showEagles={showEagles}
+            dividersActive={dividersActive}
+            solvedRiddles={solvedRiddles}
+            onToggleLens={handleToggleLens}
+            onTriggerBeacons={handleTriggerBeacons}
+            onTogglePalantiri={handleTogglePalantiri}
+            onToggleSeatOfSeeing={handleToggleSeatOfSeeing}
+            onTriggerOathbreakers={handleTriggerOathbreakers}
+            onToggleHorns={handleToggleHorns}
+            onToggleDelvings={handleToggleDelvings}
+            onToggleEagles={handleToggleEagles}
+            onToggleDividers={handleToggleDividers}
+            onClearWonders={handleClearWonders}
+            onOpenRiddle={handleOpenRiddle}
+          />
+        }
         onGoHome={handleGoHome}
         onSearchChange={handleSearchChange}
         onToggleBattles={() => setShowBattles((v) => !v)}
@@ -2106,31 +2131,6 @@ export function App() {
               onCloseDelving={() => setSelectedDelving(null)}
               selectedRing={selectedRing}
               onCloseRing={() => setSelectedRing(null)}
-            />
-          }
-          topTools={
-            <AtlasToolsDock
-              lens={mapLens}
-              beaconsLighting={beaconLitCount > 0}
-              showPalantiri={showPalantiri}
-              showSeatOfSeeing={showSeatOfSeeing}
-              oathbreakersActive={oathbreakersStage > 0}
-              showHorns={showHorns}
-              showDelvings={showDelvings}
-              showEagles={showEagles}
-              dividersActive={dividersActive}
-              solvedRiddles={solvedRiddles}
-              onToggleLens={handleToggleLens}
-              onTriggerBeacons={handleTriggerBeacons}
-              onTogglePalantiri={handleTogglePalantiri}
-              onToggleSeatOfSeeing={handleToggleSeatOfSeeing}
-              onTriggerOathbreakers={handleTriggerOathbreakers}
-              onToggleHorns={handleToggleHorns}
-              onToggleDelvings={handleToggleDelvings}
-              onToggleEagles={handleToggleEagles}
-              onToggleDividers={handleToggleDividers}
-              onClearWonders={handleClearWonders}
-              onOpenRiddle={handleOpenRiddle}
             />
           }
           handlers={handlers}

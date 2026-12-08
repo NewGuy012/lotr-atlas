@@ -541,10 +541,15 @@ describe("UI render integrity", () => {
     const appHtml = expectCleanMarkup(
       createElement(ErrorBoundary, null, createElement(App)),
       "Middle-earth", "Minas Tirith", "Lore Codex", "Modes", "Lenses", "Wonders", "Dividers", "Riddles", "MILES",
-      '<div class="map-top-dock"><div class="atlas-tools-dock"',
+      '<header class="top-bar">',
+      '<div class="atlas-tools-dock"',
       '<div class="map-bottom-dock"><div class="map-controls"',
     );
-    expect(appHtml.indexOf("map-top-dock")).toBeLessThan(appHtml.indexOf("map-bottom-dock"));
+    expect(appHtml).not.toContain("map-top-dock");
+    const topBarSlice = appHtml.slice(appHtml.indexOf('<header class="top-bar">'), appHtml.indexOf("</header>"));
+    expect(topBarSlice.indexOf("brand-cluster")).toBeLessThan(topBarSlice.indexOf("atlas-tools-dock"));
+    expect(topBarSlice.indexOf("atlas-tools-dock")).toBeLessThan(topBarSlice.indexOf("search-field"));
+    expect(topBarSlice.indexOf("search-field")).toBeLessThan(topBarSlice.indexOf("layer-settings"));
     expect(appHtml).toContain("has-ambient-fx");
     expect(appHtml).toContain("ambient-life-layer");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));

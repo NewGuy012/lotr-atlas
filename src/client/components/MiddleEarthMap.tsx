@@ -522,7 +522,6 @@ interface MiddleEarthMapProps {
   onZoomOut: () => void;
   onResetView: () => void;
   toolTray?: ReactNode;
-  topTools?: ReactNode;
   handlers: {
     onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => void;
     onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => void;
@@ -588,7 +587,6 @@ export function MiddleEarthMap({
   onZoomOut,
   onResetView,
   toolTray,
-  topTools,
   handlers,
 }: MiddleEarthMapProps) {
   const [hoveredPinId, setHoveredPinId] = useState<string | null>(null);
@@ -2132,8 +2130,6 @@ export function MiddleEarthMap({
           aria-hidden="true"
         />
       )}
-
-      {topTools && <div className="map-top-dock">{topTools}</div>}
 
       {toolTray}
 

@@ -92,8 +92,7 @@ input {
 .top-bar {
   position: relative;
   z-index: 35;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 340px) minmax(0, 1fr);
+  display: flex;
   align-items: center;
   gap: 8px 14px;
   padding: 7px 16px;
@@ -106,7 +105,6 @@ input {
 .brand-cluster {
   display: flex;
   align-items: center;
-  justify-self: start;
   gap: 9px;
   flex-shrink: 0;
   border: 0;
@@ -180,10 +178,10 @@ input {
   position: relative;
   display: flex;
   align-items: center;
-  width: 100%;
-  min-width: 0;
-  max-width: 340px;
-  justify-self: center;
+  margin-left: auto;
+  width: clamp(170px, 22vw, 320px);
+  flex: 0 1 auto;
+  min-width: 140px;
 }
 
 .search-icon {
@@ -218,7 +216,6 @@ input {
 .layer-settings {
   position: relative;
   flex-shrink: 0;
-  justify-self: end;
 }
 
 .layer-settings-trigger {
@@ -476,20 +473,6 @@ input {
   font-size: 9.8px;
 }
 
-.map-top-dock {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 27;
-  display: inline-flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  transition: top 0.18s ease, left 0.18s ease;
-}
-
 .map-bottom-dock {
   position: absolute;
   left: 50%;
@@ -502,7 +485,7 @@ input {
   justify-content: center;
   gap: 8px;
   max-width: calc(100% - 24px);
-  transition: bottom 0.18s ease, left 0.18s ease;
+  transition: bottom 0.18s ease;
 }
 
 .map-controls {
@@ -993,9 +976,7 @@ body.is-resizing-drawer * {
   user-select: none !important;
 }
 
-body.is-resizing-drawer .atlas-toast,
-body.is-resizing-drawer .map-top-dock,
-body.is-resizing-drawer .map-bottom-dock {
+body.is-resizing-drawer .atlas-toast {
   transition: none;
 }
 
@@ -2679,14 +2660,14 @@ body.is-resizing-drawer .map-bottom-dock {
 .ambient-mote.is-lorien-mote.phase-2 { animation-duration: 7.4s; animation-delay: -3.2s; }
 .ambient-mote.is-lorien-mote.phase-3 { animation-duration: 6.2s; animation-delay: -4.6s; }
 
-/* ─── Floating Tools Dock ────────────────────────────────────────────────────── */
+/* ─── Header Tools Dock ─────────────────────────────────────────────────────── */
 
 .atlas-tools-dock {
   position: relative;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: nowrap;
   gap: 6px;
   flex-shrink: 0;
@@ -2702,33 +2683,20 @@ body.is-resizing-drawer .map-bottom-dock {
 }
 
 @media (min-width: 980px) {
-  .atlas-main {
-    --top-left-inset: 142px;
-    --top-right-inset: 142px;
-  }
-
   .atlas-main.has-codex {
     --active-left-inset: calc(
       min(var(--left-drawer-width, clamp(348px, 24vw, 480px)), calc(100% - 180px)) + 14px
     );
-    --top-left-inset: var(--active-left-inset);
   }
 
   .atlas-main.has-detail {
     --active-right-inset: calc(
       min(var(--right-drawer-width, clamp(396px, 27vw, 560px)), calc(100% - 180px)) + 14px
     );
-    --top-right-inset: var(--active-right-inset);
-  }
-
-  .atlas-main .map-top-dock {
-    left: calc(50% + (var(--top-left-inset, 0px) - var(--top-right-inset, 0px)) / 2);
   }
 
   .atlas-main.has-codex .atlas-toast,
   .atlas-main.has-detail .atlas-toast,
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock,
   .atlas-main.has-codex .map-tool-tray,
   .atlas-main.has-detail .map-tool-tray {
     left: calc(50% + (var(--active-left-inset, 0px) - var(--active-right-inset, 0px)) / 2);
@@ -2742,56 +2710,25 @@ body.is-resizing-drawer .map-bottom-dock {
     );
   }
 
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock,
   .atlas-main.has-codex .map-tool-tray,
   .atlas-main.has-detail .map-tool-tray {
     max-width: calc(100% - var(--active-left-inset, 0px) - var(--active-right-inset, 0px) - 24px);
-  }
-
-  .atlas-main.has-codex.has-detail .atlas-tools-dock {
-    gap: 4px;
-  }
-
-  .atlas-main.has-codex.has-detail .tools-dock-trigger {
-    min-height: 32px;
-    padding: 0 8px 0 7px;
-    gap: 4px;
-    font-size: 0.63rem;
-    letter-spacing: 0.03em;
-  }
-}
-
-@media (min-width: 980px) and (max-width: 1240px) {
-  .atlas-main.has-codex .atlas-tools-dock,
-  .atlas-main.has-detail .atlas-tools-dock {
-    gap: 4px;
-  }
-
-  .atlas-main.has-codex .tools-dock-trigger,
-  .atlas-main.has-detail .tools-dock-trigger {
-    min-height: 32px;
-    padding: 0 8px 0 7px;
-    gap: 4px;
-    font-size: 0.63rem;
-    letter-spacing: 0.03em;
   }
 }
 
 .tools-dock-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px 0 10px;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px 0 9px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 1.5px solid rgba(228, 186, 89, 0.45);
-  background: rgba(29, 20, 14, 0.94);
-  color: rgba(246, 234, 208, 0.92);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  border: 1px solid rgba(228, 186, 89, 0.28);
+  background: rgba(12, 8, 5, 0.52);
+  color: rgba(246, 234, 208, 0.88);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -2801,8 +2738,8 @@ body.is-resizing-drawer .map-bottom-dock {
 
 .tools-dock-trigger:hover,
 .tools-dock-trigger.is-open {
-  background: rgba(44, 30, 21, 0.96);
-  border-color: rgba(228, 186, 89, 0.74);
+  background: rgba(44, 30, 21, 0.92);
+  border-color: var(--gold-bright);
   color: #fff6e0;
 }
 
@@ -2925,6 +2862,7 @@ body.is-resizing-drawer .map-bottom-dock {
   right: auto;
   transform: translateX(-50%);
   max-height: min(440px, calc(100dvh - 140px));
+  z-index: 45;
 }
 
 .tools-group.is-align-left .tools-dropdown-menu {
@@ -3168,7 +3106,7 @@ body.is-resizing-drawer .map-bottom-dock {
 
 .atlas-toast {
   position: absolute;
-  top: 58px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 32;
@@ -7960,7 +7898,7 @@ body.is-resizing-drawer .map-bottom-dock {
   }
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1120px) {
   .brand-subtitle {
     display: none;
   }
@@ -7986,10 +7924,6 @@ body.is-resizing-drawer .map-bottom-dock {
 
   .drawer-picker-menu {
     max-height: min(260px, calc(62vh - 130px));
-  }
-
-  .map-top-dock {
-    top: 10px;
   }
 
   .map-bottom-dock {
@@ -8034,7 +7968,32 @@ body.is-resizing-drawer .map-bottom-dock {
   }
 
   .top-bar {
+    flex-wrap: wrap;
     padding: 8px 12px;
+  }
+
+  .brand-cluster {
+    order: 1;
+  }
+
+  .search-field {
+    order: 2;
+    margin-left: auto;
+    width: clamp(170px, 34vw, 280px);
+  }
+
+  .layer-settings {
+    order: 3;
+  }
+
+  .atlas-tools-dock {
+    order: 4;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .atlas-tools-dock .tools-dropdown-menu {
+    max-height: min(400px, calc(100dvh - 170px));
   }
 
   .route-subtitle {
@@ -8149,26 +8108,6 @@ body.is-resizing-drawer .map-bottom-dock {
   }
 }
 
-@media (max-width: 859px) {
-  .map-top-dock {
-    top: 50px;
-  }
-
-  .atlas-toast {
-    top: 90px;
-  }
-
-  .atlas-main.has-codex .map-tool-tray,
-  .atlas-main.has-detail .map-tool-tray {
-    top: 90px;
-    bottom: auto;
-  }
-
-  .atlas-tools-dock .tools-dropdown-menu {
-    max-height: min(400px, calc(100dvh - 190px));
-  }
-}
-
 @media (max-width: 720px) {
   .battle-briefing-units,
   .battle-briefing-units.is-two-cards,
@@ -8180,21 +8119,21 @@ body.is-resizing-drawer .map-bottom-dock {
 
 @media (max-width: 639px) {
   .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
   }
 
   .layer-settings {
+    order: 2;
     margin-left: auto;
   }
 
   .search-field {
     order: 3;
     flex: 1 1 100%;
+    width: auto;
     min-width: 0;
     max-width: none;
+    margin-left: 0;
   }
 
   .codex-launcher,
@@ -8285,6 +8224,22 @@ body.is-resizing-drawer .map-bottom-dock {
 @media (max-height: 700px) {
   .battle-dialog {
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .tools-group {
+    position: static;
+  }
+
+  .atlas-tools-dock .tools-dropdown-menu,
+  .tools-group.is-align-left .tools-dropdown-menu,
+  .tools-group.is-align-right .tools-dropdown-menu {
+    left: 0;
+    right: auto;
+    transform: none;
+    width: min(300px, calc(100vw - 24px));
+    max-height: min(380px, calc(100dvh - 190px));
   }
 }
 

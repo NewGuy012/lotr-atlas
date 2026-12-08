@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ATMOSPHERE_BY_ID, ATMOSPHERE_PRESETS } from "../data/atmosphere.ts";
 import type { MapAtmosphere } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
@@ -18,6 +19,7 @@ interface TopBarProps {
   ambientFx: boolean;
   atmosphere?: MapAtmosphere;
   defaultLayersOpen?: boolean;
+  tools?: ReactNode;
   onGoHome: () => void;
   onSearchChange: (value: string) => void;
   onToggleBattles: () => void;
@@ -33,6 +35,7 @@ export function TopBar({
   ambientFx,
   atmosphere = "clear",
   defaultLayersOpen = false,
+  tools,
   onGoHome,
   onSearchChange,
   onToggleBattles,
@@ -104,6 +107,8 @@ export function TopBar({
           <span className="brand-subtitle">Red Book Atlas · Third Age</span>
         </span>
       </button>
+
+      {tools}
 
       <label className="search-field">
         <span className="sr-only">Search lore</span>
