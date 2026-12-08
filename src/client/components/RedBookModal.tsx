@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { RED_BOOK_CHAPTERS } from "../data/journal.ts";
-import { BATTLES, LOCATIONS, ROUTES } from "../data/lore.ts";
+import { BATTLES, LOCATIONS } from "../data/lore.ts";
 import { PALANTIRI } from "../data/palantiri.ts";
 import { ALL_QUEST_ENDINGS } from "../data/quest.ts";
+import { TIMELINE_ERAS } from "../data/timeline.ts";
 import type { RedBookActionKind } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { EASTER_EGG_IDS, RIDDLE_PUZZLE_IDS, type RedBookEvaluation } from "../lib/journal.ts";
@@ -37,7 +38,7 @@ export function RedBookModal({
 
   const summaryStats = [
     { label: "Realms", value: `${tallies.realmsVisited}/${LOCATIONS.length}` },
-    { label: "Routes", value: `${tallies.routesFollowed}/${ROUTES.length}` },
+    { label: "Timelines", value: `${tallies.routesFollowed}/${TIMELINE_ERAS.length}` },
     { label: "Free Wins", value: `${tallies.freeWins}/${BATTLES.length}` },
     { label: "Shadow Wins", value: `${tallies.shadowWins}/${BATTLES.length}` },
     { label: "Fates", value: `${tallies.endingsUnlocked}/${ALL_QUEST_ENDINGS.length}` },

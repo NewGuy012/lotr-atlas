@@ -7,6 +7,7 @@ import type {
   TimelineSnapshot,
   TimelineSpeed,
 } from "../data/types.ts";
+import { findAdjacentTimelineMilestone } from "../lib/timeline.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
@@ -59,6 +60,20 @@ export function TimelineBar({
   const era = getTimelineEra(activeEraId ?? snapshot.eraId);
   const milestone = snapshot.activeMilestone;
   const handleRestart = onRestart ?? (() => onSeekDay(0));
+  const prevMilestone = findAdjacentTimelineMilestone(era, snapshot.day, -1);
+  const nextMilestone = findAdjacentTimelineMilestone(era, snapshot.day, 1);
+  const isSingleParty = snapshot.parties.length === 1;
+  const activeHeaderIcon =
+    era.scope === "era" ? (
+      <AgesHourglassIcon size={13} />
+    ) : (
+      <TimelineMarkerIcon
+        kind={era.tracks[0]!.kind}
+        color={era.tracks[0]!.color}
+        badge={era.tracks[0]!.badge}
+        size={14}
+      />
+    );
 
   const legendKinds: Array<{ kind: TimelineMarkerKind; label: string }> = [];
   const seenKinds = new Set<TimelineMarkerKind>();
@@ -109,22 +124,36 @@ export function TimelineBar({
         </div>
 
         <DrawerPicker
-          triggerAriaLabel={`Timeline era: ${era.title} (${era.span})`}
-          menuAriaLabel="Chronicle timelines"
-          activeIcon={<AgesHourglassIcon size={13} />}
+          triggerAriaLabel={`Timeline: ${era.title} (${era.span})`}
+          menuAriaLabel="Chronicle and smaller timelines"
+          activeIcon={activeHeaderIcon}
           activeTitle={era.title}
           activeTrail={<span className="quest-campaign-era">{era.span}</span>}
           activeId={era.id}
           defaultOpen={defaultMenuOpen}
           onSelect={(id) => onSelectEra?.(id)}
-          options={TIMELINE_ERAS.map((item) => ({
-            id: item.id,
-            title: item.title,
-            subtitle: `${item.span} · ${item.subtitle}`,
-            icon: <FactionCrest faction={item.crestFaction} size={13} />,
-            badge: item.id === era.id ? "Active" : item.roleLabel,
-            badgeClassName: `codex-badge ${item.id === era.id ? "badge-gold" : ""}`,
-          }))}
+          options={TIMELINE_ERAS.map((item) => {
+            const isEra = item.scope === "era";
+            const leadTrack = item.tracks[0]!;
+            return {
+              id: item.id,
+              group: isEra ? "Era Timelines" : "Smaller Timelines",
+              title: item.title,
+              subtitle: `${item.span} · ${item.subtitle}`,
+              icon: isEra ? (
+                <FactionCrest faction={item.crestFaction} size={13} />
+              ) : (
+                <TimelineMarkerIcon
+                  kind={leadTrack.kind}
+                  color={leadTrack.color}
+                  badge={leadTrack.badge}
+                  size={14}
+                />
+              ),
+              badge: item.id === era.id ? "Active" : isEra ? item.roleLabel : "Smaller",
+              badgeClassName: `codex-badge ${item.id === era.id ? "badge-gold" : ""}`,
+            };
+          })}
         />
       </div>
 
@@ -132,10 +161,32 @@ export function TimelineBar({
         <div className="timeline-playback-cluster">
           <button
             type="button"
+            className="timeline-step-btn"
+            disabled={!prevMilestone}
+            onClick={() => prevMilestone && onSeekDay(prevMilestone.day)}
+            title={prevMilestone ? `Previous stop: ${prevMilestone.title}` : "At first stop"}
+            aria-label="Previous stop"
+          >
+            ‹
+          </button>
+
+          <button
+            type="button"
             className="btn-primary transport-play"
             onClick={onTogglePlay}
           >
             {isPlaying ? "Pause" : snapshot.day >= era.maxDay - 0.1 ? "Replay" : "Play"}
+          </button>
+
+          <button
+            type="button"
+            className="timeline-step-btn"
+            disabled={!nextMilestone}
+            onClick={() => nextMilestone && onSeekDay(nextMilestone.day)}
+            title={nextMilestone ? `Next stop: ${nextMilestone.title}` : "At final stop"}
+            aria-label="Next stop"
+          >
+            ›
           </button>
 
           <button
@@ -186,6 +237,7 @@ export function TimelineBar({
 
       <div className="detail-body timeline-body">
         <div className="timeline-chronicle-card">
+          {milestone?.chapter && <p className="timeline-chapter">{milestone.chapter}</p>}
           <p className="timeline-headline">{snapshot.headline}</p>
 
           <label className="sr-only" htmlFor="war-timeline-range">
@@ -204,7 +256,7 @@ export function TimelineBar({
 
           {!isPlaying && snapshot.day <= 0.01 && (
             <p className="timeline-ready-hint">
-              Choose an era above and press Play to begin.
+              Choose a timeline above and press Play to begin.
             </p>
           )}
 
@@ -244,19 +296,25 @@ export function TimelineBar({
             )}
           </div>
 
-          <div className="timeline-party-grid" role="group" aria-label="Follow party">
-            <button
-              type="button"
-              className={`party-pill party-all ${focusParty === "all" ? "is-active" : ""}`}
-              aria-pressed={focusParty === "all"}
-              onClick={() => onFocusParty("all")}
-              title={`Auto-frame all parties across ${era.title}`}
-            >
-              <span className="party-pill-head">
-                <span className="party-pill-name">All Middle-earth</span>
-                <span className="party-overview-sub">{era.overviewNote}</span>
-              </span>
-            </button>
+          <div
+            className={`timeline-party-grid ${isSingleParty ? "is-single" : ""}`}
+            role="group"
+            aria-label="Follow party"
+          >
+            {!isSingleParty && (
+              <button
+                type="button"
+                className={`party-pill party-all ${focusParty === "all" ? "is-active" : ""}`}
+                aria-pressed={focusParty === "all"}
+                onClick={() => onFocusParty("all")}
+                title={`Auto-frame all parties across ${era.title}`}
+              >
+                <span className="party-pill-head">
+                  <span className="party-pill-name">All Middle-earth</span>
+                  <span className="party-overview-sub">{era.overviewNote}</span>
+                </span>
+              </button>
+            )}
 
             {snapshot.parties.map((p) => {
               const active = focusParty === p.id;
@@ -273,7 +331,7 @@ export function TimelineBar({
                   type="button"
                   className={`party-pill ${active ? "is-active" : ""}`}
                   aria-pressed={active}
-                  onClick={() => onFocusParty(active ? "all" : p.id)}
+                  onClick={() => onFocusParty(!isSingleParty && active ? "all" : p.id)}
                 >
                   <span className="party-pill-head">
                     <TimelineMarkerIcon
@@ -294,9 +352,18 @@ export function TimelineBar({
           </div>
         </section>
 
-        <section className="timeline-section" aria-label="Key Chronicle Dates">
-          <h3 className="timeline-section-heading">Key Chronicle Dates</h3>
-          <div className="timeline-milestones" role="group" aria-label={`Key ${era.title} dates`}>
+        <section
+          className="timeline-section"
+          aria-label={era.scope === "journey" ? "Journey Stops" : "Key Chronicle Dates"}
+        >
+          <h3 className="timeline-section-heading">
+            {era.scope === "journey" ? "Journey Stops" : "Key Chronicle Dates"}
+          </h3>
+          <div
+            className="timeline-milestones"
+            role="group"
+            aria-label={era.scope === "journey" ? `${era.title} stops` : `Key ${era.title} dates`}
+          >
             {era.milestones.map((m) => {
               const active = Math.abs(snapshot.day - m.day) <= era.milestoneWindow;
               const passed = snapshot.day >= m.day;

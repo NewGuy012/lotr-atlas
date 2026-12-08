@@ -511,7 +511,6 @@ interface MapLabelLayoutInput {
   showDelvings: boolean;
   selection: Selection;
   hoveredPinId: string | null;
-  activeRouteLocationId?: string;
   questLocationId?: string;
   timelineSnapshot?: TimelineSnapshot | null;
   timelinePartyInputs?: readonly TimelinePartyLabelInput[];
@@ -598,7 +597,6 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
     showDelvings,
     selection,
     hoveredPinId,
-    activeRouteLocationId,
     questLocationId,
     timelineSnapshot,
     timelinePartyInputs = [],
@@ -655,7 +653,6 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
 
   const isSelectedLocation = (id: string) =>
     (selection?.kind === "location" && selection.id === id) ||
-    activeRouteLocationId === id ||
     questLocationId === id;
 
   // 3. Highest text priority: hovered/selected battle label & hovered/selected location labels

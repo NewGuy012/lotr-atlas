@@ -1,7 +1,8 @@
 import { ATMOSPHERE_IDS } from "../data/atmosphere.ts";
 import { RED_BOOK_RANKS, RED_BOOK_STAMPS, type RedBookRankSpec, type RedBookStampSpec } from "../data/journal.ts";
-import { BATTLE_BY_ID, LOCATION_BY_ID, ROUTE_BY_ID } from "../data/lore.ts";
+import { BATTLE_BY_ID, LOCATION_BY_ID } from "../data/lore.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
+import { TIMELINE_ERA_BY_ID } from "../data/timeline.ts";
 import { MAP_COMBO_IDS } from "./mapCombos.ts";
 import { readStorageJson, writeStorageJson } from "./storage.ts";
 import type {
@@ -13,10 +14,21 @@ import type {
   RedBookProgress,
   RedBookStampId,
   RiddlePuzzleId,
+  TimelineEraId,
 } from "../data/types.ts";
 
 const RED_BOOK_STORAGE_KEY = "lotr-atlas-red-book-v1";
 const MAX_STORED_ITEMS = 128;
+
+const LEGACY_ROUTE_TO_TIMELINE_ID: Record<string, TimelineEraId> = {
+  "route-last-alliance": "last-alliance",
+  "route-kings-peace": "kings-peace",
+  "route-bilbo": "bilbo-thorin",
+  "route-frodo-sam": "frodo-sam",
+  "route-three-hunters": "three-hunters",
+  "route-gandalf": "gandalf",
+  "route-merry-pippin": "merry-pippin",
+};
 
 export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = [
   "doors-of-durin",
@@ -94,6 +106,23 @@ function sanitizeIdList<T extends string>(
   return Array.from(seen);
 }
 
+function sanitizeTimelineIds(raw: unknown): TimelineEraId[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<TimelineEraId>();
+  const limit = Math.min(raw.length, MAX_STORED_ITEMS);
+  for (let i = 0; i < limit; i++) {
+    const item: unknown = raw[i];
+    if (typeof item !== "string") continue;
+    const mapped = Object.hasOwn(LEGACY_ROUTE_TO_TIMELINE_ID, item)
+      ? LEGACY_ROUTE_TO_TIMELINE_ID[item]!
+      : item;
+    if (TIMELINE_ERA_BY_ID.has(mapped as TimelineEraId)) {
+      seen.add(mapped as TimelineEraId);
+    }
+  }
+  return Array.from(seen);
+}
+
 function ownField(rec: Record<string, unknown>, key: string): unknown {
   return Object.hasOwn(rec, key) ? rec[key] : undefined;
 }
@@ -107,10 +136,7 @@ export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
       ownField(rec, "visitedLocations"),
       (v): v is string => LOCATION_BY_ID.has(v),
     ),
-    followedRoutes: sanitizeIdList(
-      ownField(rec, "followedRoutes"),
-      (v): v is string => ROUTE_BY_ID.has(v),
-    ),
+    followedRoutes: sanitizeTimelineIds(ownField(rec, "followedRoutes")),
     freeBattleWins: sanitizeIdList(
       ownField(rec, "freeBattleWins"),
       (v): v is string => BATTLE_BY_ID.has(v),
@@ -194,11 +220,11 @@ function measureStampProgress(
 ): number {
   switch (id) {
     case "last-alliance":
-      return progress.followedRoutes.includes("route-last-alliance") ? 1 : 0;
+      return progress.followedRoutes.includes("last-alliance") ? 1 : 0;
     case "third-age-wayfarer":
       return progress.visitedLocations.length;
     case "fourth-age-dawn":
-      return progress.followedRoutes.includes("route-kings-peace") ? 1 : 0;
+      return progress.followedRoutes.includes("kings-peace") ? 1 : 0;
     case "free-captain":
       return progress.freeBattleWins.length;
     case "shadow-commander":

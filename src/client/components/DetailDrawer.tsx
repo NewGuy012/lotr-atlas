@@ -12,7 +12,15 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
-import type { BattleSide, EntityIllustration, Faction, Point, Selection } from "../data/types.ts";
+import type {
+  BattleSide,
+  EntityIllustration,
+  Faction,
+  Point,
+  Selection,
+  TimelineEraConfig,
+  TimelineEraId,
+} from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
@@ -24,6 +32,7 @@ import {
   MaximizeIcon,
   SeatOfSeeingIcon,
   TacticsArrowIcon,
+  TimelineClockIcon,
 } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
@@ -45,7 +54,7 @@ interface DetailDrawerProps {
   resize?: DrawerResizeProps;
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
-  onStartRoute: (routeId: string) => void;
+  onOpenTimeline: (eraId: TimelineEraId, locationId?: string) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
@@ -133,7 +142,7 @@ export function DetailDrawer({
   resize,
   onSelect,
   onFocusPoint,
-  onStartRoute,
+  onOpenTimeline,
   onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
@@ -180,11 +189,14 @@ export function DetailDrawer({
       action: () => onSelect({ kind, id: item.id }),
     }));
 
-  const routeChips = (routes: ReadonlyArray<{ id: string; name: string }>): DetailChip[] =>
-    routes.map((r) => ({
-      key: r.id,
-      label: r.name.split(" — ")[0] ?? r.name,
-      action: () => onStartRoute(r.id),
+  const timelineChips = (
+    timelines: ReadonlyArray<TimelineEraConfig>,
+    locationId?: string,
+  ): DetailChip[] =>
+    timelines.map((t) => ({
+      key: t.id,
+      label: t.title,
+      action: () => onOpenTimeline(t.id, locationId),
     }));
 
   const battleTactic =
@@ -238,7 +250,7 @@ export function DetailDrawer({
         groups: [
           { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
           { title: "Battles Here", chips: entityChips(rel.battles, "battle") },
-          { title: "Journeys Passing Through", chips: routeChips(rel.routes) },
+          { title: "Timelines Passing Through", chips: timelineChips(rel.timelines, loc.id) },
         ],
       };
     }
@@ -247,22 +259,22 @@ export function DetailDrawer({
     if (char) {
       const rel = getRelatedForCharacter(char);
       const mapItems: DetailActionItem[] = [];
-      if (rel.route) {
+      if (rel.timeline) {
         mapItems.push({
-          key: "route",
-          label: "Follow Journey Route",
-          hint: "Map Route",
+          key: "timeline",
+          label: "Open Timeline",
+          hint: rel.timeline.scope === "journey" ? "Smaller Timeline" : "Era Timeline",
           tone: "primary",
-          icon: <TacticsArrowIcon size={14} />,
-          onClick: () => onStartRoute(rel.route!.id),
+          icon: <TimelineClockIcon size={14} />,
+          onClick: () => onOpenTimeline(rel.timeline!.id),
         });
       }
       if (rel.home) {
         mapItems.push({
           key: "home",
-          label: rel.route ? "Show Homeland" : "Show Homeland on Map",
+          label: rel.timeline ? "Show Homeland" : "Show Homeland on Map",
           hint: "Focus Pin",
-          tone: rel.route ? "secondary" : "primary",
+          tone: rel.timeline ? "secondary" : "primary",
           icon: <SeatOfSeeingIcon size={14} />,
           onClick: () => onFocusPoint(rel.home!.coords),
         });
@@ -287,7 +299,7 @@ export function DetailDrawer({
         groups: [
           { title: "Key Locations", chips: entityChips(rel.locations, "location") },
           { title: "Battles Fought", chips: entityChips(rel.battles, "battle") },
-          { title: "Journeys", chips: routeChips(rel.routes) },
+          { title: "Timelines", chips: timelineChips(rel.timelines) },
         ],
       };
     }

@@ -126,7 +126,7 @@ export function resolveBattleHudHeightSpec(
   return { height, minHeight, maxHeight, defaultHeight, expandedHeight };
 }
 
-export type AtlasPanelMode = "codex" | "selection" | "quest" | "timeline" | "route";
+export type AtlasPanelMode = "codex" | "selection" | "quest" | "timeline";
 
 /** Allows left Lore Codex and a right mode drawer to stay open together on desktop viewports. */
 export function resolveModesToClose(
@@ -135,13 +135,12 @@ export function resolveModesToClose(
 ): Record<AtlasPanelMode, boolean> {
   const stackLeftAndRight = Boolean(keep) && viewportWidth >= DRAWER_DESKTOP_MIN_VIEWPORT;
   if (keep === "codex" && stackLeftAndRight) {
-    return { codex: false, selection: false, quest: false, timeline: false, route: false };
+    return { codex: false, selection: false, quest: false, timeline: false };
   }
   return {
     codex: keep !== "codex" && !stackLeftAndRight,
     selection: keep !== "selection",
     quest: keep !== "quest",
     timeline: keep !== "timeline",
-    route: keep !== "route",
   };
 }

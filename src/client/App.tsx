@@ -11,7 +11,6 @@ import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RedBookModal } from "./components/RedBookModal.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
-import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import type { WraithKnockbackSignal } from "./components/WraithWorldLayer.tsx";
@@ -31,7 +30,6 @@ import {
   CHARACTER_BY_ID,
   LOCATION_BY_ID,
   LOCATIONS,
-  ROUTE_BY_ID,
   parseHashSelection,
 } from "./data/lore.ts";
 import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
@@ -42,7 +40,7 @@ import {
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
-import { TIMELINE_ERAS, TIMELINE_ERA_BY_ROUTE_ID, getTimelineEra } from "./data/timeline.ts";
+import { TIMELINE_ERAS, getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
   BattleSide,
@@ -91,7 +89,6 @@ import {
   saveStoredSet,
 } from "./lib/journal.ts";
 import { MAP_COMBO_BY_ID, matchSearchMeme } from "./lib/mapCombos.ts";
-import { interpolateStops } from "./lib/route.ts";
 import {
   type SteppedSequenceCallbacks,
   type SteppedSequenceController,
@@ -103,10 +100,11 @@ import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
   evaluateTimelineSnapshot,
+  findAdjacentTimelineMilestone,
+  findTimelineDayForLocation,
   getTimelinePlaybackRate,
 } from "./lib/timeline.ts";
 
-const STOP_SPEED = 0.26; // Stops traversed per second at 1× route playback.
 const DEFAULT_CODEX_TAB: CodexTab = "all";
 const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
 const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
@@ -243,9 +241,6 @@ function usePersistedIdSet<T extends string>(storageKey: string, validIds: Reado
 export function App() {
   const mainRef = useRef<HTMLElement | null>(null);
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
-  const followScaleRef = useRef<number | null>(null);
-  const routeProgressRef = useRef(0);
-  const followCameraRef = useRef(true);
   const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
   const beaconControllerRef = useRef<SteppedSequenceController | null>(null);
   const beaconCallbacksRef = useRef<SteppedSequenceCallbacks>({ setStep: () => {} });
@@ -284,13 +279,6 @@ export function App() {
   });
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
-
-  const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
-  const [routeProgress, setRouteProgress] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [routeSpeed, setRouteSpeed] = useState<1 | 2>(1);
-  const [followCamera, setFollowCamera] = useState(true);
-  followCameraRef.current = followCamera;
 
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>(DEFAULT_TIMELINE_ERA_ID);
@@ -530,10 +518,6 @@ export function App() {
     handlers,
   } = useMapCamera(mapSvgRef, {
     onUserPan: () => {
-      if (followCameraRef.current) {
-        followCameraRef.current = false;
-        setFollowCamera(false);
-      }
       timelineAutoFollowRef.current = false;
       if (focusPartyRef.current !== "all") {
         focusPartyRef.current = "all";
@@ -541,7 +525,6 @@ export function App() {
       }
     },
     onUserZoom: () => {
-      followScaleRef.current = null;
       timelineAutoFollowRef.current = false;
     },
   });
@@ -553,13 +536,6 @@ export function App() {
   const hasRightDrawer = Boolean(selection) || questOpen || timelineOpen;
   const hasRightDrawerRef = useRef(hasRightDrawer);
   hasRightDrawerRef.current = hasRightDrawer;
-  const hasRouteRef = useRef(Boolean(activeRouteId));
-  hasRouteRef.current = Boolean(activeRouteId);
-
-  const activeRoute = useMemo(
-    () => (activeRouteId ? ROUTE_BY_ID.get(activeRouteId) ?? null : null),
-    [activeRouteId],
-  );
 
   const timelineSnapshot = useMemo(
     () => (timelineOpen ? evaluateTimelineSnapshot(timelineDay, timelineEraId) : null),
@@ -589,7 +565,7 @@ export function App() {
   );
 
   const getInsets = useCallback(
-    (hasRightDrawer: boolean, hasBottomBar: boolean, hasCodex = codexOpen): FocusInsets => {
+    (hasRightDrawer: boolean, hasCodex = codexOpen): FocusInsets => {
       const wide = viewport.width >= DRAWER_DESKTOP_MIN_VIEWPORT;
       const bottomDrawer = !wide && (hasRightDrawer || hasCodex);
       const { left, right } = getLiveInsetWidths();
@@ -597,11 +573,7 @@ export function App() {
         top: 56,
         left: wide && hasCodex ? left : 16,
         right: wide && hasRightDrawer ? right : 16,
-        bottom: bottomDrawer
-          ? Math.round(viewport.height * 0.58)
-          : hasBottomBar
-            ? 68
-            : 16,
+        bottom: bottomDrawer ? Math.round(viewport.height * 0.58) : 16,
       };
     },
     [viewport.width, viewport.height, codexOpen, getLiveInsetWidths],
@@ -614,7 +586,7 @@ export function App() {
       flyToPoint(
         pt,
         Math.max(cameraScaleRef.current, minScale),
-        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+        getInsetsRef.current(hasRightDrawerRef.current),
         durationMs,
       );
     },
@@ -626,7 +598,7 @@ export function App() {
       flyToPoint(
         pt,
         Math.max(cameraScaleRef.current, minScale),
-        getInsetsRef.current(true, false),
+        getInsetsRef.current(true),
         durationMs,
       );
     },
@@ -645,11 +617,6 @@ export function App() {
     setTimelineOpen(false);
   }, []);
 
-  const closeRoute = useCallback(() => {
-    setIsPlaying(false);
-    setActiveRouteId(null);
-  }, []);
-
   const closeModes = useCallback(
     (keep?: AtlasPanelMode) => {
       const toClose = resolveModesToClose(keep, getLiveViewport().width);
@@ -657,9 +624,8 @@ export function App() {
       if (toClose.selection) syncSelection(null);
       if (toClose.quest) setQuestOpen(false);
       if (toClose.timeline) closeTimeline();
-      if (toClose.route) closeRoute();
     },
-    [getLiveViewport, syncSelection, closeTimeline, closeRoute],
+    [getLiveViewport, syncSelection, closeTimeline],
   );
 
   const flyToSelection = useCallback(
@@ -690,14 +656,8 @@ export function App() {
         recordJournalId("visitedLocations", next.id);
       }
 
-      const hadBottomBar = hasRouteRef.current;
       closeModes("selection");
-
-      if (hadBottomBar) {
-        requestAnimationFrame(() => flyToSelection(next));
-      } else {
-        flyToSelection(next);
-      }
+      flyToSelection(next);
     },
     [syncSelection, closeModes, flyToSelection, recordJournalId],
   );
@@ -765,11 +725,8 @@ export function App() {
   }, [closeEagles, closeHorns]);
 
   const handleGoHome = useCallback(() => {
-    const hadBottomBar = Boolean(activeRouteId);
     closeModes();
     handleClearWonders();
-    routeProgressRef.current = 0;
-    setRouteProgress(0);
     setSearchQuery("");
     setFactionFilter("all");
     preSearchTabRef.current = DEFAULT_CODEX_TAB;
@@ -785,12 +742,8 @@ export function App() {
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    if (hadBottomBar) {
-      requestAnimationFrame(() => resetView());
-    } else {
-      resetView();
-    }
-  }, [activeRouteId, closeDividers, closeModes, handleClearWonders, resetView]);
+    resetView();
+  }, [closeDividers, closeModes, handleClearWonders, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -812,7 +765,7 @@ export function App() {
       eraId: TimelineEraId = timelineEraIdRef.current,
       vp = getLiveViewport(),
     ) => {
-      const insets = getInsetsRef.current(true, false);
+      const insets = getInsetsRef.current(true);
       if (party !== "all") {
         const pt = evaluateTimelinePartyPoint(party, day, eraId);
         return pt
@@ -836,10 +789,6 @@ export function App() {
   );
 
   const handleManualResetView = useCallback(() => {
-    if (followCameraRef.current) {
-      followCameraRef.current = false;
-      setFollowCamera(false);
-    }
     timelineAutoFollowRef.current = false;
     resetView();
   }, [resetView]);
@@ -855,41 +804,45 @@ export function App() {
   );
 
   const openTimelineEra = useCallback(
-    (eraId: TimelineEraId, restartFromZero = true) => {
+    (eraId: TimelineEraId, options?: { restartFromZero?: boolean; locationId?: string }) => {
       const era = getTimelineEra(eraId);
-      if (era.linkedRouteId) {
-        recordJournalId("followedRoutes", era.linkedRouteId);
-      }
+      recordJournalId("followedRoutes", era.id);
       closeModes("timeline");
       timelineEraIdRef.current = eraId;
       setTimelineEraId(eraId);
       setTimelineOpen(true);
-      setFocusParty("all");
-      focusPartyRef.current = "all";
+      const initialFocus: TimelinePartyId | "all" =
+        era.tracks.length === 1 ? era.tracks[0]!.id : "all";
+      setFocusParty(initialFocus);
+      focusPartyRef.current = initialFocus;
       timelineAutoFollowRef.current = true;
-      const nextDay =
-        restartFromZero || timelineDayRef.current >= era.maxDay - 0.5 ? 0 : timelineDayRef.current;
+      const restartFromZero = options?.restartFromZero ?? true;
+      const nextDay = options?.locationId
+        ? findTimelineDayForLocation(eraId, options.locationId)
+        : restartFromZero || timelineDayRef.current >= era.maxDay - 0.5
+          ? 0
+          : timelineDayRef.current;
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
       setTimelinePlaying(false);
       requestAnimationFrame(() => {
-        if (!flyToTimelineTarget(nextDay, "all", eraId, 560)) resetView();
+        if (!flyToTimelineTarget(nextDay, initialFocus, eraId, 560)) resetView();
       });
     },
     [closeModes, recordJournalId, flyToTimelineTarget, resetView],
   );
 
   const handleToggleTimeline = useCallback(
-    (eraId?: TimelineEraId) => {
+    (eraId?: TimelineEraId, locationId?: string) => {
       if (eraId) {
-        openTimelineEra(eraId, true);
+        openTimelineEra(eraId, { restartFromZero: true, locationId });
         return;
       }
       if (timelineOpen) {
         closeTimeline();
         return;
       }
-      openTimelineEra(timelineEraIdRef.current, false);
+      openTimelineEra(timelineEraIdRef.current, { restartFromZero: false });
     },
     [timelineOpen, closeTimeline, openTimelineEra],
   );
@@ -940,108 +893,6 @@ export function App() {
     },
     [searchQuery, codexOpen, activeTab, handleOpenCodex, showToast],
   );
-
-  const beginRoutePlayback = useCallback(() => {
-    routeProgressRef.current = 0;
-    setRouteProgress(0);
-    followCameraRef.current = true;
-    setFollowCamera(true);
-    followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
-    setIsPlaying(true);
-  }, []);
-
-  const handleStartRoute = useCallback(
-    (routeId: string) => {
-      const timelineEra = TIMELINE_ERA_BY_ROUTE_ID.get(routeId);
-      if (timelineEra) {
-        openTimelineEra(timelineEra, true);
-        return;
-      }
-      const route = ROUTE_BY_ID.get(routeId);
-      if (!route || route.stops.length === 0) return;
-      recordJournalId("followedRoutes", route.id);
-      closeModes("route");
-      setActiveRouteId(route.id);
-      beginRoutePlayback();
-    },
-    [closeModes, openTimelineEra, recordJournalId, beginRoutePlayback],
-  );
-
-  const handleRestartRoute = useCallback(() => {
-    if (!activeRoute) return;
-    beginRoutePlayback();
-  }, [activeRoute, beginRoutePlayback]);
-
-  const handleStepTo = useCallback(
-    (index: number) => {
-      if (!activeRoute) return;
-      const clamped = clamp(index, 0, activeRoute.stops.length - 1);
-      setIsPlaying(false);
-      routeProgressRef.current = clamped;
-      setRouteProgress(clamped);
-      const stop = activeRoute.stops[clamped];
-      if (stop && followCameraRef.current) {
-        flyToPoint(
-          stop.coords,
-          Math.max(cameraScaleRef.current, 1.45),
-          getInsetsRef.current(Boolean(selectionRef.current), true),
-          480,
-        );
-      }
-    },
-    [activeRoute, flyToPoint],
-  );
-
-  useEffect(() => {
-    if (!activeRoute || !isPlaying) return;
-    const maxStep = activeRoute.stops.length - 1;
-    let lastTime = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      const dt = clamp((now - lastTime) / 1000, 0, 0.1);
-      lastTime = now;
-
-      const next = Math.min(maxStep, routeProgressRef.current + dt * STOP_SPEED * routeSpeed);
-      routeProgressRef.current = next;
-      setRouteProgress(next);
-
-      if (followCameraRef.current) {
-        const insets = getInsetsRef.current(Boolean(selectionRef.current), true);
-        if (next >= maxStep) {
-          const finalStop = activeRoute.stops[maxStep];
-          if (finalStop) {
-            flyToPoint(
-              finalStop.coords,
-              followScaleRef.current ?? cameraScaleRef.current,
-              insets,
-              420,
-            );
-          }
-        } else {
-          const travelerPoint = interpolateStops(activeRoute.stops, next).point;
-          const alpha = 1 - Math.exp(-dt * 5.5);
-          followPoint(travelerPoint, insets, alpha, followScaleRef.current ?? undefined);
-          if (
-            followScaleRef.current !== null &&
-            Math.abs(cameraScaleRef.current - followScaleRef.current) < 0.015
-          ) {
-            followScaleRef.current = null;
-          }
-        }
-      }
-
-      if (next >= maxStep) {
-        setIsPlaying(false);
-        return;
-      }
-
-      frameId = requestAnimationFrame(tick);
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [activeRoute, isPlaying, routeSpeed, followPoint, flyToPoint]);
 
   useEffect(() => {
     if (!timelineOpen || !timelinePlaying) return;
@@ -1745,7 +1596,6 @@ export function App() {
   }, []);
 
   const handleOpenBattle = useCallback((battleId = DEFAULT_BATTLE_ID, side: BattleSide = "free") => {
-    setIsPlaying(false);
     setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
@@ -1770,11 +1620,11 @@ export function App() {
     (action: RedBookActionKind) => {
       setJournalOpen(false);
       switch (action) {
-        case "route-last-alliance":
-          handleStartRoute("route-last-alliance");
+        case "timeline-last-alliance":
+          openTimelineEra("last-alliance");
           break;
-        case "route-kings-peace":
-          handleStartRoute("route-kings-peace");
+        case "timeline-kings-peace":
+          openTimelineEra("kings-peace");
           break;
         case "codex-locations":
           handleSelectTab("locations");
@@ -1824,7 +1674,7 @@ export function App() {
           }
           break;
         case "easter-egg-hint":
-          flyToPoint({ x: 432, y: 344 }, 1.45, getInsetsRef.current(false, false, false), 520);
+          flyToPoint({ x: 432, y: 344 }, 1.45, getInsetsRef.current(false, false), 520);
           showToast(
             "Hidden Map Wonders",
             "Click Bag End's smoke rings, Grey Havens' ship, Mount Doom, Lórien's leaves, or the Compass Rose.",
@@ -1839,7 +1689,7 @@ export function App() {
       focusWithRightDrawer,
       handleOpenBattle,
       handleSelectTab,
-      handleStartRoute,
+      openTimelineEra,
       handleToggleLens,
       handleTogglePalantiri,
       handleToggleQuest,
@@ -1900,43 +1750,6 @@ export function App() {
     return tactic ? { tactic, phaseIndex: battleTacticState.phaseIndex } : null;
   }, [battleTacticState, selection]);
 
-  const currentRouteStep = useMemo(() => {
-    if (!activeRoute) return 0;
-    return interpolateStops(activeRoute.stops, routeProgress).stopIndex;
-  }, [activeRoute, routeProgress]);
-
-  const handleToggleFollow = useCallback(() => {
-    const next = !followCamera;
-    followCameraRef.current = next;
-    setFollowCamera(next);
-    if (next && activeRoute) {
-      const currentPoint = interpolateStops(activeRoute.stops, routeProgressRef.current).point;
-      if (!isPlaying) {
-        flyToPoint(
-          currentPoint,
-          Math.max(cameraScaleRef.current, 1.45),
-          getInsetsRef.current(Boolean(selectionRef.current), true),
-          440,
-        );
-      } else {
-        followScaleRef.current = cameraScaleRef.current;
-      }
-    }
-  }, [followCamera, activeRoute, isPlaying, flyToPoint]);
-
-  const handleTogglePlay = useCallback(() => {
-    if (!activeRoute) return;
-    const maxStep = activeRoute.stops.length - 1;
-    if (!isPlaying && routeProgressRef.current >= maxStep) {
-      routeProgressRef.current = 0;
-      setRouteProgress(0);
-      if (followCameraRef.current) {
-        followScaleRef.current = Math.max(cameraScaleRef.current, 1.45);
-      }
-    }
-    setIsPlaying((prev) => !prev);
-  }, [activeRoute, isPlaying]);
-
   const handleToggleTimelinePlay = useCallback(() => {
     if (!timelineOpen) return;
     const era = getTimelineEra(timelineEraIdRef.current);
@@ -1945,6 +1758,11 @@ export function App() {
         timelineDayRef.current = 0;
         setTimelineDay(0);
       }
+      if (era.tracks.length === 1 && focusPartyRef.current === "all") {
+        const onlyId = era.tracks[0]!.id;
+        focusPartyRef.current = onlyId;
+        setFocusParty(onlyId);
+      }
       timelineAutoFollowRef.current = true;
     }
     setTimelinePlaying((p) => !p);
@@ -1952,6 +1770,12 @@ export function App() {
 
   const handleRestartTimeline = useCallback(() => {
     if (!timelineOpen) return;
+    const era = getTimelineEra(timelineEraIdRef.current);
+    if (era.tracks.length === 1) {
+      const onlyId = era.tracks[0]!.id;
+      focusPartyRef.current = onlyId;
+      setFocusParty(onlyId);
+    }
     timelineDayRef.current = 0;
     setTimelineDay(0);
     timelineAutoFollowRef.current = true;
@@ -1994,7 +1818,6 @@ export function App() {
       } else if (selection) syncSelection(null);
       else if (questOpen) setQuestOpen(false);
       else if (timelineOpen) closeTimeline();
-      else if (activeRouteId) closeRoute();
       else if (codexOpen) setCodexOpen(false);
       else if (showPalantiri) setShowPalantiri(false);
       else if (showSeatOfSeeing) setShowSeatOfSeeing(false);
@@ -2009,22 +1832,17 @@ export function App() {
         beaconControllerRef.current?.stop(true);
       } else if (mapLens !== "parchment") setMapLens("parchment");
       else if (atmosphere !== "clear") setAtmosphere("clear");
-    } else if (e.key === " " && activeRoute) {
-      e.preventDefault();
-      handleTogglePlay();
     } else if (e.key === " " && timelineOpen) {
       e.preventDefault();
       handleToggleTimelinePlay();
-    } else if (e.key === "ArrowRight" && activeRoute) {
-      handleStepTo(currentRouteStep + 1);
-    } else if (e.key === "ArrowLeft" && activeRoute) {
-      handleStepTo(currentRouteStep - 1);
-    } else if (e.key === "ArrowRight" && timelineOpen) {
-      const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
-      handleSeekTimelineDay(timelineDayRef.current + step);
-    } else if (e.key === "ArrowLeft" && timelineOpen) {
-      const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
-      handleSeekTimelineDay(timelineDayRef.current - step);
+    } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && timelineOpen) {
+      const era = getTimelineEra(timelineEraIdRef.current);
+      const next = findAdjacentTimelineMilestone(
+        era,
+        timelineDayRef.current,
+        e.key === "ArrowRight" ? 1 : -1,
+      );
+      if (next) handleSeekTimelineDay(next.day);
     } else {
       const keyActions: Record<string, () => void> = {
         "+": () => zoomBy(1.25),
@@ -2124,8 +1942,6 @@ export function App() {
           showBattles={showBattles}
           showTopography={showTopography}
           ambientFx={ambientFx}
-          activeRoute={activeRoute}
-          routeProgress={routeProgress}
           timelineSnapshot={timelineSnapshot}
           focusParty={focusParty}
           questOverlay={
@@ -2163,7 +1979,6 @@ export function App() {
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
           onSelectPalantir={handleSelectPalantir}
-          onSelectRouteStop={handleStepTo}
           onSelectTimelineParty={handleFocusParty}
           onTriggerBeacons={handleTriggerBeacons}
           onTriggerEgg={triggerEasterEgg}
@@ -2214,7 +2029,7 @@ export function App() {
             className="codex-launcher"
             onClick={handleOpenCodex}
             aria-label="Open Lore Compendium"
-            title="Browse Cities, Characters, Battles & Routes"
+            title="Browse Cities, Characters, Battles & Timelines"
           >
             <CompendiumBookIcon size={14} />
             <span>Lore Codex</span>
@@ -2254,13 +2069,11 @@ export function App() {
           searchQuery={searchQuery}
           factionFilter={factionFilter}
           selection={selection}
-          activeRouteId={activeRouteId}
           activeTimelineEra={timelineOpen ? timelineEraId : null}
           resize={leftResize}
           onSelectTab={handleSelectTab}
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
-          onStartRoute={handleStartRoute}
           onOpenTimeline={handleToggleTimeline}
           onClose={() => setCodexOpen(false)}
         />
@@ -2273,7 +2086,9 @@ export function App() {
           resize={rightResize}
           onSelect={handleSelect}
           onFocusPoint={focusPoint}
-          onStartRoute={handleStartRoute}
+          onOpenTimeline={(eraId, locationId) =>
+            openTimelineEra(eraId, { restartFromZero: true, locationId })
+          }
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}
@@ -2318,23 +2133,6 @@ export function App() {
           />
         )}
       </main>
-
-      {activeRoute && (
-        <RoutePlayer
-          route={activeRoute}
-          currentStep={currentRouteStep}
-          isPlaying={isPlaying}
-          followCamera={followCamera}
-          speed={routeSpeed}
-          onTogglePlay={handleTogglePlay}
-          onRestart={handleRestartRoute}
-          onStepTo={handleStepTo}
-          onToggleFollow={handleToggleFollow}
-          onToggleSpeed={() => setRouteSpeed((s) => (s === 1 ? 2 : 1))}
-          onInspectLocation={(locId) => handleSelect({ kind: "location", id: locId })}
-          onClose={closeRoute}
-        />
-      )}
 
       {activeRiddle && (
         <RiddleModal

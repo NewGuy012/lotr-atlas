@@ -23,7 +23,6 @@ import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.ts
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
-import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
 import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
@@ -85,8 +84,6 @@ import {
   CHARACTERS,
   LOCATION_BY_ID,
   LOCATIONS,
-  ROUTE_BY_ID,
-  ROUTES,
   parseHashSelection,
 } from "../src/client/data/lore.ts";
 import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data/palantiri.ts";
@@ -107,6 +104,7 @@ import {
   checkPasswordRiddle,
 } from "../src/client/data/riddles.ts";
 import {
+  TIMELINE_ERA_BY_ID,
   TIMELINE_ERAS,
   TIMELINE_MAX_DAY,
   formatWarOfTheRingDay,
@@ -190,7 +188,7 @@ import {
   resolveModesToClose,
   sanitizeStoredDrawerWidth,
 } from "../src/client/lib/drawerLayout.ts";
-import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
+import { evalCubic, sliceCubicTo } from "../src/client/lib/route.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -235,7 +233,7 @@ describe("Third Age lore integrity", () => {
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
     expect(BATTLE_BY_ID.size).toBe(BATTLES.length);
-    expect(ROUTE_BY_ID.size).toBe(ROUTES.length);
+    expect(TIMELINE_ERA_BY_ID.size).toBe(TIMELINE_ERAS.length);
 
     expect(BATTLE_UNIT_PROFILES["eomer-riders"]?.portraitSrc).not.toBe(
       BATTLE_UNIT_PROFILES["rohirrim-riders"]?.portraitSrc,
@@ -257,15 +255,7 @@ describe("Third Age lore integrity", () => {
       expect(LOCATION_BY_ID.has(char.homeLocationId)).toBe(true);
       for (const lid of char.locationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
       for (const bid of char.battleIds) expect(BATTLE_BY_ID.has(bid)).toBe(true);
-      if (char.routeId) expect(ROUTE_BY_ID.has(char.routeId)).toBe(true);
-    }
-    for (const route of ROUTES) {
-      expect(route.stops.length).toBeGreaterThanOrEqual(2);
-      for (const cid of route.characterIds) expect(CHARACTER_BY_ID.has(cid)).toBe(true);
-      for (const stop of route.stops) {
-        expectInBounds(stop.coords);
-        if (stop.locationId) expect(LOCATION_BY_ID.has(stop.locationId)).toBe(true);
-      }
+      if (char.timelineId) expect(TIMELINE_ERA_BY_ID.has(char.timelineId)).toBe(true);
     }
     expect(AGES_CHRONICLE.length).toBe(3);
     for (const age of AGES_CHRONICLE) {
@@ -473,37 +463,31 @@ describe("Camera & route math", () => {
     expect(resolveBattleHudHeightSpec(500, 600, false).height).toBe(256);
 
     expect(resolveModesToClose("codex", 1280)).toEqual({
-      codex: false, selection: false, quest: false, timeline: false, route: false,
+      codex: false, selection: false, quest: false, timeline: false,
     });
     expect(resolveModesToClose("selection", 1280)).toEqual({
-      codex: false, selection: false, quest: true, timeline: true, route: true,
+      codex: false, selection: false, quest: true, timeline: true,
     });
     expect(resolveModesToClose("codex", 800)).toEqual({
-      codex: false, selection: true, quest: true, timeline: true, route: true,
+      codex: false, selection: true, quest: true, timeline: true,
     });
     expect(resolveModesToClose("quest", 800)).toEqual({
-      codex: true, selection: true, quest: false, timeline: true, route: true,
+      codex: true, selection: true, quest: false, timeline: true,
     });
     expect(resolveModesToClose(undefined, 1280)).toEqual({
-      codex: true, selection: true, quest: true, timeline: true, route: true,
+      codex: true, selection: true, quest: true, timeline: true,
     });
   });
 
-  test("route path builds cubic curves and clamps endpoint interpolation", () => {
-    const route = ROUTES[0]!;
-    const path = buildSmoothRoutePath(route.stops);
-    expect(path.startsWith("M ")).toBe(true);
-    expect(path).toContain("C ");
-
-    const start = interpolateStops(route.stops, -2);
-    expect(start.point).toEqual(route.stops[0]!.coords);
-    expect(start.stopIndex).toBe(0);
-
-    const lastIdx = route.stops.length - 1;
-    const end = interpolateStops(route.stops, 999);
-    expect(end.point.x).toBeCloseTo(route.stops[lastIdx]!.coords.x, 4);
-    expect(end.point.y).toBeCloseTo(route.stops[lastIdx]!.coords.y, 4);
-    expect(end.stopIndex).toBe(lastIdx);
+  test("cubic Bézier curve helpers evaluate endpoints and subdivide accurately", () => {
+    const p1 = { x: 100, y: 200 };
+    const cp1 = { x: 140, y: 120 };
+    const cp2 = { x: 260, y: 280 };
+    const p2 = { x: 300, y: 200 };
+    expect(evalCubic(p1, cp1, cp2, p2, 0)).toEqual(p1);
+    expect(evalCubic(p1, cp1, cp2, p2, 1)).toEqual(p2);
+    const sliced = sliceCubicTo(p1, cp1, cp2, p2, 0.5);
+    expect(sliced.end).toEqual(evalCubic(p1, cp1, cp2, p2, 0.5));
   });
 });
 
@@ -642,8 +626,8 @@ describe("UI render integrity", () => {
     );
 
     const codexBase = {
-      open: true, searchQuery: "", factionFilter: "all" as const, selection: null, activeRouteId: null,
-      onSelectTab: noop, onFactionFilterChange: noop, onSelect: noop, onStartRoute: noop, onClose: noop,
+      open: true, searchQuery: "", factionFilter: "all" as const, selection: null,
+      onSelectTab: noop, onFactionFilterChange: noop, onSelect: noop, onOpenTimeline: noop, onClose: noop,
     };
     const leftResizeMock = {
       width: 440, minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: LEFT_DRAWER_DEFAULT_BASE,
@@ -682,8 +666,12 @@ describe("UI render integrity", () => {
       'aria-valuenow="440"',
     );
     expect(expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations" }), 'aria-expanded="false"')).not.toContain("drawer-picker-menu");
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }), "drawer-picker-menu", "All", "Characters", "Battles", "Routes", "Ages");
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop }), "Second to Fourth Age", "Open Last Alliance Timeline", "Open King&#x27;s Peace Timeline");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }), "drawer-picker-menu", "All", "Characters", "Battles", "Timelines", "Ages");
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "timelines", activeTimelineEra: "bilbo-thorin" }),
+      "Era &amp; Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company — There and Back Again", "Active", "Smaller",
+    );
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "ages" }), "Second to Fourth Age", "Open Last Alliance Timeline", "Open King&#x27;s Peace Timeline");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Istari" }), "Matches in other chapters:", "Characters (3)");
@@ -699,8 +687,9 @@ describe("UI render integrity", () => {
     const aragornSearch = searchCodexEntries("aragorn");
     expect(aragornSearch.usedFuzzyFallback).toBe(false);
     expect(aragornSearch.characters.entries[0]?.item.id).toBe("aragorn");
-    expect(aragornSearch.routes.entries[0]?.item.id).toBe("route-three-hunters");
+    expect(aragornSearch.timelines.entries.some((e) => e.item.id === "three-hunters")).toBe(true);
     expect(aragornSearch.locations.entries.length).toBeGreaterThan(0);
+    expect(searchCodexEntries("bilbo").timelines.entries[0]?.item.id).toBe("bilbo-thorin");
 
     const diacriticSearch = searchCodexEntries("theoden");
     expect(diacriticSearch.characters.entries[0]?.item.id).toBe("theoden");
@@ -727,7 +716,7 @@ describe("UI render integrity", () => {
     expect(searchCodexEntries("woodland realm").locations.entries[0]?.item.id).toBe("woodland-realm");
     expect(searchCodexEntries("cirith ungol").locations.entries[0]?.item.id).toBe("cirith-ungol");
 
-    const detailBase = { onSelect: noop, onFocusPoint: noop, onStartRoute: noop, onClose: noop };
+    const detailBase = { onSelect: noop, onFocusPoint: noop, onOpenTimeline: noop, onClose: noop };
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");
     for (const selection of [
       { kind: "location", id: "minas-tirith" } as const,
@@ -745,6 +734,14 @@ describe("UI render integrity", () => {
         selection.kind === "battle" ? "Command Battle" : "After the War",
       );
     }
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "location", id: "moria" }, ...detailBase }),
+      "Timelines Passing Through", "Aragorn, Legolas &amp; Gimli",
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, ...detailBase }),
+      "Open Timeline", "Smaller Timeline", "Timelines",
+    );
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
     expectCleanMarkup(
       createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }),
@@ -808,14 +805,6 @@ describe("UI render integrity", () => {
     expect(battleDetailHtml).not.toContain("Command Shadow");
     for (const b of BATTLES) expect(battleDetailHtml).toContain(b.name);
 
-    expectCleanMarkup(
-      createElement(RoutePlayer, {
-        route: ROUTE_BY_ID.get("route-frodo-sam")!, currentStep: 0, isPlaying: false, followCamera: true, speed: 1,
-        onTogglePlay: noop, onRestart: noop, onStepTo: noop, onToggleFollow: noop, onToggleSpeed: noop, onInspectLocation: noop, onClose: noop,
-      }),
-      "Frodo &amp; Sam", "Replay route from start",
-    );
-
     const timelineBase = {
       isPlaying: false, speed: 1 as const, focusParty: "all" as const,
       onSelectEra: noop, onTogglePlay: noop, onRestart: noop, onSeekDay: noop, onChangeSpeed: noop, onFocusParty: noop, onSelectEntity: noop, onClose: noop,
@@ -823,12 +812,12 @@ describe("UI render integrity", () => {
     expect(
       expectCleanMarkup(
         createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(0, TIMELINE_ERAS[0]!.id), activeEraId: TIMELINE_ERAS[0]!.id, ...timelineBase }),
-        'aria-expanded="false"', "Last Alliance", "0.5×", "Choose an era above and press Play to begin.",
+        'aria-expanded="false"', "Last Alliance", "0.5×", "Choose a timeline above and press Play to begin.",
       ),
     ).not.toContain("drawer-picker-menu");
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(70, "last-alliance"), activeEraId: "last-alliance", defaultMenuOpen: true, ...timelineBase }),
-      'aria-expanded="true"', "drawer-picker-menu", "S.A. 3434", "Inspect Battle",
+      'aria-expanded="true"', "drawer-picker-menu", "Era Timelines", "Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company", "S.A. 3434", "Inspect Battle",
     );
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY, "war-of-the-ring"), activeEraId: "war-of-the-ring", ...timelineBase }),
@@ -838,6 +827,16 @@ describe("UI render integrity", () => {
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(20, "kings-peace"), activeEraId: "kings-peace", resize: rightResizeMock, ...timelineBase }),
       "The King&#x27;s Peace", "Aug, T.A. 3019", 'role="separator"', "is-edge-left",
     );
+    const smallerTimelineHtml = expectCleanMarkup(
+      createElement(TimelineBar, {
+        snapshot: evaluateTimelineSnapshot(10, "three-hunters"),
+        activeEraId: "three-hunters",
+        ...timelineBase,
+        focusParty: "three-hunters",
+      }),
+      "Smaller Timeline", "Jan 15, 3019", "Lothlórien", "Inspect Site", "Journey Stops", "Previous stop", "Next stop", "timeline-party-grid is-single",
+    );
+    expect(smallerTimelineHtml).not.toContain("All Middle-earth");
 
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
     const questBase = {
@@ -1086,10 +1085,10 @@ describe("UI render integrity", () => {
 
     const mapBaseProps = {
       svgRef: { current: null }, camera: { x: 0, y: 0, scale: 1 }, selection: null, lens: "parchment" as const,
-      showBattles: false, showTopography: false, ambientFx: false, activeRoute: null, routeProgress: 0,
+      showBattles: false, showTopography: false, ambientFx: false,
       timelineSnapshot: null, focusParty: "all" as const, questOverlay: null, battleTacticOverlay: null,
       showPalantiri: false, activePalantirId: null, beaconLitCount: 0, activeEggs: {},
-      shouldIgnoreClick: () => false, onSelect: noop, onSelectRouteStop: noop, onSelectTimelineParty: noop,
+      shouldIgnoreClick: () => false, onSelect: noop, onSelectTimelineParty: noop,
       onTriggerBeacons: noop, onTriggerEgg: noop, onOpenRiddle: noop, onZoomIn: noop, onZoomOut: noop, onResetView: noop,
       handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
     };
@@ -1639,7 +1638,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
 
     const sanitized = sanitizeJournalProgress({
       visitedLocations: ["hobbiton", "hobbiton", "invalid-place", 42],
-      followedRoutes: ["route-last-alliance", "evil-route"],
+      followedRoutes: ["route-last-alliance", "bilbo-thorin", "route-bilbo", "evil-route"],
       freeBattleWins: ["battle-pelennor", "not-a-battle"],
       shadowBattleWins: ["battle-helms-deep"],
       gazedPalantiri: ["orthanc", "bad-stone"],
@@ -1651,7 +1650,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     });
     expect(sanitized).toEqual({
       visitedLocations: ["hobbiton"],
-      followedRoutes: ["route-last-alliance"],
+      followedRoutes: ["last-alliance", "bilbo-thorin"],
       freeBattleWins: ["battle-pelennor"],
       shadowBattleWins: ["battle-helms-deep"],
       gazedPalantiri: ["orthanc"],
@@ -1673,7 +1672,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     const fullEval = evaluateRedBookStamps(
       {
         visitedLocations: ["hobbiton", "bree", "rivendell", "edoras", "minas-tirith"],
-        followedRoutes: ["route-last-alliance", "route-kings-peace"],
+        followedRoutes: ["last-alliance", "kings-peace"],
         freeBattleWins: ["battle-pelennor", "battle-morannon"],
         shadowBattleWins: ["battle-helms-deep"],
         gazedPalantiri: ["orthanc", "minas-anor", "amon-sul"],

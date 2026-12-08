@@ -1,6 +1,7 @@
 import { AGES_CHRONICLE } from "../data/ages.ts";
-import { BATTLES, CHARACTERS, LOCATIONS, ROUTES } from "../data/lore.ts";
-import type { AgeChronicle, Battle, Character, Faction, JourneyRoute, Location } from "../data/types.ts";
+import { BATTLES, CHARACTERS, LOCATIONS } from "../data/lore.ts";
+import { TIMELINE_ERAS } from "../data/timeline.ts";
+import type { AgeChronicle, Battle, Character, Faction, Location, TimelineEraConfig } from "../data/types.ts";
 
 interface ScoredEntry<T> {
   item: T;
@@ -16,7 +17,7 @@ interface CodexSearchResults {
   locations: ScoredCategory<Location>;
   characters: ScoredCategory<Character>;
   battles: ScoredCategory<Battle>;
-  routes: ScoredCategory<JourneyRoute>;
+  timelines: ScoredCategory<TimelineEraConfig>;
   ages: ScoredCategory<AgeChronicle>;
   totalCount: number;
   usedFuzzyFallback: boolean;
@@ -162,10 +163,16 @@ const INDEXED_BATTLES = buildSearchIndex(
   ],
 );
 
-const INDEXED_ROUTES = buildSearchIndex(
-  ROUTES,
-  (r) => [r.name, r.travelers],
-  (r) => [r.era, r.summary, ...r.stops.flatMap((s) => [s.title, s.note])],
+const INDEXED_TIMELINES = buildSearchIndex(
+  TIMELINE_ERAS,
+  (era) => [era.title, era.subtitle, era.travelers],
+  (era) => [
+    era.span,
+    era.roleLabel,
+    era.summary,
+    ...era.tracks.map((tr) => tr.name),
+    ...era.milestones.flatMap((m) => [m.title, m.chapter, m.note]),
+  ],
 );
 
 const INDEXED_AGES = buildSearchIndex(
@@ -274,15 +281,15 @@ export function searchCodexEntries(
     const locations = filterAndScore(scopedLocations, normQuery, queryTokens, fuzzy);
     const characters = filterAndScore(scopedCharacters, normQuery, queryTokens, fuzzy);
     const battles = filterAndScore(INDEXED_BATTLES, normQuery, queryTokens, fuzzy);
-    const routes = filterAndScore(INDEXED_ROUTES, normQuery, queryTokens, fuzzy);
+    const timelines = filterAndScore(INDEXED_TIMELINES, normQuery, queryTokens, fuzzy);
     const ages = filterAndScore(INDEXED_AGES, normQuery, queryTokens, fuzzy);
     const totalCount =
       locations.entries.length +
       characters.entries.length +
       battles.entries.length +
-      routes.entries.length +
+      timelines.entries.length +
       ages.entries.length;
-    return { locations, characters, battles, routes, ages, totalCount };
+    return { locations, characters, battles, timelines, ages, totalCount };
   };
 
   const exact = runPass(false);

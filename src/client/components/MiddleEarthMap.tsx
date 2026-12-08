@@ -44,7 +44,6 @@ import type {
   DwarvenDelving,
   EasterEggId,
   GreatHornSpec,
-  JourneyRoute,
   Location,
   MapAtmosphere,
   MapLens,
@@ -70,7 +69,6 @@ import {
 } from "../lib/mapLabels.ts";
 import { PHIAL_DEFAULT_TARGET, PHIAL_LANTERN_RADIUS, getIlluminatedShrines } from "../lib/phialLantern.ts";
 import type { MapAmbientScene, MapPulseRing } from "../lib/mapAmbientRenderer.ts";
-import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
 import { DEFAULT_SEAT_TARGET, type SeatTrayState, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
@@ -532,8 +530,6 @@ interface MiddleEarthMapProps {
   showBattles: boolean;
   showTopography: boolean;
   ambientFx?: boolean;
-  activeRoute: JourneyRoute | null;
-  routeProgress: number;
   timelineSnapshot: TimelineSnapshot | null;
   focusParty: TimelinePartyId | "all";
   questOverlay: QuestMapOverlay | null;
@@ -561,7 +557,6 @@ interface MiddleEarthMapProps {
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
   onSelectPalantir?: (id: PalantirId) => void;
-  onSelectRouteStop: (index: number) => void;
   onSelectTimelineParty: (party: TimelinePartyId) => void;
   onTriggerBeacons: () => void;
   onTriggerEgg: (id: EasterEggId) => void;
@@ -600,8 +595,6 @@ export function MiddleEarthMap({
   showBattles,
   showTopography,
   ambientFx = true,
-  activeRoute,
-  routeProgress,
   timelineSnapshot,
   focusParty,
   questOverlay,
@@ -629,7 +622,6 @@ export function MiddleEarthMap({
   shouldIgnoreClick,
   onSelect,
   onSelectPalantir,
-  onSelectRouteStop,
   onSelectTimelineParty,
   onTriggerBeacons,
   onTriggerEgg,
@@ -659,22 +651,8 @@ export function MiddleEarthMap({
 
   const pinScale = clamp(1 / Math.pow(camera.scale, 0.52), 0.56, 1.35);
 
-  const fullRoutePath = useMemo(
-    () => (activeRoute ? buildSmoothRoutePath(activeRoute.stops) : ""),
-    [activeRoute],
-  );
-
-  const traveler = useMemo(
-    () => (activeRoute ? interpolateStops(activeRoute.stops, routeProgress) : null),
-    [activeRoute, routeProgress],
-  );
-
-  const activeRouteLocationId =
-    activeRoute && traveler ? activeRoute.stops[traveler.stopIndex]?.locationId : undefined;
-
   const isSelectedLocation = (loc: Location) =>
     (selection?.kind === "location" && selection.id === loc.id) ||
-    activeRouteLocationId === loc.id ||
     questOverlay?.currentNode.locationId === loc.id;
 
   const timelinePlacements = useMemo(
@@ -766,7 +744,6 @@ export function MiddleEarthMap({
       showDelvings,
       selection,
       hoveredPinId,
-      activeRouteLocationId,
       questLocationId: questOverlay?.currentNode.locationId,
       timelineSnapshot,
       timelinePartyInputs,
@@ -787,7 +764,6 @@ export function MiddleEarthMap({
     showDelvings,
     selection,
     hoveredPinId,
-    activeRouteLocationId,
     questOverlay?.currentNode.locationId,
     timelineSnapshot,
     timelinePlacements,
@@ -963,19 +939,8 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
-    if (activeRoute && traveler) {
-      pulses.push({
-        x: traveler.point.x,
-        y: traveler.point.y,
-        r: 16,
-        color: activeRoute.color,
-        strokeWidth: 1.8,
-        scale: pinScale,
-      });
-    }
     const selectedLocIds = new Set<string>();
     if (selection?.kind === "location") selectedLocIds.add(selection.id);
-    if (activeRouteLocationId) selectedLocIds.add(activeRouteLocationId);
     if (questOverlay?.currentNode.locationId) {
       selectedLocIds.add(questOverlay.currentNode.locationId);
     }
@@ -1171,10 +1136,7 @@ export function MiddleEarthMap({
     timelinePlacements,
     questOverlay,
     availableQuestChoices,
-    activeRoute,
-    traveler,
     selection,
-    activeRouteLocationId,
     showBattles,
     showPalantiri,
     activePalantirId,
@@ -1856,78 +1818,6 @@ export function MiddleEarthMap({
               >
                 <circle r="6" fill="#ffd86e" stroke="#2a1a0e" strokeWidth="1.8" />
               </g>
-            </g>
-          )}
-
-          {activeRoute && (
-            <g className="route-layer">
-              <path
-                d={fullRoutePath}
-                fill="none"
-                stroke="#3a2314"
-                strokeOpacity="0.28"
-                strokeWidth={5 * pinScale}
-                strokeLinecap="round"
-              />
-              <path
-                d={fullRoutePath}
-                fill="none"
-                stroke={activeRoute.color}
-                strokeWidth={2.8 * pinScale}
-                strokeDasharray={`${7 * pinScale} ${4.5 * pinScale}`}
-                strokeLinecap="round"
-                className="route-trail-active"
-              />
-
-              {activeRoute.stops.map((stop, idx) => {
-                const isReached = idx <= Math.floor(routeProgress + 0.05);
-                const isCurrent = traveler?.stopIndex === idx;
-                return (
-                  <g
-                    key={`${stop.title}-${idx}`}
-                    transform={`translate(${stop.coords.x} ${stop.coords.y}) scale(${pinScale})`}
-                    className="route-waypoint"
-                    {...svgTriggerProps(`Route stop ${idx + 1}: ${stop.title}`, () =>
-                      onSelectRouteStop(idx),
-                    )}
-                  >
-                    <circle
-                      r={isCurrent ? 11 : 8}
-                      fill={isReached ? activeRoute.color : "#ebd8b2"}
-                      stroke="#2a1a0e"
-                      strokeWidth="1.4"
-                    />
-                    <text
-                      y="3.5"
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      fill={isReached ? "#fbf3e2" : "#2a1a0e"}
-                    >
-                      {idx + 1}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {traveler && (
-                <g
-                  transform={`translate(${traveler.point.x} ${traveler.point.y}) scale(${pinScale})`}
-                  pointerEvents="none"
-                >
-                  <circle
-                    r="6.5"
-                    fill="#f8d26a"
-                    stroke="#2a1a0e"
-                    strokeWidth="1.8"
-                  />
-                  <path
-                    d="M-2.5 -2 L4 0 L-2.5 2 Z"
-                    fill="#2a1a0e"
-                    transform={`rotate(${traveler.headingDeg})`}
-                  />
-                </g>
-              )}
             </g>
           )}
 

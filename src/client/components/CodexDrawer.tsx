@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
-import { TIMELINE_ERA_BY_ROUTE_ID, getTimelineEra } from "../data/timeline.ts";
 import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
 import { searchCodexEntries } from "../lib/codexSearch.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
@@ -11,6 +10,8 @@ import {
   CloseIcon,
   CompendiumBookIcon,
   FactionCrest,
+  TimelineClockIcon,
+  TimelineMarkerIcon,
 } from "./Heraldry.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
@@ -43,14 +44,12 @@ interface CodexDrawerProps {
   searchQuery: string;
   factionFilter: Faction | "all";
   selection: Selection;
-  activeRouteId: string | null;
   activeTimelineEra?: TimelineEraId | null;
   defaultMenuOpen?: boolean;
   resize?: DrawerResizeProps;
   onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
-  onStartRoute: (routeId: string) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
   onClose: () => void;
 }
@@ -96,14 +95,12 @@ export function CodexDrawer({
   searchQuery,
   factionFilter,
   selection,
-  activeRouteId,
   activeTimelineEra = null,
   defaultMenuOpen = false,
   resize,
   onSelectTab,
   onFactionFilterChange,
   onSelect,
-  onStartRoute,
   onOpenTimeline,
   onClose,
 }: CodexDrawerProps) {
@@ -127,7 +124,7 @@ export function CodexDrawer({
   const filteredLocations = searchResults.locations.entries;
   const filteredCharacters = searchResults.characters.entries;
   const filteredBattles = searchResults.battles.entries;
-  const filteredRoutes = searchResults.routes.entries;
+  const filteredTimelines = searchResults.timelines.entries;
   const filteredAges = searchResults.ages.entries;
 
   const groups: CodexGroup[] = [
@@ -161,7 +158,7 @@ export function CodexDrawer({
         crest: <FactionCrest faction={char.faction} size={20} />,
         title: char.name,
         meta: `${char.race} · ${char.title}`,
-        badge: char.routeId ? { label: "Route", gold: true } : undefined,
+        badge: char.timelineId ? { label: "Timeline", gold: true } : undefined,
         onClick: () => onSelect({ kind: "character", id: char.id }),
       })),
     },
@@ -182,30 +179,34 @@ export function CodexDrawer({
       })),
     },
     {
-      id: "routes",
-      label: "Routes",
-      title: "Fellowship Routes",
-      icon: <CompendiumBookIcon size={15} />,
-      bestScore: searchResults.routes.bestScore,
-      cards: filteredRoutes.map(({ item: route }) => {
-        const linkedEra = TIMELINE_ERA_BY_ROUTE_ID.get(route.id);
-        const active = linkedEra ? activeTimelineEra === linkedEra : activeRouteId === route.id;
+      id: "timelines",
+      label: "Timelines",
+      title: "Era & Smaller Timelines",
+      icon: <TimelineClockIcon size={15} />,
+      bestScore: searchResults.timelines.bestScore,
+      cards: filteredTimelines.map(({ item: era }) => {
+        const active = activeTimelineEra === era.id;
+        const isEra = era.scope === "era";
+        const leadTrack = era.tracks[0]!;
         return {
-          key: `route-${route.id}`,
+          key: `timeline-${era.id}`,
           active,
-          className: "route-card",
-          crest: linkedEra ? (
-            <FactionCrest faction={getTimelineEra(linkedEra).crestFaction} size={18} />
+          crest: isEra ? (
+            <FactionCrest faction={era.crestFaction} size={18} />
           ) : (
-            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
-            </svg>
+            <TimelineMarkerIcon
+              kind={leadTrack.kind}
+              color={leadTrack.color}
+              badge={leadTrack.badge}
+              size={19}
+            />
           ),
-          title: route.name,
-          meta: `${route.era} · ${route.stops.length} stops`,
-          badge: { label: active ? "Active" : linkedEra ? "Timeline" : "Follow", gold: true },
-          onClick: () =>
-            linkedEra && onOpenTimeline ? onOpenTimeline(linkedEra) : onStartRoute(route.id),
+          title: isEra ? era.title : `${era.title} — ${era.subtitle}`,
+          meta: isEra
+            ? `${era.span} · ${era.subtitle}`
+            : `${era.span} · ${era.milestones.length} stops`,
+          badge: { label: active ? "Active" : isEra ? "Era" : "Smaller", gold: true },
+          onClick: () => onOpenTimeline?.(era.id),
         };
       }),
     },
@@ -220,7 +221,6 @@ export function CodexDrawer({
         return {
           key: `age-${age.id}`,
           active,
-          className: "route-card",
           crest: <AgesHourglassIcon size={18} />,
           title: age.title,
           meta: `${age.eraSpan} · ${age.subtitle}`,

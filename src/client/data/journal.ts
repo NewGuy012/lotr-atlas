@@ -79,9 +79,9 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     description: "Trace the Second Age march of Gil-galad and Elendil to Orodruin.",
     hint: "Open Timeline → The Last Alliance (or Lore Codex → Ages).",
     target: 1,
-    actionKind: "route-last-alliance",
+    actionKind: "timeline-last-alliance",
     actionLabel: "Open Timeline",
-    replayLabel: "Replay Route",
+    replayLabel: "Replay Timeline",
   },
   {
     id: "third-age-wayfarer",
@@ -105,9 +105,9 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     description: "Follow King Elessar's Peace into the dawn of the Fourth Age.",
     hint: "Open Timeline → The King's Peace (or Lore Codex → Ages).",
     target: 1,
-    actionKind: "route-kings-peace",
+    actionKind: "timeline-kings-peace",
     actionLabel: "Open Timeline",
-    replayLabel: "Replay Route",
+    replayLabel: "Replay Timeline",
   },
   {
     id: "free-captain",

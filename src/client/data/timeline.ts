@@ -1404,7 +1404,6 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
     cartoucheLabel: "SECOND AGE PROLOGUE · SA 3430–3441",
     maxDay: LAST_ALLIANCE_MAX_DAY,
     milestoneWindow: 3.5,
-    linkedRouteId: "route-last-alliance",
     partySectionTitle: "Allied & Shadow Hosts",
     overviewNote: "Elves, Men, Dwarves & Mordor",
     tracks: LAST_ALLIANCE_TRACKS,
@@ -1520,7 +1519,6 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
     cartoucheLabel: "FOURTH AGE TRANSITION · TA 3019–FA 120",
     maxDay: KINGS_PEACE_MAX_DAY,
     milestoneWindow: 4.5,
-    linkedRouteId: "route-kings-peace",
     partySectionTitle: "Peoples & Voyagers",
     overviewNote: "All Free Peoples",
     tracks: KINGS_PEACE_TRACKS,
@@ -1541,10 +1539,6 @@ export const TIMELINE_ERAS: TimelineEraConfig[] = [
 
 export const TIMELINE_ERA_BY_ID = new Map<TimelineEraId, TimelineEraConfig>(
   TIMELINE_ERAS.map((era) => [era.id, era]),
-);
-
-export const TIMELINE_ERA_BY_ROUTE_ID = new Map<string, TimelineEraId>(
-  TIMELINE_ERAS.flatMap((era) => (era.linkedRouteId ? [[era.linkedRouteId, era.id]] : [])),
 );
 
 export function getTimelineEra(eraId: TimelineEraId = "war-of-the-ring"): TimelineEraConfig {

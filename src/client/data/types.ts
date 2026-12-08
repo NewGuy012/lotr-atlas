@@ -53,7 +53,6 @@ export interface Character {
   quote: string;
   locationIds: string[];
   battleIds: string[];
-  routeId?: string;
   timelineId?: TimelineEraId;
 }
 
@@ -76,28 +75,8 @@ export interface Battle {
   characterIds: string[];
 }
 
-export interface RouteStop {
-  title: string;
-  date: string;
-  coords: Point;
-  locationId?: string;
-  chapter: string;
-  note: string;
-}
-
-export interface JourneyRoute {
-  id: string;
-  name: string;
-  travelers: string;
-  era: string;
-  color: string;
-  summary: string;
-  characterIds: string[];
-  stops: RouteStop[];
-}
-
 export type EntityKind = "location" | "character" | "battle";
-export type CodexTab = "all" | "locations" | "characters" | "battles" | "routes" | "ages";
+export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages";
 
 type AgeId = "second-age" | "third-age" | "fourth-age";
 
@@ -275,7 +254,6 @@ export interface TimelineEraConfig {
   cartoucheLabel: string;
   maxDay: number;
   milestoneWindow: number;
-  linkedRouteId?: string;
   partySectionTitle: string;
   overviewNote: string;
   tracks: TimelineTrack[];
@@ -841,9 +819,9 @@ export type RedBookStampId =
   | "wonder-seeker";
 
 export type RedBookActionKind =
-  | "route-last-alliance"
+  | "timeline-last-alliance"
   | "codex-locations"
-  | "route-kings-peace"
+  | "timeline-kings-peace"
   | "battle-free"
   | "battle-shadow"
   | "quest"
@@ -855,7 +833,7 @@ export type RedBookActionKind =
 
 export interface RedBookProgress {
   visitedLocations: string[];
-  followedRoutes: string[];
+  followedRoutes: TimelineEraId[];
   freeBattleWins: string[];
   shadowBattleWins: string[];
   gazedPalantiri: PalantirId[];
