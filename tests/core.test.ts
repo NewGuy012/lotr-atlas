@@ -977,7 +977,7 @@ describe("UI render integrity", () => {
       "dimholt-door",
       "cirith-ungol-watchers",
     ]);
-    expectCleanMarkup(
+    const fullMapHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, {
         ...mapBaseProps, lens: "parchment", showBattles: true, showTopography: true, ambientFx: true,
         timelineSnapshot: evaluateTimelineSnapshot(172), focusParty: "frodo-sam",
@@ -1001,6 +1001,26 @@ describe("UI render integrity", () => {
       "brass-dividers-layer",
       "PO-TA-TOES!",
     );
+    const lastPinEnd = Math.max(
+      fullMapHtml.lastIndexOf('data-map-pin="location"'),
+      fullMapHtml.lastIndexOf('data-map-pin="battle"'),
+    );
+    for (const overlayClass of [
+      "palantir-network-layer",
+      "map-wonders-layer",
+      "great-horns-layer",
+      "dwarven-delvings-layer",
+      "oathbreakers-layer",
+      "eagle-relay-layer",
+    ]) {
+      expect(fullMapHtml.indexOf(overlayClass)).toBeGreaterThan(lastPinEnd);
+    }
+    expect(fullMapHtml).toContain('class="great-horns-layer" pointer-events="none"');
+    const hornsInteractiveHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, { ...mapBaseProps, showHorns: true }),
+      'class="great-horns-layer"',
+    );
+    expect(hornsInteractiveHtml).not.toContain('class="great-horns-layer" pointer-events="none"');
     for (const [lens, snippet] of [
       ["moon", "moon-letters-layer"],
       ["ring", "wraith-world-layer"],
@@ -1009,6 +1029,11 @@ describe("UI render integrity", () => {
     ] as const) {
       const lensHtml = expectCleanMarkup(createElement(MiddleEarthMap, { ...mapBaseProps, lens }), snippet);
       if (lens === "ring") expect(lensHtml).not.toContain("wraith-filter");
+      if (lens === "wards") {
+        expect(lensHtml.indexOf("rings-wards-layer")).toBeGreaterThan(
+          lensHtml.lastIndexOf('data-map-pin="location"'),
+        );
+      }
     }
 
     for (const [eraId, day, cartouche, expectedKinds] of [

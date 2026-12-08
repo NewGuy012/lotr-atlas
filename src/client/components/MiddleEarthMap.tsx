@@ -1449,17 +1449,6 @@ export function MiddleEarthMap({
             />
           )}
 
-          {isWards && (
-            <RingsOfPowerLayer
-              pinScale={pinScale}
-              selectedRingId={selectedRingId}
-              forgeLabel={labelLayout.forgeLabel}
-              ringLabels={labelLayout.ringLabels}
-              shouldIgnoreClick={shouldIgnoreClick}
-              onSelectRing={onSelectRing}
-            />
-          )}
-
           {isRing && (
             <WraithWorldLayer
               eyeOrigin={EYE_ORIGIN}
@@ -1471,33 +1460,6 @@ export function MiddleEarthMap({
               onSanctuaryEnter={onSanctuaryEnter}
             />
           )}
-
-          <MapWondersLayer
-            pinScale={pinScale}
-            cursorMapPt={cursorMapPt}
-            showSeatOfSeeing={showSeatOfSeeing}
-            seatState={seatEval}
-            oathbreakersStage={oathbreakersStage}
-            showHorns={showHorns}
-            activeHornBurst={activeHornBurst}
-            showDelvings={showDelvings}
-            selectedDelvingId={selectedDelvingId}
-            showEagles={showEagles}
-            activeEagleFlight={activeEagleFlight}
-            customEagleOrigin={customEagleOrigin}
-            dividersActive={dividersActive}
-            dividerWaypoints={dividerWaypoints}
-            dividerMeasurement={computedDividerMeasurement}
-            oathLabels={labelLayout.oathLabels}
-            bannerLabel={labelLayout.bannerLabel}
-            hornLabels={labelLayout.hornLabels}
-            delvingLabels={labelLayout.delvingLabels}
-            shouldIgnoreClick={shouldIgnoreClick}
-            onSoundHorn={(horn) => onSoundHorn?.(horn)}
-            onSelectDelving={(delving) => onSelectDelving?.(delving)}
-            onLaunchEagleArc={(arc) => onLaunchEagleArc?.(arc)}
-            onTriggerOathbreakers={() => onTriggerOathbreakers?.()}
-          />
 
           {timelineSnapshot && (
             <g className="timeline-overlay-layer">
@@ -1965,8 +1927,23 @@ export function MiddleEarthMap({
             );
           })()}
 
+          {isWards && (
+            <RingsOfPowerLayer
+              pinScale={pinScale}
+              selectedRingId={selectedRingId}
+              forgeLabel={labelLayout.forgeLabel}
+              ringLabels={labelLayout.ringLabels}
+              suppressTriggers={dividersActive || eagleCustomMode}
+              shouldIgnoreClick={shouldIgnoreClick}
+              onSelectRing={onSelectRing}
+            />
+          )}
+
           {showPalantiri && (
-            <g className="palantir-network-layer">
+            <g
+              className="palantir-network-layer"
+              pointerEvents={dividersActive || eagleCustomMode ? "none" : undefined}
+            >
               {PALANTIR_LEY_EDGES.map((edge) => (
                 <g key={edge.key} pointerEvents="none">
                   <path
@@ -2060,6 +2037,34 @@ export function MiddleEarthMap({
               })}
             </g>
           )}
+
+          <MapWondersLayer
+            pinScale={pinScale}
+            cursorMapPt={cursorMapPt}
+            showSeatOfSeeing={showSeatOfSeeing}
+            seatState={seatEval}
+            oathbreakersStage={oathbreakersStage}
+            showHorns={showHorns}
+            activeHornBurst={activeHornBurst}
+            showDelvings={showDelvings}
+            selectedDelvingId={selectedDelvingId}
+            showEagles={showEagles}
+            activeEagleFlight={activeEagleFlight}
+            customEagleOrigin={customEagleOrigin}
+            dividersActive={dividersActive}
+            dividerWaypoints={dividerWaypoints}
+            dividerMeasurement={computedDividerMeasurement}
+            suppressTriggers={dividersActive || eagleCustomMode}
+            oathLabels={labelLayout.oathLabels}
+            bannerLabel={labelLayout.bannerLabel}
+            hornLabels={labelLayout.hornLabels}
+            delvingLabels={labelLayout.delvingLabels}
+            shouldIgnoreClick={shouldIgnoreClick}
+            onSoundHorn={(horn) => onSoundHorn?.(horn)}
+            onSelectDelving={(delving) => onSelectDelving?.(delving)}
+            onLaunchEagleArc={(arc) => onLaunchEagleArc?.(arc)}
+            onTriggerOathbreakers={() => onTriggerOathbreakers?.()}
+          />
 
           <CompassRose
             x={152}

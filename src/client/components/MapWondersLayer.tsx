@@ -24,6 +24,12 @@ import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 const DEFAULT_WONDER_LABEL: LabelOffset = { x: 0, y: -12, anchor: "middle" };
 const DEFAULT_BANNER_LABEL: LabelOffset = { x: 0, y: -15, anchor: "middle" };
 
+const HORN_ACCENT: Record<GreatHornSpec["tone"], { rim: string; gleam: string }> = {
+  gold: { rim: "#f2c45e", gleam: "#ffe39a" },
+  silver: { rim: "#cde8ff", gleam: "#eef7ff" },
+  shire: { rim: "#9de07c", gleam: "#d4f7b8" },
+};
+
 interface MapWondersLayerProps {
   pinScale: number;
   cursorMapPt: Point | null;
@@ -40,6 +46,7 @@ interface MapWondersLayerProps {
   dividersActive: boolean;
   dividerWaypoints: readonly DividerWaypoint[];
   dividerMeasurement?: DividerMeasurement | null;
+  suppressTriggers?: boolean;
   oathLabels?: ReadonlyMap<string, LabelOffset>;
   bannerLabel?: LabelOffset | null;
   hornLabels?: ReadonlyMap<string, LabelOffset>;
@@ -75,6 +82,7 @@ export function MapWondersLayer({
   dividersActive,
   dividerWaypoints,
   dividerMeasurement = null,
+  suppressTriggers = false,
   oathLabels,
   bannerLabel,
   hornLabels,
@@ -173,7 +181,7 @@ export function MapWondersLayer({
       )}
 
       {oathbreakersStage > 0 && (
-        <g className="oathbreakers-layer">
+        <g className="oathbreakers-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
           <path
             d={OATHBREAKERS_TRAIL_PATH}
             fill="none"
@@ -254,10 +262,11 @@ export function MapWondersLayer({
       )}
 
       {showHorns && (
-        <g className="great-horns-layer">
+        <g className="great-horns-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
           {GREAT_HORNS.map((horn) => {
             const bursting = activeHornBurst?.id === horn.id;
             const lbl = hornLabels ? hornLabels.get(horn.id) : DEFAULT_WONDER_LABEL;
+            const accent = HORN_ACCENT[horn.tone];
             return (
               <g
                 key={horn.id}
@@ -285,10 +294,19 @@ export function MapWondersLayer({
                     />
                   </g>
                 )}
-                <circle r="8.5" fill="#2b1e10" stroke="#f2c45e" strokeWidth="1.5" />
+                <circle
+                  r="11.5"
+                  fill="none"
+                  stroke={accent.rim}
+                  strokeOpacity="0.78"
+                  strokeWidth="1.3"
+                  className="pin-pulse-ring"
+                  pointerEvents="none"
+                />
+                <circle r="8.5" fill="#2b1e10" stroke={accent.rim} strokeWidth="1.6" />
                 <path
-                  d="M-4 2.5 C-1 2.5, 2 1, 4.5 -3 L5.5 -1 C2.5 3, -1 4.2, -4 4.2 Z"
-                  fill="#ffe39a"
+                  d="M-5.2 2.9 C-1.8 2.9, 0.8 1.2, 2.7 -4.4 L5.4 -1.0 C2.6 3.1, -1.0 4.3, -4.8 4.1 Z"
+                  fill={accent.gleam}
                 />
                 {lbl && (
                   <text x={lbl.x} y={lbl.y} textAnchor={lbl.anchor} className="horn-pin-label">
@@ -302,7 +320,7 @@ export function MapWondersLayer({
       )}
 
       {showDelvings && (
-        <g className="dwarven-delvings-layer">
+        <g className="dwarven-delvings-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
           {DELVING_EDGES.map((edge) => (
             <g key={edge.key} pointerEvents="none">
               <path
@@ -359,7 +377,7 @@ export function MapWondersLayer({
       )}
 
       {showEagles && (
-        <g className="eagle-relay-layer">
+        <g className="eagle-relay-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
           {HISTORIC_EAGLE_ARCS.map((arc) => {
             const isActive = activeEagleFlight?.arc.id === arc.id;
             return (

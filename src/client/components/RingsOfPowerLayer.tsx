@@ -22,6 +22,7 @@ interface RingsOfPowerLayerProps {
   selectedRingId: string | null;
   forgeLabel?: LabelOffset | null;
   ringLabels?: ReadonlyMap<string, LabelOffset>;
+  suppressTriggers?: boolean;
   shouldIgnoreClick?: () => boolean;
   onSelectRing?: (ring: RingOfPowerNode) => void;
 }
@@ -31,6 +32,7 @@ export function RingsOfPowerLayer({
   selectedRingId,
   forgeLabel,
   ringLabels,
+  suppressTriggers = false,
   shouldIgnoreClick,
   onSelectRing,
 }: RingsOfPowerLayerProps) {
@@ -38,7 +40,7 @@ export function RingsOfPowerLayer({
   const resolvedForgeLabel = forgeLabel === undefined ? DEFAULT_FORGE_LABEL : forgeLabel;
 
   return (
-    <g className="rings-wards-layer">
+    <g className="rings-wards-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
       <defs>
         <radialGradient id="ward-elven-dome" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#bce7ff" stopOpacity="0.4" />
