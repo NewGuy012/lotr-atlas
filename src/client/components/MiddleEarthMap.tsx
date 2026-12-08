@@ -909,6 +909,7 @@ export function MiddleEarthMap({
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
   const isMeasuring = dividersActive || eagleCustomMode;
+  const glyphAlpha = isRing ? 0.48 : 1;
   const renderCam = liveCameraRef?.current ?? camera;
 
   const ambientScene = useMemo<MapAmbientScene>(() => {
@@ -1305,13 +1306,14 @@ export function MiddleEarthMap({
           </clipPath>
 
           <g id="peak-alpine">
-            <path d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z" fill="#dfc496" fillOpacity="0.85" />
-            <path d="M-1.5 -10 L3 -4 L11 7 L-2 7 L1 1 Z" fill="#826341" fillOpacity="0.42" />
+            <path d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z" fill="#dfc496" fillOpacity={0.85 * glyphAlpha} />
+            <path d="M-1.5 -10 L3 -4 L11 7 L-2 7 L1 1 Z" fill="#826341" fillOpacity={0.42 * glyphAlpha} />
             <path
               d="M-11 7 L-1.5 -10 L11 7"
               fill="none"
               stroke="#432b18"
               strokeWidth="1.2"
+              strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
             <path
@@ -1319,18 +1321,19 @@ export function MiddleEarthMap({
               fill="none"
               stroke="#432b18"
               strokeWidth="0.8"
-              strokeOpacity="0.62"
+              strokeOpacity={0.62 * glyphAlpha}
             />
           </g>
 
           <g id="peak-broad">
-            <path d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7 Z" fill="#dbc091" fillOpacity="0.82" />
-            <path d="M5 -8.5 L13 7 L2 7 L5 -1 Z" fill="#7d5e3c" fillOpacity="0.38" />
+            <path d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7 Z" fill="#dbc091" fillOpacity={0.82 * glyphAlpha} />
+            <path d="M5 -8.5 L13 7 L2 7 L5 -1 Z" fill="#7d5e3c" fillOpacity={0.38 * glyphAlpha} />
             <path
               d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7"
               fill="none"
               stroke="#462e1b"
               strokeWidth="1.15"
+              strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
             <path
@@ -1338,18 +1341,19 @@ export function MiddleEarthMap({
               fill="none"
               stroke="#462e1b"
               strokeWidth="0.75"
-              strokeOpacity="0.58"
+              strokeOpacity={0.58 * glyphAlpha}
             />
           </g>
 
           <g id="peak-spire">
-            <path d="M-9 7 L0 -12 L9 7 Z" fill="#d4b582" fillOpacity="0.86" />
-            <path d="M0 -12 L9 7 L-1 7 L1 -1 Z" fill="#6f5133" fillOpacity="0.48" />
+            <path d="M-9 7 L0 -12 L9 7 Z" fill="#d4b582" fillOpacity={0.86 * glyphAlpha} />
+            <path d="M0 -12 L9 7 L-1 7 L1 -1 Z" fill="#6f5133" fillOpacity={0.48 * glyphAlpha} />
             <path
               d="M-9 7 L0 -12 L9 7"
               fill="none"
               stroke="#3b2413"
               strokeWidth="1.2"
+              strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
             <path
@@ -1357,36 +1361,45 @@ export function MiddleEarthMap({
               fill="none"
               stroke="#3b2413"
               strokeWidth="0.8"
-              strokeOpacity="0.65"
+              strokeOpacity={0.65 * glyphAlpha}
             />
           </g>
 
           <g id="peak-hill">
-            <path d="M-10 5 C-5 -3.5, 4 -3.5, 10 5 Z" fill="#cfb27f" fillOpacity="0.58" />
+            <path d="M-10 5 C-5 -3.5, 4 -3.5, 10 5 Z" fill="#cfb27f" fillOpacity={0.58 * glyphAlpha} />
             <path
               d="M-10 5 C-5 -3.5, 4 -3.5, 10 5"
               fill="none"
               stroke="#5c4028"
               strokeWidth="1"
+              strokeOpacity={glyphAlpha}
               strokeLinecap="round"
             />
             <path
               d="M1 -1.5 L3.5 4.5 M4 0.5 L6.5 4.5"
               stroke="#5c4028"
               strokeWidth="0.65"
-              strokeOpacity="0.52"
+              strokeOpacity={0.52 * glyphAlpha}
             />
           </g>
 
           <g id="peak-volcano">
-            <path d="M-13 8 L-4 -9 L4 -9 L13 8 Z" fill="#70523c" fillOpacity="0.88" />
-            <path d="M1 -9 L13 8 L-1 8 L2 -2 Z" fill="#3a2417" fillOpacity="0.52" />
-            <path d="M-4 -9 Q0 -7 4 -9" fill="#d94e1f" stroke="#2d190e" strokeWidth="1" />
+            <path d="M-13 8 L-4 -9 L4 -9 L13 8 Z" fill="#70523c" fillOpacity={0.88 * glyphAlpha} />
+            <path d="M1 -9 L13 8 L-1 8 L2 -2 Z" fill="#3a2417" fillOpacity={0.52 * glyphAlpha} />
+            <path
+              d="M-4 -9 Q0 -7 4 -9"
+              fill="#d94e1f"
+              fillOpacity={glyphAlpha}
+              stroke="#2d190e"
+              strokeWidth="1"
+              strokeOpacity={glyphAlpha}
+            />
             <path
               d="M-13 8 L-4 -9 M4 -9 L13 8 M-3 -4 L-6 8 M3 -3 L7 8"
               fill="none"
               stroke="#2b180d"
               strokeWidth="1.15"
+              strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
           </g>
@@ -1395,47 +1408,63 @@ export function MiddleEarthMap({
             <path
               d="M0 -6.5 C3.6 -6.2, 5.4 -3, 4 0 C5.2 2, 2.8 4.4, 0 4.4 C-2.8 4.4, -5.2 2, -4 0 C-5.4 -3, -3.6 -6.2, 0 -6.5 Z"
               fill="#84985a"
-              fillOpacity="0.76"
+              fillOpacity={0.76 * glyphAlpha}
               stroke="#3f341f"
               strokeWidth="0.8"
+              strokeOpacity={glyphAlpha}
             />
-            <path d="M1 -4 C3 -2.5, 3 1.5, 1 3.5" fill="none" stroke="#3f341f" strokeWidth="0.6" strokeOpacity="0.5" />
-            <path d="M0 4.4 V7.4" stroke="#3f341f" strokeWidth="0.95" />
+            <path
+              d="M1 -4 C3 -2.5, 3 1.5, 1 3.5"
+              fill="none"
+              stroke="#3f341f"
+              strokeWidth="0.6"
+              strokeOpacity={0.5 * glyphAlpha}
+            />
+            <path d="M0 4.4 V7.4" stroke="#3f341f" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
           </g>
 
           <g id="tree-pine">
             <path
               d="M0 -8.5 L3.6 -2.5 L1.8 -2.5 L4.6 3.5 L-4.6 3.5 L-1.8 -2.5 L-3.6 -2.5 Z"
               fill="#62784b"
-              fillOpacity="0.82"
+              fillOpacity={0.82 * glyphAlpha}
               stroke="#342d1c"
               strokeWidth="0.75"
+              strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
-            <path d="M0 3.5 V7.2" stroke="#342d1c" strokeWidth="0.9" />
+            <path d="M0 3.5 V7.2" stroke="#342d1c" strokeWidth="0.9" strokeOpacity={glyphAlpha} />
           </g>
 
           <g id="tree-mirk">
             <path
               d="M-1 -7 C2.2 -7.2, 5 -4.4, 4.4 -1.2 C5.6 1.2, 3.6 4.4, 0.2 4.4 C-3.2 4.4, -5.4 1.8, -4.4 -1 C-5.2 -4.2, -3.2 -6.8, -1 -7 Z"
               fill="#4b5e40"
-              fillOpacity="0.86"
+              fillOpacity={0.86 * glyphAlpha}
               stroke="#2a2417"
               strokeWidth="0.8"
+              strokeOpacity={glyphAlpha}
             />
-            <path d="M0.5 -4.5 C2.8 -3, 3.2 1, 1.2 3.4" fill="none" stroke="#241e12" strokeWidth="0.65" strokeOpacity="0.58" />
-            <path d="M0 4.4 V7" stroke="#2a2417" strokeWidth="0.95" />
+            <path
+              d="M0.5 -4.5 C2.8 -3, 3.2 1, 1.2 3.4"
+              fill="none"
+              stroke="#241e12"
+              strokeWidth="0.65"
+              strokeOpacity={0.58 * glyphAlpha}
+            />
+            <path d="M0 4.4 V7" stroke="#2a2417" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
           </g>
 
           <g id="tree-mallorn">
             <path
               d="M0 -8 C4.2 -7.2, 5.8 -3.6, 4.2 -0.6 C5.2 1.6, 2.8 4, 0 4 C-2.8 4, -5.2 1.6, -4.2 -0.6 C-5.8 -3.6, -4.2 -7.2, 0 -8 Z"
               fill="#caa74e"
-              fillOpacity="0.84"
+              fillOpacity={0.84 * glyphAlpha}
               stroke="#5c4318"
               strokeWidth="0.75"
+              strokeOpacity={glyphAlpha}
             />
-            <path d="M0 4 V7.6" stroke="#856835" strokeWidth="0.95" />
+            <path d="M0 4 V7.6" stroke="#856835" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
           </g>
 
           {TACTIC_ARROW_MARKERS.map((m) => (

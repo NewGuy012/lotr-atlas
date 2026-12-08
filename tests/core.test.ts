@@ -1229,6 +1229,7 @@ describe("UI render integrity", () => {
     for (const forbidden of [
       ".map-stage.has-ambient-fx",
       ".map-camera-layer *",
+      ".map-stage.is-ring-lens .cartography-glyphs",
       ".pin-pulse-ring",
       "@keyframes shipIdleBob",
       "@keyframes eagleIdleCircle",

@@ -3020,10 +3020,6 @@ body.is-resizing-drawer .atlas-toast {
   fill: #98ccff;
 }
 
-.map-stage.is-ring-lens .cartography-glyphs {
-  opacity: 0.48;
-}
-
 .map-stage.is-ring-lens .map-region-label {
   fill: #3d3845;
   stroke: #d6cedb;
