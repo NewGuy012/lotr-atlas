@@ -134,6 +134,15 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
+    patterns: ["you shall not pass", "you cannot pass"],
+    match: {
+      id: "meme-pass",
+      title: "You Cannot Pass!",
+      message: "Gandalf stands against Durin's Bane on the Bridge of Khazad-dûm, Servant of the Secret Fire.",
+      tone: "crimson",
+    },
+  },
+  {
     patterns: ["fool of a took"],
     match: {
       id: "meme-took",

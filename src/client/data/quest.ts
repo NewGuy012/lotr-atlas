@@ -272,8 +272,8 @@ const QUEST_NODES: QuestNode[] = [
     title: "Bridge of Khazad-dûm",
     locationId: "moria",
     coords: { x: 788, y: 424 },
-    illustrationKind: "location",
-    illustrationId: "moria",
+    illustrationKind: "battle",
+    illustrationId: "battle-khazad-dum",
     prose:
       "Even in silence the nameless shadow senses the Secret Fire. Upon the narrow arch of stone above the chasm, the Balrog unfurls wings of smoke and lifts a blade of white fire.",
     quote: "You cannot pass! I am a servant of the Secret Fire, wielder of the flame of Anor.",

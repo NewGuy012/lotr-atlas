@@ -55,6 +55,7 @@ const TIMELINE_MILESTONES: TimelineMilestone[] = [
     label: "Jan 15",
     title: "Bridge of Khazad-dûm",
     shortTitle: "Khazad-dûm",
+    battleId: "battle-khazad-dum",
     locationId: "moria",
     note: "Gandalf faces Durin's Bane on the narrow stone span and falls into the abyss.",
   },
@@ -125,6 +126,13 @@ const TIMELINE_BATTLE_PEAKS: Array<{
     coords: { x: 592, y: 332 },
     peakDay: 13,
     windowDays: 2.4,
+  },
+  {
+    battleId: "battle-khazad-dum",
+    name: "Bridge of Khazad-dûm",
+    coords: { x: 774, y: 424 },
+    peakDay: 112,
+    windowDays: 2.2,
   },
   {
     battleId: "breaking-fellowship",

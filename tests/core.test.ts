@@ -1325,6 +1325,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     }
     expect(evaluateTimelineFocusBounds(92).center.x).toBeCloseTo(725, 1);
     expect(evaluateTimelineFocusBounds(172).center.x).toBeGreaterThan(1000);
+    expect(evaluateTimelineSnapshot(112).battleFlares.some((f) => f.battleId === "battle-khazad-dum")).toBe(true);
     expect(evaluateTimelineSnapshot(172).battleFlares.some((f) => f.battleId === "battle-pelennor")).toBe(true);
     expect(evaluateTimelineSnapshot(182.9).dawnRadiance).toBeGreaterThan(0.8);
     expect(evaluateTimelineSnapshot(TIMELINE_MAX_DAY).headline).toContain("King Elessar");
@@ -1685,6 +1686,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");
     expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
+    expect(matchSearchMeme("you shall not pass")?.id).toBe("meme-pass");
     expect(matchSearchMeme("riv")).toBeNull();
 
     // Opt-in Wonder sound synthesizer
