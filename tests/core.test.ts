@@ -1188,17 +1188,7 @@ describe("UI render integrity", () => {
       "has-ambient-fx",
       "map-ambient-canvas",
       "coast-ripple",
-      "lake-ripple",
-      "morgul-crystal-core",
-      "aurora-idle-arc",
       "campfire-flame",
-      "mallorn-bough-sway",
-      "water-egg-crest",
-      "barrel-item",
-      "rauros-boat-hull",
-      "watcher-ripples",
-      "rune-glyph",
-      "watcher-eyes",
       "map-camera-layer",
       "map-paper-grain",
     );
@@ -1232,7 +1222,6 @@ describe("UI render integrity", () => {
       createElement(MiddleEarthMap, { ...mapBaseProps, ambientFx: false }),
       "map-ambient-canvas",
       "coast-ripple",
-      "lake-ripple",
     );
     expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
     expect(disabledAmbientHtml).not.toContain("ambient-life-layer");

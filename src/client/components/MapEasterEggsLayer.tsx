@@ -75,7 +75,7 @@ export function MapEasterEggsLayer({
       >
         <circle r="22" fill="transparent" />
         {activeEggs.volcano && (
-          <g pointerEvents="none" className="volcano-sparks">
+          <g pointerEvents="none">
             <circle cx="-12" cy="-14" r="2.5" fill="#ff7326" />
             <circle cx="10" cy="-18" r="2" fill="#ffd15c" />
             <circle cx="-4" cy="-24" r="2.8" fill="#ff541f" />
@@ -109,7 +109,6 @@ export function MapEasterEggsLayer({
           fillOpacity={activeEggs.morgul ? 0.96 : 0.68}
           stroke="#1d4d31"
           strokeWidth="0.9"
-          className="morgul-crystal-core"
         />
         {activeEggs.morgul && (
           <g pointerEvents="none">
@@ -124,10 +123,8 @@ export function MapEasterEggsLayer({
         {...triggerProps("Scatter golden mallorn leaves across Lothlórien", () => onTriggerEgg("leaves"))}
       >
         <circle r="10" fill="transparent" />
-        <g className="mallorn-bough-sway">
-          <path d="M -3 1 Q 0 -6 4 -1 Q 0 5 -3 1 Z" fill="#e2bc54" stroke="#6b4b12" strokeWidth="0.8" />
-          <path d="M 2 3 Q 7 -2 8 3 Q 4 6 2 3 Z" fill="#f4d572" stroke="#6b4b12" strokeWidth="0.7" />
-        </g>
+        <path d="M -3 1 Q 0 -6 4 -1 Q 0 5 -3 1 Z" fill="#e2bc54" stroke="#6b4b12" strokeWidth="0.8" />
+        <path d="M 2 3 Q 7 -2 8 3 Q 4 6 2 3 Z" fill="#f4d572" stroke="#6b4b12" strokeWidth="0.7" />
         {activeEggs.leaves && (
           <g pointerEvents="none">
             <ellipse cx="-2" cy="-4" rx="2.6" ry="1.4" fill="#ffe178" className="mallorn-leaf leaf-1" />
@@ -150,7 +147,6 @@ export function MapEasterEggsLayer({
           stroke="#5ea3bd"
           strokeWidth="1.4"
           strokeLinecap="round"
-          className="water-egg-crest"
         />
         {activeEggs.flood && (
           <g pointerEvents="none" transform="translate(-8 -10)">
@@ -189,7 +185,6 @@ export function MapEasterEggsLayer({
           stroke="#7fb9cf"
           strokeWidth="1.4"
           strokeLinecap="round"
-          className="water-egg-crest c-2"
         />
         {activeEggs.bruinen && (
           <g pointerEvents="none" className="bruinen-wave-crest">
@@ -205,8 +200,8 @@ export function MapEasterEggsLayer({
       >
         <circle r="10" fill="transparent" />
         <g className="barrel-fleet">
-          <rect x="-5" y="-2.5" width="4.5" height="5" rx="1.2" fill="#8f5b2d" stroke="#2c1708" strokeWidth="0.8" className="barrel-item b-1" />
-          <rect x="1.5" y="-1.5" width="4.5" height="5" rx="1.2" fill="#9f6736" stroke="#2c1708" strokeWidth="0.8" className="barrel-item b-2" />
+          <rect x="-5" y="-2.5" width="4.5" height="5" rx="1.2" fill="#8f5b2d" stroke="#2c1708" strokeWidth="0.8" />
+          <rect x="1.5" y="-1.5" width="4.5" height="5" rx="1.2" fill="#9f6736" stroke="#2c1708" strokeWidth="0.8" />
         </g>
       </g>
 
@@ -216,9 +211,9 @@ export function MapEasterEggsLayer({
         {...triggerProps("Stare into the Dead Marshes lights", () => onTriggerEgg("marshes"))}
       >
         <circle r="12" fill="transparent" />
-        <circle cx="-4" cy="-2" r="1.8" fill="#8fffcb" fillOpacity={isMoon || activeEggs.marshes ? 0.9 : 0.45} className="marsh-candle c-1" />
-        <circle cx="4" cy="2" r="1.7" fill="#7ce2ff" fillOpacity={isMoon || activeEggs.marshes ? 0.9 : 0.4} className="marsh-candle c-2" />
-        <circle cx="1" cy="-5" r="1.5" fill="#b4ffdb" fillOpacity={isMoon || activeEggs.marshes ? 0.85 : 0.35} className="marsh-candle c-3" />
+        <circle cx="-4" cy="-2" r="1.8" fill="#8fffcb" fillOpacity={isMoon || activeEggs.marshes ? 0.9 : 0.45} className="marsh-candle" />
+        <circle cx="4" cy="2" r="1.7" fill="#7ce2ff" fillOpacity={isMoon || activeEggs.marshes ? 0.9 : 0.4} className="marsh-candle" />
+        <circle cx="1" cy="-5" r="1.5" fill="#b4ffdb" fillOpacity={isMoon || activeEggs.marshes ? 0.85 : 0.35} className="marsh-candle" />
       </g>
 
       <g
@@ -229,7 +224,7 @@ export function MapEasterEggsLayer({
         <circle r="10" fill="transparent" />
         <ellipse rx="6.5" ry="3.6" fill="#2d4c66" fillOpacity="0.72" stroke="#8abbe6" strokeWidth="0.9" />
         {(activeEggs.mirrormere || isMoon) && (
-          <g pointerEvents="none" className="mirrormere-crown">
+          <g pointerEvents="none">
             <path
               d="M-3.5 -0.4 L-0.8 -1 L0 -3.2 L0.8 -1 L3.5 -0.4 L0.8 0.3 L0 2.5 L-0.8 0.3 Z"
               fill="#e8f5ff"
@@ -247,7 +242,7 @@ export function MapEasterEggsLayer({
         {...triggerProps("Search the Gladden Fields for a sunken golden glint", () => onTriggerEgg("gladden"))}
       >
         <circle r="9" fill="transparent" />
-        <circle r="2.8" fill="none" stroke="#e6ba4c" strokeWidth="1.2" strokeOpacity={activeEggs.gladden ? 1 : 0.45} className="gladden-ring-core" />
+        <circle r="2.8" fill="none" stroke="#e6ba4c" strokeWidth="1.2" strokeOpacity={activeEggs.gladden ? 1 : 0.45} />
         {activeEggs.gladden && (
           <path
             d="M0 -5.2 L1.1 -1.1 L5.2 0 L1.1 1.1 L0 5.2 L-1.1 1.1 L-5.2 0 L-1.1 -1.1 Z"
@@ -283,7 +278,6 @@ export function MapEasterEggsLayer({
           fill="#d9c698"
           stroke="#3c2d19"
           strokeWidth="0.8"
-          className="rauros-boat-hull"
         />
       </g>
 
@@ -321,7 +315,7 @@ export function MapEasterEggsLayer({
         {...triggerProps("Shimmer the Northern Lights over the Icebay of Forochel", () => onTriggerEgg("aurora"))}
       >
         <circle r="13" fill="transparent" />
-        <path d="M-12 0 Q-4 -6 4 0 T16 -2" fill="none" stroke="#85e0c8" strokeWidth="1.6" strokeOpacity={activeEggs.aurora ? 0.95 : 0.45} className="aurora-idle-arc" />
+        <path d="M-12 0 Q-4 -6 4 0 T16 -2" fill="none" stroke="#85e0c8" strokeWidth="1.6" strokeOpacity={activeEggs.aurora ? 0.95 : 0.45} />
         {activeEggs.aurora && (
           <path d="M-28 -6 Q0 -18 28 -4 L24 8 Q0 -4 -24 6 Z" fill="url(#aurora-forochel-grad)" className="aurora-ribbon" />
         )}
@@ -348,7 +342,6 @@ export function MapEasterEggsLayer({
           stroke="#47665c"
           strokeWidth="1.3"
           strokeLinecap="round"
-          className="watcher-ripples"
         />
       </g>
 
@@ -395,7 +388,6 @@ export function MapEasterEggsLayer({
         <path
           d="M0 -4.5 L1.3 -1.3 L4.5 0 L1.3 1.3 L0 4.5 L-1.3 1.3 L-4.5 0 L-1.3 -1.3 Z"
           fill={durinSolved ? "#ffe382" : "#cde8ff"}
-          className="rune-glyph rune-delay-0"
         />
       </g>
 
@@ -412,7 +404,6 @@ export function MapEasterEggsLayer({
           fill="none"
           stroke={gollumSolved ? "#ffe587" : "#d6b052"}
           strokeWidth="1.6"
-          className="rune-glyph rune-delay-1"
         />
       </g>
 
@@ -424,10 +415,8 @@ export function MapEasterEggsLayer({
         )}
       >
         <circle r="8.5" fill="#1c222e" fillOpacity={isMoon ? 0.94 : 0.74} stroke="#9ed0ff" strokeWidth="1.3" />
-        <g className="rune-glyph rune-delay-2">
-          <circle cx="0" cy="-1.2" r="2.1" fill={ereborSolved ? "#ffe587" : "#cfe8ff"} />
-          <path d="M-1 0.4 L1 0.4 L1.5 4.2 H-1.5 Z" fill={ereborSolved ? "#ffe587" : "#cfe8ff"} />
-        </g>
+        <circle cx="0" cy="-1.2" r="2.1" fill={ereborSolved ? "#ffe587" : "#cfe8ff"} />
+        <path d="M-1 0.4 L1 0.4 L1.5 4.2 H-1.5 Z" fill={ereborSolved ? "#ffe587" : "#cfe8ff"} />
       </g>
 
       <g
@@ -443,7 +432,6 @@ export function MapEasterEggsLayer({
           fill="none"
           stroke={dimholtSolved ? "#ffe587" : "#9effe6"}
           strokeWidth="1.4"
-          className="rune-glyph rune-delay-3"
         />
       </g>
 
@@ -455,10 +443,8 @@ export function MapEasterEggsLayer({
         )}
       >
         <circle r="8.5" fill="#1f1524" fillOpacity="0.84" stroke={isPhial ? "#bfe4ff" : "#e3725b"} strokeWidth="1.3" />
-        <g className="watcher-eyes">
-          <circle cx="-2.2" cy="0" r="1.4" fill={watchersSolved ? "#ffe587" : "#ff997d"} />
-          <circle cx="2.2" cy="0" r="1.4" fill={watchersSolved ? "#ffe587" : "#ff997d"} />
-        </g>
+        <circle cx="-2.2" cy="0" r="1.4" fill={watchersSolved ? "#ffe587" : "#ff997d"} />
+        <circle cx="2.2" cy="0" r="1.4" fill={watchersSolved ? "#ffe587" : "#ff997d"} />
       </g>
     </g>
   );

@@ -1,4 +1,4 @@
-export type WonderSoundCue =
+type WonderSoundCue =
   | "confirm"
   | "beacon-finish"
   | "oathbreakers-start"

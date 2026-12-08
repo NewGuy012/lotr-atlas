@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BATTLES } from "../data/lore.ts";
 import { ALL_QUEST_ENDINGS, QUEST_CAMPAIGN_LIST } from "../data/quest.ts";
 import type { Faction } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
@@ -85,7 +86,7 @@ export function ModesLauncher({
       id: "battle",
       label: "Battle",
       subtitle: "Tactical war table",
-      title: "Command all 10 Second & Third Age battles as Free Peoples or The Shadow",
+      title: `Command all ${BATTLES.length} Second & Third Age battles as Free Peoples or The Shadow`,
       faction: "shadow",
       active: battleOpen,
       icon: <BattleSwordsIcon size={17} />,

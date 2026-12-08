@@ -255,7 +255,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             strokeOpacity={idx === 0 ? 0.2 : idx === 1 ? 0.14 : 0.08}
             strokeWidth={idx === 0 ? 1.05 : 0.85}
             strokeDasharray={idx >= 2 ? "6 4" : undefined}
-            className={`coast-ripple coast-ripple-${idx % 3}${idx >= 2 ? " is-dashed" : ""}`}
+            className="coast-ripple"
           />
         ))}
       </g>
@@ -361,7 +361,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         />
       ))}
 
-      {INLAND_LAKES.map((lake, idx) => (
+      {INLAND_LAKES.map((lake) => (
         <g key={lake.name}>
           <path
             d={lake.path}
@@ -377,7 +377,6 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               stroke={isRing ? "#595c68" : "#496063"}
               strokeOpacity="0.18"
               strokeWidth="0.75"
-              className={`lake-ripple lake-ripple-${idx % 3}`}
             />
           )}
         </g>
@@ -1248,12 +1247,6 @@ export function MiddleEarthMap({
             <stop offset="100%" stopColor="#ebd8b2" stopOpacity="0" />
           </radialGradient>
 
-          <radialGradient id="ember-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ff5d2a" stopOpacity="0.88" />
-            <stop offset="45%" stopColor="#c42b16" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="#c42b16" stopOpacity="0" />
-          </radialGradient>
-
           <radialGradient id="parchment-moon" cx="52%" cy="48%" r="76%">
             <stop offset="0%" stopColor="#1b263b" />
             <stop offset="60%" stopColor="#141d2f" />
@@ -1276,12 +1269,6 @@ export function MiddleEarthMap({
             <stop offset="0%" stopColor="#9496a6" stopOpacity="0.72" />
             <stop offset="56%" stopColor="#acb0bd" stopOpacity="0.46" />
             <stop offset="100%" stopColor="#c5bccb" stopOpacity="0.12" />
-          </radialGradient>
-
-          <radialGradient id="eye-corona" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ffe28a" stopOpacity="0.96" />
-            <stop offset="42%" stopColor="#f55b1f" stopOpacity="0.78" />
-            <stop offset="100%" stopColor="#9e140b" stopOpacity="0" />
           </radialGradient>
 
           <radialGradient id="shadow-storm" cx="50%" cy="50%" r="50%">
