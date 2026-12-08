@@ -1372,27 +1372,29 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
     if (fx.kind === "heal-ring") {
       const targetR = fx.radius ?? 95;
       const r = targetR * (0.35 + p * 0.65);
+      const isShadow = fx.color === "#e56e52";
       circlePath(ctx, fx.x, fx.y, r);
-      ctx.fillStyle = "rgba(126, 217, 87, 0.16)";
+      ctx.fillStyle = isShadow ? "rgba(229, 110, 82, 0.16)" : "rgba(126, 217, 87, 0.16)";
       ctx.fill();
-      ctx.strokeStyle = "#92ea6b";
+      ctx.strokeStyle = isShadow ? fx.color! : "#92ea6b";
       ctx.lineWidth = 2.6 * (1 - p * 0.45);
       ctx.stroke();
       circlePath(ctx, fx.x, fx.y, r * 0.62);
-      ctx.strokeStyle = "#f2d675";
+      ctx.strokeStyle = isShadow ? "#ff9f43" : "#f2d675";
       ctx.lineWidth = 1.4;
       ctx.stroke();
     } else if (fx.kind === "volley-rain") {
       const targetR = fx.radius ?? 88;
+      const isShadow = fx.color === "#cf4032";
       circlePath(ctx, fx.x, fx.y, targetR * (0.85 + p * 0.15));
-      ctx.strokeStyle = "#d95b43";
+      ctx.strokeStyle = isShadow ? fx.color! : "#d95b43";
       ctx.lineWidth = 2.2 * (1 - p * 0.5);
       ctx.stroke();
       for (let k = 0; k < 5; k++) {
         const ang = (k / 5) * Math.PI * 2 + p * 0.8;
         const dx = Math.cos(ang) * targetR * 0.48;
         const dy = Math.sin(ang) * targetR * 0.42;
-        ctx.strokeStyle = "#f4ca62";
+        ctx.strokeStyle = isShadow ? "#ff8866" : "#f4ca62";
         ctx.lineWidth = 1.8;
         drawLine(ctx, fx.x + dx - 8, fx.y + dy - 18 * (1 - p), fx.x + dx, fx.y + dy);
       }

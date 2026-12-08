@@ -1164,22 +1164,30 @@ export function extractCompanySnapshot(
 }
 
 export function extractBattleHud(state: BattleState, scenario: BattleScenario): BattleHudSnapshot {
-  const freeCompanies = state.companies.filter((c) => c.side === "free");
-  const shadowCompanies = state.companies.filter((c) => c.side === "shadow");
-  const playerSideCompanies = state.playerSide === "free" ? freeCompanies : shadowCompanies;
-  const playerSnapshots = playerSideCompanies.map((c) => toCompanySnapshot(c, state.playerSide));
-  const selectedAlive = playerSnapshots.filter((c) => c.alive && c.selected);
-  const freeAliveCount = freeCompanies.filter((c) => c.hp > 0).length;
-  const shadowAliveCount = shadowCompanies.filter((c) => c.hp > 0).length;
-
+  const playerSnapshots: BattleHudCompanySnapshot[] = [];
+  let freeAliveCount = 0;
+  let shadowAliveCount = 0;
+  let selectedCount = 0;
+  let primarySelectedCompany: BattleHudCompanySnapshot | null = null;
   let selectedStance: BattleStance | "mixed" | null = null;
-  if (selectedAlive.length > 0) {
-    const firstStance = selectedAlive[0]!.stance;
-    selectedStance = selectedAlive.every((c) => c.stance === firstStance) ? firstStance : "mixed";
-  }
 
-  const primarySelectedCompany =
-    selectedAlive.find((c) => c.isHero) ?? selectedAlive[0] ?? null;
+  for (const company of state.companies) {
+    if (company.hp > 0) {
+      if (company.side === "free") freeAliveCount++;
+      else shadowAliveCount++;
+    }
+    if (company.side !== state.playerSide) continue;
+    const snap = toCompanySnapshot(company, state.playerSide);
+    playerSnapshots.push(snap);
+    if (snap.alive && snap.selected) {
+      selectedCount++;
+      if (!primarySelectedCompany || (!primarySelectedCompany.isHero && snap.isHero)) {
+        primarySelectedCompany = snap;
+      }
+      if (selectedStance === null) selectedStance = snap.stance;
+      else if (selectedStance !== snap.stance) selectedStance = "mixed";
+    }
+  }
 
   return {
     playerSide: state.playerSide,
@@ -1196,7 +1204,7 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     freeAliveCount,
     shadowAliveCount,
     playerAliveCount: state.playerSide === "free" ? freeAliveCount : shadowAliveCount,
-    selectedCount: selectedAlive.length,
+    selectedCount,
     selectedStance,
     primarySelectedCompany,
     playerCompanies: playerSnapshots,

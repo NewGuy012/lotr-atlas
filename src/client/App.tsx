@@ -71,7 +71,7 @@ import type {
 import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
-import { type DividerWaypoint } from "./lib/dividers.ts";
+import { type DividerWaypoint, measureDividerPath } from "./lib/dividers.ts";
 import { DRAWER_DESKTOP_MIN_VIEWPORT } from "./lib/drawerLayout.ts";
 import { type EagleFlightArcSpec, buildEagleArc } from "./lib/eagleRelay.ts";
 import {
@@ -159,6 +159,79 @@ function getQuestNode(nodeId: string, campaignId: QuestCampaignId) {
   );
 }
 
+const LENS_TOASTS: Record<
+  Exclude<MapLens, "parchment" | "ring">,
+  [title: string, message: string, tone: AtlasToast["tone"]]
+> = {
+  moon: [
+    "Moon-Letters Revealed",
+    "Crescent moonlight illuminates hidden passes and silver runes across Middle-earth.",
+    "moon",
+  ],
+  phial: [
+    "Phial of Galadriel",
+    "Move your pointer to sweep the starlight of Eärendil over Shadow creatures and hidden shrines.",
+    "moon",
+  ],
+  wards: [
+    "Rings of Power & Realm-Wards",
+    "Three Elven sanctuaries, Seven Dwarven lords, Nine Ringwraith strongholds, and forging strands from Eregion.",
+    "gold",
+  ],
+};
+
+const RIDDLE_SOLVE_TOASTS: Partial<
+  Record<RiddlePuzzleId, { title: string; message: string; tone?: AtlasToast["tone"] }>
+> = {
+  "doors-of-durin": {
+    title: "Mellon!",
+    message: "The West-gate of Khazad-dûm swings open in silver starlight.",
+    tone: "moon",
+  },
+  "riddles-in-the-dark": {
+    title: "Riddle-Master!",
+    message: "You outwitted Gollum beneath the Misty Mountains.",
+  },
+  "erebor-keyhole": {
+    title: "Durin's Day Keyhole",
+    message: "The thrush knocks and Erebor's secret side-door yields to the silver key!",
+    tone: "moon",
+  },
+  "cirith-ungol-watchers": {
+    title: "The Two Watchers Passed",
+    message: "With Phial and iron will, the silent sentinels of the cleft are broken.",
+    tone: "gold",
+  },
+};
+
+function usePersistedIdSet<T extends string>(storageKey: string, validIds: ReadonlySet<string>) {
+  const [set, setSet] = useState<Set<T>>(() => loadStoredSet<T>(storageKey, validIds));
+  const ref = useRef(set);
+  ref.current = set;
+
+  const add = useCallback(
+    (id: T): boolean => {
+      const hadAny = ref.current.size > 0;
+      const next = new Set(ref.current);
+      next.add(id);
+      ref.current = next;
+      setSet(next);
+      saveStoredSet(storageKey, next);
+      return hadAny;
+    },
+    [storageKey],
+  );
+
+  const reset = useCallback(() => {
+    const empty = new Set<T>();
+    ref.current = empty;
+    setSet(empty);
+    saveStoredSet(storageKey, empty);
+  }, [storageKey]);
+
+  return { set, ref, add, reset };
+}
+
 export function App() {
   const mainRef = useRef<HTMLElement | null>(null);
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
@@ -226,11 +299,12 @@ export function App() {
     Record<QuestCampaignId, QuestCampaignProgress>
   >(createInitialQuestProgress);
   const [hoveredChoiceId, setHoveredChoiceId] = useState<string | null>(null);
-  const [unlockedEndings, setUnlockedEndings] = useState<Set<string>>(() =>
-    loadStoredSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS),
-  );
-  const unlockedEndingsRef = useRef(unlockedEndings);
-  unlockedEndingsRef.current = unlockedEndings;
+  const {
+    set: unlockedEndings,
+    ref: unlockedEndingsRef,
+    add: addUnlockedEnding,
+    reset: resetUnlockedEndings,
+  } = usePersistedIdSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS);
 
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
   const [selectedBattleId, setSelectedBattleId] = useState(DEFAULT_BATTLE_ID);
@@ -242,11 +316,12 @@ export function App() {
   const [palantirVisionIdx, setPalantirVisionIdx] = useState(0);
 
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
-  const [solvedRiddles, setSolvedRiddles] = useState<Set<RiddlePuzzleId>>(() =>
-    loadStoredSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS),
-  );
-  const solvedRiddlesRef = useRef(solvedRiddles);
-  solvedRiddlesRef.current = solvedRiddles;
+  const {
+    set: solvedRiddles,
+    ref: solvedRiddlesRef,
+    add: addSolvedRiddle,
+    reset: resetSolvedRiddles,
+  } = usePersistedIdSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS);
   const [beaconLitCount, setBeaconLitCount] = useState(0);
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
   const [showSeatOfSeeing, setShowSeatOfSeeing] = useState(false);
@@ -289,6 +364,11 @@ export function App() {
   const shadowWonBattleSet = useMemo(
     () => new Set(journalProgress.shadowBattleWins),
     [journalProgress.shadowBattleWins],
+  );
+  const dividerMeasurement = useMemo(
+    () =>
+      dividersActive && dividerWaypoints.length > 0 ? measureDividerPath(dividerWaypoints) : null,
+    [dividersActive, dividerWaypoints],
   );
 
   const scheduleKeyedTimer = useCallback(
@@ -349,7 +429,7 @@ export function App() {
         );
       }
     },
-    [showToast],
+    [showToast, solvedRiddlesRef, unlockedEndingsRef],
   );
 
   const recordJournalId = useCallback(
@@ -599,32 +679,45 @@ export function App() {
       const parsed = parseHashSelection(window.location.hash);
       syncSelection(parsed);
       if (!parsed) return;
+      if (parsed.kind === "battle") {
+        setSelectedBattleId(parsed.id);
+      } else if (parsed.kind === "location") {
+        recordJournalId("visitedLocations", parsed.id);
+      }
       closeModes("selection");
       flyToSelection(parsed);
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [syncSelection, closeModes, flyToSelection]);
+  }, [syncSelection, closeModes, flyToSelection, recordJournalId]);
 
-  const handleClearWonders = useCallback(() => {
-    beaconControllerRef.current?.stop(false);
-    oathbreakersControllerRef.current?.stop(false);
+  const closeHorns = useCallback(() => {
     if (hornTimerRef.current !== null && typeof window !== "undefined") {
       window.clearTimeout(hornTimerRef.current);
       hornTimerRef.current = null;
     }
-    setShowPalantiri(false);
-    setActivePalantirId(null);
-    setShowSeatOfSeeing(false);
     setShowHorns(false);
     setActiveHornBurst(null);
-    setShowDelvings(false);
-    setSelectedDelving(null);
+  }, []);
+
+  const closeEagles = useCallback(() => {
     setShowEagles(false);
     setEagleCustomMode(false);
     setCustomEagleOrigin(null);
     setActiveEagleFlight(null);
   }, []);
+
+  const handleClearWonders = useCallback(() => {
+    beaconControllerRef.current?.stop(false);
+    oathbreakersControllerRef.current?.stop(false);
+    closeHorns();
+    closeEagles();
+    setShowPalantiri(false);
+    setActivePalantirId(null);
+    setShowSeatOfSeeing(false);
+    setShowDelvings(false);
+    setSelectedDelving(null);
+  }, [closeEagles, closeHorns]);
 
   const handleGoHome = useCallback(() => {
     const hadBottomBar = Boolean(activeRouteId);
@@ -1012,12 +1105,7 @@ export function App() {
       if (nextNode) {
         focusWithRightDrawer(nextNode.coords, 1.52, 540);
         if (nextNode.ending) {
-          const hadAnyEnding = unlockedEndingsRef.current.size > 0;
-          const nextSet = new Set(unlockedEndingsRef.current);
-          nextSet.add(nextNode.ending.id);
-          unlockedEndingsRef.current = nextSet;
-          setUnlockedEndings(nextSet);
-          saveStoredSet(QUEST_ENDINGS_STORAGE_KEY, nextSet);
+          const hadAnyEnding = addUnlockedEnding(nextNode.ending.id);
           showToast(
             `Ending Unlocked: ${nextNode.ending.title}`,
             hadAnyEnding
@@ -1028,7 +1116,7 @@ export function App() {
         }
       }
     },
-    [activeCampaignId, questProgressByCampaign, focusWithRightDrawer, showToast],
+    [activeCampaignId, questProgressByCampaign, focusWithRightDrawer, addUnlockedEnding, showToast],
   );
 
   const handleQuestRewind = useCallback(() => {
@@ -1238,14 +1326,9 @@ export function App() {
       const next: MapLens = mapLens === target ? "parchment" : target;
       setMapLens(next);
       if (next !== "wards") setSelectedRing(null);
-      if (next !== "parchment") recordJournalId("usedLenses", next, false);
-      if (next === "moon") {
-        showToast(
-          "Moon-Letters Revealed",
-          "Crescent moonlight illuminates hidden passes and silver runes across Middle-earth.",
-          "moon",
-        );
-      } else if (next === "ring") {
+      if (next === "parchment") return;
+      recordJournalId("usedLenses", next, false);
+      if (next === "ring") {
         const hobbiton = LOCATION_BY_ID.get("hobbiton")?.coords;
         const vp = getLiveViewport();
         const viewCenterX = (vp.width * 0.5 - camera.x) / camera.scale;
@@ -1265,53 +1348,38 @@ export function App() {
             "crimson",
           );
         }
-      } else if (next === "phial") {
-        showToast(
-          "Phial of Galadriel",
-          "Move your pointer to sweep the starlight of Eärendil over Shadow creatures and hidden shrines.",
-          "moon",
-        );
-      } else if (next === "wards") {
-        showToast(
-          "Rings of Power & Realm-Wards",
-          "Three Elven sanctuaries, Seven Dwarven lords, Nine Ringwraith strongholds, and forging strands from Eregion.",
-          "gold",
-        );
+      } else {
+        showToast(...LENS_TOASTS[next]);
       }
     },
     [camera.scale, camera.x, camera.y, getLiveViewport, mapLens, recordJournalId, showToast, unlockCombo],
   );
 
   const handleToggleSeatOfSeeing = useCallback(() => {
-    setShowSeatOfSeeing((prev) => {
-      const next = !prev;
-      if (next) {
-        focusPoint({ x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y }, 1.05, 520);
-        showToast(
-          "Seat of Seeing (Amon Hen)",
-          "Sweep your pointer around the hilltop stone—gaze east toward Barad-dûr at your peril.",
-          "gold",
-        );
-      }
-      return next;
-    });
-  }, [focusPoint, showToast]);
+    const next = !showSeatOfSeeing;
+    setShowSeatOfSeeing(next);
+    if (next) {
+      focusPoint({ x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y }, 1.05, 520);
+      showToast(
+        "Seat of Seeing (Amon Hen)",
+        "Sweep your pointer around the hilltop stone—gaze east toward Barad-dûr at your peril.",
+        "gold",
+      );
+    }
+  }, [focusPoint, showSeatOfSeeing, showToast]);
 
   const handleToggleHorns = useCallback(() => {
-    setShowHorns((prev) => {
-      const next = !prev;
-      if (next) {
-        showToast(
-          "Great Horns of Middle-earth",
-          "Click any gleaming horn to send concentric shockwaves—and stagger Wraiths with Gondor's horn.",
-          "gold",
-        );
-      } else {
-        setActiveHornBurst(null);
-      }
-      return next;
-    });
-  }, [showToast]);
+    if (showHorns) {
+      closeHorns();
+    } else {
+      setShowHorns(true);
+      showToast(
+        "Great Horns of Middle-earth",
+        "Click any gleaming horn to send concentric shockwaves—and stagger Wraiths with Gondor's horn.",
+        "gold",
+      );
+    }
+  }, [closeHorns, showHorns, showToast]);
 
   const handleSoundHorn = useCallback(
     (horn: GreatHornSpec) => {
@@ -1348,20 +1416,18 @@ export function App() {
   );
 
   const handleToggleDelvings = useCallback(() => {
-    setShowDelvings((prev) => {
-      const next = !prev;
-      if (next) {
-        showToast(
-          "Dwarven Great Delvings & Mithril Roads",
-          "Ancient halls beneath the Blue Mountains, Khazad-dûm, Erebor, and the Iron Hills. Click any gate to inspect.",
-          "gold",
-        );
-      } else {
-        setSelectedDelving(null);
-      }
-      return next;
-    });
-  }, [showToast]);
+    if (showDelvings) {
+      setShowDelvings(false);
+      setSelectedDelving(null);
+    } else {
+      setShowDelvings(true);
+      showToast(
+        "Dwarven Great Delvings & Mithril Roads",
+        "Ancient halls beneath the Blue Mountains, Khazad-dûm, Erebor, and the Iron Hills. Click any gate to inspect.",
+        "gold",
+      );
+    }
+  }, [showDelvings, showToast]);
 
   const handleSelectDelving = useCallback(
     (delving: DwarvenDelving) => {
@@ -1387,56 +1453,47 @@ export function App() {
   );
 
   const handleToggleEagles = useCallback(() => {
-    setShowEagles((prev) => {
-      const next = !prev;
-      if (next) {
-        setDividersActive(false);
-        showToast(
-          "Great Eagles' Flight Relay",
-          "Launch a Windlord flight arc or plot a custom Origin → Destination dispatch in the tray below.",
-          "gold",
-        );
-      } else {
-        setEagleCustomMode(false);
-        setCustomEagleOrigin(null);
-        setActiveEagleFlight(null);
-      }
-      return next;
-    });
-  }, [showToast]);
+    if (showEagles) {
+      closeEagles();
+    } else {
+      setShowEagles(true);
+      setDividersActive(false);
+      showToast(
+        "Great Eagles' Flight Relay",
+        "Launch a Windlord flight arc or plot a custom Origin → Destination dispatch in the tray below.",
+        "gold",
+      );
+    }
+  }, [closeEagles, showEagles, showToast]);
 
   const handleToggleEagleCustomMode = useCallback(() => {
+    const next = !eagleCustomMode;
     setShowEagles(true);
     setDividersActive(false);
     setCustomEagleOrigin(null);
-    setEagleCustomMode((prev) => {
-      const next = !prev;
-      if (next) {
-        showToast(
-          "Custom Eagle Dispatch",
-          "Click any location pin or point for takeoff, then click your destination.",
-          "gold",
-        );
-      }
-      return next;
-    });
-  }, [showToast]);
+    setEagleCustomMode(next);
+    if (next) {
+      showToast(
+        "Custom Eagle Dispatch",
+        "Click any location pin or point for takeoff, then click your destination.",
+        "gold",
+      );
+    }
+  }, [eagleCustomMode, showToast]);
 
   const handleToggleDividers = useCallback(() => {
-    setDividersActive((prev) => {
-      const next = !prev;
-      if (next) {
-        setEagleCustomMode(false);
-        setCustomEagleOrigin(null);
-        showToast(
-          "Cartographer's Brass Dividers",
-          "Click pins or terrain to step off leagues, walking marches, and Shadowfax's gallop.",
-          "gold",
-        );
-      }
-      return next;
-    });
-  }, [showToast]);
+    const next = !dividersActive;
+    setDividersActive(next);
+    if (next) {
+      setEagleCustomMode(false);
+      setCustomEagleOrigin(null);
+      showToast(
+        "Cartographer's Brass Dividers",
+        "Click pins or terrain to step off leagues, walking marches, and Shadowfax's gallop.",
+        "gold",
+      );
+    }
+  }, [dividersActive, showToast]);
 
   const handleSelectRing = useCallback(
     (ring: RingOfPowerNode) => {
@@ -1449,7 +1506,7 @@ export function App() {
   const handleMapCanvasClick = useCallback(
     (pt: Point, label?: string) => {
       if (dividersActive) {
-        setDividerWaypoints((prev) => [...prev, { x: pt.x, y: pt.y }]);
+        setDividerWaypoints((prev) => (prev.length >= 32 ? prev : [...prev, { x: pt.x, y: pt.y }]));
         return;
       }
       if (eagleCustomMode) {
@@ -1564,41 +1621,25 @@ export function App() {
     [unlockCombo],
   );
 
+  const summonDimholtOathbreakers = useCallback(() => {
+    getOathbreakersController().trigger();
+    unlockCombo("dimholt-oathbreakers", true);
+  }, [getOathbreakersController, unlockCombo]);
+
   const handleSolveRiddle = useCallback(
     (id: RiddlePuzzleId) => {
-      const hadAnyRiddle = solvedRiddlesRef.current.size > 0;
-      const next = new Set(solvedRiddlesRef.current);
-      next.add(id);
-      solvedRiddlesRef.current = next;
-      setSolvedRiddles(next);
-      saveStoredSet(RIDDLES_STORAGE_KEY, next);
-      const sealSuffix = hadAnyRiddle ? "" : " · Red Book Seal earned!";
-      if (id === "doors-of-durin") {
-        showToast(
-          "Mellon!",
-          `The West-gate of Khazad-dûm swings open in silver starlight.${sealSuffix}`,
-          "moon",
-        );
-      } else if (id === "riddles-in-the-dark") {
-        showToast("Riddle-Master!", `You outwitted Gollum beneath the Misty Mountains.${sealSuffix}`);
-      } else if (id === "erebor-keyhole") {
-        showToast(
-          "Durin's Day Keyhole",
-          `The thrush knocks and Erebor's secret side-door yields to the silver key!${sealSuffix}`,
-          "moon",
-        );
-      } else if (id === "dimholt-door") {
-        getOathbreakersController().trigger();
-        unlockCombo("dimholt-oathbreakers", true);
-      } else if (id === "cirith-ungol-watchers") {
-        showToast(
-          "The Two Watchers Passed",
-          `With Phial and iron will, the silent sentinels of the cleft are broken.${sealSuffix}`,
-          "gold",
-        );
+      const hadAnyRiddle = addSolvedRiddle(id);
+      if (id === "dimholt-door") {
+        summonDimholtOathbreakers();
+        return;
+      }
+      const spec = RIDDLE_SOLVE_TOASTS[id];
+      if (spec) {
+        const sealSuffix = hadAnyRiddle ? "" : " · Red Book Seal earned!";
+        showToast(spec.title, `${spec.message}${sealSuffix}`, spec.tone);
       }
     },
-    [getOathbreakersController, showToast, unlockCombo],
+    [addSolvedRiddle, showToast, summonDimholtOathbreakers],
   );
 
   const handleToggleBattleTactics = useCallback(
@@ -1749,22 +1790,14 @@ export function App() {
     journalProgressRef.current = empty;
     setJournalProgress(empty);
     saveJournalProgress(empty);
-
-    const emptySet = new Set<string>();
-    unlockedEndingsRef.current = emptySet;
-    setUnlockedEndings(emptySet);
-    saveStoredSet(QUEST_ENDINGS_STORAGE_KEY, emptySet);
-
-    const emptyRiddles = new Set<RiddlePuzzleId>();
-    solvedRiddlesRef.current = emptyRiddles;
-    setSolvedRiddles(emptyRiddles);
-    saveStoredSet(RIDDLES_STORAGE_KEY, emptyRiddles);
+    resetUnlockedEndings();
+    resetSolvedRiddles();
 
     showToast(
       "Red Book Reset",
       "Your Westmarch Stamp Journal has been cleared to blank parchment.",
     );
-  }, [showToast]);
+  }, [resetSolvedRiddles, resetUnlockedEndings, showToast]);
 
   const handleToggleBattle = useCallback(() => {
     if (selection?.kind === "battle") {
@@ -1900,9 +1933,11 @@ export function App() {
       else if (showSeatOfSeeing) setShowSeatOfSeeing(false);
       else if (oathbreakersStage > 0 || oathbreakersControllerRef.current?.isActive()) {
         oathbreakersControllerRef.current?.stop(true);
-      } else if (showHorns) setShowHorns(false);
-      else if (showDelvings) setShowDelvings(false);
-      else if (showEagles) setShowEagles(false);
+      } else if (showHorns) closeHorns();
+      else if (showDelvings) {
+        setShowDelvings(false);
+        setSelectedDelving(null);
+      } else if (showEagles) closeEagles();
       else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
         beaconControllerRef.current?.stop(true);
       } else if (mapLens !== "parchment") setMapLens("parchment");
@@ -1977,7 +2012,7 @@ export function App() {
         onToggleAmbientFx={() => {
           const next = !ambientFx;
           setAmbientFx(next);
-          if (!next) beaconControllerRef.current?.stop(false);
+          if (!next) beaconControllerRef.current?.stop(true);
         }}
         onChangeAtmosphere={handleChangeAtmosphere}
       />
@@ -2015,6 +2050,7 @@ export function App() {
           solvedRiddles={solvedRiddles}
           dividersActive={dividersActive}
           dividerWaypoints={dividerWaypoints}
+          dividerMeasurement={dividerMeasurement}
           showSeatOfSeeing={showSeatOfSeeing}
           oathbreakersStage={oathbreakersStage}
           showHorns={showHorns}
@@ -2054,6 +2090,7 @@ export function App() {
             <MapToolTray
               dividersActive={dividersActive}
               dividerWaypoints={dividerWaypoints}
+              dividerMeasurement={dividerMeasurement}
               onUndoDivider={() => setDividerWaypoints((prev) => prev.slice(0, -1))}
               onClearDividers={() => setDividerWaypoints([])}
               onCloseDividers={() => setDividersActive(false)}
@@ -2064,12 +2101,7 @@ export function App() {
               customEagleOrigin={customEagleOrigin}
               onToggleEagleCustomMode={handleToggleEagleCustomMode}
               onLaunchEagleArc={handleLaunchEagleArc}
-              onCloseEagles={() => {
-                setShowEagles(false);
-                setEagleCustomMode(false);
-                setCustomEagleOrigin(null);
-                setActiveEagleFlight(null);
-              }}
+              onCloseEagles={closeEagles}
               selectedDelving={selectedDelving}
               onCloseDelving={() => setSelectedDelving(null)}
               selectedRing={selectedRing}
@@ -2243,8 +2275,7 @@ export function App() {
           onSolvePuzzle={handleSolveRiddle}
           onSummonOathbreakers={() => {
             setActiveRiddle(null);
-            getOathbreakersController().trigger();
-            unlockCombo("dimholt-oathbreakers", true);
+            summonDimholtOathbreakers();
           }}
           onClose={() => setActiveRiddle(null)}
         />

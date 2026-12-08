@@ -141,20 +141,28 @@ const DEFAULT_SHADOW_ABILITIES: Record<
   },
 };
 
+function applySideOverrides<K extends string, D extends object, E extends object>(
+  keys: readonly [K, K],
+  defaults: Record<K, D>,
+  overrides: Partial<Record<K, Partial<D>>> | undefined,
+  extra: E,
+): Record<K, D & E> {
+  return {
+    [keys[0]]: { ...defaults[keys[0]], ...overrides?.[keys[0]], ...extra },
+    [keys[1]]: { ...defaults[keys[1]], ...overrides?.[keys[1]], ...extra },
+  } as Record<K, D & E>;
+}
+
 export function createInitialAbilities(
   scenario?: BattleScenario,
   playerSide: BattleSide = "free",
 ): Record<BattleAbilityId, BattleAbilityState> {
-  const defaults = playerSide === "shadow" ? DEFAULT_SHADOW_ABILITIES : DEFAULT_ABILITIES;
-  const overrides =
-    playerSide === "shadow" ? scenario?.shadowAbilityOverrides : scenario?.abilityOverrides;
-  const build = (id: BattleAbilityId): BattleAbilityState => ({
-    ...defaults[id],
-    ...overrides?.[id],
-    activeRemainingSec: 0,
-    cooldownRemainingSec: 0,
-  });
-  return { horn: build("horn"), "shield-wall": build("shield-wall") };
+  return applySideOverrides(
+    ["horn", "shield-wall"],
+    playerSide === "shadow" ? DEFAULT_SHADOW_ABILITIES : DEFAULT_ABILITIES,
+    playerSide === "shadow" ? scenario?.shadowAbilityOverrides : scenario?.abilityOverrides,
+    { activeRemainingSec: 0, cooldownRemainingSec: 0 },
+  );
 }
 
 const DEFAULT_POWERS: Record<
@@ -213,15 +221,12 @@ export function createInitialPowers(
   scenario?: BattleScenario,
   playerSide: BattleSide = "free",
 ): Record<BattlePowerId, BattlePowerState> {
-  const defaults = playerSide === "shadow" ? DEFAULT_SHADOW_POWERS : DEFAULT_POWERS;
-  const overrides =
-    playerSide === "shadow" ? scenario?.shadowPowerOverrides : scenario?.powerOverrides;
-  const build = (id: BattlePowerId): BattlePowerState => ({
-    ...defaults[id],
-    ...overrides?.[id],
-    cooldownRemainingSec: 0,
-  });
-  return { "heal-ring": build("heal-ring"), "arrow-volley": build("arrow-volley") };
+  return applySideOverrides(
+    ["heal-ring", "arrow-volley"],
+    playerSide === "shadow" ? DEFAULT_SHADOW_POWERS : DEFAULT_POWERS,
+    playerSide === "shadow" ? scenario?.shadowPowerOverrides : scenario?.powerOverrides,
+    { cooldownRemainingSec: 0 },
+  );
 }
 
 export const PELENNOR_SCENARIO: BattleScenario = {
