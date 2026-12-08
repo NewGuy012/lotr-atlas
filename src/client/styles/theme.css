@@ -2481,6 +2481,30 @@ body.is-resizing-drawer .map-bottom-dock {
   100% { opacity: 0; transform: scale(1.55); }
 }
 
+@keyframes coastRippleBreath {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+@keyframes coastDashDrift {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes lakeRippleBreath {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+@keyframes riverCurrentFlow {
+  to { stroke-dashoffset: -32; }
+}
+
+@keyframes compassIdleSway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  36% { transform: rotate(1.7deg); }
+  70% { transform: rotate(-0.7deg); }
+}
+
 .mount-doom-ember {
   transform-box: fill-box;
   transform-origin: center;
@@ -2507,6 +2531,70 @@ body.is-resizing-drawer .map-bottom-dock {
   transform-box: fill-box;
   transform-origin: center;
   animation: ringRipple 2s ease-out infinite;
+}
+
+.river-current {
+  opacity: 0;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-0 {
+  animation: coastRippleBreath 8.4s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-1 {
+  animation: coastRippleBreath 10.2s ease-in-out -3.1s infinite;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-2 {
+  animation: coastRippleBreath 11.8s ease-in-out -6.2s infinite;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-0.is-dashed {
+  animation: coastRippleBreath 8.4s ease-in-out infinite, coastDashDrift 16s linear infinite;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-1.is-dashed {
+  animation: coastRippleBreath 10.2s ease-in-out -3.1s infinite, coastDashDrift 16s linear infinite;
+}
+
+.map-stage.has-ambient-fx .coast-ripple-2.is-dashed {
+  animation: coastRippleBreath 11.8s ease-in-out -6.2s infinite, coastDashDrift 16s linear infinite;
+}
+
+.map-stage.has-ambient-fx .lake-ripple-0 {
+  animation: lakeRippleBreath 7.6s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .lake-ripple-1 {
+  animation: lakeRippleBreath 9.2s ease-in-out -2.8s infinite;
+}
+
+.map-stage.has-ambient-fx .lake-ripple-2 {
+  animation: lakeRippleBreath 10.6s ease-in-out -5.4s infinite;
+}
+
+.map-stage.has-ambient-fx .river-current {
+  opacity: 0.44;
+  animation: riverCurrentFlow 7.8s linear infinite;
+}
+
+.map-stage.has-ambient-fx .river-phase-0 {
+  animation-duration: 7.4s;
+}
+
+.map-stage.has-ambient-fx .river-phase-1 {
+  animation-duration: 8.6s;
+  animation-delay: -1.9s;
+}
+
+.map-stage.has-ambient-fx .river-phase-2 {
+  animation-duration: 6.9s;
+  animation-delay: -3.7s;
+}
+
+.map-stage.has-ambient-fx .river-phase-3 {
+  animation-duration: 9.2s;
+  animation-delay: -5.6s;
 }
 
 /* ─── Floating Tools Dock ────────────────────────────────────────────────────── */
@@ -3063,6 +3151,15 @@ body.is-resizing-drawer .map-bottom-dock {
   fill: #b9d5f2;
 }
 
+.map-stage.is-moon-lens .coast-ripple {
+  stroke: #638aa6;
+}
+
+.map-stage.is-moon-lens.has-ambient-fx .river-current {
+  stroke: #a8d8ff;
+  opacity: 0.52;
+}
+
 .moon-secret-path {
   filter: drop-shadow(0 0 3px rgba(145, 206, 255, 0.75));
 }
@@ -3396,6 +3493,12 @@ body.is-resizing-drawer .map-bottom-dock {
 @keyframes compassSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(720deg); }
+}
+
+.map-stage.has-ambient-fx .compass-rose:not(.is-spinning) .compass-needle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: compassIdleSway 11.5s ease-in-out infinite;
 }
 
 .compass-rose.is-spinning .compass-needle {
@@ -8045,5 +8148,9 @@ body.is-resizing-drawer .map-bottom-dock {
   .folio-plate-trigger:hover .folio-plate-img,
   .folio-plate-trigger:focus-visible .folio-plate-img {
     transform: none;
+  }
+
+  .map-stage.has-ambient-fx .river-current {
+    opacity: 0;
   }
 }

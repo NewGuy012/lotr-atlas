@@ -1024,6 +1024,25 @@ describe("UI render integrity", () => {
       else expect(html).toContain(`map-atmosphere-layer is-${preset.id}`);
     }
     for (const mote of ATMOSPHERE_MOTES) expectInBounds(mote);
+
+    const { ambientFx: _omitAmbient, ...mapDefaultAmbientProps } = mapBaseProps;
+    const defaultLivingHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, mapDefaultAmbientProps),
+      "has-ambient-fx",
+      "coast-ripple",
+      "lake-ripple",
+      "river-current",
+      "mount-doom-ember",
+    );
+    expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
+    const disabledAmbientHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, { ...mapBaseProps, ambientFx: false }),
+      "coast-ripple",
+      "lake-ripple",
+      "river-current",
+    );
+    expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
+    expect(disabledAmbientHtml).not.toContain("mount-doom-ember");
   });
 });
 

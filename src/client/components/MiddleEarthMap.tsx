@@ -258,6 +258,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             strokeOpacity={idx === 0 ? 0.38 : idx === 1 ? 0.24 : 0.14}
             strokeWidth={idx === 0 ? 1.05 : 0.85}
             strokeDasharray={idx >= 2 ? "6 4" : undefined}
+            className={`coast-ripple coast-ripple-${idx % 3}${idx >= 2 ? " is-dashed" : ""}`}
           />
         ))}
       </g>
@@ -340,7 +341,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         />
       ))}
 
-      {INLAND_LAKES.map((lake) => (
+      {INLAND_LAKES.map((lake, idx) => (
         <g key={lake.name}>
           <path
             d={lake.path}
@@ -356,13 +357,14 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               stroke="#496063"
               strokeOpacity="0.32"
               strokeWidth="0.75"
+              className={`lake-ripple lake-ripple-${idx % 3}`}
             />
           )}
         </g>
       ))}
 
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {RIVER_PATHS.map((river) => (
+        {RIVER_PATHS.map((river, idx) => (
           <g key={river.name}>
             <path
               d={river.path}
@@ -376,6 +378,15 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               strokeWidth={river.width}
               strokeOpacity={river.tributary ? 0.72 : 0.88}
             />
+            {!river.tributary && (
+              <path
+                d={river.path}
+                stroke="#eef6f2"
+                strokeWidth={Math.max(0.8, river.width * 0.42)}
+                strokeDasharray="5 27"
+                className={`river-current river-phase-${idx % 4}`}
+              />
+            )}
           </g>
         ))}
       </g>
@@ -496,7 +507,7 @@ interface MiddleEarthMapProps {
   atmosphere?: MapAtmosphere;
   showBattles: boolean;
   showTopography: boolean;
-  ambientFx: boolean;
+  ambientFx?: boolean;
   activeRoute: JourneyRoute | null;
   routeProgress: number;
   timelineSnapshot: TimelineSnapshot | null;
@@ -561,7 +572,7 @@ export function MiddleEarthMap({
   atmosphere = "clear",
   showBattles,
   showTopography,
-  ambientFx,
+  ambientFx = true,
   activeRoute,
   routeProgress,
   timelineSnapshot,
@@ -880,6 +891,7 @@ export function MiddleEarthMap({
     <div
       className={[
         "map-stage",
+        ambientFx ? "has-ambient-fx" : "",
         isMoon ? "is-moon-lens" : "",
         isRing ? "is-ring-lens" : "",
         isPhial ? "is-phial-lens" : "",
