@@ -229,7 +229,7 @@ function expectCleanMarkup(element: ReactElement, ...snippets: string[]): string
 describe("Third Age lore integrity", () => {
   test("unique IDs and valid map bounds for all entities", () => {
     expect(LOCATIONS.length).toBe(30);
-    expect(CHARACTERS.length).toBe(47);
+    expect(CHARACTERS.length).toBe(48);
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
     expect(BATTLE_BY_ID.size).toBe(BATTLES.length);
@@ -712,6 +712,7 @@ describe("UI render integrity", () => {
     expect(typoSearch.characters.entries.some((e) => e.item.id === "aragorn")).toBe(true);
 
     for (const [query, expectedId] of [
+      ["celeborn", "celeborn"],
       ["eomer", "eomer"],
       ["dain", "dain-ironfoot"],
       ["smeagol", "gollum"],

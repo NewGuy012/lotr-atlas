@@ -21,6 +21,7 @@ import bofurImg from "../assets/illustrations/characters/bofur.jpg";
 import bolgImg from "../assets/illustrations/characters/bolg.jpg";
 import bomburImg from "../assets/illustrations/characters/bombur.jpg";
 import boromirImg from "../assets/illustrations/characters/boromir.jpg";
+import celebornImg from "../assets/illustrations/characters/celeborn.jpg";
 import dainIronfootImg from "../assets/illustrations/characters/dain-ironfoot.jpg";
 import denethorImg from "../assets/illustrations/characters/denethor.jpg";
 import doriImg from "../assets/illustrations/characters/dori.jpg";
@@ -348,6 +349,12 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: galadrielImg,
     alt: "Painterly bookplate portrait of Lady Galadriel in silver-trimmed white robes and floral circlet holding the starlit Phial while wearing Nenya amid golden mallorn trees",
     caption: "Galadriel, Lady of the Golden Wood, bearing Nenya and the starlight of Eärendil.",
+    framing: "portrait",
+  },
+  celeborn: {
+    src: celebornImg,
+    alt: "Painterly bookplate portrait of Lord Celeborn with long silver hair, slender silver circlet, and white leaf-embroidered robes holding an upright Elven sword before Caras Galadhon's lantern-lit mallorn trees",
+    caption: "Celeborn the Wise, Lord of Lothlórien and guardian of the Galadhrim beneath the mallorn boughs.",
     framing: "portrait",
   },
   theoden: {

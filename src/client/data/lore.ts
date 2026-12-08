@@ -836,6 +836,26 @@ export const CHARACTERS: Character[] = [
     battleIds: [],
   },
   {
+    id: "celeborn",
+    name: "Celeborn",
+    title: "Lord of Lothlórien · Lord of the Galadhrim",
+    race: "Elf (Sindar)",
+    faction: "elves",
+    homeLocationId: "lothlorien",
+    eraActive: "First Age – Fourth Age",
+    summary:
+      "Silver-haired Sindarin prince of Doriath and husband of Galadriel, revered as Celeborn the Wise and guardian of the Golden Wood.",
+    secondAgeOrigin:
+      "Kinsman of King Thingol who wedded Galadriel in Beleriand, dwelt in Lindon and Eregion, and led a sally against Sauron's vanguard during the Sack of Eregion before joining Elrond's defense.",
+    thirdAgeRole:
+      "Ruled Caras Galadhon beside Lady Galadriel, sheltered the Fellowship after Moria with counsel and swan-boats along the Anduin, and led the host of Lórien across the river to storm Dol Guldur during the War of the Ring.",
+    aftermath:
+      "After purging Dol Guldur with Galadriel, Celeborn met King Thranduil beneath the healed boughs to divide Eryn Lasgalen and ruled East Lórien before dwelling awhile in Rivendell with Elrond's sons and taking the Last Ship into the West.",
+    quote: "Tell me, where is Gandalf? For I much desire to speak with him.",
+    locationIds: ["lothlorien", "dol-guldur", "woodland-realm", "rivendell", "grey-havens"],
+    battleIds: [],
+  },
+  {
     id: "theoden",
     name: "Théoden",
     title: "King of the Mark · Ednew",
@@ -2201,6 +2221,7 @@ export const ROUTES: JourneyRoute[] = [
       "bilbo",
       "elrond",
       "galadriel",
+      "celeborn",
       "eowyn",
       "faramir",
       "eomer",
