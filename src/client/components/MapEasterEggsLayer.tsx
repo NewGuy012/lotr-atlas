@@ -114,7 +114,6 @@ export function MapEasterEggsLayer({
         {activeEggs.morgul && (
           <g pointerEvents="none">
             <polygon points="-3.5,0 3.5,0 11,-78 -11,-78" fill="url(#morgul-beam-grad)" className="morgul-beam-ray" />
-            <circle r="13" fill="none" stroke="#7affb0" strokeWidth="1.4" className="pin-pulse-ring" />
           </g>
         )}
       </g>
@@ -167,7 +166,6 @@ export function MapEasterEggsLayer({
         {...triggerProps("Stir dragon smoke from the Lonely Mountain", () => onTriggerEgg("dragon"))}
       >
         <circle r="10" fill="transparent" />
-        <circle cx="0" cy="-0.5" r="2.2" fill="#ff9f45" className="dragon-idle-ember" pointerEvents="none" />
         <path d="M -4 3 L 0 -4 L 4 3 Z" fill="#995125" stroke="#3d1e0c" strokeWidth="0.9" />
         {activeEggs.dragon && (
           <g pointerEvents="none">
@@ -196,7 +194,6 @@ export function MapEasterEggsLayer({
         {activeEggs.bruinen && (
           <g pointerEvents="none" className="bruinen-wave-crest">
             <path d="M-10 2 Q-4 -6 2 -1 Q6 -6 11 2" fill="none" stroke="#eef9ff" strokeWidth="2.1" strokeLinecap="round" />
-            <circle r="15" fill="#9de2ff" fillOpacity="0.22" stroke="#d9f5ff" strokeWidth="1.4" className="pin-pulse-ring" />
           </g>
         )}
       </g>
@@ -231,14 +228,12 @@ export function MapEasterEggsLayer({
       >
         <circle r="10" fill="transparent" />
         <ellipse rx="6.5" ry="3.6" fill="#2d4c66" fillOpacity="0.72" stroke="#8abbe6" strokeWidth="0.9" />
-        <path
-          d="M-3.5 -0.4 L-0.8 -1 L0 -3.2 L0.8 -1 L3.5 -0.4 L0.8 0.3 L0 2.5 L-0.8 0.3 Z"
-          fill="#e8f5ff"
-          className="mirrormere-glint"
-          pointerEvents="none"
-        />
         {(activeEggs.mirrormere || isMoon) && (
           <g pointerEvents="none" className="mirrormere-crown">
+            <path
+              d="M-3.5 -0.4 L-0.8 -1 L0 -3.2 L0.8 -1 L3.5 -0.4 L0.8 0.3 L0 2.5 L-0.8 0.3 Z"
+              fill="#e8f5ff"
+            />
             {[-4, -2.6, -1.2, 0, 1.2, 2.6, 4].map((sx, idx) => (
               <circle key={sx} cx={sx} cy={-5 - Math.abs(3 - idx) * 0.7} r="1" fill="#e8f5ff" />
             ))}
@@ -253,13 +248,13 @@ export function MapEasterEggsLayer({
       >
         <circle r="9" fill="transparent" />
         <circle r="2.8" fill="none" stroke="#e6ba4c" strokeWidth="1.2" strokeOpacity={activeEggs.gladden ? 1 : 0.45} className="gladden-ring-core" />
-        <path
-          d="M0 -5.2 L1.1 -1.1 L5.2 0 L1.1 1.1 L0 5.2 L-1.1 1.1 L-5.2 0 L-1.1 -1.1 Z"
-          fill="#fff2b2"
-          className="gladden-star-spark"
-          pointerEvents="none"
-        />
-        {activeEggs.gladden && <circle r="10" fill="none" stroke="#ffe580" strokeWidth="1.4" className="pin-pulse-ring" />}
+        {activeEggs.gladden && (
+          <path
+            d="M0 -5.2 L1.1 -1.1 L5.2 0 L1.1 1.1 L0 5.2 L-1.1 1.1 L-5.2 0 L-1.1 -1.1 Z"
+            fill="#fff2b2"
+            pointerEvents="none"
+          />
+        )}
       </g>
 
       <g
@@ -290,9 +285,6 @@ export function MapEasterEggsLayer({
           strokeWidth="0.8"
           className="rauros-boat-hull"
         />
-        {activeEggs.rauros && (
-          <circle cx="0" cy="4" r="9" fill="#d9f4ff" fillOpacity="0.34" className="pin-pulse-ring" />
-        )}
       </g>
 
       <g
@@ -313,7 +305,6 @@ export function MapEasterEggsLayer({
         {...triggerProps("Bloom the White Tree of Gondor upon the Citadel", () => onTriggerEgg("whiteTree"))}
       >
         <circle r="9" fill="transparent" />
-        <circle cx="0" cy="-2.2" r="3.2" fill="#fff9d6" className="white-tree-sheen" pointerEvents="none" />
         <path d="M0 4 V-2 M0 0 L-3 -3 M0 0 L3 -3" fill="none" stroke="#e9eff7" strokeWidth="1.3" strokeLinecap="round" />
         {activeEggs.whiteTree && (
           <g pointerEvents="none" className="white-tree-petals">
@@ -343,9 +334,6 @@ export function MapEasterEggsLayer({
       >
         <circle r="9" fill="transparent" />
         <circle r="4.2" fill="#7a4c2d" stroke="#e6ba83" strokeWidth="1" />
-        {activeEggs.woses && (
-          <circle r="13" fill="none" stroke="#e69e63" strokeWidth="1.5" className="pin-pulse-ring" />
-        )}
       </g>
 
       <g
@@ -362,9 +350,6 @@ export function MapEasterEggsLayer({
           strokeLinecap="round"
           className="watcher-ripples"
         />
-        {activeEggs.watcher && (
-          <circle r="12" fill="none" stroke="#6aa694" strokeWidth="1.4" className="pin-pulse-ring" />
-        )}
       </g>
 
       <g
@@ -384,11 +369,7 @@ export function MapEasterEggsLayer({
         {...triggerProps("Light a Second Breakfast campfire below Weathertop", () => onTriggerEgg("secondBreakfast"))}
       >
         <circle r="9" fill="transparent" />
-        <circle r="6" fill="#ff9f45" className="campfire-idle-glow" pointerEvents="none" />
         <path d="M0 -4 C2 -1, 3 1, 0 3.5 C-3 1, -2 -1, 0 -4 Z" fill="#ff8f36" stroke="#5e2108" strokeWidth="0.8" className="campfire-flame" />
-        {activeEggs.secondBreakfast && (
-          <circle r="11" fill="#ff9f45" fillOpacity="0.26" className="pin-pulse-ring" />
-        )}
       </g>
 
       <g
@@ -397,8 +378,6 @@ export function MapEasterEggsLayer({
         {...triggerProps("Simmer PO-TA-TOES stew in the woods of Ithilien", () => onTriggerEgg("potatoes"))}
       >
         <circle r="9" fill="transparent" />
-        <circle cx="-1" cy="-3.5" r="1.2" fill="#efe6d6" className="stew-steam s-1" pointerEvents="none" />
-        <circle cx="1.5" cy="-5.2" r="1.4" fill="#efe6d6" className="stew-steam s-2" pointerEvents="none" />
         <path d="M-4 -1 H4 C4 3, 2 4.5, 0 4.5 C-2 4.5, -4 3, -4 -1 Z" fill="#3b3633" stroke="#d9a559" strokeWidth="0.8" />
         {activeEggs.potatoes && (
           <text y="-8" textAnchor="middle" className="egg-float-note">

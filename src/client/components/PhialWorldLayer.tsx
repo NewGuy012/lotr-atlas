@@ -243,7 +243,6 @@ export function PhialWorldLayer({
               stroke="#cde9ff"
               strokeOpacity={lit ? 0.92 : 0.28}
               strokeWidth="1.2"
-              className={lit ? "pin-pulse-ring" : undefined}
             />
             <path
               d="M 0 -5 L 1.4 -1.4 L 5 0 L 1.4 1.4 L 0 5 L -1.4 1.4 L -5 0 L -1.4 -1.4 Z"

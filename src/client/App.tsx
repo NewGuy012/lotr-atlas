@@ -506,6 +506,7 @@ export function App() {
     camera,
     cameraRef,
     cameraGroupRef,
+    subscribeCamera,
     getLiveViewport,
     flyToPoint,
     followPoint,
@@ -2098,6 +2099,7 @@ export function App() {
           svgRef={mapSvgRef}
           cameraGroupRef={cameraGroupRef}
           liveCameraRef={cameraRef}
+          subscribeCamera={subscribeCamera}
           camera={camera}
           selection={selection}
           lens={mapLens}

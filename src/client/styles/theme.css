@@ -331,8 +331,13 @@ input {
   pointer-events: none;
 }
 
-.map-svg[data-interacting="true"] .map-camera-layer * {
-  animation-play-state: paused;
+.map-svg[data-interacting="true"] .route-trail-active,
+.map-svg[data-interacting="true"] .tactic-arrow-flow,
+.map-svg[data-interacting="true"] .palantir-ley-line,
+.map-svg[data-interacting="true"] .oathbreakers-trail,
+.map-svg[data-interacting="true"] .delving-mithril-road,
+.map-svg[data-interacting="true"] .eagle-flight-arc {
+  animation: none;
 }
 
 .map-ambient-canvas {
@@ -2476,337 +2481,13 @@ body.is-resizing-drawer .atlas-toast {
 
 /* ─── Light Cartographic Animations ──────────────────────────────────────────── */
 
-@keyframes emberPulse {
-  0%, 100% { opacity: 0.55; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.12); }
-}
-
-@keyframes beaconTwinkle {
-  0%, 100% { opacity: 0.42; }
-  50% { opacity: 0.98; }
-}
-
-@keyframes mistDrift {
-  0%, 100% { transform: translateX(-8px); }
-  50% { transform: translateX(10px); }
-}
-
 @keyframes routeMarch {
   to { stroke-dashoffset: -36; }
-}
-
-@keyframes ringRipple {
-  0% { opacity: 0.95; transform: scale(0.85); }
-  100% { opacity: 0; transform: scale(1.55); }
-}
-
-@keyframes waterRippleBreath {
-  0%, 100% { opacity: 0.46; }
-  50% { opacity: 1; }
-}
-
-@keyframes coastDashDrift {
-  to { stroke-dashoffset: -20; }
-}
-
-@keyframes riverCurrentFlow {
-  to { stroke-dashoffset: -32; }
-}
-
-@keyframes compassIdleSway {
-  0%, 100% { transform: rotate(-1.4deg); }
-  36% { transform: rotate(1.7deg); }
-  70% { transform: rotate(-0.7deg); }
-}
-
-.mount-doom-ember {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: emberPulse 3.6s ease-in-out infinite;
-}
-
-.beacon-flame {
-  animation: beaconTwinkle 2.8s ease-in-out infinite;
-}
-
-.beacon-delay-1 { animation-delay: 0.45s; }
-.beacon-delay-2 { animation-delay: 0.9s; }
-.beacon-delay-3 { animation-delay: 1.35s; }
-
-.ambient-mist {
-  animation: mistDrift 11s ease-in-out infinite;
 }
 
 .route-trail-active {
   animation: routeMarch 2.2s linear infinite;
 }
-
-.pin-pulse-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ringRipple 2s ease-out infinite;
-}
-
-.river-current {
-  opacity: 0;
-}
-
-.map-stage.has-ambient-fx .coast-ripple {
-  animation: waterRippleBreath var(--ripple-dur, 9s) ease-in-out var(--ripple-delay, 0s) infinite;
-}
-
-.map-stage.has-ambient-fx .coast-ripple.is-dashed {
-  animation:
-    waterRippleBreath var(--ripple-dur, 9s) ease-in-out var(--ripple-delay, 0s) infinite,
-    coastDashDrift 16s linear infinite;
-}
-
-.map-stage.has-ambient-fx .coast-ripple-0 { --ripple-dur: 8.4s; }
-.map-stage.has-ambient-fx .coast-ripple-1 { --ripple-dur: 10.2s; --ripple-delay: -3.1s; }
-.map-stage.has-ambient-fx .coast-ripple-2 { --ripple-dur: 11.8s; --ripple-delay: -6.2s; }
-
-.map-stage.has-ambient-fx .lake-ripple-0 {
-  animation: waterRippleBreath 7.6s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .lake-ripple-1 {
-  animation: waterRippleBreath 9.2s ease-in-out -2.8s infinite;
-}
-
-.map-stage.has-ambient-fx .lake-ripple-2 {
-  animation: waterRippleBreath 10.6s ease-in-out -5.4s infinite;
-}
-
-.map-stage.has-ambient-fx .river-current {
-  opacity: 0.44;
-  animation: riverCurrentFlow 7.8s linear infinite;
-}
-
-.map-stage.has-ambient-fx .river-current.is-tributary-silver,
-.map-stage.has-ambient-fx .river-current.is-tributary-morgul {
-  opacity: 0.28;
-  animation-duration: 11.4s;
-}
-
-.argonath-foam {
-  opacity: 0;
-}
-
-.map-stage.has-ambient-fx .argonath-foam {
-  animation: waterRippleBreath 3.4s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .argonath-foam.foam-2 {
-  animation-delay: -1.7s;
-}
-
-.map-stage.has-ambient-fx .river-phase-0 {
-  animation-duration: 7.4s;
-}
-
-.map-stage.has-ambient-fx .river-phase-1 {
-  animation-duration: 8.6s;
-  animation-delay: -1.9s;
-}
-
-.map-stage.has-ambient-fx .river-phase-2 {
-  animation-duration: 6.9s;
-  animation-delay: -3.7s;
-}
-
-.map-stage.has-ambient-fx .river-phase-3 {
-  animation-duration: 9.2s;
-  animation-delay: -5.6s;
-}
-
-@keyframes ashPlumeDrift {
-  0%, 100% { transform: translateX(-6px) scale(0.96); opacity: 0.11; }
-  50% { transform: translateX(12px) scale(1.06); opacity: 0.22; }
-}
-
-@keyframes cloudWispDrift {
-  0%, 100% { transform: translateX(-12px); opacity: 0.08; }
-  50% { transform: translateX(14px); opacity: 0.19; }
-}
-
-@keyframes hazeDrift {
-  0%, 100% { transform: translate(-8px, 3px); opacity: 0.1; }
-  50% { transform: translate(10px, -3px); opacity: 0.19; }
-}
-
-@keyframes raurosSprayPulse {
-  0%, 100% { transform: scale(0.88); opacity: 0.24; }
-  50% { transform: scale(1.16); opacity: 0.52; }
-}
-
-@keyframes doomEmberRise {
-  0% { transform: translate(0, 2px) scale(0.75); opacity: 0; }
-  25% { opacity: 0.85; }
-  80% { opacity: 0.55; }
-  100% { transform: translate(3px, -15px) scale(1.05); opacity: 0; }
-}
-
-@keyframes orthancSmokeRise {
-  0% { transform: translate(0, 2px) scale(0.72); opacity: 0; }
-  24% { opacity: 0.42; }
-  75% { opacity: 0.28; }
-  100% { transform: translate(6px, -18px) scale(1.75); opacity: 0; }
-}
-
-@keyframes lorienMoteFloat {
-  0%, 100% { transform: translate(0, 2px) scale(0.82); opacity: 0.14; }
-  50% { transform: translate(2.5px, -5px) scale(1.18); opacity: 0.72; }
-}
-
-.ambient-drift,
-.ambient-mote {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.ambient-drift.is-ash-plume {
-  fill: #3b2a22;
-  opacity: 0.15;
-  animation: ashPlumeDrift 14s ease-in-out infinite;
-}
-
-.ambient-drift.is-mountain-wisp {
-  fill: #f6efe0;
-  opacity: 0.13;
-  animation: cloudWispDrift 19s ease-in-out infinite;
-}
-
-.ambient-drift.is-mountain-wisp.phase-1 {
-  animation-duration: 23s;
-  animation-delay: -7.5s;
-}
-
-.ambient-drift.is-mirkwood-haze {
-  fill: #2d3c29;
-  opacity: 0.14;
-  animation: hazeDrift 21s ease-in-out -4.2s infinite;
-}
-
-.ambient-drift.is-rauros-spray {
-  fill: #e6f3f2;
-  opacity: 0.36;
-  animation: raurosSprayPulse 3.8s ease-in-out infinite;
-}
-
-.ambient-mote.is-doom-ember {
-  fill: #ff7c36;
-  opacity: 0.48;
-  animation: doomEmberRise 4.8s ease-out infinite;
-}
-
-.ambient-mote.is-doom-ember.phase-1,
-.ambient-mote.is-doom-ember.phase-3 {
-  fill: #ffd166;
-}
-
-.ambient-mote.is-doom-ember.phase-1 { animation-duration: 5.4s; animation-delay: -1.3s; }
-.ambient-mote.is-doom-ember.phase-2 { animation-duration: 5.9s; animation-delay: -2.7s; }
-.ambient-mote.is-doom-ember.phase-3 { animation-duration: 5.1s; animation-delay: -3.9s; }
-
-.ambient-mote.is-orthanc-smoke {
-  fill: #4f443d;
-  opacity: 0.28;
-  animation: orthancSmokeRise 6.4s ease-out infinite;
-}
-
-.ambient-mote.is-orthanc-smoke.phase-1 { animation-delay: -2.1s; }
-.ambient-mote.is-orthanc-smoke.phase-2 { animation-delay: -4.2s; }
-
-.ambient-mote.is-lorien-mote {
-  fill: #f5d367;
-  opacity: 0.44;
-  animation: lorienMoteFloat 5.8s ease-in-out infinite;
-}
-
-.ambient-mote.is-lorien-mote.phase-1 { animation-duration: 6.6s; animation-delay: -1.5s; }
-.ambient-mote.is-lorien-mote.phase-2 { animation-duration: 7.4s; animation-delay: -3.2s; }
-.ambient-mote.is-lorien-mote.phase-3 { animation-duration: 6.2s; animation-delay: -4.6s; }
-
-@keyframes rareSparkGlint {
-  0%, 74%, 100% { opacity: 0; transform: scale(0.75); }
-  84% { opacity: 0.92; transform: scale(1.15); }
-  92% { opacity: 0.45; transform: scale(0.95); }
-}
-
-@keyframes seaWaveGlint {
-  0%, 66%, 100% { opacity: 0; transform: translateX(-2px); }
-  80% { opacity: 0.48; transform: translateX(1px); }
-  90% { opacity: 0.18; transform: translateX(3px); }
-}
-
-.ambient-drift.is-shadow-wisp {
-  fill: #322436;
-  opacity: 0.15;
-  animation: hazeDrift 17s ease-in-out -3.1s infinite;
-}
-
-.ambient-drift.is-barrow-fog {
-  fill: #cdd6cc;
-  opacity: 0.14;
-  animation: cloudWispDrift 18s ease-in-out -5.4s infinite;
-}
-
-.ambient-drift.is-frost-drift {
-  fill: #e8f1f8;
-  opacity: 0.16;
-  animation: cloudWispDrift 21s ease-in-out -2.8s infinite;
-}
-
-.ambient-drift.is-desert-haze {
-  fill: #f0cf84;
-  opacity: 0.12;
-  animation: hazeDrift 22s ease-in-out -6.2s infinite;
-}
-
-.ambient-mote.is-barad-ember {
-  fill: #ff5124;
-  opacity: 0.52;
-  animation: doomEmberRise 5.3s ease-out infinite;
-}
-
-.ambient-mote.is-barad-ember.phase-2 { animation-duration: 6.1s; animation-delay: -2.4s; }
-
-.ambient-mote.is-rivendell-mist {
-  fill: #d6ecff;
-  opacity: 0.42;
-  animation: lorienMoteFloat 6.7s ease-in-out infinite;
-}
-
-.ambient-mote.is-rivendell-mist.phase-1 { animation-duration: 7.3s; animation-delay: -2.1s; }
-.ambient-mote.is-rivendell-mist.phase-3 { animation-duration: 6.1s; animation-delay: -4.4s; }
-
-.ambient-mote.is-frost-glint {
-  fill: #f2f9ff;
-  opacity: 0;
-  animation: rareSparkGlint 10.6s ease-in-out infinite;
-}
-
-.ambient-mote.is-frost-glint.phase-2 { animation-duration: 12.2s; animation-delay: -4.1s; }
-.ambient-mote.is-frost-glint.phase-3 { animation-duration: 9.8s; animation-delay: -7.2s; }
-
-.ambient-mote.is-laketown-lantern {
-  fill: #ffd87a;
-  opacity: 0.55;
-  animation: beaconTwinkle 3.3s ease-in-out infinite;
-}
-
-.ambient-mote.is-laketown-lantern.phase-2 { animation-duration: 4.1s; animation-delay: -1.6s; }
-
-.ambient-sea-glint {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: seaWaveGlint 11.4s ease-in-out infinite;
-}
-
-.ambient-sea-glint.phase-1 { animation-duration: 12.8s; animation-delay: -3.2s; }
-.ambient-sea-glint.phase-2 { animation-duration: 10.3s; animation-delay: -6.4s; }
-.ambient-sea-glint.phase-3 { animation-duration: 13.7s; animation-delay: -9.1s; }
 
 /* ─── Header Tools Dock ─────────────────────────────────────────────────────── */
 
@@ -3323,27 +3004,6 @@ body.is-resizing-drawer .atlas-toast {
   stroke: #638aa6;
 }
 
-.map-stage.is-moon-lens.has-ambient-fx .river-current {
-  stroke: #a8d8ff;
-  opacity: 0.52;
-}
-
-.map-stage.is-moon-lens .ambient-drift.is-mountain-wisp {
-  fill: #a4c8ec;
-}
-
-.map-stage.is-moon-lens .ambient-drift.is-mirkwood-haze {
-  fill: #1b2f3d;
-}
-
-.map-stage.is-moon-lens .ambient-mote.is-orthanc-smoke {
-  fill: #6a7d96;
-}
-
-.moon-secret-path {
-  filter: drop-shadow(0 0 3px rgba(145, 206, 255, 0.75));
-}
-
 .moon-secret-label,
 .moon-inscription-text {
   font-family: var(--font-body);
@@ -3359,19 +3019,6 @@ body.is-resizing-drawer .atlas-toast {
   font-size: 8.6px;
   fill: #98ccff;
 }
-
-@keyframes starTwinkle {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.98; }
-}
-
-.moon-star {
-  animation: starTwinkle 3.4s ease-in-out infinite;
-}
-
-.star-delay-1 { animation-delay: 0.8s; }
-.star-delay-2 { animation-delay: 1.6s; }
-.star-delay-3 { animation-delay: 2.4s; }
 
 .map-stage.is-ring-lens .cartography-glyphs {
   opacity: 0.48;
@@ -3641,7 +3288,7 @@ body.is-resizing-drawer .atlas-toast {
   50% { opacity: 1; transform: scale(1.1); }
 }
 
-.eye-corona-pulse {
+.palantir-orb-svg .eye-corona-pulse {
   transform-box: fill-box;
   transform-origin: center;
   animation: eyePulse 2.4s ease-in-out infinite;
@@ -3664,17 +3311,6 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: translate(-96px, -16px); opacity: 0; }
 }
 
-@keyframes shipIdleBob {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-1.4px) rotate(1.8deg); }
-}
-
-.map-stage.has-ambient-fx .white-ship:not(.is-sailing) .white-ship-hull {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: shipIdleBob 4.6s ease-in-out infinite;
-}
-
 .white-ship.is-sailing .white-ship-hull {
   animation: shipVoyage 3.7s ease-in forwards;
 }
@@ -3685,24 +3321,9 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: translateY(-22px) scale(1.7); opacity: 0; }
 }
 
-@keyframes smokeIdleWisp {
-  0% { transform: translateY(1.5px) scale(0.84); opacity: 0.14; }
-  45% { transform: translateY(-4px) scale(1.06); opacity: 0.46; }
-  100% { transform: translateY(-9px) scale(1.25); opacity: 0.08; }
-}
-
 .bag-end-smoke .smoke-ring {
   opacity: 0.42;
 }
-
-.map-stage.has-ambient-fx .bag-end-smoke:not(.is-puffing) .smoke-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: smokeIdleWisp 5.4s ease-out infinite;
-}
-
-.map-stage.has-ambient-fx .bag-end-smoke:not(.is-puffing) .ring-2 { animation-delay: -1.8s; }
-.map-stage.has-ambient-fx .bag-end-smoke:not(.is-puffing) .ring-3 { animation-delay: -3.6s; }
 
 .bag-end-smoke.is-puffing .smoke-ring {
   transform-box: fill-box;
@@ -3719,17 +3340,6 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: translate(185px, 24px) scale(0.9); opacity: 0; }
 }
 
-@keyframes eagleIdleCircle {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(3.5px, -2px); }
-  50% { transform: translate(1px, -4px); }
-  75% { transform: translate(-3px, -1.5px); }
-}
-
-.map-stage.has-ambient-fx .eagles-eyrie:not(.is-soaring) .eagle-pair {
-  animation: eagleIdleCircle 10.6s ease-in-out infinite;
-}
-
 .eagles-eyrie.is-soaring .eagle-pair {
   animation: eagleFlight 3.1s ease-in-out forwards;
 }
@@ -3739,27 +3349,10 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: rotate(720deg); }
 }
 
-.map-stage.has-ambient-fx .compass-rose:not(.is-spinning) .compass-needle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: compassIdleSway 11.5s ease-in-out infinite;
-}
-
 .compass-rose.is-spinning .compass-needle {
   transform-box: fill-box;
   transform-origin: center;
   animation: compassSpin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.compass-ruby-glint {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.map-stage.has-ambient-fx .compass-rose:not(.is-spinning) .compass-ruby-glint {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rareSparkGlint 14.8s ease-in-out -3.5s infinite;
 }
 
 @keyframes volcanoTremor {
@@ -3779,17 +3372,6 @@ body.is-resizing-drawer .atlas-toast {
   25% { opacity: 0.96; transform: scaleY(1); }
   80% { opacity: 0.85; transform: scaleY(1.06); }
   100% { opacity: 0; transform: scaleY(0.4); }
-}
-
-@keyframes morgulIdlePulse {
-  0%, 100% { opacity: 0.56; transform: scale(0.94); }
-  50% { opacity: 0.98; transform: scale(1.07); }
-}
-
-.map-stage.has-ambient-fx .morgul-crystal:not(.is-beaming) .morgul-crystal-core {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: morgulIdlePulse 4.5s ease-in-out infinite;
 }
 
 .morgul-beam-ray {
@@ -3842,16 +3424,6 @@ body.is-resizing-drawer .atlas-toast {
 .dragon-smoke-curl.curl-2 { animation-delay: 0.28s; }
 .dragon-smoke-curl.curl-3 { animation-delay: 0.56s; }
 
-@keyframes runeIdleBreath {
-  0%, 100% { opacity: 0.65; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-@keyframes watcherEyesBlink {
-  0%, 84%, 92%, 100% { transform: scaleY(1); opacity: 0.92; }
-  88% { transform: scaleY(0.18); opacity: 0.45; }
-}
-
 .secret-rune-pin {
   opacity: 0.72;
   transition: opacity 0.2s ease;
@@ -3861,22 +3433,6 @@ body.is-resizing-drawer .atlas-toast {
 .secret-rune-pin.is-moon-bright,
 .secret-rune-pin.is-solved {
   opacity: 1;
-}
-
-.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-glyph {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: runeIdleBreath 6.4s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-1 { animation-delay: -1.6s; }
-.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-2 { animation-delay: -3.2s; }
-.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-3 { animation-delay: -4.8s; }
-
-.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .watcher-eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: watcherEyesBlink 8.3s ease-in-out -2.4s infinite;
 }
 
 /* ─── Phial, Rings & Wards, Map Wonders, Dividers & New Easter Eggs ─────────── */
@@ -3972,59 +3528,10 @@ body.is-resizing-drawer .atlas-toast {
   50% { opacity: 1; transform: scale(1.3); }
 }
 
-@keyframes marshIdleFlicker {
-  0%, 100% { opacity: 0.35; transform: scale(0.88); }
-  45% { opacity: 1; transform: scale(1.14); }
-  72% { opacity: 0.58; transform: scale(0.96); }
-}
-
-.map-stage.has-ambient-fx .marshes-lights:not(.is-glowing) .marsh-candle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: marshIdleFlicker 3.7s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .marshes-lights:not(.is-glowing) .marsh-candle.c-2 {
-  animation-duration: 4.3s;
-  animation-delay: -1.4s;
-}
-
-.map-stage.has-ambient-fx .marshes-lights:not(.is-glowing) .marsh-candle.c-3 {
-  animation-duration: 3.3s;
-  animation-delay: -2.6s;
-}
-
 .marshes-lights.is-glowing .marsh-candle {
   transform-box: fill-box;
   transform-origin: center;
   animation: candleFlicker 1.1s ease-in-out infinite;
-}
-
-@keyframes gladdenRareGlint {
-  0%, 76%, 96%, 100% { opacity: 0; transform: scale(0.35) rotate(0deg); }
-  84% { opacity: 0.95; transform: scale(1.08) rotate(26deg); }
-  89% { opacity: 0.55; transform: scale(0.72) rotate(40deg); }
-}
-
-@keyframes gladdenRingIdle {
-  0%, 76%, 96%, 100% { opacity: 0.72; transform: scale(1); }
-  84% { opacity: 1; transform: scale(1.16); }
-}
-
-.gladden-star-spark {
-  opacity: 0;
-}
-
-.map-stage.has-ambient-fx .gladden-glint:not(.is-glinting) .gladden-star-spark {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gladdenRareGlint 11.5s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .gladden-glint:not(.is-glinting) .gladden-ring-core {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gladdenRingIdle 11.5s ease-in-out infinite;
 }
 
 @keyframes blackArrowStreak {
@@ -4051,12 +3558,6 @@ body.is-resizing-drawer .atlas-toast {
   50% { opacity: 0.96; transform: scaleX(1.08); }
 }
 
-.map-stage.has-ambient-fx .forochel-aurora:not(.is-shimmering) .aurora-idle-arc {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: auroraShimmer 6.8s ease-in-out infinite;
-}
-
 .aurora-ribbon {
   transform-box: fill-box;
   transform-origin: center;
@@ -4066,16 +3567,6 @@ body.is-resizing-drawer .atlas-toast {
 @keyframes crebainFlight {
   0% { transform: translate(0, 0); opacity: 1; }
   100% { transform: translate(56px, -38px); opacity: 0; }
-}
-
-@keyframes crebainIdleWheel {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(-3px, -2px); }
-  65% { transform: translate(2.8px, -3.2px); }
-}
-
-.map-stage.has-ambient-fx .dunland-crebain:not(.is-wheeling) .crebain-flock {
-  animation: crebainIdleWheel 8.9s ease-in-out -3.1s infinite;
 }
 
 .dunland-crebain.is-wheeling .crebain-flock {
@@ -4088,124 +3579,10 @@ body.is-resizing-drawer .atlas-toast {
   75% { transform: scale(0.98, 1.02) rotate(-0.8deg); }
 }
 
-@keyframes campfireGlowPulse {
-  0%, 100% { opacity: 0.14; transform: scale(0.9); }
-  50% { opacity: 0.3; transform: scale(1.12); }
-}
-
-.campfire-idle-glow {
-  opacity: 0;
-}
-
-.map-stage.has-ambient-fx .weathertop-campfire .campfire-flame {
+.weathertop-campfire.is-lit .campfire-flame {
   transform-box: fill-box;
   transform-origin: 50% 88%;
-  animation: campfireFlicker 1.7s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .weathertop-campfire .campfire-idle-glow {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: campfireGlowPulse 2.3s ease-in-out infinite;
-}
-
-@keyframes boughIdleSway {
-  0%, 100% { transform: rotate(-2.5deg); }
-  50% { transform: rotate(3deg); }
-}
-
-@keyframes barrelIdleBob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-0.9px) rotate(2.2deg); }
-}
-
-@keyframes boatIdleRock {
-  0%, 100% { transform: translateY(0) rotate(-1.8deg); }
-  50% { transform: translateY(-0.8px) rotate(2deg); }
-}
-
-@keyframes watcherIdleStir {
-  0%, 72%, 100% { transform: scaleY(1); opacity: 0.72; }
-  84% { transform: scaleY(1.22); opacity: 1; }
-  92% { transform: scaleY(0.92); opacity: 0.8; }
-}
-
-@keyframes stewSteamRise {
-  0% { transform: translateY(1px) scale(0.75); opacity: 0; }
-  30% { opacity: 0.56; }
-  100% { transform: translateY(-5.5px) scale(1.25); opacity: 0; }
-}
-
-.dragon-idle-ember,
-.mirrormere-glint,
-.white-tree-sheen,
-.stew-steam {
-  opacity: 0;
-}
-
-.map-stage.has-ambient-fx .lothlorien-bough:not(.is-drifting) .mallorn-bough-sway {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: boughIdleSway 8.2s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .isengard-sluice:not(.is-flooding) .water-egg-crest {
-  animation: waterRippleBreath 4.4s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .bruinen-ford:not(.is-surging) .water-egg-crest {
-  animation: waterRippleBreath 3.8s ease-in-out -1.6s infinite;
-}
-
-.map-stage.has-ambient-fx .erebor-dragon-gate:not(.is-smoking) .dragon-idle-ember {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rareSparkGlint 13.7s ease-in-out -4.2s infinite;
-}
-
-.map-stage.has-ambient-fx .barrel-riders:not(.is-bobbing) .barrel-item {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: barrelIdleBob 3.9s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .barrel-riders:not(.is-bobbing) .barrel-item.b-2 {
-  animation-duration: 4.5s;
-  animation-delay: -1.9s;
-}
-
-.map-stage.has-ambient-fx .mirrormere-tarn:not(.is-glimmering) .mirrormere-glint {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rareSparkGlint 10.8s ease-in-out -5.1s infinite;
-}
-
-.map-stage.has-ambient-fx .rauros-boat:not(.is-drifting) .rauros-boat-hull {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: boatIdleRock 4.9s ease-in-out infinite;
-}
-
-.map-stage.has-ambient-fx .white-tree-egg:not(.is-blooming) .white-tree-sheen {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rareSparkGlint 11.2s ease-in-out -2.7s infinite;
-}
-
-.map-stage.has-ambient-fx .moria-watcher:not(.is-stirring) .watcher-ripples {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: watcherIdleStir 10.4s ease-in-out -3.8s infinite;
-}
-
-.map-stage.has-ambient-fx .ithilien-stew:not(.is-simmering) .stew-steam {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: stewSteamRise 4.6s ease-out infinite;
-}
-
-.map-stage.has-ambient-fx .ithilien-stew:not(.is-simmering) .stew-steam.s-2 {
-  animation-delay: -2.3s;
+  animation: campfireFlicker 1.1s ease-in-out infinite;
 }
 
 /* ─── Floating Cartographic Tool Tray ────────────────────────────────────────── */
@@ -8623,19 +8000,5 @@ body.is-resizing-drawer .atlas-toast {
   .folio-plate-trigger:hover .folio-plate-img,
   .folio-plate-trigger:focus-visible .folio-plate-img {
     transform: none;
-  }
-
-  .map-stage.has-ambient-fx .river-current,
-  .map-stage.has-ambient-fx .gladden-star-spark,
-  .map-stage.has-ambient-fx .campfire-idle-glow,
-  .map-stage.has-ambient-fx .ambient-mote,
-  .map-stage.has-ambient-fx .ambient-sea-glint,
-  .map-stage.has-ambient-fx .argonath-foam,
-  .map-stage.has-ambient-fx .compass-ruby-glint,
-  .map-stage.has-ambient-fx .dragon-idle-ember,
-  .map-stage.has-ambient-fx .mirrormere-glint,
-  .map-stage.has-ambient-fx .white-tree-sheen,
-  .map-stage.has-ambient-fx .stew-steam {
-    opacity: 0;
   }
 }

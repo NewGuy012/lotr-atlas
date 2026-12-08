@@ -209,7 +209,6 @@ export function WraithWorldLayer({
             strokeOpacity={0.42 + Math.min(0.42, threat.closeCount * 0.07)}
             strokeWidth="1.35"
             strokeDasharray="4 3"
-            className="pin-pulse-ring"
           />
         </g>
       )}
@@ -231,7 +230,6 @@ export function WraithWorldLayer({
               stroke={isNear ? "#ff683b" : "#df3f28"}
               strokeOpacity={0.6 + wraith.proximity * 0.4}
               strokeWidth={1.15 + wraith.proximity * 0.45}
-              className="pin-pulse-ring"
             />
             <g transform={`rotate(${wraith.headingDeg.toFixed(1)})`}>
               <path
@@ -262,7 +260,6 @@ export function WraithWorldLayer({
 
       {/* The Lidless Eye of Sauron atop Barad-dûr tracking the cursor */}
       <g transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}>
-        <circle r="24" fill="url(#eye-corona)" className="eye-corona-pulse" />
         <path
           d="M -14 0 C -7 -9, 7 -9, 14 0 C 7 9, -7 9, -14 0 Z"
           fill="#ff922b"

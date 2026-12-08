@@ -119,7 +119,6 @@ export function RingsOfPowerLayer({
             className={`ward-ring-pin ${selected ? "is-selected" : ""}`}
             {...triggerProps(`${ring.name} (${ring.bearer})`, () => onSelectRing?.(ring))}
           >
-            {selected && <circle r="15" fill="none" stroke={rim} strokeWidth="1.8" className="pin-pulse-ring" />}
             <circle r="9.5" fill={fill} stroke={rim} strokeWidth={selected ? 2.1 : 1.5} />
             <circle r="4.5" fill="none" stroke={rim} strokeWidth="1.9" />
             {ringLabel && (

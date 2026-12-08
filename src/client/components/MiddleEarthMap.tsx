@@ -4,6 +4,7 @@ import {
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
   DEAD_MARSHES_POINTS,
+  EASTER_EGG_COORDS,
   FOREST_TREES,
   FOREST_ZONES,
   INLAND_LAKES,
@@ -17,7 +18,6 @@ import {
   MOUNTAIN_GLYPHS,
   REGION_LABELS,
   RIVER_PATHS,
-  STARFIELD_POINTS,
 } from "../data/geography.ts";
 import {
   BIOME_WASHES,
@@ -28,14 +28,15 @@ import {
   TERRAIN_TEXTURES,
   WETLAND_CLUSTERS,
 } from "../data/topography.ts";
-import {
-  AMBIENT_DRIFT_LAYERS,
-  AMBIENT_REGIONAL_MOTES,
-  AMBIENT_SEA_GLINTS,
-  ATMOSPHERE_MOTES,
-} from "../data/atmosphere.ts";
+import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
+import {
+  DELVING_BY_ID,
+  GREAT_HORNS,
+  OATHBREAKERS_STATIONS,
+  RINGS_OF_POWER,
+} from "../data/mapWonders.ts";
 import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
@@ -67,7 +68,8 @@ import {
   getBattlePinOffset,
   resolveMapLabelLayout,
 } from "../lib/mapLabels.ts";
-import { PHIAL_DEFAULT_TARGET } from "../lib/phialLantern.ts";
+import { PHIAL_DEFAULT_TARGET, PHIAL_LANTERN_RADIUS, getIlluminatedShrines } from "../lib/phialLantern.ts";
+import type { MapAmbientScene, MapPulseRing } from "../lib/mapAmbientRenderer.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
 import { DEFAULT_SEAT_TARGET, type SeatTrayState, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
@@ -79,6 +81,7 @@ import {
   LocationGlyph,
   TimelineMarkerBadge,
 } from "./Heraldry.tsx";
+import { MapAmbientCanvas } from "./MapAmbientCanvas.tsx";
 import { MapEasterEggsLayer } from "./MapEasterEggsLayer.tsx";
 import { MapWondersLayer } from "./MapWondersLayer.tsx";
 import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
@@ -88,6 +91,19 @@ import { type WraithKnockbackSignal, WraithWorldLayer } from "./WraithWorldLayer
 const BARAD_DUR_COORDS = LOCATION_BY_ID.get("barad-dur")!.coords;
 const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
 const EYE_ORIGIN: Point = { x: BARAD_DUR_COORDS.x, y: BARAD_DUR_COORDS.y - 20 };
+
+const HORN_PULSE_COLORS: Record<GreatHornSpec["tone"], string> = {
+  gold: "#f2c45e",
+  silver: "#cde8ff",
+  shire: "#9de07c",
+};
+
+const RING_PULSE_COLORS: Record<RingOfPowerNode["kind"], string> = {
+  three: "#b4e0ff",
+  seven: "#f5be6b",
+  nine: "#ff7a61",
+  one: "#ffe778",
+};
 
 interface PartyTokenPlacement {
   x: number;
@@ -236,7 +252,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             key={idx}
             d={d}
             stroke="#4d6266"
-            strokeOpacity={idx === 0 ? 0.38 : idx === 1 ? 0.24 : 0.14}
+            strokeOpacity={idx === 0 ? 0.2 : idx === 1 ? 0.14 : 0.08}
             strokeWidth={idx === 0 ? 1.05 : 0.85}
             strokeDasharray={idx >= 2 ? "6 4" : undefined}
             className={`coast-ripple coast-ripple-${idx % 3}${idx >= 2 ? " is-dashed" : ""}`}
@@ -359,7 +375,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               d={lake.ripplePath}
               fill="none"
               stroke={isRing ? "#595c68" : "#496063"}
-              strokeOpacity="0.32"
+              strokeOpacity="0.18"
               strokeWidth="0.75"
               className={`lake-ripple lake-ripple-${idx % 3}`}
             />
@@ -368,7 +384,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
       ))}
 
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {RIVER_PATHS.map((river, idx) => (
+        {RIVER_PATHS.map((river) => (
           <g key={river.name}>
             <path
               d={river.path}
@@ -382,23 +398,6 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               strokeWidth={river.width}
               strokeOpacity={river.tributary ? 0.72 : 0.88}
             />
-            {(!river.tributary || river.ambientCurrent) && (
-              <path
-                d={river.path}
-                stroke={
-                  isRing
-                    ? "#dcd7e4"
-                    : river.ambientCurrent === "morgul"
-                      ? "#a8f0c3"
-                      : "#eef6f2"
-                }
-                strokeWidth={Math.max(0.75, river.width * 0.42)}
-                strokeDasharray="5 27"
-                className={`river-current river-phase-${idx % 4}${
-                  river.ambientCurrent ? ` is-tributary-${river.ambientCurrent}` : ""
-                }`}
-              />
-            )}
           </g>
         ))}
       </g>
@@ -526,6 +525,7 @@ interface MiddleEarthMapProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
   cameraGroupRef?: React.RefObject<SVGGElement | null>;
   liveCameraRef?: React.RefObject<CameraState>;
+  subscribeCamera?: (listener: (cam: CameraState) => void) => () => void;
   camera: CameraState;
   selection: Selection;
   lens: MapLens;
@@ -593,6 +593,7 @@ export function MiddleEarthMap({
   svgRef,
   cameraGroupRef,
   liveCameraRef,
+  subscribeCamera,
   camera,
   selection,
   lens,
@@ -869,7 +870,7 @@ export function MiddleEarthMap({
 
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };
-    if (trackCursor) {
+    if (trackCursor && svgRef.current?.getAttribute("data-interacting") !== "true") {
       const mapped = clientToMapPoint(clientX, clientY, liveCameraRef?.current ?? camera);
       if (mapped) {
         setCursorMapPt(mapped);
@@ -909,6 +910,289 @@ export function MiddleEarthMap({
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
   const isMeasuring = dividersActive || eagleCustomMode;
   const renderCam = liveCameraRef?.current ?? camera;
+
+  const ambientScene = useMemo<MapAmbientScene>(() => {
+    const pulses: MapPulseRing[] = [];
+    for (let idx = 0; idx < Math.min(effectiveLitBeacons, BEACON_STATIONS.length); idx++) {
+      const pt = BEACON_STATIONS[idx]!;
+      pulses.push({ x: pt.x, y: pt.y, r: 13, color: "#ffcf54", strokeWidth: 1.6 });
+    }
+    if (timelineSnapshot) {
+      for (const flare of timelineSnapshot.battleFlares) {
+        pulses.push({
+          x: flare.coords.x,
+          y: flare.coords.y,
+          r: 14 + flare.intensity * 18,
+          color: "#ff6c37",
+          strokeWidth: 2,
+          fill: "#d93829",
+          fillOpacity: 0.2 * flare.intensity,
+          scale: pinScale,
+        });
+      }
+      timelineSnapshot.parties.forEach((party, idx) => {
+        if (focusParty !== party.id && party.status !== "fallen") return;
+        const placement = timelinePlacements[idx] ?? party.point;
+        pulses.push({
+          x: placement.x,
+          y: placement.y,
+          r: 14.5,
+          color: party.status === "fallen" ? "#c2e0ff" : "#f7d46c",
+          strokeWidth: 1.8,
+          scale: pinScale,
+        });
+      });
+    }
+    if (questOverlay) {
+      for (const { choice, x, y } of availableQuestChoices) {
+        pulses.push({
+          x,
+          y,
+          r: questOverlay.hoveredChoiceId === choice.id ? 15 : 12,
+          color: "#f8d26a",
+          strokeWidth: 1.6,
+          scale: pinScale,
+        });
+      }
+      pulses.push({
+        x: questOverlay.currentNode.coords.x,
+        y: questOverlay.currentNode.coords.y,
+        r: 15,
+        color: "#ffd86e",
+        strokeWidth: 2,
+        scale: pinScale,
+      });
+    }
+    if (activeRoute && traveler) {
+      pulses.push({
+        x: traveler.point.x,
+        y: traveler.point.y,
+        r: 16,
+        color: activeRoute.color,
+        strokeWidth: 1.8,
+        scale: pinScale,
+      });
+    }
+    const selectedLocIds = new Set<string>();
+    if (selection?.kind === "location") selectedLocIds.add(selection.id);
+    if (activeRouteLocationId) selectedLocIds.add(activeRouteLocationId);
+    if (questOverlay?.currentNode.locationId) {
+      selectedLocIds.add(questOverlay.currentNode.locationId);
+    }
+    for (const locId of selectedLocIds) {
+      const loc = LOCATION_BY_ID.get(locId);
+      if (loc) {
+        pulses.push({
+          x: loc.coords.x,
+          y: loc.coords.y,
+          r: 17,
+          color: "#b5831d",
+          strokeWidth: 2,
+          scale: pinScale,
+        });
+      }
+    }
+    if (showBattles && selection?.kind === "battle") {
+      const battle = BATTLES.find((b) => b.id === selection.id);
+      if (battle) {
+        const pinOff = getBattlePinOffset(battle.id);
+        pulses.push({
+          x: battle.coords.x + pinOff.x * pinScale,
+          y: battle.coords.y + pinOff.y * pinScale,
+          r: 14,
+          color: "#9e2a22",
+          strokeWidth: 2,
+          scale: pinScale * 0.9,
+        });
+      }
+    }
+    if (showPalantiri) {
+      for (const stone of PALANTIRI) {
+        const isActive = activePalantirId === stone.id;
+        pulses.push({
+          x: stone.coords.x,
+          y: stone.coords.y,
+          r: isActive ? 15 : 12.5,
+          color: isActive ? "#ffe187" : stone.perilous ? "#ff8454" : "#b6d2ff",
+          strokeWidth: 1.4,
+          scale: pinScale,
+        });
+      }
+    }
+    if (oathbreakersStage > 0) {
+      for (let i = 0; i < Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length); i++) {
+        const station = OATHBREAKERS_STATIONS[i]!;
+        pulses.push({
+          x: station.coords.x,
+          y: station.coords.y,
+          r: 11,
+          color: "#85ffe3",
+          strokeWidth: 1.4,
+          scale: pinScale,
+        });
+      }
+    }
+    if (showHorns) {
+      for (const horn of GREAT_HORNS) {
+        pulses.push({
+          x: horn.coords.x,
+          y: horn.coords.y,
+          r: 13.5,
+          color: HORN_PULSE_COLORS[horn.tone],
+          strokeWidth: 1.5,
+          scale: pinScale,
+        });
+      }
+    }
+    if (showDelvings && selectedDelvingId) {
+      const delving = DELVING_BY_ID.get(selectedDelvingId);
+      if (delving) {
+        pulses.push({
+          x: delving.coords.x,
+          y: delving.coords.y,
+          r: 13,
+          color: "#ffe296",
+          strokeWidth: 1.6,
+          scale: pinScale,
+        });
+      }
+    }
+    if (showEagles) {
+      if (customEagleOrigin) {
+        pulses.push({
+          x: customEagleOrigin.x,
+          y: customEagleOrigin.y,
+          r: 11,
+          color: "#ffe382",
+          strokeWidth: 1.4,
+          scale: pinScale,
+        });
+      }
+      if (activeEagleFlight?.blocked) {
+        pulses.push({
+          x: activeEagleFlight.arc.to.x,
+          y: activeEagleFlight.arc.to.y,
+          r: 16,
+          color: "#ff683b",
+          strokeWidth: 1.6,
+          dash: [4, 3],
+          scale: pinScale,
+        });
+      }
+    }
+    if (isWards && selectedRingId) {
+      const ring = RINGS_OF_POWER.find((r) => r.id === selectedRingId);
+      if (ring) {
+        pulses.push({
+          x: ring.coords.x,
+          y: ring.coords.y,
+          r: 14,
+          color: RING_PULSE_COLORS[ring.kind],
+          strokeWidth: 1.6,
+          scale: pinScale,
+        });
+      }
+    }
+    if (isPhial) {
+      for (const shrine of getIlluminatedShrines(phialTarget, PHIAL_LANTERN_RADIUS)) {
+        pulses.push({
+          x: shrine.coords.x,
+          y: shrine.coords.y,
+          r: 14,
+          color: "#dff5ff",
+          strokeWidth: 1.4,
+          scale: pinScale,
+        });
+      }
+    }
+    if (isRing && isWraithClose) {
+      pulses.push({
+        x: eyeTarget.x,
+        y: eyeTarget.y,
+        r: 22,
+        color: "#ff5c38",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.woses) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.wosesDrums.x,
+        y: EASTER_EGG_COORDS.wosesDrums.y,
+        r: 16,
+        color: "#ff9b54",
+        strokeWidth: 1.8,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.mirrormere) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.mirrormereStars.x,
+        y: EASTER_EGG_COORDS.mirrormereStars.y,
+        r: 14,
+        color: "#cde8ff",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.gladden) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.gladdenGlint.x,
+        y: EASTER_EGG_COORDS.gladdenGlint.y,
+        r: 14,
+        color: "#ffd86e",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+
+    return {
+      ambientFx,
+      lens,
+      showTopography,
+      pinScale,
+      volcanoActive: Boolean(activeEggs.volcano),
+      activeEggs,
+      solvedRiddles: solvedSet,
+      effectiveLitBeacons,
+      pulses,
+      eyeCorona: isRing ? { x: EYE_ORIGIN.x, y: EYE_ORIGIN.y, scale: pinScale } : null,
+    };
+  }, [
+    ambientFx,
+    lens,
+    showTopography,
+    pinScale,
+    activeEggs,
+    solvedSet,
+    effectiveLitBeacons,
+    timelineSnapshot,
+    focusParty,
+    timelinePlacements,
+    questOverlay,
+    availableQuestChoices,
+    activeRoute,
+    traveler,
+    selection,
+    activeRouteLocationId,
+    showBattles,
+    showPalantiri,
+    activePalantirId,
+    oathbreakersStage,
+    showHorns,
+    showDelvings,
+    selectedDelvingId,
+    showEagles,
+    customEagleOrigin,
+    activeEagleFlight,
+    isWards,
+    selectedRingId,
+    isPhial,
+    phialTarget,
+    isRing,
+    isWraithClose,
+    eyeTarget,
+  ]);
 
   return (
     <div
@@ -1225,19 +1509,16 @@ export function MiddleEarthMap({
 
           {isMoon && (
             <g className="moon-letters-layer" pointerEvents="none">
-              {STARFIELD_POINTS.map((star, idx) => (
-                <circle
-                  key={`star-${idx}`}
-                  cx={star.x}
-                  cy={star.y}
-                  r={star.r}
-                  fill="#dcebff"
-                  className={`moon-star star-delay-${star.delay}`}
-                />
-              ))}
-
               {MOON_SECRET_PATHS.map((pass) => (
                 <g key={pass.id}>
+                  <path
+                    d={pass.path}
+                    fill="none"
+                    stroke="#7ab8ff"
+                    strokeOpacity="0.28"
+                    strokeWidth="5.4"
+                    strokeLinecap="round"
+                  />
                   <path
                     d={pass.path}
                     fill="none"
@@ -1303,59 +1584,6 @@ export function MiddleEarthMap({
 
           {(ambientFx || effectiveLitBeacons > 0) && (
             <g>
-              {ambientFx && (
-                <g pointerEvents="none" className="ambient-life-layer">
-                  <ellipse
-                    cx="1240"
-                    cy="770"
-                    rx="118"
-                    ry="48"
-                    fill="#3d2c24"
-                    fillOpacity="0.16"
-                    className="ambient-mist"
-                  />
-                  {AMBIENT_DRIFT_LAYERS.map((drift) => (
-                    <g
-                      key={drift.id}
-                      transform={`translate(${drift.x} ${drift.y})${drift.rotate ? ` rotate(${drift.rotate})` : ""}`}
-                    >
-                      <ellipse
-                        rx={drift.rx}
-                        ry={drift.ry}
-                        className={`ambient-drift is-${drift.kind} phase-${drift.phase}`}
-                      />
-                    </g>
-                  ))}
-                  <circle
-                    cx={MOUNT_DOOM_COORDS.x}
-                    cy={MOUNT_DOOM_COORDS.y}
-                    r={activeEggs.volcano ? 42 : 26}
-                    fill="url(#ember-glow)"
-                    className="mount-doom-ember"
-                  />
-                  {AMBIENT_REGIONAL_MOTES.map((mote) => (
-                    <circle
-                      key={mote.id}
-                      cx={mote.x}
-                      cy={mote.y}
-                      r={mote.r}
-                      className={`ambient-mote is-${mote.kind} phase-${mote.phase}`}
-                    />
-                  ))}
-                  {AMBIENT_SEA_GLINTS.map((glint) => (
-                    <path
-                      key={glint.id}
-                      d={`M ${glint.x - 9} ${glint.y} Q ${glint.x - 3} ${glint.y - 2.4} ${glint.x + 2} ${glint.y} T ${glint.x + 11} ${glint.y}`}
-                      fill="none"
-                      stroke="#eef6f2"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      className={`ambient-sea-glint phase-${glint.phase}`}
-                    />
-                  ))}
-                </g>
-              )}
-
               <polyline
                 points={BEACON_STATIONS.map((p) => `${p.x},${p.y}`).join(" ")}
                 fill="none"
@@ -1397,13 +1625,6 @@ export function MiddleEarthMap({
                     <circle r="8" fill="transparent" />
                     {isLit && (
                       <>
-                        <circle
-                          r="13"
-                          fill="none"
-                          stroke="#ffcf54"
-                          strokeWidth="1.6"
-                          className="pin-pulse-ring"
-                        />
                         <circle r="6" fill="#ff9e2c" fillOpacity="0.45" />
                         {beaconLabel && (
                           <text
@@ -1420,7 +1641,6 @@ export function MiddleEarthMap({
                     <circle
                       r={isLit ? 4.2 : 3.2}
                       fill={isLit ? "#ffe37a" : "#f4b942"}
-                      className={`beacon-flame beacon-delay-${idx % 4} ${isLit ? "is-blazing" : ""}`}
                     />
                   </g>
                 );
@@ -1487,30 +1707,21 @@ export function MiddleEarthMap({
 
               {timelineSnapshot.battleFlares.map((flare) => {
                 const flareLabel = labelLayout.timelineFlareLabels.get(flare.battleId);
+                if (!flareLabel) return null;
                 return (
                   <g
                     key={`flare-${flare.battleId}`}
                     transform={`translate(${flare.coords.x} ${flare.coords.y}) scale(${pinScale})`}
                     pointerEvents="none"
                   >
-                    <circle
-                      r={14 + flare.intensity * 18}
-                      fill="#d93829"
-                      fillOpacity={0.2 * flare.intensity}
-                      stroke="#ff6c37"
-                      strokeWidth="2"
-                      className="pin-pulse-ring"
-                    />
-                    {flareLabel && (
-                      <text
-                        x={flareLabel.x}
-                        y={flareLabel.y}
-                        textAnchor={flareLabel.anchor}
-                        className="timeline-battle-callout"
-                      >
-                        ⚔ {flare.name}
-                      </text>
-                    )}
+                    <text
+                      x={flareLabel.x}
+                      y={flareLabel.y}
+                      textAnchor={flareLabel.anchor}
+                      className="timeline-battle-callout"
+                    >
+                      ⚔ {flare.name}
+                    </text>
                   </g>
                 );
               })}
@@ -1546,15 +1757,6 @@ export function MiddleEarthMap({
                       () => onSelectTimelineParty(party.id),
                     )}
                   >
-                    {(isFocused || party.status === "fallen") && (
-                      <circle
-                        r="14.5"
-                        fill="none"
-                        stroke={party.status === "fallen" ? "#c2e0ff" : "#f7d46c"}
-                        strokeWidth="1.8"
-                        className="pin-pulse-ring"
-                      />
-                    )}
                     <TimelineMarkerBadge kind={party.kind} fill={fillColor} badge={party.badge} />
                     {partyLabel && (
                       <text
@@ -1609,13 +1811,6 @@ export function MiddleEarthMap({
                       )}
                     >
                       <circle
-                        r={isHovered ? 15 : 12}
-                        fill="none"
-                        stroke="#f8d26a"
-                        strokeWidth="1.6"
-                        className="pin-pulse-ring"
-                      />
-                      <circle
                         r={isHovered ? 10 : 8.5}
                         fill="#8f241d"
                         stroke="#ffe69f"
@@ -1643,7 +1838,6 @@ export function MiddleEarthMap({
                 transform={`translate(${questOverlay.currentNode.coords.x} ${questOverlay.currentNode.coords.y}) scale(${pinScale})`}
                 pointerEvents="none"
               >
-                <circle r="15" fill="none" stroke="#ffd86e" strokeWidth="2" className="pin-pulse-ring" />
                 <circle r="6" fill="#ffd86e" stroke="#2a1a0e" strokeWidth="1.8" />
               </g>
             </g>
@@ -1706,13 +1900,6 @@ export function MiddleEarthMap({
                   pointerEvents="none"
                 >
                   <circle
-                    r="16"
-                    fill="none"
-                    stroke={activeRoute.color}
-                    strokeWidth="1.8"
-                    className="pin-pulse-ring"
-                  />
-                  <circle
                     r="6.5"
                     fill="#f8d26a"
                     stroke="#2a1a0e"
@@ -1750,15 +1937,6 @@ export function MiddleEarthMap({
                     onSelect({ kind: "location", id: loc.id });
                   })}
                 >
-                  {selected && (
-                    <circle
-                      r="17"
-                      fill="none"
-                      stroke="#b5831d"
-                      strokeWidth="2"
-                      className="pin-pulse-ring"
-                    />
-                  )}
                   <circle
                     r={loc.kind === "capital" ? 10.5 : 8.5}
                     fill="#f8edd4"
@@ -1806,15 +1984,6 @@ export function MiddleEarthMap({
                       onSelect({ kind: "battle", id: battle.id }),
                     )}
                   >
-                    {selected && (
-                      <circle
-                        r="14"
-                        fill="none"
-                        stroke="#9e2a22"
-                        strokeWidth="2"
-                        className="pin-pulse-ring"
-                      />
-                    )}
                     <path
                       d="M0 -10 L9 0 L0 10 L-9 0 Z"
                       fill="#8a231c"
@@ -1995,14 +2164,6 @@ export function MiddleEarthMap({
                   >
                     <circle r="17" fill={haloFill} />
                     <circle
-                      r={isActive ? 15 : 12.5}
-                      fill="none"
-                      stroke={rimColor}
-                      strokeOpacity={isActive ? 0.95 : 0.6}
-                      strokeWidth="1.4"
-                      className="pin-pulse-ring"
-                    />
-                    <circle
                       r={isActive ? 10 : 8.5}
                       fill={orbFill}
                       stroke={rimColor}
@@ -2161,6 +2322,13 @@ export function MiddleEarthMap({
           />
         </g>
       </svg>
+
+      <MapAmbientCanvas
+        camera={camera}
+        liveCameraRef={liveCameraRef}
+        subscribeCamera={subscribeCamera}
+        scene={ambientScene}
+      />
 
       <PaperGrainOverlay />
 

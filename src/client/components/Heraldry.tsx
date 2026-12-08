@@ -455,22 +455,6 @@ export function ArgonathMapGlyph({ x, y }: { x: number; y: number }) {
         strokeLinejoin="round"
       />
       <path d="M -3.5 -5 L -1 -7.2 M 3.5 -5 L 1 -7.2" stroke="#432b18" strokeWidth="0.75" strokeLinecap="round" />
-      <path
-        d="M -6.2 4.8 Q -3.2 5.9 -0.6 4.7"
-        fill="none"
-        stroke="#eef6f2"
-        strokeWidth="0.85"
-        strokeLinecap="round"
-        className="argonath-foam foam-1"
-      />
-      <path
-        d="M 0.6 4.7 Q 3.2 5.9 6.2 4.8"
-        fill="none"
-        stroke="#eef6f2"
-        strokeWidth="0.85"
-        strokeLinecap="round"
-        className="argonath-foam foam-2"
-      />
     </g>
   );
 }
@@ -722,7 +706,6 @@ export function CompassRose({
           fillOpacity="0.75"
         />
         <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" className="compass-ruby" />
-        <circle cx="-1.1" cy="-1.2" r="1.35" fill="#fff0ba" className="compass-ruby-glint" />
       </g>
       <text y="-58" textAnchor="middle" className="compass-cardinal">
         N

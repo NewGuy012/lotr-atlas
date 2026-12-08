@@ -559,7 +559,8 @@ describe("UI render integrity", () => {
     expect(topBarSlice.indexOf("atlas-tools-dock")).toBeLessThan(topBarSlice.indexOf("search-field"));
     expect(topBarSlice.indexOf("search-field")).toBeLessThan(topBarSlice.indexOf("layer-settings"));
     expect(appHtml).toContain("has-ambient-fx");
-    expect(appHtml).toContain("ambient-life-layer");
+    expect(appHtml).toContain("map-ambient-canvas");
+    expect(appHtml).not.toContain("ambient-life-layer");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
     expect(bottomDockSlice).not.toContain("atlas-tools-dock");
     const crashedBoundary = new ErrorBoundary({ children: null });
@@ -1072,50 +1073,57 @@ describe("UI render integrity", () => {
     const defaultLivingHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, mapDefaultAmbientProps),
       "has-ambient-fx",
-      "ambient-life-layer",
-      "ambient-drift",
-      "ambient-mote",
-      "ambient-sea-glint",
+      "map-ambient-canvas",
       "coast-ripple",
       "lake-ripple",
-      "river-current",
-      "mount-doom-ember",
       "morgul-crystal-core",
-      "gladden-star-spark",
       "aurora-idle-arc",
       "campfire-flame",
-      "compass-ruby-glint",
       "mallorn-bough-sway",
       "water-egg-crest",
-      "dragon-idle-ember",
       "barrel-item",
-      "mirrormere-glint",
       "rauros-boat-hull",
-      "white-tree-sheen",
       "watcher-ripples",
-      "stew-steam",
       "rune-glyph",
       "watcher-eyes",
       "map-camera-layer",
       "map-paper-grain",
     );
+    for (const removed of [
+      "ambient-life-layer",
+      "river-current",
+      "mount-doom-ember",
+      "pin-pulse-ring",
+      "moon-star",
+      "argonath-foam",
+      "dragon-idle-ember",
+      "white-tree-sheen",
+      "campfire-idle-glow",
+      "stew-steam",
+      "compass-ruby-glint",
+      "gladden-star-spark",
+    ]) {
+      expect(defaultLivingHtml).not.toContain(removed);
+    }
     expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapDefaultAmbientProps, showTopography: true }),
-      "argonath-foam",
-      "is-tributary-silver",
-      "is-tributary-morgul",
+      "argonath-map-glyph",
     );
     expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
     expect(defaultLivingHtml).not.toContain("watercolor-wash");
-    expect(defaultLivingHtml.indexOf("map-paper-grain")).toBeGreaterThan(defaultLivingHtml.indexOf("</svg>"));
+    expect(defaultLivingHtml.indexOf("map-ambient-canvas")).toBeGreaterThan(defaultLivingHtml.indexOf("</svg>"));
+    expect(defaultLivingHtml.indexOf("map-paper-grain")).toBeGreaterThan(
+      defaultLivingHtml.indexOf("map-ambient-canvas"),
+    );
     const disabledAmbientHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapBaseProps, ambientFx: false }),
+      "map-ambient-canvas",
       "coast-ripple",
       "lake-ripple",
-      "river-current",
     );
     expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
     expect(disabledAmbientHtml).not.toContain("ambient-life-layer");
+    expect(disabledAmbientHtml).not.toContain("river-current");
     expect(disabledAmbientHtml).not.toContain("mount-doom-ember");
   });
 
@@ -1214,6 +1222,27 @@ describe("UI render integrity", () => {
       true,
     );
     expect(drawCount).toBeGreaterThan(beforeReduced);
+  });
+
+  test("stylesheet keeps zero idle SVG animations inside map-camera-layer", async () => {
+    const css = await Bun.file("src/client/styles/theme.css").text();
+    for (const forbidden of [
+      ".map-stage.has-ambient-fx",
+      ".map-camera-layer *",
+      ".pin-pulse-ring",
+      "@keyframes shipIdleBob",
+      "@keyframes eagleIdleCircle",
+      "@keyframes compassIdleSway",
+      "@keyframes waterRippleBreath",
+      "@keyframes riverCurrentFlow",
+      "@keyframes ringRipple",
+      ".moon-secret-path {",
+    ]) {
+      expect(css).not.toContain(forbidden);
+    }
+    expect(css).toContain(".map-ambient-canvas");
+    expect(css).toContain(".palantir-orb-svg .eye-corona-pulse");
+    expect(css).toContain('.map-svg[data-interacting="true"] .route-trail-active');
   });
 });
 

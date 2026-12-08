@@ -206,13 +206,6 @@ export function MapWondersLayer({
                 <circle r="10" fill="transparent" />
                 {reached && (
                   <>
-                    <circle
-                      r="13"
-                      fill="none"
-                      stroke="#78ffdf"
-                      strokeWidth="1.5"
-                      className="pin-pulse-ring"
-                    />
                     <circle r="6.5" fill="#173b36" stroke="#85ffe3" strokeWidth="1.4" />
                     {lbl && (
                       <text
@@ -294,15 +287,6 @@ export function MapWondersLayer({
                     />
                   </g>
                 )}
-                <circle
-                  r="11.5"
-                  fill="none"
-                  stroke={accent.rim}
-                  strokeOpacity="0.78"
-                  strokeWidth="1.3"
-                  className="pin-pulse-ring"
-                  pointerEvents="none"
-                />
                 <circle r="8.5" fill="#2b1e10" stroke={accent.rim} strokeWidth="1.6" />
                 <path
                   d="M-5.2 2.9 C-1.8 2.9, 0.8 1.2, 2.7 -4.4 L5.4 -1.0 C2.6 3.1, -1.0 4.3, -4.8 4.1 Z"
@@ -355,9 +339,6 @@ export function MapWondersLayer({
                   onSelectDelving(delving),
                 )}
               >
-                {selected && (
-                  <circle r="14" fill="none" stroke="#ffd885" strokeWidth="1.8" className="pin-pulse-ring" />
-                )}
                 <polygon
                   points="0,-9 8,-3 8,5 0,9 -8,5 -8,-3"
                   fill="#3b2615"
@@ -411,7 +392,6 @@ export function MapWondersLayer({
               transform={`translate(${customEagleOrigin.x} ${customEagleOrigin.y}) scale(${pinScale})`}
               pointerEvents="none"
             >
-              <circle r="13" fill="none" stroke="#ffe187" strokeWidth="1.6" className="pin-pulse-ring" />
               <circle r="5.5" fill="#fff0c4" stroke="#3d270e" strokeWidth="1.3" />
             </g>
           )}
@@ -447,7 +427,7 @@ export function MapWondersLayer({
                 <g
                   transform={`translate(${activeBirdFormation.lead.x.toFixed(1)} ${activeBirdFormation.lead.y.toFixed(1)}) scale(${pinScale})`}
                 >
-                  <circle r="18" fill="#5e0d08" fillOpacity="0.35" stroke="#ff6338" strokeWidth="1.8" className="pin-pulse-ring" />
+                  <circle r="18" fill="#5e0d08" fillOpacity="0.35" stroke="#ff6338" strokeWidth="1.8" strokeDasharray="4 3" />
                   <text y="-18" textAnchor="middle" className="eagle-blocked-label">
                     NO-FLY ZONE · MORDOR
                   </text>
