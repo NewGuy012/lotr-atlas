@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BATTLE_SCENARIO_BY_ID } from "../data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
@@ -17,10 +17,12 @@ import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
+  AtlasToolsIcon,
   BattleSwordsIcon,
   CloseIcon,
   FactionCrest,
   MaximizeIcon,
+  SeatOfSeeingIcon,
   TacticsArrowIcon,
 } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
@@ -84,6 +86,22 @@ interface DetailChip {
   action: () => void;
 }
 
+interface DetailActionItem {
+  key: string;
+  label: string;
+  hint: string;
+  tone: "primary" | "tactics" | "secondary";
+  icon: ReactNode;
+  active?: boolean;
+  onClick: () => void;
+}
+
+interface DetailActionGroup {
+  key: string;
+  title: string;
+  items: DetailActionItem[];
+}
+
 interface DetailViewModel {
   eyebrow: string;
   title: string;
@@ -100,10 +118,7 @@ interface DetailViewModel {
   quote?: string;
   tagsTitle?: string;
   tags?: string[];
-  primaryLabel?: string;
-  onPrimary?: () => void;
-  secondaryLabel?: string;
-  onSecondary?: () => void;
+  actionGroups: DetailActionGroup[];
   groups: Array<{ title: string; chips: DetailChip[] }>;
 }
 
@@ -172,6 +187,14 @@ export function DetailDrawer({
       action: () => onStartRoute(r.id),
     }));
 
+  const battleTactic =
+    selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
+  const playableBattleId =
+    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id) ? selection.id : null;
+  const tacticsActive = Boolean(
+    battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
+  );
+
   let vm: DetailViewModel | null = null;
 
   if (selection.kind === "location") {
@@ -196,8 +219,22 @@ export function DetailDrawer({
         quote: loc.quote,
         tagsTitle: "Notable Landmarks",
         tags: loc.highlights,
-        primaryLabel: "Center on Map",
-        onPrimary: () => onFocusPoint(loc.coords),
+        actionGroups: [
+          {
+            key: "map",
+            title: "Atlas Map",
+            items: [
+              {
+                key: "center",
+                label: "Center on Map",
+                hint: "Focus Pin",
+                tone: "primary",
+                icon: <SeatOfSeeingIcon size={14} />,
+                onClick: () => onFocusPoint(loc.coords),
+              },
+            ],
+          },
+        ],
         groups: [
           { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
           { title: "Battles Here", chips: entityChips(rel.battles, "battle") },
@@ -209,6 +246,27 @@ export function DetailDrawer({
     const char = CHARACTER_BY_ID.get(selection.id);
     if (char) {
       const rel = getRelatedForCharacter(char);
+      const mapItems: DetailActionItem[] = [];
+      if (rel.route) {
+        mapItems.push({
+          key: "route",
+          label: "Follow Journey Route",
+          hint: "Map Route",
+          tone: "primary",
+          icon: <TacticsArrowIcon size={14} />,
+          onClick: () => onStartRoute(rel.route!.id),
+        });
+      }
+      if (rel.home) {
+        mapItems.push({
+          key: "home",
+          label: rel.route ? "Show Homeland" : "Show Homeland on Map",
+          hint: "Focus Pin",
+          tone: rel.route ? "secondary" : "primary",
+          icon: <SeatOfSeeingIcon size={14} />,
+          onClick: () => onFocusPoint(rel.home!.coords),
+        });
+      }
       vm = {
         eyebrow: `${char.race} · ${FACTION_META[char.faction].label}`,
         title: char.name,
@@ -225,13 +283,7 @@ export function DetailDrawer({
         secondBody: char.thirdAgeRole,
         aftermath: char.aftermath,
         quote: char.quote,
-        primaryLabel: rel.route ? "Follow Journey Route" : "Show Homeland on Map",
-        onPrimary: () => {
-          if (rel.route) onStartRoute(rel.route.id);
-          else if (rel.home) onFocusPoint(rel.home.coords);
-        },
-        secondaryLabel: rel.route && rel.home ? "Show Homeland" : undefined,
-        onSecondary: rel.route && rel.home ? () => onFocusPoint(rel.home!.coords) : undefined,
+        actionGroups: mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : [],
         groups: [
           { title: "Key Locations", chips: entityChips(rel.locations, "location") },
           { title: "Battles Fought", chips: entityChips(rel.battles, "battle") },
@@ -244,6 +296,67 @@ export function DetailDrawer({
     if (battle) {
       const rel = getRelatedForBattle(battle);
       const scenario = BATTLE_SCENARIO_BY_ID.get(battle.id);
+      const hasPlayableBattle = Boolean(playableBattleId && onLaunchBattle);
+      const mapItems: DetailActionItem[] = [
+        {
+          key: "center",
+          label: "Center Battlefield",
+          hint: "Focus Pin",
+          tone: hasPlayableBattle ? "secondary" : "primary",
+          icon: <SeatOfSeeingIcon size={14} />,
+          onClick: () => onFocusPoint(battle.coords),
+        },
+      ];
+      if (battleTactic && onToggleBattleTactics) {
+        mapItems.push({
+          key: "tactics",
+          label: tacticsActive ? "Hide Battle Plan" : "Replay Battle Plan",
+          hint: tacticsActive ? "Active on Map" : "Map Overlay",
+          tone: "tactics",
+          active: tacticsActive,
+          icon: <TacticsArrowIcon size={14} />,
+          onClick: () => onToggleBattleTactics(battleTactic.battleId),
+        });
+      }
+      const actionGroups: DetailActionGroup[] = [
+        ...(playableBattleId && onLaunchBattle
+          ? [
+              {
+                key: "war-table",
+                title: "War Table",
+                items: [
+                  {
+                    key: "command-battle",
+                    label: "Command Battle",
+                    hint: "Play RTS",
+                    tone: "primary" as const,
+                    icon: <BattleSwordsIcon size={14} />,
+                    onClick: () => onLaunchBattle(playableBattleId, "free"),
+                  },
+                ],
+              },
+            ]
+          : []),
+        { key: "map", title: "Atlas Map", items: mapItems },
+        ...(rel.location
+          ? [
+              {
+                key: "location",
+                title: "Location",
+                items: [
+                  {
+                    key: "inspect-location",
+                    label: `Inspect ${rel.location.name}`,
+                    hint: "Open Entry",
+                    tone: "secondary" as const,
+                    icon: <AtlasToolsIcon size={14} />,
+                    onClick: () => onSelect({ kind: "location", id: rel.location!.id }),
+                  },
+                ],
+              },
+            ]
+          : []),
+      ];
       vm = {
         eyebrow: `${battle.date.startsWith("S.A.") ? "Second Age Battle" : "Third Age Battle"} · ${battle.date}`,
         title: battle.name,
@@ -262,12 +375,7 @@ export function DetailDrawer({
         aftermath: battle.aftermath,
         tagsTitle: "Commanders",
         tags: battle.commanders,
-        primaryLabel: "Center Battlefield",
-        onPrimary: () => onFocusPoint(battle.coords),
-        secondaryLabel: rel.location ? `Inspect ${rel.location.name}` : undefined,
-        onSecondary: rel.location
-          ? () => onSelect({ kind: "location", id: rel.location!.id })
-          : undefined,
+        actionGroups,
         groups: [
           { title: "Key Figures Involved", chips: entityChips(rel.characters, "character") },
         ],
@@ -277,13 +385,6 @@ export function DetailDrawer({
 
   if (!vm) return null;
 
-  const battleTactic =
-    selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
-  const playableBattleId =
-    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id) ? selection.id : null;
-  const tacticsActive = Boolean(
-    battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
-  );
   const clampedPhaseIdx =
     tacticsActive && battleTactic && activeBattleTactic
       ? clamp(activeBattleTactic.phaseIndex, 0, battleTactic.phases.length - 1)
@@ -398,53 +499,38 @@ export function DetailDrawer({
           ))}
         </dl>
 
-        {(vm.primaryLabel || vm.secondaryLabel || battleTactic || playableBattleId) && (
+        {vm.actionGroups.length > 0 && (
           <div className="detail-actions">
-            {playableBattleId && onLaunchBattle && (
-              <>
-                <button
-                  type="button"
-                  className="btn-primary btn-command-battle"
-                  onClick={() => onLaunchBattle(playableBattleId, "free")}
-                >
-                  <BattleSwordsIcon size={14} />
-                  <span>Command Battle</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary btn-command-shadow"
-                  onClick={() => onLaunchBattle(playableBattleId, "shadow")}
-                >
-                  <FactionCrest faction="shadow" size={14} />
-                  <span>Command Shadow</span>
-                </button>
-              </>
-            )}
-            {vm.primaryLabel && vm.onPrimary && (
-              <button
-                type="button"
-                className={playableBattleId && onLaunchBattle ? "btn-secondary" : "btn-primary"}
-                onClick={vm.onPrimary}
-              >
-                {vm.primaryLabel}
-              </button>
-            )}
-            {battleTactic && onToggleBattleTactics && (
-              <button
-                type="button"
-                className={`btn-tactics ${tacticsActive ? "is-active" : ""}`}
-                aria-pressed={tacticsActive}
-                onClick={() => onToggleBattleTactics(battleTactic.battleId)}
-              >
-                <TacticsArrowIcon size={14} />
-                <span>{tacticsActive ? "Hide Tactics" : "Replay Battle Plan"}</span>
-              </button>
-            )}
-            {vm.secondaryLabel && vm.onSecondary && (
-              <button type="button" className="btn-secondary" onClick={vm.onSecondary}>
-                {vm.secondaryLabel}
-              </button>
-            )}
+            {vm.actionGroups.map((group) => (
+              <section key={group.key} className="detail-action-group" aria-label={group.title}>
+                <h3 className="detail-action-group-title">{group.title}</h3>
+                <div className="detail-action-list">
+                  {group.items.map((item) => {
+                    const toneClass =
+                      item.tone === "primary"
+                        ? "btn-primary"
+                        : item.tone === "tactics"
+                          ? `btn-tactics ${item.active ? "is-active" : ""}`
+                          : "btn-secondary";
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className={`detail-action-btn ${toneClass}`.trim()}
+                        aria-pressed={item.tone === "tactics" ? Boolean(item.active) : undefined}
+                        onClick={item.onClick}
+                      >
+                        <span className="detail-action-main">
+                          {item.icon}
+                          <span className="detail-action-label">{item.label}</span>
+                        </span>
+                        <span className="detail-action-hint">{item.hint}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
           </div>
         )}
 

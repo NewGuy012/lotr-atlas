@@ -73,7 +73,11 @@ import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
 import { type DividerWaypoint, measureDividerPath } from "./lib/dividers.ts";
-import { DRAWER_DESKTOP_MIN_VIEWPORT } from "./lib/drawerLayout.ts";
+import {
+  type AtlasPanelMode,
+  DRAWER_DESKTOP_MIN_VIEWPORT,
+  resolveModesToClose,
+} from "./lib/drawerLayout.ts";
 import { type EagleFlightArcSpec, buildEagleArc } from "./lib/eagleRelay.ts";
 import {
   RIDDLE_PUZZLE_IDS,
@@ -622,7 +626,7 @@ export function App() {
       flyToPoint(
         pt,
         Math.max(cameraScaleRef.current, minScale),
-        getInsetsRef.current(true, false, false),
+        getInsetsRef.current(true, false),
         durationMs,
       );
     },
@@ -647,14 +651,15 @@ export function App() {
   }, []);
 
   const closeModes = useCallback(
-    (keep?: "codex" | "selection" | "quest" | "timeline" | "route") => {
-      if (keep !== "codex") setCodexOpen(false);
-      if (keep !== "selection") syncSelection(null);
-      if (keep !== "quest") setQuestOpen(false);
-      if (keep !== "timeline") closeTimeline();
-      if (keep !== "route") closeRoute();
+    (keep?: AtlasPanelMode) => {
+      const toClose = resolveModesToClose(keep, getLiveViewport().width);
+      if (toClose.codex) setCodexOpen(false);
+      if (toClose.selection) syncSelection(null);
+      if (toClose.quest) setQuestOpen(false);
+      if (toClose.timeline) closeTimeline();
+      if (toClose.route) closeRoute();
     },
-    [syncSelection, closeTimeline, closeRoute],
+    [getLiveViewport, syncSelection, closeTimeline, closeRoute],
   );
 
   const flyToSelection = useCallback(
@@ -807,7 +812,7 @@ export function App() {
       eraId: TimelineEraId = timelineEraIdRef.current,
       vp = getLiveViewport(),
     ) => {
-      const insets = getInsetsRef.current(true, false, false);
+      const insets = getInsetsRef.current(true, false);
       if (party !== "all") {
         const pt = evaluateTimelinePartyPoint(party, day, eraId);
         return pt

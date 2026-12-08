@@ -187,6 +187,7 @@ import {
   getDrawerWidthBounds,
   resolveBattleHudHeightSpec,
   resolveDrawerWidthSpec,
+  resolveModesToClose,
   sanitizeStoredDrawerWidth,
 } from "../src/client/lib/drawerLayout.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
@@ -468,6 +469,22 @@ describe("Camera & route math", () => {
     });
     expect(resolveBattleHudHeightSpec(50, 900, false).height).toBe(BATTLE_HUD_MIN_HEIGHT);
     expect(resolveBattleHudHeightSpec(500, 600, false).height).toBe(256);
+
+    expect(resolveModesToClose("codex", 1280)).toEqual({
+      codex: false, selection: false, quest: false, timeline: false, route: false,
+    });
+    expect(resolveModesToClose("selection", 1280)).toEqual({
+      codex: false, selection: false, quest: true, timeline: true, route: true,
+    });
+    expect(resolveModesToClose("codex", 800)).toEqual({
+      codex: false, selection: true, quest: true, timeline: true, route: true,
+    });
+    expect(resolveModesToClose("quest", 800)).toEqual({
+      codex: true, selection: true, quest: false, timeline: true, route: true,
+    });
+    expect(resolveModesToClose(undefined, 1280)).toEqual({
+      codex: true, selection: true, quest: true, timeline: true, route: true,
+    });
   });
 
   test("route path builds cubic curves and clamps endpoint interpolation", () => {
@@ -781,10 +798,11 @@ describe("UI render integrity", () => {
         selection: { kind: "battle", id: BATTLES[0]!.id },
         freeWonBattleIds: new Set(["battle-pelennor"]),
         shadowWonBattleIds: new Set(["battle-helms-deep"]),
-        defaultBattleMenuOpen: true, onLaunchBattle: noop, ...detailBase,
+        defaultBattleMenuOpen: true, onLaunchBattle: noop, onToggleBattleTactics: noop, ...detailBase,
       }),
-      "Second Age Battle", "1/11", "drawer-picker-menu", "Command Battle", "Command Shadow", "Free ✓", "Shadow ✓",
+      "Second Age Battle", "1/11", "drawer-picker-menu", "War Table", "Command Battle", "Atlas Map", "Center Battlefield", "Replay Battle Plan", "Free ✓", "Shadow ✓",
     );
+    expect(battleDetailHtml).not.toContain("Command Shadow");
     for (const b of BATTLES) expect(battleDetailHtml).toContain(b.name);
 
     expectCleanMarkup(
