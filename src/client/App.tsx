@@ -106,6 +106,7 @@ const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
 const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
+const DIVIDERS_TOAST_TITLE = "Cartographer's Brass Dividers";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
@@ -265,6 +266,8 @@ export function App() {
   const atmosphereRef = useRef<MapAtmosphere>(atmosphere);
   atmosphereRef.current = atmosphere;
   const [toast, setToast] = useState<AtlasToast | null>(null);
+  const toastRef = useRef<AtlasToast | null>(toast);
+  toastRef.current = toast;
 
   const [selection, setSelection] = useState<Selection>(() => {
     if (typeof window === "undefined" || isReloadNavigation()) return null;
@@ -391,14 +394,32 @@ export function App() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
-      setToast({ id: ++toastIdRef.current, title, message, tone });
+      const next: AtlasToast = { id: ++toastIdRef.current, title, message, tone };
+      toastRef.current = next;
+      setToast(next);
       toastTimerRef.current = window.setTimeout(() => {
+        toastRef.current = null;
         setToast(null);
         toastTimerRef.current = null;
       }, ms);
     },
     [],
   );
+
+  const dismissToast = useCallback((title?: string) => {
+    if (!toastRef.current || (title && toastRef.current.title !== title)) return;
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    toastRef.current = null;
+    setToast(null);
+  }, []);
+
+  const closeDividers = useCallback(() => {
+    setDividersActive(false);
+    dismissToast(DIVIDERS_TOAST_TITLE);
+  }, [dismissToast]);
 
   const recordJournalUpdate = useCallback(
     (updater: (prev: RedBookProgress) => RedBookProgress, announceStamp = true) => {
@@ -731,7 +752,7 @@ export function App() {
     setActiveTab(DEFAULT_CODEX_TAB);
     setMapLens("parchment");
     setAtmosphere("clear");
-    setDividersActive(false);
+    closeDividers();
     setDividerWaypoints([]);
     setSelectedRing(null);
     setWraithKnockbackSignal(null);
@@ -745,7 +766,7 @@ export function App() {
     } else {
       resetView();
     }
-  }, [activeRouteId, closeModes, handleClearWonders, resetView]);
+  }, [activeRouteId, closeDividers, closeModes, handleClearWonders, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -1457,19 +1478,19 @@ export function App() {
       closeEagles();
     } else {
       setShowEagles(true);
-      setDividersActive(false);
+      closeDividers();
       showToast(
         "Great Eagles' Flight Relay",
         "Launch a Windlord flight arc or plot a custom Origin → Destination dispatch in the tray below.",
         "gold",
       );
     }
-  }, [closeEagles, showEagles, showToast]);
+  }, [closeDividers, closeEagles, showEagles, showToast]);
 
   const handleToggleEagleCustomMode = useCallback(() => {
     const next = !eagleCustomMode;
     setShowEagles(true);
-    setDividersActive(false);
+    closeDividers();
     setCustomEagleOrigin(null);
     setEagleCustomMode(next);
     if (next) {
@@ -1479,21 +1500,22 @@ export function App() {
         "gold",
       );
     }
-  }, [eagleCustomMode, showToast]);
+  }, [closeDividers, eagleCustomMode, showToast]);
 
   const handleToggleDividers = useCallback(() => {
-    const next = !dividersActive;
-    setDividersActive(next);
-    if (next) {
-      setEagleCustomMode(false);
-      setCustomEagleOrigin(null);
-      showToast(
-        "Cartographer's Brass Dividers",
-        "Click pins or terrain to step off leagues, walking marches, and Shadowfax's gallop.",
-        "gold",
-      );
+    if (dividersActive) {
+      closeDividers();
+      return;
     }
-  }, [dividersActive, showToast]);
+    setDividersActive(true);
+    setEagleCustomMode(false);
+    setCustomEagleOrigin(null);
+    showToast(
+      DIVIDERS_TOAST_TITLE,
+      "Click pins or terrain to step off leagues, walking marches, and Shadowfax's gallop.",
+      "gold",
+    );
+  }, [closeDividers, dividersActive, showToast]);
 
   const handleSelectRing = useCallback(
     (ring: RingOfPowerNode) => {
@@ -1923,7 +1945,7 @@ export function App() {
         setEagleCustomMode(false);
         setCustomEagleOrigin(null);
       } else if (dividersActive) {
-        setDividersActive(false);
+        closeDividers();
       } else if (selection) syncSelection(null);
       else if (questOpen) setQuestOpen(false);
       else if (timelineOpen) closeTimeline();
@@ -2118,7 +2140,7 @@ export function App() {
               dividerMeasurement={dividerMeasurement}
               onUndoDivider={() => setDividerWaypoints((prev) => prev.slice(0, -1))}
               onClearDividers={() => setDividerWaypoints([])}
-              onCloseDividers={() => setDividersActive(false)}
+              onCloseDividers={closeDividers}
               seatState={seatTrayState}
               onCloseSeatOfSeeing={() => setShowSeatOfSeeing(false)}
               showEagles={showEagles}

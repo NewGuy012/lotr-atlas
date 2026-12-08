@@ -478,7 +478,7 @@ input {
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  z-index: 27;
+  z-index: 20;
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -7946,11 +7946,6 @@ body.is-resizing-drawer .atlas-toast {
 
   .map-tool-tray {
     bottom: 56px;
-  }
-
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock {
-    z-index: 20;
   }
 
   .atlas-main.has-codex .map-tool-tray,
