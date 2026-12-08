@@ -59,6 +59,22 @@ export const LOCATIONS: Location[] = [
     highlights: ["Bag End", "The Party Tree", "The Green Dragon Inn"],
   },
   {
+    id: "old-forest",
+    name: "The Old Forest",
+    region: "Bucklebury Border, Eriador",
+    faction: "free-peoples",
+    kind: "landmark",
+    coords: { x: 470, y: 392 },
+    ruler: "Tom Bombadil (Master within his bounds)",
+    founded: "Before the First Age",
+    summary:
+      "Ancient brooding remnant of Eriador's primordial woodlands curving behind the High Hay hedge along the mist-veiled Withywindle Valley.",
+    thirdAgeSignificance:
+      "When Frodo, Sam, Merry, and Pippin entered the forest to evade the Black Riders, Old Man Willow ensnared the Hobbits until Tom Bombadil sang them free and sheltered them beside Goldberry before equipping them from the Barrow-downs.",
+    quote: "Old Tom Bombadil is a merry fellow; bright blue his jacket is, and his boots are yellow.",
+    highlights: ["Withywindle River", "Old Man Willow", "House of Tom Bombadil"],
+  },
+  {
     id: "bree",
     name: "Bree",
     region: "Bree-land",
@@ -115,6 +131,64 @@ export const LOCATIONS: Location[] = [
       "After Sauron's defeat, Arwen rode south from Imladris to wed King Elessar at Minas Tirith. Following Elrond's departure over Sea in T.A. 3021, his sons Elladan and Elrohir remained awhile in Rivendell alongside Celeborn.",
     quote: "Here is the heart of Elvendom on earth, and a refuge from the darkening world.",
     highlights: ["Hall of Fire", "Council of Elrond", "Reforging of Andúril"],
+  },
+  {
+    id: "mount-gundabad",
+    name: "Mount Gundabad",
+    sindarinName: "Gundabad",
+    region: "Northern Misty & Grey Mountains",
+    faction: "shadow",
+    kind: "fortress",
+    coords: { x: 794, y: 162 },
+    ruler: "Once Durin the Deathless; later Azog & Bolg",
+    founded: "First Age",
+    summary:
+      "Three-peaked mountain fortress rising at the meeting of the Misty and Grey Mountains, sacred to Durin's Folk yet long usurped as the northern citadel of the Orcs.",
+    secondAgeOrigin:
+      "Revered from the Elder Days as the waking-place of Durin the Deathless, Gundabad was overrun during the dark centuries of the Second Age by Sauron's goblin servants after Eregion's fall.",
+    thirdAgeSignificance:
+      "Chief northern stronghold from which Azog raided Moria and his son Bolg marshaled his great goblin-and-warg host for the Battle of Five Armies.",
+    aftermath:
+      "After Sauron's overthrow in T.A. 3019 broke the northern goblin powers, Durin's Folk remembered Gundabad among the ancestral halls yet to be reclaimed in the Fourth Age.",
+    quote: "Ever since the days of the awakening of Durin, Gundabad was sacred among the Dwarves.",
+    highlights: ["Cradle of Durin", "Azog's Citadel", "Host of Five Armies"],
+  },
+  {
+    id: "carrock",
+    name: "The Carrock",
+    region: "Upper Vales of Anduin",
+    faction: "free-peoples",
+    kind: "landmark",
+    coords: { x: 874, y: 260 },
+    ruler: "Beorn (Keeper of the Ford)",
+    founded: "Third Age",
+    summary:
+      "Steep solitary crag of stone rising out of the swift Upper Anduin north of the Old Ford, crowned by steps cut by Beorn himself.",
+    thirdAgeSignificance:
+      "Here the Great Eagles set down Gandalf, Bilbo, and Thorin's company after rescuing them from burning pines on the edge of the Misty Mountains, setting them on the road to Beorn's hall.",
+    aftermath:
+      "Following the Battle of Five Armies, the Beornings guarded the Carrock and the High Pass ford, keeping the road open and safe across Wilderland in peacetime.",
+    quote: "I call it the Carrock, because carrock is my word for it.",
+    highlights: ["Flight of the Eagles", "Stone Steps of Beorn", "Watch over the Ford"],
+  },
+  {
+    id: "gladden-fields",
+    name: "Gladden Fields",
+    sindarinName: "Loeg Ningloron",
+    region: "Middle Vales of Anduin",
+    faction: "free-peoples",
+    kind: "landmark",
+    coords: { x: 876, y: 384 },
+    ruler: "Uninhabited Marsh (ancient Stoor homeland)",
+    founded: "Third Age",
+    summary:
+      "Wide water-meadows of golden iris, willow, and silver reeds where the Gladden River slows into the Great River Anduin.",
+    secondAgeOrigin:
+      "Watched the closing tragedy of the Last Alliance's aftermath: here in T.A. 2 Orcs ambushed High King Isildur as he marched north, and the One Ring slipped from his hand into the dark reeds.",
+    thirdAgeSignificance:
+      "Nearly twenty-five centuries later, the Stoorish river-folk Déagol and Sméagol unearthed the Ring from the river-mud here—beginning Gollum's five-hundred-year flight beneath the mountains.",
+    quote: "There the Ring passed out of all knowledge, into the dark mud beneath the golden flags.",
+    highlights: ["Disaster of the Gladden Fields", "Loss of the One Ring", "Finding by Déagol"],
   },
   {
     id: "moria",
@@ -196,6 +270,45 @@ export const LOCATIONS: Location[] = [
     highlights: ["Great Timber Bridge", "Fall of Smaug", "Trade of the Celduin"],
   },
   {
+    id: "woodland-realm",
+    name: "The Woodland Realm",
+    sindarinName: "Eryn Galen / Halls of Thranduil",
+    region: "Northern Mirkwood",
+    faction: "elves",
+    kind: "haven",
+    coords: { x: 1068, y: 224 },
+    ruler: "King Thranduil (father of Legolas)",
+    founded: "Second Age",
+    summary:
+      "Deep carven caverns beneath autumn beeches where the Forest River plunges beside a single arched bridge into the Elvenking's halls.",
+    secondAgeOrigin:
+      "Founded by Thranduil's father Oropher as Woodland Realm of Greenwood the Great; its lightly armed Silvan host marched south in the Last Alliance, shedding heavy blood on Dagorlad.",
+    thirdAgeSignificance:
+      "Held Thorin Oakenshield and his twelve Dwarves in dungeon cells until Bilbo slipped them away inside floating wine barrels toward Long Lake, before Thranduil marched to fight at Erebor.",
+    aftermath:
+      "After Sauron's fall, Thranduil and Celeborn met inside the cleansed forest and renamed it Eryn Lasgalen—the Wood of Greenleaves—leaving northern Mirkwood to Thranduil's folk in peace.",
+    quote: "The feast was now ended, and they had not long left the hall when they came to the Forest River.",
+    highlights: ["Great Carven Gates", "Cellars of Wine Barrels", "Eryn Lasgalen"],
+  },
+  {
+    id: "iron-hills",
+    name: "The Iron Hills",
+    region: "Eastern Rhovanion",
+    faction: "dwarves",
+    kind: "fortress",
+    coords: { x: 1342, y: 198 },
+    ruler: "Lord Dáin II Ironfoot (of Grór's line)",
+    founded: "T.A. 2590",
+    summary:
+      "Cold eastern ridge of iron-veined peaks and fortified delvings founded by Grór, grandson of Dáin I, after dragons drove Durin's Folk from the Ered Mithrin.",
+    thirdAgeSignificance:
+      "Sent the decisive relief column under young Dáin Ironfoot to Azanulbizar, and decades later five hundred mailed Dwarven veterans armed with heavy two-handed mattocks marched from here to relieve Thorin at Erebor.",
+    aftermath:
+      "When Dáin Ironfoot assumed the crown of Erebor, the Iron Hills remained a loyal eastern forge-bastion of Durin's Folk throughout the Fourth Age.",
+    quote: "Dáin has come! Five hundred grim dwarves armed with two-handed mattocks.",
+    highlights: ["Red-Iron Mines", "Forge Halls of Grór", "Relief Host of Dáin"],
+  },
+  {
     id: "dol-guldur",
     name: "Dol Guldur",
     region: "Southern Mirkwood",
@@ -212,6 +325,22 @@ export const LOCATIONS: Location[] = [
       "After Barad-dûr fell, Celeborn and Galadriel purged the Hill of Sorcery, cleansing Mirkwood of shadow. Renamed Eryn Lasgalen—the Wood of Greenleaves—the forest was shared in peace by Thranduil, Celeborn, and the Beornings.",
     quote: "A shadow grew in the heart of Greenwood, and its name became Mirkwood.",
     highlights: ["Pits of the Necromancer", "White Council Assault", "Razing by Galadriel"],
+  },
+  {
+    id: "rhosgobel",
+    name: "Rhosgobel",
+    region: "Western Eaves of Mirkwood",
+    faction: "free-peoples",
+    kind: "settlement",
+    coords: { x: 944, y: 396 },
+    ruler: "Radagast the Brown",
+    founded: "c. T.A. 1000",
+    summary:
+      "Woodland dwelling nestled along the shadowy western borders of Mirkwood beside the Great River Anduin, alive with birdsong and forest beasts.",
+    thirdAgeSignificance:
+      "Sanctuary of Radagast the Brown, tender of herbs and winged messengers, from whence he unwittingly carried Saruman's trap-summons to Gandalf and later dispatched Gwaihir to Orthanc's pinnacle.",
+    quote: "Radagast is, of course, a worthy wizard, a master of shapes and changes of hue.",
+    highlights: ["Sanctuary of Winged Messengers", "Edge of the Vales", "Aid to Mithrandir"],
   },
   {
     id: "fangorn",
@@ -395,6 +524,25 @@ export const LOCATIONS: Location[] = [
     highlights: ["Morgul Bridge", "The Secret Stair", "March of the Witch-king"],
   },
   {
+    id: "cirith-ungol",
+    name: "Cirith Ungol",
+    sindarinName: "Pass of the Spider",
+    region: "Ephel Dúath, Mordor",
+    faction: "shadow",
+    kind: "fortress",
+    coords: { x: 1126, y: 733 },
+    ruler: "Shagrat, Gorbag & Shelob",
+    founded: "Built by Gondor; seized by Mordor",
+    summary:
+      "Treacherous high mountain cleft above Minas Morgul linking Torech Ungol's web-draped tunnels to the Silent Watchers and three-tiered Orc Watchtower.",
+    secondAgeOrigin:
+      "Carved into Ephel Dúath after the Last Alliance by Gondor's kings to watch the western passes out of Mordor, before millennia of neglect and Minas Ithil's fall surrendered it to Shelob and Orc garrisons.",
+    thirdAgeSignificance:
+      "Guided here by Gollum's treachery, Frodo was stung in Shelob's dark lair while Samwise wounded the monster with Sting and Galadriel's Phial before fighting up the Orc tower to rescue his master.",
+    quote: "Here is a bitter pass, and few come through Torech Ungol alive.",
+    highlights: ["Torech Ungol (Shelob's Lair)", "Tower of Cirith Ungol", "The Two Watchers"],
+  },
+  {
     id: "black-gate",
     name: "The Black Gate (Morannon)",
     sindarinName: "Morannon",
@@ -473,7 +621,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "After helping liberate the Shire without drawing a blade, Frodo served briefly as Deputy Mayor and completed his chronicle in the Red Book. Still weary from his Morgul and Shelob wounds, he bequeathed Bag End to Sam and sailed from the Grey Havens on September 29, T.A. 3021 to find healing in the West.",
     quote: "I will take the Ring, though I do not know the way.",
-    locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "black-gate", "minas-morgul", "mount-doom", "grey-havens"],
+    locationIds: ["hobbiton", "old-forest", "bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "black-gate", "minas-morgul", "cirith-ungol", "mount-doom", "grey-havens"],
     battleIds: ["skirmish-weathertop", "battle-khazad-dum", "breaking-fellowship"],
     routeId: "route-frodo-sam",
   },
@@ -492,7 +640,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Sowing Galadriel's enchanted soil and silver mallorn nut across the scarred Shire, Samwise brought forth the wondrous Year of Plenty (1420), wedded Rosie Cotton, raised thirteen children at Bag End, and served seven terms as Mayor. Late in life, after Rosie's passing, he left the Red Book to his daughter Elanor and sailed West as the last Ring-bearer.",
     quote: "I can't carry it for you, but I can carry you!",
-    locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "minas-morgul", "mount-doom", "grey-havens"],
+    locationIds: ["hobbiton", "old-forest", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "minas-morgul", "cirith-ungol", "mount-doom", "grey-havens"],
     battleIds: ["skirmish-weathertop", "battle-khazad-dum", "breaking-fellowship"],
     routeId: "route-frodo-sam",
   },
@@ -532,7 +680,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Having set the winged crown upon Aragorn's brow and guided him to the White Tree sapling high on Mount Mindolluin, Gandalf lingered to counsel the new peace before departing openly with Narya from the Grey Havens in T.A. 3021, his errand in Middle-earth complete.",
     quote: "All we have to decide is what to do with the time that is given us.",
-    locationIds: ["grey-havens", "hobbiton", "isengard", "rivendell", "moria", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate", "erebor"],
+    locationIds: ["grey-havens", "hobbiton", "isengard", "rivendell", "carrock", "rhosgobel", "moria", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate", "erebor"],
     battleIds: ["battle-five-armies", "battle-khazad-dum", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-gandalf",
   },
@@ -542,7 +690,7 @@ export const CHARACTERS: Character[] = [
     title: "Prince of the Woodland Realm",
     race: "Elf (Sindar)",
     faction: "elves",
-    homeLocationId: "lothlorien",
+    homeLocationId: "woodland-realm",
     eraActive: "Third Age – F.A. 120",
     summary:
       "Keen-eyed archer and son of King Thranduil of northern Mirkwood, representing the Elves in the Fellowship.",
@@ -551,7 +699,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "With King Elessar's blessing, Legolas led Woodland Elves south to turn war-scarred Ithilien into the fairest garden of the West, and explored Fangorn and Aglarond beside Gimli. When Aragorn passed in F.A. 120, Legolas built a grey ship in Ithilien and sailed over Sea with Gimli beside him.",
     quote: "They're taking the hobbits to Isengard!",
-    locationIds: ["rivendell", "moria", "lothlorien", "amon-hen", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate"],
+    locationIds: ["woodland-realm", "rivendell", "moria", "lothlorien", "amon-hen", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate"],
     battleIds: ["battle-khazad-dum", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-three-hunters",
   },
@@ -605,7 +753,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Sounding the Horn of the Mark to rally the Shire at Bywater, Merry became Master of Buckland and authored scholarly works on Hobbit-lore and pipe-weed. In old age, he and Pippin rode south to spend their final years in honor beside King Éomer and King Elessar, laid to rest in Rath Dínen.",
     quote: "You have chosen me, and I will ride with the Rohirrim.",
-    locationIds: ["hobbiton", "bree", "rivendell", "amon-hen", "fangorn", "isengard", "edoras", "minas-tirith"],
+    locationIds: ["hobbiton", "old-forest", "bree", "rivendell", "amon-hen", "fangorn", "isengard", "edoras", "minas-tirith"],
     battleIds: ["battle-khazad-dum", "breaking-fellowship", "destruction-isengard", "battle-pelennor"],
     routeId: "route-merry-pippin",
   },
@@ -624,7 +772,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Knighted by King Elessar as a Guard of the Citadel, Pippin fought at the Battle of Bywater, succeeded as Thain of the Shire, and served as a Counsellor of the North-kingdom. Late in life he rode south with Merry to Gondor, and both friends were laid beside the King in Rath Dínen.",
     quote: "Home is behind, the world ahead, and there are many paths to tread.",
-    locationIds: ["hobbiton", "bree", "rivendell", "moria", "amon-hen", "fangorn", "isengard", "minas-tirith", "black-gate"],
+    locationIds: ["hobbiton", "old-forest", "bree", "rivendell", "moria", "amon-hen", "fangorn", "isengard", "minas-tirith", "black-gate"],
     battleIds: ["battle-khazad-dum", "breaking-fellowship", "destruction-isengard", "battle-morannon"],
     routeId: "route-merry-pippin",
   },
@@ -643,7 +791,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Passing his Elvish lore and translations to Frodo in the Red Book of Westmarch, Bilbo lived quietly in Rivendell until riding to the Grey Havens on September 29, T.A. 3021, sailing west at the age of 131 beside Frodo, Gandalf, Elrond, and Galadriel.",
     quote: "It's a dangerous business, Frodo, going out your door.",
-    locationIds: ["hobbiton", "rivendell", "laketown", "erebor", "grey-havens"],
+    locationIds: ["hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "erebor", "grey-havens"],
     battleIds: ["battle-five-armies"],
     routeId: "route-bilbo",
   },
@@ -775,6 +923,524 @@ export const CHARACTERS: Character[] = [
     locationIds: ["moria"],
     battleIds: ["battle-khazad-dum"],
   },
+  {
+    id: "arwen",
+    name: "Arwen Undómiel",
+    title: "Evenstar · Queen of the Reunited Kingdom",
+    race: "Elf (Peredhil)",
+    faction: "elves",
+    homeLocationId: "rivendell",
+    eraActive: "T.A. 241 – F.A. 121",
+    summary:
+      "Daughter of Elrond and Celebrían whose grace renewed the beauty of Lúthien; she bound her fate to Aragorn at Cerin Amroth and surrendered Elven immortality.",
+    thirdAgeRole:
+      "Wove the great black standard of the White Tree and Seven Stars delivered to Aragorn by the Grey Company, and gave Frodo her Evenstar jewel and her place on the White Ship.",
+    aftermath:
+      "Wedded to King Elessar at Midsummer T.A. 3019, Arwen reigned beside him over the Reunited Kingdom for 120 years and bore Eldarion before laying herself down on silent Cerin Amroth a year after the King's passing.",
+    quote: "I cleave to you, Dúnadan, and turn from the Twilight.",
+    locationIds: ["rivendell", "lothlorien", "minas-tirith"],
+    battleIds: [],
+    routeId: "route-kings-peace",
+  },
+  {
+    id: "faramir",
+    name: "Faramir",
+    title: "Captain of Ithilien · Steward of Gondor",
+    race: "Man (Gondorian)",
+    faction: "gondor",
+    homeLocationId: "minas-tirith",
+    eraActive: "T.A. 2983 – F.A. 82",
+    summary:
+      "Wise and steadfast younger brother of Boromir, scholar trained by Gandalf and leader of the hooded Rangers of Ithilien.",
+    thirdAgeRole:
+      "Freed Frodo and Sam at Henneth Annûn despite knowing they carried Isildur's Bane, held the Osgiliath crossings until struck down on the retreat, and survived his father's pyre.",
+    aftermath:
+      "Wounded no more after meeting Éowyn in the Houses of Healing, Faramir wedded the White Lady of Rohan, was named Prince of Ithilien and Steward to King Elessar, and rebuilt Emyn Arnen alongside Legolas's Elves.",
+    quote: "I would not take this thing, if it lay by the highway.",
+    locationIds: ["minas-tirith", "osgiliath", "cirith-ungol"],
+    battleIds: ["fall-osgiliath", "battle-pelennor"],
+    routeId: "route-kings-peace",
+  },
+  {
+    id: "eomer",
+    name: "Éomer Éadig",
+    title: "Third Marshal of the Mark · King of Rohan",
+    race: "Man (Rohirrim)",
+    faction: "rohan",
+    homeLocationId: "edoras",
+    eraActive: "T.A. 2991 – F.A. 63",
+    summary:
+      "Fierce horse-lord of the Eastfold and nephew of King Théoden who defied Wormtongue's banishment to defend the Riddermark.",
+    thirdAgeRole:
+      "Scattered the Uruk-hai near Fangorn, rode with Gandalf to relieve Helm's Deep at dawn, led the Rohirrim beside Théoden at the Pelennor Fields, and stood at the Black Gate.",
+    aftermath:
+      "Acclaimed Eighteenth King of Rohan upon the Pelennor, Éomer renewed the Oath of Eorl with King Elessar, wedded Lothíriel of Dol Amroth, and led the Eorlingas through sixty-five years of peace.",
+    quote: "Death! Ride, ride to ruin and the world's ending!",
+    locationIds: ["edoras", "fangorn", "helms-deep", "minas-tirith", "black-gate"],
+    battleIds: ["battle-helms-deep", "battle-pelennor", "battle-morannon"],
+    routeId: "route-kings-peace",
+  },
+  {
+    id: "denethor",
+    name: "Denethor II",
+    title: "Twenty-sixth Ruling Steward of Gondor",
+    race: "Man (Gondorian)",
+    faction: "gondor",
+    homeLocationId: "minas-tirith",
+    eraActive: "T.A. 2930 – 3019",
+    summary:
+      "Proud, far-sighted last Ruling Steward of Gondor whose keen mind and grief over Boromir broke beneath decades of wrestling Sauron's will in the Anor-stone.",
+    thirdAgeRole:
+      "Directed the defense of Osgiliath and the Pelennor ramparts until despair over Faramir's mortal wound drove him to the pyre in Rath Dínen.",
+    quote: "Against the power that now arises there is no victory.",
+    locationIds: ["minas-tirith", "osgiliath"],
+    battleIds: ["fall-osgiliath", "battle-pelennor"],
+  },
+  {
+    id: "treebeard",
+    name: "Treebeard",
+    title: "Fangorn · Eldest Shepherd of the Trees",
+    race: "Ent",
+    faction: "free-peoples",
+    homeLocationId: "fangorn",
+    eraActive: "Elder Days – Fourth Age",
+    summary:
+      "Oldest living creature walking beneath the sun—tall oak-bark shepherd of Fangorn whose slow voice roused the forests in anger against Saruman.",
+    thirdAgeRole:
+      "Sheltered Merry and Pippin at Wellinghall, convened the Entmoot at Derndingle, led the Last March of the Ents to drown Isengard, and held Saruman prisoner in Orthanc.",
+    aftermath:
+      "Granted wardenship over the newly planted Treegarth of Orthanc by King Elessar while Fangorn's borders remained inviolate forever.",
+    quote: "Don't be hasty; that is my motto.",
+    locationIds: ["fangorn", "isengard", "lothlorien"],
+    battleIds: ["destruction-isengard"],
+    routeId: "route-merry-pippin",
+  },
+  {
+    id: "tom-bombadil",
+    name: "Tom Bombadil",
+    title: "Iarwain Ben-adar · Master of the Withywindle",
+    race: "Eldest Mystery",
+    faction: "free-peoples",
+    homeLocationId: "old-forest",
+    eraActive: "Before the First Raindrop",
+    summary:
+      "Ageless, singing spirit of woodland and water clad in bright blue coat and yellow boots, over whom the One Ring held no power whatsoever.",
+    thirdAgeRole:
+      "Rescued Frodo, Sam, Merry, and Pippin twice—first from Old Man Willow's roots beside the Withywindle, then from the Barrow-wight—arming the four Hobbits with Dúnedain Barrow-blades.",
+    quote: "Hey dol! merry dol! ring a dong dillo!",
+    locationIds: ["old-forest", "bree"],
+    battleIds: [],
+  },
+  {
+    id: "radagast",
+    name: "Radagast the Brown",
+    title: "Aiwendil · Master of Shapes & Hues",
+    race: "Maia (Istari)",
+    faction: "free-peoples",
+    homeLocationId: "rhosgobel",
+    eraActive: "T.A. c. 1000 – Third Age",
+    summary:
+      "Friend of birds and woodland beasts chosen by Yavanna among the Five Wizards, dwelling quietly at Rhosgobel beside southern Mirkwood.",
+    thirdAgeRole:
+      "Unwittingly carried Saruman's treacherous summons to Gandalf, yet swiftly bade all birds bring tidings—prompting Gwaihir the Windlord to rescue Gandalf from Orthanc's roof.",
+    quote: "If anything passes the borders, the birds will have word of it.",
+    locationIds: ["rhosgobel", "dol-guldur", "isengard"],
+    battleIds: [],
+  },
+  {
+    id: "beorn",
+    name: "Beorn",
+    title: "Skin-changer · Chieftain of the Beornings",
+    race: "Man (Skin-changer)",
+    faction: "free-peoples",
+    homeLocationId: "carrock",
+    eraActive: "Late Third Age",
+    summary:
+      "Towering black-bearded Skin-changer of the Upper Anduin who walked as man or gigantic bear and hated Goblins and Wargs above all foes.",
+    thirdAgeRole:
+      "Housed Bilbo, Gandalf, and Thorin's company after their rescue at the Carrock before arriving in massive bear-shape at the Battle of Five Armies to scatter Bolg's bodyguard and bear fallen Thorin away.",
+    aftermath:
+      "Became chieftain over a wide realm between Mirkwood and the Misty Mountains, whose folk the Beornings kept the Carrock ford open into the Fourth Age.",
+    quote: "Go now faster than before! The Carrock is behind you, and my scouts watch the woods.",
+    locationIds: ["carrock", "woodland-realm", "erebor"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "thranduil",
+    name: "Thranduil",
+    title: "Elvenking of Northern Mirkwood",
+    race: "Elf (Sindar)",
+    faction: "elves",
+    homeLocationId: "woodland-realm",
+    eraActive: "First Age – Fourth Age",
+    summary:
+      "Ancient Sindarin king and father of Legolas who guarded the deep caverns of northern Mirkwood beneath autumn beechwoods and starlight.",
+    secondAgeOrigin:
+      "Rode beside his father King Oropher with the host of Greenwood the Great in the War of the Last Alliance, surviving the terrible assault upon Dagorlad and Morannon before leading the surviving Silvan host home.",
+    thirdAgeRole:
+      "Imprisoned Thorin's company before their escape in wine barrels, yet brought aid to stricken Lake-town and united with Bard and Dáin against Bolg at Erebor; later held northern Mirkwood against Dol Guldur during the War of the Ring.",
+    aftermath:
+      "With Sauron defeated, Thranduil met Celeborn inside the cleansed forest on New Year's Day and divided healed Eryn Lasgalen—the Wood of Greenleaves—in lasting peace.",
+    quote: "Long will I tarry, ere I begin this war for gold.",
+    locationIds: ["woodland-realm", "laketown", "erebor", "dol-guldur", "black-gate"],
+    battleIds: ["battle-last-alliance", "battle-five-armies"],
+  },
+  {
+    id: "bard",
+    name: "Bard the Bowman",
+    title: "Dragonslayer · First King of Rebuilt Dale",
+    race: "Man (Barding)",
+    faction: "free-peoples",
+    homeLocationId: "laketown",
+    eraActive: "T.A. 2910 – 2977",
+    summary:
+      "Grim, steadfast archer of Lake-town descended from Girion, last Lord of Dale, who refused despair even as dragonfire rained from the sky.",
+    thirdAgeRole:
+      "Led Esgaroth's defense when Smaug descended in fury and, guided by the old thrush to the dragon's bare hollow, loosed his treasured Black Arrow to slay the Wyrm before commanding Men at the Battle of Five Armies.",
+    aftermath:
+      "Rebuilt Dale in stone and gold beside Erebor, restoring centuries of northern prosperity under King Brand until the War of the Ring.",
+    quote: "Arrow! Black arrow! I have saved you to the last. You have never failed me.",
+    locationIds: ["laketown", "erebor"],
+    battleIds: ["battle-five-armies"],
+  },
+  {
+    id: "dain-ironfoot",
+    name: "Dáin II Ironfoot",
+    title: "Lord of the Iron Hills · King under the Mountain",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "iron-hills",
+    eraActive: "T.A. 2767 – 3019",
+    summary:
+      "Redoubtable warrior-lord of Durin's Folk who slew Azog at Azanulbizar in his youth and led the iron-clad veterans of the Iron Hills.",
+    thirdAgeRole:
+      "Marched five hundred mattock-armed Dwarves to Thorin's relief at Erebor, claimed the throne of Durin's Folk after Thorin fell, and ruled in wisdom before dying at age 252 defending fallen King Brand before Erebor's Gate in T.A. 3019.",
+    aftermath:
+      "Succeeded by his son Thorin III Stonehelm, who broke the siege of Erebor after Sauron's fall and forged lasting peace with Dale and King Elessar.",
+    quote: "I alone looked through the shadow of the Gate. Beyond the shadow it waits for you still.",
+    locationIds: ["iron-hills", "moria", "erebor"],
+    battleIds: ["battle-azanulbizar", "battle-five-armies"],
+  },
+  {
+    id: "great-eagles",
+    name: "The Great Eagles",
+    title: "Gwaihir, Landroval & Meneldor · Eagles of Manwë",
+    race: "Great Eagle",
+    faction: "free-peoples",
+    homeLocationId: "carrock",
+    eraActive: "Elder Days – Fourth Age",
+    summary:
+      "Swift, keen-sighted lords of the northern winds nested atop the Misty Mountains who answered both Gandalf's friendship and the darkest hours of the Free Peoples.",
+    thirdAgeRole:
+      "Rescued Thorin's company from burning pines to the Carrock, turned the tide at the Battle of Five Armies, bore Gandalf from Orthanc and later from Zirakzigil's peak, and swept over the Black Gate before lifting Frodo and Sam from the fires of Mount Doom.",
+    quote: "The Eagles are coming!",
+    locationIds: ["carrock", "isengard", "lothlorien", "erebor", "black-gate", "mount-doom"],
+    battleIds: ["battle-five-armies", "battle-morannon"],
+    routeId: "route-gandalf",
+  },
+  {
+    id: "gollum",
+    name: "Gollum (Sméagol)",
+    title: "Finder of the Ring · Stoor of the Gladden",
+    race: "Hobbit (Stoor, corrupted)",
+    faction: "shadow",
+    homeLocationId: "gladden-fields",
+    eraActive: "T.A. c. 2430 – 3019",
+    summary:
+      "Wretched creature once called Sméagol among the Stoor river-folk, twisted beyond recognition across five hundred years under the Misty Mountains by the malice of the One Ring.",
+    thirdAgeRole:
+      "Lost the Ring to Bilbo in riddle-dark, guided Frodo and Sam through the Dead Marshes toward Cirith Ungol, betrayed them to Shelob, and unknowingly fulfilled Eru's design by biting the Ring from Frodo's hand and plunging into Orodruin's fire.",
+    quote: "My preciousss... we swears on the Precious!",
+    locationIds: ["gladden-fields", "moria", "black-gate", "minas-morgul", "cirith-ungol", "mount-doom"],
+    battleIds: [],
+    routeId: "route-frodo-sam",
+  },
+  {
+    id: "smaug",
+    name: "Smaug the Golden",
+    title: "Fire-drake of the North · Usurper of Erebor",
+    race: "Dragon (Fire-drake)",
+    faction: "shadow",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – T.A. 2941",
+    summary:
+      "Greatest fire-drake of the Third Age who swooped out of the Withered Heath in T.A. 2770 to ruin Dale, exile Thrór's line, and sleep for nearly two centuries atop Erebor's treasure.",
+    thirdAgeRole:
+      "Spoke in subtle riddles with an invisible Bilbo Baggins—unwittingly revealing a lone bare patch above his left breast—before descending in wrath upon Esgaroth where Bard's Black Arrow ended his terror.",
+    quote: "I kill where I wish and none dare resist. My armour is like tenfold shields!",
+    locationIds: ["erebor", "laketown"],
+    battleIds: [],
+  },
+  {
+    id: "shelob",
+    name: "Shelob",
+    title: "Last Child of Ungoliant · Terror of Torech Ungol",
+    race: "Great Spider",
+    faction: "shadow",
+    homeLocationId: "cirith-ungol",
+    eraActive: "Elder Days – Third Age",
+    summary:
+      "Ancient monstrous spawn of Ungoliant who haunted the pitch-black tunnels beneath Cirith Ungol long before Sauron raised Barad-dûr, feasting on Orcs and strayed trespassers alike.",
+    thirdAgeRole:
+      "Lured Frodo into Torech Ungol through Gollum's treachery and pierced him with venomous sting, until Samwise confronted her with the Phial of Galadriel and forced the beast onto Sting's upright blade.",
+    quote: "Galadriel's Phial blazed like lightning in the dark beneath the mountain.",
+    locationIds: ["cirith-ungol", "minas-morgul"],
+    battleIds: [],
+  },
+  {
+    id: "azog",
+    name: "Azog",
+    title: "Orc Chieftain of Moria & Mount Gundabad",
+    race: "Orc",
+    faction: "shadow",
+    homeLocationId: "mount-gundabad",
+    eraActive: "Late Third Age – T.A. 2799",
+    summary:
+      "Gigantic, cunning Orc chieftain who led the goblins beneath Khazad-dûm, slew King Thrór before the East-gate in T.A. 2790, and ignited the nine-year War of the Dwarves and Orcs.",
+    thirdAgeRole:
+      "Slaughtered Náin before Moria's gates during the bloody Battle of Azanulbizar before falling beneath the red-iron axe of young Dáin Ironfoot.",
+    quote: "If beggars will not wait at the door, let them beware the King who rules within.",
+    locationIds: ["mount-gundabad", "moria"],
+    battleIds: ["battle-azanulbizar"],
+  },
+  {
+    id: "bolg",
+    name: "Bolg of the North",
+    title: "Warlord of Mount Gundabad · Son of Azog",
+    race: "Orc",
+    faction: "shadow",
+    homeLocationId: "mount-gundabad",
+    eraActive: "Late Third Age – T.A. 2941",
+    summary:
+      "Massive northern Goblin chieftain, son of Azog, who marshaled the tribes of Mount Gundabad and the Grey Mountains to avenge his father and seize Smaug's unguarded wealth.",
+    thirdAgeRole:
+      "Led his huge Goblin and Warg legions beneath towering cloud of bats onto the slopes of Erebor at the Battle of Five Armies, striking down Thorin's loyal nephews before Beorn tore through his bodyguard and crushed him.",
+    quote: "The Goblins of the North muster under Gundabad's peak; none shall share the dragon's gold.",
+    locationIds: ["mount-gundabad", "erebor"],
+    battleIds: ["battle-five-armies"],
+  },
+  {
+    id: "thorin",
+    name: "Thorin II Oakenshield",
+    title: "King under the Mountain · Heir of Durin",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2746 – 2941",
+    summary:
+      "Proud exiled prince of Durin's Folk who won his surname fighting at Azanulbizar with an oaken bough for a shield before setting out with twelve kinsmen and a Hobbit to reclaim Erebor.",
+    thirdAgeRole:
+      "Led the Quest of Erebor across the Misty Mountains and Mirkwood, succumbed briefly to dragon-sickness over the Arkenstone, then rallied his company to charge out from the Front Gate at the Battle of Five Armies, redeeming himself in death beside Fíli and Kíli.",
+    quote: "If more of us valued food and cheer and song above hoarded gold, it would be a merrier world.",
+    locationIds: ["erebor", "hobbiton", "rivendell", "moria", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-azanulbizar", "battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "balin",
+    name: "Balin",
+    title: "Son of Fundin · Lord of Moria",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2763 – 2994",
+    summary:
+      "Wise, silver-bearded scarlet-hooded elder of Durin's Folk, veteran of Azanulbizar, and closest confidant to Bilbo Baggins along the road to Erebor.",
+    thirdAgeRole:
+      "Lookout and wise counsel of Thorin's company who visited Bag End years later with Gandalf. Driven by hope for Durin's ancient home, he led a colony back into Moria in T.A. 2989 and ruled five brief years before falling to an Orc-arrow in Dimrill Dale.",
+    quote: "Goodbye, Master Baggins! Wherever you fare, till your eyries receive you at the journey's end!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "moria"],
+    battleIds: ["battle-azanulbizar", "battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "dwalin",
+    name: "Dwalin",
+    title: "Son of Fundin · Companion of the Quest",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2772 – F.A. 91",
+    summary:
+      "Stalwart dark-bearded axeman in a dark-green hood and golden belt—the very first Dwarf to bow on Bilbo Baggins's doorstep at Bag End.",
+    thirdAgeRole:
+      "Fought beside his brother Balin and Thorin at Azanulbizar, braved Goblin-town, Mirkwood spiders, and the Battle of Five Armies, and lived in restored Erebor to the tremendous age of 340.",
+    quote: "Dwalin, at your service!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "moria"],
+    battleIds: ["battle-azanulbizar", "battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "fili",
+    name: "Fíli",
+    title: "Heir-Nephew of Thorin Oakenshield",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2859 – 2941",
+    summary:
+      "Golden-haired elder son of Thorin's sister Dís, famed among the Company for the keenest sight and swiftest scout's step alongside his brother Kíli.",
+    thirdAgeRole:
+      "Scoured the wilds ahead of Thorin's company, hooked floating boats across the Enchanted River, and died side by side with Kíli defending fallen Thorin Oakenshield with shield and body at the Battle of Five Armies.",
+    quote: "Look! There is a light over yonder on the hillside!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "kili",
+    name: "Kíli",
+    title: "Nephew of Thorin Oakenshield",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2864 – 2941",
+    summary:
+      "Youngest of the thirteen Dwarves, cheerful and quick-handed companion who stood ever at Fíli's shoulder from Bag End to the Lonely Mountain.",
+    thirdAgeRole:
+      "Spied out shelter in the High Pass before the storm, endured the Elvenking's cells, and fell gallantly alongside Fíli protecting Thorin during Bolg's final assault on Ravenhill.",
+    quote: "Fíli and Kíli, at your service!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "dori",
+    name: "Dori",
+    title: "Companion of Thorin's Company",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – Fourth Age",
+    summary:
+      "Strongest of Thorin's twelve followers despite his courtly manner and purple-hooded neatness, elder brother to Nori and Ori.",
+    thirdAgeRole:
+      "Bore Bilbo on his back through dark Goblin tunnels until pulled down from behind, hauled companions up burning pine boughs above Warg packs, and lived to see Erebor prosper well into the War of the Ring.",
+    quote: "I cannot always be carrying burglars on my back down tunnels without end!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "nori",
+    name: "Nori",
+    title: "Scout of Thorin's Company",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – Fourth Age",
+    summary:
+      "Sharp-eyed, resourceful brother of Dori and Ori, sharing his brother Dori's flute-playing skill and taste for tea-cakes, yet nimble as a shadow on the trail.",
+    thirdAgeRole:
+      "Survived Goblin ambushes, Mirkwood webs, wine-barrel rapids, and the Battle of Five Armies to settle happily under King Dáin Ironfoot in restored Erebor.",
+    quote: "At your service—and glad enough of a second cup beside a warm fire.",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "ori",
+    name: "Ori",
+    title: "Scribe of Mazarbul · Companion of Erebor",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Late Third Age – T.A. 2994",
+    summary:
+      "Gentle grey-hooded chronicler, flautist, and skilled slingshot-man of Thorin's Company, younger brother of Dori and Nori.",
+    thirdAgeRole:
+      "Walked the whole long road from Bag End to the Battle of Five Armies before following Balin to Khazad-dûm in T.A. 2989, where his crisp Elvish hand inscribed the tragic final pages of the Book of Mazarbul until the drums in the deep closed in.",
+    quote: "They have taken the Bridge and the Second Hall. We cannot get out.",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "moria"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "oin",
+    name: "Óin",
+    title: "Son of Gróin · Fire-starter & Healer",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2774 – 2994",
+    summary:
+      "Brown-hooded elder Dwarf renowned beside his brother Glóin for lighting campfires in wet weather and tending wounds across the wilds.",
+    thirdAgeRole:
+      "Marched from Bag End to Erebor and fought at Five Armies before sailing into Balin's doomed expedition to Moria, where the Watcher in the Water seized him beside the West-gate pools.",
+    quote: "Wait till we strike spark in the dry bracken—fire was never hard for Glóin and me.",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "moria"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "gloin",
+    name: "Glóin",
+    title: "Father of Gimli · Envoy to Rivendell",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "T.A. 2783 – F.A. 15",
+    summary:
+      "Fiery-bearded warrior of Durin's Folk clad in white travel hood, veteran of Azanulbizar, Erebor, and father of Gimli of the Fellowship.",
+    thirdAgeRole:
+      "Survived the Quest of Erebor and lived to become a wealthy noble under King Dáin, riding west with Gimli in T.A. 3018 to attend the Council of Elrond and warn against Sauron's messenger.",
+    quote: "If only Balin were here, and we knew how things stood in Moria!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown", "moria"],
+    battleIds: ["battle-azanulbizar", "battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "bifur",
+    name: "Bifur",
+    title: "Companion of Thorin's Company",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – Fourth Age",
+    summary:
+      "Hardy yellow-hooded kinsman and cousin of Bofur and Bombur, descended not from Durin's royal house but from ancient Dwarven lines of Khazad-dûm.",
+    thirdAgeRole:
+      "Braved trolls, Goblins, Wargs, Mirkwood spiders, and Smaug's fury before fighting at the Battle of Five Armies and sharing Erebor's abundance well into the War of the Ring.",
+    quote: "Up the pine-boughs, quickly—here come the Wargs!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "bofur",
+    name: "Bofur",
+    title: "Companion of Thorin's Company",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – Fourth Age",
+    summary:
+      "Warm-hearted, cheerful yellow-hooded Dwarf, brother to Bombur and cousin to Bifur, whose good humor lifted Bilbo's spirits in damp camps.",
+    thirdAgeRole:
+      "Braved every hazard of the Quest of Erebor, stood beside Thorin's banner at the Battle of Five Armies, and lived in restored Erebor as friend to Dale and the Shire.",
+    quote: "Nothing like a warm song and jam tarts to chase off a cold wind!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
+  {
+    id: "bombur",
+    name: "Bombur",
+    title: "Camp Cook of Thorin's Company",
+    race: "Dwarf",
+    faction: "dwarves",
+    homeLocationId: "erebor",
+    eraActive: "Third Age – Fourth Age",
+    summary:
+      "Unmistakably rotund pale-green-hooded Dwarf—heavy-footed yet game-hearted—who tumbled into Mirkwood's black Enchanted Stream and dreamed of woodland feasts.",
+    thirdAgeRole:
+      "Shared every peril of Thorin's road despite grumbling over empty bellies, and prospered so richly inside Erebor in later decades that six young Dwarves were needed to lift him from couch to table.",
+    quote: "If I fall asleep under these dark trees, wake me only for supper!",
+    locationIds: ["erebor", "hobbiton", "rivendell", "carrock", "woodland-realm", "laketown"],
+    battleIds: ["battle-five-armies"],
+    routeId: "route-bilbo",
+  },
 ];
 
 export const BATTLES: Battle[] = [
@@ -805,7 +1471,7 @@ export const BATTLES: Battle[] = [
       "The grand coalition of High and Silvan Elves, Northern and Southern Dúnedain, and Dwarves of Khazad-dûm broke Sauron's host on the Battle Plain of Dagorlad before besieging Barad-dûr for seven bitter years until Sauron was cast down on the slopes of Mount Doom.",
     significance:
       "Ended the Second Age and shattered Sauron's bodily dominion, yet Isildur's refusal to cast the severed One Ring into Orodruin ensured the Dark Lord's eventual return in the Third Age.",
-    characterIds: ["elrond", "sauron", "aragorn"],
+    characterIds: ["elrond", "sauron", "aragorn", "thranduil"],
   },
   {
     id: "battle-azanulbizar",
@@ -824,7 +1490,7 @@ export const BATTLES: Battle[] = [
       "Culmination of the War of the Dwarves and Orcs before the East Gate of Khazad-dûm, where Thorin earned his name Oakenshield and Dáin slew Azog.",
     significance:
       "Broke the Orc strongholds of the Misty Mountains for generations, though Dáin warned the Dwarves not to enter Moria while Durin's Bane lived.",
-    characterIds: ["gimli"],
+    characterIds: ["gimli", "thorin", "balin", "dwalin", "gloin", "dain-ironfoot", "azog"],
   },
   {
     id: "battle-five-armies",
@@ -843,7 +1509,29 @@ export const BATTLES: Battle[] = [
       "Rivalry over Smaug's hoard vanished when Bolg's vast Goblin army descended on the Lonely Mountain, uniting Elves, Men, and Dwarves.",
     significance:
       "Restored the Kingdom under the Mountain and Dale, securing the northern frontier sixty years before the War of the Ring.",
-    characterIds: ["bilbo", "gandalf"],
+    characterIds: [
+      "bilbo",
+      "gandalf",
+      "thorin",
+      "bard",
+      "thranduil",
+      "dain-ironfoot",
+      "beorn",
+      "great-eagles",
+      "bolg",
+      "balin",
+      "dwalin",
+      "fili",
+      "kili",
+      "dori",
+      "nori",
+      "ori",
+      "oin",
+      "gloin",
+      "bifur",
+      "bofur",
+      "bombur",
+    ],
   },
   {
     id: "skirmish-weathertop",
@@ -940,7 +1628,7 @@ export const BATTLES: Battle[] = [
       "Enraged by the felled woods bordering Fangorn, the Ents tore down Isengard's outer walls, shattered its furnaces, and diverted the River Isen.",
     significance:
       "Ended Saruman's industrial war machine and placed the Orthanc palantír into Gandalf's hands.",
-    characterIds: ["merry", "pippin", "saruman"],
+    characterIds: ["treebeard", "merry", "pippin", "saruman"],
   },
   {
     id: "fall-osgiliath",
@@ -959,7 +1647,7 @@ export const BATTLES: Battle[] = [
       "Under cover of the Dawnless Day, Morgul legions crossed the Anduin by rafts and seized the western ruins before pursuing Faramir across the Pelennor.",
     significance:
       "Opened the Rammas Echor and began the direct siege of Minas Tirith.",
-    characterIds: ["sauron"],
+    characterIds: ["faramir", "denethor", "sauron"],
   },
   {
     id: "battle-pelennor",
@@ -980,7 +1668,7 @@ export const BATTLES: Battle[] = [
       "The greatest battle of the War of the Ring—shattered Sauron's primary field army and saved the White City.",
     aftermath:
       "Following the victory, the shattered Great Gate was replaced during King Elessar's peaceful reign by Dwarves of Erebor under Gimli, who forged a new gate of mithril and steel.",
-    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "theoden", "eowyn", "merry", "sauron"],
+    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "theoden", "eomer", "eowyn", "faramir", "denethor", "merry", "sauron"],
   },
   {
     id: "battle-morannon",
@@ -1001,7 +1689,7 @@ export const BATTLES: Battle[] = [
       "Won the vital final hours needed for the One Ring to perish in Sammath Naur, ushering in the Fourth Age.",
     aftermath:
       "From the Field of Cormallen in Ithilien, Aragorn led the victorious Host to Minas Tirith for his coronation and wedding to Arwen. King Elessar pardoned surrendered foes, freed Mordor's slaves around Lake Núrnen, and inaugurated 120 years of peace across Gondor and Arnor.",
-    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "pippin", "sauron"],
+    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "eomer", "pippin", "great-eagles", "sauron"],
   },
 ];
 
@@ -1014,7 +1702,7 @@ export const ROUTES: JourneyRoute[] = [
     color: "#4f4b86",
     summary:
       "The great Second Age coalition of High and Silvan Elves, Northern and Southern Dúnedain, and Dwarves of Khazad-dûm uniting against Sauron's hosts of Mordor, Rhûn, and Harad.",
-    characterIds: ["elrond", "galadriel", "sauron", "aragorn"],
+    characterIds: ["elrond", "galadriel", "thranduil", "sauron", "aragorn"],
     stops: [
       {
         title: "Grey Havens (Mithlond)",
@@ -1090,7 +1778,7 @@ export const ROUTES: JourneyRoute[] = [
     color: "#9e2a22",
     summary:
       "The perilous pilgrimage from the green hills of Hobbiton into the fiery heart of Mount Doom.",
-    characterIds: ["frodo", "samwise"],
+    characterIds: ["frodo", "samwise", "gollum"],
     stops: [
       {
         title: "Bag End, Hobbiton",
@@ -1424,7 +2112,24 @@ export const ROUTES: JourneyRoute[] = [
     color: "#8a5a2b",
     summary:
       "The unexpected journey across Wilderland to reclaim the Lonely Mountain from Smaug the Dragon.",
-    characterIds: ["bilbo"],
+    characterIds: [
+      "bilbo",
+      "gandalf",
+      "thorin",
+      "balin",
+      "dwalin",
+      "fili",
+      "kili",
+      "dori",
+      "nori",
+      "ori",
+      "oin",
+      "gloin",
+      "bifur",
+      "bofur",
+      "bombur",
+      "beorn",
+    ],
     stops: [
       {
         title: "Bag End, Hobbiton",
@@ -1450,11 +2155,12 @@ export const ROUTES: JourneyRoute[] = [
         note: "Separated in the Goblin tunnels beneath the Misty Mountains, Bilbo finds the One Ring.",
       },
       {
-        title: "Mirkwood Forest-path",
+        title: "Mirkwood & Elvenking's Halls",
         date: "Aug–Sep 2941",
         coords: { x: 1035, y: 276 },
+        locationId: "woodland-realm",
         chapter: "Barrels Out of Bond",
-        note: "Bilbo frees the Dwarves from giant spiders and floats them down the Forest River in wine barrels.",
+        note: "Bilbo frees the Dwarves from giant spiders and floats them out of Thranduil's halls down the Forest River in wine barrels.",
       },
       {
         title: "Lake-town (Esgaroth)",
@@ -1484,6 +2190,7 @@ export const ROUTES: JourneyRoute[] = [
       "The return home after Sauron's fall, the crowning of King Elessar, and the century of peace across the Reunited Kingdom.",
     characterIds: [
       "aragorn",
+      "arwen",
       "frodo",
       "samwise",
       "gandalf",
@@ -1495,6 +2202,8 @@ export const ROUTES: JourneyRoute[] = [
       "elrond",
       "galadriel",
       "eowyn",
+      "faramir",
+      "eomer",
     ],
     stops: [
       {

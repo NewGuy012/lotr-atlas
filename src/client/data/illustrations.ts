@@ -10,34 +10,68 @@ import destructionIsengardImg from "../assets/illustrations/battles/destruction-
 import fallOsgiliathImg from "../assets/illustrations/battles/fall-osgiliath.jpg";
 import skirmishWeathertopImg from "../assets/illustrations/battles/skirmish-weathertop.jpg";
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
+import arwenImg from "../assets/illustrations/characters/arwen.jpg";
+import azogImg from "../assets/illustrations/characters/azog.jpg";
+import balinImg from "../assets/illustrations/characters/balin.jpg";
+import bardImg from "../assets/illustrations/characters/bard.jpg";
+import beornImg from "../assets/illustrations/characters/beorn.jpg";
+import bifurImg from "../assets/illustrations/characters/bifur.jpg";
 import bilboImg from "../assets/illustrations/characters/bilbo.jpg";
+import bofurImg from "../assets/illustrations/characters/bofur.jpg";
+import bolgImg from "../assets/illustrations/characters/bolg.jpg";
+import bomburImg from "../assets/illustrations/characters/bombur.jpg";
 import boromirImg from "../assets/illustrations/characters/boromir.jpg";
+import dainIronfootImg from "../assets/illustrations/characters/dain-ironfoot.jpg";
+import denethorImg from "../assets/illustrations/characters/denethor.jpg";
+import doriImg from "../assets/illustrations/characters/dori.jpg";
 import durinsBaneImg from "../assets/illustrations/characters/durins-bane.jpg";
+import dwalinImg from "../assets/illustrations/characters/dwalin.jpg";
 import elrondImg from "../assets/illustrations/characters/elrond.jpg";
+import eomerImg from "../assets/illustrations/characters/eomer.jpg";
 import eowynImg from "../assets/illustrations/characters/eowyn.jpg";
+import faramirImg from "../assets/illustrations/characters/faramir.jpg";
+import filiImg from "../assets/illustrations/characters/fili.jpg";
 import frodoImg from "../assets/illustrations/characters/frodo.jpg";
 import galadrielImg from "../assets/illustrations/characters/galadriel.jpg";
 import gandalfImg from "../assets/illustrations/characters/gandalf.jpg";
 import gimliImg from "../assets/illustrations/characters/gimli.jpg";
+import gloinImg from "../assets/illustrations/characters/gloin.jpg";
+import gollumImg from "../assets/illustrations/characters/gollum.jpg";
+import greatEaglesImg from "../assets/illustrations/characters/great-eagles.jpg";
+import kiliImg from "../assets/illustrations/characters/kili.jpg";
 import legolasImg from "../assets/illustrations/characters/legolas.jpg";
 import merryImg from "../assets/illustrations/characters/merry.jpg";
+import noriImg from "../assets/illustrations/characters/nori.jpg";
+import oinImg from "../assets/illustrations/characters/oin.jpg";
+import oriImg from "../assets/illustrations/characters/ori.jpg";
 import pippinImg from "../assets/illustrations/characters/pippin.jpg";
+import radagastImg from "../assets/illustrations/characters/radagast.jpg";
 import samwiseImg from "../assets/illustrations/characters/samwise.jpg";
 import sarumanImg from "../assets/illustrations/characters/saruman.jpg";
 import sauronImg from "../assets/illustrations/characters/sauron.jpg";
+import shelobImg from "../assets/illustrations/characters/shelob.jpg";
+import smaugImg from "../assets/illustrations/characters/smaug.jpg";
 import theodenImg from "../assets/illustrations/characters/theoden.jpg";
+import thorinImg from "../assets/illustrations/characters/thorin.jpg";
+import thranduilImg from "../assets/illustrations/characters/thranduil.jpg";
+import tomBombadilImg from "../assets/illustrations/characters/tom-bombadil.jpg";
+import treebeardImg from "../assets/illustrations/characters/treebeard.jpg";
 import amonHenImg from "../assets/illustrations/cities/amon-hen.jpg";
 import argonathImg from "../assets/illustrations/cities/argonath.jpg";
 import baradDurImg from "../assets/illustrations/cities/barad-dur.jpg";
 import blackGateImg from "../assets/illustrations/cities/black-gate.jpg";
 import breeImg from "../assets/illustrations/cities/bree.jpg";
+import carrockImg from "../assets/illustrations/cities/carrock.jpg";
+import cirithUngolImg from "../assets/illustrations/cities/cirith-ungol.jpg";
 import dolGuldurImg from "../assets/illustrations/cities/dol-guldur.jpg";
 import edorasImg from "../assets/illustrations/cities/edoras.jpg";
 import ereborImg from "../assets/illustrations/cities/erebor.jpg";
 import fangornImg from "../assets/illustrations/cities/fangorn.jpg";
+import gladdenFieldsImg from "../assets/illustrations/cities/gladden-fields.jpg";
 import greyHavensImg from "../assets/illustrations/cities/grey-havens.jpg";
 import helmsDeepImg from "../assets/illustrations/cities/helms-deep.jpg";
 import hobbitonImg from "../assets/illustrations/cities/hobbiton.jpg";
+import ironHillsImg from "../assets/illustrations/cities/iron-hills.jpg";
 import isengardImg from "../assets/illustrations/cities/isengard.jpg";
 import laketownImg from "../assets/illustrations/cities/laketown.jpg";
 import lothlorienImg from "../assets/illustrations/cities/lothlorien.jpg";
@@ -45,9 +79,13 @@ import minasMorgulImg from "../assets/illustrations/cities/minas-morgul.jpg";
 import minasTirithImg from "../assets/illustrations/cities/minas-tirith.jpg";
 import moriaImg from "../assets/illustrations/cities/moria.jpg";
 import mountDoomImg from "../assets/illustrations/cities/mount-doom.jpg";
+import mountGundabadImg from "../assets/illustrations/cities/mount-gundabad.jpg";
+import oldForestImg from "../assets/illustrations/cities/old-forest.jpg";
 import osgiliathImg from "../assets/illustrations/cities/osgiliath.jpg";
+import rhosgobelImg from "../assets/illustrations/cities/rhosgobel.jpg";
 import rivendellImg from "../assets/illustrations/cities/rivendell.jpg";
 import weathertopImg from "../assets/illustrations/cities/weathertop.jpg";
+import woodlandRealmImg from "../assets/illustrations/cities/woodland-realm.jpg";
 import type { EntityIllustration, EntityKind } from "./types.ts";
 
 export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
@@ -61,6 +99,12 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: hobbitonImg,
     alt: "Watercolor illustration of Hobbiton in the Shire with round green smial doors, stone bridge, and the Party Tree at golden hour",
     caption: "Bag End and the green hills of the Westfarthing at golden hour.",
+    framing: "landscape",
+  },
+  "old-forest": {
+    src: oldForestImg,
+    alt: "Watercolor illustration of the Old Forest along the misty Withywindle, showing the brooding crooked trunk of Old Man Willow and warm lantern light rising from Tom Bombadil's turf-roofed stone cottage beside yellow water-lilies",
+    caption: "Deep glades of the Withywindle where Old Man Willow slumbers and Tom Bombadil keeps house.",
     framing: "landscape",
   },
   bree: {
@@ -79,6 +123,24 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: rivendellImg,
     alt: "Watercolor illustration of Rivendell nestled beside silver waterfalls and arched stone bridges inside an autumn gorge",
     caption: "The Last Homely House East of the Sea, hidden in the gorge of the Bruinen.",
+    framing: "landscape",
+  },
+  "mount-gundabad": {
+    src: mountGundabadImg,
+    alt: "Watercolor illustration of jagged Mount Gundabad crowned in frost and jagged stone battlements beneath stormy northern clouds, with Orc banners and red torch-fires flickering around its ancient Dwarven-carved gatehouse",
+    caption: "Sacred birthplace of Durin the Deathless, later seized as the goblin fortress of the North.",
+    framing: "landscape",
+  },
+  carrock: {
+    src: carrockImg,
+    alt: "Watercolor illustration of the towering flat-topped river crag of the Carrock rising from rushing silver waters of the Upper Anduin with carved stone steps toward Beorn's distant timber hall and Great Eagles circling the misty peaks",
+    caption: "The great stone island climbed by Thorin's company beneath the wings of the Eagles.",
+    framing: "landscape",
+  },
+  "gladden-fields": {
+    src: gladdenFieldsImg,
+    alt: "Watercolor illustration of the misty marshlands and silver reed pools of the Gladden Fields where the Gladden River meets the slow bends of the Anduin amid twilight yellow iris blossoms and willow reeds",
+    caption: "Loeg Ningloron, the reedy marshes where Isildur fell and the One Ring lay hidden for centuries.",
     framing: "landscape",
   },
   moria: {
@@ -109,6 +171,24 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: dolGuldurImg,
     alt: "Watercolor illustration of the jagged dark fortress of Dol Guldur crowning a misty crag above dead pines and tangled Mirkwood canopy beneath circling ravens and storm clouds",
     caption: "The Hill of Sorcery brooding above the mist-choked eaves of southern Mirkwood.",
+    framing: "landscape",
+  },
+  rhosgobel: {
+    src: rhosgobelImg,
+    alt: "Watercolor illustration of Radagast the Brown's moss-roofed woodland cottage at Rhosgobel tucked beneath giant ancient oak roots and autumn ferns with perched thrushes, owls, and deer by the eaves of Mirkwood",
+    caption: "Rhosgobel beneath the western eaves of Mirkwood, sanctuary of Radagast and all woodland beasts.",
+    framing: "landscape",
+  },
+  "woodland-realm": {
+    src: woodlandRealmImg,
+    alt: "Watercolor illustration of the cavern-gates of Thranduil's Woodland Realm carved into rocky cliffs over an arched stone bridge spanning the Forest River amid autumn beeches and Elven lantern light",
+    caption: "The Elvenking's caverns in northern Mirkwood beside the arched bridge over the Forest River.",
+    framing: "landscape",
+  },
+  "iron-hills": {
+    src: ironHillsImg,
+    alt: "Watercolor illustration of wind-swept red-iron mountain ridges and basalt Dwarven hall portals in the Iron Hills under winter clouds, lit by glowing forge-smoke and red-ore mines",
+    caption: "The eastern red-iron strongholds of Dáin Ironfoot beyond the River Running.",
     framing: "landscape",
   },
   fangorn: {
@@ -163,6 +243,12 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: minasMorgulImg,
     alt: "Watercolor illustration of Minas Morgul glowing with eerie pale green corpse-light inside a dark mountain cleft, linked by a stone bridge with the winding stair of Cirith Ungol climbing behind",
     caption: "The Dead City of the Morgul Vale, lit by pale sorcery beneath the high stair of Cirith Ungol.",
+    framing: "landscape",
+  },
+  "cirith-ungol": {
+    src: cirithUngolImg,
+    alt: "Watercolor illustration of the jagged Watchtower of Cirith Ungol astride the precipitous Spider's Pass of Ephel Dúath, with the glowing red window of the upper chamber and the dark mouth of Torech Ungol beside winding cliff stairs",
+    caption: "The high Spider's Pass and border Watchtower above Shelob's dark lair of Torech Ungol.",
     framing: "landscape",
   },
   "black-gate": {
@@ -286,6 +372,186 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: durinsBaneImg,
     alt: "Painterly bookplate portrait of Durin's Bane, a towering horned Balrog wreathed in smoke and fire holding a blazing sword and many-thonged flame whip before the stone pillars of Khazad-dûm",
     caption: "Durin's Bane, ancient Balrog of Morgoth awakened in the deeps of Khazad-dûm.",
+    framing: "portrait",
+  },
+  arwen: {
+    src: arwenImg,
+    alt: "Painterly bookplate portrait of Arwen Undómiel in star-embroidered midnight and silver Elven robes wearing the Evenstar jewel before Rivendell's waterfalls and autumn boughs",
+    caption: "Arwen Evenstar, daughter of Elrond who chose a mortal life beside King Elessar.",
+    framing: "portrait",
+  },
+  faramir: {
+    src: faramirImg,
+    alt: "Painterly bookplate portrait of Faramir in a ranger-green hooded mantle and White Tree breastplate holding his Ithilien yew bow among mossy Gondorian ruins",
+    caption: "Faramir, Captain of Ithilien, who refused the Ring though he found it on the highway.",
+    framing: "portrait",
+  },
+  eomer: {
+    src: eomerImg,
+    alt: "Painterly bookplate portrait of Éomer in crested horse-tail Rohirric helm, bronze scale mail, and flowing emerald cloak gripping Gúthwinë above the windswept Westfold",
+    caption: "Éomer Éadig, Third Marshal of the Mark and future King of Rohan.",
+    framing: "portrait",
+  },
+  denethor: {
+    src: denethorImg,
+    alt: "Painterly bookplate portrait of Steward Denethor II in dark fur-trimmed velvet robes with the white Steward's rod before the stone vaulted hall of Minas Tirith",
+    caption: "Denethor II, stern Ruling Steward of Gondor weighed down by the dark visions of the palantír.",
+    framing: "portrait",
+  },
+  treebeard: {
+    src: treebeardImg,
+    alt: "Painterly bookplate portrait of Treebeard with deeply furrowed oak bark, mossy beard of twigs and lichen, leaf-sprouting branches, and ancient amber-green eyes in sunlit Fangorn",
+    caption: "Fangorn, eldest Ent shepherd of the trees who roused the Last March upon Isengard.",
+    framing: "portrait",
+  },
+  "tom-bombadil": {
+    src: tomBombadilImg,
+    alt: "Painterly bookplate portrait of Tom Bombadil in a bright blue coat, yellow boots, and battered blue-feathered wide hat beside sunlit Withywindle water-lilies",
+    caption: "Old Tom Bombadil, eldest and master of the Old Forest beside the Withywindle.",
+    framing: "portrait",
+  },
+  radagast: {
+    src: radagastImg,
+    alt: "Painterly bookplate portrait of Radagast the Brown in lichen-trimmed russet cloak holding his bird-nested wooden staff with a wren perched near his shoulder in Mirkwood",
+    caption: "Aiwendil of the Istari, master of shapes and hues at peaceful Rhosgobel.",
+    framing: "portrait",
+  },
+  beorn: {
+    src: beornImg,
+    alt: "Painterly bookplate portrait of Beorn, a towering rugged man with thick dark beard and fur cloak leaning on his great woodcutter's axe before misty timber gates and shadows of a great bear",
+    caption: "Beorn the Skin-changer, host to Thorin's company beneath the Carrock and champion at Erebor.",
+    framing: "portrait",
+  },
+  thranduil: {
+    src: thranduilImg,
+    alt: "Painterly bookplate portrait of King Thranduil crowned in autumn oak-leaves and berries, wearing frosted silver-grey velvet robes and wielding an Elven blade in northern Mirkwood",
+    caption: "Thranduil, Elvenking of the Woodland Realm and father of Legolas.",
+    framing: "portrait",
+  },
+  bard: {
+    src: bardImg,
+    alt: "Painterly bookplate portrait of Bard the Bowman in a weathered blue-grey wool coat drawing a yew longbow nocked with the iron Black Arrow before burning Esgaroth and Erebor",
+    caption: "Bard of Esgaroth, heir of Girion whose Black Arrow brought down Smaug.",
+    framing: "portrait",
+  },
+  "dain-ironfoot": {
+    src: dainIronfootImg,
+    alt: "Painterly bookplate portrait of Dáin II Ironfoot in red-iron plate and boar-crested Dwarven helm lifting his red-hafted two-handed mattock beneath snow-swept mountains",
+    caption: "Dáin Ironfoot of the Iron Hills, slayer of Azog and King under the Mountain.",
+    framing: "portrait",
+  },
+  "great-eagles": {
+    src: greatEaglesImg,
+    alt: "Painterly bookplate illustration of Gwaihir the Windlord and twin Great Eagles sweeping above jagged sunlit Misty Mountains peaks with golden talons extended",
+    caption: "Gwaihir, Landroval, and Meneldor sweeping from the crags at Middle-earth's darkest hours.",
+    framing: "portrait",
+  },
+  gollum: {
+    src: gollumImg,
+    alt: "Painterly bookplate illustration of gaunt, wide-eyed Gollum crouched on mossy cavern stones beside a dark subterranean lake and small wooden boat beneath Goblin-town ledges",
+    caption: "Sméagol of the Gladden Fields, ensnared for five centuries by the One Ring in the dark.",
+    framing: "portrait",
+  },
+  smaug: {
+    src: smaugImg,
+    alt: "Painterly bookplate illustration of Smaug the Golden coiled atop towering gold and jeweled hoards inside Erebor's vaulted hall with ember glow rising behind scales and bare breast-hollow",
+    caption: "Smaug the Tremendous, fire-drake who laid waste to Dale and slept two centuries on Dwarven gold.",
+    framing: "portrait",
+  },
+  shelob: {
+    src: shelobImg,
+    alt: "Painterly bookplate illustration of the colossal horned spider Shelob lurking on ragged subterranean webs with clustered glinting eyes inside the dark cleft of Torech Ungol",
+    caption: "Shelob the Great, evil thing in spider-form haunting the secret passes of Cirith Ungol.",
+    framing: "portrait",
+  },
+  azog: {
+    src: azogImg,
+    alt: "Painterly bookplate portrait of Azog, scarred pale Gundabad Orc chieftain in dark iron shoulder plates gripping a heavy spiked iron mace before the shattered East-gate of Moria",
+    caption: "Azog of Moria, killer of Thrór overthrown by Dáin Ironfoot at the Battle of Azanulbizar.",
+    framing: "portrait",
+  },
+  bolg: {
+    src: bolgImg,
+    alt: "Painterly bookplate portrait of Bolg of Mount Gundabad in bone-and-iron plates holding a heavy notched broad-scimitar above misty northern crags",
+    caption: "Bolg of the North, heir of Azog who led the Goblin host against the Lonely Mountain.",
+    framing: "portrait",
+  },
+  thorin: {
+    src: thorinImg,
+    alt: "Painterly bookplate portrait of Thorin II Oakenshield in fur-trimmed deep sky-blue coat with silver clasps gripping Orcrist and his iron-banded oak shield before Erebor's gates",
+    caption: "Thorin II Oakenshield, Heir of Durin who led thirteen companions to reclaim Erebor.",
+    framing: "portrait",
+  },
+  balin: {
+    src: balinImg,
+    alt: "Painterly bookplate portrait of Balin in a scarlet-red Dwarven hood and crimson fur-trimmed coat holding a leather chronicle tome and belt-axe beside lantern-lit stone arches",
+    caption: "Balin son of Fundin, trusted counselor of Thorin and later Lord of Moria.",
+    framing: "portrait",
+  },
+  dwalin: {
+    src: dwalinImg,
+    alt: "Painterly bookplate portrait of Dwalin with brow tattoos, dark forked beard tucked in his belt, and dark-green cloak wielding his twin bearded axes before snowy mountain gates",
+    caption: "Dwalin son of Fundin, stalwart axeman first to knock at Bag End's green door.",
+    framing: "portrait",
+  },
+  fili: {
+    src: filiImg,
+    alt: "Painterly bookplate portrait of Fíli with twin-braided golden mustache and beard, blue cloak, and yellow-ochre brigandine carrying twin chest blades in northern foothills",
+    caption: "Fíli of Durin's Folk, elder nephew of Thorin who fell defending his king at Erebor.",
+    framing: "portrait",
+  },
+  kili: {
+    src: kiliImg,
+    alt: "Painterly bookplate portrait of Kíli with dark locks, royal-blue hooded travel cloak, and leather quiver holding a curved Dwarven bow and arrow in northern Wilderland",
+    caption: "Kíli of Durin's Folk, keen-eyed young archer fallen beside Fíli at the Battle of Five Armies.",
+    framing: "portrait",
+  },
+  dori: {
+    src: doriImg,
+    alt: "Painterly bookplate portrait of Dori with triple-braided silver beard, plum-violet hooded cloak, and wine-dark coat holding a Dwarven mace-staff beneath misty pine lanterns",
+    caption: "Dori, eldest of his brothers, renowned for his strength above the Misty Mountains.",
+    framing: "portrait",
+  },
+  nori: {
+    src: noriImg,
+    alt: "Painterly bookplate portrait of Nori with star-braided auburn hair, deep plum-purple cloak, studded leather, and Dwarven knife beside a silver heirloom bangle",
+    caption: "Nori, keen-eyed scout and treasure-finder of Thorin's exiled Company.",
+    framing: "portrait",
+  },
+  ori: {
+    src: oriImg,
+    alt: "Painterly bookplate portrait of Ori in a slate-grey hooded tunic and knitted grey scarf cradling a quill, chronicle book, inkhorn, and belt slingshot before lantern bookshelves",
+    caption: "Ori of Erebor, gentle scribe of Thorin's road and last chronicler in Moria's Chamber of Mazarbul.",
+    framing: "portrait",
+  },
+  oin: {
+    src: oinImg,
+    alt: "Painterly bookplate portrait of Óin in a dark-brown hooded travel coat with herb bundles, ear-trumpet, and iron-shod walking staff beside a High Pass campfire",
+    caption: "Óin son of Gróin, healer and fire-maker who later followed Balin back into Khazad-dûm.",
+    framing: "portrait",
+  },
+  gloin: {
+    src: gloinImg,
+    alt: "Painterly bookplate portrait of Glóin with bronze-cuffed red beard, cream-white cloak, brass tinderbox, and double-bladed battle-axe against Rivendell's waterfalls",
+    caption: "Glóin son of Gróin and father of Gimli, companion of Erebor and envoy to the Council of Elrond.",
+    framing: "portrait",
+  },
+  bifur: {
+    src: bifurImg,
+    alt: "Painterly bookplate portrait of Bifur with rusted axe-shard embedded in his brow, mustard-yellow cloak, and Dwarven boar-spear beneath snowy mountain crags",
+    caption: "Bifur, hardy toy-maker and boar-spear fighter who weathered Orcs, spiders, and siege.",
+    framing: "portrait",
+  },
+  bofur: {
+    src: bofurImg,
+    alt: "Painterly bookplate portrait of smiling Bofur in his fur trapper hat and ochre cloak carrying a miner's mattock and wooden flute along a lantern-lit pine path",
+    caption: "Bofur the miner, warm-hearted companion whose courage cheered the darkest nights on the road.",
+    framing: "portrait",
+  },
+  bombur: {
+    src: bomburImg,
+    alt: "Painterly bookplate portrait of stout Bombur with twin-looped copper-red beard, pale sage-green cloak, apron, iron skillet, and wooden spoon by a woodland camp",
+    caption: "Bombur the Dwarf, good-natured camp cook who slumbered by the Enchanted River.",
     framing: "portrait",
   },
 };
