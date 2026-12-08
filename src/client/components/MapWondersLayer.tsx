@@ -17,12 +17,16 @@ import type {
 import { buildCurvedArcPath } from "../lib/camera.ts";
 import { type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
 import { type EagleFlightArcSpec, sampleEagleFlight } from "../lib/eagleRelay.ts";
+import type { LabelOffset } from "../lib/mapLabels.ts";
 import {
   DEFAULT_SEAT_TARGET,
   type SeatOfSeeingResult,
   evaluateSeatOfSeeing,
 } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
+
+const DEFAULT_WONDER_LABEL: LabelOffset = { x: 0, y: -12, anchor: "middle" };
+const DEFAULT_BANNER_LABEL: LabelOffset = { x: 0, y: -15, anchor: "middle" };
 
 interface MapWondersLayerProps {
   pinScale: number;
@@ -40,6 +44,10 @@ interface MapWondersLayerProps {
   customEagleOrigin: Point | null;
   dividersActive: boolean;
   dividerWaypoints: readonly DividerWaypoint[];
+  oathLabels?: ReadonlyMap<string, LabelOffset>;
+  bannerLabel?: LabelOffset | null;
+  hornLabels?: ReadonlyMap<string, LabelOffset>;
+  delvingLabels?: ReadonlyMap<string, LabelOffset>;
   shouldIgnoreClick: () => boolean;
   onSoundHorn: (horn: GreatHornSpec) => void;
   onSelectDelving: (delving: DwarvenDelving) => void;
@@ -79,6 +87,10 @@ export function MapWondersLayer({
   customEagleOrigin,
   dividersActive,
   dividerWaypoints,
+  oathLabels,
+  bannerLabel,
+  hornLabels,
+  delvingLabels,
   shouldIgnoreClick,
   onSoundHorn,
   onSelectDelving,
@@ -188,6 +200,7 @@ export function MapWondersLayer({
 
           {OATHBREAKERS_STATIONS.map((station, idx) => {
             const reached = idx < oathbreakersStage;
+            const lbl = oathLabels ? oathLabels.get(station.id) : DEFAULT_WONDER_LABEL;
             return (
               <g
                 key={station.id}
@@ -206,35 +219,50 @@ export function MapWondersLayer({
                       className="pin-pulse-ring"
                     />
                     <circle r="6.5" fill="#173b36" stroke="#85ffe3" strokeWidth="1.4" />
-                    <text y="-12" textAnchor="middle" className="oath-station-label">
-                      {station.name}
-                    </text>
+                    {lbl && (
+                      <text
+                        x={lbl.x}
+                        y={lbl.y}
+                        textAnchor={lbl.anchor}
+                        className="oath-station-label"
+                      >
+                        {station.name}
+                      </text>
+                    )}
                   </>
                 )}
               </g>
             );
           })}
 
-          {oathbreakersStage >= 5 && (
-            <g
-              transform={`translate(${CORSAIR_FLEET_COORDS.x} ${CORSAIR_FLEET_COORDS.y}) scale(${pinScale})`}
-              pointerEvents="none"
-              className="corsair-king-fleet"
-            >
-              <path d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z" fill="#242b33" stroke="#9beee0" strokeWidth="1" />
-              <path
-                d="M 0 -1 L 0 -12 L 8 -7 L 0 -3 Z"
-                fill={oathbreakersStage >= 6 ? "#141d2e" : "#1c1212"}
-                stroke={oathbreakersStage >= 6 ? "#f7e3a6" : "#a8362a"}
-                strokeWidth="1"
-              />
-              {oathbreakersStage >= 6 && (
-                <text y="-15" textAnchor="middle" className="oath-station-label">
-                  Banner of Elendil
-                </text>
-              )}
-            </g>
-          )}
+          {oathbreakersStage >= 5 && (() => {
+            const resolvedBanner = bannerLabel === undefined ? DEFAULT_BANNER_LABEL : bannerLabel;
+            return (
+              <g
+                transform={`translate(${CORSAIR_FLEET_COORDS.x} ${CORSAIR_FLEET_COORDS.y}) scale(${pinScale})`}
+                pointerEvents="none"
+                className="corsair-king-fleet"
+              >
+                <path d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z" fill="#242b33" stroke="#9beee0" strokeWidth="1" />
+                <path
+                  d="M 0 -1 L 0 -12 L 8 -7 L 0 -3 Z"
+                  fill={oathbreakersStage >= 6 ? "#141d2e" : "#1c1212"}
+                  stroke={oathbreakersStage >= 6 ? "#f7e3a6" : "#a8362a"}
+                  strokeWidth="1"
+                />
+                {oathbreakersStage >= 6 && resolvedBanner && (
+                  <text
+                    x={resolvedBanner.x}
+                    y={resolvedBanner.y}
+                    textAnchor={resolvedBanner.anchor}
+                    className="oath-station-label"
+                  >
+                    Banner of Elendil
+                  </text>
+                )}
+              </g>
+            );
+          })()}
         </g>
       )}
 
@@ -242,6 +270,7 @@ export function MapWondersLayer({
         <g className="great-horns-layer">
           {GREAT_HORNS.map((horn) => {
             const bursting = activeHornBurst?.id === horn.id;
+            const lbl = hornLabels ? hornLabels.get(horn.id) : DEFAULT_WONDER_LABEL;
             return (
               <g
                 key={horn.id}
@@ -274,9 +303,11 @@ export function MapWondersLayer({
                   d="M-4 2.5 C-1 2.5, 2 1, 4.5 -3 L5.5 -1 C2.5 3, -1 4.2, -4 4.2 Z"
                   fill="#ffe39a"
                 />
-                <text y="-12" textAnchor="middle" className="horn-pin-label">
-                  {horn.name}
-                </text>
+                {lbl && (
+                  <text x={lbl.x} y={lbl.y} textAnchor={lbl.anchor} className="horn-pin-label">
+                    {horn.name}
+                  </text>
+                )}
               </g>
             );
           })}
@@ -309,6 +340,7 @@ export function MapWondersLayer({
 
           {DWARVEN_DELVINGS.map((delving) => {
             const selected = selectedDelvingId === delving.id;
+            const lbl = delvingLabels ? delvingLabels.get(delving.id) : DEFAULT_WONDER_LABEL;
             return (
               <g
                 key={delving.id}
@@ -328,9 +360,11 @@ export function MapWondersLayer({
                   strokeWidth={selected ? 2 : 1.4}
                 />
                 <path d="M-3.5 3.5 V-1 L0 -3.5 L3.5 -1 V3.5" fill="none" stroke="#e9f2ff" strokeWidth="1.2" />
-                <text y="-12" textAnchor="middle" className="delving-pin-label">
-                  {delving.name}
-                </text>
+                {lbl && (
+                  <text x={lbl.x} y={lbl.y} textAnchor={lbl.anchor} className="delving-pin-label">
+                    {delving.name}
+                  </text>
+                )}
               </g>
             );
           })}

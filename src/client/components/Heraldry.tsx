@@ -475,6 +475,25 @@ export function ChevronDownIcon({
   );
 }
 
+export function CloseIcon({
+  size = 12,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <Icon size={size} viewBox="0 0 16 16" className={className}>
+      <path
+        d="M4 4l8 8M12 4l-8 8"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
 export function SettingsGearIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>

@@ -8,6 +8,7 @@ import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
   BattleSwordsIcon,
+  CloseIcon,
   CompendiumBookIcon,
   FactionCrest,
 } from "./Heraldry.tsx";
@@ -302,7 +303,7 @@ export function CodexDrawer({
             onClick={onClose}
             aria-label="Close codex panel"
           >
-            ×
+            <CloseIcon size={12} />
           </button>
         </div>
 

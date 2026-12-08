@@ -123,7 +123,7 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
   "argonath": {
     src: argonathImg,
-    alt: "Watercolor illustration of the Argonath, colossal stone statues of Isildur and Anárion carved into steep cliffs above two small boats entering Nen Hithoel on the River Anduin",
+    alt: "Watercolor illustration of the Argonath, colossal stone statues of Isildur and Anárion in winged Gondorian helms with uplifted left palms carved into steep cliffs above three small boats entering Nen Hithoel on the River Anduin",
     caption: "The Pillars of the Kings guarding the northern narrows of Nen Hithoel along the Anduin.",
     framing: "landscape",
   },

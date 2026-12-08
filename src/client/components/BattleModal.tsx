@@ -62,7 +62,7 @@ import {
   buildUnitCardDataFromHud,
   buildUnitCardDataFromSpawn,
 } from "./BattleUnitCard.tsx";
-import { BattleSwordsIcon, MaximizeIcon, RestartIcon } from "./Heraldry.tsx";
+import { BattleSwordsIcon, CloseIcon, MaximizeIcon, RestartIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface BattleModalProps {
@@ -920,7 +920,7 @@ export function BattleModal({
                 title="Close battle modal (Esc)"
                 aria-label="Close battle modal"
               >
-                ×
+                <CloseIcon size={12} />
               </button>
             </div>
           </div>

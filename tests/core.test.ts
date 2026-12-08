@@ -1,7 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { App, DEFAULT_BATTLE_ID, DEFAULT_TIMELINE_ERA_ID } from "../src/client/App.tsx";
+import {
+  App,
+  DEFAULT_BATTLE_ID,
+  DEFAULT_CODEX_TAB,
+  DEFAULT_TIMELINE_ERA_ID,
+} from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
 import { BattleModal, buildBriefingRoster } from "../src/client/components/BattleModal.tsx";
 import { BattlePalantirHud } from "../src/client/components/BattlePalantirHud.tsx";
@@ -136,6 +141,7 @@ import {
 import {
   MAX_SCALE,
   MIN_SCALE,
+  clamp,
   clampCamera,
   focusMapPoint,
   getFitCamera,
@@ -143,6 +149,12 @@ import {
 } from "../src/client/lib/camera.ts";
 import { isWithinOneEdit, normalizeSearchText, searchCodexEntries } from "../src/client/lib/codexSearch.ts";
 import { measureDividerPath } from "../src/client/lib/dividers.ts";
+import {
+  ALWAYS_LABELED_LOCATION_IDS,
+  boxesOverlap,
+  resolveDynamicUnitLabels,
+  resolveMapLabelLayout,
+} from "../src/client/lib/mapLabels.ts";
 import { buildEagleArc, doesFlightEnterMordor, sampleEagleFlight } from "../src/client/lib/eagleRelay.ts";
 import {
   addUniqueId,
@@ -303,6 +315,94 @@ describe("Third Age lore integrity", () => {
       }
     }
   });
+
+  test("map labels render without overlaps across zoom tiers and overlay modes", () => {
+    const assertNoLabelOverlaps = (layout: ReturnType<typeof resolveMapLabelLayout>) => {
+      const boxes = layout.occupiedBoxes;
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i]!;
+          const b = boxes[j]!;
+          const pinA = a.id.startsWith("pin:") || a.id.startsWith("bpin:");
+          const pinB = b.id.startsWith("pin:") || b.id.startsWith("bpin:");
+          if (pinA && pinB) continue;
+          if (a.id.startsWith("pin:") && b.id.startsWith("loc:") && a.id.slice(4) === b.id.slice(4)) continue;
+          if (b.id.startsWith("pin:") && a.id.startsWith("loc:") && b.id.slice(4) === a.id.slice(4)) continue;
+          expect(boxesOverlap(a, b)).toBe(false);
+        }
+      }
+    };
+
+    const makeInput = (scale: number) => ({
+      scale,
+      pinScale: clamp(1 / Math.pow(scale, 0.52), 0.56, 1.35),
+      showTopography: true,
+      showBattles: true,
+      isMoon: false,
+      isWards: false,
+      showPalantiri: false,
+      effectiveLitBeacons: 0,
+      oathbreakersStage: 0,
+      showHorns: false,
+      showDelvings: false,
+      selection: null,
+      hoveredPinId: null,
+    });
+
+    for (const scale of [0.65, 0.75, 0.9, 1.02, 1.15, 1.48, 2.0, 3.0]) {
+      const layout = resolveMapLabelLayout(makeInput(scale));
+      assertNoLabelOverlaps(layout);
+      const expectedLocations =
+        scale >= 1.15 ? LOCATIONS.length : ALWAYS_LABELED_LOCATION_IDS.size;
+      const expectedDetails = DETAIL_LABELS.filter(
+        (d) =>
+          d.tier === "overview" ||
+          (d.tier === "medium" && scale >= 1.02) ||
+          (d.tier === "close" && scale >= 1.48),
+      ).length;
+      expect(layout.locationLabels.size).toBe(expectedLocations);
+      expect(layout.visibleDetailKeys.size).toBe(expectedDetails);
+    }
+
+    // Active overlay modes should keep every overlay label crisp without colliding
+    const beaconsLayout = resolveMapLabelLayout({ ...makeInput(1.0), effectiveLitBeacons: 7 });
+    assertNoLabelOverlaps(beaconsLayout);
+    expect(beaconsLayout.beaconLabels.size).toBe(7);
+
+    const palantirLayout = resolveMapLabelLayout({ ...makeInput(1.5), showPalantiri: true });
+    assertNoLabelOverlaps(palantirLayout);
+    expect(palantirLayout.palantirLabels.size).toBe(7);
+
+    const moonLayout = resolveMapLabelLayout({ ...makeInput(1.5), isMoon: true });
+    assertNoLabelOverlaps(moonLayout);
+    expect(moonLayout.visibleMoonPathIds.size).toBe(5);
+    expect(moonLayout.visibleMoonInscriptionIds.size).toBe(4);
+
+    const wardsLayout = resolveMapLabelLayout({ ...makeInput(1.0), isWards: true });
+    assertNoLabelOverlaps(wardsLayout);
+    expect(wardsLayout.ringLabels.size).toBe(RINGS_OF_POWER.length);
+
+    const oathLayout = resolveMapLabelLayout({ ...makeInput(1.2), oathbreakersStage: 6 });
+    assertNoLabelOverlaps(oathLayout);
+    expect(oathLayout.oathLabels.size).toBe(OATHBREAKERS_STATIONS.length);
+
+    const hornsLayout = resolveMapLabelLayout({ ...makeInput(1.0), showHorns: true });
+    assertNoLabelOverlaps(hornsLayout);
+    expect(hornsLayout.hornLabels.size).toBe(GREAT_HORNS.length);
+
+    const delvingsLayout = resolveMapLabelLayout({ ...makeInput(1.0), showDelvings: true });
+    assertNoLabelOverlaps(delvingsLayout);
+    expect(delvingsLayout.delvingLabels.size).toBe(DWARVEN_DELVINGS.length);
+
+    const clusteredUnits = resolveDynamicUnitLabels(
+      [
+        { id: "u1", text: "Witch-king", x: 600, y: 400, scale: 1, fontSize: 8.5, baseRadius: 11 },
+        { id: "u2", text: "Khamûl", x: 606, y: 404, scale: 1, fontSize: 8.5, baseRadius: 11 },
+      ],
+      beaconsLayout.occupiedBoxes,
+    );
+    expect(clusteredUnits.size).toBe(2);
+  });
 });
 
 describe("Camera & route math", () => {
@@ -435,10 +535,15 @@ describe("UI render integrity", () => {
   test("renders all views, drawers, modals, and map lenses cleanly without inline styles", () => {
     const noop = () => {};
 
-    expectCleanMarkup(
+    const appHtml = expectCleanMarkup(
       createElement(ErrorBoundary, null, createElement(App)),
       "Middle-earth", "Minas Tirith", "Lore Codex", "Modes", "Lenses", "Wonders", "Dividers", "Riddles", "MILES",
+      '<div class="map-top-dock"><div class="atlas-tools-dock"',
+      '<div class="map-bottom-dock"><div class="map-controls"',
     );
+    expect(appHtml.indexOf("map-top-dock")).toBeLessThan(appHtml.indexOf("map-bottom-dock"));
+    const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
+    expect(bottomDockSlice).not.toContain("atlas-tools-dock");
     const crashedBoundary = new ErrorBoundary({ children: null });
     crashedBoundary.state = ErrorBoundary.getDerivedStateFromError();
     expectCleanMarkup(crashedBoundary.render() as ReactElement, 'role="alert"', "Try Again", "Reload Atlas");
@@ -478,6 +583,14 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(PanelResizeHandle, { edge: "right", panelLabel: "Lore Compendium panel", ...leftResizeMock }),
       'role="separator"', 'aria-orientation="vertical"', 'aria-valuenow="440"', "is-edge-right",
+    );
+    expect(DEFAULT_CODEX_TAB).toBe("all");
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: DEFAULT_CODEX_TAB }),
+      "Lore Compendium",
+      "All Chronicles",
+      "Cities &amp; Strongholds",
+      "Heroes &amp; Foes",
     );
     expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "locations", resize: leftResizeMock }),
@@ -538,6 +651,30 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(DetailDrawer, { selection: { kind: "character", id: "samwise" }, ...detailBase }),
       "Samwise Gamgee", "folio-plate is-portrait", 'loading="lazy"',
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "location", id: "grey-havens" },
+        defaultLightboxOpen: true,
+        ...detailBase,
+      }),
+      "folio-lightbox-dialog",
+      "folio-lightbox-maximize-btn",
+      'aria-pressed="false"',
+      "Maximize plate to full screen",
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "location", id: "grey-havens" },
+        defaultLightboxOpen: true,
+        defaultLightboxMaximized: true,
+        ...detailBase,
+      }),
+      "folio-lightbox-backdrop is-maximized",
+      "folio-lightbox-dialog is-maximized",
+      "folio-lightbox-maximize-btn is-active",
+      'aria-pressed="true"',
+      "Restore plate window size",
     );
 
     expect(DEFAULT_BATTLE_ID).toBe(BATTLES[0]!.id);

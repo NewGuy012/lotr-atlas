@@ -8,7 +8,7 @@ import type { RedBookActionKind } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { EASTER_EGG_IDS, RIDDLE_PUZZLE_IDS, type RedBookEvaluation } from "../lib/journal.ts";
 import { MAP_COMBOS } from "../lib/mapCombos.ts";
-import { RedBookSealIcon, StampSigilIcon } from "./Heraldry.tsx";
+import { CloseIcon, RedBookSealIcon, StampSigilIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface RedBookModalProps {
@@ -74,7 +74,7 @@ export function RedBookModal({
           onClick={onClose}
           aria-label="Close Red Book Stamp Journal"
         >
-          ×
+          <CloseIcon size={12} />
         </button>
       </header>
 

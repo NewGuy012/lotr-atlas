@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Point } from "../data/types.ts";
 import { clamp } from "../lib/camera.ts";
+import { type LabelBox, resolveDynamicUnitLabels } from "../lib/mapLabels.ts";
 import {
   type NazgulPursuitUnit,
   RING_SANCTUARIES,
@@ -22,6 +23,7 @@ interface WraithWorldLayerProps {
   eyeOrigin: Point;
   eyeTarget: Point;
   pinScale: number;
+  occupiedLabelBoxes?: readonly LabelBox[];
   knockbackSignal?: WraithKnockbackSignal | null;
   onThreatChange?: (isClose: boolean) => void;
   onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
@@ -31,6 +33,7 @@ export function WraithWorldLayer({
   eyeOrigin,
   eyeTarget,
   pinScale,
+  occupiedLabelBoxes,
   knockbackSignal = null,
   onThreatChange,
   onSanctuaryEnter,
@@ -173,43 +176,65 @@ export function WraithWorldLayer({
         </g>
       )}
 
-      {nazgulUnits.map((wraith) => {
-        const wraithScale = pinScale * (0.92 + wraith.proximity * 0.32);
-        const isNear = wraith.proximity >= 0.72;
-        return (
-          <g
-            key={wraith.id}
-            transform={`translate(${wraith.x.toFixed(2)} ${wraith.y.toFixed(2)}) scale(${wraithScale.toFixed(3)})`}
-            className={`nazgul-wraith ${isNear ? "is-near" : ""}`}
-          >
-            <circle
-              r="11"
-              fill="#1a0909"
-              fillOpacity={0.55 + wraith.proximity * 0.25}
-              stroke={isNear ? "#ff683b" : "#df3f28"}
-              strokeOpacity={0.6 + wraith.proximity * 0.4}
-              strokeWidth={1.15 + wraith.proximity * 0.45}
-              className="pin-pulse-ring"
-            />
-            <g transform={`rotate(${wraith.headingDeg.toFixed(1)})`}>
-              <path
-                d="M -2.8 3 Q 0 10.5 0 15.5 Q 0 10.5 2.8 3 Z"
-                fill="#9b1c12"
-                fillOpacity={0.32 + wraith.proximity * 0.4}
-              />
-              <path
-                d="M0 -6.5 L4.8 4.2 L0 1.8 L-4.8 4.2 Z"
-                fill="#f7ebe4"
-                stroke="#8a1a11"
-                strokeWidth="0.95"
-              />
-            </g>
-            <text y="-11" textAnchor="middle" className={`nazgul-label ${isNear ? "is-near" : ""}`}>
-              {wraith.label}
-            </text>
-          </g>
+      {(() => {
+        const wraithLabels = resolveDynamicUnitLabels(
+          nazgulUnits.map((wraith) => ({
+            id: wraith.id,
+            text: wraith.label,
+            x: wraith.x,
+            y: wraith.y,
+            scale: pinScale * (0.92 + wraith.proximity * 0.32),
+            fontSize: 8.5,
+            baseRadius: 11,
+          })),
+          occupiedLabelBoxes,
         );
-      })}
+        return nazgulUnits.map((wraith) => {
+          const wraithScale = pinScale * (0.92 + wraith.proximity * 0.32);
+          const isNear = wraith.proximity >= 0.72;
+          const lbl = wraithLabels.get(wraith.id);
+          return (
+            <g
+              key={wraith.id}
+              transform={`translate(${wraith.x.toFixed(2)} ${wraith.y.toFixed(2)}) scale(${wraithScale.toFixed(3)})`}
+              className={`nazgul-wraith ${isNear ? "is-near" : ""}`}
+            >
+              <circle
+                r="11"
+                fill="#1a0909"
+                fillOpacity={0.55 + wraith.proximity * 0.25}
+                stroke={isNear ? "#ff683b" : "#df3f28"}
+                strokeOpacity={0.6 + wraith.proximity * 0.4}
+                strokeWidth={1.15 + wraith.proximity * 0.45}
+                className="pin-pulse-ring"
+              />
+              <g transform={`rotate(${wraith.headingDeg.toFixed(1)})`}>
+                <path
+                  d="M -2.8 3 Q 0 10.5 0 15.5 Q 0 10.5 2.8 3 Z"
+                  fill="#9b1c12"
+                  fillOpacity={0.32 + wraith.proximity * 0.4}
+                />
+                <path
+                  d="M0 -6.5 L4.8 4.2 L0 1.8 L-4.8 4.2 Z"
+                  fill="#f7ebe4"
+                  stroke="#8a1a11"
+                  strokeWidth="0.95"
+                />
+              </g>
+              {lbl && (
+                <text
+                  x={lbl.x}
+                  y={lbl.y}
+                  textAnchor={lbl.anchor}
+                  className={`nazgul-label ${isNear ? "is-near" : ""}`}
+                >
+                  {wraith.label}
+                </text>
+              )}
+            </g>
+          );
+        });
+      })()}
 
       {/* The Lidless Eye of Sauron atop Barad-dûr tracking the cursor */}
       <g transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}>

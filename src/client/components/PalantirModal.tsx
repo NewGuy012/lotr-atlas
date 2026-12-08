@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { PALANTIR_BY_ID, getPalantirVision } from "../data/palantiri.ts";
 import type { PalantirId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
+import { CloseIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface PalantirModalProps {
@@ -60,7 +61,7 @@ export function PalantirModal({
             onClick={onClose}
             aria-label="Close Palantír Seeing-Stone viewer"
           >
-            ×
+            <CloseIcon size={12} />
           </button>
         </div>
 

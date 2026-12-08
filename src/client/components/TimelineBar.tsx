@@ -10,6 +10,7 @@ import type {
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
+  CloseIcon,
   FactionCrest,
   RestartIcon,
   TIMELINE_MARKER_META,
@@ -103,7 +104,7 @@ export function TimelineBar({
             onClick={onClose}
             aria-label="Exit Atlas Timeline"
           >
-            ×
+            <CloseIcon size={12} />
           </button>
         </div>
 

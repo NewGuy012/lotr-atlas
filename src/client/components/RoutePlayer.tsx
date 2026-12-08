@@ -1,6 +1,6 @@
 import { LOCATION_BY_ID } from "../data/lore.ts";
 import type { JourneyRoute } from "../data/types.ts";
-import { RestartIcon } from "./Heraldry.tsx";
+import { CloseIcon, RestartIcon } from "./Heraldry.tsx";
 
 interface RoutePlayerProps {
   route: JourneyRoute;
@@ -139,7 +139,7 @@ export function RoutePlayer({
               onClick={onClose}
               aria-label="Exit route mode"
             >
-              ×
+              <CloseIcon size={12} />
             </button>
           </div>
         </div>

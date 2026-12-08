@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
 import { PHIAL_SHRINES } from "../data/mapWonders.ts";
 import type { Point } from "../data/types.ts";
+import { type LabelBox, resolveDynamicUnitLabels } from "../lib/mapLabels.ts";
 import {
   PHIAL_LANTERN_RADIUS,
   type PhialCreatureUnit,
@@ -13,6 +14,7 @@ import {
 interface PhialWorldLayerProps {
   lanternTarget: Point;
   pinScale: number;
+  occupiedLabelBoxes?: readonly LabelBox[];
   onIlluminateCirithUngol?: () => void;
 }
 
@@ -62,6 +64,7 @@ function renderCreatureGlyph(kind: PhialCreatureUnit["kind"]) {
 export function PhialWorldLayer({
   lanternTarget,
   pinScale,
+  occupiedLabelBoxes,
   onIlluminateCirithUngol,
 }: PhialWorldLayerProps) {
   const [creatures, setCreatures] = useState<PhialCreatureUnit[]>(createInitialPhialCreatures);
@@ -97,6 +100,30 @@ export function PhialWorldLayer({
   const illuminated = getIlluminatedShrines(lanternTarget, PHIAL_LANTERN_RADIUS);
   const illuminatedIds = new Set(illuminated.map((s) => s.id));
   const cirithNow = illuminatedIds.has("shrine-cirith-ungol");
+
+  const dynamicLabels = resolveDynamicUnitLabels(
+    [
+      ...illuminated.map((shrine) => ({
+        id: shrine.id,
+        text: `✦ ${shrine.name}`,
+        x: shrine.coords.x,
+        y: shrine.coords.y,
+        scale: pinScale,
+        fontSize: 8.4,
+        baseRadius: 14,
+      })),
+      ...creatures.map((unit) => ({
+        id: unit.id,
+        text: unit.name,
+        x: unit.x,
+        y: unit.y,
+        scale: pinScale,
+        fontSize: 8.4,
+        baseRadius: 11,
+      })),
+    ],
+    occupiedLabelBoxes,
+  );
 
   useEffect(() => {
     if (cirithNow && !cirithLitRef.current) {
@@ -174,6 +201,7 @@ export function PhialWorldLayer({
 
       {PHIAL_SHRINES.map((shrine) => {
         const lit = illuminatedIds.has(shrine.id);
+        const lbl = lit ? dynamicLabels.get(shrine.id) : undefined;
         return (
           <g
             key={shrine.id}
@@ -193,8 +221,13 @@ export function PhialWorldLayer({
               d="M 0 -5 L 1.4 -1.4 L 5 0 L 1.4 1.4 L 0 5 L -1.4 1.4 L -5 0 L -1.4 -1.4 Z"
               fill={lit ? "#ffffff" : "#8fbce6"}
             />
-            {lit && (
-              <text y="-14" textAnchor="middle" className="phial-shrine-label">
+            {lbl && (
+              <text
+                x={lbl.x}
+                y={lbl.y}
+                textAnchor={lbl.anchor}
+                className="phial-shrine-label"
+              >
                 ✦ {shrine.name}
               </text>
             )}
@@ -202,28 +235,38 @@ export function PhialWorldLayer({
         );
       })}
 
-      {creatures.map((unit) => (
-        <g
-          key={unit.id}
-          transform={`translate(${unit.x.toFixed(2)} ${unit.y.toFixed(2)}) scale(${pinScale})`}
-          className={`phial-creature ${unit.fleeIntensity > 0.15 ? "is-fleeing" : ""}`}
-        >
-          <circle
-            r="9.5"
-            fill="#140b18"
-            fillOpacity="0.64"
-            stroke={unit.fleeIntensity > 0.15 ? "#ff9b70" : "#805a94"}
-            strokeOpacity="0.72"
-            strokeWidth="1"
-          />
-          <g transform={`rotate(${unit.headingDeg.toFixed(1)})`}>
-            {renderCreatureGlyph(unit.kind)}
+      {creatures.map((unit) => {
+        const lbl = dynamicLabels.get(unit.id);
+        return (
+          <g
+            key={unit.id}
+            transform={`translate(${unit.x.toFixed(2)} ${unit.y.toFixed(2)}) scale(${pinScale})`}
+            className={`phial-creature ${unit.fleeIntensity > 0.15 ? "is-fleeing" : ""}`}
+          >
+            <circle
+              r="9.5"
+              fill="#140b18"
+              fillOpacity="0.64"
+              stroke={unit.fleeIntensity > 0.15 ? "#ff9b70" : "#805a94"}
+              strokeOpacity="0.72"
+              strokeWidth="1"
+            />
+            <g transform={`rotate(${unit.headingDeg.toFixed(1)})`}>
+              {renderCreatureGlyph(unit.kind)}
+            </g>
+            {lbl && (
+              <text
+                x={lbl.x}
+                y={lbl.y}
+                textAnchor={lbl.anchor}
+                className="phial-creature-label"
+              >
+                {unit.name}
+              </text>
+            )}
           </g>
-          <text y="-11" textAnchor="middle" className="phial-creature-label">
-            {unit.name}
-          </text>
-        </g>
-      ))}
+        );
+      })}
     </g>
   );
 }

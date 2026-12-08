@@ -12,6 +12,7 @@ import type { RiddlePuzzleId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
+  CloseIcon,
   DurinRuneIcon,
   DwarfDelvingIcon,
   OathbreakersIcon,
@@ -313,7 +314,7 @@ export function RiddleModal({
           onClick={onClose}
           aria-label="Close riddle dialog"
         >
-          ×
+          <CloseIcon size={12} />
         </button>
       </div>
 

@@ -13,6 +13,7 @@ import {
   STANCE_MODIFIERS,
   resolveSpawnStats,
 } from "../lib/battleSim.ts";
+import { CloseIcon } from "./Heraldry.tsx";
 
 export interface BattleUnitCardData {
   name: string;
@@ -165,7 +166,7 @@ export function BattleUnitCard({
               onClick={onClose}
               aria-label="Close unit profile card"
             >
-              ×
+              <CloseIcon size={11} />
             </button>
           )}
         </div>

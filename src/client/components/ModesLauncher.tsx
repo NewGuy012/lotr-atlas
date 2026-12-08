@@ -4,6 +4,7 @@ import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
   BattleSwordsIcon,
   ChevronDownIcon,
+  CloseIcon,
   ModesIcon,
   QuestScrollIcon,
   RedBookSealIcon,
@@ -149,7 +150,7 @@ export function ModesLauncher({
                 }}
                 aria-label="Close modes menu"
               >
-                ×
+                <CloseIcon size={12} />
               </button>
             </div>
           </div>

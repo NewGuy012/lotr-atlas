@@ -16,7 +16,7 @@ import type {
 } from "../data/types.ts";
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
-import { FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
+import { CloseIcon, FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 interface QuestDrawerProps {
@@ -145,7 +145,7 @@ export function QuestDrawer({
             onClick={onClose}
             aria-label="Close Choose Your Path quest"
           >
-            ×
+            <CloseIcon size={11} />
           </button>
         </div>
 

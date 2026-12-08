@@ -57,6 +57,11 @@ import type {
 import { type CameraState, buildCurvedArcPath, clamp } from "../lib/camera.ts";
 import type { DividerWaypoint } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
+import {
+  type LabelSide,
+  getBattlePinOffset,
+  resolveMapLabelLayout,
+} from "../lib/mapLabels.ts";
 import { PHIAL_DEFAULT_TARGET } from "../lib/phialLantern.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
 import { DEFAULT_SEAT_TARGET, type SeatTrayState, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
@@ -75,65 +80,9 @@ import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
 import { RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
 import { type WraithKnockbackSignal, WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
-type LabelSide = "top" | "bottom" | "left" | "right";
-
 const BARAD_DUR_COORDS = LOCATION_BY_ID.get("barad-dur")!.coords;
 const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
 const EYE_ORIGIN: Point = { x: BARAD_DUR_COORDS.x, y: BARAD_DUR_COORDS.y - 20 };
-
-const LABEL_SIDE: Record<string, LabelSide> = {
-  "grey-havens": "left",
-  hobbiton: "bottom",
-  bree: "top",
-  weathertop: "bottom",
-  rivendell: "top",
-  moria: "left",
-  lothlorien: "right",
-  erebor: "top",
-  laketown: "bottom",
-  "dol-guldur": "bottom",
-  fangorn: "right",
-  isengard: "left",
-  argonath: "left",
-  "amon-hen": "right",
-  "helms-deep": "left",
-  edoras: "bottom",
-  "minas-tirith": "left",
-  osgiliath: "bottom",
-  "minas-morgul": "top",
-  "black-gate": "top",
-  "mount-doom": "bottom",
-  "barad-dur": "right",
-};
-
-const ALWAYS_LABELED_IDS = new Set([
-  "grey-havens",
-  "hobbiton",
-  "rivendell",
-  "moria",
-  "lothlorien",
-  "erebor",
-  "isengard",
-  "helms-deep",
-  "edoras",
-  "minas-tirith",
-  "black-gate",
-  "mount-doom",
-  "barad-dur",
-]);
-
-function labelPosition(side: LabelSide, offset: number) {
-  switch (side) {
-    case "top":
-      return { x: 0, y: -offset, anchor: "middle" as const };
-    case "bottom":
-      return { x: 0, y: offset + 5, anchor: "middle" as const };
-    case "left":
-      return { x: -offset - 2, y: 3.5, anchor: "end" as const };
-    case "right":
-      return { x: offset + 2, y: 3.5, anchor: "start" as const };
-  }
-}
 
 interface PartyTokenPlacement {
   x: number;
@@ -595,7 +544,7 @@ interface MiddleEarthMapProps {
   onZoomOut: () => void;
   onResetView: () => void;
   toolTray?: ReactNode;
-  bottomTools?: ReactNode;
+  topTools?: ReactNode;
   handlers: {
     onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => void;
     onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => void;
@@ -660,7 +609,7 @@ export function MiddleEarthMap({
   onZoomOut,
   onResetView,
   toolTray,
-  bottomTools,
+  topTools,
   handlers,
 }: MiddleEarthMapProps) {
   const [hoveredPinId, setHoveredPinId] = useState<string | null>(null);
@@ -744,6 +693,82 @@ export function MiddleEarthMap({
   const isPhial = lens === "phial";
   const isWards = lens === "wards";
   const trackCursor = isRing || isPhial || showSeatOfSeeing || dividersActive || eagleCustomMode;
+
+  const labelLayout = useMemo(() => {
+    const timelinePartyInputs = timelineSnapshot
+      ? timelineSnapshot.parties.map((party, idx) => {
+          const pl = timelinePlacements[idx];
+          const preferredSide: LabelSide = !pl
+            ? "top"
+            : pl.labelY > 10
+              ? "bottom"
+              : pl.labelX > 0
+                ? "right"
+                : pl.labelX < 0
+                  ? "left"
+                  : "top";
+          return {
+            id: party.id,
+            shortLabel: party.shortLabel,
+            x: pl?.x ?? party.point.x,
+            y: pl?.y ?? party.point.y,
+            preferredSide,
+          };
+        })
+      : [];
+    const questChoiceInputs = availableQuestChoices.map(({ choice, x, y }) => ({
+      id: choice.id,
+      targetLabel: choice.targetLabel,
+      x,
+      y,
+    }));
+    return resolveMapLabelLayout({
+      scale: camera.scale,
+      pinScale,
+      showTopography,
+      showBattles,
+      isMoon,
+      isWards,
+      showPalantiri,
+      effectiveLitBeacons,
+      oathbreakersStage,
+      showHorns,
+      showDelvings,
+      selection,
+      hoveredPinId,
+      activeRouteLocationId,
+      questLocationId: questOverlay?.currentNode.locationId,
+      timelineSnapshot,
+      timelinePartyInputs,
+      questChoiceInputs,
+      battleTacticOverlay,
+    });
+  }, [
+    camera.scale,
+    pinScale,
+    showTopography,
+    showBattles,
+    isMoon,
+    isWards,
+    showPalantiri,
+    effectiveLitBeacons,
+    oathbreakersStage,
+    showHorns,
+    showDelvings,
+    selection,
+    hoveredPinId,
+    activeRouteLocationId,
+    questOverlay?.currentNode.locationId,
+    timelineSnapshot,
+    timelinePlacements,
+    availableQuestChoices,
+    battleTacticOverlay,
+  ]);
+
+  const filteredDetailLabels = useMemo(
+    () => visibleDetailLabels.filter((lbl) => labelLayout.visibleDetailKeys.has(lbl.text)),
+    [visibleDetailLabels, labelLayout.visibleDetailKeys],
+  );
 
   const solvedSet = useMemo(() => solvedRiddles ?? new Set<RiddlePuzzleId>(), [solvedRiddles]);
 
@@ -840,6 +865,13 @@ export function MiddleEarthMap({
     if (pt) onMapCanvasClick(pt);
   };
 
+  const handleSvgDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (isMeasuring || shouldIgnoreClick()) return;
+    const target = e.target as Element | null;
+    if (target?.closest('[role="button"]')) return;
+    onResetView();
+  };
+
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
   const isMeasuring = dividersActive || eagleCustomMode;
@@ -870,6 +902,7 @@ export function MiddleEarthMap({
         onPointerCancel={handlers.onPointerCancel}
         onPointerLeave={handleSvgPointerLeave}
         onClick={handleSvgClick}
+        onDoubleClick={handleSvgDoubleClick}
       >
         <defs>
           <radialGradient id="parchment-base" cx="52%" cy="48%" r="74%">
@@ -1142,9 +1175,9 @@ export function MiddleEarthMap({
           <g filter={isRing ? "url(#wraith-filter)" : undefined}>
           <StaticCartographyLayer isMoon={isMoon} showTopography={showTopography} />
 
-          {visibleDetailLabels.length > 0 && (
+          {filteredDetailLabels.length > 0 && (
             <g pointerEvents="none">
-              {visibleDetailLabels.map((lbl) => (
+              {filteredDetailLabels.map((lbl) => (
                 <text
                   key={lbl.text}
                   x={lbl.x}
@@ -1183,29 +1216,36 @@ export function MiddleEarthMap({
                     strokeDasharray="5 4"
                     className="moon-secret-path"
                   />
-                  <text
-                    x={pass.labelX}
-                    y={pass.labelY}
-                    textAnchor="middle"
-                    className="moon-secret-label"
-                  >
-                    {pass.name}
-                  </text>
+                  {labelLayout.visibleMoonPathIds.has(pass.id) && (
+                    <text
+                      x={pass.labelX}
+                      y={pass.labelY}
+                      textAnchor="middle"
+                      className="moon-secret-label"
+                    >
+                      {pass.name}
+                    </text>
+                  )}
                 </g>
               ))}
 
-              {MOON_INSCRIPTIONS.map((insc) => (
-                <text
-                  key={insc.id}
-                  x={insc.x}
-                  y={insc.y}
-                  textAnchor="middle"
-                  transform={insc.rotate ? `rotate(${insc.rotate} ${insc.x} ${insc.y})` : undefined}
-                  className="moon-inscription-text"
-                >
-                  ✦ {insc.text}
-                </text>
-              ))}
+              {MOON_INSCRIPTIONS.map(
+                (insc) =>
+                  labelLayout.visibleMoonInscriptionIds.has(insc.id) && (
+                    <text
+                      key={insc.id}
+                      x={insc.x}
+                      y={insc.y}
+                      textAnchor="middle"
+                      transform={
+                        insc.rotate ? `rotate(${insc.rotate} ${insc.x} ${insc.y})` : undefined
+                      }
+                      className="moon-inscription-text"
+                    >
+                      ✦ {insc.text}
+                    </text>
+                  ),
+              )}
             </g>
           )}
 
@@ -1279,6 +1319,7 @@ export function MiddleEarthMap({
 
               {BEACON_STATIONS.map((pt, idx) => {
                 const isLit = idx < effectiveLitBeacons;
+                const beaconLabel = isLit ? labelLayout.beaconLabels.get(pt.name) : undefined;
                 return (
                   <g
                     key={pt.name}
@@ -1302,9 +1343,16 @@ export function MiddleEarthMap({
                           className="pin-pulse-ring"
                         />
                         <circle r="6" fill="#ff9e2c" fillOpacity="0.45" />
-                        <text y="-10" textAnchor="middle" className="beacon-peak-label">
-                          {pt.name}
-                        </text>
+                        {beaconLabel && (
+                          <text
+                            x={beaconLabel.x}
+                            y={beaconLabel.y}
+                            textAnchor={beaconLabel.anchor}
+                            className="beacon-peak-label"
+                          >
+                            {pt.name}
+                          </text>
+                        )}
                       </>
                     )}
                     <circle
@@ -1334,6 +1382,7 @@ export function MiddleEarthMap({
             <PhialWorldLayer
               lanternTarget={phialTarget}
               pinScale={pinScale}
+              occupiedLabelBoxes={labelLayout.occupiedBoxes}
               onIlluminateCirithUngol={onIlluminateCirithUngol}
             />
           )}
@@ -1342,6 +1391,8 @@ export function MiddleEarthMap({
             <RingsOfPowerLayer
               pinScale={pinScale}
               selectedRingId={selectedRingId}
+              forgeLabel={labelLayout.forgeLabel}
+              ringLabels={labelLayout.ringLabels}
               shouldIgnoreClick={shouldIgnoreClick}
               onSelectRing={onSelectRing}
             />
@@ -1352,6 +1403,7 @@ export function MiddleEarthMap({
               eyeOrigin={EYE_ORIGIN}
               eyeTarget={eyeTarget}
               pinScale={pinScale}
+              occupiedLabelBoxes={labelLayout.occupiedBoxes}
               knockbackSignal={wraithKnockbackSignal}
               onThreatChange={setIsWraithClose}
               onSanctuaryEnter={onSanctuaryEnter}
@@ -1374,6 +1426,10 @@ export function MiddleEarthMap({
             customEagleOrigin={customEagleOrigin}
             dividersActive={dividersActive}
             dividerWaypoints={dividerWaypoints}
+            oathLabels={labelLayout.oathLabels}
+            bannerLabel={labelLayout.bannerLabel}
+            hornLabels={labelLayout.hornLabels}
+            delvingLabels={labelLayout.delvingLabels}
             shouldIgnoreClick={shouldIgnoreClick}
             onSoundHorn={(horn) => onSoundHorn?.(horn)}
             onSelectDelving={(delving) => onSelectDelving?.(delving)}
@@ -1405,25 +1461,35 @@ export function MiddleEarthMap({
                 />
               ))}
 
-              {timelineSnapshot.battleFlares.map((flare) => (
-                <g
-                  key={`flare-${flare.battleId}`}
-                  transform={`translate(${flare.coords.x} ${flare.coords.y}) scale(${pinScale})`}
-                  pointerEvents="none"
-                >
-                  <circle
-                    r={14 + flare.intensity * 18}
-                    fill="#d93829"
-                    fillOpacity={0.2 * flare.intensity}
-                    stroke="#ff6c37"
-                    strokeWidth="2"
-                    className="pin-pulse-ring"
-                  />
-                  <text y="-22" textAnchor="middle" className="timeline-battle-callout">
-                    ⚔ {flare.name}
-                  </text>
-                </g>
-              ))}
+              {timelineSnapshot.battleFlares.map((flare) => {
+                const flareLabel = labelLayout.timelineFlareLabels.get(flare.battleId);
+                return (
+                  <g
+                    key={`flare-${flare.battleId}`}
+                    transform={`translate(${flare.coords.x} ${flare.coords.y}) scale(${pinScale})`}
+                    pointerEvents="none"
+                  >
+                    <circle
+                      r={14 + flare.intensity * 18}
+                      fill="#d93829"
+                      fillOpacity={0.2 * flare.intensity}
+                      stroke="#ff6c37"
+                      strokeWidth="2"
+                      className="pin-pulse-ring"
+                    />
+                    {flareLabel && (
+                      <text
+                        x={flareLabel.x}
+                        y={flareLabel.y}
+                        textAnchor={flareLabel.anchor}
+                        className="timeline-battle-callout"
+                      >
+                        ⚔ {flare.name}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
 
               {timelineSnapshot.eagleFlightProgress > 0 && (
                 <g
@@ -1447,6 +1513,7 @@ export function MiddleEarthMap({
                 const fillColor =
                   party.id === "gandalf" && party.status === "fallen" ? "#415268" : party.color;
 
+                const partyLabel = labelLayout.timelinePartyLabels.get(party.id);
                 return (
                   <g
                     key={`party-${party.id}`}
@@ -1468,14 +1535,16 @@ export function MiddleEarthMap({
                       />
                     )}
                     <TimelineMarkerBadge kind={party.kind} fill={fillColor} badge={party.badge} />
-                    <text
-                      x={placement.labelX}
-                      y={placement.labelY}
-                      textAnchor={placement.labelAnchor}
-                      className="timeline-token-label"
-                    >
-                      {party.shortLabel}
-                    </text>
+                    {partyLabel && (
+                      <text
+                        x={partyLabel.x}
+                        y={partyLabel.y}
+                        textAnchor={partyLabel.anchor}
+                        className="timeline-token-label"
+                      >
+                        {party.shortLabel}
+                      </text>
+                    )}
                   </g>
                 );
               })}
@@ -1498,6 +1567,7 @@ export function MiddleEarthMap({
 
               {availableQuestChoices.map(({ choice, x, y }, idx) => {
                 const isHovered = questOverlay.hoveredChoiceId === choice.id;
+                const choiceLabel = labelLayout.questChoiceLabels.get(choice.id);
                 const previewPath = `M ${questOverlay.currentNode.coords.x.toFixed(1)} ${questOverlay.currentNode.coords.y.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
                 return (
                   <g key={choice.id}>
@@ -1533,9 +1603,16 @@ export function MiddleEarthMap({
                       <text y="3.5" textAnchor="middle" className="quest-pin-num">
                         {idx + 1}
                       </text>
-                      <text y="-13" textAnchor="middle" className="quest-pin-label">
-                        {choice.targetLabel}
-                      </text>
+                      {choiceLabel && (
+                        <text
+                          x={choiceLabel.x}
+                          y={choiceLabel.y}
+                          textAnchor={choiceLabel.anchor}
+                          className="quest-pin-label"
+                        >
+                          {choice.targetLabel}
+                        </text>
+                      )}
                     </g>
                   </g>
                 );
@@ -1633,15 +1710,8 @@ export function MiddleEarthMap({
           <g>
             {LOCATIONS.map((loc) => {
               const selected = isSelectedLocation(loc);
-              const hovered = hoveredPinId === loc.id;
               const factionColor = FACTION_META[loc.faction].color;
-              const side = Object.hasOwn(LABEL_SIDE, loc.id) ? LABEL_SIDE[loc.id]! : "bottom";
-              const pos = labelPosition(side, loc.kind === "capital" ? 15 : 13);
-              const showLabel =
-                selected ||
-                hovered ||
-                ALWAYS_LABELED_IDS.has(loc.id) ||
-                camera.scale >= 1.15;
+              const pos = labelLayout.locationLabels.get(loc.id);
 
               return (
                 <g
@@ -1677,7 +1747,7 @@ export function MiddleEarthMap({
                   <g color={factionColor}>
                     <LocationGlyph kind={loc.kind} />
                   </g>
-                  {showLabel && (
+                  {pos && (
                     <text
                       x={pos.x}
                       y={pos.y}
@@ -1696,9 +1766,10 @@ export function MiddleEarthMap({
             <g>
               {BATTLES.map((battle) => {
                 const selected = selection?.kind === "battle" && selection.id === battle.id;
-                const hovered = hoveredPinId === battle.id;
-                const bx = battle.coords.x + 13 * pinScale;
-                const by = battle.coords.y - 12 * pinScale;
+                const pinOff = getBattlePinOffset(battle.id);
+                const bx = battle.coords.x + pinOff.x * pinScale;
+                const by = battle.coords.y + pinOff.y * pinScale;
+                const battleLabel = labelLayout.battleLabels.get(battle.id);
 
                 return (
                   <g
@@ -1732,8 +1803,13 @@ export function MiddleEarthMap({
                     <g transform="translate(-7 -7)" color="#fbf3e2">
                       <BattleSwordsIcon size={14} />
                     </g>
-                    {(selected || hovered) && (
-                      <text y="-14" textAnchor="middle" className="map-pin-label battle-label">
+                    {battleLabel && (
+                      <text
+                        x={battleLabel.x}
+                        y={battleLabel.y}
+                        textAnchor={battleLabel.anchor}
+                        className="map-pin-label battle-label"
+                      >
                         {battle.name}
                       </text>
                     )}
@@ -1763,7 +1839,7 @@ export function MiddleEarthMap({
                   strokeWidth={1.3 * pinScale}
                   strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
                 />
-                {phase.maneuvers.map((maneuver, idx) => {
+                {phase.maneuvers.map((maneuver) => {
                   const anchor = getManeuverAnchor(maneuver.path);
                   const strokeCol =
                     maneuver.side === "shadow"
@@ -1779,7 +1855,7 @@ export function MiddleEarthMap({
                         : maneuver.kind === "hold"
                           ? undefined
                           : `${7 * pinScale} ${3.5 * pinScale}`;
-                  const labelYOffset = idx % 2 === 0 ? -8 : 11;
+                  const tacticLabel = labelLayout.tacticLabels.get(maneuver.id);
 
                   return (
                     <g key={maneuver.id} className={`tactic-maneuver tactic-side-${maneuver.side}`}>
@@ -1812,13 +1888,16 @@ export function MiddleEarthMap({
                             strokeWidth="1.6"
                           />
                         )}
-                        <text
-                          y={labelYOffset}
-                          textAnchor="middle"
-                          className={`tactic-callout-label tactic-label-${maneuver.side}`}
-                        >
-                          {maneuver.label}
-                        </text>
+                        {tacticLabel && (
+                          <text
+                            x={tacticLabel.x}
+                            y={tacticLabel.y}
+                            textAnchor={tacticLabel.anchor}
+                            className={`tactic-callout-label tactic-label-${maneuver.side}`}
+                          >
+                            {maneuver.label}
+                          </text>
+                        )}
                       </g>
                     </g>
                   );
@@ -1867,6 +1946,8 @@ export function MiddleEarthMap({
                     ? "#ff8454"
                     : "#b6d2ff";
 
+                const palantirLabel = labelLayout.palantirLabels.get(stone.id);
+
                 return (
                   <g
                     key={stone.id}
@@ -1905,9 +1986,16 @@ export function MiddleEarthMap({
                       r="1.6"
                       fill={stone.perilous && isRing ? "#ff6830" : "#e8f3ff"}
                     />
-                    <text y="-13" textAnchor="middle" className="palantir-pin-label">
-                      {stone.name}
-                    </text>
+                    {palantirLabel && (
+                      <text
+                        x={palantirLabel.x}
+                        y={palantirLabel.y}
+                        textAnchor={palantirLabel.anchor}
+                        className="palantir-pin-label"
+                      >
+                        {stone.name}
+                      </text>
+                    )}
                   </g>
                 );
               })}
@@ -2052,6 +2140,8 @@ export function MiddleEarthMap({
         />
       )}
 
+      {topTools && <div className="map-top-dock">{topTools}</div>}
+
       {toolTray}
 
       <div className="map-bottom-dock">
@@ -2066,12 +2156,11 @@ export function MiddleEarthMap({
             type="button"
             className="map-ctrl-btn"
             onClick={onResetView}
-            title="Reset Atlas View (0)"
+            title="Reset Atlas View (0 or double-click map)"
           >
             ⌖
           </button>
         </div>
-        {bottomTools}
       </div>
     </div>
   );

@@ -16,7 +16,13 @@ import type { BattleSide, EntityIllustration, Faction, Point, Selection } from "
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
-import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
+import {
+  BattleSwordsIcon,
+  CloseIcon,
+  FactionCrest,
+  MaximizeIcon,
+  TacticsArrowIcon,
+} from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
@@ -32,6 +38,8 @@ interface DetailDrawerProps {
   freeWonBattleIds?: ReadonlySet<string>;
   shadowWonBattleIds?: ReadonlySet<string>;
   defaultBattleMenuOpen?: boolean;
+  defaultLightboxOpen?: boolean;
+  defaultLightboxMaximized?: boolean;
   resize?: DrawerResizeProps;
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
@@ -105,6 +113,8 @@ export function DetailDrawer({
   freeWonBattleIds,
   shadowWonBattleIds,
   defaultBattleMenuOpen = false,
+  defaultLightboxOpen = false,
+  defaultLightboxMaximized = false,
   resize,
   onSelect,
   onFocusPoint,
@@ -115,13 +125,19 @@ export function DetailDrawer({
   onToggleBattleTacticPlay,
   onClose,
 }: DetailDrawerProps) {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(defaultLightboxOpen);
+  const [lightboxMaximized, setLightboxMaximized] = useState(defaultLightboxMaximized);
   const detailBodyRef = useRef<HTMLDivElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
+  const prevSelectionKeyRef = useRef(selectionKey);
 
   useEffect(() => {
-    setLightboxOpen(false);
+    if (prevSelectionKeyRef.current !== selectionKey) {
+      prevSelectionKeyRef.current = selectionKey;
+      setLightboxOpen(false);
+      setLightboxMaximized(false);
+    }
   }, [selectionKey]);
 
   useEffect(() => {
@@ -130,7 +146,10 @@ export function DetailDrawer({
     }
   }, [selection]);
 
-  const closeLightbox = () => setLightboxOpen(false);
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    setLightboxMaximized(false);
+  };
 
   useModalEscape(lightboxOpen, closeLightbox, lightboxCloseRef);
 
@@ -306,7 +325,7 @@ export function DetailDrawer({
               onClick={onClose}
               aria-label="Close detail view"
             >
-              ×
+              <CloseIcon size={11} />
             </button>
           </div>
 
@@ -556,30 +575,54 @@ export function DetailDrawer({
       {lightboxOpen && vm.illustration && (
         <ModalDialog
           label={`${vm.title} illustration`}
-          dialogClassName="folio-lightbox-dialog"
+          backdropClassName={lightboxMaximized ? "is-maximized" : ""}
+          dialogClassName={`folio-lightbox-dialog ${lightboxMaximized ? "is-maximized" : ""}`.trim()}
           onClose={closeLightbox}
         >
           <div className="folio-lightbox-header">
-            <div>
+            <div className="folio-lightbox-heading">
               <p className="drawer-eyebrow">{vm.eyebrow}</p>
               <h2 className="folio-lightbox-title">{vm.title}</h2>
             </div>
-            <button
-              ref={lightboxCloseRef}
-              type="button"
-              className="close-btn"
-              onClick={closeLightbox}
-              aria-label="Close enlarged illustration"
-            >
-              ×
-            </button>
+            <div className="folio-lightbox-actions">
+              <button
+                type="button"
+                className={`folio-lightbox-maximize-btn ${lightboxMaximized ? "is-active" : ""}`.trim()}
+                onClick={() => setLightboxMaximized((prev) => !prev)}
+                aria-pressed={lightboxMaximized}
+                title={
+                  lightboxMaximized
+                    ? "Restore plate window size"
+                    : "Maximize plate to full screen"
+                }
+                aria-label={
+                  lightboxMaximized
+                    ? "Restore plate window size"
+                    : "Maximize plate to full screen"
+                }
+              >
+                <MaximizeIcon size={13} maximized={lightboxMaximized} />
+              </button>
+              <button
+                ref={lightboxCloseRef}
+                type="button"
+                className="close-btn"
+                onClick={closeLightbox}
+                title="Close enlarged illustration (Esc)"
+                aria-label="Close enlarged illustration"
+              >
+                <CloseIcon size={12} />
+              </button>
+            </div>
           </div>
           <figure className="folio-lightbox-figure">
-            <img
-              src={vm.illustration.src}
-              alt={vm.illustration.alt}
-              className="folio-lightbox-img"
-            />
+            <div className="folio-lightbox-stage">
+              <img
+                src={vm.illustration.src}
+                alt={vm.illustration.alt}
+                className="folio-lightbox-img"
+              />
+            </div>
             <figcaption className="folio-lightbox-caption">{vm.illustration.caption}</figcaption>
           </figure>
         </ModalDialog>

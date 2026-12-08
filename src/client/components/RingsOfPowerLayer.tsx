@@ -1,6 +1,7 @@
 import { EREGION_FORGE_COORDS, REALM_WARD_FIELDS, RINGS_OF_POWER } from "../data/mapWonders.ts";
 import type { RingOfPowerNode } from "../data/types.ts";
 import { buildCurvedArcPath } from "../lib/camera.ts";
+import type { LabelOffset } from "../lib/mapLabels.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
 const RING_STYLE_BY_KIND: Record<
@@ -13,9 +14,14 @@ const RING_STYLE_BY_KIND: Record<
   one: { strand: "#ffd35c", fill: "#4a3208", rim: "#ffe778" },
 };
 
+const DEFAULT_FORGE_LABEL: LabelOffset = { x: 0, y: -13, anchor: "middle" };
+const DEFAULT_RING_LABEL: LabelOffset = { x: 0, y: -12.5, anchor: "middle" };
+
 interface RingsOfPowerLayerProps {
   pinScale: number;
   selectedRingId: string | null;
+  forgeLabel?: LabelOffset | null;
+  ringLabels?: ReadonlyMap<string, LabelOffset>;
   shouldIgnoreClick?: () => boolean;
   onSelectRing?: (ring: RingOfPowerNode) => void;
 }
@@ -23,10 +29,13 @@ interface RingsOfPowerLayerProps {
 export function RingsOfPowerLayer({
   pinScale,
   selectedRingId,
+  forgeLabel,
+  ringLabels,
   shouldIgnoreClick,
   onSelectRing,
 }: RingsOfPowerLayerProps) {
   const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
+  const resolvedForgeLabel = forgeLabel === undefined ? DEFAULT_FORGE_LABEL : forgeLabel;
 
   return (
     <g className="rings-wards-layer">
@@ -84,14 +93,22 @@ export function RingsOfPowerLayer({
         <text y="3" textAnchor="middle" className="ward-forge-glyph">
           ⚒
         </text>
-        <text y="-13" textAnchor="middle" className="ward-pin-label">
-          Eregion Forges
-        </text>
+        {resolvedForgeLabel && (
+          <text
+            x={resolvedForgeLabel.x}
+            y={resolvedForgeLabel.y}
+            textAnchor={resolvedForgeLabel.anchor}
+            className="ward-pin-label"
+          >
+            Eregion Forges
+          </text>
+        )}
       </g>
 
       {RINGS_OF_POWER.map((ring) => {
         const selected = selectedRingId === ring.id;
         const { fill, rim } = RING_STYLE_BY_KIND[ring.kind];
+        const ringLabel = ringLabels ? ringLabels.get(ring.id) : DEFAULT_RING_LABEL;
 
         return (
           <g
@@ -103,9 +120,16 @@ export function RingsOfPowerLayer({
             {selected && <circle r="15" fill="none" stroke={rim} strokeWidth="1.8" className="pin-pulse-ring" />}
             <circle r="9.5" fill={fill} stroke={rim} strokeWidth={selected ? 2.1 : 1.5} />
             <circle r="4.5" fill="none" stroke={rim} strokeWidth="1.9" />
-            <text y="-12.5" textAnchor="middle" className="ward-pin-label">
-              {ring.name}
-            </text>
+            {ringLabel && (
+              <text
+                x={ringLabel.x}
+                y={ringLabel.y}
+                textAnchor={ringLabel.anchor}
+                className="ward-pin-label"
+              >
+                {ring.name}
+              </text>
+            )}
           </g>
         );
       })}

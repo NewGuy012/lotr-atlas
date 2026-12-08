@@ -101,6 +101,7 @@ import {
 } from "./lib/timeline.ts";
 
 const STOP_SPEED = 0.26; // Stops traversed per second at 1× route playback.
+export const DEFAULT_CODEX_TAB: CodexTab = "all";
 export const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
 export const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
@@ -179,8 +180,8 @@ export function App() {
   const toastIdRef = useRef(0);
 
   const [codexOpen, setCodexOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<CodexTab>("locations");
-  const preSearchTabRef = useRef<CodexTab>("locations");
+  const [activeTab, setActiveTab] = useState<CodexTab>(DEFAULT_CODEX_TAB);
+  const preSearchTabRef = useRef<CodexTab>(DEFAULT_CODEX_TAB);
   const [searchQuery, setSearchQuery] = useState("");
   const [factionFilter, setFactionFilter] = useState<Faction | "all">("all");
   const [showTopography, setShowTopography] = useState(true);
@@ -472,7 +473,7 @@ export function App() {
       const bottomDrawer = !wide && (hasRightDrawer || hasCodex);
       const { left, right } = getLiveInsetWidths();
       return {
-        top: 16,
+        top: 56,
         left: wide && hasCodex ? left : 16,
         right: wide && hasRightDrawer ? right : 16,
         bottom: bottomDrawer
@@ -633,8 +634,8 @@ export function App() {
     setRouteProgress(0);
     setSearchQuery("");
     setFactionFilter("all");
-    preSearchTabRef.current = "locations";
-    setActiveTab((prev) => (prev === "all" ? "locations" : prev));
+    preSearchTabRef.current = DEFAULT_CODEX_TAB;
+    setActiveTab(DEFAULT_CODEX_TAB);
     setMapLens("parchment");
     setAtmosphere("clear");
     setDividersActive(false);
@@ -783,9 +784,7 @@ export function App() {
       if (nextHasQuery) {
         if (!codexOpen) handleOpenCodex();
         if (!prevHasQuery || !codexOpen) {
-          if (activeTab !== "all") {
-            preSearchTabRef.current = activeTab;
-          }
+          preSearchTabRef.current = activeTab;
           setActiveTab("all");
           setFactionFilter("all");
         }
@@ -797,7 +796,7 @@ export function App() {
       } else {
         lastMemeIdRef.current = null;
         if (prevHasQuery && activeTab === "all") {
-          setActiveTab(preSearchTabRef.current === "all" ? "locations" : preSearchTabRef.current);
+          setActiveTab(preSearchTabRef.current);
         }
       }
     },
@@ -2077,7 +2076,7 @@ export function App() {
               onCloseRing={() => setSelectedRing(null)}
             />
           }
-          bottomTools={
+          topTools={
             <AtlasToolsDock
               lens={mapLens}
               beaconsLighting={beaconLitCount > 0}
