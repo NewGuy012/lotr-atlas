@@ -250,9 +250,29 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         <path d={MORDOR_PLATEAU_PATH} fill="url(#mordor-ash)" />
         {showTopography && (
           <>
-            <g filter="url(#watercolor-wash)">
+            <g>
               {BIOME_WASHES.map((wash) => (
-                <path key={wash.id} d={wash.path} fill={wash.fill} fillOpacity={wash.opacity} />
+                <g key={wash.id} stroke={wash.fill} strokeLinejoin="round" strokeLinecap="round">
+                  <path
+                    d={wash.path}
+                    fill="none"
+                    strokeWidth="40"
+                    strokeOpacity={wash.opacity * 0.16}
+                  />
+                  <path
+                    d={wash.path}
+                    fill="none"
+                    strokeWidth="20"
+                    strokeOpacity={wash.opacity * 0.28}
+                  />
+                  <path
+                    d={wash.path}
+                    fill={wash.fill}
+                    fillOpacity={wash.opacity * 0.78}
+                    strokeWidth="8"
+                    strokeOpacity={wash.opacity * 0.34}
+                  />
+                </g>
               ))}
             </g>
             {ELEVATION_CONTOURS.map((contour, idx) => (
@@ -440,6 +460,23 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
   );
 });
 
+const PaperGrainOverlay = memo(function PaperGrainOverlay() {
+  return (
+    <svg className="map-paper-grain" aria-hidden="true">
+      <defs>
+        <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.065 0"
+          />
+        </filter>
+      </defs>
+      <rect x="0" y="0" width="100%" height="100%" filter="url(#paper-grain)" />
+    </svg>
+  );
+});
+
 const PALANTIR_LEY_EDGES = buildUndirectedArcEdges(
   PALANTIRI,
   PALANTIR_BY_ID,
@@ -467,6 +504,8 @@ interface BattleTacticOverlay {
 
 interface MiddleEarthMapProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
+  cameraGroupRef?: React.RefObject<SVGGElement | null>;
+  liveCameraRef?: React.RefObject<CameraState>;
   camera: CameraState;
   selection: Selection;
   lens: MapLens;
@@ -532,6 +571,8 @@ interface MiddleEarthMapProps {
 
 export function MiddleEarthMap({
   svgRef,
+  cameraGroupRef,
+  liveCameraRef,
   camera,
   selection,
   lens,
@@ -771,12 +812,12 @@ export function MiddleEarthMap({
     if (!trackCursor) return;
     const lastClient = lastPointerClientRef.current;
     if (lastClient) {
-      const mapped = clientToMapPoint(lastClient.x, lastClient.y, camera);
+      const mapped = clientToMapPoint(lastClient.x, lastClient.y, liveCameraRef?.current ?? camera);
       if (mapped) {
         setCursorMapPt(mapped);
       }
     }
-  }, [trackCursor, camera, clientToMapPoint]);
+  }, [trackCursor, camera, liveCameraRef, clientToMapPoint]);
 
   const seatEval = useMemo(
     () =>
@@ -809,7 +850,7 @@ export function MiddleEarthMap({
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };
     if (trackCursor) {
-      const mapped = clientToMapPoint(clientX, clientY, camera);
+      const mapped = clientToMapPoint(clientX, clientY, liveCameraRef?.current ?? camera);
       if (mapped) {
         setCursorMapPt(mapped);
       }
@@ -833,7 +874,7 @@ export function MiddleEarthMap({
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if ((!dividersActive && !eagleCustomMode) || !onMapCanvasClick) return;
     if (shouldIgnoreClick()) return;
-    const pt = clientToMapPoint(e.clientX, e.clientY, camera);
+    const pt = clientToMapPoint(e.clientX, e.clientY, liveCameraRef?.current ?? camera);
     if (pt) onMapCanvasClick(pt);
   };
 
@@ -847,6 +888,7 @@ export function MiddleEarthMap({
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
   const isMeasuring = dividersActive || eagleCustomMode;
+  const renderCam = liveCameraRef?.current ?? camera;
 
   return (
     <div
@@ -952,18 +994,6 @@ export function MiddleEarthMap({
           <clipPath id="landmass-clip">
             <path d={MAIN_LANDMASS_PATH} />
           </clipPath>
-
-          <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
-            <feColorMatrix
-              type="matrix"
-              values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.065 0"
-            />
-          </filter>
-
-          <filter id="watercolor-wash" x="-10%" y="-10%" width="120%" height="120%">
-            <feGaussianBlur stdDeviation="14" />
-          </filter>
 
           <g id="peak-alpine">
             <path d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z" fill="#dfc496" fillOpacity="0.85" />
@@ -1144,7 +1174,11 @@ export function MiddleEarthMap({
           </radialGradient>
         </defs>
 
-        <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
+        <g
+          ref={cameraGroupRef}
+          className="map-camera-layer"
+          transform={`translate(${renderCam.x.toFixed(2)} ${renderCam.y.toFixed(2)}) scale(${renderCam.scale})`}
+        >
           <g filter={isRing ? "url(#wraith-filter)" : undefined}>
           <StaticCartographyLayer isMoon={isMoon} showTopography={showTopography} />
 
@@ -2067,14 +2101,6 @@ export function MiddleEarthMap({
           </g>
 
           <rect
-            x="0"
-            y="0"
-            width={MAP_WIDTH}
-            height={MAP_HEIGHT}
-            filter="url(#paper-grain)"
-            pointerEvents="none"
-          />
-          <rect
             x="16"
             y="16"
             width={MAP_WIDTH - 32}
@@ -2096,6 +2122,8 @@ export function MiddleEarthMap({
           />
         </g>
       </svg>
+
+      <PaperGrainOverlay />
 
       {atmosphere !== "clear" && (
         <div className={`map-atmosphere-layer is-${atmosphere}`} aria-hidden="true">

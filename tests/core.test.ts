@@ -351,6 +351,7 @@ describe("Third Age lore integrity", () => {
       ).length;
       expect(layout.locationLabels.size).toBe(expectedLocations);
       expect(layout.visibleDetailKeys.size).toBe(expectedDetails);
+      expect(layout.locationLabels.get("grey-havens")).toEqual({ x: 0, y: -13, anchor: "middle" });
     }
 
     // Active overlay modes should keep every overlay label crisp without colliding
@@ -1043,8 +1044,12 @@ describe("UI render integrity", () => {
       "gladden-star-spark",
       "aurora-idle-arc",
       "campfire-flame",
+      "map-camera-layer",
+      "map-paper-grain",
     );
     expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
+    expect(defaultLivingHtml).not.toContain("watercolor-wash");
+    expect(defaultLivingHtml.indexOf("map-paper-grain")).toBeGreaterThan(defaultLivingHtml.indexOf("</svg>"));
     const disabledAmbientHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapBaseProps, ambientFx: false }),
       "coast-ripple",

@@ -305,8 +305,28 @@ input {
   user-select: none;
 }
 
-.map-svg:active {
+.map-svg:active,
+.map-svg[data-panning="true"] {
   cursor: grabbing;
+}
+
+.map-svg[data-panning="true"] .map-camera-layer {
+  pointer-events: none;
+}
+
+.map-svg[data-panning="true"] .map-camera-layer * {
+  animation-play-state: paused;
+}
+
+.map-paper-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+  transform: translateZ(0);
 }
 
 .map-stage.is-measuring .map-svg {

@@ -500,6 +500,8 @@ export function App() {
   const {
     viewport,
     camera,
+    cameraRef,
+    cameraGroupRef,
     getLiveViewport,
     flyToPoint,
     followPoint,
@@ -1352,14 +1354,15 @@ export function App() {
       if (next === "ring") {
         const hobbiton = LOCATION_BY_ID.get("hobbiton")?.coords;
         const vp = getLiveViewport();
-        const viewCenterX = (vp.width * 0.5 - camera.x) / camera.scale;
-        const viewCenterY = (vp.height * 0.5 - camera.y) / camera.scale;
+        const cam = cameraRef.current;
+        const viewCenterX = (vp.width * 0.5 - cam.x) / cam.scale;
+        const viewCenterY = (vp.height * 0.5 - cam.y) / cam.scale;
         const distFromShire = hobbiton
           ? Math.hypot(viewCenterX - hobbiton.x, viewCenterY - hobbiton.y)
           : Infinity;
         if (
           (selectionRef.current?.kind === "location" && selectionRef.current.id === "hobbiton") ||
-          (cameraScaleRef.current >= 1.35 && distFromShire <= 165)
+          (cam.scale >= 1.35 && distFromShire <= 165)
         ) {
           unlockCombo("ring-bag-end", true);
         } else {
@@ -1373,7 +1376,7 @@ export function App() {
         showToast(...LENS_TOASTS[next]);
       }
     },
-    [camera.scale, camera.x, camera.y, getLiveViewport, mapLens, recordJournalId, showToast, unlockCombo],
+    [cameraRef, getLiveViewport, mapLens, recordJournalId, showToast, unlockCombo],
   );
 
   const handleToggleSeatOfSeeing = useCallback(() => {
@@ -2067,6 +2070,8 @@ export function App() {
       <main ref={mainRef} className={mainClassName}>
         <MiddleEarthMap
           svgRef={mapSvgRef}
+          cameraGroupRef={cameraGroupRef}
+          liveCameraRef={cameraRef}
           camera={camera}
           selection={selection}
           lens={mapLens}

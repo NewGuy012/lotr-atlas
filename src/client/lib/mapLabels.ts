@@ -67,7 +67,7 @@ export const ALWAYS_LABELED_LOCATION_IDS: ReadonlySet<string> = new Set([
 ]);
 
 const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
-  "grey-havens": "left",
+  "grey-havens": "top",
   hobbiton: "bottom",
   bree: "top",
   weathertop: "bottom-right",

@@ -502,7 +502,7 @@ export const DETAIL_LABELS: TopographicLabel[] = [
   { text: "Tolfalas", x: 818, y: 912, kind: "landmark", tier: "medium" },
   { text: "Anduin (The Great River)", x: 932, y: 510, kind: "water", tier: "medium", rotate: 55 },
   { text: "Himling", x: 196, y: 254, kind: "landmark", tier: "close" },
-  { text: "Tower Hills", x: 346, y: 324, kind: "mountain", tier: "close" },
+  { text: "Tower Hills", x: 358, y: 326, kind: "mountain", tier: "close" },
   { text: "River Lhûn", x: 328, y: 266, kind: "water", tier: "close", rotate: -70 },
   { text: "Baranduin", x: 408, y: 464, kind: "water", tier: "close", rotate: -42 },
   { text: "Old Forest", x: 470, y: 394, kind: "region", tier: "close" },
