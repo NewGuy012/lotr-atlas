@@ -93,6 +93,7 @@ import {
   createSteppedSequenceController,
 } from "./lib/sequence.ts";
 import type { SeatTrayState } from "./lib/seatOfSeeing.ts";
+import { AtlasSoundEngine } from "./lib/sound.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -252,6 +253,7 @@ export function App() {
   const lastMemeIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
+  const soundRef = useRef<AtlasSoundEngine | null>(null);
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CodexTab>(DEFAULT_CODEX_TAB);
@@ -261,6 +263,7 @@ export function App() {
   const [showTopography, setShowTopography] = useState(true);
   const [showBattles, setShowBattles] = useState(true);
   const [ambientFx, setAmbientFx] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [mapLens, setMapLens] = useState<MapLens>("parchment");
   const [atmosphere, setAtmosphere] = useState<MapAtmosphere>("clear");
   const atmosphereRef = useRef<MapAtmosphere>(atmosphere);
@@ -494,6 +497,7 @@ export function App() {
       oathbreakersControllerRef.current?.dispose();
       if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      soundRef.current?.dispose();
     };
   }, []);
 
@@ -1177,6 +1181,7 @@ export function App() {
     setStep: setBeaconLitCount,
     onStart: () => {
       setAmbientFx(true);
+      soundRef.current?.playBeacon(0);
       recordJournalUpdate((prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }), false);
       focusPoint(BEACON_STATIONS[0]!, 1.62, 520);
       if (atmosphereRef.current === "dawnless-day" || atmosphereRef.current === "helms-deep-storm") {
@@ -1189,12 +1194,14 @@ export function App() {
       }
     },
     onStep: (step, total) => {
+      soundRef.current?.playBeacon(step - 1);
       const station = BEACON_STATIONS[step - 1];
       if (station && (step === 4 || step === total)) {
         focusPoint(station, 1.56, 650);
       }
     },
     onComplete: () => {
+      soundRef.current?.play("beacon-finish");
       showToast(
         "The Beacons Are Lit!",
         "From Amon Dîn to Halifirien—Rohan will answer Gondor's call.",
@@ -1230,6 +1237,7 @@ export function App() {
     setStep: setOathbreakersStage,
     onStart: () => {
       setAmbientFx(true);
+      soundRef.current?.play("oathbreakers-start");
       const startPt = OATHBREAKERS_STATIONS[0]?.coords;
       if (startPt) {
         focusPoint(startPt, 1.38, 520);
@@ -1247,6 +1255,7 @@ export function App() {
       }
     },
     onComplete: () => {
+      soundRef.current?.play("oathbreakers-complete");
       showToast(
         "The Oath Is Fulfilled!",
         "The Shadow Host sweeps Pelargir's Corsairs away and lowers its black sails before Elendil's heir.",
@@ -1408,6 +1417,7 @@ export function App() {
   const handleSoundHorn = useCallback(
     (horn: GreatHornSpec) => {
       setShowHorns(true);
+      soundRef.current?.playHorn(horn.id);
       setActiveHornBurst({ id: horn.id, nonce: ++hornBurstNonceRef.current });
       if (typeof window !== "undefined") {
         if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
@@ -1466,6 +1476,7 @@ export function App() {
     (arc: EagleFlightArcSpec) => {
       const blocked = arc.crossesMordor && !arc.postRingFall;
       setShowEagles(true);
+      soundRef.current?.play(blocked ? "eagle-blocked" : "eagle-launch");
       setActiveEagleFlight({ arc, nonce: ++eagleFlightNonceRef.current, blocked });
       if (blocked) {
         unlockCombo("eagles-mordor-meme", true);
@@ -1562,6 +1573,7 @@ export function App() {
   );
 
   const handleSeatOfSeeingBaradDur = useCallback(() => {
+    soundRef.current?.play("barad-dur-gaze");
     if (mapLensRef.current === "ring") {
       unlockCombo("ring-seat-of-seeing", false);
     } else {
@@ -1572,6 +1584,18 @@ export function App() {
       );
     }
   }, [showToast, unlockCombo]);
+
+  const handleToggleSound = useCallback(() => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    if (next) {
+      if (!soundRef.current) soundRef.current = new AtlasSoundEngine();
+      soundRef.current.setEnabled(true);
+      soundRef.current.play("confirm");
+    } else {
+      soundRef.current?.setEnabled(false);
+    }
+  }, [soundEnabled]);
 
   const handleChangeAtmosphere = useCallback(
     (next: MapAtmosphere) => {
@@ -2029,6 +2053,7 @@ export function App() {
         showBattles={showBattles}
         showTopography={showTopography}
         ambientFx={ambientFx}
+        soundEnabled={soundEnabled}
         atmosphere={atmosphere}
         tools={
           <AtlasToolsDock
@@ -2064,6 +2089,7 @@ export function App() {
           setAmbientFx(next);
           if (!next) beaconControllerRef.current?.stop(true);
         }}
+        onToggleSound={handleToggleSound}
         onChangeAtmosphere={handleChangeAtmosphere}
       />
 
