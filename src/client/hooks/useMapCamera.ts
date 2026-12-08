@@ -44,10 +44,13 @@ export function useMapCamera(
   );
 
   const cameraRef = useRef(camera);
+  const committedScaleRef = useRef(camera.scale);
   const viewportRef = useRef(viewport);
   viewportRef.current = viewport;
   const optionsRef = useRef(options);
   optionsRef.current = options;
+
+  const cameraListenersRef = useRef<Set<(cam: CameraState) => void>>(new Set());
 
   const animFrameRef = useRef<number | null>(null);
   const panFrameRef = useRef<number | null>(null);
@@ -84,21 +87,41 @@ export function useMapCamera(
     }
   }, []);
 
-  const applyCameraTransform = useCallback((next: CameraState) => {
-    cameraRef.current = next;
-    const group = cameraGroupRef.current;
-    if (group) {
-      group.setAttribute(
-        "transform",
-        `translate(${next.x.toFixed(2)} ${next.y.toFixed(2)}) scale(${next.scale})`,
-      );
-    }
+  const notifyCameraListeners = useCallback((next: CameraState) => {
+    for (const listener of cameraListenersRef.current) listener(next);
   }, []);
 
-  const setCommittedCamera = useCallback((next: CameraState) => {
-    cameraRef.current = next;
-    setCamera(next);
+  const subscribeCamera = useCallback((listener: (cam: CameraState) => void) => {
+    cameraListenersRef.current.add(listener);
+    return () => {
+      cameraListenersRef.current.delete(listener);
+    };
   }, []);
+
+  const applyCameraTransform = useCallback(
+    (next: CameraState) => {
+      cameraRef.current = next;
+      const group = cameraGroupRef.current;
+      if (group) {
+        group.setAttribute(
+          "transform",
+          `translate(${next.x.toFixed(2)} ${next.y.toFixed(2)}) scale(${next.scale})`,
+        );
+      }
+      notifyCameraListeners(next);
+    },
+    [notifyCameraListeners],
+  );
+
+  const setCommittedCamera = useCallback(
+    (next: CameraState) => {
+      cameraRef.current = next;
+      committedScaleRef.current = next.scale;
+      setCamera(next);
+      notifyCameraListeners(next);
+    },
+    [notifyCameraListeners],
+  );
 
   const flushPendingPan = useCallback(() => {
     if (panFrameRef.current !== null) {
@@ -423,7 +446,12 @@ export function useMapCamera(
   const onPointerDown = useCallback(
     (e: React.PointerEvent<SVGSVGElement>) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (pendingWheelRef.current) flushPendingWheel();
+      const wheelScaleDirty =
+        wheelSettleTimerRef.current !== null &&
+        Math.abs(cameraRef.current.scale - committedScaleRef.current) > 1e-4;
       cancelAnimation();
+      if (wheelScaleDirty) setCommittedCamera(cameraRef.current);
       if (e.pointerType === "mouse") {
         pointersRef.current.clear();
       }
@@ -454,7 +482,7 @@ export function useMapCamera(
         };
       }
     },
-    [cancelAnimation, flushPendingPan],
+    [cancelAnimation, flushPendingPan, flushPendingWheel, setCommittedCamera],
   );
 
   const onPointerMove = useCallback(
@@ -572,6 +600,7 @@ export function useMapCamera(
     camera,
     cameraRef,
     cameraGroupRef,
+    subscribeCamera,
     getLiveViewport,
     flyToPoint,
     followPoint,
