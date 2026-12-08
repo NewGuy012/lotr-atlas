@@ -1,3 +1,4 @@
+import { LOCATION_BY_ID } from "../data/lore.ts";
 import { AMON_HEN_COORDS, SEAT_OF_SEEING_SECTORS } from "../data/mapWonders.ts";
 import type { Point, SeatOfSeeingSector } from "../data/types.ts";
 import { clamp } from "./camera.ts";
@@ -7,10 +8,10 @@ export interface SeatOfSeeingResult {
   sector: SeatOfSeeingSector;
   conePoints: string;
   isLookingAtBaradDur: boolean;
-  distFromSeat: number;
 }
 
-const BARAD_DUR_POINT: Point = { x: 1236, y: 722 };
+export const DEFAULT_SEAT_TARGET: Point = LOCATION_BY_ID.get("minas-tirith")!.coords;
+const BARAD_DUR_POINT: Point = LOCATION_BY_ID.get("barad-dur")!.coords;
 const BARAD_DUR_BEARING_DEG = (() => {
   const dx = BARAD_DUR_POINT.x - AMON_HEN_COORDS.x;
   const dy = BARAD_DUR_POINT.y - AMON_HEN_COORDS.y;
@@ -55,6 +56,5 @@ export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfS
     sector,
     conePoints,
     isLookingAtBaradDur,
-    distFromSeat: dist,
   };
 }

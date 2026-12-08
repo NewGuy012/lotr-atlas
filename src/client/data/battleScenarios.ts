@@ -948,7 +948,3 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
 export const BATTLE_SCENARIO_BY_ID = new Map<string, BattleScenario>(
   BATTLE_SCENARIOS.map((scenario) => [scenario.id, scenario]),
 );
-
-export function hasBattleScenario(battleId: string): boolean {
-  return BATTLE_SCENARIO_BY_ID.has(battleId);
-}

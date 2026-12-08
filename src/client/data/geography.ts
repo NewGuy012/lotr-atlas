@@ -668,3 +668,7 @@ export const REGION_LABELS: MapRegionLabel[] = [
   { text: "HARADWAITH", x: 1075, y: 1018, size: 18 },
   { text: "RHÛN", x: 1412, y: 382, size: 17 },
 ];
+
+export function isInsideMordor(pt: Point): boolean {
+  return pt.x >= 1096 && pt.x <= 1455 && pt.y >= 660 && pt.y <= 890;
+}

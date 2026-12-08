@@ -2,17 +2,17 @@ import { AGES_CHRONICLE } from "../data/ages.ts";
 import { BATTLES, CHARACTERS, LOCATIONS, ROUTES } from "../data/lore.ts";
 import type { AgeChronicle, Battle, Character, Faction, JourneyRoute, Location } from "../data/types.ts";
 
-export interface ScoredEntry<T> {
+interface ScoredEntry<T> {
   item: T;
   score: number;
 }
 
-export interface ScoredCategory<T> {
+interface ScoredCategory<T> {
   entries: ScoredEntry<T>[];
   bestScore: number;
 }
 
-export interface CodexSearchResults {
+interface CodexSearchResults {
   locations: ScoredCategory<Location>;
   characters: ScoredCategory<Character>;
   battles: ScoredCategory<Battle>;
@@ -20,6 +20,19 @@ export interface CodexSearchResults {
   ages: ScoredCategory<AgeChronicle>;
   totalCount: number;
   usedFuzzyFallback: boolean;
+}
+
+interface IndexedField {
+  norm: string;
+  words: string[];
+}
+
+interface IndexedEntity<T> {
+  item: T;
+  primary: IndexedField[];
+  secondary: IndexedField[];
+  primaryJoined: string;
+  allJoined: string;
 }
 
 /** Fold diacritics, apostrophes, and case so searches like "theoden" or "helms deep" match. */
@@ -84,68 +97,123 @@ function splitWords(normalized: string): string[] {
   return normalized.split(/[^a-z0-9-]+/).filter(Boolean);
 }
 
-function scoreFieldGroup(fields: ReadonlyArray<string | undefined>, normQuery: string): number {
-  let best = 0;
+function indexFields(fields: ReadonlyArray<string | undefined>): IndexedField[] {
+  const out: IndexedField[] = [];
   for (const raw of fields) {
     if (!raw) continue;
     const norm = normalizeSearchText(raw);
     if (!norm) continue;
-    if (norm.startsWith(normQuery)) {
+    out.push({ norm, words: splitWords(norm) });
+  }
+  return out;
+}
+
+function buildSearchIndex<T>(
+  items: readonly T[],
+  getPrimary: (item: T) => ReadonlyArray<string | undefined>,
+  getSecondary: (item: T) => ReadonlyArray<string | undefined>,
+): IndexedEntity<T>[] {
+  return items.map((item) => {
+    const primary = indexFields(getPrimary(item));
+    const secondary = indexFields(getSecondary(item));
+    return {
+      item,
+      primary,
+      secondary,
+      primaryJoined: primary.map((f) => f.norm).join(" "),
+      allJoined: [...primary, ...secondary].map((f) => f.norm).join(" "),
+    };
+  });
+}
+
+const INDEXED_LOCATIONS = buildSearchIndex(
+  LOCATIONS,
+  (loc) => [loc.name, loc.sindarinName, loc.region],
+  (loc) => [
+    loc.ruler,
+    ...loc.highlights,
+    loc.summary,
+    loc.thirdAgeSignificance,
+    loc.secondAgeOrigin,
+    loc.aftermath,
+  ],
+);
+
+const INDEXED_CHARACTERS = buildSearchIndex(
+  CHARACTERS,
+  (char) => [char.name, char.title, char.race],
+  (char) => [char.eraActive, char.summary, char.thirdAgeRole, char.secondAgeOrigin, char.aftermath],
+);
+
+const INDEXED_BATTLES = buildSearchIndex(
+  BATTLES,
+  (b) => [b.name, b.theater],
+  (b) => [
+    b.date,
+    b.outcome,
+    b.belligerents.freePeoples,
+    b.belligerents.shadow,
+    ...b.commanders,
+    b.summary,
+    b.significance,
+    b.aftermath,
+  ],
+);
+
+const INDEXED_ROUTES = buildSearchIndex(
+  ROUTES,
+  (r) => [r.name, r.travelers],
+  (r) => [r.era, r.summary, ...r.stops.flatMap((s) => [s.title, s.note])],
+);
+
+const INDEXED_AGES = buildSearchIndex(
+  AGES_CHRONICLE,
+  (age) => [age.title, age.subtitle, age.eraSpan],
+  (age) => [
+    age.roleLabel,
+    age.summary,
+    age.transitionNote,
+    ...(age.parties?.flatMap((p) => [p.realm, p.leaders, p.role]) ?? []),
+  ],
+);
+
+function scoreFieldGroup(fields: readonly IndexedField[], normQuery: string): number {
+  let best = 0;
+  for (const field of fields) {
+    if (field.norm.startsWith(normQuery)) {
       return 5;
     }
-    const words = splitWords(norm);
-    if (words.some((word) => word.startsWith(normQuery))) {
+    if (field.words.some((word) => word.startsWith(normQuery))) {
       best = Math.max(best, 4);
-    } else if (norm.includes(normQuery)) {
+    } else if (field.norm.includes(normQuery)) {
       best = Math.max(best, 3);
     }
   }
   return best;
 }
 
-function scoreAllTokensMatch(
-  primaryJoined: string,
-  allJoined: string,
-  tokens: readonly string[],
-): number {
-  if (tokens.length <= 1) return 0;
-  if (tokens.every((token) => primaryJoined.includes(token))) return 2.5;
-  if (tokens.every((token) => allJoined.includes(token))) return 1;
-  return 0;
-}
-
-function scoreExactEntity(
-  primaryFields: ReadonlyArray<string | undefined>,
-  secondaryFields: ReadonlyArray<string | undefined>,
+function scoreExactEntity<T>(
+  entity: IndexedEntity<T>,
   normQuery: string,
   queryTokens: readonly string[],
 ): number {
-  const primaryScore = scoreFieldGroup(primaryFields, normQuery);
+  const primaryScore = scoreFieldGroup(entity.primary, normQuery);
   if (primaryScore > 0) return primaryScore;
 
-  const secondaryScore = scoreFieldGroup(secondaryFields, normQuery);
-  if (secondaryScore > 0) return 1;
+  if (scoreFieldGroup(entity.secondary, normQuery) > 0) return 1;
 
   if (queryTokens.length > 1) {
-    const primaryJoined = normalizeSearchText(primaryFields.filter(Boolean).join(" "));
-    const allJoined = normalizeSearchText(
-      [...primaryFields, ...secondaryFields].filter(Boolean).join(" "),
-    );
-    return scoreAllTokensMatch(primaryJoined, allJoined, queryTokens);
+    if (queryTokens.every((token) => entity.primaryJoined.includes(token))) return 2.5;
+    if (queryTokens.every((token) => entity.allJoined.includes(token))) return 1;
   }
 
   return 0;
 }
 
-function scoreFuzzyPrimary(
-  primaryFields: ReadonlyArray<string | undefined>,
-  normQuery: string,
-): number {
+function scoreFuzzyPrimary(primaryFields: readonly IndexedField[], normQuery: string): number {
   if (normQuery.length < 5) return 0;
-  for (const raw of primaryFields) {
-    if (!raw) continue;
-    const words = splitWords(normalizeSearchText(raw));
-    for (const word of words) {
+  for (const field of primaryFields) {
+    for (const word of field.words) {
       if (word.length >= 4 && isWithinOneEdit(normQuery, word)) {
         return 2;
       }
@@ -155,29 +223,26 @@ function scoreFuzzyPrimary(
 }
 
 function filterAndScore<T>(
-  items: readonly T[],
-  getPrimary: (item: T) => ReadonlyArray<string | undefined>,
-  getSecondary: (item: T) => ReadonlyArray<string | undefined>,
+  indexed: readonly IndexedEntity<T>[],
   normQuery: string,
   queryTokens: readonly string[],
   fuzzy: boolean,
 ): ScoredCategory<T> {
   if (!normQuery) {
     return {
-      entries: items.map((item) => ({ item, score: 0 })),
+      entries: indexed.map((entry) => ({ item: entry.item, score: 0 })),
       bestScore: 0,
     };
   }
 
   const entries: ScoredEntry<T>[] = [];
   let bestScore = 0;
-  for (const item of items) {
-    const primary = getPrimary(item);
+  for (const entity of indexed) {
     const score = fuzzy
-      ? scoreFuzzyPrimary(primary, normQuery)
-      : scoreExactEntity(primary, getSecondary(item), normQuery, queryTokens);
+      ? scoreFuzzyPrimary(entity.primary, normQuery)
+      : scoreExactEntity(entity, normQuery, queryTokens);
     if (score > 0) {
-      entries.push({ item, score });
+      entries.push({ item: entity.item, score });
       if (score > bestScore) bestScore = score;
     }
   }
@@ -195,97 +260,20 @@ export function searchCodexEntries(
   const queryTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
   const scopedLocations =
-    factionFilter === "all" ? LOCATIONS : LOCATIONS.filter((l) => l.faction === factionFilter);
+    factionFilter === "all"
+      ? INDEXED_LOCATIONS
+      : INDEXED_LOCATIONS.filter((e) => e.item.faction === factionFilter);
   const scopedCharacters =
-    factionFilter === "all" ? CHARACTERS : CHARACTERS.filter((c) => c.faction === factionFilter);
-
-  const locPrimary = (loc: Location) => [loc.name, loc.sindarinName, loc.region];
-  const locSecondary = (loc: Location) => [
-    loc.ruler,
-    ...loc.highlights,
-    loc.summary,
-    loc.thirdAgeSignificance,
-    loc.secondAgeOrigin,
-    loc.aftermath,
-  ];
-
-  const charPrimary = (char: Character) => [char.name, char.title, char.race];
-  const charSecondary = (char: Character) => [
-    char.eraActive,
-    char.summary,
-    char.thirdAgeRole,
-    char.secondAgeOrigin,
-    char.aftermath,
-  ];
-
-  const battlePrimary = (b: Battle) => [b.name, b.theater];
-  const battleSecondary = (b: Battle) => [
-    b.date,
-    b.outcome,
-    b.belligerents.freePeoples,
-    b.belligerents.shadow,
-    ...b.commanders,
-    b.summary,
-    b.significance,
-    b.aftermath,
-  ];
-
-  const routePrimary = (r: JourneyRoute) => [r.name, r.travelers];
-  const routeSecondary = (r: JourneyRoute) => [
-    r.era,
-    r.summary,
-    ...r.stops.flatMap((s) => [s.title, s.note]),
-  ];
-
-  const agePrimary = (age: AgeChronicle) => [age.title, age.subtitle, age.eraSpan];
-  const ageSecondary = (age: AgeChronicle) => [
-    age.roleLabel,
-    age.summary,
-    age.transitionNote,
-    ...(age.parties?.flatMap((p) => [p.realm, p.leaders, p.role]) ?? []),
-  ];
+    factionFilter === "all"
+      ? INDEXED_CHARACTERS
+      : INDEXED_CHARACTERS.filter((e) => e.item.faction === factionFilter);
 
   const runPass = (fuzzy: boolean) => {
-    const locations = filterAndScore(
-      scopedLocations,
-      locPrimary,
-      locSecondary,
-      normQuery,
-      queryTokens,
-      fuzzy,
-    );
-    const characters = filterAndScore(
-      scopedCharacters,
-      charPrimary,
-      charSecondary,
-      normQuery,
-      queryTokens,
-      fuzzy,
-    );
-    const battles = filterAndScore(
-      BATTLES,
-      battlePrimary,
-      battleSecondary,
-      normQuery,
-      queryTokens,
-      fuzzy,
-    );
-    const routes = filterAndScore(
-      ROUTES,
-      routePrimary,
-      routeSecondary,
-      normQuery,
-      queryTokens,
-      fuzzy,
-    );
-    const ages = filterAndScore(
-      AGES_CHRONICLE,
-      agePrimary,
-      ageSecondary,
-      normQuery,
-      queryTokens,
-      fuzzy,
-    );
+    const locations = filterAndScore(scopedLocations, normQuery, queryTokens, fuzzy);
+    const characters = filterAndScore(scopedCharacters, normQuery, queryTokens, fuzzy);
+    const battles = filterAndScore(INDEXED_BATTLES, normQuery, queryTokens, fuzzy);
+    const routes = filterAndScore(INDEXED_ROUTES, normQuery, queryTokens, fuzzy);
+    const ages = filterAndScore(INDEXED_AGES, normQuery, queryTokens, fuzzy);
     const totalCount =
       locations.entries.length +
       characters.entries.length +

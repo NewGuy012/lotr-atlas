@@ -45,7 +45,6 @@ export const STANCE_MODIFIERS: Record<
     hotkey: "Z" | "X" | "C";
     effectSummary: string;
     pursuitSummary: string;
-    tacticalTip: string;
     attackMult: number;
     speedMult: number;
     damageTakenMult: number;
@@ -58,7 +57,6 @@ export const STANCE_MODIFIERS: Record<
     hotkey: "Z",
     effectSummary: "+20% Attack · +10% Speed · +15% Dmg Taken",
     pursuitSummary: "Wide auto-pursuit (chases nearby foes)",
-    tacticalTip: "Best for flanking cavalry, protected archers, or bursting priority targets.",
     attackMult: 1.2,
     speedMult: 1.1,
     damageTakenMult: 1.15,
@@ -70,7 +68,6 @@ export const STANCE_MODIFIERS: Record<
     hotkey: "X",
     effectSummary: "Balanced Attack, Speed & Defense",
     pursuitSummary: "Standard engage range",
-    tacticalTip: "Default all-round stance for maneuvering and mixed skirmishes.",
     attackMult: 1.0,
     speedMult: 1.0,
     damageTakenMult: 1.0,
@@ -82,7 +79,6 @@ export const STANCE_MODIFIERS: Record<
     hotkey: "C",
     effectSummary: "-28% Dmg Taken · -18% Speed · Hold Line",
     pursuitSummary: "Tight defensive leash (won't chase far)",
-    tacticalTip: "Best for frontline infantry anchoring gates or choke points; stacks with Shield Wall.",
     attackMult: 1.0,
     speedMult: 0.82,
     damageTakenMult: 0.72,
@@ -118,7 +114,6 @@ export interface BattleHudCompanySnapshot {
 
 export interface BattleHudSnapshot {
   playerSide: BattleSide;
-  canAttackObjective: boolean;
   phase: BattleState["phase"];
   paused: boolean;
   speed: BattleSpeed;
@@ -132,7 +127,6 @@ export interface BattleHudSnapshot {
   freeAliveCount: number;
   shadowAliveCount: number;
   playerAliveCount: number;
-  enemyAliveCount: number;
   selectedCount: number;
   selectedStance: BattleStance | "mixed" | null;
   primarySelectedCompany: BattleHudCompanySnapshot | null;
@@ -1189,7 +1183,6 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
 
   return {
     playerSide: state.playerSide,
-    canAttackObjective: canSideAttackObjective(scenario, state.playerSide),
     phase: state.phase,
     paused: state.paused,
     speed: state.speed,
@@ -1203,7 +1196,6 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     freeAliveCount,
     shadowAliveCount,
     playerAliveCount: state.playerSide === "free" ? freeAliveCount : shadowAliveCount,
-    enemyAliveCount: state.playerSide === "free" ? shadowAliveCount : freeAliveCount,
     selectedCount: selectedAlive.length,
     selectedStance,
     primarySelectedCompany,

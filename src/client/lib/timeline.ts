@@ -220,7 +220,6 @@ export function evaluateTimelineSnapshot(
 
   return {
     eraId: era.id,
-    eraTitle: era.title,
     eraSpan: era.span,
     maxDay: era.maxDay,
     cartoucheLabel: era.cartoucheLabel,

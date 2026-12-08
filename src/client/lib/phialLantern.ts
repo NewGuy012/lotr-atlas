@@ -1,8 +1,10 @@
+import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
+import { LOCATION_BY_ID } from "../data/lore.ts";
 import { PHIAL_CREATURES, PHIAL_SHRINES } from "../data/mapWonders.ts";
 import type { PhialCreatureSpec, PhialShrineSpec, Point } from "../data/types.ts";
-import { clamp } from "./camera.ts";
+import { clamp, headingFromVec } from "./camera.ts";
 
-export const PHIAL_DEFAULT_TARGET: Point = { x: 842, y: 446 };
+export const PHIAL_DEFAULT_TARGET: Point = LOCATION_BY_ID.get("lothlorien")!.coords;
 export const PHIAL_LANTERN_RADIUS = 112;
 
 export interface PhialCreatureUnit {
@@ -14,11 +16,6 @@ export interface PhialCreatureUnit {
   y: number;
   headingDeg: number;
   fleeIntensity: number;
-}
-
-function headingFromVec(dx: number, dy: number, fallback = 0): number {
-  if (Math.hypot(dx, dy) <= 1e-4) return fallback;
-  return (Math.atan2(dx, -dy) * 180) / Math.PI;
 }
 
 export function createInitialPhialCreatures(): PhialCreatureUnit[] {
@@ -56,8 +53,8 @@ export function stepPhialCreatures(
       const strength = clamp(1 - dist / scatterRange, 0.08, 1);
       const fleeSpeed = 120 + strength * 190;
       const step = fleeSpeed * safeDt;
-      const nx = clamp(unit.x + ux * step, 40, 1560);
-      const ny = clamp(unit.y + uy * step, 40, 1060);
+      const nx = clamp(unit.x + ux * step, 40, MAP_WIDTH - 40);
+      const ny = clamp(unit.y + uy * step, 40, MAP_HEIGHT - 40);
       return {
         ...unit,
         x: nx,

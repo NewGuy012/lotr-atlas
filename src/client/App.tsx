@@ -70,7 +70,6 @@ import type {
 } from "./data/types.ts";
 import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
-import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
 import { type DividerWaypoint } from "./lib/dividers.ts";
 import { DRAWER_DESKTOP_MIN_VIEWPORT } from "./lib/drawerLayout.ts";
@@ -87,12 +86,12 @@ import {
   saveStoredSet,
 } from "./lib/journal.ts";
 import { MAP_COMBO_BY_ID, matchSearchMeme } from "./lib/mapCombos.ts";
-import {
-  type OathbreakersCallbacks,
-  type OathbreakersController,
-  createOathbreakersController,
-} from "./lib/oathbreakers.ts";
 import { interpolateStops } from "./lib/route.ts";
+import {
+  type SteppedSequenceCallbacks,
+  type SteppedSequenceController,
+  createSteppedSequenceController,
+} from "./lib/sequence.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -165,10 +164,10 @@ export function App() {
   const routeProgressRef = useRef(0);
   const followCameraRef = useRef(true);
   const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
-  const beaconControllerRef = useRef<BeaconSequenceController | null>(null);
-  const beaconCallbacksRef = useRef<BeaconSequenceCallbacks>({ setLitCount: () => {} });
-  const oathbreakersControllerRef = useRef<OathbreakersController | null>(null);
-  const oathbreakersCallbacksRef = useRef<OathbreakersCallbacks>({ setStage: () => {} });
+  const beaconControllerRef = useRef<SteppedSequenceController | null>(null);
+  const beaconCallbacksRef = useRef<SteppedSequenceCallbacks>({ setStep: () => {} });
+  const oathbreakersControllerRef = useRef<SteppedSequenceController | null>(null);
+  const oathbreakersCallbacksRef = useRef<SteppedSequenceCallbacks>({ setStep: () => {} });
   const hornTimerRef = useRef<number | null>(null);
   const hornBurstNonceRef = useRef(0);
   const eagleFlightNonceRef = useRef(0);
@@ -1051,7 +1050,7 @@ export function App() {
   }, [activeCampaignId, focusWithRightDrawer]);
 
   beaconCallbacksRef.current = {
-    setLitCount: setBeaconLitCount,
+    setStep: setBeaconLitCount,
     onStart: () => {
       setAmbientFx(true);
       recordJournalUpdate((prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }), false);
@@ -1100,7 +1099,11 @@ export function App() {
 
   const getBeaconController = useCallback(() => {
     if (!beaconControllerRef.current) {
-      beaconControllerRef.current = createBeaconSequenceController(() => beaconCallbacksRef.current);
+      beaconControllerRef.current = createSteppedSequenceController(() => beaconCallbacksRef.current, {
+        total: BEACON_STATIONS.length,
+        stepMs: 360,
+        holdMs: 5200,
+      });
     }
     return beaconControllerRef.current;
   }, []);
@@ -1110,7 +1113,7 @@ export function App() {
   }, [getBeaconController]);
 
   oathbreakersCallbacksRef.current = {
-    setStage: setOathbreakersStage,
+    setStep: setOathbreakersStage,
     onStart: () => {
       setAmbientFx(true);
       const startPt = OATHBREAKERS_STATIONS[0]?.coords;
@@ -1159,8 +1162,9 @@ export function App() {
 
   const getOathbreakersController = useCallback(() => {
     if (!oathbreakersControllerRef.current) {
-      oathbreakersControllerRef.current = createOathbreakersController(
+      oathbreakersControllerRef.current = createSteppedSequenceController(
         () => oathbreakersCallbacksRef.current,
+        { total: OATHBREAKERS_STATIONS.length, stepMs: 580, holdMs: 5800 },
       );
     }
     return oathbreakersControllerRef.current;

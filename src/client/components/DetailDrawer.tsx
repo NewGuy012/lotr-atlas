@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BATTLE_SCENARIO_BY_ID, hasBattleScenario } from "../data/battleScenarios.ts";
+import { BATTLE_SCENARIO_BY_ID } from "../data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import {
@@ -261,7 +261,7 @@ export function DetailDrawer({
   const battleTactic =
     selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
   const playableBattleId =
-    selection.kind === "battle" && hasBattleScenario(selection.id) ? selection.id : null;
+    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id) ? selection.id : null;
   const tacticsActive = Boolean(
     battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
   );

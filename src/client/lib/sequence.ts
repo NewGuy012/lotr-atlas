@@ -1,51 +1,49 @@
-export interface OathbreakersCallbacks {
-  setStage: (stage: number) => void;
+export interface SteppedSequenceCallbacks {
+  setStep: (step: number) => void;
   onStart?: () => void;
-  onStep?: (stage: number, total: number) => void;
+  onStep?: (step: number, total: number) => void;
   onComplete?: () => void;
   onStop?: () => void;
 }
 
-interface OathbreakersTimerAdapter {
+interface SequenceTimerAdapter {
   setIntervalFn: (fn: () => void, ms: number) => number;
   clearIntervalFn: (id: number) => void;
   setTimeoutFn: (fn: () => void, ms: number) => number;
   clearTimeoutFn: (id: number) => void;
 }
 
-interface OathbreakersOptions {
-  total?: number;
-  stepMs?: number;
-  holdMs?: number;
-  timers?: OathbreakersTimerAdapter;
+interface SteppedSequenceOptions {
+  total: number;
+  stepMs: number;
+  holdMs: number;
+  timers?: SequenceTimerAdapter;
 }
 
-export interface OathbreakersController {
+export interface SteppedSequenceController {
   isActive: () => boolean;
-  toggle: () => boolean;
   trigger: () => boolean;
+  toggle: () => boolean;
   stop: (notify?: boolean) => boolean;
   dispose: () => void;
 }
 
-const DEFAULT_TIMERS: OathbreakersTimerAdapter = {
+const DEFAULT_TIMERS: SequenceTimerAdapter = {
   setIntervalFn: (fn, ms) => window.setInterval(fn, ms),
   clearIntervalFn: (id) => window.clearInterval(id),
   setTimeoutFn: (fn, ms) => window.setTimeout(fn, ms),
   clearTimeoutFn: (id) => window.clearTimeout(id),
 };
 
-/** Orchestrates the 6-stage spectral march from Dunharrow through Pelargir to the Harlond. */
-export function createOathbreakersController(
-  getCallbacks: () => OathbreakersCallbacks,
-  options: OathbreakersOptions = {},
-): OathbreakersController {
-  const total = options.total ?? 6;
-  const stepMs = options.stepMs ?? 580;
-  const holdMs = options.holdMs ?? 5800;
+/** Orchestrates a timed multi-step map sequence (Beacons, Oathbreakers) with hold reset. */
+export function createSteppedSequenceController(
+  getCallbacks: () => SteppedSequenceCallbacks,
+  options: SteppedSequenceOptions,
+): SteppedSequenceController {
+  const { total, stepMs, holdMs } = options;
   const timers = options.timers ?? DEFAULT_TIMERS;
 
-  let stage = 0;
+  let step = 0;
   let intervalId: number | null = null;
   let resetTimeoutId: number | null = null;
 
@@ -60,19 +58,19 @@ export function createOathbreakersController(
     }
   };
 
-  const isActive = () => stage > 0 || intervalId !== null;
+  const isActive = () => step > 0 || intervalId !== null;
 
   const stop = (notify = true): boolean => {
     const wasActive = isActive() || resetTimeoutId !== null;
-    const hadStage = stage !== 0;
+    const hadStep = step !== 0;
     clearTimers();
-    stage = 0;
-    if (hadStage) getCallbacks().setStage(0);
+    step = 0;
+    if (hadStep) getCallbacks().setStep(0);
     if (wasActive && notify) getCallbacks().onStop?.();
     return wasActive;
   };
 
-  const finishSequence = (cb: OathbreakersCallbacks) => {
+  const finishSequence = (cb: SteppedSequenceCallbacks) => {
     if (intervalId !== null) {
       timers.clearIntervalFn(intervalId);
       intervalId = null;
@@ -80,17 +78,17 @@ export function createOathbreakersController(
     cb.onComplete?.();
     resetTimeoutId = timers.setTimeoutFn(() => {
       resetTimeoutId = null;
-      stage = 0;
-      getCallbacks().setStage(0);
+      step = 0;
+      getCallbacks().setStep(0);
     }, holdMs);
   };
 
   const trigger = (): boolean => {
     if (total < 1) return false;
     clearTimers();
-    stage = 1;
+    step = 1;
     const cb = getCallbacks();
-    cb.setStage(1);
+    cb.setStep(1);
     cb.onStart?.();
 
     if (total === 1) {
@@ -100,11 +98,11 @@ export function createOathbreakersController(
     }
 
     intervalId = timers.setIntervalFn(() => {
-      stage += 1;
+      step += 1;
       const stepCb = getCallbacks();
-      stepCb.setStage(stage);
-      stepCb.onStep?.(stage, total);
-      if (stage >= total) finishSequence(stepCb);
+      stepCb.setStep(step);
+      stepCb.onStep?.(step, total);
+      if (step >= total) finishSequence(stepCb);
     }, stepMs);
 
     return true;
@@ -120,8 +118,8 @@ export function createOathbreakersController(
 
   const dispose = () => {
     clearTimers();
-    stage = 0;
+    step = 0;
   };
 
-  return { isActive, toggle, trigger, stop, dispose };
+  return { isActive, trigger, toggle, stop, dispose };
 }

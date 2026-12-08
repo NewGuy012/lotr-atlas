@@ -24,7 +24,7 @@ const TIMELINE_MONTH_SEGMENTS = [
   { month: "Mar", year: 3019, startDay: 158, firstDayOfMonth: 1, length: 26 }, // Mar 1–26 (158..183)
 ] as const;
 
-export const TIMELINE_MILESTONES: TimelineMilestone[] = [
+const TIMELINE_MILESTONES: TimelineMilestone[] = [
   {
     day: 0,
     label: "Sep 23",
@@ -180,7 +180,7 @@ const TIMELINE_BATTLE_PEAKS: Array<{
   },
 ];
 
-export const TIMELINE_TRACKS: TimelineTrack[] = [
+const TIMELINE_TRACKS: TimelineTrack[] = [
   {
     id: "frodo-sam",
     name: "Frodo & Sam",

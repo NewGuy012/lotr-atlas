@@ -1,8 +1,12 @@
+import { isInsideMordor } from "../data/geography.ts";
+import { LOCATION_BY_ID } from "../data/lore.ts";
 import type { Point } from "../data/types.ts";
 
 /** Scale bar ratio defined on the atlas cartouche: 100 Middle-earth miles ≈ 68 SVG units. */
-export const MAP_UNITS_PER_100_MILES = 68;
-export const MILES_PER_MAP_UNIT = 100 / MAP_UNITS_PER_100_MILES;
+const MAP_UNITS_PER_100_MILES = 68;
+const MILES_PER_MAP_UNIT = 100 / MAP_UNITS_PER_100_MILES;
+const HOBBITON_COORDS = LOCATION_BY_ID.get("hobbiton")!.coords;
+const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
 
 export interface DividerWaypoint {
   x: number;
@@ -11,7 +15,7 @@ export interface DividerWaypoint {
   locationId?: string;
 }
 
-export interface DividerLeg {
+interface DividerLeg {
   index: number;
   from: DividerWaypoint;
   to: DividerWaypoint;
@@ -21,7 +25,7 @@ export interface DividerLeg {
   leagues: number;
 }
 
-export interface DividerMeasurement {
+interface DividerMeasurement {
   legs: DividerLeg[];
   totalUnits: number;
   totalMiles: number;
@@ -37,10 +41,6 @@ export interface DividerMeasurement {
   isQuestBenchmark: boolean;
   advisoryTitle: string;
   advisoryNote: string;
-}
-
-function isInsideMordor(pt: Point): boolean {
-  return pt.x >= 1096 && pt.x <= 1455 && pt.y >= 662 && pt.y <= 890;
 }
 
 function isInMistyMountainsBand(pt: Point): boolean {
@@ -106,13 +106,11 @@ export function measureDividerPath(waypoints: readonly DividerWaypoint[]): Divid
 
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
-  const hobbiton: Point = { x: 432, y: 344 };
-  const mountDoom: Point = { x: 1185, y: 736 };
   const isQuestBenchmark = Boolean(
     first &&
       last &&
-      ((isNearPoint(first, hobbiton) && isNearPoint(last, mountDoom)) ||
-        (isNearPoint(first, mountDoom) && isNearPoint(last, hobbiton))),
+      ((isNearPoint(first, HOBBITON_COORDS) && isNearPoint(last, MOUNT_DOOM_COORDS)) ||
+        (isNearPoint(first, MOUNT_DOOM_COORDS) && isNearPoint(last, HOBBITON_COORDS))),
   );
 
   let advisoryTitle = "Clear Shire-Road Reckoning";

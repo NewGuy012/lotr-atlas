@@ -1,8 +1,10 @@
-import { NAZGUL_POINTS } from "../data/geography.ts";
+import { MAP_HEIGHT, MAP_WIDTH, NAZGUL_POINTS } from "../data/geography.ts";
+import { LOCATION_BY_ID } from "../data/lore.ts";
+import { OLD_FOREST_GLADE_COORDS } from "../data/mapWonders.ts";
 import type { Point } from "../data/types.ts";
-import { clamp } from "./camera.ts";
+import { clamp, headingFromVec } from "./camera.ts";
 
-export const DEFAULT_RING_TARGET: Point = { x: 432, y: 344 };
+export const DEFAULT_RING_TARGET: Point = LOCATION_BY_ID.get("hobbiton")!.coords;
 
 export interface NazgulPursuitUnit {
   id: string;
@@ -24,7 +26,7 @@ const BASE_ORBIT_OFFSET_RAD = Math.atan2(350 - DEFAULT_RING_TARGET.y, 468 - DEFA
 const ORBIT_ANGULAR_SPEED = 0.42;
 const PROXIMITY_HORIZON = 340;
 
-export interface RingSanctuary {
+interface RingSanctuary {
   id: "old-forest" | "rivendell" | "lothlorien";
   name: string;
   coords: Point;
@@ -32,9 +34,9 @@ export interface RingSanctuary {
 }
 
 export const RING_SANCTUARIES: readonly RingSanctuary[] = [
-  { id: "old-forest", name: "Tom Bombadil's Glade", coords: { x: 484, y: 368 }, radius: 34 },
-  { id: "rivendell", name: "Imladris (Vilya)", coords: { x: 725, y: 332 }, radius: 42 },
-  { id: "lothlorien", name: "Lothlórien (Nenya)", coords: { x: 842, y: 446 }, radius: 44 },
+  { id: "old-forest", name: "Tom Bombadil's Glade", coords: OLD_FOREST_GLADE_COORDS, radius: 34 },
+  { id: "rivendell", name: "Imladris (Vilya)", coords: LOCATION_BY_ID.get("rivendell")!.coords, radius: 42 },
+  { id: "lothlorien", name: "Lothlórien (Nenya)", coords: LOCATION_BY_ID.get("lothlorien")!.coords, radius: 44 },
 ];
 
 export function getCursorSanctuary(target: Point): RingSanctuary | null {
@@ -62,11 +64,6 @@ function pushOutsideSanctuaries(x: number, y: number): Point {
   return { x: outX, y: outY };
 }
 
-function computeHeadingDeg(dx: number, dy: number, fallback = 0): number {
-  if (Math.hypot(dx, dy) <= 1e-4) return fallback;
-  return (Math.atan2(dx, -dy) * 180) / Math.PI;
-}
-
 export function createInitialNazgulPursuit(
   target: Point = DEFAULT_RING_TARGET,
 ): NazgulPursuitUnit[] {
@@ -79,7 +76,7 @@ export function createInitialNazgulPursuit(
       label: wraith.label,
       x: wraith.x,
       y: wraith.y,
-      headingDeg: computeHeadingDeg(dx, dy, 0),
+      headingDeg: headingFromVec(dx, dy, 0),
       distToTarget: dist,
       proximity: clamp(1 - dist / PROXIMITY_HORIZON, 0, 1),
     };
@@ -141,7 +138,7 @@ export function stepNazgulPursuit(
       label: unit.label,
       x: nx,
       y: ny,
-      headingDeg: computeHeadingDeg(lx, ly, unit.headingDeg),
+      headingDeg: headingFromVec(lx, ly, unit.headingDeg),
       distToTarget: nextDist,
       proximity: clamp(1 - nextDist / PROXIMITY_HORIZON, 0, 1),
     };
@@ -186,14 +183,14 @@ export function applyWraithKnockback(
     if (dist > radius) return unit;
     knockedCount += 1;
     const safeDist = Math.max(1, dist);
-    const nx = clamp(unit.x + (dx / safeDist) * impulse, 40, 1560);
-    const ny = clamp(unit.y + (dy / safeDist) * impulse, 40, 1060);
+    const nx = clamp(unit.x + (dx / safeDist) * impulse, 40, MAP_WIDTH - 40);
+    const ny = clamp(unit.y + (dy / safeDist) * impulse, 40, MAP_HEIGHT - 40);
     const nextDist = Math.hypot(target.x - nx, target.y - ny);
     return {
       ...unit,
       x: nx,
       y: ny,
-      headingDeg: computeHeadingDeg(dx, dy, unit.headingDeg),
+      headingDeg: headingFromVec(dx, dy, unit.headingDeg),
       distToTarget: nextDist,
       proximity: clamp(1 - nextDist / PROXIMITY_HORIZON, 0, 1),
     };

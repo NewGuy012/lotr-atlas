@@ -1,4 +1,7 @@
+import { isInsideMordor } from "../data/geography.ts";
 import type { Point } from "../data/types.ts";
+import { clamp } from "./camera.ts";
+import { evalCubic, formatCubicSegment } from "./route.ts";
 
 export interface EagleFlightArcSpec {
   id: string;
@@ -13,26 +16,12 @@ export interface EagleFlightArcSpec {
   postRingFall?: boolean;
 }
 
-export interface EagleWingFormation {
+interface EagleWingFormation {
   lead: Point;
   leftWing: Point;
   rightWing: Point;
   headingDeg: number;
   flapPhase: number;
-}
-
-function isPointInsideMordor(pt: Point): boolean {
-  return pt.x >= 1096 && pt.x <= 1455 && pt.y >= 660 && pt.y <= 890;
-}
-
-function evalCubicBezier(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {
-  const u = 1 - t;
-  const uu = u * u;
-  const tt = t * t;
-  return {
-    x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
-    y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y,
-  };
 }
 
 function evalCubicTangent(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {
@@ -54,8 +43,7 @@ export function doesFlightEnterMordor(
   const p2 = c2 ?? { x: from.x + (to.x - from.x) * 0.66, y: from.y + (to.y - from.y) * 0.66 };
   const steps = 20;
   for (let i = 0; i <= steps; i++) {
-    const pt = evalCubicBezier(from, p1, p2, to, i / steps);
-    if (isPointInsideMordor(pt)) return true;
+    if (isInsideMordor(evalCubic(from, p1, p2, to, i / steps))) return true;
   }
   return false;
 }
@@ -89,7 +77,7 @@ export function buildEagleArc(
     to,
     c1,
     c2,
-    d: `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${to.x.toFixed(1)} ${to.y.toFixed(1)}`,
+    d: `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} ${formatCubicSegment(c1, c2, to)}`,
     crossesMordor: doesFlightEnterMordor(from, to, c1, c2),
     postRingFall,
   };
@@ -97,8 +85,8 @@ export function buildEagleArc(
 
 /** Evaluates position, heading, and 3-eagle V-formation wing offsets at normalized progress t ∈ [0, 1]. */
 export function sampleEagleFlight(arc: EagleFlightArcSpec, progress: number): EagleWingFormation {
-  const t = Math.max(0, Math.min(1, progress));
-  const lead = evalCubicBezier(arc.from, arc.c1, arc.c2, arc.to, t);
+  const t = clamp(progress, 0, 1);
+  const lead = evalCubic(arc.from, arc.c1, arc.c2, arc.to, t);
   const tangent = evalCubicTangent(arc.from, arc.c1, arc.c2, arc.to, t);
   const mag = Math.hypot(tangent.x, tangent.y) || 1;
   const ux = tangent.x / mag;

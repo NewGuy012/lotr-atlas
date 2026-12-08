@@ -37,7 +37,6 @@ import {
   BATTLE_WORLD_WIDTH,
   PELENNOR_SCENARIO,
   getArchetypeMultiplier,
-  hasBattleScenario,
 } from "../src/client/data/battleScenarios.ts";
 import { BATTLE_TACTICS, BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
 import { BATTLE_UNIT_PROFILES, getBattleUnitProfile } from "../src/client/data/battleUnits.ts";
@@ -137,7 +136,6 @@ import {
   stepBattleState,
   togglePause,
 } from "../src/client/lib/battleSim.ts";
-import { createBeaconSequenceController } from "../src/client/lib/beacons.ts";
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -151,9 +149,9 @@ import { measureDividerPath } from "../src/client/lib/dividers.ts";
 import { buildEagleArc, doesFlightEnterMordor, sampleEagleFlight } from "../src/client/lib/eagleRelay.ts";
 import { addUniqueId, createEmptyJournalProgress, evaluateRedBookStamps, getNewlyEarnedStamps, sanitizeJournalProgress } from "../src/client/lib/journal.ts";
 import { MAP_COMBOS, matchSearchMeme } from "../src/client/lib/mapCombos.ts";
-import { createOathbreakersController } from "../src/client/lib/oathbreakers.ts";
 import { createInitialPhialCreatures, getIlluminatedShrines, stepPhialCreatures } from "../src/client/lib/phialLantern.ts";
 import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
+import { createSteppedSequenceController } from "../src/client/lib/sequence.ts";
 import {
   DRAWER_MAX_CAP,
   LEFT_DRAWER_DEFAULT_BASE,
@@ -1226,14 +1224,14 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     };
 
     const makeController = (total: number) =>
-      createBeaconSequenceController(
+      createSteppedSequenceController(
         () => ({
-          setLitCount: (c) => { litCount = c; },
+          setStep: (c) => { litCount = c; },
           onStart: () => { starts += 1; },
           onComplete: () => { completes += 1; },
           onStop: () => { stops += 1; },
         }),
-        { total, timers },
+        { total, stepMs: 360, holdMs: 5200, timers },
       );
 
     const controller = makeController(7);
@@ -1367,12 +1365,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       },
       clearTimeoutFn: (id: number) => { timeouts.delete(id); },
     };
-    const oathCtrl = createOathbreakersController(
+    const oathCtrl = createSteppedSequenceController(
       () => ({
-        setStage: (s) => { oathStage = s; },
+        setStep: (s) => { oathStage = s; },
         onComplete: () => { oathComplete += 1; },
       }),
-      { total: 6, timers: oathTimers },
+      { total: 6, stepMs: 580, holdMs: 5800, timers: oathTimers },
     );
     expect(oathCtrl.trigger()).toBe(true);
     expect(oathStage).toBe(1);
@@ -1392,8 +1390,8 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(checkCirithUngolAnswer("sword").solved).toBe(false);
 
     expect(MAP_COMBOS.length).toBe(12);
-    expect(matchSearchMeme("po-ta-toes")?.triggerEgg).toBe("potatoes");
-    expect(matchSearchMeme("What about Second Breakfast?")?.triggerEgg).toBe("secondBreakfast");
+    expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");
+    expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
     expect(matchSearchMeme("riv")).toBeNull();
   });
@@ -1423,7 +1421,7 @@ describe("All 10 Second & Third Age tactical RTS battles", () => {
     }) as unknown as CanvasRenderingContext2D;
 
     for (const battle of BATTLES) {
-      expect(hasBattleScenario(battle.id)).toBe(true);
+      expect(BATTLE_SCENARIO_BY_ID.has(battle.id)).toBe(true);
       const scenario = BATTLE_SCENARIO_BY_ID.get(battle.id)!;
       expect(buildBriefingRoster(scenario, "free").cards.length).toBeGreaterThanOrEqual(2);
       expect(buildBriefingRoster(scenario, "shadow").cards.length).toBeGreaterThanOrEqual(3);

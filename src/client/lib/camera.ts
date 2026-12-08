@@ -31,6 +31,26 @@ export function easeOutCubic(t: number): number {
   return 1 - inv * inv * inv;
 }
 
+export function headingFromVec(dx: number, dy: number, fallback = 0): number {
+  if (Math.hypot(dx, dy) <= 1e-4) return fallback;
+  return (Math.atan2(dx, -dy) * 180) / Math.PI;
+}
+
+export function buildCurvedArcPath(
+  a: Point,
+  b: Point,
+  bendFactor: number,
+  maxBend: number,
+): string {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const bend = Math.min(maxBend, dist * bendFactor);
+  const cx = (a.x + b.x) / 2 - (dy / dist) * bend;
+  const cy = (a.y + b.y) / 2 + (dx / dist) * bend;
+  return `M ${a.x} ${a.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}`;
+}
+
 export function getFitCamera(viewport: Viewport): CameraState {
   const pad = 16;
   const availW = Math.max(120, viewport.width - pad * 2);

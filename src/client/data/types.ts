@@ -139,15 +139,6 @@ export type Selection =
 
 export type MapLens = "parchment" | "moon" | "ring" | "phial" | "wards";
 
-export type MapWonderId =
-  | "beacons"
-  | "palantiri"
-  | "seat-of-seeing"
-  | "oathbreakers"
-  | "horns"
-  | "delvings"
-  | "eagles";
-
 export type MapAtmosphere =
   | "clear"
   | "dawnless-day"
@@ -248,7 +239,6 @@ export interface TimelineBattleFlare {
 
 export interface TimelineSnapshot {
   eraId: TimelineEraId;
-  eraTitle: string;
   eraSpan: string;
   maxDay: number;
   cartoucheLabel: string;
@@ -804,7 +794,6 @@ export interface PhialShrineSpec {
   id: string;
   name: string;
   coords: Point;
-  lore: string;
 }
 
 export type RedBookChapterId = "ages" | "war-table" | "lore-quests" | "living-map";

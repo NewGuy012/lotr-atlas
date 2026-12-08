@@ -443,42 +443,12 @@ export const PHIAL_CREATURES: PhialCreatureSpec[] = [
 ];
 
 export const PHIAL_SHRINES: PhialShrineSpec[] = [
-  {
-    id: "shrine-tower-hills",
-    name: "Elostirion",
-    coords: { x: 356, y: 344 },
-    lore: "White tower gazing West toward the Undying Lands.",
-  },
-  {
-    id: "shrine-rivendell",
-    name: "Hall of Fire",
-    coords: { x: 725, y: 332 },
-    lore: "Vilya's haven of song and ancient star-lore.",
-  },
-  {
-    id: "shrine-mirrormere",
-    name: "Kheled-zâram",
-    coords: { x: 804, y: 428 },
-    lore: "Durin's seven stars reflected in still mountain water.",
-  },
-  {
-    id: "shrine-lorien",
-    name: "Fountain of Galadriel",
-    coords: { x: 842, y: 446 },
-    lore: "Where the star of Eärendil was captured in silver water.",
-  },
-  {
-    id: "shrine-argonath",
-    name: "The Argonath",
-    coords: { x: 943, y: 594 },
-    lore: "Twin stone kings gleaming above the narrows of Nen Hithoel.",
-  },
-  {
-    id: "shrine-cirith-ungol",
-    name: "Cleft of Cirith Ungol",
-    coords: { x: 1114, y: 738 },
-    lore: "Aiya Eärendil elenion ancalima! Starlight breaks Shelob's dark web.",
-  },
+  { id: "shrine-tower-hills", name: "Elostirion", coords: { x: 356, y: 344 } },
+  { id: "shrine-rivendell", name: "Hall of Fire", coords: { x: 725, y: 332 } },
+  { id: "shrine-mirrormere", name: "Kheled-zâram", coords: { x: 804, y: 428 } },
+  { id: "shrine-lorien", name: "Fountain of Galadriel", coords: { x: 842, y: 446 } },
+  { id: "shrine-argonath", name: "The Argonath", coords: { x: 943, y: 594 } },
+  { id: "shrine-cirith-ungol", name: "Cleft of Cirith Ungol", coords: { x: 1114, y: 738 } },
 ];
 
 export const SCALE_BAR_BENCHMARKS: readonly string[] = [

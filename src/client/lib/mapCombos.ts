@@ -112,14 +112,11 @@ export const MAP_COMBOS: readonly MapComboSpec[] = [
 export const MAP_COMBO_IDS = new Set<string>(MAP_COMBOS.map((c) => c.id));
 export const MAP_COMBO_BY_ID = new Map<MapComboId, MapComboSpec>(MAP_COMBOS.map((c) => [c.id, c]));
 
-export interface SearchMemeMatch {
+interface SearchMemeMatch {
   id: string;
   title: string;
   message: string;
   tone: "gold" | "crimson" | "moon";
-  focusCoords?: { x: number; y: number };
-  triggerEgg?: "potatoes" | "secondBreakfast" | "eagles" | "morgul";
-  openRiddle?: "doors-of-durin" | "riddles-in-the-dark";
 }
 
 const SEARCH_MEME_RULES: ReadonlyArray<{
@@ -133,7 +130,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "One Does Not Simply Walk Into Mordor",
       message: "Its black gates are guarded by more than Orcs—try Brass Dividers (V) or Eagles (E) toward Orodruin!",
       tone: "crimson",
-      focusCoords: { x: 1098, y: 664 },
     },
   },
   {
@@ -143,8 +139,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "PO-TA-TOES! Boil 'Em, Mash 'Em, Stick 'Em in a Stew!",
       message: "Samwise's campfire simmers over rabbit stew in the quiet woods of Ithilien.",
       tone: "gold",
-      focusCoords: { x: 1072, y: 768 },
-      triggerEgg: "potatoes",
     },
   },
   {
@@ -154,8 +148,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "What About Second Breakfast?",
       message: "Pippin and Merry light a tiny fire in the western dell beneath Amon Sûl.",
       tone: "gold",
-      focusCoords: { x: 582, y: 344 },
-      triggerEgg: "secondBreakfast",
     },
   },
   {
@@ -165,8 +157,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Fly, You Fools!",
       message: "Gandalf faces Durin's Bane at the Bridge of Khazad-dûm—while Gwaihir wheels overhead.",
       tone: "moon",
-      focusCoords: { x: 774, y: 424 },
-      triggerEgg: "eagles",
     },
   },
   {
@@ -176,7 +166,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Fool of a Took!",
       message: "Throw yourself in next time and rid us of your stupidity! Drums echo from the deep in Moria.",
       tone: "crimson",
-      focusCoords: { x: 774, y: 424 },
     },
   },
   {
@@ -186,7 +175,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "They're Taking the Hobbits to Isengard!",
       message: "Tell me, where is Gandalf? Legolas spots Saruman's Uruk-hai racing west across Rohan.",
       tone: "gold",
-      focusCoords: { x: 742, y: 582 },
     },
   },
   {
@@ -196,7 +184,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "And My Axe!",
       message: "Gimli, son of Glóin, pledges Durin's Folk at the Council of Elrond.",
       tone: "gold",
-      focusCoords: { x: 725, y: 332 },
     },
   },
   {
@@ -206,8 +193,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Pedo Mellon a Minno!",
       message: "Silver ithildin flares beside the West-gate of Khazad-dûm.",
       tone: "moon",
-      focusCoords: { x: 754, y: 426 },
-      openRiddle: "doors-of-durin",
     },
   },
   {
@@ -217,8 +202,6 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "My Precioussss...",
       message: "Pale eyes blink in the darkness beneath the High Pass of the Misty Mountains.",
       tone: "crimson",
-      focusCoords: { x: 774, y: 314 },
-      openRiddle: "riddles-in-the-dark",
     },
   },
 ];
