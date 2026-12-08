@@ -297,6 +297,7 @@ input {
 
 .map-stage {
   position: relative;
+  contain: layout style paint;
 }
 
 .map-svg {
@@ -305,16 +306,15 @@ input {
   user-select: none;
 }
 
-.map-svg:active,
-.map-svg[data-panning="true"] {
+.map-svg:active {
   cursor: grabbing;
 }
 
-.map-svg[data-panning="true"] .map-camera-layer {
+.map-svg[data-interacting="true"] .map-camera-layer {
   pointer-events: none;
 }
 
-.map-svg[data-panning="true"] .map-camera-layer * {
+.map-svg[data-interacting="true"] .map-camera-layer * {
   animation-play-state: paused;
 }
 
@@ -326,6 +326,8 @@ input {
   display: block;
   pointer-events: none;
   z-index: 2;
+  contain: strict;
+  will-change: transform;
   transform: translateZ(0);
 }
 
@@ -3244,6 +3246,33 @@ body.is-resizing-drawer .atlas-toast {
 .star-delay-1 { animation-delay: 0.8s; }
 .star-delay-2 { animation-delay: 1.6s; }
 .star-delay-3 { animation-delay: 2.4s; }
+
+.map-stage.is-ring-lens .cartography-glyphs {
+  opacity: 0.48;
+}
+
+.map-stage.is-ring-lens .map-region-label {
+  fill: #3d3845;
+  stroke: #d6cedb;
+}
+
+.map-stage.is-ring-lens .map-sea-label {
+  fill: #4f4e5c;
+}
+
+.map-stage.is-ring-lens .map-detail-label {
+  fill: #474250;
+  stroke: #d6cedb;
+}
+
+.map-stage.is-ring-lens .coast-ripple {
+  stroke: #666373;
+}
+
+.map-stage.is-ring-lens .argonath-map-glyph path {
+  fill: #9b95a4;
+  stroke: #3d3845;
+}
 
 .ring-vignette {
   position: absolute;

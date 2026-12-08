@@ -198,13 +198,19 @@ const SCALE_TICKS = [
 
 const StaticCartographyLayer = memo(function StaticCartographyLayer({
   isMoon,
+  isRing,
   showTopography,
 }: {
   isMoon: boolean;
+  isRing: boolean;
   showTopography: boolean;
 }) {
-  const baseFill = isMoon ? "url(#parchment-moon)" : "url(#parchment-base)";
-  const seaFill = isMoon ? "url(#sea-moon)" : "url(#sea-wash)";
+  const baseFill = isMoon
+    ? "url(#parchment-moon)"
+    : isRing
+      ? "url(#parchment-wraith)"
+      : "url(#parchment-base)";
+  const seaFill = isMoon ? "url(#sea-moon)" : isRing ? "url(#sea-wraith)" : "url(#sea-wash)";
 
   return (
     <>
@@ -243,45 +249,48 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         <path
           d={MAIN_LANDMASS_PATH}
           fill="none"
-          stroke="#9c7b52"
+          stroke={isRing ? "#736d7c" : "#9c7b52"}
           strokeOpacity="0.2"
           strokeWidth="12"
         />
-        <path d={MORDOR_PLATEAU_PATH} fill="url(#mordor-ash)" />
+        <path d={MORDOR_PLATEAU_PATH} fill={isRing ? "#6c6675" : "url(#mordor-ash)"} fillOpacity={isRing ? 0.34 : undefined} />
         {showTopography && (
           <>
             <g>
-              {BIOME_WASHES.map((wash) => (
-                <g key={wash.id} stroke={wash.fill} strokeLinejoin="round" strokeLinecap="round">
-                  <path
-                    d={wash.path}
-                    fill="none"
-                    strokeWidth="40"
-                    strokeOpacity={wash.opacity * 0.16}
-                  />
-                  <path
-                    d={wash.path}
-                    fill="none"
-                    strokeWidth="20"
-                    strokeOpacity={wash.opacity * 0.28}
-                  />
-                  <path
-                    d={wash.path}
-                    fill={wash.fill}
-                    fillOpacity={wash.opacity * 0.78}
-                    strokeWidth="8"
-                    strokeOpacity={wash.opacity * 0.34}
-                  />
-                </g>
-              ))}
+              {BIOME_WASHES.map((wash) => {
+                const washCol = isRing ? "#857e8f" : wash.fill;
+                return (
+                  <g key={wash.id} stroke={washCol} strokeLinejoin="round" strokeLinecap="round">
+                    <path
+                      d={wash.path}
+                      fill="none"
+                      strokeWidth="40"
+                      strokeOpacity={wash.opacity * 0.16}
+                    />
+                    <path
+                      d={wash.path}
+                      fill="none"
+                      strokeWidth="20"
+                      strokeOpacity={wash.opacity * 0.28}
+                    />
+                    <path
+                      d={wash.path}
+                      fill={washCol}
+                      fillOpacity={wash.opacity * 0.78}
+                      strokeWidth="8"
+                      strokeOpacity={wash.opacity * 0.34}
+                    />
+                  </g>
+                );
+              })}
             </g>
             {ELEVATION_CONTOURS.map((contour, idx) => (
               <path
                 key={idx}
                 d={contour.path}
-                fill={contour.fill}
+                fill={isRing ? "#7c7785" : contour.fill}
                 fillOpacity={contour.fillOpacity}
-                stroke="#5c3f25"
+                stroke={isRing ? "#4e4957" : "#5c3f25"}
                 strokeOpacity={contour.strokeOpacity}
                 strokeWidth={contour.tier >= 3 ? 0.8 : 0.65}
               />
@@ -290,7 +299,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               <g
                 key={layer.key}
                 fill="none"
-                stroke={layer.stroke}
+                stroke={isRing ? "#544f5d" : layer.stroke}
                 strokeWidth={layer.width}
                 strokeOpacity={layer.opacity}
                 strokeLinecap={layer.cap}
@@ -310,7 +319,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             cy={zone.cy}
             rx={zone.rx + 8}
             ry={zone.ry + 6}
-            fill={zone.tint}
+            fill={isRing ? "#6d6a78" : zone.tint}
             fillOpacity="0.2"
           />
         ))}
@@ -319,7 +328,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
       <path
         d={MAIN_LANDMASS_PATH}
         fill="none"
-        stroke="#422c1b"
+        stroke={isRing ? "#3d3845" : "#422c1b"}
         strokeWidth="2.1"
         strokeLinejoin="round"
       />
@@ -329,7 +338,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
           key={idx}
           d={d}
           fill={baseFill}
-          stroke="#422c1b"
+          stroke={isRing ? "#3d3845" : "#422c1b"}
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
@@ -339,16 +348,16 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         <g key={lake.name}>
           <path
             d={lake.path}
-            fill="url(#lake-water)"
+            fill={isRing ? "#999ca8" : "url(#lake-water)"}
             fillOpacity="0.82"
-            stroke="#422c1b"
+            stroke={isRing ? "#3d3845" : "#422c1b"}
             strokeWidth="1.35"
           />
           {lake.ripplePath && (
             <path
               d={lake.ripplePath}
               fill="none"
-              stroke="#496063"
+              stroke={isRing ? "#595c68" : "#496063"}
               strokeOpacity="0.32"
               strokeWidth="0.75"
               className={`lake-ripple lake-ripple-${idx % 3}`}
@@ -362,20 +371,20 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
           <g key={river.name}>
             <path
               d={river.path}
-              stroke="#a4b6af"
+              stroke={isRing ? "#9c9aa8" : "#a4b6af"}
               strokeWidth={river.width + 1.4}
               strokeOpacity={river.tributary ? 0.36 : 0.55}
             />
             <path
               d={river.path}
-              stroke="#425356"
+              stroke={isRing ? "#4f4c59" : "#425356"}
               strokeWidth={river.width}
               strokeOpacity={river.tributary ? 0.72 : 0.88}
             />
             {!river.tributary && (
               <path
                 d={river.path}
-                stroke="#eef6f2"
+                stroke={isRing ? "#dcd7e4" : "#eef6f2"}
                 strokeWidth={Math.max(0.8, river.width * 0.42)}
                 strokeDasharray="5 27"
                 className={`river-current river-phase-${idx % 4}`}
@@ -385,7 +394,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         ))}
       </g>
 
-      <g stroke="#565436" strokeWidth="0.9" fill="none" strokeOpacity="0.65">
+      <g stroke={isRing ? "#54505c" : "#565436"} strokeWidth="0.9" fill="none" strokeOpacity="0.65">
         {DEAD_MARSHES_POINTS.map((p, idx) => (
           <path
             key={`dead-${idx}`}
@@ -406,10 +415,15 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         <g fill="none" pointerEvents="none" strokeLinecap="round">
           {ROAD_PATHS.map((road) => (
             <g key={road.name}>
-              <path d={road.path} stroke="#f3e4c3" strokeOpacity="0.45" strokeWidth="2.4" />
               <path
                 d={road.path}
-                stroke="#6b4528"
+                stroke={isRing ? "#dad2de" : "#f3e4c3"}
+                strokeOpacity="0.45"
+                strokeWidth="2.4"
+              />
+              <path
+                d={road.path}
+                stroke={isRing ? "#564f5e" : "#6b4528"}
                 strokeOpacity="0.54"
                 strokeWidth="1.05"
                 strokeDasharray="4.5 3.5"
@@ -419,7 +433,7 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         </g>
       )}
 
-      <g pointerEvents="none">
+      <g className="cartography-glyphs" pointerEvents="none">
         {FOREST_TREES.map((tree, idx) => (
           <use
             key={idx}
@@ -427,9 +441,6 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             transform={`translate(${tree.x} ${tree.y}) scale(${tree.scale})`}
           />
         ))}
-      </g>
-
-      <g pointerEvents="none">
         {MOUNTAIN_GLYPHS.map((peak, idx) => (
           <use
             key={idx}
@@ -961,6 +972,18 @@ export function MiddleEarthMap({
             <stop offset="100%" stopColor="#0c121e" stopOpacity="0.1" />
           </radialGradient>
 
+          <radialGradient id="parchment-wraith" cx="52%" cy="48%" r="74%">
+            <stop offset="0%" stopColor="#d9d1dc" />
+            <stop offset="58%" stopColor="#c5bccb" />
+            <stop offset="100%" stopColor="#a79dae" />
+          </radialGradient>
+
+          <radialGradient id="sea-wraith" cx="14%" cy="54%" r="64%">
+            <stop offset="0%" stopColor="#9496a6" stopOpacity="0.72" />
+            <stop offset="56%" stopColor="#acb0bd" stopOpacity="0.46" />
+            <stop offset="100%" stopColor="#c5bccb" stopOpacity="0.12" />
+          </radialGradient>
+
           <radialGradient id="eye-corona" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#ffe28a" stopOpacity="0.96" />
             <stop offset="42%" stopColor="#f55b1f" stopOpacity="0.78" />
@@ -983,13 +1006,6 @@ export function MiddleEarthMap({
             <stop offset="0%" stopColor="#ff5f1f" stopOpacity="0.34" />
             <stop offset="100%" stopColor="#ff5f1f" stopOpacity="0.02" />
           </linearGradient>
-
-          <filter id="wraith-filter" x="0%" y="0%" width="100%" height="100%">
-            <feColorMatrix
-              type="matrix"
-              values="0.34 0.34 0.34 0 0  0.3 0.3 0.3 0 0  0.34 0.34 0.38 0 0  0 0 0 1 0"
-            />
-          </filter>
 
           <clipPath id="landmass-clip">
             <path d={MAIN_LANDMASS_PATH} />
@@ -1179,8 +1195,7 @@ export function MiddleEarthMap({
           className="map-camera-layer"
           transform={`translate(${renderCam.x.toFixed(2)} ${renderCam.y.toFixed(2)}) scale(${renderCam.scale})`}
         >
-          <g filter={isRing ? "url(#wraith-filter)" : undefined}>
-          <StaticCartographyLayer isMoon={isMoon} showTopography={showTopography} />
+          <StaticCartographyLayer isMoon={isMoon} isRing={isRing} showTopography={showTopography} />
 
           {filteredDetailLabels.length > 0 && (
             <g pointerEvents="none">
@@ -1198,7 +1213,6 @@ export function MiddleEarthMap({
               ))}
             </g>
           )}
-          </g>
 
           {isMoon && (
             <g className="moon-letters-layer" pointerEvents="none">

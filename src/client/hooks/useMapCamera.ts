@@ -15,9 +15,18 @@ interface DragState {
   pointerId: number;
   startX: number;
   startY: number;
+  lastX: number;
+  lastY: number;
   camX: number;
   camY: number;
   moved: boolean;
+}
+
+interface PendingPinch {
+  ratio: number;
+  dx: number;
+  dy: number;
+  mid: Point;
 }
 
 interface UseMapCameraOptions {
@@ -43,26 +52,37 @@ export function useMapCamera(
   const animFrameRef = useRef<number | null>(null);
   const panFrameRef = useRef<number | null>(null);
   const wheelFrameRef = useRef<number | null>(null);
+  const pinchFrameRef = useRef<number | null>(null);
+  const wheelSettleTimerRef = useRef<number | null>(null);
   const cameraGroupRef = useRef<SVGGElement | null>(null);
   const pendingPanRef = useRef<Point | null>(null);
   const pendingWheelRef = useRef<{ factor: number; point: Point } | null>(null);
+  const pendingPinchRef = useRef<PendingPinch | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const pointersRef = useRef<Map<number, Point>>(new Map());
   const pinchDistanceRef = useRef<number | null>(null);
+  const pinchPrevMidRef = useRef<Point | null>(null);
   const suppressClickRef = useRef(false);
   const suppressClickTimerRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
   const initializedRef = useRef(false);
 
-  const setPanningAttr = useCallback(
+  const setInteractingAttr = useCallback(
     (active: boolean) => {
       const svg = containerRef.current;
       if (!svg) return;
-      if (active) svg.setAttribute("data-panning", "true");
-      else svg.removeAttribute("data-panning");
+      if (active) svg.setAttribute("data-interacting", "true");
+      else svg.removeAttribute("data-interacting");
     },
     [containerRef],
   );
+
+  const clearWheelSettleTimer = useCallback(() => {
+    if (wheelSettleTimerRef.current !== null) {
+      window.clearTimeout(wheelSettleTimerRef.current);
+      wheelSettleTimerRef.current = null;
+    }
+  }, []);
 
   const applyCameraTransform = useCallback((next: CameraState) => {
     cameraRef.current = next;
@@ -80,24 +100,6 @@ export function useMapCamera(
     setCamera(next);
   }, []);
 
-  const cancelAnimation = useCallback(() => {
-    if (animFrameRef.current !== null) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-    if (panFrameRef.current !== null) {
-      cancelAnimationFrame(panFrameRef.current);
-      panFrameRef.current = null;
-    }
-    if (wheelFrameRef.current !== null) {
-      cancelAnimationFrame(wheelFrameRef.current);
-      wheelFrameRef.current = null;
-    }
-    pendingPanRef.current = null;
-    pendingWheelRef.current = null;
-    setPanningAttr(false);
-  }, [setPanningAttr]);
-
   const flushPendingPan = useCallback(() => {
     if (panFrameRef.current !== null) {
       cancelAnimationFrame(panFrameRef.current);
@@ -113,21 +115,111 @@ export function useMapCamera(
     applyCameraTransform(next);
   }, [applyCameraTransform]);
 
+  const flushPendingWheel = useCallback(() => {
+    if (wheelFrameRef.current !== null) {
+      cancelAnimationFrame(wheelFrameRef.current);
+      wheelFrameRef.current = null;
+    }
+    const pending = pendingWheelRef.current;
+    if (!pending) return;
+    pendingWheelRef.current = null;
+    flushPendingPan();
+    const next = zoomAtPoint(cameraRef.current, pending.factor, pending.point, viewportRef.current);
+    applyCameraTransform(next);
+    if (dragRef.current) {
+      dragRef.current.startX = dragRef.current.lastX;
+      dragRef.current.startY = dragRef.current.lastY;
+      dragRef.current.camX = next.x;
+      dragRef.current.camY = next.y;
+    }
+  }, [applyCameraTransform, flushPendingPan]);
+
+  const flushPendingPinch = useCallback(() => {
+    if (pinchFrameRef.current !== null) {
+      cancelAnimationFrame(pinchFrameRef.current);
+      pinchFrameRef.current = null;
+    }
+    const pending = pendingPinchRef.current;
+    if (!pending) return;
+    pendingPinchRef.current = null;
+    const panned = {
+      ...cameraRef.current,
+      x: cameraRef.current.x + pending.dx,
+      y: cameraRef.current.y + pending.dy,
+    };
+    const next = zoomAtPoint(panned, pending.ratio, pending.mid, viewportRef.current);
+    applyCameraTransform(next);
+  }, [applyCameraTransform]);
+
+  const cancelAnimation = useCallback(() => {
+    if (animFrameRef.current !== null) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+    }
+    if (panFrameRef.current !== null) {
+      cancelAnimationFrame(panFrameRef.current);
+      panFrameRef.current = null;
+    }
+    if (wheelFrameRef.current !== null) {
+      cancelAnimationFrame(wheelFrameRef.current);
+      wheelFrameRef.current = null;
+    }
+    if (pinchFrameRef.current !== null) {
+      cancelAnimationFrame(pinchFrameRef.current);
+      pinchFrameRef.current = null;
+    }
+    clearWheelSettleTimer();
+    pendingPanRef.current = null;
+    pendingWheelRef.current = null;
+    pendingPinchRef.current = null;
+    setInteractingAttr(false);
+  }, [clearWheelSettleTimer, setInteractingAttr]);
+
   const releasePointerById = useCallback(
     (pointerId: number, requireTracked = false) => {
       if (requireTracked && !pointersRef.current.has(pointerId)) return;
+      const hadTwoPointers = pointersRef.current.size >= 2;
       pointersRef.current.delete(pointerId);
-      if (dragRef.current?.pointerId === pointerId) {
+
+      if (hadTwoPointers && pointersRef.current.size === 1) {
+        flushPendingPinch();
+        pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
+        const [remId, remPt] = Array.from(pointersRef.current.entries())[0]!;
+        dragRef.current = {
+          pointerId: remId,
+          startX: remPt.x,
+          startY: remPt.y,
+          lastX: remPt.x,
+          lastY: remPt.y,
+          camX: cameraRef.current.x,
+          camY: cameraRef.current.y,
+          moved: true,
+        };
+      } else if (dragRef.current?.pointerId === pointerId) {
         const hadMoved = dragRef.current.moved;
         dragRef.current = null;
         if (hadMoved) {
           flushPendingPan();
-          setPanningAttr(false);
+          flushPendingWheel();
+          if (wheelSettleTimerRef.current === null) {
+            setInteractingAttr(false);
+            setCommittedCamera(cameraRef.current);
+          }
+        }
+      } else if (hadTwoPointers && pointersRef.current.size === 0) {
+        flushPendingPinch();
+        pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
+        if (wheelSettleTimerRef.current === null) {
+          setInteractingAttr(false);
           setCommittedCamera(cameraRef.current);
         }
       }
+
       if (pointersRef.current.size < 2) {
         pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
       }
       if (suppressClickRef.current) {
         if (suppressClickTimerRef.current !== null) {
@@ -139,7 +231,7 @@ export function useMapCamera(
         }, 0);
       }
     },
-    [flushPendingPan, setCommittedCamera, setPanningAttr],
+    [flushPendingPan, flushPendingPinch, flushPendingWheel, setCommittedCamera, setInteractingAttr],
   );
 
   useEffect(() => {
@@ -157,14 +249,22 @@ export function useMapCamera(
     const onWindowPointerEnd = (e: PointerEvent) => releasePointerById(e.pointerId, true);
 
     const onWindowBlur = () => {
-      const hadMoved = Boolean(dragRef.current?.moved);
-      if (hadMoved) flushPendingPan();
+      const hadActive =
+        Boolean(dragRef.current?.moved) ||
+        pointersRef.current.size >= 2 ||
+        wheelSettleTimerRef.current !== null;
+      if (hadActive) {
+        flushPendingPan();
+        flushPendingPinch();
+        flushPendingWheel();
+      }
       pointersRef.current.clear();
       dragRef.current = null;
       pinchDistanceRef.current = null;
+      pinchPrevMidRef.current = null;
       suppressClickRef.current = false;
       cancelAnimation();
-      if (hadMoved) setCommittedCamera(cameraRef.current);
+      if (hadActive) setCommittedCamera(cameraRef.current);
     };
 
     window.addEventListener("pointerup", onWindowPointerEnd);
@@ -178,8 +278,17 @@ export function useMapCamera(
       if (suppressClickTimerRef.current !== null) {
         window.clearTimeout(suppressClickTimerRef.current);
       }
+      clearWheelSettleTimer();
     };
-  }, [cancelAnimation, flushPendingPan, releasePointerById, setCommittedCamera]);
+  }, [
+    cancelAnimation,
+    clearWheelSettleTimer,
+    flushPendingPan,
+    flushPendingPinch,
+    flushPendingWheel,
+    releasePointerById,
+    setCommittedCamera,
+  ]);
 
   const getLiveViewport = useCallback((): Viewport => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -231,9 +340,8 @@ export function useMapCamera(
       }
 
       const start = cameraRef.current;
-      const isPanOnly = Math.abs(target.scale - start.scale) < 1e-6;
       const startTime = performance.now();
-      if (isPanOnly) setPanningAttr(true);
+      setInteractingAttr(true);
 
       const step = (now: number) => {
         const elapsed = now - startTime;
@@ -244,25 +352,19 @@ export function useMapCamera(
           scale: start.scale + (target.scale - start.scale) * t,
         };
         if (elapsed < durationMs) {
-          if (isPanOnly) {
-            applyCameraTransform(next);
-          } else {
-            setCommittedCamera(next);
-          }
+          applyCameraTransform(next);
           animFrameRef.current = requestAnimationFrame(step);
         } else {
           animFrameRef.current = null;
-          if (isPanOnly) {
-            setPanningAttr(false);
-            applyCameraTransform(target);
-          }
+          setInteractingAttr(false);
+          applyCameraTransform(target);
           setCommittedCamera(target);
         }
       };
 
       animFrameRef.current = requestAnimationFrame(step);
     },
-    [applyCameraTransform, cancelAnimation, setCommittedCamera, setPanningAttr],
+    [applyCameraTransform, cancelAnimation, setCommittedCamera, setInteractingAttr],
   );
 
   const flyToPoint = useCallback(
@@ -332,22 +434,27 @@ export function useMapCamera(
           pointerId: e.pointerId,
           startX: e.clientX,
           startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
           camX: cameraRef.current.x,
           camY: cameraRef.current.y,
           moved: false,
         };
         pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
       } else if (pointersRef.current.size === 2) {
-        const hadMoved = Boolean(dragRef.current?.moved);
-        if (hadMoved) flushPendingPan();
-        setPanningAttr(false);
+        if (dragRef.current?.moved) flushPendingPan();
         dragRef.current = null;
-        if (hadMoved) setCommittedCamera(cameraRef.current);
         const pts = Array.from(pointersRef.current.values());
+        const rect = e.currentTarget.getBoundingClientRect();
         pinchDistanceRef.current = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
+        pinchPrevMidRef.current = {
+          x: (pts[0]!.x + pts[1]!.x) / 2 - rect.left,
+          y: (pts[0]!.y + pts[1]!.y) / 2 - rect.top,
+        };
       }
     },
-    [cancelAnimation, flushPendingPan, setCommittedCamera, setPanningAttr],
+    [cancelAnimation, flushPendingPan],
   );
 
   const onPointerMove = useCallback(
@@ -358,29 +465,46 @@ export function useMapCamera(
       if (pointersRef.current.size === 2) {
         const pts = Array.from(pointersRef.current.values());
         const dist = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
+        const rect = e.currentTarget.getBoundingClientRect();
+        const mid = {
+          x: (pts[0]!.x + pts[1]!.x) / 2 - rect.left,
+          y: (pts[0]!.y + pts[1]!.y) / 2 - rect.top,
+        };
         const prevDist = pinchDistanceRef.current;
+        const prevMid = pinchPrevMidRef.current;
         if (prevDist && prevDist > 0 && dist > 0) {
           optionsRef.current?.onUserZoom?.();
-          const rect = e.currentTarget.getBoundingClientRect();
-          const mid = {
-            x: (pts[0]!.x + pts[1]!.x) / 2 - rect.left,
-            y: (pts[0]!.y + pts[1]!.y) / 2 - rect.top,
+          const ratio = dist / prevDist;
+          const dx = prevMid ? mid.x - prevMid.x : 0;
+          const dy = prevMid ? mid.y - prevMid.y : 0;
+          const existing = pendingPinchRef.current;
+          pendingPinchRef.current = {
+            ratio: existing ? existing.ratio * ratio : ratio,
+            dx: existing ? existing.dx + dx : dx,
+            dy: existing ? existing.dy + dy : dy,
+            mid,
           };
-          setCommittedCamera(zoomAtPoint(cameraRef.current, dist / prevDist, mid, viewportRef.current));
+          setInteractingAttr(true);
+          if (pinchFrameRef.current === null) {
+            pinchFrameRef.current = requestAnimationFrame(flushPendingPinch);
+          }
         }
         pinchDistanceRef.current = dist;
+        pinchPrevMidRef.current = mid;
         suppressClickRef.current = true;
         return;
       }
 
       const drag = dragRef.current;
       if (!drag || drag.pointerId !== e.pointerId) return;
+      drag.lastX = e.clientX;
+      drag.lastY = e.clientY;
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
       if (!drag.moved && Math.hypot(dx, dy) > 5) {
         drag.moved = true;
         suppressClickRef.current = true;
-        setPanningAttr(true);
+        setInteractingAttr(true);
         optionsRef.current?.onUserPan?.();
         try {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -391,21 +515,11 @@ export function useMapCamera(
       if (drag.moved) {
         pendingPanRef.current = { x: drag.camX + dx, y: drag.camY + dy };
         if (panFrameRef.current === null) {
-          panFrameRef.current = requestAnimationFrame(() => {
-            panFrameRef.current = null;
-            const pending = pendingPanRef.current;
-            if (!pending) return;
-            pendingPanRef.current = null;
-            const next = clampCamera(
-              { ...cameraRef.current, x: pending.x, y: pending.y },
-              viewportRef.current,
-            );
-            applyCameraTransform(next);
-          });
+          panFrameRef.current = requestAnimationFrame(flushPendingPan);
         }
       }
     },
-    [applyCameraTransform, setCommittedCamera, setPanningAttr],
+    [flushPendingPan, flushPendingPinch, setInteractingAttr],
   );
 
   const releasePointer = useCallback(
@@ -423,10 +537,7 @@ export function useMapCamera(
         cancelAnimationFrame(animFrameRef.current);
         animFrameRef.current = null;
       }
-      if (panFrameRef.current !== null) {
-        flushPendingPan();
-      }
-      setPanningAttr(false);
+      setInteractingAttr(true);
       optionsRef.current?.onUserZoom?.();
       const rect = el.getBoundingClientRect();
       const factor = Math.exp(-e.deltaY * 0.0018);
@@ -437,21 +548,22 @@ export function useMapCamera(
         point,
       };
       if (wheelFrameRef.current === null) {
-        wheelFrameRef.current = requestAnimationFrame(() => {
-          wheelFrameRef.current = null;
-          const pending = pendingWheelRef.current;
-          if (!pending) return;
-          pendingWheelRef.current = null;
-          setCommittedCamera(
-            zoomAtPoint(cameraRef.current, pending.factor, pending.point, viewportRef.current),
-          );
-        });
+        wheelFrameRef.current = requestAnimationFrame(flushPendingWheel);
       }
+      clearWheelSettleTimer();
+      wheelSettleTimerRef.current = window.setTimeout(() => {
+        wheelSettleTimerRef.current = null;
+        flushPendingWheel();
+        if (!dragRef.current?.moved && pointersRef.current.size < 2 && animFrameRef.current === null) {
+          setInteractingAttr(false);
+          setCommittedCamera(cameraRef.current);
+        }
+      }, 120);
     };
 
     el.addEventListener("wheel", handleNativeWheel, { passive: false });
     return () => el.removeEventListener("wheel", handleNativeWheel);
-  }, [containerRef, flushPendingPan, setCommittedCamera, setPanningAttr]);
+  }, [containerRef, clearWheelSettleTimer, flushPendingWheel, setCommittedCamera, setInteractingAttr]);
 
   const shouldIgnoreClick = useCallback(() => suppressClickRef.current, []);
 

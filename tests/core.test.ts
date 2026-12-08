@@ -1001,7 +1001,8 @@ describe("UI render integrity", () => {
       ["phial", "phial-world-layer"],
       ["wards", "rings-wards-layer"],
     ] as const) {
-      expectCleanMarkup(createElement(MiddleEarthMap, { ...mapBaseProps, lens }), snippet);
+      const lensHtml = expectCleanMarkup(createElement(MiddleEarthMap, { ...mapBaseProps, lens }), snippet);
+      if (lens === "ring") expect(lensHtml).not.toContain("wraith-filter");
     }
 
     for (const [eraId, day, cartouche, expectedKinds] of [
