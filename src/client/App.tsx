@@ -92,6 +92,7 @@ import {
   type SteppedSequenceController,
   createSteppedSequenceController,
 } from "./lib/sequence.ts";
+import type { SeatTrayState } from "./lib/seatOfSeeing.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -175,6 +176,7 @@ export function App() {
   const scaleBenchmarkIdxRef = useRef(0);
   const lastMemeIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const toastIdRef = useRef(0);
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CodexTab>("locations");
@@ -264,7 +266,7 @@ export function App() {
   const [dividerWaypoints, setDividerWaypoints] = useState<DividerWaypoint[]>([]);
   const [selectedRing, setSelectedRing] = useState<RingOfPowerNode | null>(null);
   const [wraithKnockbackSignal, setWraithKnockbackSignal] = useState<WraithKnockbackSignal | null>(null);
-  const [cursorMapPt, setCursorMapPt] = useState<Point | null>(null);
+  const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(null);
 
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
@@ -308,7 +310,7 @@ export function App() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
-      setToast({ id: Date.now(), title, message, tone });
+      setToast({ id: ++toastIdRef.current, title, message, tone });
       toastTimerRef.current = window.setTimeout(() => {
         setToast(null);
         toastTimerRef.current = null;
@@ -486,11 +488,12 @@ export function App() {
   getInsetsRef.current = getInsets;
 
   const focusPoint = useCallback(
-    (pt: Point, minScale = 1.58) => {
+    (pt: Point, minScale = 1.58, durationMs?: number) => {
       flyToPoint(
         pt,
         Math.max(cameraScaleRef.current, minScale),
         getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+        durationMs,
       );
     },
     [flyToPoint],
@@ -602,21 +605,16 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [syncSelection, closeModes, flyToSelection]);
 
-  const handleGoHome = useCallback(() => {
-    const hadBottomBar = Boolean(activeRouteId);
-    closeModes();
-    routeProgressRef.current = 0;
-    setRouteProgress(0);
-    setSearchQuery("");
-    setFactionFilter("all");
-    preSearchTabRef.current = "locations";
-    setActiveTab((prev) => (prev === "all" ? "locations" : prev));
-    setMapLens("parchment");
-    setAtmosphere("clear");
+  const handleClearWonders = useCallback(() => {
+    beaconControllerRef.current?.stop(false);
+    oathbreakersControllerRef.current?.stop(false);
+    if (hornTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(hornTimerRef.current);
+      hornTimerRef.current = null;
+    }
     setShowPalantiri(false);
     setActivePalantirId(null);
     setShowSeatOfSeeing(false);
-    oathbreakersControllerRef.current?.stop(false);
     setShowHorns(false);
     setActiveHornBurst(null);
     setShowDelvings(false);
@@ -625,10 +623,26 @@ export function App() {
     setEagleCustomMode(false);
     setCustomEagleOrigin(null);
     setActiveEagleFlight(null);
+  }, []);
+
+  const handleGoHome = useCallback(() => {
+    const hadBottomBar = Boolean(activeRouteId);
+    closeModes();
+    handleClearWonders();
+    routeProgressRef.current = 0;
+    setRouteProgress(0);
+    setSearchQuery("");
+    setFactionFilter("all");
+    preSearchTabRef.current = "locations";
+    setActiveTab((prev) => (prev === "all" ? "locations" : prev));
+    setMapLens("parchment");
+    setAtmosphere("clear");
     setDividersActive(false);
     setDividerWaypoints([]);
     setSelectedRing(null);
     setWraithKnockbackSignal(null);
+    setActiveRiddle(null);
+    setJournalOpen(false);
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -637,7 +651,7 @@ export function App() {
     } else {
       resetView();
     }
-  }, [activeRouteId, closeModes, resetView]);
+  }, [activeRouteId, closeModes, handleClearWonders, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -1054,12 +1068,7 @@ export function App() {
     onStart: () => {
       setAmbientFx(true);
       recordJournalUpdate((prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }), false);
-      flyToPoint(
-        BEACON_STATIONS[0]!,
-        Math.max(cameraScaleRef.current, 1.62),
-        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-        520,
-      );
+      focusPoint(BEACON_STATIONS[0]!, 1.62, 520);
       if (atmosphereRef.current === "dawnless-day" || atmosphereRef.current === "helms-deep-storm") {
         unlockCombo("beacons-dark-sky", true);
       } else {
@@ -1072,12 +1081,7 @@ export function App() {
     onStep: (step, total) => {
       const station = BEACON_STATIONS[step - 1];
       if (station && (step === 4 || step === total)) {
-        flyToPoint(
-          station,
-          Math.max(cameraScaleRef.current, 1.56),
-          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-          650,
-        );
+        focusPoint(station, 1.56, 650);
       }
     },
     onComplete: () => {
@@ -1118,12 +1122,7 @@ export function App() {
       setAmbientFx(true);
       const startPt = OATHBREAKERS_STATIONS[0]?.coords;
       if (startPt) {
-        flyToPoint(
-          startPt,
-          Math.max(cameraScaleRef.current, 1.38),
-          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-          520,
-        );
+        focusPoint(startPt, 1.38, 520);
       }
       showToast(
         "The Paths of the Dead",
@@ -1134,12 +1133,7 @@ export function App() {
     onStep: (stage) => {
       const station = OATHBREAKERS_STATIONS[stage - 1];
       if (station && (stage === 3 || stage === 5)) {
-        flyToPoint(
-          station.coords,
-          Math.max(cameraScaleRef.current, 1.38),
-          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-          640,
-        );
+        focusPoint(station.coords, 1.38, 640);
       }
     },
     onComplete: () => {
@@ -1293,12 +1287,7 @@ export function App() {
     setShowSeatOfSeeing((prev) => {
       const next = !prev;
       if (next) {
-        flyToPoint(
-          { x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y },
-          Math.max(cameraScaleRef.current, 1.05),
-          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-          520,
-        );
+        focusPoint({ x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y }, 1.05, 520);
         showToast(
           "Seat of Seeing (Amon Hen)",
           "Sweep your pointer around the hilltop stone—gaze east toward Barad-dûr at your peril.",
@@ -1307,7 +1296,7 @@ export function App() {
       }
       return next;
     });
-  }, [flyToPoint, showToast]);
+  }, [focusPoint, showToast]);
 
   const handleToggleHorns = useCallback(() => {
     setShowHorns((prev) => {
@@ -1379,14 +1368,9 @@ export function App() {
     (delving: DwarvenDelving) => {
       setShowDelvings(true);
       setSelectedDelving(delving);
-      flyToPoint(
-        delving.coords,
-        Math.max(cameraScaleRef.current, 1.24),
-        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-        480,
-      );
+      focusPoint(delving.coords, 1.24, 480);
     },
-    [flyToPoint],
+    [focusPoint],
   );
 
   const handleLaunchEagleArc = useCallback(
@@ -1455,32 +1439,12 @@ export function App() {
     });
   }, [showToast]);
 
-  const handleClearWonders = useCallback(() => {
-    setShowPalantiri(false);
-    setActivePalantirId(null);
-    setShowSeatOfSeeing(false);
-    oathbreakersControllerRef.current?.stop(false);
-    setShowHorns(false);
-    setActiveHornBurst(null);
-    setShowDelvings(false);
-    setSelectedDelving(null);
-    setShowEagles(false);
-    setEagleCustomMode(false);
-    setCustomEagleOrigin(null);
-    setActiveEagleFlight(null);
-  }, []);
-
   const handleSelectRing = useCallback(
     (ring: RingOfPowerNode) => {
       setSelectedRing(ring);
-      flyToPoint(
-        ring.coords,
-        Math.max(cameraScaleRef.current, 1.24),
-        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-        480,
-      );
+      focusPoint(ring.coords, 1.24, 480);
     },
-    [flyToPoint],
+    [focusPoint],
   );
 
   const handleMapCanvasClick = useCallback(
@@ -1570,14 +1534,9 @@ export function App() {
           "crimson",
         );
       }
-      flyToPoint(
-        stone.coords,
-        Math.max(cameraScaleRef.current, 1.35),
-        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
-        520,
-      );
+      focusPoint(stone.coords, 1.35, 520);
     },
-    [mapLens, flyToPoint, recordJournalId, showToast],
+    [mapLens, focusPoint, recordJournalId, showToast],
   );
 
   const handleGazeDeeper = useCallback(() => {
@@ -1965,38 +1924,28 @@ export function App() {
     } else if (e.key === "ArrowLeft" && timelineOpen) {
       const step = Math.max(3, Math.round(getTimelineEra(timelineEraIdRef.current).maxDay / 36));
       handleSeekTimelineDay(timelineDayRef.current - step);
-    } else if (e.key === "+" || e.key === "=") {
-      zoomBy(1.25);
-    } else if (e.key === "-") {
-      zoomBy(0.8);
-    } else if (e.key === "0") {
-      handleManualResetView();
-    } else if (e.key.toLowerCase() === "m") {
-      handleToggleLens("moon");
-    } else if (e.key.toLowerCase() === "r") {
-      handleToggleLens("ring");
-    } else if (e.key.toLowerCase() === "l") {
-      handleToggleLens("phial");
-    } else if (e.key.toLowerCase() === "w") {
-      handleToggleLens("wards");
-    } else if (e.key.toLowerCase() === "b") {
-      handleTriggerBeacons();
-    } else if (e.key.toLowerCase() === "p") {
-      handleTogglePalantiri();
-    } else if (e.key.toLowerCase() === "s") {
-      handleToggleSeatOfSeeing();
-    } else if (e.key.toLowerCase() === "o") {
-      handleTriggerOathbreakers();
-    } else if (e.key.toLowerCase() === "h") {
-      handleToggleHorns();
-    } else if (e.key.toLowerCase() === "d") {
-      handleToggleDelvings();
-    } else if (e.key.toLowerCase() === "e") {
-      handleToggleEagles();
-    } else if (e.key.toLowerCase() === "v") {
-      handleToggleDividers();
-    } else if (e.key.toLowerCase() === "j") {
-      setJournalOpen(true);
+    } else {
+      const keyActions: Record<string, () => void> = {
+        "+": () => zoomBy(1.25),
+        "=": () => zoomBy(1.25),
+        "-": () => zoomBy(0.8),
+        "0": handleManualResetView,
+        m: () => handleToggleLens("moon"),
+        r: () => handleToggleLens("ring"),
+        l: () => handleToggleLens("phial"),
+        w: () => handleToggleLens("wards"),
+        b: handleTriggerBeacons,
+        p: handleTogglePalantiri,
+        s: handleToggleSeatOfSeeing,
+        o: handleTriggerOathbreakers,
+        h: handleToggleHorns,
+        d: handleToggleDelvings,
+        e: handleToggleEagles,
+        v: handleToggleDividers,
+        j: () => setJournalOpen(true),
+      };
+      const key = e.key.toLowerCase();
+      if (Object.hasOwn(keyActions, key)) keyActions[key]!();
     }
   };
 
@@ -2088,7 +2037,7 @@ export function App() {
           onTriggerEgg={triggerEasterEgg}
           onOpenRiddle={handleOpenRiddle}
           onMapCanvasClick={handleMapCanvasClick}
-          onCursorMapMove={setCursorMapPt}
+          onSeatStateChange={setSeatTrayState}
           onSeatOfSeeingBaradDur={handleSeatOfSeeingBaradDur}
           onSanctuaryEnter={(sanctuaryId) => {
             if (sanctuaryId === "old-forest") unlockCombo("ring-bombadil");
@@ -2109,9 +2058,7 @@ export function App() {
               onUndoDivider={() => setDividerWaypoints((prev) => prev.slice(0, -1))}
               onClearDividers={() => setDividerWaypoints([])}
               onCloseDividers={() => setDividersActive(false)}
-              showSeatOfSeeing={showSeatOfSeeing}
-              cursorMapPt={cursorMapPt}
-              isRingMode={mapLens === "ring"}
+              seatState={seatTrayState}
               onCloseSeatOfSeeing={() => setShowSeatOfSeeing(false)}
               showEagles={showEagles}
               eagleCustomMode={eagleCustomMode}

@@ -10,6 +10,8 @@ export interface SeatOfSeeingResult {
   isLookingAtBaradDur: boolean;
 }
 
+export type SeatTrayState = Pick<SeatOfSeeingResult, "sector" | "isLookingAtBaradDur">;
+
 export const DEFAULT_SEAT_TARGET: Point = LOCATION_BY_ID.get("minas-tirith")!.coords;
 const BARAD_DUR_POINT: Point = LOCATION_BY_ID.get("barad-dur")!.coords;
 const BARAD_DUR_BEARING_DEG = (() => {

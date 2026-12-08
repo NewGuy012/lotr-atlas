@@ -11,12 +11,64 @@ import {
   saveStoredDrawerWidth,
 } from "../lib/drawerLayout.ts";
 
-function cssVarForSide(side: DrawerSide): "--left-drawer-width" | "--right-drawer-width" {
-  return side === "left" ? "--left-drawer-width" : "--right-drawer-width";
-}
+const SIDE_META: Record<
+  DrawerSide,
+  { cssVar: "--left-drawer-width" | "--right-drawer-width"; storageKey: string }
+> = {
+  left: { cssVar: "--left-drawer-width", storageKey: LEFT_DRAWER_STORAGE_KEY },
+  right: { cssVar: "--right-drawer-width", storageKey: RIGHT_DRAWER_STORAGE_KEY },
+};
 
-function storageKeyForSide(side: DrawerSide): string {
-  return side === "left" ? LEFT_DRAWER_STORAGE_KEY : RIGHT_DRAWER_STORAGE_KEY;
+function useSingleDrawerWidth(
+  side: DrawerSide,
+  containerRef: RefObject<HTMLElement | null>,
+  viewportWidth: number,
+) {
+  const { cssVar, storageKey } = SIDE_META[side];
+  const [customWidth, setCustomWidth] = useState<number | null>(() =>
+    loadStoredDrawerWidth(storageKey),
+  );
+  const spec = useMemo(
+    () => resolveDrawerWidthSpec(side, customWidth, viewportWidth),
+    [side, customWidth, viewportWidth],
+  );
+  const liveWidthRef = useRef(spec.width);
+
+  const applyCssWidth = useCallback(
+    (widthPx: number) => {
+      liveWidthRef.current = widthPx;
+      containerRef.current?.style.setProperty(cssVar, `${widthPx}px`);
+    },
+    [containerRef, cssVar],
+  );
+
+  useEffect(() => {
+    applyCssWidth(spec.width);
+  }, [applyCssWidth, spec.width]);
+
+  const resize = useMemo<DrawerResizeProps>(() => {
+    const clampToSpec = (nextWidth: number) =>
+      clamp(Math.round(nextWidth), spec.minWidth, spec.maxWidth);
+    return {
+      width: spec.width,
+      minWidth: spec.minWidth,
+      maxWidth: spec.maxWidth,
+      defaultWidth: spec.defaultWidth,
+      onPreviewWidth: (w) => applyCssWidth(clampToSpec(w)),
+      onCommitWidth: (w) => {
+        const clamped = clampToSpec(w);
+        applyCssWidth(clamped);
+        saveStoredDrawerWidth(storageKey, clamped);
+        setCustomWidth(clamped);
+      },
+      onResetWidth: () => {
+        saveStoredDrawerWidth(storageKey, null);
+        setCustomWidth(null);
+      },
+    };
+  }, [spec, applyCssWidth, storageKey]);
+
+  return { resize, liveWidthRef };
 }
 
 /** Manages persistent, viewport-bounded widths for left and right atlas side panels. */
@@ -24,115 +76,20 @@ export function useDrawerWidths(
   containerRef: RefObject<HTMLElement | null>,
   viewportWidth: number,
 ) {
-  const [leftCustomWidth, setLeftCustomWidth] = useState<number | null>(() =>
-    loadStoredDrawerWidth(LEFT_DRAWER_STORAGE_KEY),
-  );
-  const [rightCustomWidth, setRightCustomWidth] = useState<number | null>(() =>
-    loadStoredDrawerWidth(RIGHT_DRAWER_STORAGE_KEY),
-  );
-
-  const leftSpec = useMemo(
-    () => resolveDrawerWidthSpec("left", leftCustomWidth, viewportWidth),
-    [leftCustomWidth, viewportWidth],
-  );
-  const rightSpec = useMemo(
-    () => resolveDrawerWidthSpec("right", rightCustomWidth, viewportWidth),
-    [rightCustomWidth, viewportWidth],
-  );
-
-  const liveLeftWidthRef = useRef(leftSpec.width);
-  const liveRightWidthRef = useRef(rightSpec.width);
-
-  const applyCssWidth = useCallback(
-    (side: DrawerSide, widthPx: number) => {
-      if (side === "left") {
-        liveLeftWidthRef.current = widthPx;
-      } else {
-        liveRightWidthRef.current = widthPx;
-      }
-      containerRef.current?.style.setProperty(cssVarForSide(side), `${widthPx}px`);
-    },
-    [containerRef],
-  );
-
-  useEffect(() => {
-    applyCssWidth("left", leftSpec.width);
-  }, [applyCssWidth, leftSpec.width]);
-
-  useEffect(() => {
-    applyCssWidth("right", rightSpec.width);
-  }, [applyCssWidth, rightSpec.width]);
-
-  const previewWidth = useCallback(
-    (side: DrawerSide, nextWidth: number) => {
-      const spec = side === "left" ? leftSpec : rightSpec;
-      const clamped = clamp(Math.round(nextWidth), spec.minWidth, spec.maxWidth);
-      applyCssWidth(side, clamped);
-    },
-    [applyCssWidth, leftSpec, rightSpec],
-  );
-
-  const commitWidth = useCallback(
-    (side: DrawerSide, nextWidth: number) => {
-      const spec = side === "left" ? leftSpec : rightSpec;
-      const clamped = clamp(Math.round(nextWidth), spec.minWidth, spec.maxWidth);
-      applyCssWidth(side, clamped);
-      saveStoredDrawerWidth(storageKeyForSide(side), clamped);
-      if (side === "left") {
-        setLeftCustomWidth(clamped);
-      } else {
-        setRightCustomWidth(clamped);
-      }
-    },
-    [applyCssWidth, leftSpec, rightSpec],
-  );
-
-  const resetWidth = useCallback((side: DrawerSide) => {
-    saveStoredDrawerWidth(storageKeyForSide(side), null);
-    if (side === "left") {
-      setLeftCustomWidth(null);
-    } else {
-      setRightCustomWidth(null);
-    }
-  }, []);
-
-  const leftResize = useMemo<DrawerResizeProps>(
-    () => ({
-      width: leftSpec.width,
-      minWidth: leftSpec.minWidth,
-      maxWidth: leftSpec.maxWidth,
-      defaultWidth: leftSpec.defaultWidth,
-      onPreviewWidth: (w) => previewWidth("left", w),
-      onCommitWidth: (w) => commitWidth("left", w),
-      onResetWidth: () => resetWidth("left"),
-    }),
-    [leftSpec, previewWidth, commitWidth, resetWidth],
-  );
-
-  const rightResize = useMemo<DrawerResizeProps>(
-    () => ({
-      width: rightSpec.width,
-      minWidth: rightSpec.minWidth,
-      maxWidth: rightSpec.maxWidth,
-      defaultWidth: rightSpec.defaultWidth,
-      onPreviewWidth: (w) => previewWidth("right", w),
-      onCommitWidth: (w) => commitWidth("right", w),
-      onResetWidth: () => resetWidth("right"),
-    }),
-    [rightSpec, previewWidth, commitWidth, resetWidth],
-  );
+  const left = useSingleDrawerWidth("left", containerRef, viewportWidth);
+  const right = useSingleDrawerWidth("right", containerRef, viewportWidth);
 
   const getLiveInsetWidths = useCallback(
     () => ({
-      left: getDrawerInsetPx(liveLeftWidthRef.current),
-      right: getDrawerInsetPx(liveRightWidthRef.current),
+      left: getDrawerInsetPx(left.liveWidthRef.current),
+      right: getDrawerInsetPx(right.liveWidthRef.current),
     }),
-    [],
+    [left.liveWidthRef, right.liveWidthRef],
   );
 
   return {
-    leftResize,
-    rightResize,
+    leftResize: left.resize,
+    rightResize: right.resize,
     getLiveInsetWidths,
   };
 }

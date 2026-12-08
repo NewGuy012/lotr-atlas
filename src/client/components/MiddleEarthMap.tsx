@@ -59,7 +59,7 @@ import type { DividerWaypoint } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import { PHIAL_DEFAULT_TARGET } from "../lib/phialLantern.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
-import { DEFAULT_SEAT_TARGET, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import { DEFAULT_SEAT_TARGET, type SeatTrayState, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import {
@@ -582,7 +582,7 @@ interface MiddleEarthMapProps {
   onTriggerEgg: (id: EasterEggId) => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
   onMapCanvasClick?: (pt: Point, label?: string) => void;
-  onCursorMapMove?: (pt: Point | null) => void;
+  onSeatStateChange?: (seat: SeatTrayState | null) => void;
   onSeatOfSeeingBaradDur?: () => void;
   onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
   onIlluminateCirithUngol?: () => void;
@@ -647,7 +647,7 @@ export function MiddleEarthMap({
   onTriggerEgg,
   onOpenRiddle,
   onMapCanvasClick,
-  onCursorMapMove,
+  onSeatStateChange,
   onSeatOfSeeingBaradDur,
   onSanctuaryEnter,
   onIlluminateCirithUngol,
@@ -764,12 +764,11 @@ export function MiddleEarthMap({
   useEffect(() => {
     if (!trackCursor) {
       setCursorMapPt(null);
-      onCursorMapMove?.(null);
     }
     if (!isRing) {
       setIsWraithClose(false);
     }
-  }, [trackCursor, isRing, onCursorMapMove]);
+  }, [trackCursor, isRing]);
 
   useEffect(() => {
     if (!trackCursor) return;
@@ -778,10 +777,9 @@ export function MiddleEarthMap({
       const mapped = clientToMapPoint(lastClient.x, lastClient.y, camera);
       if (mapped) {
         setCursorMapPt(mapped);
-        onCursorMapMove?.(mapped);
       }
     }
-  }, [trackCursor, camera, clientToMapPoint, onCursorMapMove]);
+  }, [trackCursor, camera, clientToMapPoint]);
 
   const seatEval = useMemo(
     () =>
@@ -790,6 +788,19 @@ export function MiddleEarthMap({
   );
   const seesBaradDur = Boolean(seatEval?.isLookingAtBaradDur);
   const baradDurSightedRef = useRef(false);
+  const lastSeatNotifyKeyRef = useRef("");
+
+  useEffect(() => {
+    if (!onSeatStateChange) return;
+    const key = seatEval ? `${seatEval.sector.id}:${seatEval.isLookingAtBaradDur}` : "";
+    if (key === lastSeatNotifyKeyRef.current) return;
+    lastSeatNotifyKeyRef.current = key;
+    onSeatStateChange(
+      seatEval
+        ? { sector: seatEval.sector, isLookingAtBaradDur: seatEval.isLookingAtBaradDur }
+        : null,
+    );
+  }, [seatEval, onSeatStateChange]);
 
   useEffect(() => {
     if (seesBaradDur && !baradDurSightedRef.current) {
@@ -804,7 +815,6 @@ export function MiddleEarthMap({
       const mapped = clientToMapPoint(clientX, clientY, camera);
       if (mapped) {
         setCursorMapPt(mapped);
-        onCursorMapMove?.(mapped);
       }
     }
   };

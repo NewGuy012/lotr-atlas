@@ -2,7 +2,7 @@ import { HISTORIC_EAGLE_ARCS } from "../data/mapWonders.ts";
 import type { DwarvenDelving, Point, RingOfPowerNode } from "../data/types.ts";
 import { type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
-import { evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import type { SeatTrayState } from "../lib/seatOfSeeing.ts";
 import {
   BrassDividersIcon,
   DwarfDelvingIcon,
@@ -17,9 +17,7 @@ interface MapToolTrayProps {
   onUndoDivider: () => void;
   onClearDividers: () => void;
   onCloseDividers: () => void;
-  showSeatOfSeeing: boolean;
-  cursorMapPt: Point | null;
-  isRingMode: boolean;
+  seatState?: SeatTrayState | null;
   onCloseSeatOfSeeing: () => void;
   showEagles: boolean;
   eagleCustomMode: boolean;
@@ -39,9 +37,7 @@ export function MapToolTray({
   onUndoDivider,
   onClearDividers,
   onCloseDividers,
-  showSeatOfSeeing,
-  cursorMapPt,
-  isRingMode,
+  seatState = null,
   onCloseSeatOfSeeing,
   showEagles,
   eagleCustomMode,
@@ -55,13 +51,14 @@ export function MapToolTray({
   onCloseRing,
 }: MapToolTrayProps) {
   const showAnything =
-    dividersActive || showSeatOfSeeing || showEagles || Boolean(selectedDelving) || Boolean(selectedRing);
+    dividersActive ||
+    Boolean(seatState) ||
+    showEagles ||
+    Boolean(selectedDelving) ||
+    Boolean(selectedRing);
   if (!showAnything) return null;
 
   const measurement = dividersActive ? measureDividerPath(dividerWaypoints) : null;
-  const seatState = showSeatOfSeeing
-    ? evaluateSeatOfSeeing(cursorMapPt ?? { x: 1018, y: 748 }, isRingMode)
-    : null;
 
   return (
     <div className="map-tool-tray" role="region" aria-label="Active cartographic tool details">
