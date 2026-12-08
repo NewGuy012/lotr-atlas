@@ -613,6 +613,9 @@ export const ARGONATH_COORDS: Point = { x: 943, y: 594 };
 export const SECRET_PUZZLE_COORDS = {
   doorsOfDurin: { x: 754, y: 426 },
   highPassRiddles: { x: 774, y: 314 },
+  ereborKeyhole: { x: 1164, y: 218 },
+  dimholtDoor: { x: 848, y: 696 },
+  cirithUngolWatchers: { x: 1114, y: 738 },
 } as const;
 
 export const EASTER_EGG_COORDS = {
@@ -623,6 +626,21 @@ export const EASTER_EGG_COORDS = {
   lothlorienLeaves: { x: 827, y: 454 },
   isengardFlood: { x: 752, y: 595 },
   ereborSmoke: { x: 1170, y: 226 },
+  bruinenFord: { x: 696, y: 356 },
+  barrelRiver: { x: 1126, y: 238 },
+  deadMarshesLights: { x: 1038, y: 646 },
+  mirrormereStars: { x: 804, y: 428 },
+  gladdenGlint: { x: 856, y: 370 },
+  bombadilWillow: { x: 484, y: 368 },
+  raurosBoat: { x: 963, y: 640 },
+  blackArrow: { x: 1208, y: 248 },
+  whiteTree: { x: 1018, y: 766 },
+  forochelAurora: { x: 432, y: 92 },
+  wosesDrums: { x: 984, y: 724 },
+  moriaWatcher: { x: 744, y: 436 },
+  dunlandCrebain: { x: 662, y: 546 },
+  weathertopCampfire: { x: 582, y: 344 },
+  ithilienStew: { x: 1072, y: 768 },
 } as const;
 
 interface MapRegionLabel {

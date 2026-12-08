@@ -45,7 +45,22 @@ import {
   MAP_WIDTH,
   MOUNTAIN_GLYPHS,
   RIVER_PATHS,
+  SECRET_PUZZLE_COORDS,
 } from "../src/client/data/geography.ts";
+import {
+  AMON_HEN_COORDS,
+  DELVING_BY_ID,
+  DWARVEN_DELVINGS,
+  EREGION_FORGE_COORDS,
+  GREAT_HORNS,
+  HISTORIC_EAGLE_ARCS,
+  OATHBREAKERS_STATIONS,
+  PHIAL_CREATURES,
+  PHIAL_SHRINES,
+  REALM_WARD_FIELDS,
+  RINGS_OF_POWER,
+  SEAT_OF_SEEING_SECTORS,
+} from "../src/client/data/mapWonders.ts";
 import { RED_BOOK_CHAPTERS, RED_BOOK_STAMPS } from "../src/client/data/journal.ts";
 import {
   BATTLE_ILLUSTRATIONS,
@@ -75,7 +90,14 @@ import {
   isChoiceAvailable,
   resolveQuestChoice,
 } from "../src/client/data/quest.ts";
-import { GOLLUM_RIDDLES, checkDurinAnswer, checkGollumRiddleAnswer } from "../src/client/data/riddles.ts";
+import {
+  GOLLUM_RIDDLES,
+  checkCirithUngolAnswer,
+  checkDimholtAnswer,
+  checkDurinAnswer,
+  checkEreborKeyholeAnswer,
+  checkGollumRiddleAnswer,
+} from "../src/client/data/riddles.ts";
 import {
   TIMELINE_ERAS,
   TIMELINE_MAX_DAY,
@@ -119,8 +141,14 @@ import {
   getFitCamera,
   zoomAtPoint,
 } from "../src/client/lib/camera.ts";
-import { addUniqueId, createEmptyJournalProgress, evaluateRedBookStamps, getNewlyEarnedStamps, sanitizeJournalProgress } from "../src/client/lib/journal.ts";
 import { isWithinOneEdit, normalizeSearchText, searchCodexEntries } from "../src/client/lib/codexSearch.ts";
+import { measureDividerPath } from "../src/client/lib/dividers.ts";
+import { buildEagleArc, doesFlightEnterMordor, sampleEagleFlight } from "../src/client/lib/eagleRelay.ts";
+import { addUniqueId, createEmptyJournalProgress, evaluateRedBookStamps, getNewlyEarnedStamps, sanitizeJournalProgress } from "../src/client/lib/journal.ts";
+import { MAP_COMBOS, matchSearchMeme } from "../src/client/lib/mapCombos.ts";
+import { createOathbreakersController } from "../src/client/lib/oathbreakers.ts";
+import { createInitialPhialCreatures, getIlluminatedShrines, stepPhialCreatures } from "../src/client/lib/phialLantern.ts";
+import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
 import {
   DRAWER_MAX_CAP,
   LEFT_DRAWER_DEFAULT_BASE,
@@ -144,7 +172,10 @@ import {
 } from "../src/client/lib/timeline.ts";
 import {
   DEFAULT_RING_TARGET,
+  RING_SANCTUARIES,
+  applyWraithKnockback,
   createInitialNazgulPursuit,
+  getCursorSanctuary,
   getWraithThreatSummary,
   stepNazgulPursuit,
 } from "../src/client/lib/wraithPursuit.ts";
@@ -226,7 +257,25 @@ describe("Third Age lore integrity", () => {
       expectInBounds(lbl, { minX: 20, maxX: MAP_WIDTH - 20, minY: 20, maxY: MAP_HEIGHT - 20 });
     }
     for (const coord of Object.values(EASTER_EGG_COORDS)) expectInBounds(coord);
+    for (const coord of Object.values(SECRET_PUZZLE_COORDS)) expectInBounds(coord);
     expectInBounds(ARGONATH_COORDS);
+    expectInBounds(EREGION_FORGE_COORDS);
+    expectInBounds(AMON_HEN_COORDS);
+    for (const ring of RINGS_OF_POWER) expectInBounds(ring.coords);
+    for (const field of REALM_WARD_FIELDS) expectInBounds(field.coords);
+    for (const sector of SEAT_OF_SEEING_SECTORS) expectInBounds(sector.coords);
+    for (const station of OATHBREAKERS_STATIONS) expectInBounds(station.coords);
+    for (const horn of GREAT_HORNS) expectInBounds(horn.coords);
+    for (const delving of DWARVEN_DELVINGS) {
+      expectInBounds(delving.coords);
+      for (const linkId of delving.linkedIds) expect(DELVING_BY_ID.has(linkId) && linkId !== delving.id).toBe(true);
+    }
+    for (const arc of HISTORIC_EAGLE_ARCS) {
+      expectInBounds(arc.from);
+      expectInBounds(arc.to);
+    }
+    for (const creature of PHIAL_CREATURES) expectInBounds(creature.home);
+    for (const shrine of PHIAL_SHRINES) expectInBounds(shrine.coords);
     expect(LOCATION_BY_ID.get("argonath")?.coords).toEqual(ARGONATH_COORDS);
     expect(DETAIL_LABELS.some((l) => l.text === "Tol Brandir")).toBe(true);
     expect(DETAIL_LABELS.some((l) => l.text === "Parth Galen")).toBe(true);
@@ -566,7 +615,7 @@ describe("UI render integrity", () => {
     ).not.toContain("tools-dropdown-menu");
     expectCleanMarkup(
       createElement(AtlasToolsDock, { ...dockBase, lens: "moon", beaconsLighting: true, showPalantiri: true, solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]), defaultOpen: true }),
-      "Extinguish the Beacons of Gondor (B)", "Palantíri Network", "1/2",
+      "Extinguish the Beacons of Gondor (B)", "Palantíri Network", "1/5",
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
@@ -868,6 +917,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       usedLenses: ["moon", "parchment", "hack"],
       usedAtmospheres: ["clear", "caradhras-snow", "bogus"],
       triggeredEggs: ["ship", "dragon", "fake-egg"],
+      discoveredCombos: ["ring-bombadil", "invalid-combo"],
       litBeacons: "yes",
     });
     expect(sanitized).toEqual({
@@ -879,6 +929,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       usedLenses: ["moon"],
       usedAtmospheres: ["caradhras-snow"],
       triggeredEggs: ["ship", "dragon"],
+      discoveredCombos: ["ring-bombadil"],
       litBeacons: false,
     });
     expect(addUniqueId(sanitized.visitedLocations, "hobbiton")).toBe(sanitized.visitedLocations);
@@ -900,6 +951,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         usedLenses: ["moon"],
         usedAtmospheres: ["dawnless-day"],
         triggeredEggs: ["ship", "volcano", "compass"],
+        discoveredCombos: ["ring-bombadil", "eagles-mordor-meme"],
         litBeacons: true,
       },
       {
@@ -1035,6 +1087,128 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(completes).toBe(3);
     expect(single.toggle()).toBe(false);
     expect(makeController(0).toggle()).toBe(false);
+  });
+
+  test("Brass Dividers, Phial Lantern, Seat of Seeing, Eagles, Oathbreakers, Sanctuaries, Riddles & Combos work cleanly", () => {
+    // Brass Dividers
+    const scale100 = measureDividerPath([
+      { x: 400, y: 400 },
+      { x: 468, y: 400 },
+    ]);
+    expect(scale100.totalMiles).toBeCloseTo(100, 4);
+    expect(scale100.totalLeagues).toBeCloseTo(33.333, 2);
+    expect(scale100.eagleHours).toBeLessThan(scale100.shadowfaxDays * 24);
+    expect(scale100.shadowfaxDays).toBeLessThan(scale100.rangerDays);
+    expect(scale100.rangerDays).toBeLessThan(scale100.hobbitDays);
+
+    const questBench = measureDividerPath([
+      { x: 432, y: 344, label: "Hobbiton" },
+      { x: 1185, y: 736, label: "Mount Doom" },
+    ]);
+    expect(questBench.isQuestBenchmark).toBe(true);
+    expect(questBench.crossesMistyMountains).toBe(true);
+    expect(questBench.entersMordor).toBe(true);
+    expect(questBench.advisoryTitle).toContain("Road Goes Ever On");
+
+    const mordorWalk = measureDividerPath([
+      { x: 1018, y: 748 },
+      { x: 1185, y: 736 },
+    ]);
+    expect(mordorWalk.entersMordor).toBe(true);
+    expect(mordorWalk.advisoryTitle).toContain("One Does Not Simply");
+
+    // Phial of Galadriel lantern scatters Shadow creatures and illuminates shrines
+    const initialCreatures = createInitialPhialCreatures();
+    expect(initialCreatures.length).toBe(PHIAL_CREATURES.length);
+    const shelobHome = initialCreatures.find((c) => c.id === "shelob")!.home;
+    const beforeDist = Math.hypot(shelobHome.x - 1110, shelobHome.y - 738);
+    let scared = initialCreatures;
+    for (let i = 0; i < 3; i++) scared = stepPhialCreatures(scared, { x: 1110, y: 738 }, 0.05);
+    expect(scared.find((c) => c.id === "shelob")!.fleeIntensity).toBeGreaterThan(0.5);
+    for (let i = 3; i < 20; i++) scared = stepPhialCreatures(scared, { x: 1110, y: 738 }, 0.05);
+    const scaredShelob = scared.find((c) => c.id === "shelob")!;
+    expect(Math.hypot(scaredShelob.x - 1110, scaredShelob.y - 738)).toBeGreaterThan(beforeDist + 100);
+    expect(getIlluminatedShrines({ x: 842, y: 446 }).some((s) => s.id === "shrine-lorien")).toBe(true);
+
+    // Nazgul sanctuaries & knockback
+    expect(getCursorSanctuary({ x: 484, y: 368 })?.id).toBe("old-forest");
+    const fordUnits = createInitialNazgulPursuit({ x: 696, y: 356 });
+    const closeWraiths = fordUnits.map((u) => ({ ...u, x: 700, y: 356 }));
+    const knocked = applyWraithKnockback(closeWraiths, { x: 696, y: 356 }, 120, 65, { x: 696, y: 356 });
+    expect(knocked.knockedCount).toBe(7);
+    for (const u of knocked.units) expect(u.distToTarget).toBeGreaterThan(50);
+
+    let ringUnits = createInitialNazgulPursuit({ x: 484, y: 368 });
+    for (let i = 0; i < 160; i++) ringUnits = stepNazgulPursuit(ringUnits, { x: 484, y: 368 }, 0.05, i * 0.05, 1);
+    const oldForest = RING_SANCTUARIES.find((s) => s.id === "old-forest")!;
+    for (const u of ringUnits) {
+      expect(Math.hypot(u.x - oldForest.coords.x, u.y - oldForest.coords.y)).toBeGreaterThanOrEqual(oldForest.radius - 0.1);
+    }
+
+    // Seat of Seeing
+    const eastSee = evaluateSeatOfSeeing({ x: 1236, y: 722 }, false);
+    expect(eastSee.sector.id).toBe("east");
+    expect(eastSee.isLookingAtBaradDur).toBe(true);
+    const northSee = evaluateSeatOfSeeing({ x: 955, y: 320 }, false);
+    expect(northSee.sector.id).toBe("north");
+    expect(northSee.isLookingAtBaradDur).toBe(false);
+
+    // Eagle Relay
+    const mordorArc = buildEagleArc("test-mordor", "Test", "Test", { x: 725, y: 332 }, { x: 1185, y: 736 });
+    expect(mordorArc.crossesMordor).toBe(true);
+    expect(doesFlightEnterMordor({ x: 725, y: 332 }, { x: 874, y: 260 })).toBe(false);
+    const midWing = sampleEagleFlight(mordorArc, 0.5);
+    expectInBounds(midWing.lead);
+
+    // Oathbreakers controller
+    let oathStage = 0;
+    let oathComplete = 0;
+    let nextTimerId = 1;
+    const intervals = new Map<number, () => void>();
+    const timeouts = new Map<number, () => void>();
+    const oathTimers = {
+      setIntervalFn: (fn: () => void) => {
+        const id = nextTimerId++;
+        intervals.set(id, fn);
+        return id;
+      },
+      clearIntervalFn: (id: number) => { intervals.delete(id); },
+      setTimeoutFn: (fn: () => void) => {
+        const id = nextTimerId++;
+        timeouts.set(id, fn);
+        return id;
+      },
+      clearTimeoutFn: (id: number) => { timeouts.delete(id); },
+    };
+    const oathCtrl = createOathbreakersController(
+      () => ({
+        setStage: (s) => { oathStage = s; },
+        onComplete: () => { oathComplete += 1; },
+      }),
+      { total: 6, timers: oathTimers },
+    );
+    expect(oathCtrl.trigger()).toBe(true);
+    expect(oathStage).toBe(1);
+    const oathTick = Array.from(intervals.values())[0]!;
+    for (let i = 0; i < 5; i++) oathTick();
+    expect(oathStage).toBe(6);
+    expect(oathComplete).toBe(1);
+    expect(oathCtrl.toggle()).toBe(false);
+    expect(oathStage).toBe(0);
+
+    // New riddles & search memes
+    expect(checkEreborKeyholeAnswer("Durin's Day").solved).toBe(true);
+    expect(checkEreborKeyholeAnswer("smaug").solved).toBe(false);
+    expect(checkDimholtAnswer("Heir of Isildur").solved).toBe(true);
+    expect(checkDimholtAnswer("Andúril").solved).toBe(true);
+    expect(checkCirithUngolAnswer("A Elbereth Gilthoniel!").solved).toBe(true);
+    expect(checkCirithUngolAnswer("sword").solved).toBe(false);
+
+    expect(MAP_COMBOS.length).toBe(12);
+    expect(matchSearchMeme("po-ta-toes")?.triggerEgg).toBe("potatoes");
+    expect(matchSearchMeme("What about Second Breakfast?")?.triggerEgg).toBe("secondBreakfast");
+    expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
+    expect(matchSearchMeme("riv")).toBeNull();
   });
 });
 

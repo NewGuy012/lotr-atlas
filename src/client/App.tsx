@@ -16,6 +16,7 @@ import { TopBar } from "./components/TopBar.tsx";
 import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { BATTLE_SCENARIO_BY_ID } from "./data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
+import { EASTER_EGG_SPECS } from "./data/mapWonders.ts";
 import { BEACON_STATIONS } from "./data/geography.ts";
 import {
   BATTLE_BY_ID,
@@ -88,71 +89,6 @@ const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
-
-interface EasterEggSpec {
-  durationMs: number;
-  toast?: [title: string, message: string, tone?: AtlasToast["tone"]];
-}
-
-const EASTER_EGGS: Record<EasterEggId, EasterEggSpec> = {
-  ship: {
-    durationMs: 3800,
-    toast: [
-      "White Ship of Mithlond",
-      "A swan-ship slips from Círdan's pier along the Straight Road into Belegaer.",
-      "moon",
-    ],
-  },
-  volcano: {
-    durationMs: 2100,
-    toast: [
-      "Orodruin Roars!",
-      "Ash and molten embers burst above the Cracks of Doom in Gorgoroth.",
-      "crimson",
-    ],
-  },
-  smoke: {
-    durationMs: 2400,
-    toast: ["Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door."],
-  },
-  eagles: {
-    durationMs: 3200,
-    toast: ["The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains."],
-  },
-  morgul: {
-    durationMs: 2600,
-    toast: [
-      "Minas Morgul Corpselight",
-      "A livid green beam pierces the clouds above Ephel Dúath as the Witch-king rides to war.",
-      "crimson",
-    ],
-  },
-  leaves: {
-    durationMs: 3200,
-    toast: [
-      "Golden Wood of Lórien",
-      "Sunlit mallorn leaves drift on silver wind over Caras Galadhon and the Anduin.",
-      "gold",
-    ],
-  },
-  flood: {
-    durationMs: 2800,
-    toast: [
-      "The Ents Break the Dams!",
-      "White floodwaters of the Isen surge through Nan Curunír to drown Orthanc's furnaces.",
-      "moon",
-    ],
-  },
-  dragon: {
-    durationMs: 3000,
-    toast: [
-      "Smoke Over Erebor",
-      "Golden sparks and curling dragon-smoke drift from the ancient gate of the Lonely Mountain.",
-      "crimson",
-    ],
-  },
-  compass: { durationMs: 950 },
-};
 
 function isReloadNavigation(): boolean {
   if (typeof window === "undefined") return false;
@@ -1082,7 +1018,7 @@ export function App() {
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId) => {
-      const spec = EASTER_EGGS[id];
+      const spec = EASTER_EGG_SPECS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
       if (spec.toast) showToast(...spec.toast);
       recordJournalId("triggeredEggs", id, false);

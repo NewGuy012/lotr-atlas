@@ -24,6 +24,44 @@ const BASE_ORBIT_OFFSET_RAD = Math.atan2(350 - DEFAULT_RING_TARGET.y, 468 - DEFA
 const ORBIT_ANGULAR_SPEED = 0.42;
 const PROXIMITY_HORIZON = 340;
 
+export interface RingSanctuary {
+  id: "old-forest" | "rivendell" | "lothlorien";
+  name: string;
+  coords: Point;
+  radius: number;
+}
+
+export const RING_SANCTUARIES: readonly RingSanctuary[] = [
+  { id: "old-forest", name: "Tom Bombadil's Glade", coords: { x: 484, y: 368 }, radius: 34 },
+  { id: "rivendell", name: "Imladris (Vilya)", coords: { x: 725, y: 332 }, radius: 42 },
+  { id: "lothlorien", name: "Lothlórien (Nenya)", coords: { x: 842, y: 446 }, radius: 44 },
+];
+
+export function getCursorSanctuary(target: Point): RingSanctuary | null {
+  for (const s of RING_SANCTUARIES) {
+    if (Math.hypot(target.x - s.coords.x, target.y - s.coords.y) <= s.radius) {
+      return s;
+    }
+  }
+  return null;
+}
+
+function pushOutsideSanctuaries(x: number, y: number): Point {
+  let outX = x;
+  let outY = y;
+  for (const s of RING_SANCTUARIES) {
+    const dx = outX - s.coords.x;
+    const dy = outY - s.coords.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < s.radius) {
+      const safeDist = Math.max(0.5, dist);
+      outX = s.coords.x + (dx / safeDist) * s.radius;
+      outY = s.coords.y + (dy / safeDist) * s.radius;
+    }
+  }
+  return { x: outX, y: outY };
+}
+
 function computeHeadingDeg(dx: number, dy: number, fallback = 0): number {
   if (Math.hypot(dx, dy) <= 1e-4) return fallback;
   return (Math.atan2(dx, -dy) * 180) / Math.PI;
@@ -82,8 +120,11 @@ export function stepNazgulPursuit(
 
     const speed = 22 + aimDist * 0.18;
     const moveDist = aimDist > 1e-4 ? Math.min(aimDist, speed * safeDt) : 0;
-    const nx = aimDist > 1e-4 ? unit.x + (adx / aimDist) * moveDist : unit.x;
-    const ny = aimDist > 1e-4 ? unit.y + (ady / aimDist) * moveDist : unit.y;
+    const rawX = aimDist > 1e-4 ? unit.x + (adx / aimDist) * moveDist : unit.x;
+    const rawY = aimDist > 1e-4 ? unit.y + (ady / aimDist) * moveDist : unit.y;
+    const repelled = pushOutsideSanctuaries(rawX, rawY);
+    const nx = repelled.x;
+    const ny = repelled.y;
 
     const nextTdx = target.x - nx;
     const nextTdy = target.y - ny;
@@ -127,4 +168,35 @@ export function getWraithThreatSummary(
     closeCount,
     isClose: minDist <= nearThreshold || closeCount >= 2,
   };
+}
+
+/** Pushes nearby pursuing Nazgûl back radially (e.g. Bruinen Flood or Horn of Gondor combo). */
+export function applyWraithKnockback(
+  units: readonly NazgulPursuitUnit[],
+  origin: Point,
+  radius: number,
+  impulse: number,
+  target: Point = DEFAULT_RING_TARGET,
+): { units: NazgulPursuitUnit[]; knockedCount: number } {
+  let knockedCount = 0;
+  const updated = units.map((unit) => {
+    const dx = unit.x - origin.x;
+    const dy = unit.y - origin.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > radius) return unit;
+    knockedCount += 1;
+    const safeDist = Math.max(1, dist);
+    const nx = clamp(unit.x + (dx / safeDist) * impulse, 40, 1560);
+    const ny = clamp(unit.y + (dy / safeDist) * impulse, 40, 1060);
+    const nextDist = Math.hypot(target.x - nx, target.y - ny);
+    return {
+      ...unit,
+      x: nx,
+      y: ny,
+      headingDeg: computeHeadingDeg(dx, dy, unit.headingDeg),
+      distToTarget: nextDist,
+      proximity: clamp(1 - nextDist / PROXIMITY_HORIZON, 0, 1),
+    };
+  });
+  return { units: updated, knockedCount };
 }

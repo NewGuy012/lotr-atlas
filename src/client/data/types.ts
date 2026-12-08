@@ -137,7 +137,16 @@ export type Selection =
   | { kind: "battle"; id: string }
   | null;
 
-export type MapLens = "parchment" | "moon" | "ring";
+export type MapLens = "parchment" | "moon" | "ring" | "phial" | "wards";
+
+export type MapWonderId =
+  | "beacons"
+  | "palantiri"
+  | "seat-of-seeing"
+  | "oathbreakers"
+  | "horns"
+  | "delvings"
+  | "eagles";
 
 export type MapAtmosphere =
   | "clear"
@@ -366,7 +375,12 @@ export interface QuestNode {
   ending?: QuestEnding;
 }
 
-export type RiddlePuzzleId = "doors-of-durin" | "riddles-in-the-dark";
+export type RiddlePuzzleId =
+  | "doors-of-durin"
+  | "riddles-in-the-dark"
+  | "erebor-keyhole"
+  | "dimholt-door"
+  | "cirith-ungol-watchers";
 
 interface BattleManeuver {
   id: string;
@@ -690,7 +704,108 @@ export type EasterEggId =
   | "morgul"
   | "leaves"
   | "flood"
-  | "dragon";
+  | "dragon"
+  | "bruinen"
+  | "barrels"
+  | "marshes"
+  | "mirrormere"
+  | "gladden"
+  | "bombadil"
+  | "rauros"
+  | "blackArrow"
+  | "whiteTree"
+  | "aurora"
+  | "woses"
+  | "watcher"
+  | "crebain"
+  | "secondBreakfast"
+  | "potatoes"
+  | "scaleBar";
+
+export type MapComboId =
+  | "ring-bombadil"
+  | "ring-bruinen"
+  | "ring-second-breakfast"
+  | "ring-bag-end"
+  | "ring-seat-of-seeing"
+  | "ring-horn-gondor"
+  | "black-arrow-smaug"
+  | "moon-erebor-keyhole"
+  | "phial-cirith-ungol"
+  | "dimholt-oathbreakers"
+  | "eagles-mordor-meme"
+  | "beacons-dark-sky";
+
+export interface RingOfPowerNode {
+  id: string;
+  name: string;
+  bearer: string;
+  fate: string;
+  coords: Point;
+  kind: "three" | "seven" | "nine" | "one";
+}
+
+export interface RealmWardField {
+  id: string;
+  name: string;
+  keeper: string;
+  side: "elven" | "shadow";
+  coords: Point;
+  radius: number;
+  note: string;
+}
+
+export interface SeatOfSeeingSector {
+  id: string;
+  compass: string;
+  title: string;
+  region: string;
+  vision: string;
+  coords: Point;
+  perilous?: boolean;
+}
+
+export interface OathbreakerStation {
+  id: string;
+  name: string;
+  subtitle: string;
+  coords: Point;
+}
+
+export interface GreatHornSpec {
+  id: string;
+  name: string;
+  holder: string;
+  locationLabel: string;
+  coords: Point;
+  waveRadius: number;
+  tone: "gold" | "silver" | "shire";
+  quote: string;
+}
+
+export interface DwarvenDelving {
+  id: string;
+  name: string;
+  kindred: string;
+  status: string;
+  treasure: string;
+  coords: Point;
+  linkedIds: string[];
+}
+
+export interface PhialCreatureSpec {
+  id: string;
+  name: string;
+  kind: "spider" | "wight" | "balrog" | "watcher" | "uruk" | "shadow";
+  home: Point;
+}
+
+export interface PhialShrineSpec {
+  id: string;
+  name: string;
+  coords: Point;
+  lore: string;
+}
 
 export type RedBookChapterId = "ages" | "war-table" | "lore-quests" | "living-map";
 
@@ -730,5 +845,6 @@ export interface RedBookProgress {
   usedLenses: Array<Exclude<MapLens, "parchment">>;
   usedAtmospheres: Array<Exclude<MapAtmosphere, "clear">>;
   triggeredEggs: EasterEggId[];
+  discoveredCombos: MapComboId[];
   litBeacons: boolean;
 }

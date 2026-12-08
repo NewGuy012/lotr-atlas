@@ -2,9 +2,11 @@ import { ATMOSPHERE_IDS } from "../data/atmosphere.ts";
 import { RED_BOOK_RANKS, RED_BOOK_STAMPS, type RedBookRankSpec, type RedBookStampSpec } from "../data/journal.ts";
 import { BATTLE_BY_ID, LOCATION_BY_ID, ROUTE_BY_ID } from "../data/lore.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
+import { MAP_COMBO_IDS } from "./mapCombos.ts";
 import type {
   EasterEggId,
   MapAtmosphere,
+  MapComboId,
   MapLens,
   PalantirId,
   RedBookProgress,
@@ -18,6 +20,9 @@ const MAX_STORED_ITEMS = 128;
 export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = [
   "doors-of-durin",
   "riddles-in-the-dark",
+  "erebor-keyhole",
+  "dimholt-door",
+  "cirith-ungol-watchers",
 ];
 
 export const EASTER_EGG_IDS: readonly EasterEggId[] = [
@@ -30,9 +35,25 @@ export const EASTER_EGG_IDS: readonly EasterEggId[] = [
   "leaves",
   "flood",
   "dragon",
+  "bruinen",
+  "barrels",
+  "marshes",
+  "mirrormere",
+  "gladden",
+  "bombadil",
+  "rauros",
+  "blackArrow",
+  "whiteTree",
+  "aurora",
+  "woses",
+  "watcher",
+  "crebain",
+  "secondBreakfast",
+  "potatoes",
+  "scaleBar",
 ];
 
-const VALID_LENSES = new Set<string>(["moon", "ring"]);
+const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
 
 function readStorageJson(key: string): unknown {
@@ -80,6 +101,7 @@ export function createEmptyJournalProgress(): RedBookProgress {
     usedLenses: [],
     usedAtmospheres: [],
     triggeredEggs: [],
+    discoveredCombos: [],
     litBeacons: false,
   };
 }
@@ -139,6 +161,10 @@ export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
       ownField(rec, "triggeredEggs"),
       (v): v is EasterEggId => VALID_EASTER_EGG_IDS.has(v),
     ),
+    discoveredCombos: sanitizeIdList(
+      ownField(rec, "discoveredCombos"),
+      (v): v is MapComboId => MAP_COMBO_IDS.has(v),
+    ),
     litBeacons: ownField(rec, "litBeacons") === true,
   };
 }
@@ -178,6 +204,7 @@ export interface RedBookEvaluation {
     riddlesSolved: number;
     palantiriGazed: number;
     eggsDiscovered: number;
+    combosDiscovered: number;
   };
 }
 
@@ -257,6 +284,7 @@ export function evaluateRedBookStamps(
       riddlesSolved: extras.solvedRiddles.size,
       palantiriGazed: progress.gazedPalantiri.length,
       eggsDiscovered: progress.triggeredEggs.length,
+      combosDiscovered: progress.discoveredCombos.length,
     },
   };
 }
