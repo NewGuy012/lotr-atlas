@@ -123,6 +123,10 @@ input {
   background: radial-gradient(circle, rgba(228, 186, 89, 0.3), transparent);
 }
 
+.brand-cluster:hover .brand-seal svg {
+  transform: scale(1.08) rotate(8deg);
+}
+
 .brand-cluster:hover .brand-title {
   color: #fff2c4;
 }
@@ -150,6 +154,10 @@ input {
   border: 1px solid rgba(228, 186, 89, 0.45);
   background: radial-gradient(circle, rgba(182, 134, 39, 0.2), transparent);
   transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.brand-seal svg {
+  transition: transform 0.2s ease;
 }
 
 .brand-title {
@@ -239,6 +247,15 @@ input {
   border-color: var(--gold-bright);
   background: rgba(44, 30, 21, 0.92);
   color: var(--gold-bright);
+}
+
+.settings-gear-icon {
+  transition: transform 0.28s ease;
+}
+
+.layer-settings-trigger:hover .settings-gear-icon,
+.layer-settings-trigger.is-open .settings-gear-icon {
+  transform: rotate(45deg);
 }
 
 .layer-settings-trigger.has-modified::after {
@@ -3815,6 +3832,16 @@ body.is-resizing-drawer .atlas-toast {
 .dragon-smoke-curl.curl-2 { animation-delay: 0.28s; }
 .dragon-smoke-curl.curl-3 { animation-delay: 0.56s; }
 
+@keyframes runeIdleBreath {
+  0%, 100% { opacity: 0.65; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes watcherEyesBlink {
+  0%, 84%, 92%, 100% { transform: scaleY(1); opacity: 0.92; }
+  88% { transform: scaleY(0.18); opacity: 0.45; }
+}
+
 .secret-rune-pin {
   opacity: 0.72;
   transition: opacity 0.2s ease;
@@ -3824,6 +3851,22 @@ body.is-resizing-drawer .atlas-toast {
 .secret-rune-pin.is-moon-bright,
 .secret-rune-pin.is-solved {
   opacity: 1;
+}
+
+.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-glyph {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: runeIdleBreath 6.4s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-1 { animation-delay: -1.6s; }
+.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-2 { animation-delay: -3.2s; }
+.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .rune-delay-3 { animation-delay: -4.8s; }
+
+.map-stage.has-ambient-fx .secret-rune-pin:not(.is-solved) .watcher-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: watcherEyesBlink 8.3s ease-in-out -2.4s infinite;
 }
 
 /* ─── Phial, Rings & Wards, Map Wonders, Dividers & New Easter Eggs ─────────── */
@@ -4054,6 +4097,105 @@ body.is-resizing-drawer .atlas-toast {
   transform-box: fill-box;
   transform-origin: center;
   animation: campfireGlowPulse 2.3s ease-in-out infinite;
+}
+
+@keyframes boughIdleSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes barrelIdleBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-0.9px) rotate(2.2deg); }
+}
+
+@keyframes boatIdleRock {
+  0%, 100% { transform: translateY(0) rotate(-1.8deg); }
+  50% { transform: translateY(-0.8px) rotate(2deg); }
+}
+
+@keyframes watcherIdleStir {
+  0%, 72%, 100% { transform: scaleY(1); opacity: 0.72; }
+  84% { transform: scaleY(1.22); opacity: 1; }
+  92% { transform: scaleY(0.92); opacity: 0.8; }
+}
+
+@keyframes stewSteamRise {
+  0% { transform: translateY(1px) scale(0.75); opacity: 0; }
+  30% { opacity: 0.56; }
+  100% { transform: translateY(-5.5px) scale(1.25); opacity: 0; }
+}
+
+.dragon-idle-ember,
+.mirrormere-glint,
+.white-tree-sheen,
+.stew-steam {
+  opacity: 0;
+}
+
+.map-stage.has-ambient-fx .lothlorien-bough:not(.is-drifting) .mallorn-bough-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: boughIdleSway 8.2s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .isengard-sluice:not(.is-flooding) .water-egg-crest {
+  animation: waterRippleBreath 4.4s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .bruinen-ford:not(.is-surging) .water-egg-crest {
+  animation: waterRippleBreath 3.8s ease-in-out -1.6s infinite;
+}
+
+.map-stage.has-ambient-fx .erebor-dragon-gate:not(.is-smoking) .dragon-idle-ember {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rareSparkGlint 13.7s ease-in-out -4.2s infinite;
+}
+
+.map-stage.has-ambient-fx .barrel-riders:not(.is-bobbing) .barrel-item {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: barrelIdleBob 3.9s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .barrel-riders:not(.is-bobbing) .barrel-item.b-2 {
+  animation-duration: 4.5s;
+  animation-delay: -1.9s;
+}
+
+.map-stage.has-ambient-fx .mirrormere-tarn:not(.is-glimmering) .mirrormere-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rareSparkGlint 10.8s ease-in-out -5.1s infinite;
+}
+
+.map-stage.has-ambient-fx .rauros-boat:not(.is-drifting) .rauros-boat-hull {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: boatIdleRock 4.9s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .white-tree-egg:not(.is-blooming) .white-tree-sheen {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rareSparkGlint 11.2s ease-in-out -2.7s infinite;
+}
+
+.map-stage.has-ambient-fx .moria-watcher:not(.is-stirring) .watcher-ripples {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: watcherIdleStir 10.4s ease-in-out -3.8s infinite;
+}
+
+.map-stage.has-ambient-fx .ithilien-stew:not(.is-simmering) .stew-steam {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stewSteamRise 4.6s ease-out infinite;
+}
+
+.map-stage.has-ambient-fx .ithilien-stew:not(.is-simmering) .stew-steam.s-2 {
+  animation-delay: -2.3s;
 }
 
 /* ─── Floating Cartographic Tool Tray ────────────────────────────────────────── */
@@ -8479,7 +8621,11 @@ body.is-resizing-drawer .atlas-toast {
   .map-stage.has-ambient-fx .ambient-mote,
   .map-stage.has-ambient-fx .ambient-sea-glint,
   .map-stage.has-ambient-fx .argonath-foam,
-  .map-stage.has-ambient-fx .compass-ruby-glint {
+  .map-stage.has-ambient-fx .compass-ruby-glint,
+  .map-stage.has-ambient-fx .dragon-idle-ember,
+  .map-stage.has-ambient-fx .mirrormere-glint,
+  .map-stage.has-ambient-fx .white-tree-sheen,
+  .map-stage.has-ambient-fx .stew-steam {
     opacity: 0;
   }
 }

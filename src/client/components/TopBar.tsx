@@ -150,7 +150,7 @@ export function TopBar({
           onClick={() => setLayersOpen((prev) => !prev)}
           onKeyDown={handleLayersTriggerKeyDown}
         >
-          <SettingsGearIcon size={16} />
+          <SettingsGearIcon size={16} className="settings-gear-icon" />
           <ChevronDownIcon
             size={11}
             className={`tools-trigger-chevron ${layersOpen ? "is-open" : ""}`}
