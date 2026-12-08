@@ -275,7 +275,12 @@ export interface TimelineEraConfig {
   };
 }
 
-export type QuestCampaignId = "ring-goes-south" | "there-and-back-again";
+export type QuestCampaignId =
+  | "ring-goes-south"
+  | "three-hunters"
+  | "there-and-back-again"
+  | "last-alliance"
+  | "eye-of-barad-dur";
 
 export interface QuestStats {
   hope: number;
@@ -294,12 +299,30 @@ export type QuestFlag =
   | "hasArkenstone"
   | "lakeAlliance"
   | "smaugWeakness"
-  | "savedByEagles";
+  | "savedByEagles"
+  | "gandalfWhite"
+  | "rohanUnbroken"
+  | "palantirChallenge"
+  | "oathbreakersBound"
+  | "corsairFleet"
+  | "durinAlliance"
+  | "silvanAccord"
+  | "elrondCounsel"
+  | "narsilUnbroken"
+  | "anarionSpared"
+  | "orthancPact"
+  | "morgulWound"
+  | "palantirDeceit"
+  | "northernFront"
+  | "orodruinGuard";
+
+export type QuestIllustrationKind = EntityKind | "quest";
 
 export interface QuestCampaignMeta {
   id: QuestCampaignId;
   title: string;
   subtitle: string;
+  crestFaction: Faction;
   startNodeId: string;
   initialStats: QuestStats;
   meterLabels: {
@@ -351,7 +374,7 @@ export interface QuestNode {
   title: string;
   locationId?: string;
   coords: Point;
-  illustrationKind?: EntityKind;
+  illustrationKind?: QuestIllustrationKind;
   illustrationId?: string;
   prose: string;
   quote?: string;

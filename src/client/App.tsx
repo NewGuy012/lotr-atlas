@@ -38,6 +38,7 @@ import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
+  QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
@@ -144,10 +145,11 @@ function createInitialCampaignProgress(campaignId: QuestCampaignId): QuestCampai
 }
 
 function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProgress> {
-  return {
-    "ring-goes-south": createInitialCampaignProgress("ring-goes-south"),
-    "there-and-back-again": createInitialCampaignProgress("there-and-back-again"),
-  };
+  const progress = {} as Record<QuestCampaignId, QuestCampaignProgress>;
+  for (const campaign of QUEST_CAMPAIGN_LIST) {
+    progress[campaign.id] = createInitialCampaignProgress(campaign.id);
+  }
+  return progress;
 }
 
 type RedBookListField = {

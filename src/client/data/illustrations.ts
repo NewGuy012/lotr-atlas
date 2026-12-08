@@ -86,7 +86,13 @@ import rhosgobelImg from "../assets/illustrations/cities/rhosgobel.jpg";
 import rivendellImg from "../assets/illustrations/cities/rivendell.jpg";
 import weathertopImg from "../assets/illustrations/cities/weathertop.jpg";
 import woodlandRealmImg from "../assets/illustrations/cities/woodland-realm.jpg";
-import type { EntityIllustration, EntityKind } from "./types.ts";
+import fordOfBruinenImg from "../assets/illustrations/quests/ford-of-bruinen.jpg";
+import gilGaladElendilImg from "../assets/illustrations/quests/gil-galad-elendil.jpg";
+import isildurSammathNaurImg from "../assets/illustrations/quests/isildur-sammath-naur.jpg";
+import pathsOfTheDeadImg from "../assets/illustrations/quests/paths-of-the-dead.jpg";
+import pelargirCorsairsImg from "../assets/illustrations/quests/pelargir-corsairs.jpg";
+import witchKingNineImg from "../assets/illustrations/quests/witch-king-nine.jpg";
+import type { EntityIllustration, EntityKind, QuestIllustrationKind } from "./types.ts";
 
 export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "grey-havens": {
@@ -625,6 +631,45 @@ export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
+export const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+  "paths-of-the-dead": {
+    src: pathsOfTheDeadImg,
+    alt: "Watercolor illustration of Aragorn, Legolas, and Gimli standing with torchlight and drawn sword before the carved Dimholt Door in a dark fir-lined glen as ghostly Oathbreaker mist stirs inside",
+    caption: "The Dimholt Door beneath the Dwimorberg, threshold of the Sleepless Dead.",
+    framing: "landscape",
+  },
+  "pelargir-corsairs": {
+    src: pelargirCorsairsImg,
+    alt: "Watercolor illustration of black-sailed Corsair galleys moored along the stone quays of Pelargir on the Anduin as Aragorn leads the pale spectral host of Oathbreakers against Umbar's raiders",
+    caption: "The Oathbreakers sweep the black-sailed Corsair fleet at the quays of Pelargir.",
+    framing: "landscape",
+  },
+  "gil-galad-elendil": {
+    src: gilGaladElendilImg,
+    alt: "Watercolor illustration of High King Gil-galad with Aeglos and High King Elendil raising Narsil beside Elrond and Círdan against towering iron-armored Sauron on the volcanic slopes of Mount Doom",
+    caption: "Gil-galad and Elendil stand against Sauron beside Orodruin at the end of the Second Age.",
+    framing: "landscape",
+  },
+  "isildur-sammath-naur": {
+    src: isildurSammathNaurImg,
+    alt: "Watercolor illustration of Isildur kneeling beside the broken hilt of Narsil above the glowing molten fissures of Sammath Naur holding the One Ring while Elrond and Círdan call out behind him",
+    caption: "Isildur's reckoning inside the Cracks of Doom beneath the eyes of Elrond and Círdan.",
+    framing: "landscape",
+  },
+  "witch-king-nine": {
+    src: witchKingNineImg,
+    alt: "Watercolor illustration of the iron-crowned Witch-king wielding a glowing Morgul-blade at the head of all nine Ringwraiths crossing the arched bridge of pale-green Minas Morgul",
+    caption: "The Lord of the Nazgûl and the Nine ride forth across the bridge of Minas Morgul.",
+    framing: "landscape",
+  },
+  "ford-of-bruinen": {
+    src: fordOfBruinenImg,
+    alt: "Watercolor illustration of foaming white floodwaters shaped like charging riders crashing down the Bruinen gorge to drive back the Ringwraiths while a white horse bears the Ring-bearer toward Rivendell",
+    caption: "The enchanted flood of the Bruinen breaks the Ringwraiths' pursuit before Imladris.",
+    framing: "landscape",
+  },
+};
+
 export function getEntityIllustration(
   kind: EntityKind,
   id: string,
@@ -636,4 +681,14 @@ export function getEntityIllustration(
         ? CHARACTER_ILLUSTRATIONS
         : BATTLE_ILLUSTRATIONS;
   return Object.hasOwn(table, id) ? table[id] : undefined;
+}
+
+export function getQuestIllustration(
+  kind: QuestIllustrationKind,
+  id: string,
+): EntityIllustration | undefined {
+  if (kind === "quest") {
+    return Object.hasOwn(QUEST_ILLUSTRATIONS, id) ? QUEST_ILLUSTRATIONS[id] : undefined;
+  }
+  return getEntityIllustration(kind, id);
 }

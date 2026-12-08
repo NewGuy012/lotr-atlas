@@ -77,7 +77,9 @@ import {
   BATTLE_ILLUSTRATIONS,
   CHARACTER_ILLUSTRATIONS,
   LOCATION_ILLUSTRATIONS,
+  QUEST_ILLUSTRATIONS,
   getEntityIllustration,
+  getQuestIllustration,
 } from "../src/client/data/illustrations.ts";
 import {
   BATTLE_BY_ID,
@@ -97,6 +99,7 @@ import {
   INITIAL_QUEST_STATS,
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
+  QUEST_FLAG_LABELS,
   QUEST_START_NODE_ID,
   isChoiceAvailable,
   resolveQuestChoice,
@@ -815,7 +818,26 @@ describe("UI render integrity", () => {
         stats: hobbitCampaign.initialStats, flags: new Set<QuestFlag>(["hasMoonLetters"]), historyLength: 0,
         unlockedEndings: new Set(["hobbit-ending-canon"]), defaultMenuOpen: true, onSwitchCampaign: noop,
       }),
-      'aria-expanded="true"', "There &amp; Back Again",
+      'aria-expanded="true"', "There &amp; Back Again", "The Three Hunters", "The Last Alliance", "Eye of Barad-dûr",
+    );
+    const allianceCampaign = QUEST_CAMPAIGNS["last-alliance"];
+    const allianceHtml = expectCleanMarkup(
+      createElement(QuestDrawer, {
+        ...questBase, campaign: allianceCampaign, node: ALL_QUEST_NODE_BY_ID.get(allianceCampaign.startNodeId)!,
+        stats: allianceCampaign.initialStats, flags: new Set<QuestFlag>(["elrondCounsel"]), historyLength: 0,
+        unlockedEndings: new Set<string>(),
+      }),
+      "The Last Alliance", "S.A. 3434", "Unity", "Wisdom of Imladris",
+    );
+    expect(allianceHtml).not.toContain("T.A. S.A.");
+    const shadowCampaign = QUEST_CAMPAIGNS["eye-of-barad-dur"];
+    expectCleanMarkup(
+      createElement(QuestDrawer, {
+        ...questBase, campaign: shadowCampaign, node: ALL_QUEST_NODE_BY_ID.get("shadow-ending-second-darkness")!,
+        stats: shadowCampaign.initialStats, flags: new Set<QuestFlag>(["morgulWound", "orodruinGuard"]), historyLength: 3,
+        unlockedEndings: new Set(["shadow-ending-second-darkness"]),
+      }),
+      "The Second Darkness", "Secret Shadow Ending", "tone-shadow", 'data-faction="shadow"',
     );
 
     for (const puzzleId of [
@@ -1322,8 +1344,22 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     });
   });
 
-  test("Choose Your Path quest graph reaches all 12 endings across both campaigns", () => {
-    expect(ALL_QUEST_ENDINGS.length).toBe(12);
+  test("Choose Your Path quest graph reaches all 30 endings across all 5 campaigns", () => {
+    expect(QUEST_CAMPAIGN_LIST.length).toBe(5);
+    expect(ALL_QUEST_ENDINGS.length).toBe(30);
+    expect(Object.keys(QUEST_ILLUSTRATIONS).length).toBe(6);
+    const seenNodeIds = new Set<string>();
+    const seenEndingIds = new Set<string>();
+    const usedQuestPlates = new Set<string>();
+
+    for (const [id, plate] of Object.entries(QUEST_ILLUSTRATIONS)) {
+      expect(plate.src.length).toBeGreaterThan(0);
+      expect(plate.alt.length).toBeGreaterThan(10);
+      expect(plate.caption.length).toBeGreaterThan(10);
+      expect(getQuestIllustration("quest", id)).toEqual(plate);
+    }
+    expect(getQuestIllustration("quest", "toString")).toBeUndefined();
+
     for (const campaign of QUEST_CAMPAIGN_LIST) {
       const nodeById = new Map(campaign.nodes.map((n) => [n.id, n]));
       const endings = campaign.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
@@ -1331,14 +1367,30 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       expect(nodeById.has(campaign.startNodeId)).toBe(true);
 
       for (const node of campaign.nodes) {
+        expect(seenNodeIds.has(node.id)).toBe(false);
+        seenNodeIds.add(node.id);
+        if (node.ending) {
+          expect(seenEndingIds.has(node.ending.id)).toBe(false);
+          seenEndingIds.add(node.ending.id);
+        }
         expectInBounds(node.coords);
         if (node.locationId) expect(LOCATION_BY_ID.has(node.locationId)).toBe(true);
         if (node.illustrationKind && node.illustrationId) {
-          expect(getEntityIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+          expect(getQuestIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+          if (node.illustrationKind === "quest") usedQuestPlates.add(node.illustrationId);
         }
         for (const c of node.choices) {
+          expectInBounds(c.targetCoords);
+          if (c.setFlags) {
+            for (const f of c.setFlags) expect(Object.hasOwn(QUEST_FLAG_LABELS, f)).toBe(true);
+          }
+          if (c.requiresFlag) expect(Object.hasOwn(QUEST_FLAG_LABELS, c.requiresFlag)).toBe(true);
+          if (c.forbidFlag) expect(Object.hasOwn(QUEST_FLAG_LABELS, c.forbidFlag)).toBe(true);
           if (c.nextNodeId) expect(nodeById.has(c.nextNodeId)).toBe(true);
           if (c.outcome) {
+            if (c.outcome.requiresFlag) {
+              expect(Object.hasOwn(QUEST_FLAG_LABELS, c.outcome.requiresFlag)).toBe(true);
+            }
             expect(nodeById.has(c.outcome.successNodeId)).toBe(true);
             expect(nodeById.has(c.outcome.fallbackNodeId)).toBe(true);
           }
@@ -1366,6 +1418,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       }
       for (const e of endings) expect(reached.has(e.id)).toBe(true);
     }
+    expect(usedQuestPlates.size).toBe(Object.keys(QUEST_ILLUSTRATIONS).length);
   });
 
   test("Era Timelines, Battle Tactics, and Palantíri network invariants hold", () => {

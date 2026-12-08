@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { getEntityIllustration } from "../data/illustrations.ts";
+import { getQuestIllustration } from "../data/illustrations.ts";
 import {
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
@@ -7,6 +7,7 @@ import {
   isChoiceAvailable,
 } from "../data/quest.ts";
 import type {
+  Faction,
   QuestCampaignId,
   QuestCampaignMeta,
   QuestChoice,
@@ -70,10 +71,6 @@ function MeterBar({
   );
 }
 
-function campaignCrestFaction(id: QuestCampaignId): "free-peoples" | "shire" {
-  return id === "ring-goes-south" ? "free-peoples" : "shire";
-}
-
 export function QuestDrawer({
   open,
   campaign = QUEST_CAMPAIGNS["ring-goes-south"],
@@ -104,13 +101,22 @@ export function QuestDrawer({
 
   const illustration =
     node.illustrationKind && node.illustrationId
-      ? getEntityIllustration(node.illustrationKind, node.illustrationId)
+      ? getQuestIllustration(node.illustrationKind, node.illustrationId)
       : undefined;
 
   const availableChoices = node.choices.filter((c) => isChoiceAvailable(c, flags));
   const activeFlags = Array.from(flags);
   const campaignEndings = campaign.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
   const campaignUnlockedCount = campaignEndings.filter((e) => unlockedEndings.has(e.id)).length;
+  const endingFaction: Faction | undefined = node.ending
+    ? node.ending.tone === "shadow"
+      ? "shadow"
+      : campaign.crestFaction === "shadow"
+        ? node.ending.tone === "cautionary"
+          ? "shadow"
+          : "free-peoples"
+        : campaign.crestFaction
+    : undefined;
 
   return (
     <aside className="quest-drawer parchment-panel" aria-label="Choose Your Path Quest">
@@ -126,7 +132,7 @@ export function QuestDrawer({
           <div className="quest-header-brand">
             <span
               className="detail-crest quest-header-crest"
-              data-faction={node.ending?.tone === "shadow" ? "shadow" : "free-peoples"}
+              data-faction={node.ending?.tone === "shadow" ? "shadow" : campaign.crestFaction}
             >
               <QuestScrollIcon size={14} />
             </span>
@@ -150,11 +156,11 @@ export function QuestDrawer({
         </div>
 
         <DrawerPicker
-          triggerAriaLabel={`Quest campaign: ${campaign.title} (T.A. ${campaign.subtitle})`}
+          triggerAriaLabel={`Quest campaign: ${campaign.title} (${campaign.subtitle})`}
           menuAriaLabel="Quest campaigns"
-          activeIcon={<FactionCrest faction={campaignCrestFaction(campaign.id)} size={13} />}
+          activeIcon={<FactionCrest faction={campaign.crestFaction} size={13} />}
           activeTitle={campaign.title}
-          activeTrail={<span className="quest-campaign-era">T.A. {campaign.subtitle}</span>}
+          activeTrail={<span className="quest-campaign-era">{campaign.subtitle}</span>}
           activeId={campaign.id}
           defaultOpen={defaultMenuOpen}
           onSelect={(id) => onSwitchCampaign?.(id)}
@@ -164,8 +170,8 @@ export function QuestDrawer({
             return {
               id: item.id,
               title: item.title,
-              subtitle: `T.A. ${item.subtitle} · ${itemUnlocked} / ${itemEndings.length} endings`,
-              icon: <FactionCrest faction={campaignCrestFaction(item.id)} size={13} />,
+              subtitle: `${item.subtitle} · ${itemUnlocked} / ${itemEndings.length} endings`,
+              icon: <FactionCrest faction={item.crestFaction} size={13} />,
               badge: item.id === campaign.id ? "Active" : "Switch",
             };
           })}
@@ -216,10 +222,7 @@ export function QuestDrawer({
         {node.ending ? (
           <div className={`quest-ending-card tone-${node.ending.tone}`}>
             <div className="quest-ending-seal">
-              <FactionCrest
-                faction={node.ending.tone === "shadow" ? "shadow" : "gondor"}
-                size={24}
-              />
+              <FactionCrest faction={endingFaction!} size={24} />
               <div>
                 <p className="quest-ending-badge">{node.ending.badge}</p>
                 <h4 className="quest-ending-title">{node.ending.title}</h4>

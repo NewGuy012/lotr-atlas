@@ -155,7 +155,7 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     sealLabel: "FATE",
     tone: "gold",
     description: "Reach any canon or alternate ending in Choose Your Path.",
-    hint: "Play The Ring Goes South or There & Back Again to an ending.",
+    hint: "Play any Choose Your Path campaign to a canon or alternate ending.",
     target: 1,
     actionKind: "quest",
     actionLabel: "Play Quest",
