@@ -1033,6 +1033,10 @@ describe("UI render integrity", () => {
       "lake-ripple",
       "river-current",
       "mount-doom-ember",
+      "morgul-crystal-core",
+      "gladden-star-spark",
+      "aurora-idle-arc",
+      "campfire-flame",
     );
     expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
     const disabledAmbientHtml = expectCleanMarkup(

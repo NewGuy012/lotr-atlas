@@ -109,6 +109,7 @@ export function MapEasterEggsLayer({
           fillOpacity={activeEggs.morgul ? 0.96 : 0.68}
           stroke="#1d4d31"
           strokeWidth="0.9"
+          className="morgul-crystal-core"
         />
         {activeEggs.morgul && (
           <g pointerEvents="none">
@@ -234,7 +235,13 @@ export function MapEasterEggsLayer({
         {...triggerProps("Search the Gladden Fields for a sunken golden glint", () => onTriggerEgg("gladden"))}
       >
         <circle r="9" fill="transparent" />
-        <circle r="2.8" fill="none" stroke="#e6ba4c" strokeWidth="1.2" strokeOpacity={activeEggs.gladden ? 1 : 0.45} />
+        <circle r="2.8" fill="none" stroke="#e6ba4c" strokeWidth="1.2" strokeOpacity={activeEggs.gladden ? 1 : 0.45} className="gladden-ring-core" />
+        <path
+          d="M0 -5.2 L1.1 -1.1 L5.2 0 L1.1 1.1 L0 5.2 L-1.1 1.1 L-5.2 0 L-1.1 -1.1 Z"
+          fill="#fff2b2"
+          className="gladden-star-spark"
+          pointerEvents="none"
+        />
         {activeEggs.gladden && <circle r="10" fill="none" stroke="#ffe580" strokeWidth="1.4" className="pin-pulse-ring" />}
       </g>
 
@@ -299,7 +306,7 @@ export function MapEasterEggsLayer({
         {...triggerProps("Shimmer the Northern Lights over the Icebay of Forochel", () => onTriggerEgg("aurora"))}
       >
         <circle r="13" fill="transparent" />
-        <path d="M-12 0 Q-4 -6 4 0 T16 -2" fill="none" stroke="#85e0c8" strokeWidth="1.6" strokeOpacity={activeEggs.aurora ? 0.95 : 0.45} />
+        <path d="M-12 0 Q-4 -6 4 0 T16 -2" fill="none" stroke="#85e0c8" strokeWidth="1.6" strokeOpacity={activeEggs.aurora ? 0.95 : 0.45} className="aurora-idle-arc" />
         {activeEggs.aurora && (
           <path d="M-28 -6 Q0 -18 28 -4 L24 8 Q0 -4 -24 6 Z" fill="url(#aurora-forochel-grad)" className="aurora-ribbon" />
         )}
@@ -346,7 +353,8 @@ export function MapEasterEggsLayer({
         {...triggerProps("Light a Second Breakfast campfire below Weathertop", () => onTriggerEgg("secondBreakfast"))}
       >
         <circle r="9" fill="transparent" />
-        <path d="M0 -4 C2 -1, 3 1, 0 3.5 C-3 1, -2 -1, 0 -4 Z" fill="#ff8f36" stroke="#5e2108" strokeWidth="0.8" />
+        <circle r="6" fill="#ff9f45" className="campfire-idle-glow" pointerEvents="none" />
+        <path d="M0 -4 C2 -1, 3 1, 0 3.5 C-3 1, -2 -1, 0 -4 Z" fill="#ff8f36" stroke="#5e2108" strokeWidth="0.8" className="campfire-flame" />
         {activeEggs.secondBreakfast && (
           <circle r="11" fill="#ff9f45" fillOpacity="0.26" className="pin-pulse-ring" />
         )}
