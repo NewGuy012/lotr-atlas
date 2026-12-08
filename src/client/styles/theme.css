@@ -311,6 +311,10 @@ input {
   cursor: grabbing;
 }
 
+.map-stage.is-measuring .map-svg {
+  cursor: crosshair;
+}
+
 .map-region-label {
   font-family: var(--font-display);
   fill: #4e3521;
@@ -478,7 +482,9 @@ input {
   transform: translateX(-50%);
   z-index: 27;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   max-width: calc(100% - 24px);
   transition: bottom 0.18s ease, top 0.18s ease, left 0.18s ease;
@@ -7710,6 +7716,23 @@ body.is-resizing-drawer .map-bottom-dock {
     flex: 1 1 100%;
     min-width: 0;
     max-width: none;
+  }
+
+  .tools-dock-trigger {
+    min-height: 32px;
+    padding: 0 9px 0 8px;
+    font-size: 0.64rem;
+    gap: 4px;
+  }
+
+  .map-tool-tray {
+    bottom: 102px;
+  }
+
+  .atlas-main.has-codex .map-tool-tray,
+  .atlas-main.has-detail .map-tool-tray {
+    top: 138px;
+    bottom: auto;
   }
 }
 

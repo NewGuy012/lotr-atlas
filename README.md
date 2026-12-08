@@ -25,12 +25,12 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 ## Features
 
 - 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, animated Beacons of Gondor, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
-- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 21 cities, 16 figures, and 10 major battles with painted artwork plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
+- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 22 realms & landmarks (including **The Argonath / Nen Hithoel**), 16 figures, and 10 major battles with painted artwork plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
 - ⚔️ **War-Table Battles (Free Peoples & Shadow)** — Command all 10 Second and Third Age battles from either side in real time with tactical pause, unit stances, global and targeted abilities, and full force briefings.
 - 🧭 **Unified Era Timelines & Journeys** — Follow 7 classic routes or scrub 3 synchronized era timelines (*The Last Alliance*, *War of the Ring*, and *The King's Peace*) with distinct kindred markers across Middle-earth.
 - 📜 **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
-- 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders (`J`).
-- 🔮 **Lenses, Palantíri & Secrets** — Switch to Moon-Letters or One Ring Wraith-World mode, peer into the 7 Palantíri, solve classic riddles, and uncover hidden map easter eggs.
+- 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders & combos (`J`).
+- 🔮 **Lenses, Wonders, Dividers & Riddles** — Switch between *Moon-Letters*, *One Ring* Wraith-World, *Phial of Galadriel* starlight, and *Rings & Realm-Wards*; summon the *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, and *Great Eagles*; measure leagues with the *Brass Dividers*; solve 5 riddles & hidden doors; and trigger 25 interactive map easter eggs and 12 cross-feature combos.
 
 ## Screenshots
 
@@ -80,7 +80,9 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 | **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the map |
 | **`0`** or **`⌖`** | Reset map view |
 | **`Space`** / **`←`** **`→`** | Play, pause, or step through routes and Chronicle Timelines |
-| **`M`** / **`R`** / **`B`** / **`P`** / **`J`** | Toggle Moon-Letters, One Ring mode, Beacons, Palantíri, or Red Book Journal |
+| **`M`** / **`R`** / **`L`** / **`W`** | Toggle *Moon-Letters*, *One Ring*, *Phial of Galadriel*, or *Rings & Wards* lens |
+| **`B`** / **`P`** / **`S`** / **`O`** / **`H`** / **`D`** / **`E`** | Toggle *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Horns*, *Delvings*, or *Eagles* |
+| **`V`** / **`J`** | Toggle *Brass Dividers* measurement tool or *Red Book Stamp Journal* |
 | **`1–4`** / **`Z`** **`X`** **`C`** / **`A`** / **`Space`** | *(Battle)* Use abilities, switch stances, select all, or pause |
 | **`Esc`** | Close the active modal, drawer, or lens |
 
