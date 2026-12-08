@@ -44,7 +44,6 @@ export function MapEasterEggsLayer({
         </linearGradient>
       </defs>
 
-      {/* Grey Havens White Ship */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.whiteShip.x} ${EASTER_EGG_COORDS.whiteShip.y}) scale(${pinScale})`}
         className={`easter-egg-btn white-ship ${activeEggs.ship ? "is-sailing" : ""}`}
@@ -58,7 +57,6 @@ export function MapEasterEggsLayer({
         </g>
       </g>
 
-      {/* Bag End Old Toby Smoke Rings */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.bagEndSmoke.x} ${EASTER_EGG_COORDS.bagEndSmoke.y}) scale(${pinScale})`}
         className={`easter-egg-btn bag-end-smoke ${activeEggs.smoke ? "is-puffing" : ""}`}
@@ -70,7 +68,6 @@ export function MapEasterEggsLayer({
         <circle cx="-1" cy="-14" r="3.6" fill="none" stroke="#c7d8e0" strokeWidth="0.9" className="smoke-ring ring-3" />
       </g>
 
-      {/* Mount Doom Eruption */}
       <g
         transform={`translate(${mountDoomCoords.x} ${mountDoomCoords.y}) scale(${pinScale})`}
         className={`easter-egg-btn volcano-caldera ${activeEggs.volcano ? "is-erupting" : ""}`}
@@ -88,7 +85,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Misty Mountains Great Eagles */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.eaglesEyrie.x} ${EASTER_EGG_COORDS.eaglesEyrie.y}) scale(${pinScale})`}
         className={`easter-egg-btn eagles-eyrie ${activeEggs.eagles ? "is-soaring" : ""}`}
@@ -101,7 +97,6 @@ export function MapEasterEggsLayer({
         </g>
       </g>
 
-      {/* Minas Morgul Corpselight Beam */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.morgulBeam.x} ${EASTER_EGG_COORDS.morgulBeam.y}) scale(${pinScale})`}
         className={`easter-egg-btn morgul-crystal ${activeEggs.morgul ? "is-beaming" : ""}`}
@@ -123,7 +118,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Lothlorien Mallorn Leaves */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.lothlorienLeaves.x} ${EASTER_EGG_COORDS.lothlorienLeaves.y}) scale(${pinScale})`}
         className={`easter-egg-btn lothlorien-bough ${activeEggs.leaves ? "is-drifting" : ""}`}
@@ -142,7 +136,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Isengard Dam Flood */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.isengardFlood.x} ${EASTER_EGG_COORDS.isengardFlood.y}) scale(${pinScale})`}
         className={`easter-egg-btn isengard-sluice ${activeEggs.flood ? "is-flooding" : ""}`}
@@ -164,7 +157,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Erebor Dragon Smoke */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.ereborSmoke.x} ${EASTER_EGG_COORDS.ereborSmoke.y}) scale(${pinScale})`}
         className={`easter-egg-btn erebor-dragon-gate ${activeEggs.dragon ? "is-smoking" : ""}`}
@@ -182,9 +174,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* ─── New Regional Micro-Animated Easter Eggs ─────────────────────────── */}
-
-      {/* Flood of the Bruinen */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.bruinenFord.x} ${EASTER_EGG_COORDS.bruinenFord.y}) scale(${pinScale})`}
         className={`easter-egg-btn bruinen-ford ${activeEggs.bruinen ? "is-surging" : ""}`}
@@ -200,7 +189,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Barrel-Riders of Forest River */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.barrelRiver.x} ${EASTER_EGG_COORDS.barrelRiver.y}) scale(${pinScale})`}
         className={`easter-egg-btn barrel-riders ${activeEggs.barrels ? "is-bobbing" : ""}`}
@@ -213,7 +201,6 @@ export function MapEasterEggsLayer({
         </g>
       </g>
 
-      {/* Dead Marshes Corpse-Candles */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.deadMarshesLights.x} ${EASTER_EGG_COORDS.deadMarshesLights.y}) scale(${pinScale})`}
         className={`easter-egg-btn marshes-lights ${activeEggs.marshes ? "is-glowing" : ""} ${isMoon ? "is-moon-bright" : ""}`}
@@ -225,7 +212,6 @@ export function MapEasterEggsLayer({
         <circle cx="1" cy="-5" r="1.5" fill="#b4ffdb" fillOpacity={isMoon || activeEggs.marshes ? 0.85 : 0.35} className="marsh-candle c-3" />
       </g>
 
-      {/* Mirrormere (Kheled-zaram) Seven Stars */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.mirrormereStars.x} ${EASTER_EGG_COORDS.mirrormereStars.y}) scale(${pinScale})`}
         className={`easter-egg-btn mirrormere-tarn ${activeEggs.mirrormere ? "is-glimmering" : ""} ${isMoon ? "is-moon-bright" : ""}`}
@@ -242,7 +228,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Glint in the Gladden Fields */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.gladdenGlint.x} ${EASTER_EGG_COORDS.gladdenGlint.y}) scale(${pinScale})`}
         className={`easter-egg-btn gladden-glint ${activeEggs.gladden ? "is-glinting" : ""}`}
@@ -253,7 +238,6 @@ export function MapEasterEggsLayer({
         {activeEggs.gladden && <circle r="10" fill="none" stroke="#ffe580" strokeWidth="1.4" className="pin-pulse-ring" />}
       </g>
 
-      {/* Old Forest / Tom Bombadil Willow */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.bombadilWillow.x} ${EASTER_EGG_COORDS.bombadilWillow.y}) scale(${pinScale})`}
         className={`easter-egg-btn bombadil-glade ${activeEggs.bombadil ? "is-singing" : ""}`}
@@ -269,7 +253,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Falls of Rauros Boromir Boat */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.raurosBoat.x} ${EASTER_EGG_COORDS.raurosBoat.y}) scale(${pinScale})`}
         className={`easter-egg-btn rauros-boat ${activeEggs.rauros ? "is-drifting" : ""}`}
@@ -282,7 +265,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Black Arrow of Bard */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.blackArrow.x} ${EASTER_EGG_COORDS.blackArrow.y}) scale(${pinScale})`}
         className={`easter-egg-btn black-arrow-egg ${activeEggs.blackArrow ? "is-firing" : ""}`}
@@ -295,7 +277,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* White Tree of Gondor Blossoms */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.whiteTree.x} ${EASTER_EGG_COORDS.whiteTree.y}) scale(${pinScale})`}
         className={`easter-egg-btn white-tree-egg ${activeEggs.whiteTree ? "is-blooming" : ""}`}
@@ -312,7 +293,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Northern Lights of Forochel */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.forochelAurora.x} ${EASTER_EGG_COORDS.forochelAurora.y}) scale(${pinScale})`}
         className={`easter-egg-btn forochel-aurora ${activeEggs.aurora ? "is-shimmering" : ""}`}
@@ -325,7 +305,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Woses Watch-Drums in Druadan Forest */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.wosesDrums.x} ${EASTER_EGG_COORDS.wosesDrums.y}) scale(${pinScale})`}
         className={`easter-egg-btn woses-drums ${activeEggs.woses ? "is-beating" : ""}`}
@@ -338,7 +317,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Watcher in the Water outside Moria */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.moriaWatcher.x} ${EASTER_EGG_COORDS.moriaWatcher.y}) scale(${pinScale})`}
         className={`easter-egg-btn moria-watcher ${activeEggs.watcher ? "is-stirring" : ""}`}
@@ -351,7 +329,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Crebain from Dunland */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.dunlandCrebain.x} ${EASTER_EGG_COORDS.dunlandCrebain.y}) scale(${pinScale})`}
         className={`easter-egg-btn dunland-crebain ${activeEggs.crebain ? "is-wheeling" : ""}`}
@@ -363,7 +340,6 @@ export function MapEasterEggsLayer({
         </g>
       </g>
 
-      {/* Weathertop Second Breakfast Campfire */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.weathertopCampfire.x} ${EASTER_EGG_COORDS.weathertopCampfire.y}) scale(${pinScale})`}
         className={`easter-egg-btn weathertop-campfire ${activeEggs.secondBreakfast ? "is-lit" : ""}`}
@@ -376,7 +352,6 @@ export function MapEasterEggsLayer({
         )}
       </g>
 
-      {/* Ithilien PO-TA-TOES Stew */}
       <g
         transform={`translate(${EASTER_EGG_COORDS.ithilienStew.x} ${EASTER_EGG_COORDS.ithilienStew.y}) scale(${pinScale})`}
         className={`easter-egg-btn ithilien-stew ${activeEggs.potatoes ? "is-simmering" : ""}`}
@@ -390,8 +365,6 @@ export function MapEasterEggsLayer({
           </text>
         )}
       </g>
-
-      {/* ─── 5 Map-Anchored Riddles & Hidden Doors ───────────────────────────── */}
 
       <g
         transform={`translate(${SECRET_PUZZLE_COORDS.doorsOfDurin.x} ${SECRET_PUZZLE_COORDS.doorsOfDurin.y}) scale(${pinScale})`}

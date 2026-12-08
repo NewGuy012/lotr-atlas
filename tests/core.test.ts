@@ -13,18 +13,14 @@ import {
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
-import { MapEasterEggsLayer } from "../src/client/components/MapEasterEggsLayer.tsx";
 import { MapToolTray } from "../src/client/components/MapToolTray.tsx";
-import { MapWondersLayer } from "../src/client/components/MapWondersLayer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.tsx";
-import { PhialWorldLayer } from "../src/client/components/PhialWorldLayer.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
-import { RingsOfPowerLayer } from "../src/client/components/RingsOfPowerLayer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
@@ -55,6 +51,7 @@ import {
   AMON_HEN_COORDS,
   DELVING_BY_ID,
   DWARVEN_DELVINGS,
+  EASTER_EGG_SPECS,
   EREGION_FORGE_COORDS,
   GREAT_HORNS,
   HISTORIC_EAGLE_ARCS,
@@ -114,7 +111,7 @@ import {
   ROAD_PATHS,
   WETLAND_CLUSTERS,
 } from "../src/client/data/topography.ts";
-import type { Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
+import type { EasterEggId, Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battleRenderer.ts";
 import {
   BATTLE_PLAYBACK_PACE,
@@ -147,7 +144,14 @@ import {
 import { isWithinOneEdit, normalizeSearchText, searchCodexEntries } from "../src/client/lib/codexSearch.ts";
 import { measureDividerPath } from "../src/client/lib/dividers.ts";
 import { buildEagleArc, doesFlightEnterMordor, sampleEagleFlight } from "../src/client/lib/eagleRelay.ts";
-import { addUniqueId, createEmptyJournalProgress, evaluateRedBookStamps, getNewlyEarnedStamps, sanitizeJournalProgress } from "../src/client/lib/journal.ts";
+import {
+  addUniqueId,
+  createEmptyJournalProgress,
+  evaluateRedBookStamps,
+  getNewlyEarnedStamps,
+  loadJournalProgress,
+  sanitizeJournalProgress,
+} from "../src/client/lib/journal.ts";
 import { MAP_COMBOS, matchSearchMeme } from "../src/client/lib/mapCombos.ts";
 import { createInitialPhialCreatures, getIlluminatedShrines, stepPhialCreatures } from "../src/client/lib/phialLantern.ts";
 import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
@@ -284,28 +288,19 @@ describe("Third Age lore integrity", () => {
     expect(DETAIL_LABELS.some((l) => l.text === "Parth Galen")).toBe(true);
     expect(DETAIL_LABELS.some((l) => l.text === "Amon Lhaw")).toBe(true);
 
-    expect(Object.keys(LOCATION_ILLUSTRATIONS).length).toBe(LOCATIONS.length);
-    for (const loc of LOCATIONS) {
-      const plate = getEntityIllustration("location", loc.id);
-      expect(plate).toEqual(LOCATION_ILLUSTRATIONS[loc.id]);
-      expect(plate?.src.length).toBeGreaterThan(0);
-      expect(plate?.alt.length).toBeGreaterThan(10);
-      expect(plate?.caption.length).toBeGreaterThan(10);
-    }
-    expect(Object.keys(CHARACTER_ILLUSTRATIONS).length).toBe(CHARACTERS.length);
-    for (const char of CHARACTERS) {
-      const plate = getEntityIllustration("character", char.id);
-      expect(plate).toEqual(CHARACTER_ILLUSTRATIONS[char.id]);
-      expect(plate?.src.length).toBeGreaterThan(0);
-      expect(plate?.alt.length).toBeGreaterThan(10);
-      expect(plate?.caption.length).toBeGreaterThan(10);
-    }
-    expect(Object.keys(BATTLE_ILLUSTRATIONS).length).toBe(BATTLES.length);
-    for (const battle of BATTLES) {
-      const plate = getEntityIllustration("battle", battle.id);
-      expect(plate?.src.length).toBeGreaterThan(0);
-      expect(plate?.alt.length).toBeGreaterThan(10);
-      expect(plate?.caption.length).toBeGreaterThan(10);
+    for (const [kind, items, table] of [
+      ["location", LOCATIONS, LOCATION_ILLUSTRATIONS],
+      ["character", CHARACTERS, CHARACTER_ILLUSTRATIONS],
+      ["battle", BATTLES, BATTLE_ILLUSTRATIONS],
+    ] as const) {
+      expect(Object.keys(table).length).toBe(items.length);
+      for (const item of items) {
+        const plate = getEntityIllustration(kind, item.id);
+        expect(plate).toEqual(table[item.id]);
+        expect(plate?.src.length).toBeGreaterThan(0);
+        expect(plate?.alt.length).toBeGreaterThan(10);
+        expect(plate?.caption.length).toBeGreaterThan(10);
+      }
     }
   });
 });
@@ -371,6 +366,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
       "default-src 'none'",
       "script-src 'self'",
       "img-src 'self'",
+      "connect-src 'none'",
       "base-uri 'none'",
       "frame-ancestors 'none'",
       "upgrade-insecure-requests",
@@ -384,6 +380,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     expect(SECURITY_HEADERS["X-Frame-Options"]).toBe("DENY");
     expect(SECURITY_HEADERS["X-Content-Type-Options"]).toBe("nosniff");
     expect(SECURITY_HEADERS["X-Permitted-Cross-Domain-Policies"]).toBe("none");
+    expect(SECURITY_HEADERS["Referrer-Policy"]).toBe("no-referrer");
     expect(SECURITY_HEADERS["Cross-Origin-Opener-Policy"]).toBe("same-origin");
     expect(SECURITY_HEADERS["Cross-Origin-Resource-Policy"]).toBe("same-origin");
     expect(SECURITY_HEADERS["Strict-Transport-Security"]).toContain("max-age=31536000");
@@ -415,6 +412,12 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     expect(await failRes.text()).toBe("Internal Server Error");
     expect(failRes.headers.get("X-Frame-Options")).toBe("DENY");
     expect(failRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const notModifiedRes = await worker.fetch(new Request("https://example.com/", { method: "GET" }), {
+      ASSETS: { fetch: () => Promise.resolve(new Response(null, { status: 304 })) },
+    });
+    expect(notModifiedRes.status).toBe(304);
+    expect(notModifiedRes.headers.get("Referrer-Policy")).toBe("no-referrer");
   });
 
   test("parseHashSelection validates strictly and enforces length cap", () => {
@@ -627,62 +630,6 @@ describe("UI render integrity", () => {
     }
 
     expectCleanMarkup(
-      createElement(
-        "svg",
-        null,
-        createElement(PhialWorldLayer, { lanternTarget: { x: 842, y: 446 }, pinScale: 1 }),
-        createElement(RingsOfPowerLayer, { pinScale: 1, selectedRingId: "vilya" }),
-        createElement(MapWondersLayer, {
-          pinScale: 1,
-          cursorMapPt: { x: 1018, y: 748 },
-          isRingMode: false,
-          showSeatOfSeeing: true,
-          oathbreakersStage: 6,
-          showHorns: true,
-          activeHornBurst: { id: "horn-gondor", nonce: 1 },
-          showDelvings: true,
-          selectedDelvingId: "khazad-dum",
-          showEagles: true,
-          activeEagleFlight: { arc: HISTORIC_EAGLE_ARCS[0]!, nonce: 1, blocked: false },
-          customEagleOrigin: { x: 725, y: 332 },
-          dividersActive: true,
-          dividerWaypoints: [{ x: 432, y: 344 }, { x: 725, y: 332 }],
-          shouldIgnoreClick: () => false,
-          onSoundHorn: noop,
-          onSelectDelving: noop,
-          onLaunchEagleArc: noop,
-          onTriggerOathbreakers: noop,
-        }),
-        createElement(MapEasterEggsLayer, {
-          pinScale: 1,
-          isMoon: true,
-          isPhial: true,
-          mountDoomCoords: { x: 1185, y: 736 },
-          activeEggs: {
-            ship: true, volcano: true, compass: true, smoke: true, eagles: true, morgul: true,
-            leaves: true, flood: true, dragon: true, bruinen: true, barrels: true, marshes: true,
-            mirrormere: true, gladden: true, bombadil: true, rauros: true, blackArrow: true,
-            whiteTree: true, aurora: true, woses: true, watcher: true, crebain: true,
-            secondBreakfast: true, potatoes: true, scaleBar: true,
-          },
-          solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin", "erebor-keyhole"]),
-          shouldIgnoreClick: () => false,
-          onTriggerEgg: noop,
-          onOpenRiddle: noop,
-        }),
-      ),
-      "phial-world-layer",
-      "rings-wards-layer",
-      "seat-of-seeing-layer",
-      "oathbreakers-layer",
-      "great-horns-layer",
-      "dwarven-delvings-layer",
-      "eagle-relay-layer",
-      "brass-dividers-layer",
-      "PO-TA-TOES!",
-    );
-
-    expectCleanMarkup(
       createElement(MapToolTray, {
         dividersActive: true,
         dividerWaypoints: [{ x: 432, y: 344 }, { x: 1185, y: 736 }],
@@ -878,13 +825,9 @@ describe("UI render integrity", () => {
       handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },
     };
 
-    const allEggs = {
-      ship: true, volcano: true, compass: true, smoke: true, eagles: true,
-      morgul: true, leaves: true, flood: true, dragon: true,
-      oliphant: true, entmoot: true, secondBreakfast: true, blackArrow: true,
-      whiteTree: true, bruinen: true, barrows: true, barrelRiders: true,
-      marshes: true, crebain: true, forochel: true, bombadil: true, prancingPony: true,
-    };
+    const allEggs = Object.fromEntries(
+      (Object.keys(EASTER_EGG_SPECS) as EasterEggId[]).map((id) => [id, true]),
+    ) as Partial<Record<EasterEggId, boolean>>;
     const allSolved = new Set<RiddlePuzzleId>([
       "doors-of-durin",
       "riddles-in-the-dark",
@@ -904,7 +847,18 @@ describe("UI render integrity", () => {
           showSeatOfSeeing: true, oathbreakersStage: 4, showHorns: true, showDelvings: true,
           showEagles: true, dividersActive: true, dividerWaypoints: [{ x: 432, y: 344 }, { x: 725, y: 332 }],
         }),
-        "Minas Tirith", "Argonath", "battle-tactics-layer", "palantir-network-layer", "map-wonders-layer",
+        "Minas Tirith",
+        "Argonath",
+        "battle-tactics-layer",
+        "palantir-network-layer",
+        "map-wonders-layer",
+        "seat-of-seeing-layer",
+        "oathbreakers-layer",
+        "great-horns-layer",
+        "dwarven-delvings-layer",
+        "eagle-relay-layer",
+        "brass-dividers-layer",
+        "PO-TA-TOES!",
       );
       if (lens === "ring") expect(mapHtml).toContain("wraith-world-layer");
       if (lens === "phial") expect(mapHtml).toContain("phial-world-layer");
@@ -1091,6 +1045,22 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     });
     expect(oversized.visitedLocations).toEqual([]);
 
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    try {
+      const hugePayload = JSON.stringify({ visitedLocations: Array.from({ length: 4000 }, () => "hobbiton") });
+      (globalThis as { window: unknown }).window = {
+        localStorage: {
+          getItem: (k: string) => (k === "lotr-atlas-red-book-v1" ? hugePayload : null),
+          setItem: () => {},
+          removeItem: () => {},
+        },
+      };
+      expect(loadJournalProgress()).toEqual(createEmptyJournalProgress());
+    } finally {
+      if (prevWindow === undefined) delete (globalThis as { window?: unknown }).window;
+      else (globalThis as { window: unknown }).window = prevWindow;
+    }
+
     const sanitized = sanitizeJournalProgress({
       visitedLocations: ["hobbiton", "hobbiton", "invalid-place", 42],
       followedRoutes: ["route-last-alliance", "evil-route"],
@@ -1194,7 +1164,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     }
   });
 
-  test("Beacons of Gondor sequence toggles off mid-sequence, while blazing, and handles total <= 1", () => {
+  test("Stepped sequence controller triggers, restarts cleanly, toggles off, holds, and handles total <= 1", () => {
     let nextTimerId = 1;
     const intervals = new Map<number, () => void>();
     const timeouts = new Map<number, () => void>();
@@ -1233,7 +1203,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       );
 
     const controller = makeController(7);
-    expect(controller.toggle()).toBe(true);
+    expect(controller.trigger()).toBe(true);
     expect(litCount).toBe(1);
     expect(starts).toBe(1);
 
@@ -1241,6 +1211,10 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     tick1();
     tick1();
     expect(litCount).toBe(3);
+
+    expect(controller.trigger()).toBe(true);
+    expect(litCount).toBe(1);
+    expect(intervals.size).toBe(1);
 
     expect(controller.toggle()).toBe(false);
     expect(litCount).toBe(0);
@@ -1272,7 +1246,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(makeController(0).toggle()).toBe(false);
   });
 
-  test("Brass Dividers, Phial Lantern, Seat of Seeing, Eagles, Oathbreakers, Sanctuaries, Riddles & Combos work cleanly", () => {
+  test("Brass Dividers, Phial Lantern, Seat of Seeing, Eagles, Sanctuaries, Riddles & Combos work cleanly", () => {
     // Brass Dividers
     const scale100 = measureDividerPath([
       { x: 400, y: 400 },
@@ -1343,48 +1317,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     const midWing = sampleEagleFlight(mordorArc, 0.5);
     expectInBounds(midWing.lead);
 
-    // Oathbreakers controller
-    let oathStage = 0;
-    let oathComplete = 0;
-    let nextTimerId = 1;
-    const intervals = new Map<number, () => void>();
-    const timeouts = new Map<number, () => void>();
-    const oathTimers = {
-      setIntervalFn: (fn: () => void) => {
-        const id = nextTimerId++;
-        intervals.set(id, fn);
-        return id;
-      },
-      clearIntervalFn: (id: number) => { intervals.delete(id); },
-      setTimeoutFn: (fn: () => void) => {
-        const id = nextTimerId++;
-        timeouts.set(id, fn);
-        return id;
-      },
-      clearTimeoutFn: (id: number) => { timeouts.delete(id); },
-    };
-    const oathCtrl = createSteppedSequenceController(
-      () => ({
-        setStep: (s) => { oathStage = s; },
-        onComplete: () => { oathComplete += 1; },
-      }),
-      { total: 6, stepMs: 580, holdMs: 5800, timers: oathTimers },
-    );
-    expect(oathCtrl.trigger()).toBe(true);
-    expect(oathStage).toBe(1);
-    const oathTick = Array.from(intervals.values())[0]!;
-    for (let i = 0; i < 5; i++) oathTick();
-    expect(oathStage).toBe(6);
-    expect(oathComplete).toBe(1);
-    expect(oathCtrl.toggle()).toBe(false);
-    expect(oathStage).toBe(0);
-
-    // New riddles & search memes
     expect(checkEreborKeyholeAnswer("Durin's Day").solved).toBe(true);
     expect(checkEreborKeyholeAnswer("smaug").solved).toBe(false);
     expect(checkDimholtAnswer("Heir of Isildur").solved).toBe(true);
     expect(checkDimholtAnswer("Andúril").solved).toBe(true);
     expect(checkCirithUngolAnswer("A Elbereth Gilthoniel!").solved).toBe(true);
+    expect(checkCirithUngolAnswer("Phial of Starlight").solved).toBe(true);
     expect(checkCirithUngolAnswer("sword").solved).toBe(false);
 
     expect(MAP_COMBOS.length).toBe(12);

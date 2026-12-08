@@ -299,7 +299,6 @@ export function AtlasToolsDock({
       role="region"
       aria-label="Cartographic lenses, wonders, tools, and riddles"
     >
-      {/* 1. Lenses Dropdown */}
       <div className="tools-group is-align-left">
         <button
           ref={(el) => { triggerRefs.current.lenses = el; }}
@@ -362,7 +361,6 @@ export function AtlasToolsDock({
         )}
       </div>
 
-      {/* 2. Wonders Dropdown */}
       <div className="tools-group">
         <button
           ref={(el) => { triggerRefs.current.wonders = el; }}
@@ -436,7 +434,6 @@ export function AtlasToolsDock({
         )}
       </div>
 
-      {/* 3. Brass Dividers Direct Toggle */}
       <button
         type="button"
         className={`tools-dock-trigger is-dividers ${dividersActive ? "is-active" : ""}`}
@@ -454,7 +451,6 @@ export function AtlasToolsDock({
         <span className="tools-trigger-label">Dividers</span>
       </button>
 
-      {/* 4. Riddles & Hidden Doors Dropdown */}
       <div className="tools-group is-align-right">
         <button
           ref={(el) => { triggerRefs.current.riddles = el; }}

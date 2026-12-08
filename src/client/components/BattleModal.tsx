@@ -323,7 +323,6 @@ export function BattleModal({
 
   useModalEscape(open, handleModalEscape, closeBtnRef);
 
-  // Reset simulation cleanly when switching scenario, command side, or reopening
   useEffect(() => {
     if (!open) {
       initializedKeyRef.current = null;
@@ -517,7 +516,6 @@ export function BattleModal({
       }
     }
 
-    // Right-click orders move, focus-fire, or assault objective immediately
     if (e.button === 2) {
       e.preventDefault();
       if (!tryAttackAtPoint(state, pt, scenario, 14)) {
@@ -613,7 +611,6 @@ export function BattleModal({
       return;
     }
 
-    // Tap / Click interaction
     const friendly = findCompanyAtPoint(state, pt, state.playerSide, 12);
     if (friendly) {
       selectCompaniesAtPoint(state, pt, e.shiftKey);
