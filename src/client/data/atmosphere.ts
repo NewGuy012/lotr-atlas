@@ -103,7 +103,15 @@ interface AmbientDriftEllipsoid {
   rx: number;
   ry: number;
   rotate?: number;
-  kind: "ash-plume" | "mountain-wisp" | "mirkwood-haze" | "rauros-spray";
+  kind:
+    | "ash-plume"
+    | "mountain-wisp"
+    | "mirkwood-haze"
+    | "rauros-spray"
+    | "shadow-wisp"
+    | "barrow-fog"
+    | "frost-drift"
+    | "desert-haze";
   phase: 0 | 1 | 2;
 }
 
@@ -112,7 +120,21 @@ interface AmbientMotePoint {
   x: number;
   y: number;
   r: number;
-  kind: "doom-ember" | "orthanc-smoke" | "lorien-mote";
+  kind:
+    | "doom-ember"
+    | "orthanc-smoke"
+    | "lorien-mote"
+    | "barad-ember"
+    | "rivendell-mist"
+    | "frost-glint"
+    | "laketown-lantern";
+  phase: 0 | 1 | 2 | 3;
+}
+
+interface AmbientSeaGlint {
+  id: string;
+  x: number;
+  y: number;
   phase: 0 | 1 | 2 | 3;
 }
 
@@ -122,6 +144,10 @@ export const AMBIENT_DRIFT_LAYERS: readonly AmbientDriftEllipsoid[] = [
   { id: "hithaeglir-wisp-caradhras", x: 774, y: 404, rx: 28, ry: 9, rotate: 4, kind: "mountain-wisp", phase: 1 },
   { id: "mirkwood-haze", x: 992, y: 432, rx: 46, ry: 22, rotate: -8, kind: "mirkwood-haze", phase: 2 },
   { id: "rauros-mist", x: 960, y: 637, rx: 6.5, ry: 3.6, kind: "rauros-spray", phase: 0 },
+  { id: "dol-guldur-wisp", x: 985, y: 458, rx: 26, ry: 12, rotate: -12, kind: "shadow-wisp", phase: 1 },
+  { id: "barrow-downs-fog", x: 522, y: 388, rx: 34, ry: 13, rotate: 6, kind: "barrow-fog", phase: 2 },
+  { id: "forodwaith-frost-drift", x: 420, y: 76, rx: 48, ry: 12, rotate: -4, kind: "frost-drift", phase: 0 },
+  { id: "harad-heat-haze", x: 1185, y: 978, rx: 52, ry: 16, rotate: 4, kind: "desert-haze", phase: 1 },
 ];
 
 export const AMBIENT_REGIONAL_MOTES: readonly AmbientMotePoint[] = [
@@ -136,4 +162,22 @@ export const AMBIENT_REGIONAL_MOTES: readonly AmbientMotePoint[] = [
   { id: "lorien-mote-2", x: 846, y: 434, r: 1.3, kind: "lorien-mote", phase: 1 },
   { id: "lorien-mote-3", x: 854, y: 448, r: 1.6, kind: "lorien-mote", phase: 2 },
   { id: "lorien-mote-4", x: 836, y: 454, r: 1.3, kind: "lorien-mote", phase: 3 },
+  { id: "barad-dur-ember-1", x: 1236, y: 707, r: 1.4, kind: "barad-ember", phase: 0 },
+  { id: "barad-dur-ember-2", x: 1233, y: 711, r: 1.2, kind: "barad-ember", phase: 2 },
+  { id: "rivendell-mist-1", x: 716, y: 326, r: 1.4, kind: "rivendell-mist", phase: 0 },
+  { id: "rivendell-mist-2", x: 731, y: 323, r: 1.2, kind: "rivendell-mist", phase: 1 },
+  { id: "rivendell-mist-3", x: 721, y: 338, r: 1.3, kind: "rivendell-mist", phase: 3 },
+  { id: "frost-glint-1", x: 360, y: 74, r: 1.4, kind: "frost-glint", phase: 0 },
+  { id: "frost-glint-2", x: 472, y: 68, r: 1.2, kind: "frost-glint", phase: 2 },
+  { id: "frost-glint-3", x: 510, y: 96, r: 1.5, kind: "frost-glint", phase: 3 },
+  { id: "laketown-lantern-1", x: 1189, y: 250, r: 1.2, kind: "laketown-lantern", phase: 0 },
+  { id: "laketown-lantern-2", x: 1196, y: 255, r: 1.1, kind: "laketown-lantern", phase: 2 },
+];
+
+export const AMBIENT_SEA_GLINTS: readonly AmbientSeaGlint[] = [
+  { id: "belegaer-north", x: 96, y: 310, phase: 0 },
+  { id: "belegaer-mid", x: 148, y: 435, phase: 1 },
+  { id: "belegaer-west", x: 215, y: 585, phase: 2 },
+  { id: "belegaer-south", x: 320, y: 745, phase: 3 },
+  { id: "belfalas-glint", x: 635, y: 892, phase: 1 },
 ];

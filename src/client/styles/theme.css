@@ -2555,6 +2555,24 @@ body.is-resizing-drawer .atlas-toast {
   animation: riverCurrentFlow 7.8s linear infinite;
 }
 
+.map-stage.has-ambient-fx .river-current.is-tributary-silver,
+.map-stage.has-ambient-fx .river-current.is-tributary-morgul {
+  opacity: 0.28;
+  animation-duration: 11.4s;
+}
+
+.argonath-foam {
+  opacity: 0;
+}
+
+.map-stage.has-ambient-fx .argonath-foam {
+  animation: waterRippleBreath 3.4s ease-in-out infinite;
+}
+
+.map-stage.has-ambient-fx .argonath-foam.foam-2 {
+  animation-delay: -1.7s;
+}
+
 .map-stage.has-ambient-fx .river-phase-0 {
   animation-duration: 7.4s;
 }
@@ -2681,6 +2699,87 @@ body.is-resizing-drawer .atlas-toast {
 .ambient-mote.is-lorien-mote.phase-1 { animation-duration: 6.6s; animation-delay: -1.5s; }
 .ambient-mote.is-lorien-mote.phase-2 { animation-duration: 7.4s; animation-delay: -3.2s; }
 .ambient-mote.is-lorien-mote.phase-3 { animation-duration: 6.2s; animation-delay: -4.6s; }
+
+@keyframes rareSparkGlint {
+  0%, 74%, 100% { opacity: 0; transform: scale(0.75); }
+  84% { opacity: 0.92; transform: scale(1.15); }
+  92% { opacity: 0.45; transform: scale(0.95); }
+}
+
+@keyframes seaWaveGlint {
+  0%, 66%, 100% { opacity: 0; transform: translateX(-2px); }
+  80% { opacity: 0.48; transform: translateX(1px); }
+  90% { opacity: 0.18; transform: translateX(3px); }
+}
+
+.ambient-drift.is-shadow-wisp {
+  fill: #322436;
+  opacity: 0.15;
+  animation: hazeDrift 17s ease-in-out -3.1s infinite;
+}
+
+.ambient-drift.is-barrow-fog {
+  fill: #cdd6cc;
+  opacity: 0.14;
+  animation: cloudWispDrift 18s ease-in-out -5.4s infinite;
+}
+
+.ambient-drift.is-frost-drift {
+  fill: #e8f1f8;
+  opacity: 0.16;
+  animation: cloudWispDrift 21s ease-in-out -2.8s infinite;
+}
+
+.ambient-drift.is-desert-haze {
+  fill: #f0cf84;
+  opacity: 0.12;
+  animation: hazeDrift 22s ease-in-out -6.2s infinite;
+}
+
+.ambient-mote.is-barad-ember {
+  fill: #ff5124;
+  opacity: 0.52;
+  animation: doomEmberRise 5.3s ease-out infinite;
+}
+
+.ambient-mote.is-barad-ember.phase-2 { animation-duration: 6.1s; animation-delay: -2.4s; }
+
+.ambient-mote.is-rivendell-mist {
+  fill: #d6ecff;
+  opacity: 0.42;
+  animation: lorienMoteFloat 6.7s ease-in-out infinite;
+}
+
+.ambient-mote.is-rivendell-mist.phase-1 { animation-duration: 7.3s; animation-delay: -2.1s; }
+.ambient-mote.is-rivendell-mist.phase-3 { animation-duration: 6.1s; animation-delay: -4.4s; }
+
+.ambient-mote.is-frost-glint {
+  fill: #f2f9ff;
+  opacity: 0;
+  animation: rareSparkGlint 10.6s ease-in-out infinite;
+}
+
+.ambient-mote.is-frost-glint.phase-2 { animation-duration: 12.2s; animation-delay: -4.1s; }
+.ambient-mote.is-frost-glint.phase-3 { animation-duration: 9.8s; animation-delay: -7.2s; }
+
+.ambient-mote.is-laketown-lantern {
+  fill: #ffd87a;
+  opacity: 0.55;
+  animation: beaconTwinkle 3.3s ease-in-out infinite;
+}
+
+.ambient-mote.is-laketown-lantern.phase-2 { animation-duration: 4.1s; animation-delay: -1.6s; }
+
+.ambient-sea-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: seaWaveGlint 11.4s ease-in-out infinite;
+}
+
+.ambient-sea-glint.phase-1 { animation-duration: 12.8s; animation-delay: -3.2s; }
+.ambient-sea-glint.phase-2 { animation-duration: 10.3s; animation-delay: -6.4s; }
+.ambient-sea-glint.phase-3 { animation-duration: 13.7s; animation-delay: -9.1s; }
 
 /* ─── Header Tools Dock ─────────────────────────────────────────────────────── */
 
@@ -3623,6 +3722,17 @@ body.is-resizing-drawer .atlas-toast {
   transform-box: fill-box;
   transform-origin: center;
   animation: compassSpin 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.compass-ruby-glint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-stage.has-ambient-fx .compass-rose:not(.is-spinning) .compass-ruby-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rareSparkGlint 14.8s ease-in-out -3.5s infinite;
 }
 
 @keyframes volcanoTremor {
@@ -8366,7 +8476,10 @@ body.is-resizing-drawer .atlas-toast {
   .map-stage.has-ambient-fx .river-current,
   .map-stage.has-ambient-fx .gladden-star-spark,
   .map-stage.has-ambient-fx .campfire-idle-glow,
-  .map-stage.has-ambient-fx .ambient-mote {
+  .map-stage.has-ambient-fx .ambient-mote,
+  .map-stage.has-ambient-fx .ambient-sea-glint,
+  .map-stage.has-ambient-fx .argonath-foam,
+  .map-stage.has-ambient-fx .compass-ruby-glint {
     opacity: 0;
   }
 }

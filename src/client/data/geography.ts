@@ -74,7 +74,7 @@ export const INLAND_LAKES = [
   {
     name: "Long Lake",
     path: "M 1184 240 C 1196 236, 1205 250, 1198 266 C 1189 274, 1179 262, 1184 240 Z",
-    ripplePath: "",
+    ripplePath: "M 1187 245 C 1194 243, 1200 251, 1195 261 C 1190 266, 1184 259, 1187 245 Z",
   },
   {
     name: "Sea of Rhûn",
@@ -93,6 +93,7 @@ interface RiverPath {
   path: string;
   width: number;
   tributary?: boolean;
+  ambientCurrent?: "silver" | "morgul";
 }
 
 export const RIVER_PATHS: RiverPath[] = [
@@ -129,6 +130,7 @@ export const RIVER_PATHS: RiverPath[] = [
     name: "Celebrant & Nimrodel",
     width: 1.4,
     tributary: true,
+    ambientCurrent: "silver",
     path: "M 792 426 C 816 434, 836 444, 870 456 M 816 458 C 832 454, 844 450, 854 450",
   },
   {
@@ -253,6 +255,7 @@ export const RIVER_PATHS: RiverPath[] = [
     name: "Morgulduin",
     width: 1.15,
     tributary: true,
+    ambientCurrent: "morgul",
     path: "M 1094 752 C 1078 752, 1062 752, 1048 752",
   },
   {

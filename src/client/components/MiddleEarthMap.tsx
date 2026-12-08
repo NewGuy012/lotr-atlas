@@ -31,6 +31,7 @@ import {
 import {
   AMBIENT_DRIFT_LAYERS,
   AMBIENT_REGIONAL_MOTES,
+  AMBIENT_SEA_GLINTS,
   ATMOSPHERE_MOTES,
 } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
@@ -381,13 +382,21 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
               strokeWidth={river.width}
               strokeOpacity={river.tributary ? 0.72 : 0.88}
             />
-            {!river.tributary && (
+            {(!river.tributary || river.ambientCurrent) && (
               <path
                 d={river.path}
-                stroke={isRing ? "#dcd7e4" : "#eef6f2"}
-                strokeWidth={Math.max(0.8, river.width * 0.42)}
+                stroke={
+                  isRing
+                    ? "#dcd7e4"
+                    : river.ambientCurrent === "morgul"
+                      ? "#a8f0c3"
+                      : "#eef6f2"
+                }
+                strokeWidth={Math.max(0.75, river.width * 0.42)}
                 strokeDasharray="5 27"
-                className={`river-current river-phase-${idx % 4}`}
+                className={`river-current river-phase-${idx % 4}${
+                  river.ambientCurrent ? ` is-tributary-${river.ambientCurrent}` : ""
+                }`}
               />
             )}
           </g>
@@ -1331,6 +1340,17 @@ export function MiddleEarthMap({
                       cy={mote.y}
                       r={mote.r}
                       className={`ambient-mote is-${mote.kind} phase-${mote.phase}`}
+                    />
+                  ))}
+                  {AMBIENT_SEA_GLINTS.map((glint) => (
+                    <path
+                      key={glint.id}
+                      d={`M ${glint.x - 9} ${glint.y} Q ${glint.x - 3} ${glint.y - 2.4} ${glint.x + 2} ${glint.y} T ${glint.x + 11} ${glint.y}`}
+                      fill="none"
+                      stroke="#eef6f2"
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                      className={`ambient-sea-glint phase-${glint.phase}`}
                     />
                   ))}
                 </g>

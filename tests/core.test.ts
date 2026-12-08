@@ -28,6 +28,7 @@ import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
 import {
   AMBIENT_DRIFT_LAYERS,
   AMBIENT_REGIONAL_MOTES,
+  AMBIENT_SEA_GLINTS,
   ATMOSPHERE_MOTES,
   ATMOSPHERE_PRESETS,
 } from "../src/client/data/atmosphere.ts";
@@ -1029,6 +1030,8 @@ describe("UI render integrity", () => {
     for (const mote of ATMOSPHERE_MOTES) expectInBounds(mote);
     for (const drift of AMBIENT_DRIFT_LAYERS) expectInBounds(drift);
     for (const mote of AMBIENT_REGIONAL_MOTES) expectInBounds(mote);
+    for (const glint of AMBIENT_SEA_GLINTS) expectInBounds(glint);
+    for (const lake of INLAND_LAKES) expect(lake.ripplePath.length).toBeGreaterThan(0);
 
     const { ambientFx: _omitAmbient, ...mapDefaultAmbientProps } = mapBaseProps;
     const defaultLivingHtml = expectCleanMarkup(
@@ -1037,6 +1040,7 @@ describe("UI render integrity", () => {
       "ambient-life-layer",
       "ambient-drift",
       "ambient-mote",
+      "ambient-sea-glint",
       "coast-ripple",
       "lake-ripple",
       "river-current",
@@ -1045,8 +1049,15 @@ describe("UI render integrity", () => {
       "gladden-star-spark",
       "aurora-idle-arc",
       "campfire-flame",
+      "compass-ruby-glint",
       "map-camera-layer",
       "map-paper-grain",
+    );
+    expectCleanMarkup(
+      createElement(MiddleEarthMap, { ...mapDefaultAmbientProps, showTopography: true }),
+      "argonath-foam",
+      "is-tributary-silver",
+      "is-tributary-morgul",
     );
     expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
     expect(defaultLivingHtml).not.toContain("watercolor-wash");
