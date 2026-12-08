@@ -9,7 +9,7 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "check": "bun run lint && bun run typecheck && bun test && bun run build",
-    "deploy": "bun run build && bunx wrangler@4.171.0 deploy"
+    "deploy": "bun run build && bunx wrangler@4.171.1 deploy"
   },
   "dependencies": {
     "react": "^19.3.1",

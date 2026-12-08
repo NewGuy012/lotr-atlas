@@ -1,4 +1,5 @@
 import { clamp } from "./camera.ts";
+import { readStorageRaw, writeStorageRaw } from "./storage.ts";
 
 export type DrawerSide = "left" | "right";
 
@@ -77,26 +78,10 @@ export function sanitizeStoredDrawerWidth(raw: string | null): number | null {
   return Math.round(parsed);
 }
 
-/** Safely load a persisted drawer width preference from localStorage. */
 export function loadStoredDrawerWidth(key: string): number | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return sanitizeStoredDrawerWidth(window.localStorage.getItem(key));
-  } catch {
-    return null;
-  }
+  return sanitizeStoredDrawerWidth(readStorageRaw(key));
 }
 
-/** Safely persist or clear a drawer width preference in localStorage. */
 export function saveStoredDrawerWidth(key: string, width: number | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (width === null) {
-      window.localStorage.removeItem(key);
-    } else {
-      window.localStorage.setItem(key, String(Math.round(width)));
-    }
-  } catch {
-    // Ignore storage failures in private browsing or restricted contexts.
-  }
+  writeStorageRaw(key, width === null ? null : String(Math.round(width)));
 }

@@ -80,6 +80,12 @@ interface BattleModalProps {
   onClose: () => void;
 }
 
+const BATTLE_SPEEDS: readonly BattleSpeed[] = [0.5, 1, 2];
+
+function isBattleSpeed(value: number): value is BattleSpeed {
+  return value === 0.5 || value === 1 || value === 2;
+}
+
 interface BriefingRosterSummary {
   cards: BattleUnitCardData[];
   totalCompanies: number;
@@ -870,11 +876,14 @@ export function BattleModal({
                     title="Battle playback speed"
                     value={String(hud.speed)}
                     onChange={(e) => {
-                      handleSetBattleSpeed(Number(e.target.value) as BattleSpeed);
+                      const nextSpeed = Number(e.target.value);
+                      if (isBattleSpeed(nextSpeed)) {
+                        handleSetBattleSpeed(nextSpeed);
+                      }
                       e.currentTarget.blur();
                     }}
                   >
-                    {([0.5, 1, 2] as const).map((s) => (
+                    {BATTLE_SPEEDS.map((s) => (
                       <option key={s} value={String(s)}>
                         {s}×
                       </option>

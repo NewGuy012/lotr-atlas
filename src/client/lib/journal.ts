@@ -3,6 +3,7 @@ import { RED_BOOK_RANKS, RED_BOOK_STAMPS, type RedBookRankSpec, type RedBookStam
 import { BATTLE_BY_ID, LOCATION_BY_ID, ROUTE_BY_ID } from "../data/lore.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { MAP_COMBO_IDS } from "./mapCombos.ts";
+import { readStorageJson, writeStorageJson } from "./storage.ts";
 import type {
   EasterEggId,
   MapAtmosphere,
@@ -55,25 +56,6 @@ export const EASTER_EGG_IDS: readonly EasterEggId[] = [
 
 const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
-
-function readStorageJson(key: string): unknown {
-  if (typeof window === "undefined") return undefined;
-  try {
-    const raw = window.localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeStorageJson(key: string, value: unknown): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota or private mode restrictions.
-  }
-}
 
 export function loadStoredSet<T extends string>(key: string, validIds: ReadonlySet<string>): Set<T> {
   const parsed = readStorageJson(key);
