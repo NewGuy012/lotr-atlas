@@ -1,5 +1,8 @@
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
+import bolgImg from "../assets/illustrations/characters/bolg.jpg";
+import dainIronfootImg from "../assets/illustrations/characters/dain-ironfoot.jpg";
 import durinsBaneImg from "../assets/illustrations/characters/durins-bane.jpg";
+import eomerImg from "../assets/illustrations/characters/eomer.jpg";
 import gandalfImg from "../assets/illustrations/characters/gandalf.jpg";
 import legolasImg from "../assets/illustrations/characters/legolas.jpg";
 import sauronImg from "../assets/illustrations/characters/sauron.jpg";
@@ -131,7 +134,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "eomer-riders": {
     factionLabel: "Rohan · Marshals",
     visual: "rohan-cavalry",
-    portraitSrc: rohirrimRidersImg,
+    portraitSrc: eomerImg,
     portraitAlt:
       "Ink-and-watercolor portrait of Éomer's Éored riding swiftly with raised spears and banners",
     wargear: "Gúthwinë · Ash Lance · Green-Gold Shield",
@@ -228,7 +231,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "dain-iron-hills": {
     factionLabel: "Dwarves · Iron Hills",
     visual: "dwarf-infantry",
-    portraitSrc: dwarfVanguardImg,
+    portraitSrc: dainIronfootImg,
     portraitAlt:
       "Ink-and-watercolor portrait of Dáin Ironfoot's armored Dwarven host advancing through Dimrill Dale",
     wargear: "Red-Iron Mattock · Iron Hills Shield · Steel Hauberk",
@@ -413,7 +416,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "bolg-bodyguard": {
     factionLabel: "Gundabad · Command",
     visual: "uruk-berserker",
-    portraitSrc: urukBerserkersImg,
+    portraitSrc: bolgImg,
     portraitAlt:
       "Ink-and-watercolor portrait of Bolg's massive armored Goblin bodyguard advancing beneath Ravenhill",
     wargear: "Iron-Spiked Mace · Gundabad Plate · Great Shield",

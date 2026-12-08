@@ -276,7 +276,7 @@ export const LOCATIONS: Location[] = [
     region: "Northern Mirkwood",
     faction: "elves",
     kind: "haven",
-    coords: { x: 1068, y: 224 },
+    coords: { x: 1054, y: 224 },
     ruler: "King Thranduil (father of Legolas)",
     founded: "Second Age",
     summary:

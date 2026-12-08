@@ -25,7 +25,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 ## Features
 
 - 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, Living Map ambient motion & water ripples, animated Beacons of Gondor, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
-- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 22 realms & landmarks (including **The Argonath / Nen Hithoel**), 17 figures, and 11 major battles with expandable fullscreen painted bookplates plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
+- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 30 realms & landmarks (including **The Argonath / Nen Hithoel**), 47 figures, and 11 major battles with expandable fullscreen painted bookplates plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
 - ⚔️ **War-Table Battles (Free Peoples & Shadow)** — Command all 11 Second and Third Age battles from either side in real time with tactical pause, unit stances, global and targeted abilities, and full force briefings.
 - 🧭 **Unified Era Timelines & Journeys** — Follow 7 classic routes or scrub 3 synchronized era timelines (*The Last Alliance*, *War of the Ring*, and *The King's Peace*) with distinct kindred markers across Middle-earth.
 - 📜 **Choose Your Path** — Play two branching campaigns (*The Ring Goes South* and *There & Back Again*) with 12 canon and alternate endings.
