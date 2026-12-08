@@ -681,6 +681,19 @@ describe("UI render integrity", () => {
       "Samwise Gamgee", "folio-plate is-portrait", 'loading="lazy"',
     );
     expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "character", id: "durins-bane" }, ...detailBase }),
+      "Durin&#x27;s Bane", "folio-plate is-portrait", "Bridge of Khazad-dûm", 'loading="lazy"',
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "battle", id: "battle-khazad-dum" },
+        activeBattleTactic: { battleId: "battle-khazad-dum", phaseIndex: 1, playing: false },
+        onLaunchBattle: noop, onToggleBattleTactics: noop, onStepBattleTactic: noop, onToggleBattleTacticPlay: noop,
+        ...detailBase,
+      }),
+      "Bridge of Khazad-dûm", "folio-plate is-landscape", "Hold Bridge", "Flame of Anor Upon the Bridge", 'loading="lazy"',
+    );
+    expectCleanMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "location", id: "grey-havens" },
         defaultLightboxOpen: true,
@@ -924,6 +937,10 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "battle-five-armies", defaultCommandSide: "shadow", defaultMaximized: true, onSelectBattle: noop, onClose: noop }),
       'aria-label="Restore battle window size"', "is-shadow-command", "Bolg&#x27;s Bodyguard",
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, { open: true, battleId: "battle-khazad-dum", defaultCommandSide: "shadow", onSelectBattle: noop, onClose: noop }),
+      "Bridge of Khazad-dûm", "is-shadow-command", "Durin&#x27;s Bane (Balrog)", "Shadow &amp; Flame",
     );
     expectCleanMarkup(createElement(BattleModal, { open: true, battleId: null, onSelectBattle: noop, onClose: noop }), BATTLE_SCENARIOS[0]!.title);
 
