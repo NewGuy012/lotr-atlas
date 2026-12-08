@@ -221,10 +221,22 @@ function expectCleanMarkup(element: ReactElement, ...snippets: string[]): string
 
 describe("Third Age lore integrity", () => {
   test("unique IDs and valid map bounds for all entities", () => {
+    expect(LOCATIONS.length).toBe(30);
+    expect(CHARACTERS.length).toBe(47);
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
     expect(BATTLE_BY_ID.size).toBe(BATTLES.length);
     expect(ROUTE_BY_ID.size).toBe(ROUTES.length);
+
+    expect(BATTLE_UNIT_PROFILES["eomer-riders"]?.portraitSrc).not.toBe(
+      BATTLE_UNIT_PROFILES["rohirrim-riders"]?.portraitSrc,
+    );
+    expect(BATTLE_UNIT_PROFILES["dain-iron-hills"]?.portraitSrc).not.toBe(
+      BATTLE_UNIT_PROFILES["dwarf-vanguard"]?.portraitSrc,
+    );
+    expect(BATTLE_UNIT_PROFILES["bolg-bodyguard"]?.portraitSrc).not.toBe(
+      BATTLE_UNIT_PROFILES["uruk-berserkers"]?.portraitSrc,
+    );
 
     for (const loc of LOCATIONS) expectInBounds(loc.coords);
     for (const battle of BATTLES) {
@@ -622,7 +634,7 @@ describe("UI render integrity", () => {
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop }), "Second to Fourth Age", "Open Last Alliance Timeline", "Open King&#x27;s Peace Timeline");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }), "Matches in other chapters:", "Characters (2)");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Istari" }), "Matches in other chapters:", "Characters (3)");
 
     expect(normalizeSearchText("Khazad-dûm · Théoden")).toBe("khazad-dum · theoden");
     expect(searchCodexEntries(`aragorn${" ".repeat(120)}zzzzzz`).characters.entries[0]?.item.id).toBe(
@@ -648,6 +660,19 @@ describe("UI render integrity", () => {
     const typoSearch = searchCodexEntries("aragon");
     expect(typoSearch.usedFuzzyFallback).toBe(true);
     expect(typoSearch.characters.entries.some((e) => e.item.id === "aragorn")).toBe(true);
+
+    for (const [query, expectedId] of [
+      ["eomer", "eomer"],
+      ["dain", "dain-ironfoot"],
+      ["smeagol", "gollum"],
+      ["eagles", "great-eagles"],
+      ["bombadil", "tom-bombadil"],
+      ["bombur", "bombur"],
+    ] as const) {
+      expect(searchCodexEntries(query).characters.entries[0]?.item.id).toBe(expectedId);
+    }
+    expect(searchCodexEntries("woodland realm").locations.entries[0]?.item.id).toBe("woodland-realm");
+    expect(searchCodexEntries("cirith ungol").locations.entries[0]?.item.id).toBe("cirith-ungol");
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onStartRoute: noop, onClose: noop };
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");
@@ -684,6 +709,19 @@ describe("UI render integrity", () => {
       createElement(DetailDrawer, { selection: { kind: "character", id: "durins-bane" }, ...detailBase }),
       "Durin&#x27;s Bane", "folio-plate is-portrait", "Bridge of Khazad-dûm", 'loading="lazy"',
     );
+    for (const [kind, id, title, plateClass] of [
+      ["location", "old-forest", "The Old Forest", "folio-plate is-landscape"],
+      ["location", "woodland-realm", "The Woodland Realm", "folio-plate is-landscape"],
+      ["location", "cirith-ungol", "Cirith Ungol", "folio-plate is-landscape"],
+      ["character", "thorin", "Thorin II Oakenshield", "folio-plate is-portrait"],
+      ["character", "treebeard", "Treebeard", "folio-plate is-portrait"],
+      ["character", "shelob", "Shelob", "folio-plate is-portrait"],
+    ] as const) {
+      expectCleanMarkup(
+        createElement(DetailDrawer, { selection: { kind, id }, ...detailBase }),
+        title, plateClass, 'loading="lazy"',
+      );
+    }
     expectCleanMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "battle", id: "battle-khazad-dum" },
