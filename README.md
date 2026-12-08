@@ -32,47 +32,6 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 - 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders & combos (`J`).
 - 🔮 **Lenses, Wonders, Dividers & Riddles** — Switch between *Moon-Letters*, *One Ring* Wraith-World, *Phial of Galadriel* starlight, and *Rings & Realm-Wards*; summon the *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, and *Great Eagles*; measure leagues with the *Brass Dividers*; solve 5 riddles & hidden doors; and trigger 25 interactive map easter eggs and 12 cross-feature combos.
 
-## Screenshots
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-battle.jpg" alt="War-Table Battle of the Last Alliance commanded from The Shadow side with Sauron, Durin's Folk, unit cards, Palantír minimap, stances, and abilities" width="100%" />
-      <br />
-      <sub><strong>War-Table Battles (Free Peoples &amp; Shadow)</strong> — Live Second Age clash at Dagorlad commanding The Shadow with tactical pause, unit cards, stances, and abilities.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-timeline.jpg" alt="Unified Chronicle Timeline showing War of the Ring on March 3, T.A. 3019 with distinct kindred markers across Rohan, Isengard, and Mordor" width="100%" />
-      <br />
-      <sub><strong>Unified Chronicle Timelines</strong> — Synchronized Second to Fourth Age playback with distinct Hobbit, Men, Wizard, Elf, Dwarf, and Shadow markers.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-quest.jpg" alt="Choose Your Path interactive quest beneath the Doors of Durin in Moria with Hope, Stealth, and Shadow's Gaze meters" width="100%" />
-      <br />
-      <sub><strong>Choose Your Path</strong> — Branching Third Age campaigns with live fate meters, map trail overlays, and 12 unlockable endings.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-journal.jpg" alt="Red Book of Westmarch Collector's Stamp Journal showing 6 of 12 Westmarch seals stamped across illustrated chapters" width="100%" />
-      <br />
-      <sub><strong>Red Book Stamp Journal</strong> — Illustrated Westmarch collection tracking 12 seals across ages, battles, quests, riddles, Palantíri, and wonders.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-moon-beacons.jpg" alt="Moon-Letters night mode revealing silver hidden inscriptions alongside the lit Beacons of Gondor and the 7 Palantíri network" width="100%" />
-      <br />
-      <sub><strong>Moon-Letters, Beacons &amp; Palantíri</strong> — Night-vellum mode uncovering hidden silver runes alongside the 7 lit Beacons of Gondor and Palantíri network.</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/screenshot-one-ring.jpg" alt="One Ring Wraith-World mode revealing Nazgûl patrols, the Eye of Sauron at Barad-dûr, and the 7 Seeing-stones" width="100%" />
-      <br />
-      <sub><strong>One Ring Wraith-World</strong> — Enter the Unseen realm with patrolling Ringwraiths, the cursor-tracking Eye of Sauron, and the 7 Seeing-stones.</sub>
-    </td>
-  </tr>
-</table>
-
 ## Controls
 
 | Shortcut | Action |
