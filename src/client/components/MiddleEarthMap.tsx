@@ -4,7 +4,6 @@ import {
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
   DEAD_MARSHES_POINTS,
-  EASTER_EGG_COORDS,
   FOREST_TREES,
   FOREST_ZONES,
   INLAND_LAKES,
@@ -18,7 +17,6 @@ import {
   MOUNTAIN_GLYPHS,
   REGION_LABELS,
   RIVER_PATHS,
-  SECRET_PUZZLE_COORDS,
   STARFIELD_POINTS,
 } from "../data/geography.ts";
 import {
@@ -37,7 +35,9 @@ import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { isChoiceAvailable } from "../data/quest.ts";
 import type {
   BattleTactic,
+  DwarvenDelving,
   EasterEggId,
+  GreatHornSpec,
   JourneyRoute,
   Location,
   MapAtmosphere,
@@ -48,13 +48,18 @@ import type {
   QuestFlag,
   QuestNode,
   RiddlePuzzleId,
+  RingOfPowerNode,
   Selection,
   TimelinePartyId,
   TimelinePartyState,
   TimelineSnapshot,
 } from "../data/types.ts";
 import { type CameraState, clamp } from "../lib/camera.ts";
+import type { DividerWaypoint } from "../lib/dividers.ts";
+import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
+import { PHIAL_DEFAULT_TARGET } from "../lib/phialLantern.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
+import { evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import {
   ArgonathMapGlyph,
@@ -63,7 +68,11 @@ import {
   LocationGlyph,
   TimelineMarkerBadge,
 } from "./Heraldry.tsx";
-import { WraithWorldLayer } from "./WraithWorldLayer.tsx";
+import { MapEasterEggsLayer } from "./MapEasterEggsLayer.tsx";
+import { MapWondersLayer } from "./MapWondersLayer.tsx";
+import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
+import { RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
+import { type WraithKnockbackSignal, WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
 type LabelSide = "top" | "bottom" | "left" | "right";
 
@@ -555,8 +564,23 @@ interface MiddleEarthMapProps {
   activePalantirId?: PalantirId | null;
   beaconLitCount: number;
   activeEggs: Partial<Record<EasterEggId, boolean>>;
-  durinSolved: boolean;
-  gollumSolved: boolean;
+  durinSolved?: boolean;
+  gollumSolved?: boolean;
+  solvedRiddles?: ReadonlySet<RiddlePuzzleId>;
+  dividersActive?: boolean;
+  dividerWaypoints?: readonly DividerWaypoint[];
+  showSeatOfSeeing?: boolean;
+  oathbreakersStage?: number;
+  showHorns?: boolean;
+  activeHornBurst?: { id: string; nonce: number } | null;
+  showDelvings?: boolean;
+  selectedDelvingId?: string | null;
+  showEagles?: boolean;
+  eagleCustomMode?: boolean;
+  customEagleOrigin?: Point | null;
+  activeEagleFlight?: { arc: EagleFlightArcSpec; nonce: number; blocked: boolean } | null;
+  selectedRingId?: string | null;
+  wraithKnockbackSignal?: WraithKnockbackSignal | null;
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
   onSelectPalantir?: (id: PalantirId) => void;
@@ -565,9 +589,20 @@ interface MiddleEarthMapProps {
   onTriggerBeacons: () => void;
   onTriggerEgg: (id: EasterEggId) => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
+  onMapCanvasClick?: (pt: Point, label?: string) => void;
+  onCursorMapMove?: (pt: Point | null) => void;
+  onSeatOfSeeingBaradDur?: () => void;
+  onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
+  onIlluminateCirithUngol?: () => void;
+  onSoundHorn?: (horn: GreatHornSpec) => void;
+  onSelectDelving?: (delving: DwarvenDelving) => void;
+  onLaunchEagleArc?: (arc: EagleFlightArcSpec) => void;
+  onTriggerOathbreakers?: () => void;
+  onSelectRing?: (ring: RingOfPowerNode) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetView: () => void;
+  toolTray?: ReactNode;
   bottomTools?: ReactNode;
   handlers: {
     onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => void;
@@ -596,8 +631,23 @@ export function MiddleEarthMap({
   activePalantirId = null,
   beaconLitCount,
   activeEggs,
-  durinSolved,
-  gollumSolved,
+  durinSolved = false,
+  gollumSolved = false,
+  solvedRiddles,
+  dividersActive = false,
+  dividerWaypoints = [],
+  showSeatOfSeeing = false,
+  oathbreakersStage = 0,
+  showHorns = false,
+  activeHornBurst = null,
+  showDelvings = false,
+  selectedDelvingId = null,
+  showEagles = false,
+  eagleCustomMode = false,
+  customEagleOrigin = null,
+  activeEagleFlight = null,
+  selectedRingId = null,
+  wraithKnockbackSignal = null,
   shouldIgnoreClick,
   onSelect,
   onSelectPalantir,
@@ -606,9 +656,20 @@ export function MiddleEarthMap({
   onTriggerBeacons,
   onTriggerEgg,
   onOpenRiddle,
+  onMapCanvasClick,
+  onCursorMapMove,
+  onSeatOfSeeingBaradDur,
+  onSanctuaryEnter,
+  onIlluminateCirithUngol,
+  onSoundHorn,
+  onSelectDelving,
+  onLaunchEagleArc,
+  onTriggerOathbreakers,
+  onSelectRing,
   onZoomIn,
   onZoomOut,
   onResetView,
+  toolTray,
   bottomTools,
   handlers,
 }: MiddleEarthMapProps) {
@@ -705,6 +766,17 @@ export function MiddleEarthMap({
 
   const isMoon = lens === "moon";
   const isRing = lens === "ring";
+  const isPhial = lens === "phial";
+  const isWards = lens === "wards";
+  const trackCursor = isRing || isPhial || showSeatOfSeeing || dividersActive || eagleCustomMode;
+
+  const solvedSet = useMemo(() => {
+    if (solvedRiddles) return solvedRiddles;
+    const next = new Set<RiddlePuzzleId>();
+    if (durinSolved) next.add("doors-of-durin");
+    if (gollumSolved) next.add("riddles-in-the-dark");
+    return next;
+  }, [solvedRiddles, durinSolved, gollumSolved]);
 
   const clientToMapPoint = useCallback(
     (clientX: number, clientY: number, cam: CameraState): Point | null => {
@@ -721,26 +793,49 @@ export function MiddleEarthMap({
   );
 
   useEffect(() => {
-    if (!isRing) {
+    if (!trackCursor) {
       setCursorMapPt(null);
+      onCursorMapMove?.(null);
+    }
+    if (!isRing) {
       setIsWraithClose(false);
     }
-  }, [isRing]);
+  }, [trackCursor, isRing, onCursorMapMove]);
 
   useEffect(() => {
-    if (!isRing) return;
+    if (!trackCursor) return;
     const lastClient = lastPointerClientRef.current;
     if (lastClient) {
       const mapped = clientToMapPoint(lastClient.x, lastClient.y, camera);
-      if (mapped) setCursorMapPt(mapped);
+      if (mapped) {
+        setCursorMapPt(mapped);
+        onCursorMapMove?.(mapped);
+      }
     }
-  }, [isRing, camera, clientToMapPoint]);
+  }, [trackCursor, camera, clientToMapPoint, onCursorMapMove]);
+
+  const seatEval = useMemo(
+    () => (showSeatOfSeeing && cursorMapPt ? evaluateSeatOfSeeing(cursorMapPt, isRing) : null),
+    [showSeatOfSeeing, cursorMapPt, isRing],
+  );
+  const seesBaradDur = Boolean(seatEval?.isLookingAtBaradDur);
+  const baradDurSightedRef = useRef(false);
+
+  useEffect(() => {
+    if (seesBaradDur && !baradDurSightedRef.current) {
+      onSeatOfSeeingBaradDur?.();
+    }
+    baradDurSightedRef.current = seesBaradDur;
+  }, [seesBaradDur, onSeatOfSeeingBaradDur]);
 
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };
-    if (isRing) {
+    if (trackCursor) {
       const mapped = clientToMapPoint(clientX, clientY, camera);
-      if (mapped) setCursorMapPt(mapped);
+      if (mapped) {
+        setCursorMapPt(mapped);
+        onCursorMapMove?.(mapped);
+      }
     }
   };
 
@@ -758,7 +853,16 @@ export function MiddleEarthMap({
     lastPointerClientRef.current = null;
   };
 
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if ((!dividersActive && !eagleCustomMode) || !onMapCanvasClick) return;
+    if (shouldIgnoreClick()) return;
+    const pt = clientToMapPoint(e.clientX, e.clientY, camera);
+    if (pt) onMapCanvasClick(pt);
+  };
+
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
+  const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
+  const isMeasuring = dividersActive || eagleCustomMode;
 
   return (
     <div
@@ -766,6 +870,9 @@ export function MiddleEarthMap({
         "map-stage",
         isMoon ? "is-moon-lens" : "",
         isRing ? "is-ring-lens" : "",
+        isPhial ? "is-phial-lens" : "",
+        isWards ? "is-wards-lens" : "",
+        isMeasuring ? "is-measuring" : "",
         atmosphere !== "clear" ? `atmosphere-${atmosphere}` : "",
         activeEggs.volcano ? "is-tremor" : "",
       ]
@@ -782,6 +889,7 @@ export function MiddleEarthMap({
         onPointerUp={handlers.onPointerUp}
         onPointerCancel={handlers.onPointerCancel}
         onPointerLeave={handleSvgPointerLeave}
+        onClick={handleSvgClick}
       >
         <defs>
           <radialGradient id="parchment-base" cx="52%" cy="48%" r="74%">
@@ -1230,245 +1338,66 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          <g className="easter-eggs-layer">
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.whiteShip.x} ${EASTER_EGG_COORDS.whiteShip.y}) scale(${pinScale})`}
-              className={`easter-egg-btn white-ship ${activeEggs.ship ? "is-sailing" : ""}`}
-              {...svgTriggerProps("Set sail from Grey Havens on a White Elven Ship", () =>
-                onTriggerEgg("ship"),
-              )}
-            >
-              <circle r="11" fill="transparent" />
-              <g className="white-ship-hull">
-                <path
-                  d="M-7 2 C-4 5, 4 5, 7 2 L5 -1 L-5 -1 Z"
-                  fill="#fbf5e8"
-                  stroke="#364a5e"
-                  strokeWidth="1"
-                />
-                <path
-                  d="M-1 -1 L-1 -9 L5 -3 Z"
-                  fill="#ffffff"
-                  stroke="#496883"
-                  strokeWidth="0.9"
-                />
-                <path d="M-8 5 Q0 7 8 5" fill="none" stroke="#9ec3d4" strokeWidth="0.9" />
-              </g>
-            </g>
+          <MapEasterEggsLayer
+            pinScale={pinScale}
+            isMoon={isMoon}
+            isPhial={isPhial}
+            mountDoomCoords={MOUNT_DOOM_COORDS}
+            activeEggs={activeEggs}
+            solvedRiddles={solvedSet}
+            shouldIgnoreClick={shouldIgnoreClick}
+            onTriggerEgg={onTriggerEgg}
+            onOpenRiddle={onOpenRiddle}
+          />
 
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.bagEndSmoke.x} ${EASTER_EGG_COORDS.bagEndSmoke.y}) scale(${pinScale})`}
-              className={`easter-egg-btn bag-end-smoke ${activeEggs.smoke ? "is-puffing" : ""}`}
-              {...svgTriggerProps("Blow Old Toby smoke rings above Bag End", () =>
-                onTriggerEgg("smoke"),
-              )}
-            >
-              <circle r="8" fill="transparent" />
-              <circle cx="0" cy="-2" r="2.2" fill="none" stroke="#9eb3be" strokeWidth="1.1" className="smoke-ring ring-1" />
-              <circle cx="3" cy="-8" r="3" fill="none" stroke="#b3c7d1" strokeWidth="1" className="smoke-ring ring-2" />
-              <circle cx="-1" cy="-14" r="3.6" fill="none" stroke="#c7d8e0" strokeWidth="0.9" className="smoke-ring ring-3" />
-            </g>
+          {isPhial && (
+            <PhialWorldLayer
+              lanternTarget={phialTarget}
+              pinScale={pinScale}
+              onIlluminateCirithUngol={onIlluminateCirithUngol}
+            />
+          )}
 
-            <g
-              transform={`translate(${MOUNT_DOOM_COORDS.x} ${MOUNT_DOOM_COORDS.y}) scale(${pinScale})`}
-              className={`easter-egg-btn volcano-caldera ${activeEggs.volcano ? "is-erupting" : ""}`}
-              {...svgTriggerProps("Stir the fires of Mount Doom", () => onTriggerEgg("volcano"))}
-            >
-              <circle r="22" fill="transparent" />
-              {activeEggs.volcano && (
-                <g pointerEvents="none" className="volcano-sparks">
-                  <circle cx="-12" cy="-14" r="2.5" fill="#ff7326" />
-                  <circle cx="10" cy="-18" r="2" fill="#ffd15c" />
-                  <circle cx="-4" cy="-24" r="2.8" fill="#ff541f" />
-                  <circle cx="16" cy="-8" r="2.2" fill="#ff8f32" />
-                  <circle cx="-16" cy="4" r="1.8" fill="#ff541f" />
-                </g>
-              )}
-            </g>
-
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.eaglesEyrie.x} ${EASTER_EGG_COORDS.eaglesEyrie.y}) scale(${pinScale})`}
-              className={`easter-egg-btn eagles-eyrie ${activeEggs.eagles ? "is-soaring" : ""}`}
-              {...svgTriggerProps("Summon the Great Eagles of the Misty Mountains", () =>
-                onTriggerEgg("eagles"),
-              )}
-            >
-              <circle r="12" fill="transparent" />
-              <g className="eagle-pair">
-                <path
-                  d="M-8 2 Q-4 -4 0 0 Q4 -4 8 2"
-                  fill="none"
-                  stroke="#422c1b"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M4 -5 Q7 -9 10 -6 Q13 -9 16 -5"
-                  fill="none"
-                  stroke="#5b3f28"
-                  strokeWidth="1.2"
-                  strokeLinecap="round"
-                />
-              </g>
-            </g>
-
-            <g
-              transform={`translate(${SECRET_PUZZLE_COORDS.doorsOfDurin.x} ${SECRET_PUZZLE_COORDS.doorsOfDurin.y}) scale(${pinScale})`}
-              className={`secret-rune-pin ${durinSolved ? "is-solved" : ""} ${isMoon ? "is-moon-bright" : ""}`}
-              {...svgTriggerProps("Approach the Doors of Durin puzzle", () =>
-                onOpenRiddle("doors-of-durin"),
-              )}
-            >
-              <circle r="9" fill="#172336" fillOpacity={isMoon ? 0.92 : 0.72} stroke="#8fc4ff" strokeWidth="1.3" />
-              <path
-                d="M0 -4.5 L1.3 -1.3 L4.5 0 L1.3 1.3 L0 4.5 L-1.3 1.3 L-4.5 0 L-1.3 -1.3 Z"
-                fill={durinSolved ? "#ffe382" : "#cde8ff"}
-              />
-            </g>
-
-            <g
-              transform={`translate(${SECRET_PUZZLE_COORDS.highPassRiddles.x} ${SECRET_PUZZLE_COORDS.highPassRiddles.y}) scale(${pinScale})`}
-              className={`secret-rune-pin ${gollumSolved ? "is-solved" : ""}`}
-              {...svgTriggerProps("Play Riddles in the Dark beneath the High Pass", () =>
-                onOpenRiddle("riddles-in-the-dark"),
-              )}
-            >
-              <circle r="8.5" fill="#211c17" fillOpacity="0.82" stroke="#f0c75a" strokeWidth="1.3" />
-              <circle r="3.8" fill="none" stroke={gollumSolved ? "#ffe587" : "#d6b052"} strokeWidth="1.6" />
-            </g>
-
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.morgulBeam.x} ${EASTER_EGG_COORDS.morgulBeam.y}) scale(${pinScale})`}
-              className={`easter-egg-btn morgul-crystal ${activeEggs.morgul ? "is-beaming" : ""}`}
-              {...svgTriggerProps("Unleash the corpselight beam of Minas Morgul", () =>
-                onTriggerEgg("morgul"),
-              )}
-            >
-              <circle r="10" fill="transparent" />
-              <polygon
-                points="0,-6 3.8,0 0,5 -3.8,0"
-                fill="#77e8a1"
-                fillOpacity={activeEggs.morgul ? 0.96 : 0.68}
-                stroke="#1d4d31"
-                strokeWidth="0.9"
-              />
-              {activeEggs.morgul && (
-                <g pointerEvents="none">
-                  <polygon
-                    points="-3.5,0 3.5,0 11,-78 -11,-78"
-                    fill="url(#morgul-beam-grad)"
-                    className="morgul-beam-ray"
-                  />
-                  <circle
-                    r="13"
-                    fill="none"
-                    stroke="#7affb0"
-                    strokeWidth="1.4"
-                    className="pin-pulse-ring"
-                  />
-                </g>
-              )}
-            </g>
-
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.lothlorienLeaves.x} ${EASTER_EGG_COORDS.lothlorienLeaves.y}) scale(${pinScale})`}
-              className={`easter-egg-btn lothlorien-bough ${activeEggs.leaves ? "is-drifting" : ""}`}
-              {...svgTriggerProps("Scatter golden mallorn leaves across Lothlórien", () =>
-                onTriggerEgg("leaves"),
-              )}
-            >
-              <circle r="10" fill="transparent" />
-              <path
-                d="M -3 1 Q 0 -6 4 -1 Q 0 5 -3 1 Z"
-                fill="#e2bc54"
-                stroke="#6b4b12"
-                strokeWidth="0.8"
-              />
-              <path
-                d="M 2 3 Q 7 -2 8 3 Q 4 6 2 3 Z"
-                fill="#f4d572"
-                stroke="#6b4b12"
-                strokeWidth="0.7"
-              />
-              {activeEggs.leaves && (
-                <g pointerEvents="none">
-                  <ellipse cx="-2" cy="-4" rx="2.6" ry="1.4" fill="#ffe178" className="mallorn-leaf leaf-1" />
-                  <ellipse cx="4" cy="-8" rx="2.2" ry="1.2" fill="#f5c64b" className="mallorn-leaf leaf-2" />
-                  <ellipse cx="9" cy="-2" rx="2.5" ry="1.3" fill="#ffe794" className="mallorn-leaf leaf-3" />
-                  <ellipse cx="1" cy="-11" rx="2.1" ry="1.1" fill="#e8b841" className="mallorn-leaf leaf-4" />
-                </g>
-              )}
-            </g>
-
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.isengardFlood.x} ${EASTER_EGG_COORDS.isengardFlood.y}) scale(${pinScale})`}
-              className={`easter-egg-btn isengard-sluice ${activeEggs.flood ? "is-flooding" : ""}`}
-              {...svgTriggerProps("Break the dams of the Isen to flood Isengard", () =>
-                onTriggerEgg("flood"),
-              )}
-            >
-              <circle r="10" fill="transparent" />
-              <path
-                d="M -6 -1 Q -3 -4 0 -1 T 6 -1 M -5 3 Q -2 0 1 3 T 6 3"
-                fill="none"
-                stroke="#5ea3bd"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-              />
-              {activeEggs.flood && (
-                <g pointerEvents="none" transform="translate(-8 -10)">
-                  <circle
-                    r="16"
-                    fill="#78c6e0"
-                    fillOpacity="0.28"
-                    stroke="#d8f4ff"
-                    strokeWidth="1.8"
-                    className="isen-flood-wave wave-1"
-                  />
-                  <circle
-                    r="23"
-                    fill="none"
-                    stroke="#8ed4eb"
-                    strokeWidth="1.5"
-                    className="isen-flood-wave wave-2"
-                  />
-                </g>
-              )}
-            </g>
-
-            <g
-              transform={`translate(${EASTER_EGG_COORDS.ereborSmoke.x} ${EASTER_EGG_COORDS.ereborSmoke.y}) scale(${pinScale})`}
-              className={`easter-egg-btn erebor-dragon-gate ${activeEggs.dragon ? "is-smoking" : ""}`}
-              {...svgTriggerProps("Stir dragon smoke from the Lonely Mountain", () =>
-                onTriggerEgg("dragon"),
-              )}
-            >
-              <circle r="10" fill="transparent" />
-              <path
-                d="M -4 3 L 0 -4 L 4 3 Z"
-                fill="#995125"
-                stroke="#3d1e0c"
-                strokeWidth="0.9"
-              />
-              {activeEggs.dragon && (
-                <g pointerEvents="none">
-                  <circle cx="0" cy="-2" r="9" fill="url(#dragon-flame-grad)" />
-                  <circle cx="-2" cy="-7" r="3" fill="#635349" fillOpacity="0.72" className="dragon-smoke-curl curl-1" />
-                  <circle cx="3" cy="-13" r="4.2" fill="#7a685c" fillOpacity="0.6" className="dragon-smoke-curl curl-2" />
-                  <circle cx="-1" cy="-19" r="5" fill="#99877a" fillOpacity="0.46" className="dragon-smoke-curl curl-3" />
-                </g>
-              )}
-            </g>
-          </g>
+          {isWards && (
+            <RingsOfPowerLayer
+              pinScale={pinScale}
+              selectedRingId={selectedRingId}
+              onSelectRing={onSelectRing}
+            />
+          )}
 
           {isRing && (
             <WraithWorldLayer
               eyeOrigin={EYE_ORIGIN}
               eyeTarget={eyeTarget}
               pinScale={pinScale}
+              knockbackSignal={wraithKnockbackSignal}
               onThreatChange={setIsWraithClose}
+              onSanctuaryEnter={onSanctuaryEnter}
             />
           )}
+
+          <MapWondersLayer
+            pinScale={pinScale}
+            cursorMapPt={cursorMapPt}
+            isRingMode={isRing}
+            showSeatOfSeeing={showSeatOfSeeing}
+            oathbreakersStage={oathbreakersStage}
+            showHorns={showHorns}
+            activeHornBurst={activeHornBurst}
+            showDelvings={showDelvings}
+            selectedDelvingId={selectedDelvingId}
+            showEagles={showEagles}
+            activeEagleFlight={activeEagleFlight}
+            customEagleOrigin={customEagleOrigin}
+            dividersActive={dividersActive}
+            dividerWaypoints={dividerWaypoints}
+            shouldIgnoreClick={shouldIgnoreClick}
+            onSoundHorn={(horn) => onSoundHorn?.(horn)}
+            onSelectDelving={(delving) => onSelectDelving?.(delving)}
+            onLaunchEagleArc={(arc) => onLaunchEagleArc?.(arc)}
+            onTriggerOathbreakers={() => onTriggerOathbreakers?.()}
+          />
 
           {timelineSnapshot && (
             <g className="timeline-overlay-layer">
@@ -1740,9 +1669,13 @@ export function MiddleEarthMap({
                   className={`map-pin ${selected ? "is-selected" : ""}`}
                   onMouseEnter={() => setHoveredPinId(loc.id)}
                   onMouseLeave={() => setHoveredPinId((prev) => (prev === loc.id ? null : prev))}
-                  {...svgTriggerProps(`${loc.name}, ${loc.region}`, () =>
-                    onSelect({ kind: "location", id: loc.id }),
-                  )}
+                  {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
+                    if ((dividersActive || eagleCustomMode) && onMapCanvasClick) {
+                      onMapCanvasClick(loc.coords, loc.name);
+                      return;
+                    }
+                    onSelect({ kind: "location", id: loc.id });
+                  })}
                 >
                   {selected && (
                     <circle
@@ -2041,7 +1974,14 @@ export function MiddleEarthMap({
           </g>
 
           {/* 100 miles ≈ 68 map units */}
-          <g transform="translate(267 1012)" pointerEvents="none">
+          <g
+            transform="translate(267 1012)"
+            className="scale-bar-trigger"
+            {...svgTriggerProps("Inspect Third Age distance scale (click for Tolkien travel comparisons)", () =>
+              onTriggerEgg("scaleBar"),
+            )}
+          >
+            <rect x="-6" y="-15" width="284" height="36" fill="transparent" />
             <text x="136" y="-5" textAnchor="middle" className="scale-bar-heading">
               MILES
             </text>
@@ -2129,6 +2069,8 @@ export function MiddleEarthMap({
           aria-hidden="true"
         />
       )}
+
+      {toolTray}
 
       <div className="map-bottom-dock">
         <div className="map-controls" role="group" aria-label="Map zoom controls">

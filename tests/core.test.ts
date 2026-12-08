@@ -436,7 +436,7 @@ describe("UI render integrity", () => {
 
     expectCleanMarkup(
       createElement(ErrorBoundary, null, createElement(App)),
-      "Middle-earth", "Minas Tirith", "Lore Codex", "Modes", "Secrets", "MILES",
+      "Middle-earth", "Minas Tirith", "Lore Codex", "Modes", "Lenses", "Wonders", "Dividers", "Riddles", "MILES",
     );
     const crashedBoundary = new ErrorBoundary({ children: null });
     crashedBoundary.state = ErrorBoundary.getDerivedStateFromError();
@@ -713,16 +713,81 @@ describe("UI render integrity", () => {
       "Vilya",
     );
 
-    const dockBase = { onToggleLens: noop, onTriggerBeacons: noop, onTogglePalantiri: noop, onOpenRiddle: noop };
+    const dockBase = {
+      onToggleLens: noop,
+      onTriggerBeacons: noop,
+      onTogglePalantiri: noop,
+      onToggleSeatOfSeeing: noop,
+      onTriggerOathbreakers: noop,
+      onToggleHorns: noop,
+      onToggleDelvings: noop,
+      onToggleEagles: noop,
+      onToggleDividers: noop,
+      onClearWonders: noop,
+      onOpenRiddle: noop,
+    };
     expect(
       expectCleanMarkup(
-        createElement(AtlasToolsDock, { ...dockBase, lens: "parchment", beaconsLighting: false, showPalantiri: false, solvedRiddles: new Set<RiddlePuzzleId>() }),
+        createElement(AtlasToolsDock, {
+          ...dockBase,
+          lens: "parchment",
+          beaconsLighting: false,
+          showPalantiri: false,
+          solvedRiddles: new Set<RiddlePuzzleId>(),
+        }),
         'aria-expanded="false"',
+        "Lenses",
+        "Wonders",
+        "Dividers",
+        "Riddles",
       ),
     ).not.toContain("tools-dropdown-menu");
     expectCleanMarkup(
-      createElement(AtlasToolsDock, { ...dockBase, lens: "moon", beaconsLighting: true, showPalantiri: true, solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]), defaultOpen: true }),
-      "Extinguish the Beacons of Gondor (B)", "Palantíri Network", "1/5",
+      createElement(AtlasToolsDock, {
+        ...dockBase,
+        lens: "phial",
+        beaconsLighting: false,
+        solvedRiddles: new Set<RiddlePuzzleId>(),
+        defaultOpenGroup: "lenses",
+      }),
+      "Phial of Galadriel",
+      "Rings &amp; Wards",
+      "Moon-Letters",
+    );
+    expectCleanMarkup(
+      createElement(AtlasToolsDock, {
+        ...dockBase,
+        lens: "moon",
+        beaconsLighting: true,
+        showPalantiri: true,
+        showSeatOfSeeing: true,
+        oathbreakersActive: true,
+        showHorns: true,
+        showDelvings: true,
+        showEagles: true,
+        dividersActive: true,
+        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
+        defaultOpenGroup: "wonders",
+      }),
+      "Extinguish the Beacons of Gondor (B)",
+      "Palantíri Network",
+      "Seat of Seeing",
+      "Great Eagles",
+      "Clear All Active Wonders",
+    );
+    expectCleanMarkup(
+      createElement(AtlasToolsDock, {
+        ...dockBase,
+        lens: "moon",
+        beaconsLighting: false,
+        solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin"]),
+        defaultOpenGroup: "riddles",
+      }),
+      "Riddles &amp; Hidden Doors",
+      "Doors of Durin",
+      "Thrush&#x27;s Keyhole",
+      "Two Watchers",
+      "1/5",
     );
 
     const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
@@ -820,19 +885,34 @@ describe("UI render integrity", () => {
     const allEggs = {
       ship: true, volcano: true, compass: true, smoke: true, eagles: true,
       morgul: true, leaves: true, flood: true, dragon: true,
+      oliphant: true, entmoot: true, secondBreakfast: true, blackArrow: true,
+      whiteTree: true, bruinen: true, barrows: true, barrelRiders: true,
+      marshes: true, crebain: true, forochel: true, bombadil: true, prancingPony: true,
     };
-    for (const lens of ["parchment", "moon", "ring"] as const) {
+    const allSolved = new Set<RiddlePuzzleId>([
+      "doors-of-durin",
+      "riddles-in-the-dark",
+      "erebor-keyhole",
+      "dimholt-door",
+      "cirith-ungol-watchers",
+    ]);
+    for (const lens of ["parchment", "moon", "ring", "phial", "wards"] as const) {
       const mapHtml = expectCleanMarkup(
         createElement(MiddleEarthMap, {
           ...mapBaseProps, lens, showBattles: true, showTopography: true, ambientFx: true,
           timelineSnapshot: evaluateTimelineSnapshot(172), focusParty: "frodo-sam",
           questOverlay: { currentNode: questNode, trailPoints: [questNode.coords], flags: new Set<QuestFlag>(["hasPhial"]), hoveredChoiceId: null, onChoose: noop },
           battleTacticOverlay: { tactic: BATTLE_TACTICS_BY_ID.get("battle-pelennor")!, phaseIndex: 1 },
-          showPalantiri: true, activePalantirId: "orthanc", beaconLitCount: 7, activeEggs: allEggs, durinSolved: true, gollumSolved: true,
+          showPalantiri: true, activePalantirId: "orthanc", beaconLitCount: 7, activeEggs: allEggs,
+          solvedRiddles: allSolved,
+          showSeatOfSeeing: true, oathbreakersStage: 4, showHorns: true, showDelvings: true,
+          showEagles: true, dividersActive: true, dividerWaypoints: [{ x: 432, y: 344 }, { x: 725, y: 332 }],
         }),
-        "Minas Tirith", "battle-tactics-layer", "palantir-network-layer",
+        "Minas Tirith", "Argonath", "battle-tactics-layer", "palantir-network-layer", "map-wonders-layer",
       );
       if (lens === "ring") expect(mapHtml).toContain("wraith-world-layer");
+      if (lens === "phial") expect(mapHtml).toContain("phial-world-layer");
+      if (lens === "wards") expect(mapHtml).toContain("rings-wards-layer");
     }
 
     for (const [eraId, day, cartouche, expectedKinds] of [

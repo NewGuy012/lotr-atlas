@@ -4,6 +4,7 @@ import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { CompendiumBookIcon } from "./components/Heraldry.tsx";
+import { MapToolTray } from "./components/MapToolTray.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
@@ -13,11 +14,17 @@ import { RiddleModal } from "./components/RiddleModal.tsx";
 import { RoutePlayer } from "./components/RoutePlayer.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
+import type { WraithKnockbackSignal } from "./components/WraithWorldLayer.tsx";
 import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { BATTLE_SCENARIO_BY_ID } from "./data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
-import { EASTER_EGG_SPECS } from "./data/mapWonders.ts";
-import { BEACON_STATIONS } from "./data/geography.ts";
+import { BEACON_STATIONS, EASTER_EGG_COORDS } from "./data/geography.ts";
+import {
+  AMON_HEN_COORDS,
+  EASTER_EGG_SPECS,
+  OATHBREAKERS_STATIONS,
+  SCALE_BAR_BENCHMARKS,
+} from "./data/mapWonders.ts";
 import {
   BATTLE_BY_ID,
   BATTLES,
@@ -39,9 +46,12 @@ import type {
   AtlasToast,
   BattleSide,
   CodexTab,
+  DwarvenDelving,
   EasterEggId,
   Faction,
+  GreatHornSpec,
   MapAtmosphere,
+  MapComboId,
   MapLens,
   PalantirId,
   Point,
@@ -52,6 +62,7 @@ import type {
   RedBookActionKind,
   RedBookProgress,
   RiddlePuzzleId,
+  RingOfPowerNode,
   Selection,
   TimelineEraId,
   TimelinePartyId,
@@ -61,7 +72,9 @@ import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
+import { type DividerWaypoint } from "./lib/dividers.ts";
 import { DRAWER_DESKTOP_MIN_VIEWPORT } from "./lib/drawerLayout.ts";
+import { type EagleFlightArcSpec, buildEagleArc } from "./lib/eagleRelay.ts";
 import {
   RIDDLE_PUZZLE_IDS,
   addUniqueId,
@@ -73,6 +86,12 @@ import {
   saveJournalProgress,
   saveStoredSet,
 } from "./lib/journal.ts";
+import { MAP_COMBO_BY_ID, matchSearchMeme } from "./lib/mapCombos.ts";
+import {
+  type OathbreakersCallbacks,
+  type OathbreakersController,
+  createOathbreakersController,
+} from "./lib/oathbreakers.ts";
 import { interpolateStops } from "./lib/route.ts";
 import {
   evaluateTimelineFocusBounds,
@@ -148,6 +167,14 @@ export function App() {
   const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
   const beaconControllerRef = useRef<BeaconSequenceController | null>(null);
   const beaconCallbacksRef = useRef<BeaconSequenceCallbacks>({ setLitCount: () => {} });
+  const oathbreakersControllerRef = useRef<OathbreakersController | null>(null);
+  const oathbreakersCallbacksRef = useRef<OathbreakersCallbacks>({ setStage: () => {} });
+  const hornTimerRef = useRef<number | null>(null);
+  const hornBurstNonceRef = useRef(0);
+  const eagleFlightNonceRef = useRef(0);
+  const knockbackIdRef = useRef(0);
+  const scaleBenchmarkIdxRef = useRef(0);
+  const lastMemeIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const [codexOpen, setCodexOpen] = useState(false);
@@ -160,6 +187,8 @@ export function App() {
   const [ambientFx, setAmbientFx] = useState(true);
   const [mapLens, setMapLens] = useState<MapLens>("parchment");
   const [atmosphere, setAtmosphere] = useState<MapAtmosphere>("clear");
+  const atmosphereRef = useRef<MapAtmosphere>(atmosphere);
+  atmosphereRef.current = atmosphere;
   const [toast, setToast] = useState<AtlasToast | null>(null);
 
   const [selection, setSelection] = useState<Selection>(() => {
@@ -218,6 +247,25 @@ export function App() {
   solvedRiddlesRef.current = solvedRiddles;
   const [beaconLitCount, setBeaconLitCount] = useState(0);
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
+  const [showSeatOfSeeing, setShowSeatOfSeeing] = useState(false);
+  const [oathbreakersStage, setOathbreakersStage] = useState(0);
+  const [showHorns, setShowHorns] = useState(false);
+  const [activeHornBurst, setActiveHornBurst] = useState<{ id: string; nonce: number } | null>(null);
+  const [showDelvings, setShowDelvings] = useState(false);
+  const [selectedDelving, setSelectedDelving] = useState<DwarvenDelving | null>(null);
+  const [showEagles, setShowEagles] = useState(false);
+  const [eagleCustomMode, setEagleCustomMode] = useState(false);
+  const [customEagleOrigin, setCustomEagleOrigin] = useState<Point | null>(null);
+  const [activeEagleFlight, setActiveEagleFlight] = useState<{
+    arc: EagleFlightArcSpec;
+    nonce: number;
+    blocked: boolean;
+  } | null>(null);
+  const [dividersActive, setDividersActive] = useState(false);
+  const [dividerWaypoints, setDividerWaypoints] = useState<DividerWaypoint[]>([]);
+  const [selectedRing, setSelectedRing] = useState<RingOfPowerNode | null>(null);
+  const [wraithKnockbackSignal, setWraithKnockbackSignal] = useState<WraithKnockbackSignal | null>(null);
+  const [cursorMapPt, setCursorMapPt] = useState<Point | null>(null);
 
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
@@ -317,12 +365,31 @@ export function App() {
     [recordJournalUpdate],
   );
 
+  const activeEggsRef = useRef(activeEggs);
+  activeEggsRef.current = activeEggs;
+  const mapLensRef = useRef(mapLens);
+  mapLensRef.current = mapLens;
+
+  const unlockCombo = useCallback(
+    (comboId: MapComboId, alwaysToast = false) => {
+      const alreadyUnlocked = journalProgressRef.current.discoveredCombos.includes(comboId);
+      const spec = MAP_COMBO_BY_ID.get(comboId);
+      if (spec && (!alreadyUnlocked || alwaysToast)) {
+        showToast(spec.toastTitle, spec.toastMessage, spec.tone, 4400);
+      }
+      recordJournalId("discoveredCombos", comboId, !alreadyUnlocked);
+    },
+    [recordJournalId, showToast],
+  );
+
   useEffect(() => {
     const eggTimers = eggTimersRef.current;
     return () => {
       for (const id of eggTimers.values()) window.clearTimeout(id);
       eggTimers.clear();
       beaconControllerRef.current?.dispose();
+      oathbreakersControllerRef.current?.dispose();
+      if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
@@ -549,6 +616,20 @@ export function App() {
     setAtmosphere("clear");
     setShowPalantiri(false);
     setActivePalantirId(null);
+    setShowSeatOfSeeing(false);
+    oathbreakersControllerRef.current?.stop(false);
+    setShowHorns(false);
+    setActiveHornBurst(null);
+    setShowDelvings(false);
+    setSelectedDelving(null);
+    setShowEagles(false);
+    setEagleCustomMode(false);
+    setCustomEagleOrigin(null);
+    setActiveEagleFlight(null);
+    setDividersActive(false);
+    setDividerWaypoints([]);
+    setSelectedRing(null);
+    setWraithKnockbackSignal(null);
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -695,11 +776,19 @@ export function App() {
           setActiveTab("all");
           setFactionFilter("all");
         }
-      } else if (prevHasQuery && activeTab === "all") {
-        setActiveTab(preSearchTabRef.current === "all" ? "locations" : preSearchTabRef.current);
+        const meme = matchSearchMeme(value);
+        if (meme && meme.id !== lastMemeIdRef.current) {
+          lastMemeIdRef.current = meme.id;
+          showToast(meme.title, meme.message, meme.tone, 4200);
+        }
+      } else {
+        lastMemeIdRef.current = null;
+        if (prevHasQuery && activeTab === "all") {
+          setActiveTab(preSearchTabRef.current === "all" ? "locations" : preSearchTabRef.current);
+        }
       }
     },
-    [searchQuery, codexOpen, activeTab, handleOpenCodex],
+    [searchQuery, codexOpen, activeTab, handleOpenCodex, showToast],
   );
 
   const beginRoutePlayback = useCallback(() => {
@@ -972,10 +1061,14 @@ export function App() {
         getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
         520,
       );
-      showToast(
-        "Minas Tirith Calls for Aid!",
-        "Lighting the seven warning beacons of the White Mountains...",
-      );
+      if (atmosphereRef.current === "dawnless-day" || atmosphereRef.current === "helms-deep-storm") {
+        unlockCombo("beacons-dark-sky", true);
+      } else {
+        showToast(
+          "Minas Tirith Calls for Aid!",
+          "Lighting the seven warning beacons of the White Mountains...",
+        );
+      }
     },
     onStep: (step, total) => {
       const station = BEACON_STATIONS[step - 1];
@@ -1016,6 +1109,67 @@ export function App() {
     getBeaconController().toggle();
   }, [getBeaconController]);
 
+  oathbreakersCallbacksRef.current = {
+    setStage: setOathbreakersStage,
+    onStart: () => {
+      setAmbientFx(true);
+      const startPt = OATHBREAKERS_STATIONS[0]?.coords;
+      if (startPt) {
+        flyToPoint(
+          startPt,
+          Math.max(cameraScaleRef.current, 1.38),
+          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+          520,
+        );
+      }
+      showToast(
+        "The Paths of the Dead",
+        "Aragorn summons the Oathbreakers from Dunharrow beneath the White Mountains.",
+        "moon",
+      );
+    },
+    onStep: (stage) => {
+      const station = OATHBREAKERS_STATIONS[stage - 1];
+      if (station && (stage === 3 || stage === 5)) {
+        flyToPoint(
+          station.coords,
+          Math.max(cameraScaleRef.current, 1.38),
+          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+          640,
+        );
+      }
+    },
+    onComplete: () => {
+      showToast(
+        "The Oath Is Fulfilled!",
+        "The Shadow Host sweeps Pelargir's Corsairs away and lowers its black sails before Elendil's heir.",
+        "gold",
+      );
+    },
+    onStop: () => {
+      cancelCameraAnimation();
+      setToast((prev) =>
+        prev &&
+        (prev.title === "The Paths of the Dead" || prev.title === "The Oath Is Fulfilled!")
+          ? null
+          : prev,
+      );
+    },
+  };
+
+  const getOathbreakersController = useCallback(() => {
+    if (!oathbreakersControllerRef.current) {
+      oathbreakersControllerRef.current = createOathbreakersController(
+        () => oathbreakersCallbacksRef.current,
+      );
+    }
+    return oathbreakersControllerRef.current;
+  }, []);
+
+  const handleTriggerOathbreakers = useCallback(() => {
+    getOathbreakersController().toggle();
+  }, [getOathbreakersController]);
+
   const triggerEasterEgg = useCallback(
     (id: EasterEggId) => {
       const spec = EASTER_EGG_SPECS[id];
@@ -1027,6 +1181,42 @@ export function App() {
         () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
         spec.durationMs,
       );
+
+      if (id === "scaleBar") {
+        const idx = scaleBenchmarkIdxRef.current % SCALE_BAR_BENCHMARKS.length;
+        scaleBenchmarkIdxRef.current = idx + 1;
+        showToast("Cartographer's Scale", SCALE_BAR_BENCHMARKS[idx]!, "gold", 4200);
+        return;
+      }
+
+      if (id === "bruinen" && mapLensRef.current === "ring") {
+        setWraithKnockbackSignal({
+          id: ++knockbackIdRef.current,
+          origin: EASTER_EGG_COORDS.bruinenFord,
+          radius: 195,
+          impulse: 135,
+        });
+        unlockCombo("ring-bruinen", true);
+        return;
+      }
+
+      if (id === "secondBreakfast" && mapLensRef.current === "ring") {
+        unlockCombo("ring-second-breakfast", true);
+        return;
+      }
+
+      if (id === "blackArrow" && activeEggsRef.current.dragon) {
+        if (typeof window !== "undefined") {
+          const dragonTimer = eggTimersRef.current.get("dragon");
+          if (dragonTimer !== undefined) {
+            window.clearTimeout(dragonTimer);
+            eggTimersRef.current.delete("dragon");
+          }
+        }
+        setActiveEggs((prev) => ({ ...prev, dragon: false }));
+        unlockCombo("black-arrow-smaug", true);
+        return;
+      }
 
       if (id === "compass") {
         const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
@@ -1043,13 +1233,14 @@ export function App() {
         }
       }
     },
-    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast],
+    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
   );
 
   const handleToggleLens = useCallback(
-    (target: "moon" | "ring") => {
+    (target: Exclude<MapLens, "parchment">) => {
       const next: MapLens = mapLens === target ? "parchment" : target;
       setMapLens(next);
+      if (next !== "wards") setSelectedRing(null);
       if (next !== "parchment") recordJournalId("usedLenses", next, false);
       if (next === "moon") {
         showToast(
@@ -1058,15 +1249,280 @@ export function App() {
           "moon",
         );
       } else if (next === "ring") {
+        const hobbiton = LOCATION_BY_ID.get("hobbiton")?.coords;
+        const vp = getLiveViewport();
+        const viewCenterX = (vp.width * 0.5 - camera.x) / camera.scale;
+        const viewCenterY = (vp.height * 0.5 - camera.y) / camera.scale;
+        const distFromShire = hobbiton
+          ? Math.hypot(viewCenterX - hobbiton.x, viewCenterY - hobbiton.y)
+          : Infinity;
+        if (
+          (selectionRef.current?.kind === "location" && selectionRef.current.id === "hobbiton") ||
+          (cameraScaleRef.current >= 1.35 && distFromShire <= 165)
+        ) {
+          unlockCombo("ring-bag-end", true);
+        } else {
+          showToast(
+            "The Wraith-World",
+            "You slip on the One Ring—Sauron's Lidless Eye and the Nazgûl close in on your pointer.",
+            "crimson",
+          );
+        }
+      } else if (next === "phial") {
         showToast(
-          "The Wraith-World",
-          "You slip on the One Ring—Sauron's Lidless Eye and the Nazgûl close in on your pointer.",
-          "crimson",
+          "Phial of Galadriel",
+          "Move your pointer to sweep the starlight of Eärendil over Shadow creatures and hidden shrines.",
+          "moon",
+        );
+      } else if (next === "wards") {
+        showToast(
+          "Rings of Power & Realm-Wards",
+          "Three Elven sanctuaries, Seven Dwarven lords, Nine Ringwraith strongholds, and forging strands from Eregion.",
+          "gold",
         );
       }
     },
-    [mapLens, recordJournalId, showToast],
+    [camera.scale, camera.x, camera.y, getLiveViewport, mapLens, recordJournalId, showToast, unlockCombo],
   );
+
+  const handleToggleSeatOfSeeing = useCallback(() => {
+    setShowSeatOfSeeing((prev) => {
+      const next = !prev;
+      if (next) {
+        flyToPoint(
+          { x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y },
+          Math.max(cameraScaleRef.current, 1.05),
+          getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+          520,
+        );
+        showToast(
+          "Seat of Seeing (Amon Hen)",
+          "Sweep your pointer around the hilltop stone—gaze east toward Barad-dûr at your peril.",
+          "gold",
+        );
+      }
+      return next;
+    });
+  }, [flyToPoint, showToast]);
+
+  const handleToggleHorns = useCallback(() => {
+    setShowHorns((prev) => {
+      const next = !prev;
+      if (next) {
+        showToast(
+          "Great Horns of Middle-earth",
+          "Click any gleaming horn to send concentric shockwaves—and stagger Wraiths with Gondor's horn.",
+          "gold",
+        );
+      } else {
+        setActiveHornBurst(null);
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleSoundHorn = useCallback(
+    (horn: GreatHornSpec) => {
+      setShowHorns(true);
+      setActiveHornBurst({ id: horn.id, nonce: ++hornBurstNonceRef.current });
+      if (typeof window !== "undefined") {
+        if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
+        hornTimerRef.current = window.setTimeout(() => {
+          setActiveHornBurst(null);
+          hornTimerRef.current = null;
+        }, 2100);
+      }
+      if (horn.id === "horn-gondor" && mapLensRef.current === "ring") {
+        setWraithKnockbackSignal({
+          id: ++knockbackIdRef.current,
+          origin: horn.coords,
+          radius: horn.waveRadius,
+          impulse: 170,
+        });
+        unlockCombo("ring-horn-gondor", true);
+        return;
+      }
+      if (horn.id === "horn-buckland" && mapLensRef.current === "ring") {
+        setWraithKnockbackSignal({
+          id: ++knockbackIdRef.current,
+          origin: horn.coords,
+          radius: horn.waveRadius,
+          impulse: 110,
+        });
+      }
+      showToast(horn.name, `${horn.holder} — “${horn.quote}”`, "gold", 4000);
+    },
+    [showToast, unlockCombo],
+  );
+
+  const handleToggleDelvings = useCallback(() => {
+    setShowDelvings((prev) => {
+      const next = !prev;
+      if (next) {
+        showToast(
+          "Dwarven Great Delvings & Mithril Roads",
+          "Ancient halls beneath the Blue Mountains, Khazad-dûm, Erebor, and the Iron Hills. Click any gate to inspect.",
+          "gold",
+        );
+      } else {
+        setSelectedDelving(null);
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleSelectDelving = useCallback(
+    (delving: DwarvenDelving) => {
+      setShowDelvings(true);
+      setSelectedDelving(delving);
+      flyToPoint(
+        delving.coords,
+        Math.max(cameraScaleRef.current, 1.24),
+        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+        480,
+      );
+    },
+    [flyToPoint],
+  );
+
+  const handleLaunchEagleArc = useCallback(
+    (arc: EagleFlightArcSpec) => {
+      const blocked = arc.crossesMordor && !arc.postRingFall;
+      setShowEagles(true);
+      setActiveEagleFlight({ arc, nonce: ++eagleFlightNonceRef.current, blocked });
+      if (blocked) {
+        unlockCombo("eagles-mordor-meme", true);
+      } else {
+        showToast(arc.label, arc.subtitle, "gold");
+      }
+    },
+    [showToast, unlockCombo],
+  );
+
+  const handleToggleEagles = useCallback(() => {
+    setShowEagles((prev) => {
+      const next = !prev;
+      if (next) {
+        setDividersActive(false);
+        showToast(
+          "Great Eagles' Flight Relay",
+          "Launch a Windlord flight arc or plot a custom Origin → Destination dispatch in the tray below.",
+          "gold",
+        );
+      } else {
+        setEagleCustomMode(false);
+        setCustomEagleOrigin(null);
+        setActiveEagleFlight(null);
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleToggleEagleCustomMode = useCallback(() => {
+    setShowEagles(true);
+    setDividersActive(false);
+    setCustomEagleOrigin(null);
+    setEagleCustomMode((prev) => {
+      const next = !prev;
+      if (next) {
+        showToast(
+          "Custom Eagle Dispatch",
+          "Click any location pin or point for takeoff, then click your destination.",
+          "gold",
+        );
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleToggleDividers = useCallback(() => {
+    setDividersActive((prev) => {
+      const next = !prev;
+      if (next) {
+        setEagleCustomMode(false);
+        setCustomEagleOrigin(null);
+        showToast(
+          "Cartographer's Brass Dividers",
+          "Click pins or terrain to step off leagues, walking marches, and Shadowfax's gallop.",
+          "gold",
+        );
+      }
+      return next;
+    });
+  }, [showToast]);
+
+  const handleClearWonders = useCallback(() => {
+    setShowPalantiri(false);
+    setActivePalantirId(null);
+    setShowSeatOfSeeing(false);
+    oathbreakersControllerRef.current?.stop(false);
+    setShowHorns(false);
+    setActiveHornBurst(null);
+    setShowDelvings(false);
+    setSelectedDelving(null);
+    setShowEagles(false);
+    setEagleCustomMode(false);
+    setCustomEagleOrigin(null);
+    setActiveEagleFlight(null);
+  }, []);
+
+  const handleSelectRing = useCallback(
+    (ring: RingOfPowerNode) => {
+      setSelectedRing(ring);
+      flyToPoint(
+        ring.coords,
+        Math.max(cameraScaleRef.current, 1.24),
+        getInsetsRef.current(hasRightDrawerRef.current, hasRouteRef.current),
+        480,
+      );
+    },
+    [flyToPoint],
+  );
+
+  const handleMapCanvasClick = useCallback(
+    (pt: Point, label?: string) => {
+      if (dividersActive) {
+        setDividerWaypoints((prev) => [...prev, { x: pt.x, y: pt.y, label }]);
+        return;
+      }
+      if (eagleCustomMode) {
+        if (!customEagleOrigin) {
+          setCustomEagleOrigin(pt);
+          showToast(
+            "Windlord Takeoff Set",
+            label
+              ? `Gwaihir awaits at ${label}. Now click your destination.`
+              : "Now click any destination on the map (or Mordor, if you dare!).",
+            "gold",
+          );
+        } else {
+          const arc = buildEagleArc(
+            `custom-${Date.now()}`,
+            label ? `Windlord to ${label}` : "Custom Windlord Dispatch",
+            "Soaring over ridge and vale along the winds of Manwë.",
+            customEagleOrigin,
+            pt,
+          );
+          setCustomEagleOrigin(null);
+          setEagleCustomMode(false);
+          handleLaunchEagleArc(arc);
+        }
+      }
+    },
+    [customEagleOrigin, dividersActive, eagleCustomMode, handleLaunchEagleArc, showToast],
+  );
+
+  const handleSeatOfSeeingBaradDur = useCallback(() => {
+    if (mapLensRef.current === "ring") {
+      unlockCombo("ring-seat-of-seeing", false);
+    } else {
+      showToast(
+        "The Dark Tower Looms East",
+        "Upon Amon Hen, even far-off gazes brush Barad-dûr—beware wearing the One Ring here!",
+        "crimson",
+      );
+    }
+  }, [showToast, unlockCombo]);
 
   const handleChangeAtmosphere = useCallback(
     (next: MapAtmosphere) => {
@@ -1134,6 +1590,18 @@ export function App() {
     }
   }, [activePalantirId, palantirVisionIdx, mapLens, showToast]);
 
+  const handleOpenRiddle = useCallback(
+    (id: RiddlePuzzleId) => {
+      setActiveRiddle(id);
+      if (id === "erebor-keyhole" && mapLensRef.current === "moon") {
+        unlockCombo("moon-erebor-keyhole", true);
+      } else if (id === "cirith-ungol-watchers" && mapLensRef.current === "phial") {
+        unlockCombo("phial-cirith-ungol", true);
+      }
+    },
+    [unlockCombo],
+  );
+
   const handleSolveRiddle = useCallback(
     (id: RiddlePuzzleId) => {
       const hadAnyRiddle = solvedRiddlesRef.current.size > 0;
@@ -1149,11 +1617,26 @@ export function App() {
           `The West-gate of Khazad-dûm swings open in silver starlight.${sealSuffix}`,
           "moon",
         );
-      } else {
+      } else if (id === "riddles-in-the-dark") {
         showToast("Riddle-Master!", `You outwitted Gollum beneath the Misty Mountains.${sealSuffix}`);
+      } else if (id === "erebor-keyhole") {
+        showToast(
+          "Durin's Day Keyhole",
+          `The thrush knocks and Erebor's secret side-door yields to the silver key!${sealSuffix}`,
+          "moon",
+        );
+      } else if (id === "dimholt-door") {
+        getOathbreakersController().trigger();
+        unlockCombo("dimholt-oathbreakers", true);
+      } else if (id === "cirith-ungol-watchers") {
+        showToast(
+          "The Two Watchers Passed",
+          `With Phial and iron will, the silent sentinels of the cleft are broken.${sealSuffix}`,
+          "gold",
+        );
       }
     },
-    [showToast],
+    [getOathbreakersController, showToast, unlockCombo],
   );
 
   const handleToggleBattleTactics = useCallback(
@@ -1439,12 +1922,25 @@ export function App() {
 
     if (e.key === "Escape") {
       if (battleTacticState) setBattleTacticState(null);
-      else if (selection) syncSelection(null);
+      else if (selectedDelving) setSelectedDelving(null);
+      else if (selectedRing) setSelectedRing(null);
+      else if (eagleCustomMode) {
+        setEagleCustomMode(false);
+        setCustomEagleOrigin(null);
+      } else if (dividersActive) {
+        setDividersActive(false);
+      } else if (selection) syncSelection(null);
       else if (questOpen) setQuestOpen(false);
       else if (timelineOpen) closeTimeline();
       else if (activeRouteId) closeRoute();
       else if (codexOpen) setCodexOpen(false);
       else if (showPalantiri) setShowPalantiri(false);
+      else if (showSeatOfSeeing) setShowSeatOfSeeing(false);
+      else if (oathbreakersStage > 0 || oathbreakersControllerRef.current?.isActive()) {
+        oathbreakersControllerRef.current?.stop(true);
+      } else if (showHorns) setShowHorns(false);
+      else if (showDelvings) setShowDelvings(false);
+      else if (showEagles) setShowEagles(false);
       else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
         beaconControllerRef.current?.stop(true);
       } else if (mapLens !== "parchment") setMapLens("parchment");
@@ -1475,10 +1971,26 @@ export function App() {
       handleToggleLens("moon");
     } else if (e.key.toLowerCase() === "r") {
       handleToggleLens("ring");
+    } else if (e.key.toLowerCase() === "l") {
+      handleToggleLens("phial");
+    } else if (e.key.toLowerCase() === "w") {
+      handleToggleLens("wards");
     } else if (e.key.toLowerCase() === "b") {
       handleTriggerBeacons();
     } else if (e.key.toLowerCase() === "p") {
       handleTogglePalantiri();
+    } else if (e.key.toLowerCase() === "s") {
+      handleToggleSeatOfSeeing();
+    } else if (e.key.toLowerCase() === "o") {
+      handleTriggerOathbreakers();
+    } else if (e.key.toLowerCase() === "h") {
+      handleToggleHorns();
+    } else if (e.key.toLowerCase() === "d") {
+      handleToggleDelvings();
+    } else if (e.key.toLowerCase() === "e") {
+      handleToggleEagles();
+    } else if (e.key.toLowerCase() === "v") {
+      handleToggleDividers();
     } else if (e.key.toLowerCase() === "j") {
       setJournalOpen(true);
     }
@@ -1548,8 +2060,21 @@ export function App() {
           activePalantirId={activePalantirId}
           beaconLitCount={beaconLitCount}
           activeEggs={activeEggs}
-          durinSolved={solvedRiddles.has("doors-of-durin")}
-          gollumSolved={solvedRiddles.has("riddles-in-the-dark")}
+          solvedRiddles={solvedRiddles}
+          dividersActive={dividersActive}
+          dividerWaypoints={dividerWaypoints}
+          showSeatOfSeeing={showSeatOfSeeing}
+          oathbreakersStage={oathbreakersStage}
+          showHorns={showHorns}
+          activeHornBurst={activeHornBurst}
+          showDelvings={showDelvings}
+          selectedDelvingId={selectedDelving?.id ?? null}
+          showEagles={showEagles}
+          eagleCustomMode={eagleCustomMode}
+          customEagleOrigin={customEagleOrigin}
+          activeEagleFlight={activeEagleFlight}
+          selectedRingId={selectedRing?.id ?? null}
+          wraithKnockbackSignal={wraithKnockbackSignal}
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
           onSelectPalantir={handleSelectPalantir}
@@ -1557,20 +2082,73 @@ export function App() {
           onSelectTimelineParty={handleFocusParty}
           onTriggerBeacons={handleTriggerBeacons}
           onTriggerEgg={triggerEasterEgg}
-          onOpenRiddle={setActiveRiddle}
+          onOpenRiddle={handleOpenRiddle}
+          onMapCanvasClick={handleMapCanvasClick}
+          onCursorMapMove={setCursorMapPt}
+          onSeatOfSeeingBaradDur={handleSeatOfSeeingBaradDur}
+          onSanctuaryEnter={(sanctuaryId) => {
+            if (sanctuaryId === "old-forest") unlockCombo("ring-bombadil");
+          }}
+          onIlluminateCirithUngol={() => unlockCombo("phial-cirith-ungol")}
+          onSoundHorn={handleSoundHorn}
+          onSelectDelving={handleSelectDelving}
+          onLaunchEagleArc={handleLaunchEagleArc}
+          onTriggerOathbreakers={handleTriggerOathbreakers}
+          onSelectRing={handleSelectRing}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={handleManualResetView}
+          toolTray={
+            <MapToolTray
+              dividersActive={dividersActive}
+              dividerWaypoints={dividerWaypoints}
+              onUndoDivider={() => setDividerWaypoints((prev) => prev.slice(0, -1))}
+              onClearDividers={() => setDividerWaypoints([])}
+              onCloseDividers={() => setDividersActive(false)}
+              showSeatOfSeeing={showSeatOfSeeing}
+              cursorMapPt={cursorMapPt}
+              isRingMode={mapLens === "ring"}
+              onCloseSeatOfSeeing={() => setShowSeatOfSeeing(false)}
+              showEagles={showEagles}
+              eagleCustomMode={eagleCustomMode}
+              customEagleOrigin={customEagleOrigin}
+              onToggleEagleCustomMode={handleToggleEagleCustomMode}
+              onLaunchEagleArc={handleLaunchEagleArc}
+              onCloseEagles={() => {
+                setShowEagles(false);
+                setEagleCustomMode(false);
+                setCustomEagleOrigin(null);
+                setActiveEagleFlight(null);
+              }}
+              selectedDelving={selectedDelving}
+              onCloseDelving={() => setSelectedDelving(null)}
+              selectedRing={selectedRing}
+              onCloseRing={() => setSelectedRing(null)}
+            />
+          }
           bottomTools={
             <AtlasToolsDock
               lens={mapLens}
               beaconsLighting={beaconLitCount > 0}
               showPalantiri={showPalantiri}
+              showSeatOfSeeing={showSeatOfSeeing}
+              oathbreakersActive={oathbreakersStage > 0}
+              showHorns={showHorns}
+              showDelvings={showDelvings}
+              showEagles={showEagles}
+              dividersActive={dividersActive}
               solvedRiddles={solvedRiddles}
               onToggleLens={handleToggleLens}
               onTriggerBeacons={handleTriggerBeacons}
               onTogglePalantiri={handleTogglePalantiri}
-              onOpenRiddle={setActiveRiddle}
+              onToggleSeatOfSeeing={handleToggleSeatOfSeeing}
+              onTriggerOathbreakers={handleTriggerOathbreakers}
+              onToggleHorns={handleToggleHorns}
+              onToggleDelvings={handleToggleDelvings}
+              onToggleEagles={handleToggleEagles}
+              onToggleDividers={handleToggleDividers}
+              onClearWonders={handleClearWonders}
+              onOpenRiddle={handleOpenRiddle}
             />
           }
           handlers={handlers}
@@ -1709,8 +2287,15 @@ export function App() {
           open
           puzzleId={activeRiddle}
           solvedPuzzles={solvedRiddles}
-          onSwitchPuzzle={setActiveRiddle}
+          isMoonMode={mapLens === "moon"}
+          isPhialMode={mapLens === "phial"}
+          onSwitchPuzzle={handleOpenRiddle}
           onSolvePuzzle={handleSolveRiddle}
+          onSummonOathbreakers={() => {
+            setActiveRiddle(null);
+            getOathbreakersController().trigger();
+            unlockCombo("dimholt-oathbreakers", true);
+          }}
           onClose={() => setActiveRiddle(null)}
         />
       )}
