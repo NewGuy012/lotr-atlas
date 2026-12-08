@@ -1,4 +1,6 @@
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
+import durinsBaneImg from "../assets/illustrations/characters/durins-bane.jpg";
+import gandalfImg from "../assets/illustrations/characters/gandalf.jpg";
 import legolasImg from "../assets/illustrations/characters/legolas.jpg";
 import sauronImg from "../assets/illustrations/characters/sauron.jpg";
 import aragornGimliImg from "../assets/illustrations/units/aragorn-gimli.jpg";
@@ -144,6 +146,16 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
       "Ink-and-watercolor portrait of Rohirrim infantry holding sun shields and spears on rain-swept stone ramparts",
     wargear: "Broad Spear · Linden Sun Shield · Scale Hauberk",
     specialTrait: "Stalwart defenders on Hornburg & wall choke-points",
+  },
+  "gandalf-grey": {
+    factionLabel: "Fellowship · Istari",
+    visual: "gandalf-foot",
+    portraitSrc: gandalfImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Gandalf the Grey raising his glowing staff with silver beard and pointed hat",
+    wargear: "Glamdring · Staff of the Istari · Narya",
+    specialTrait: "Servant of the Secret Fire holding the narrow Bridge",
+    isHero: true,
   },
   "gandalf-shadowfax": {
     factionLabel: "Rohan · White Rider",
@@ -479,6 +491,16 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
       "Ink-and-watercolor portrait of the Witch-king of Angmar in towering jagged iron crown raising a chained flail",
     wargear: "Iron Crown of Angmar · Chained Black Flail · Morgul Knife",
     specialTrait: "Dread captain of the Nine; strike with Firebrands",
+    isHero: true,
+  },
+  "durins-bane": {
+    factionLabel: "Khazad-dûm · Valarauko",
+    visual: "balrog",
+    portraitSrc: durinsBaneImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Durin's Bane, a towering horned Balrog wreathed in smoke and fire wielding a blazing blade and flame whip",
+    wargear: "Blade of White Fire · Many-Thonged Whip · Wings of Shadow",
+    specialTrait: "Demon of shadow and flame breaking frontline defenders",
     isHero: true,
   },
 };

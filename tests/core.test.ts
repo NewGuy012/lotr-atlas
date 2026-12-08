@@ -641,6 +641,10 @@ describe("UI render integrity", () => {
     const diacriticSearch = searchCodexEntries("theoden");
     expect(diacriticSearch.characters.entries[0]?.item.id).toBe("theoden");
 
+    const balrogSearch = searchCodexEntries("balrog");
+    expect(balrogSearch.characters.entries[0]?.item.id).toBe("durins-bane");
+    expect(balrogSearch.battles.entries.some((e) => e.item.id === "battle-khazad-dum")).toBe(true);
+
     const typoSearch = searchCodexEntries("aragon");
     expect(typoSearch.usedFuzzyFallback).toBe(true);
     expect(typoSearch.characters.entries.some((e) => e.item.id === "aragorn")).toBe(true);
@@ -708,7 +712,7 @@ describe("UI render integrity", () => {
         shadowWonBattleIds: new Set(["battle-helms-deep"]),
         defaultBattleMenuOpen: true, onLaunchBattle: noop, ...detailBase,
       }),
-      "Second Age Battle", "1/10", "drawer-picker-menu", "Command Battle", "Command Shadow", "Free ✓", "Shadow ✓",
+      "Second Age Battle", "1/11", "drawer-picker-menu", "Command Battle", "Command Shadow", "Free ✓", "Shadow ✓",
     );
     for (const b of BATTLES) expect(battleDetailHtml).toContain(b.name);
 
@@ -1797,12 +1801,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   });
 });
 
-describe("All 10 Second & Third Age tactical RTS battles", () => {
+describe("All 11 Second & Third Age tactical RTS battles", () => {
   const totalSideHp = (sim: ReturnType<typeof createBattleState>, side: "free" | "shadow"): number =>
     sim.companies.filter((c) => c.side === side && c.hp > 0).reduce((sum, c) => sum + c.hp, 0);
 
-  test("all 10 battles have bounded scenarios, valid unit profiles, and run & render for Free and Shadow", () => {
-    expect(BATTLE_SCENARIOS.length).toBe(10);
+  test("all 11 battles have bounded scenarios, valid unit profiles, and run & render for Free and Shadow", () => {
+    expect(BATTLE_SCENARIOS.length).toBe(11);
     expect(BATTLE_SCENARIO_BY_ID.size).toBe(BATTLES.length);
 
     const gradientStub = { addColorStop: () => {} };

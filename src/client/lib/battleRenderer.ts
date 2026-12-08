@@ -14,7 +14,7 @@ import type {
 import type { BattleRect } from "./battleSim.ts";
 import { clamp } from "./camera.ts";
 
-const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "ent", "ent-hurler"]);
+const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "balrog", "ent", "ent-hurler"]);
 const MOUNTED_VISUALS = new Set<BattleUnitVisualKind>([
   "rohan-cavalry",
   "gandalf-mounted",
@@ -24,6 +24,7 @@ const MOUNTED_VISUALS = new Set<BattleUnitVisualKind>([
 ]);
 const SHORT_VISUALS = new Set<BattleUnitVisualKind>(["hobbit-watch", "goblin-infantry"]);
 const TALL_VISUALS = new Set<BattleUnitVisualKind>([
+  "gandalf-foot",
   "uruk-pike",
   "uruk-berserker",
   "witch-king",
@@ -59,6 +60,7 @@ const NO_STANDARD_VISUALS = new Set<BattleUnitVisualKind>([
   "ent-hurler",
   "huorn",
   "troll",
+  "balrog",
 ]);
 
 export interface BattleRenderInteraction {
@@ -618,6 +620,36 @@ function drawObjectiveStructure(
       ctx.fillStyle = "#ffd966";
       circlePath(ctx, 0, 0, 3.2 * flicker);
       ctx.fill();
+    } else if (scenario.id === "battle-khazad-dum") {
+      const flicker = 0.9 + Math.sin(state.elapsedSec * 10) * 0.14;
+      const abyssGrad = ctx.createRadialGradient(0, 2, 4, 0, 2, 34 * flicker);
+      abyssGrad.addColorStop(0, "rgba(255, 138, 42, 0.72)");
+      abyssGrad.addColorStop(0.55, "rgba(186, 46, 22, 0.45)");
+      abyssGrad.addColorStop(1, "rgba(26, 12, 8, 0)");
+      ctx.fillStyle = abyssGrad;
+      circlePath(ctx, 0, 2, 34);
+      ctx.fill();
+
+      ctx.fillStyle = "#2b201b";
+      ctx.strokeStyle = "#d46a2c";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-7, -34);
+      ctx.lineTo(5, -34);
+      ctx.lineTo(9, 34);
+      ctx.lineTo(-9, 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#a3947d";
+      ctx.strokeStyle = "#2e2118";
+      ctx.lineWidth = 1.3;
+      fillStrokeRect(ctx, -28, -7, 56, 14);
+      ctx.strokeStyle = "#dfd2b8";
+      ctx.lineWidth = 0.9;
+      drawLine(ctx, -26, -4, 26, -4);
+      drawLine(ctx, -26, 4, 26, 4);
     } else if (scenario.id === "fall-osgiliath") {
       ctx.fillStyle = "#918673";
       ctx.strokeStyle = "#332920";
@@ -1052,6 +1084,64 @@ function drawSoldierMiniature(
     drawLine(ctx, dir * 4, -5, dir * 8, -17);
     ctx.fillStyle = "#363336";
     ctx.fillRect(dir * 8 - 3.2, -20, 6.4, 4);
+  } else if (visual === "balrog") {
+    const wingBeat = Math.sin(elapsedSec * 6.5 + index) * 2.2;
+    ctx.fillStyle = "rgba(32, 16, 16, 0.9)";
+    ctx.strokeStyle = "#e85d22";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.quadraticCurveTo(-9, -21 - wingBeat, -15, -14 - wingBeat);
+    ctx.quadraticCurveTo(-9, -6, 0, -6);
+    ctx.quadraticCurveTo(9, -6, 15, -14 - wingBeat);
+    ctx.quadraticCurveTo(9, -21 - wingBeat, 0, -10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#1b1414";
+    ctx.strokeStyle = "#d95b26";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, -8, 6.2, 8.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#ff7828";
+    ctx.beginPath();
+    ctx.moveTo(-4, -15);
+    ctx.quadraticCurveTo(0, -24 - wingBeat * 0.5, 4, -15);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#221614";
+    circlePath(ctx, dir * 0.8, -16.5, 3.1);
+    ctx.fill();
+    ctx.strokeStyle = "#3c2824";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-2.5, -18.5);
+    ctx.quadraticCurveTo(-5.5, -22, -3.5, -24.5);
+    ctx.moveTo(2.5, -18.5);
+    ctx.quadraticCurveTo(5.5, -22, 3.5, -24.5);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffd65a";
+    ctx.fillRect(dir * 0.8 - 1.5, -17.3, 1.3, 1.3);
+    ctx.fillRect(dir * 0.8 + 0.8, -17.3, 1.3, 1.3);
+
+    ctx.strokeStyle = "#ff9a38";
+    ctx.lineWidth = 2.0;
+    drawLine(ctx, dir * 4, -8, dir * 11, -18);
+    ctx.strokeStyle = "#fff1a8";
+    ctx.lineWidth = 0.9;
+    drawLine(ctx, dir * 4.5, -8.5, dir * 10.6, -17.5);
+
+    ctx.strokeStyle = "#ff6a22";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-dir * 4.5, -7);
+    ctx.quadraticCurveTo(-dir * 10, -2 + wingBeat, -dir * 12.5, -11);
+    ctx.stroke();
   } else if (MOUNTED_VISUALS.has(visual)) {
     const mountColor =
       visual === "gandalf-mounted"
@@ -1124,8 +1214,10 @@ function drawSoldierMiniature(
     const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
     const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
 
-    ctx.fillStyle = visual === "witch-king" ? "#1d1b22" : palette.fill;
-    ctx.strokeStyle = visual === "witch-king" ? "#7a8c9e" : palette.stroke;
+    ctx.fillStyle =
+      visual === "witch-king" ? "#1d1b22" : visual === "gandalf-foot" ? "#636a73" : palette.fill;
+    ctx.strokeStyle =
+      visual === "witch-king" ? "#7a8c9e" : visual === "gandalf-foot" ? "#2d333b" : palette.stroke;
     ctx.lineWidth = 0.95;
     ctx.beginPath();
     roundRectPath(ctx, -bodyW / 2, -bodyH, bodyW, bodyH + 1, 1.6);
@@ -1146,6 +1238,23 @@ function drawSoldierMiniature(
       ctx.lineTo(0, headY - 6);
       ctx.lineTo(2.8, headY - 5.2);
       ctx.lineTo(2.5, headY - 1.5);
+      ctx.stroke();
+    } else if (visual === "gandalf-foot") {
+      ctx.fillStyle = "#e6e1d6";
+      circlePath(ctx, 0, headY, 2.4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#535a64";
+      ctx.strokeStyle = "#262b32";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-4.4, headY - 0.8);
+      ctx.lineTo(4.4, headY - 0.8);
+      ctx.lineTo(1.6, headY - 2.1);
+      ctx.lineTo(-0.4, headY - 6.8);
+      ctx.lineTo(-1.8, headY - 2.1);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
     } else {
       ctx.fillStyle =
@@ -1218,6 +1327,16 @@ function drawSoldierMiniature(
       ctx.fillStyle = "#d5dfe6";
       circlePath(ctx, dir * 4.5, -pikeLen, 1.2);
       ctx.fill();
+    } else if (visual === "gandalf-foot") {
+      ctx.strokeStyle = "#cbb896";
+      ctx.lineWidth = 1.3;
+      drawLine(ctx, -dir * 2.4, -2, -dir * 3.8, -bodyH - 6.5);
+      ctx.fillStyle = "#fff6cc";
+      circlePath(ctx, -dir * 3.8, -bodyH - 7, 2.2);
+      ctx.fill();
+      ctx.strokeStyle = "#e6f0f8";
+      ctx.lineWidth = 1.4;
+      drawLine(ctx, dir * 2.2, -bodyH * 0.55, dir * 6.8, -bodyH - 4);
     } else {
       ctx.strokeStyle = visual === "witch-king" ? "#7a8c9e" : "#cad4dc";
       ctx.lineWidth = 1.3;

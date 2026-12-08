@@ -432,6 +432,7 @@ export type BattleUnitVisualKind =
   | "ranger-archer"
   | "rohan-infantry"
   | "rohan-cavalry"
+  | "gandalf-foot"
   | "gandalf-mounted"
   | "elf-archer"
   | "dwarf-infantry"
@@ -457,6 +458,7 @@ export type BattleUnitVisualKind =
   | "dunland-infantry"
   | "warg-rider"
   | "troll"
+  | "balrog"
   | "nazgul-foot"
   | "nazgul-mounted"
   | "witch-king";

@@ -97,6 +97,7 @@ const BATTLE_PIN_OFFSETS: Record<string, Point> = {
   "battle-azanulbizar": { x: 13, y: -10 },
   "battle-five-armies": { x: 15, y: 6 },
   "skirmish-weathertop": { x: 13, y: -12 },
+  "battle-khazad-dum": { x: 0, y: 15 },
   "breaking-fellowship": { x: 0, y: 15 },
   "battle-helms-deep": { x: 10, y: 14 },
   "destruction-isengard": { x: 13, y: -12 },

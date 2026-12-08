@@ -350,6 +350,93 @@ export const BATTLE_TACTICS: BattleTactic[] = [
     ],
   },
   {
+    battleId: "battle-khazad-dum",
+    focusCoords: { x: 774, y: 424 },
+    focusScale: 2.45,
+    phases: [
+      {
+        step: 1,
+        title: "Drums in the Deep & Flight From Mazarbul",
+        summary:
+          "Orc hordes and a cave-troll burst into the Chamber of Mazarbul; the Fellowship fights eastward down the Second Hall toward the chasm.",
+        maneuvers: [
+          {
+            id: "kd-1-goblins",
+            label: "Moria Goblin Pursuit",
+            side: "shadow",
+            kind: "advance",
+            path: "M 756 422 C 763 422, 769 423, 775 424",
+          },
+          {
+            id: "kd-1-balrog",
+            label: "Durin's Bane Awakes",
+            side: "shadow",
+            kind: "siege",
+            path: "M 758 412 C 765 415, 771 419, 776 422",
+          },
+          {
+            id: "kd-1-fellowship",
+            label: "Company's Eastern Retreat",
+            side: "free",
+            kind: "advance",
+            path: "M 768 424 C 775 424, 782 424, 789 424",
+          },
+        ],
+      },
+      {
+        step: 2,
+        title: "The Flame of Anor Upon the Bridge",
+        summary:
+          "Gandalf turns alone upon the narrow stone arch above the abyss, crossing Glamdring and staff against the Balrog's blade and whip.",
+        maneuvers: [
+          {
+            id: "kd-2-stand",
+            label: "Gandalf Holds the Span",
+            side: "free",
+            kind: "hold",
+            path: "M 784 424 L 775 424",
+          },
+          {
+            id: "kd-2-flame",
+            label: "Balrog Bridge Assault",
+            side: "shadow",
+            kind: "advance",
+            path: "M 766 424 L 774 424",
+          },
+          {
+            id: "kd-2-escape",
+            label: "Fellowship Covers the Gate",
+            side: "ally",
+            kind: "flank",
+            path: "M 782 424 C 788 424, 793 424, 798 425",
+          },
+        ],
+      },
+      {
+        step: 3,
+        title: "Shattered Bridge & Dimrill Dale",
+        summary:
+          "Gandalf strikes the span apart with his staff; he plunges into the abyss with Durin's Bane as the weeping Company breaks into sunlight.",
+        maneuvers: [
+          {
+            id: "kd-3-abyss",
+            label: "Plunge Into the Abyss",
+            side: "shadow",
+            kind: "siege",
+            path: "M 774 424 C 774 419, 774 414, 774 408",
+          },
+          {
+            id: "kd-3-dale",
+            label: "Breakout to Dimrill Dale",
+            side: "free",
+            kind: "advance",
+            path: "M 788 424 C 799 426, 814 432, 836 444",
+          },
+        ],
+      },
+    ],
+  },
+  {
     battleId: "breaking-fellowship",
     focusCoords: { x: 956, y: 622 },
     focusScale: 2.35,

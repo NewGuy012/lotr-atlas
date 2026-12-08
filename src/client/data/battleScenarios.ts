@@ -620,6 +620,97 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     },
   },
   {
+    id: "battle-khazad-dum",
+    title: "Bridge of Khazad-dûm",
+    dateLabel: "January 15, T.A. 3019",
+    theater: "Second Hall & Bridge of Khazad-dûm, Moria",
+    briefing:
+      "Drums thunder from Mazarbul and Durin's Bane awakens in flame! Hold the Bridge of Khazad-dûm with Gandalf the Grey, Aragorn, Legolas, and Gimli for 45 seconds so the Fellowship escapes through the East Gate.",
+    shadowBriefing:
+      "Drive Moria's Goblin legions and Cave-troll down the Second Hall until Durin's Bane strides across the chasm. Break Gandalf and the Fellowship before 45 seconds expire and they escape into Dimrill Dale.",
+    victoryTitle: "You Cannot Pass!",
+    victoryEpilogue:
+      "Gandalf smote the stone arch with his staff and plunged into the abyss alongside Durin's Bane, buying the Fellowship escape into the winter sunlight of Dimrill Dale.",
+    defeatTitle: "Broken Beneath the Mountain",
+    defeatEpilogue:
+      "The Goblin tide and Durin's Bane overwhelmed the narrow span before the Fellowship could gain the East Gate. Brace Gandalf at the bridgehead and keep Legolas firing from the eastern columns.",
+    shadowVictoryTitle: "Shadow & Flame Claims the Ring",
+    shadowVictoryEpilogue:
+      "Durin's Bane shattered the grey wizard upon the bridge and Moria's hordes closed the East Gate, leaving the One Ring lost in the deep.",
+    shadowDefeatTitle: "The Fellowship Gains Dimrill Dale",
+    shadowDefeatEpilogue:
+      "Gandalf held the Bridge until the Company escaped into daylight! Focus Goblin swarms on Legolas while Durin's Bane crushes the bridgehead.",
+    bounds: { minX: 48, maxX: 912, minY: 42, maxY: 518 },
+    objective: { mode: "survive", label: "Hold Bridge", x: 545, y: 280, radius: 42, surviveSec: 45 },
+    phase2TriggerSec: 18,
+    phase2EarlyKillSec: 10,
+    phase2Banner: "Durin's Bane strides out of the flame! 'You cannot pass!'",
+    abilityOverrides: {
+      horn: {
+        label: "Flame of Anor",
+        description: "+35% speed & attack damage as Gandalf raises Glamdring and Narya's fire for 6s.",
+        banner: "Servant of the Secret Fire, wielder of the flame of Anor!",
+      },
+      "shield-wall": {
+        label: "You Cannot Pass!",
+        description: "Braces the bridgehead (-45% dmg taken on Infantry, -25% on others) for 6s.",
+        banner: "You cannot pass! Hold the narrow span of Khazad-dûm!",
+      },
+    },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Elven Volley",
+        description: "Legolas's rapid arrows and Dwarven axes sweep the Second Hall approach.",
+        banner: "White shafts streak through the pillar-hall of Moria!",
+      },
+    },
+    shadowAbilityOverrides: {
+      horn: {
+        label: "Shadow & Flame",
+        description: "+35% speed & attack damage for Durin's Bane and Moria's hordes for 6s.",
+        banner: "Drums in the deep! Shadow and flame roll across the Second Hall!",
+      },
+    },
+    shadowPowerOverrides: {
+      "arrow-volley": {
+        label: "Whip of Fire",
+        description: "A lash of white-hot flame and black arrows sears the defenders on the Bridge.",
+        banner: "The Balrog's fiery whip lashes across the stone arch!",
+      },
+    },
+    startingCompanies: [
+      { id: "gandalf-bridge", name: "Gandalf the Grey", shortName: "Gandalf", side: "free", faction: "free-peoples", archetype: "heavy", unitProfileId: "gandalf-grey", isHero: true, x: 520, y: 280, facing: Math.PI, soldiers: 1, hpScale: 1.55 },
+      { id: "aragorn-gimli-kd", name: "Aragorn, Boromir & Gimli", shortName: "Fellowship", side: "free", faction: "dwarves", archetype: "infantry", unitProfileId: "aragorn-gimli", isHero: true, x: 635, y: 245, facing: Math.PI, soldiers: 5, hpScale: 1.2 },
+      { id: "legolas-kd", name: "Legolas Greenleaf", shortName: "Legolas", side: "free", faction: "elves", archetype: "archers", unitProfileId: "legolas-greenleaf", isHero: true, x: 715, y: 320, facing: Math.PI, soldiers: 5, hpScale: 1.15 },
+      { id: "moria-goblins-1", name: "Moria Goblins I", shortName: "Goblins I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "goblin-horde", x: 245, y: 195, facing: 0, soldiers: 8, hpScale: 0.72 },
+      { id: "moria-goblins-2", name: "Moria Goblins II", shortName: "Goblins II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "goblin-horde", x: 245, y: 365, facing: 0, soldiers: 8, hpScale: 0.72 },
+      { id: "moria-orc-bows", name: "Moria Orc Bowmen", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 145, y: 280, facing: 0, soldiers: 7, hpScale: 0.75 },
+      { id: "mazarbul-troll", name: "Cave-troll of Mazarbul", shortName: "Cave-troll", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 190, y: 280, facing: 0, soldiers: 1, hpScale: 0.85 },
+    ],
+    phase2Companies: [
+      { id: "fellowship-hobbits", name: "East Gate Watch", shortName: "Hobbits", side: "free", faction: "free-peoples", archetype: "infantry", unitProfileId: "hobbit-watch", x: 830, y: 280, facing: Math.PI, soldiers: 4, hpScale: 1.1, initialTarget: { x: 640, y: 280 } },
+      { id: "durins-bane-boss", name: "Durin's Bane (Balrog)", shortName: "Durin's Bane", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "durins-bane", isHero: true, x: 110, y: 280, facing: 0, soldiers: 1, hpScale: 1.35, initialTarget: { x: 520, y: 280 } },
+      { id: "deep-hall-goblins", name: "Deep-hall Goblins", shortName: "Goblins III", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "goblin-horde", x: 120, y: 135, facing: 0, soldiers: 7, hpScale: 0.7 },
+    ],
+    terrain: {
+      theme: "ash",
+      wallArcs: [
+        { fill: "closed", points: [{ x: 495, y: 0 }, { x: 595, y: 0 }, { x: 578, y: 235 }, { x: 512, y: 235 }] },
+        { fill: "closed", points: [{ x: 512, y: 325 }, { x: 578, y: 325 }, { x: 595, y: 560 }, { x: 495, y: 560 }] },
+      ],
+      roads: [[{ x: 55, y: 280 }, { x: 545, y: 280 }, { x: 905, y: 280 }]],
+      contours: [
+        [{ x: 120, y: 95 }, { x: 260, y: 120 }, { x: 410, y: 95 }],
+        [{ x: 120, y: 465 }, { x: 260, y: 440 }, { x: 410, y: 465 }],
+      ],
+      labels: [
+        { text: "SECOND HALL", x: 250, y: 48 },
+        { text: "ABYSS OF KHAZAD-DÛM", x: 545, y: 124 },
+        { text: "EAST GATE", x: 845, y: 48 },
+      ],
+    },
+  },
+  {
     id: "breaking-fellowship",
     title: "Ambush at Amon Hen",
     dateLabel: "February 26, T.A. 3019",

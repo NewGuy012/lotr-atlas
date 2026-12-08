@@ -1,6 +1,7 @@
 import battleAzanulbizarImg from "../assets/illustrations/battles/battle-azanulbizar.jpg";
 import battleFiveArmiesImg from "../assets/illustrations/battles/battle-five-armies.jpg";
 import battleHelmsDeepImg from "../assets/illustrations/battles/battle-helms-deep.jpg";
+import battleKhazadDumImg from "../assets/illustrations/battles/battle-khazad-dum.jpg";
 import battleLastAllianceImg from "../assets/illustrations/battles/battle-last-alliance.jpg";
 import battleMorannonImg from "../assets/illustrations/battles/battle-morannon.jpg";
 import battlePelennorImg from "../assets/illustrations/battles/battle-pelennor.jpg";
@@ -11,6 +12,7 @@ import skirmishWeathertopImg from "../assets/illustrations/battles/skirmish-weat
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
 import bilboImg from "../assets/illustrations/characters/bilbo.jpg";
 import boromirImg from "../assets/illustrations/characters/boromir.jpg";
+import durinsBaneImg from "../assets/illustrations/characters/durins-bane.jpg";
 import elrondImg from "../assets/illustrations/characters/elrond.jpg";
 import eowynImg from "../assets/illustrations/characters/eowyn.jpg";
 import frodoImg from "../assets/illustrations/characters/frodo.jpg";
@@ -280,6 +282,12 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     caption: "The Dark Lord of Mordor, maker of the One Ring.",
     framing: "portrait",
   },
+  "durins-bane": {
+    src: durinsBaneImg,
+    alt: "Painterly bookplate portrait of Durin's Bane, a towering horned Balrog wreathed in smoke and fire holding a blazing sword and many-thonged flame whip before the stone pillars of Khazad-dûm",
+    caption: "Durin's Bane, ancient Balrog of Morgoth awakened in the deeps of Khazad-dûm.",
+    framing: "portrait",
+  },
 };
 
 export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
@@ -305,6 +313,12 @@ export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: skirmishWeathertopImg,
     alt: "Moonlit watercolor illustration of Aragorn wielding firebrands amid the hilltop ruins of Weathertop against five black-robed Nazgûl",
     caption: "Strider drives back five Ringwraiths with firelight atop Amon Sûl (Oct T.A. 3018).",
+    framing: "landscape",
+  },
+  "battle-khazad-dum": {
+    src: battleKhazadDumImg,
+    alt: "Panoramic watercolor battle painting of Gandalf the Grey raising his glowing staff and Glamdring upon the narrow stone Bridge of Khazad-dûm against Durin's Bane over a fiery abyss while the Fellowship retreats through Moria's halls",
+    caption: "Gandalf faces Durin's Bane alone upon the Bridge of Khazad-dûm (Jan 15, T.A. 3019).",
     framing: "landscape",
   },
   "breaking-fellowship": {

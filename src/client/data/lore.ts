@@ -474,7 +474,7 @@ export const CHARACTERS: Character[] = [
       "After helping liberate the Shire without drawing a blade, Frodo served briefly as Deputy Mayor and completed his chronicle in the Red Book. Still weary from his Morgul and Shelob wounds, he bequeathed Bag End to Sam and sailed from the Grey Havens on September 29, T.A. 3021 to find healing in the West.",
     quote: "I will take the Ring, though I do not know the way.",
     locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "black-gate", "minas-morgul", "mount-doom", "grey-havens"],
-    battleIds: ["skirmish-weathertop", "breaking-fellowship"],
+    battleIds: ["skirmish-weathertop", "battle-khazad-dum", "breaking-fellowship"],
     routeId: "route-frodo-sam",
   },
   {
@@ -493,7 +493,7 @@ export const CHARACTERS: Character[] = [
       "Sowing Galadriel's enchanted soil and silver mallorn nut across the scarred Shire, Samwise brought forth the wondrous Year of Plenty (1420), wedded Rosie Cotton, raised thirteen children at Bag End, and served seven terms as Mayor. Late in life, after Rosie's passing, he left the Red Book to his daughter Elanor and sailed West as the last Ring-bearer.",
     quote: "I can't carry it for you, but I can carry you!",
     locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "minas-morgul", "mount-doom", "grey-havens"],
-    battleIds: ["skirmish-weathertop", "breaking-fellowship"],
+    battleIds: ["skirmish-weathertop", "battle-khazad-dum", "breaking-fellowship"],
     routeId: "route-frodo-sam",
   },
   {
@@ -514,7 +514,7 @@ export const CHARACTERS: Character[] = [
       "Crowned King Elessar Telcontar on May 1, T.A. 3019 beneath a newly found White Tree, he wedded Arwen Undómiel at Midsummer and ruled the Reunited Kingdom of Gondor and Arnor in peace for 120 years. He pardoned defeated foes, forged treaties with Harad and Rhûn, freed Mordor's thralls to Lake Núrnen, rebuilt Annúminas and Osgiliath, and protected the Shire's freedom—before willingly laying down his life in F.A. 120 to pass the winged crown to his son Eldarion.",
     quote: "A day may come when the courage of men fails... but it is not this day.",
     locationIds: ["bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "helms-deep", "edoras", "minas-tirith", "black-gate"],
-    battleIds: ["skirmish-weathertop", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
+    battleIds: ["skirmish-weathertop", "battle-khazad-dum", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-three-hunters",
   },
   {
@@ -533,7 +533,7 @@ export const CHARACTERS: Character[] = [
       "Having set the winged crown upon Aragorn's brow and guided him to the White Tree sapling high on Mount Mindolluin, Gandalf lingered to counsel the new peace before departing openly with Narya from the Grey Havens in T.A. 3021, his errand in Middle-earth complete.",
     quote: "All we have to decide is what to do with the time that is given us.",
     locationIds: ["grey-havens", "hobbiton", "isengard", "rivendell", "moria", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate", "erebor"],
-    battleIds: ["battle-five-armies", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
+    battleIds: ["battle-five-armies", "battle-khazad-dum", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-gandalf",
   },
   {
@@ -552,7 +552,7 @@ export const CHARACTERS: Character[] = [
       "With King Elessar's blessing, Legolas led Woodland Elves south to turn war-scarred Ithilien into the fairest garden of the West, and explored Fangorn and Aglarond beside Gimli. When Aragorn passed in F.A. 120, Legolas built a grey ship in Ithilien and sailed over Sea with Gimli beside him.",
     quote: "They're taking the hobbits to Isengard!",
     locationIds: ["rivendell", "moria", "lothlorien", "amon-hen", "fangorn", "edoras", "helms-deep", "minas-tirith", "black-gate"],
-    battleIds: ["breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
+    battleIds: ["battle-khazad-dum", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-three-hunters",
   },
   {
@@ -571,7 +571,7 @@ export const CHARACTERS: Character[] = [
       "Named Lord of the Glittering Caves, Gimli brought Dwarves from Erebor to adorn Aglarond and forge new gates of mithril and steel for Minas Tirith. In F.A. 120, out of lifelong friendship with Legolas and reverence for Galadriel, he sailed across the Sea—the only Dwarf ever granted passage to the West.",
     quote: "Certainty of death. Small chance of success. What are we waiting for?",
     locationIds: ["erebor", "rivendell", "moria", "lothlorien", "helms-deep", "edoras", "minas-tirith", "black-gate"],
-    battleIds: ["breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
+    battleIds: ["battle-khazad-dum", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-three-hunters",
   },
   {
@@ -588,7 +588,7 @@ export const CHARACTERS: Character[] = [
       "Defended Osgiliath before journeying to Rivendell. Though momentarily ensnared by the Ring at Amon Hen, he redeemed himself dying in defense of Merry and Pippin.",
     quote: "One does not simply walk into Mordor.",
     locationIds: ["minas-tirith", "osgiliath", "rivendell", "moria", "lothlorien", "argonath", "amon-hen"],
-    battleIds: ["breaking-fellowship"],
+    battleIds: ["battle-khazad-dum", "breaking-fellowship"],
   },
   {
     id: "merry",
@@ -606,7 +606,7 @@ export const CHARACTERS: Character[] = [
       "Sounding the Horn of the Mark to rally the Shire at Bywater, Merry became Master of Buckland and authored scholarly works on Hobbit-lore and pipe-weed. In old age, he and Pippin rode south to spend their final years in honor beside King Éomer and King Elessar, laid to rest in Rath Dínen.",
     quote: "You have chosen me, and I will ride with the Rohirrim.",
     locationIds: ["hobbiton", "bree", "rivendell", "amon-hen", "fangorn", "isengard", "edoras", "minas-tirith"],
-    battleIds: ["breaking-fellowship", "destruction-isengard", "battle-pelennor"],
+    battleIds: ["battle-khazad-dum", "breaking-fellowship", "destruction-isengard", "battle-pelennor"],
     routeId: "route-merry-pippin",
   },
   {
@@ -625,7 +625,7 @@ export const CHARACTERS: Character[] = [
       "Knighted by King Elessar as a Guard of the Citadel, Pippin fought at the Battle of Bywater, succeeded as Thain of the Shire, and served as a Counsellor of the North-kingdom. Late in life he rode south with Merry to Gondor, and both friends were laid beside the King in Rath Dínen.",
     quote: "Home is behind, the world ahead, and there are many paths to tread.",
     locationIds: ["hobbiton", "bree", "rivendell", "moria", "amon-hen", "fangorn", "isengard", "minas-tirith", "black-gate"],
-    battleIds: ["breaking-fellowship", "destruction-isengard", "battle-morannon"],
+    battleIds: ["battle-khazad-dum", "breaking-fellowship", "destruction-isengard", "battle-morannon"],
     routeId: "route-merry-pippin",
   },
   {
@@ -755,6 +755,26 @@ export const CHARACTERS: Character[] = [
     locationIds: ["dol-guldur", "barad-dur", "mount-doom", "black-gate", "minas-morgul"],
     battleIds: ["battle-last-alliance", "fall-osgiliath", "battle-pelennor", "battle-morannon"],
   },
+  {
+    id: "durins-bane",
+    name: "Durin's Bane",
+    title: "Balrog of Morgoth · Terror of Khazad-dûm",
+    race: "Maia (Valarauko)",
+    faction: "shadow",
+    homeLocationId: "moria",
+    eraActive: "First Age – T.A. 3019",
+    summary:
+      "Ancient spirit of shadow and flame, one of Morgoth's Balrogs who fled beneath the roots of the Misty Mountains after the War of Wrath.",
+    secondAgeOrigin:
+      "Slumbered deep beneath Caradhras throughout the Second Age while Durin's Folk carved the bright halls of Khazad-dûm and forged friendship with Eregion's Elven-smiths.",
+    thirdAgeRole:
+      "Awakened in T.A. 1980 when Dwarven miners delved too greedily for mithril, slaying Kings Durin VI and Náin I and driving Durin's Folk into exile. On January 15, T.A. 3019 it confronted Gandalf the Grey upon the Bridge of Khazad-dûm before both plunged into the abyss and fought from the deepest stone to the peak of Celebdil.",
+    aftermath:
+      "Cast down by Gandalf atop Zirakzigil's endless stair, its ruin lifted the ancient dread beneath the Misty Mountains and cleared the way for Durin VII to reclaim Khazad-dûm in the Fourth Age.",
+    quote: "A demon of the ancient world. This foe is beyond any of you.",
+    locationIds: ["moria"],
+    battleIds: ["battle-khazad-dum"],
+  },
 ];
 
 export const BATTLES: Battle[] = [
@@ -843,6 +863,27 @@ export const BATTLES: Battle[] = [
     significance:
       "Forced a desperate race to Rivendell against the Morgul-poison and alerted Elrond's house that the Nine were abroad.",
     characterIds: ["frodo", "samwise", "aragorn"],
+  },
+  {
+    id: "battle-khazad-dum",
+    name: "Bridge of Khazad-dûm",
+    date: "January 15, T.A. 3019",
+    theater: "Second Hall & Bridge of Khazad-dûm, Moria",
+    locationId: "moria",
+    coords: { x: 774, y: 424 },
+    belligerents: {
+      freePeoples: "Gandalf the Grey & the Fellowship of the Ring",
+      shadow: "Durin's Bane (Balrog of Morgoth), Moria Goblins & Cave-troll",
+    },
+    commanders: ["Gandalf the Grey", "Aragorn", "Boromir", "Durin's Bane"],
+    outcome: "Bridge shattered; Gandalf & Durin's Bane fall into the abyss as the Fellowship escapes",
+    summary:
+      "Pursued from the Chamber of Mazarbul by drums, Goblins, and a cave-troll, Gandalf turned alone on the narrow stone span of Khazad-dûm—crying 'You cannot pass!'—and broke the bridge beneath the Balrog of Morgoth.",
+    significance:
+      "Bought the Ring-bearer and companions escape into Dimrill Dale and Lothlórien, while Gandalf pursued the Balrog up the Endless Stair to Celebdil's peak and returned as Gandalf the White.",
+    aftermath:
+      "With Durin's Bane overthrown upon Zirakzigil, the nameless terror beneath the Misty Mountains ended at last, allowing Durin VII to restore Khazad-dûm in the Fourth Age.",
+    characterIds: ["gandalf", "durins-bane", "frodo", "samwise", "aragorn", "legolas", "gimli", "boromir", "merry", "pippin"],
   },
   {
     id: "breaking-fellowship",
