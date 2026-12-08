@@ -1,0 +1,326 @@
+export type WonderSoundCue =
+  | "confirm"
+  | "beacon-finish"
+  | "oathbreakers-start"
+  | "oathbreakers-complete"
+  | "eagle-launch"
+  | "eagle-blocked"
+  | "barad-dur-gaze";
+
+interface SoundParamLike {
+  value: number;
+  setValueAtTime(value: number, startTime: number): unknown;
+  exponentialRampToValueAtTime(value: number, endTime: number): unknown;
+  setTargetAtTime(target: number, startTime: number, timeConstant: number): unknown;
+  cancelScheduledValues(cancelTime: number): unknown;
+}
+
+export interface SoundContextLike<TNode = AudioNode, TBuffer = AudioBuffer> {
+  readonly state: AudioContextState;
+  readonly currentTime: number;
+  readonly sampleRate: number;
+  readonly destination: TNode;
+  resume(): Promise<void>;
+  close(): Promise<void>;
+  createGain(): TNode & { gain: SoundParamLike; connect(dest: TNode): unknown };
+  createBiquadFilter(): TNode & {
+    type: BiquadFilterType;
+    frequency: SoundParamLike;
+    Q: SoundParamLike;
+    connect(dest: TNode): unknown;
+  };
+  createOscillator(): TNode & {
+    type: OscillatorType;
+    frequency: SoundParamLike;
+    connect(dest: TNode): unknown;
+    start(when?: number): void;
+    stop(when?: number): void;
+  };
+  createBuffer(channels: number, length: number, sampleRate: number): TBuffer & {
+    getChannelData(channel: number): Float32Array;
+  };
+  createBufferSource(): TNode & {
+    buffer: TBuffer | null;
+    connect(dest: TNode): unknown;
+    start(when?: number): void;
+    stop(when?: number): void;
+  };
+}
+
+type ToneStep = readonly [
+  freq: number,
+  durationSec: number,
+  type: OscillatorType,
+  volume: number,
+  delaySec?: number,
+  endFreq?: number,
+];
+
+type NoiseSpec = readonly [
+  freq: number,
+  q: number,
+  durationSec: number,
+  volume: number,
+  delaySec?: number,
+  endFreq?: number,
+];
+
+const MASTER_GAIN_LEVEL = 0.38;
+const BEACON_SCALE = [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 587.33] as const;
+
+const HORN_VOICES: Readonly<Record<string, readonly ToneStep[]>> = {
+  "horn-gondor": [
+    [146.83, 0.55, "sawtooth", 0.075, 0, 148],
+    [146.83, 0.55, "triangle", 0.12, 0],
+    [220.0, 1.25, "triangle", 0.15, 0.16],
+    [220.0, 1.25, "sawtooth", 0.06, 0.16],
+  ],
+  "horn-helm": [
+    [110.0, 0.9, "sawtooth", 0.07, 0],
+    [164.81, 1.1, "triangle", 0.14, 0.14],
+    [220.0, 1.35, "triangle", 0.12, 0.3],
+    [164.81, 0.9, "sine", 0.05, 0.62],
+  ],
+  "horn-rohirrim": [
+    [146.83, 0.42, "triangle", 0.12, 0],
+    [220.0, 0.5, "triangle", 0.14, 0.13],
+    [293.66, 1.15, "triangle", 0.16, 0.27],
+    [293.66, 1.15, "sawtooth", 0.055, 0.27],
+  ],
+  "horn-mark": [
+    [329.63, 0.45, "triangle", 0.12, 0],
+    [493.88, 0.95, "triangle", 0.13, 0.14],
+    [493.88, 0.95, "sine", 0.06, 0.14],
+  ],
+  "horn-buckland": [
+    [392.0, 0.24, "triangle", 0.12, 0],
+    [293.66, 0.24, "triangle", 0.11, 0.15],
+    [392.0, 0.68, "triangle", 0.13, 0.3],
+  ],
+};
+
+const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; noise?: NoiseSpec }>> = {
+  confirm: {
+    tones: [
+      [587.33, 0.28, "sine", 0.09, 0],
+      [880.0, 0.42, "triangle", 0.07, 0.07],
+    ],
+  },
+  // Offset 0.24s so the final beacon chime (#7) resolves into the horn instead of colliding.
+  "beacon-finish": {
+    tones: [
+      [220.0, 0.85, "sawtooth", 0.055, 0.24],
+      [329.63, 1.0, "triangle", 0.12, 0.36],
+      [440.0, 1.25, "triangle", 0.13, 0.5],
+    ],
+  },
+  "oathbreakers-start": {
+    tones: [
+      [110.0, 1.15, "triangle", 0.11, 0],
+      [130.81, 1.1, "sine", 0.08, 0.12],
+      [164.81, 1.2, "sine", 0.07, 0.24],
+    ],
+    noise: [420, 1.6, 0.85, 0.08, 0, 260],
+  },
+  "oathbreakers-complete": {
+    tones: [
+      [146.83, 0.9, "triangle", 0.1, 0],
+      [220.0, 1.0, "triangle", 0.1, 0.12],
+      [293.66, 1.1, "sine", 0.11, 0.24],
+      [369.99, 1.25, "sine", 0.08, 0.36],
+    ],
+  },
+  "eagle-launch": {
+    tones: [
+      [659.25, 0.48, "sine", 0.075, 0.04, 880],
+      [880.0, 0.65, "sine", 0.065, 0.16],
+    ],
+    noise: [480, 1.3, 0.52, 0.075, 0, 960],
+  },
+  "eagle-blocked": {
+    tones: [
+      [98.0, 0.5, "sawtooth", 0.06, 0, 73.42],
+      [110.0, 0.42, "triangle", 0.09, 0, 82.41],
+    ],
+    noise: [240, 1.0, 0.36, 0.1, 0],
+  },
+  "barad-dur-gaze": {
+    tones: [
+      [65.41, 0.95, "sawtooth", 0.075, 0],
+      [98.0, 0.95, "triangle", 0.08, 0.06],
+    ],
+    noise: [180, 0.9, 0.72, 0.11, 0],
+  },
+};
+
+function createBrowserAudioContext(): SoundContextLike | null {
+  if (typeof window === "undefined") return null;
+  const win = window as Window & { webkitAudioContext?: typeof AudioContext };
+  const AudioCtor = window.AudioContext ?? win.webkitAudioContext;
+  return AudioCtor ? new AudioCtor() : null;
+}
+
+/** Opt-in Web Audio API synthesizer for Middle-earth Wonder sound effects. */
+export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
+  private readonly createContext: () => SoundContextLike<TNode, TBuffer> | null;
+  private ctx: SoundContextLike<TNode, TBuffer> | null = null;
+  private masterGain: (TNode & { gain: SoundParamLike }) | null = null;
+  private bus: TNode | null = null;
+  private noiseBuffer: TBuffer | null = null;
+  private enabled = false;
+
+  public constructor(createContext?: () => SoundContextLike<TNode, TBuffer> | null) {
+    this.createContext =
+      createContext ?? (createBrowserAudioContext as () => SoundContextLike<TNode, TBuffer> | null);
+  }
+
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  public setEnabled(next: boolean): void {
+    this.enabled = next;
+    if (!next) {
+      if (this.ctx && this.masterGain) {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(0, now, 0.04);
+      }
+      return;
+    }
+
+    const ctx = this.ensureActive();
+    if (!ctx || !this.masterGain) return;
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    const now = ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(MASTER_GAIN_LEVEL, now, 0.03);
+  }
+
+  public play(cue: WonderSoundCue): void {
+    if (!this.ensureActive()) return;
+    const spec = CUE_SPECS[cue];
+    if (spec.noise) this.scheduleNoise(...spec.noise);
+    for (const tone of spec.tones) this.scheduleTone(...tone);
+  }
+
+  public playBeacon(index: number): void {
+    if (!this.ensureActive()) return;
+    const clamped = Math.max(0, Math.min(BEACON_SCALE.length - 1, Math.trunc(index)));
+    const freq = BEACON_SCALE[clamped] ?? 440;
+    this.scheduleNoise(880 + clamped * 90, 1.1, 0.22, 0.085);
+    this.scheduleTone(freq, 0.72, "triangle", 0.13);
+    this.scheduleTone(freq * 2, 0.45, "sine", 0.035, 0.03);
+  }
+
+  public playHorn(hornId: string): void {
+    if (!this.ensureActive()) return;
+    const steps = Object.hasOwn(HORN_VOICES, hornId) ? HORN_VOICES[hornId]! : HORN_VOICES["horn-gondor"]!;
+    for (const tone of steps) this.scheduleTone(...tone);
+  }
+
+  public dispose(): void {
+    this.enabled = false;
+    if (this.ctx) {
+      void this.ctx.close().catch(() => {});
+      this.ctx = null;
+      this.masterGain = null;
+      this.bus = null;
+      this.noiseBuffer = null;
+    }
+  }
+
+  private ensureActive(): SoundContextLike<TNode, TBuffer> | null {
+    if (!this.enabled) return null;
+    if (this.ctx) return this.ctx;
+
+    const ctx = this.createContext();
+    if (!ctx) return null;
+    this.ctx = ctx;
+
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    this.masterGain = master;
+
+    const warmFilter = ctx.createBiquadFilter();
+    warmFilter.type = "lowpass";
+    warmFilter.frequency.value = 2800;
+    warmFilter.Q.value = 0.7;
+    warmFilter.connect(master);
+    this.bus = warmFilter;
+
+    const buffer = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate * 1.2)), ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = Math.random() * 2 - 1;
+    }
+    this.noiseBuffer = buffer;
+
+    return ctx;
+  }
+
+  private scheduleTone(
+    freq: number,
+    durationSec: number,
+    type: OscillatorType,
+    volume: number,
+    delaySec = 0,
+    endFreq?: number,
+  ): void {
+    if (!this.ctx || !this.bus) return;
+    const start = this.ctx.currentTime + delaySec;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    if (endFreq !== undefined) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + durationSec);
+    }
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, volume), start + Math.min(0.045, durationSec * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+    osc.connect(gain);
+    gain.connect(this.bus);
+    osc.start(start);
+    osc.stop(start + durationSec + 0.04);
+  }
+
+  private scheduleNoise(
+    freq: number,
+    q: number,
+    durationSec: number,
+    volume: number,
+    delaySec = 0,
+    endFreq?: number,
+  ): void {
+    if (!this.ctx || !this.bus || !this.noiseBuffer) return;
+    const start = this.ctx.currentTime + delaySec;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(freq, start);
+    filter.Q.value = q;
+    if (endFreq !== undefined) {
+      filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + durationSec);
+    }
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, volume), start + Math.min(0.04, durationSec * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.bus);
+    src.start(start);
+    src.stop(start + durationSec + 0.04);
+  }
+}

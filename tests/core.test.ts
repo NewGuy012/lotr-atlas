@@ -163,6 +163,7 @@ import { MAP_COMBOS, matchSearchMeme } from "../src/client/lib/mapCombos.ts";
 import { createInitialPhialCreatures, getIlluminatedShrines, stepPhialCreatures } from "../src/client/lib/phialLantern.ts";
 import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
 import { createSteppedSequenceController } from "../src/client/lib/sequence.ts";
+import { AtlasSoundEngine, type SoundContextLike } from "../src/client/lib/sound.ts";
 import {
   DRAWER_MAX_CAP,
   LEFT_DRAWER_DEFAULT_BASE,
@@ -1520,6 +1521,118 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
     expect(matchSearchMeme("riv")).toBeNull();
+
+    // Opt-in Wonder sound synthesizer
+    let ctxCreated = 0;
+    let resumed = 0;
+    let closed = 0;
+    let oscStarted = 0;
+    let noiseStarted = 0;
+    const masterGainTargets: number[] = [];
+    const mockParam = (onTarget?: (target: number) => void) => ({
+      value: 0,
+      setValueAtTime: () => {},
+      exponentialRampToValueAtTime: () => {},
+      setTargetAtTime: (target: number) => {
+        onTarget?.(target);
+      },
+      cancelScheduledValues: () => {},
+    });
+    interface MockAudioNode {
+      connect: (dest: MockAudioNode) => void;
+    }
+    type MockAudioBuffer = { getChannelData: () => Float32Array };
+    let gainIndex = 0;
+    const mockCtx: SoundContextLike<MockAudioNode, MockAudioBuffer> = {
+      state: "suspended",
+      currentTime: 10,
+      sampleRate: 44_100,
+      destination: { connect: () => {} },
+      resume: () => {
+        resumed += 1;
+        return Promise.resolve();
+      },
+      close: () => {
+        closed += 1;
+        return Promise.resolve();
+      },
+      createGain: () => {
+        const isMaster = gainIndex === 0;
+        gainIndex += 1;
+        return {
+          gain: mockParam(isMaster ? (target) => masterGainTargets.push(target) : undefined),
+          connect: () => {},
+        };
+      },
+      createBiquadFilter: () => ({
+        type: "lowpass",
+        frequency: mockParam(),
+        Q: mockParam(),
+        connect: () => {},
+      }),
+      createOscillator: () => ({
+        type: "sine",
+        frequency: mockParam(),
+        connect: () => {},
+        start: () => {
+          oscStarted += 1;
+        },
+        stop: () => {},
+      }),
+      createBuffer: (_c, length) => ({ getChannelData: () => new Float32Array(length) }),
+      createBufferSource: () => ({
+        buffer: null,
+        connect: () => {},
+        start: () => {
+          noiseStarted += 1;
+        },
+        stop: () => {},
+      }),
+    };
+
+    const sound = new AtlasSoundEngine(() => {
+      ctxCreated += 1;
+      return mockCtx;
+    });
+    expect(sound.isEnabled()).toBe(false);
+    sound.play("confirm");
+    sound.playBeacon(0);
+    sound.playHorn("horn-gondor");
+    expect(ctxCreated).toBe(0);
+    expect(oscStarted).toBe(0);
+
+    sound.setEnabled(true);
+    expect(sound.isEnabled()).toBe(true);
+    expect(ctxCreated).toBe(1);
+    expect(resumed).toBe(1);
+    expect(masterGainTargets.at(-1)).toBeGreaterThan(0);
+
+    sound.play("confirm");
+    sound.playBeacon(-2);
+    sound.playBeacon(99);
+    for (const horn of GREAT_HORNS) sound.playHorn(horn.id);
+    sound.playHorn("toString");
+    for (const cue of [
+      "beacon-finish",
+      "oathbreakers-start",
+      "oathbreakers-complete",
+      "eagle-launch",
+      "eagle-blocked",
+      "barad-dur-gaze",
+    ] as const) {
+      sound.play(cue);
+    }
+    expect(oscStarted).toBeGreaterThan(15);
+    expect(noiseStarted).toBeGreaterThanOrEqual(6);
+
+    const oscBeforeMute = oscStarted;
+    sound.setEnabled(false);
+    expect(sound.isEnabled()).toBe(false);
+    expect(masterGainTargets.at(-1)).toBe(0);
+    sound.play("barad-dur-gaze");
+    expect(oscStarted).toBe(oscBeforeMute);
+    sound.dispose();
+    expect(closed).toBe(1);
   });
 });
 
