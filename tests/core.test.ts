@@ -1,6 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import {
+  describe,
+  expect,
+  test,
+} from "bun:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { hasActiveAmbientLoop, renderMapAmbientFrame } from "../src/client/lib/mapAmbientRenderer.ts";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
 import { BattleModal, buildBriefingRoster } from "../src/client/components/BattleModal.tsx";
@@ -1112,6 +1117,103 @@ describe("UI render integrity", () => {
     expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
     expect(disabledAmbientHtml).not.toContain("ambient-life-layer");
     expect(disabledAmbientHtml).not.toContain("mount-doom-ember");
+  });
+
+  test("map ambient canvas loop detection and 2D renderer handle all lenses and states", () => {
+    const emptyScene = {
+      ambientFx: false,
+      lens: "parchment" as const,
+      showTopography: true,
+      pinScale: 1,
+      volcanoActive: false,
+      activeEggs: {},
+      solvedRiddles: new Set<"doors-of-durin">(),
+      effectiveLitBeacons: 0,
+      pulses: [],
+      eyeCorona: null,
+    };
+    expect(hasActiveAmbientLoop(emptyScene)).toBe(false);
+    expect(hasActiveAmbientLoop({ ...emptyScene, ambientFx: true })).toBe(true);
+    expect(hasActiveAmbientLoop({ ...emptyScene, lens: "moon" })).toBe(true);
+    expect(
+      hasActiveAmbientLoop({
+        ...emptyScene,
+        pulses: [{ x: 800, y: 500, r: 15, color: "#ffd86e" }],
+      }),
+    ).toBe(true);
+    expect(
+      hasActiveAmbientLoop({
+        ...emptyScene,
+        eyeCorona: { x: 1240, y: 700, scale: 1.1 },
+      }),
+    ).toBe(true);
+
+    let clearCount = 0;
+    let drawCount = 0;
+    const noop = () => {};
+    const mockCtx = {
+      setTransform: noop,
+      clearRect: () => {
+        clearCount++;
+      },
+      save: noop,
+      restore: noop,
+      translate: noop,
+      scale: noop,
+      rotate: noop,
+      beginPath: noop,
+      closePath: noop,
+      moveTo: noop,
+      lineTo: noop,
+      quadraticCurveTo: noop,
+      arc: noop,
+      ellipse: noop,
+      setLineDash: noop,
+      fill: () => {
+        drawCount++;
+      },
+      stroke: () => {
+        drawCount++;
+      },
+      createRadialGradient: () => ({ addColorStop: noop }),
+    } as unknown as CanvasRenderingContext2D;
+
+    const cam = { x: -400, y: -250, scale: 2.5 };
+    renderMapAmbientFrame(mockCtx, 1440, 900, 2, cam, emptyScene, 4.2);
+    expect(clearCount).toBe(1);
+    expect(drawCount).toBe(0);
+
+    renderMapAmbientFrame(
+      mockCtx,
+      1440,
+      900,
+      2,
+      cam,
+      {
+        ...emptyScene,
+        ambientFx: true,
+        lens: "moon",
+        effectiveLitBeacons: 4,
+        pulses: [{ x: 842, y: 446, r: 17, color: "#b5831d", fill: "#2e0604", dash: [4, 3] }],
+        eyeCorona: { x: 1240, y: 700, scale: 1 },
+      },
+      12.34,
+    );
+    expect(clearCount).toBe(2);
+    expect(drawCount).toBeGreaterThan(10);
+
+    const beforeReduced = drawCount;
+    renderMapAmbientFrame(
+      mockCtx,
+      1440,
+      900,
+      2,
+      cam,
+      { ...emptyScene, ambientFx: true, lens: "ring", eyeCorona: { x: 1240, y: 700, scale: 1 } },
+      8.5,
+      true,
+    );
+    expect(drawCount).toBeGreaterThan(beforeReduced);
   });
 });
 

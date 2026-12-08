@@ -1,0 +1,856 @@
+import {
+  AMBIENT_DRIFT_LAYERS,
+  AMBIENT_REGIONAL_MOTES,
+  AMBIENT_SEA_GLINTS,
+} from "../data/atmosphere.ts";
+import {
+  ARGONATH_COORDS,
+  BEACON_STATIONS,
+  COAST_RIPPLE_PATHS,
+  EASTER_EGG_COORDS,
+  INLAND_LAKES,
+  RIVER_PATHS,
+  SECRET_PUZZLE_COORDS,
+  STARFIELD_POINTS,
+} from "../data/geography.ts";
+import { LOCATION_BY_ID } from "../data/lore.ts";
+import type { EasterEggId, MapLens, RiddlePuzzleId } from "../data/types.ts";
+import type { CameraState } from "./camera.ts";
+
+const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
+const COMPASS_RUBY_GLINT_COORD = { x: 150.9, y: 908.8 };
+
+const COAST_RIPPLE_DURATIONS = [8.4, 10.2, 11.8] as const;
+const COAST_RIPPLE_DELAYS = [0, -3.1, -6.2] as const;
+const COAST_RIPPLE_BASE_ALPHA = [0.22, 0.16, 0.12] as const;
+const LAKE_RIPPLE_DURATIONS = [7.6, 9.2, 10.6] as const;
+const LAKE_RIPPLE_DELAYS = [0, -2.8, -5.4] as const;
+const RIVER_DURATIONS = [7.4, 8.6, 6.9, 9.2] as const;
+const RIVER_DELAYS = [0, -1.9, -3.7, -5.6] as const;
+
+export interface MapPulseRing {
+  x: number;
+  y: number;
+  r: number;
+  color: string;
+  strokeWidth?: number;
+  fill?: string;
+  fillOpacity?: number;
+  dash?: readonly number[];
+  scale?: number;
+}
+
+export interface MapAmbientScene {
+  ambientFx: boolean;
+  lens: MapLens;
+  showTopography: boolean;
+  pinScale: number;
+  volcanoActive: boolean;
+  activeEggs: Partial<Record<EasterEggId, boolean>>;
+  solvedRiddles: ReadonlySet<RiddlePuzzleId>;
+  effectiveLitBeacons: number;
+  pulses: readonly MapPulseRing[];
+  eyeCorona?: { x: number; y: number; scale: number } | null;
+}
+
+interface CachedPaths {
+  coast: Path2D[];
+  lakes: Path2D[];
+  rivers: Array<{ path: Path2D; riverIdx: number; width: number; ambientCurrent?: "silver" | "morgul" }>;
+  argonathFoam: [Path2D, Path2D];
+}
+
+let cachedPaths: CachedPaths | null = null;
+
+function getCachedPaths(): CachedPaths | null {
+  if (typeof Path2D === "undefined") return null;
+  if (cachedPaths) return cachedPaths;
+
+  const coast = COAST_RIPPLE_PATHS.map((d) => new Path2D(d));
+  const lakes: Path2D[] = [];
+  for (const lake of INLAND_LAKES) {
+    if (lake.ripplePath) lakes.push(new Path2D(lake.ripplePath));
+  }
+  const rivers: CachedPaths["rivers"] = [];
+  RIVER_PATHS.forEach((river, riverIdx) => {
+    if (!river.tributary || river.ambientCurrent) {
+      rivers.push({
+        path: new Path2D(river.path),
+        riverIdx,
+        width: river.width,
+        ambientCurrent: river.ambientCurrent,
+      });
+    }
+  });
+  const ax = ARGONATH_COORDS.x;
+  const ay = ARGONATH_COORDS.y;
+  const argonathFoam: [Path2D, Path2D] = [
+    new Path2D(`M ${ax - 6.2} ${ay + 4.8} Q ${ax - 3.2} ${ay + 5.9} ${ax - 0.6} ${ay + 4.7}`),
+    new Path2D(`M ${ax + 0.6} ${ay + 4.7} Q ${ax + 3.2} ${ay + 5.9} ${ax + 6.2} ${ay + 4.8}`),
+  ];
+
+  cachedPaths = { coast, lakes, rivers, argonathFoam };
+  return cachedPaths;
+}
+
+type InViewFn = (x: number, y: number) => boolean;
+
+function cycle01(nowSec: number, duration: number, delay = 0): number {
+  const raw = (nowSec - delay) % duration;
+  return (raw < 0 ? raw + duration : raw) / duration;
+}
+
+function wave01(nowSec: number, duration: number, delay = 0): number {
+  return 0.5 - 0.5 * Math.cos(cycle01(nowSec, duration, delay) * Math.PI * 2);
+}
+
+function emberRiseAlpha(t: number, peak: number, sustain: number, peakAt: number, fadeAt: number): number {
+  if (t < peakAt) return (t / peakAt) * peak;
+  if (t < fadeAt) return peak - ((t - peakAt) / (fadeAt - peakAt)) * (peak - sustain);
+  return sustain * (1 - (t - fadeAt) / (1 - fadeAt));
+}
+
+function rareSparkEnvelope(t: number): { alpha: number; scale: number } {
+  if (t < 0.74) return { alpha: 0, scale: 0.75 };
+  if (t < 0.84) {
+    const k = (t - 0.74) / 0.1;
+    return { alpha: 0.92 * k, scale: 0.75 + 0.4 * k };
+  }
+  if (t < 0.92) {
+    const k = (t - 0.84) / 0.08;
+    return { alpha: 0.92 - 0.47 * k, scale: 1.15 - 0.2 * k };
+  }
+  const k = (t - 0.92) / 0.08;
+  return { alpha: 0.45 * (1 - k), scale: 0.95 - 0.2 * k };
+}
+
+function drawFourPointStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  outerR: number,
+  innerR: number,
+  rotRad = 0,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rotRad !== 0) ctx.rotate(rotRad);
+  ctx.beginPath();
+  ctx.moveTo(0, -outerR);
+  ctx.lineTo(innerR, -innerR);
+  ctx.lineTo(outerR, 0);
+  ctx.lineTo(innerR, innerR);
+  ctx.lineTo(0, outerR);
+  ctx.lineTo(-innerR, innerR);
+  ctx.lineTo(-outerR, 0);
+  ctx.lineTo(-innerR, -innerR);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawEmberGlow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  alpha: number,
+  innerRgba: string,
+  midRgba: string,
+  outerRgba: string,
+): void {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, innerRgba);
+  grad.addColorStop(0.45, midRgba);
+  grad.addColorStop(1, outerRgba);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWaterAndRivers(
+  ctx: CanvasRenderingContext2D,
+  paths: CachedPaths,
+  scene: MapAmbientScene,
+  nowSec: number,
+  reducedMotion: boolean,
+  inView: InViewFn,
+): void {
+  const isMoon = scene.lens === "moon";
+  const isRing = scene.lens === "ring";
+
+  ctx.save();
+  ctx.strokeStyle = isRing ? "#666373" : isMoon ? "#638aa6" : "#4d6266";
+  for (let idx = 0; idx < paths.coast.length; idx++) {
+    const bucket = idx < 2 ? idx : 2;
+    const dur = COAST_RIPPLE_DURATIONS[bucket] ?? 11.8;
+    const del = COAST_RIPPLE_DELAYS[bucket] ?? 0;
+    const baseAlpha = COAST_RIPPLE_BASE_ALPHA[bucket] ?? 0.12;
+    const breath = reducedMotion ? 0.72 : 0.46 + 0.54 * wave01(nowSec, dur, del);
+    ctx.globalAlpha = baseAlpha * breath;
+    ctx.lineWidth = idx === 0 ? 1.05 : 0.85;
+    if (idx >= 2) {
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = reducedMotion ? 0 : -cycle01(nowSec, 16) * 20;
+    } else {
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+    }
+    ctx.stroke(paths.coast[idx]!);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = isRing ? "#595c68" : "#496063";
+  ctx.lineWidth = 0.75;
+  for (let idx = 0; idx < paths.lakes.length; idx++) {
+    const bucket = idx % 3;
+    const dur = LAKE_RIPPLE_DURATIONS[bucket] ?? 9.2;
+    const del = LAKE_RIPPLE_DELAYS[bucket] ?? 0;
+    const breath = reducedMotion ? 0.72 : 0.46 + 0.54 * wave01(nowSec, dur, del);
+    ctx.globalAlpha = 0.34 * breath;
+    ctx.stroke(paths.lakes[idx]!);
+  }
+  ctx.restore();
+
+  if (reducedMotion) return;
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.setLineDash([5, 27]);
+  for (const r of paths.rivers) {
+    const phase = r.riverIdx % 4;
+    const dur = r.ambientCurrent ? 11.4 : (RIVER_DURATIONS[phase] ?? 7.4);
+    const delay = RIVER_DELAYS[phase] ?? 0;
+    ctx.strokeStyle = isRing
+      ? "#dcd7e4"
+      : isMoon
+        ? "#a8d8ff"
+        : r.ambientCurrent === "morgul"
+          ? "#a8f0c3"
+          : "#eef6f2";
+    ctx.globalAlpha = r.ambientCurrent ? 0.28 : isMoon ? 0.52 : 0.44;
+    ctx.lineWidth = Math.max(0.75, r.width * 0.42);
+    ctx.lineDashOffset = -cycle01(nowSec, dur, delay) * 32;
+    ctx.stroke(r.path);
+  }
+  ctx.restore();
+
+  if (scene.showTopography && inView(ARGONATH_COORDS.x, ARGONATH_COORDS.y)) {
+    ctx.save();
+    ctx.strokeStyle = "#eef6f2";
+    ctx.lineWidth = 0.85;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 2; i++) {
+      ctx.globalAlpha = 0.46 + 0.54 * wave01(nowSec, 3.4, i === 1 ? -1.7 : 0);
+      ctx.stroke(paths.argonathFoam[i]!);
+    }
+    ctx.restore();
+  }
+}
+
+function drawDriftsAndEmber(
+  ctx: CanvasRenderingContext2D,
+  scene: MapAmbientScene,
+  nowSec: number,
+  reducedMotion: boolean,
+  inView: InViewFn,
+): void {
+  const isMoon = scene.lens === "moon";
+
+  if (inView(1240, 770)) {
+    const mistDx = reducedMotion ? 0 : -8 + 18 * wave01(nowSec, 11);
+    ctx.save();
+    ctx.fillStyle = "#3d2c24";
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath();
+    ctx.ellipse(1240 + mistDx, 770, 118, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (const drift of AMBIENT_DRIFT_LAYERS) {
+    if (!inView(drift.x, drift.y)) continue;
+    let fill: string;
+    let dx = 0;
+    let dy = 0;
+    let scale = 1;
+    let alpha: number;
+
+    switch (drift.kind) {
+      case "ash-plume": {
+        fill = "#3b2a22";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 14);
+        dx = -6 + 18 * w;
+        scale = 0.96 + 0.1 * w;
+        alpha = 0.11 + 0.11 * w;
+        break;
+      }
+      case "mountain-wisp": {
+        fill = isMoon ? "#a4c8ec" : "#f6efe0";
+        const dur = drift.phase === 1 ? 23 : 19;
+        const del = drift.phase === 1 ? -7.5 : 0;
+        const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
+        dx = -12 + 26 * w;
+        alpha = 0.08 + 0.11 * w;
+        break;
+      }
+      case "mirkwood-haze": {
+        fill = isMoon ? "#1b2f3d" : "#2d3c29";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 21, -4.2);
+        dx = -8 + 18 * w;
+        dy = 3 - 6 * w;
+        alpha = 0.1 + 0.09 * w;
+        break;
+      }
+      case "rauros-spray": {
+        fill = "#e6f3f2";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 3.8);
+        scale = 0.88 + 0.28 * w;
+        alpha = 0.24 + 0.28 * w;
+        break;
+      }
+      case "shadow-wisp": {
+        fill = "#322436";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 17, -3.1);
+        dx = -8 + 18 * w;
+        dy = 3 - 6 * w;
+        alpha = 0.1 + 0.09 * w;
+        break;
+      }
+      case "barrow-fog": {
+        fill = "#cdd6cc";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 18, -5.4);
+        dx = -12 + 26 * w;
+        alpha = 0.08 + 0.11 * w;
+        break;
+      }
+      case "frost-drift": {
+        fill = "#e8f1f8";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 21, -2.8);
+        dx = -12 + 26 * w;
+        alpha = 0.08 + 0.11 * w;
+        break;
+      }
+      case "desert-haze": {
+        fill = "#f0cf84";
+        const w = reducedMotion ? 0.5 : wave01(nowSec, 22, -6.2);
+        dx = -8 + 18 * w;
+        dy = 3 - 6 * w;
+        alpha = 0.1 + 0.09 * w;
+        break;
+      }
+    }
+
+    ctx.save();
+    ctx.translate(drift.x + dx, drift.y + dy);
+    if (drift.rotate) ctx.rotate((drift.rotate * Math.PI) / 180);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, drift.rx * scale, drift.ry * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (inView(MOUNT_DOOM_COORDS.x, MOUNT_DOOM_COORDS.y)) {
+    const emberWave = reducedMotion ? 0.5 : wave01(nowSec, 3.6);
+    const baseR = scene.volcanoActive ? 42 : 26;
+    drawEmberGlow(
+      ctx,
+      MOUNT_DOOM_COORDS.x,
+      MOUNT_DOOM_COORDS.y,
+      baseR * (0.95 + 0.17 * emberWave),
+      0.55 + 0.45 * emberWave,
+      "rgba(255, 93, 42, 0.88)",
+      "rgba(196, 43, 22, 0.42)",
+      "rgba(196, 43, 22, 0)",
+    );
+  }
+}
+
+function drawRegionalMotesAndGlints(
+  ctx: CanvasRenderingContext2D,
+  scene: MapAmbientScene,
+  nowSec: number,
+  inView: InViewFn,
+): void {
+  const isMoon = scene.lens === "moon";
+
+  for (const mote of AMBIENT_REGIONAL_MOTES) {
+    if (!inView(mote.x, mote.y)) continue;
+    let fill: string;
+    let dx = 0;
+    let dy = 0;
+    let scale = 1;
+    let alpha: number;
+
+    switch (mote.kind) {
+      case "doom-ember": {
+        fill = mote.phase === 1 || mote.phase === 3 ? "#ffd166" : "#ff7c36";
+        const durs = [4.8, 5.4, 5.9, 5.1];
+        const dels = [0, -1.3, -2.7, -3.9];
+        const t = cycle01(nowSec, durs[mote.phase] ?? 4.8, dels[mote.phase] ?? 0);
+        const rise = 1 - (1 - t) * (1 - t);
+        dx = 3 * rise;
+        dy = 2 - 17 * rise;
+        scale = 0.75 + 0.3 * rise;
+        alpha = emberRiseAlpha(t, 0.85, 0.55, 0.25, 0.8);
+        break;
+      }
+      case "barad-ember": {
+        fill = "#ff5124";
+        const dur = mote.phase === 2 ? 6.1 : 5.3;
+        const del = mote.phase === 2 ? -2.4 : 0;
+        const t = cycle01(nowSec, dur, del);
+        const rise = 1 - (1 - t) * (1 - t);
+        dx = 3 * rise;
+        dy = 2 - 17 * rise;
+        scale = 0.75 + 0.3 * rise;
+        alpha = emberRiseAlpha(t, 0.85, 0.55, 0.25, 0.8);
+        break;
+      }
+      case "orthanc-smoke": {
+        fill = isMoon ? "#6a7d96" : "#4f443d";
+        const dels = [0, -2.1, -4.2, -1.0];
+        const t = cycle01(nowSec, 6.4, dels[mote.phase] ?? 0);
+        const rise = 1 - (1 - t) * (1 - t);
+        dx = 6 * rise;
+        dy = 2 - 20 * rise;
+        scale = 0.72 + 1.03 * rise;
+        alpha = emberRiseAlpha(t, 0.42, 0.28, 0.24, 0.75);
+        break;
+      }
+      case "lorien-mote": {
+        fill = "#f5d367";
+        const durs = [5.8, 6.6, 7.4, 6.2];
+        const dels = [0, -1.5, -3.2, -4.6];
+        const w = wave01(nowSec, durs[mote.phase] ?? 5.8, dels[mote.phase] ?? 0);
+        dx = 2.5 * w;
+        dy = 2 - 7 * w;
+        scale = 0.82 + 0.36 * w;
+        alpha = 0.14 + 0.58 * w;
+        break;
+      }
+      case "rivendell-mist": {
+        fill = "#d6ecff";
+        const durs = [6.7, 7.3, 6.7, 6.1];
+        const dels = [0, -2.1, 0, -4.4];
+        const w = wave01(nowSec, durs[mote.phase] ?? 6.7, dels[mote.phase] ?? 0);
+        dx = 2.5 * w;
+        dy = 2 - 7 * w;
+        scale = 0.82 + 0.36 * w;
+        alpha = 0.14 + 0.58 * w;
+        break;
+      }
+      case "frost-glint": {
+        fill = "#f2f9ff";
+        const durs = [10.6, 10.6, 12.2, 9.8];
+        const dels = [0, 0, -4.1, -7.2];
+        const env = rareSparkEnvelope(
+          cycle01(nowSec, durs[mote.phase] ?? 10.6, dels[mote.phase] ?? 0),
+        );
+        scale = env.scale;
+        alpha = env.alpha;
+        break;
+      }
+      case "laketown-lantern": {
+        fill = "#ffd87a";
+        const dur = mote.phase === 2 ? 4.1 : 3.3;
+        const del = mote.phase === 2 ? -1.6 : 0;
+        alpha = 0.42 + 0.56 * wave01(nowSec, dur, del);
+        break;
+      }
+    }
+
+    if (alpha <= 0.005) continue;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(mote.x + dx, mote.y + dy, mote.r * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const glintDurs = [11.4, 12.8, 10.3, 13.7];
+  const glintDels = [0, -3.2, -6.4, -9.1];
+  ctx.save();
+  ctx.strokeStyle = "#eef6f2";
+  ctx.lineWidth = 1;
+  ctx.lineCap = "round";
+  for (const glint of AMBIENT_SEA_GLINTS) {
+    if (!inView(glint.x, glint.y)) continue;
+    const t = cycle01(nowSec, glintDurs[glint.phase] ?? 11.4, glintDels[glint.phase] ?? 0);
+    if (t < 0.66) continue;
+    let alpha: number;
+    let dx: number;
+    if (t < 0.8) {
+      const k = (t - 0.66) / 0.14;
+      alpha = 0.48 * k;
+      dx = -2 + 3 * k;
+    } else if (t < 0.9) {
+      const k = (t - 0.8) / 0.1;
+      alpha = 0.48 - 0.3 * k;
+      dx = 1 + 2 * k;
+    } else {
+      const k = (t - 0.9) / 0.1;
+      alpha = 0.18 * (1 - k);
+      dx = 3;
+    }
+    if (alpha <= 0.005) continue;
+    const gx = glint.x + dx;
+    const gy = glint.y;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(gx - 9, gy);
+    ctx.quadraticCurveTo(gx - 3, gy - 2.4, gx + 2, gy);
+    ctx.quadraticCurveTo(gx + 7, gy + 2.4, gx + 11, gy);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawEasterEggAmbient(
+  ctx: CanvasRenderingContext2D,
+  scene: MapAmbientScene,
+  nowSec: number,
+  inView: InViewFn,
+): void {
+  const ps = scene.pinScale;
+
+  if (!scene.activeEggs.smoke && inView(EASTER_EGG_COORDS.bagEndSmoke.x, EASTER_EGG_COORDS.bagEndSmoke.y)) {
+    const bx = EASTER_EGG_COORDS.bagEndSmoke.x;
+    const by = EASTER_EGG_COORDS.bagEndSmoke.y;
+    const rings = [
+      { cx: 0, cy: -2, r: 2.2, color: "#9eb3be", delay: 0 },
+      { cx: 3, cy: -8, r: 3, color: "#b3c7d1", delay: -1.8 },
+      { cx: -1, cy: -14, r: 3.6, color: "#c7d8e0", delay: -3.6 },
+    ];
+    ctx.save();
+    ctx.lineWidth = 1 * ps;
+    for (const ring of rings) {
+      const t = cycle01(nowSec, 5.4, ring.delay);
+      const dy = t < 0.45 ? 1.5 - (t / 0.45) * 5.5 : -4 - ((t - 0.45) / 0.55) * 5;
+      const sc = t < 0.45 ? 0.84 + (t / 0.45) * 0.22 : 1.06 + ((t - 0.45) / 0.55) * 0.19;
+      ctx.globalAlpha = t < 0.45 ? 0.14 + (t / 0.45) * 0.32 : 0.46 - ((t - 0.45) / 0.55) * 0.38;
+      ctx.strokeStyle = ring.color;
+      ctx.beginPath();
+      ctx.arc(bx + ring.cx * ps, by + (ring.cy + dy) * ps, ring.r * sc * ps, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (inView(EASTER_EGG_COORDS.weathertopCampfire.x, EASTER_EGG_COORDS.weathertopCampfire.y)) {
+    const gw = wave01(nowSec, 2.3);
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.weathertopCampfire.x,
+      EASTER_EGG_COORDS.weathertopCampfire.y,
+      6.5 * ps * (0.9 + 0.22 * gw),
+      0.18 + 0.22 * gw,
+      "rgba(255, 196, 92, 0.9)",
+      "rgba(255, 140, 48, 0.5)",
+      "rgba(255, 120, 32, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.potatoes && inView(EASTER_EGG_COORDS.ithilienStew.x, EASTER_EGG_COORDS.ithilienStew.y)) {
+    const sx = EASTER_EGG_COORDS.ithilienStew.x;
+    const sy = EASTER_EGG_COORDS.ithilienStew.y;
+    ctx.save();
+    ctx.fillStyle = "#efe6d6";
+    for (const wisp of [
+      { cx: -1, cy: -3.5, r: 1.2, delay: 0 },
+      { cx: 1.5, cy: -5.2, r: 1.4, delay: -2.3 },
+    ]) {
+      const t = cycle01(nowSec, 4.6, wisp.delay);
+      const dy = 1 - 6.5 * t;
+      const sc = 0.75 + 0.5 * t;
+      ctx.globalAlpha = t < 0.3 ? (t / 0.3) * 0.56 : 0.56 * (1 - (t - 0.3) / 0.7);
+      ctx.beginPath();
+      ctx.arc(sx + wisp.cx * ps, sy + (wisp.cy + dy) * ps, wisp.r * sc * ps, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (!scene.activeEggs.marshes && inView(EASTER_EGG_COORDS.deadMarshesLights.x, EASTER_EGG_COORDS.deadMarshesLights.y)) {
+    const mx = EASTER_EGG_COORDS.deadMarshesLights.x;
+    const my = EASTER_EGG_COORDS.deadMarshesLights.y;
+    ctx.save();
+    for (const c of [
+      { cx: -4, cy: -2, r: 1.8, color: "#8fffcb", dur: 3.7, delay: 0 },
+      { cx: 4, cy: 2, r: 1.7, color: "#7ce2ff", dur: 4.3, delay: -1.4 },
+      { cx: 1, cy: -5, r: 1.5, color: "#b4ffdb", dur: 3.3, delay: -2.6 },
+    ]) {
+      const w = wave01(nowSec, c.dur, c.delay);
+      ctx.globalAlpha = 0.25 + 0.55 * w;
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.arc(mx + c.cx * ps, my + c.cy * ps, c.r * (0.88 + 0.26 * w) * ps, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  for (const g of [
+    {
+      active: !scene.activeEggs.gladden,
+      x: EASTER_EGG_COORDS.gladdenGlint.x,
+      y: EASTER_EGG_COORDS.gladdenGlint.y,
+      r: 5.2 * ps,
+      color: "#fff2b2",
+      dur: 11.5,
+      delay: 0,
+      star: true,
+    },
+    {
+      active: !scene.activeEggs.mirrormere,
+      x: EASTER_EGG_COORDS.mirrormereStars.x,
+      y: EASTER_EGG_COORDS.mirrormereStars.y - 0.4 * ps,
+      r: 3.5 * ps,
+      color: "#e8f5ff",
+      dur: 10.8,
+      delay: -5.1,
+      star: true,
+    },
+    {
+      active: !scene.activeEggs.whiteTree,
+      x: EASTER_EGG_COORDS.whiteTree.x,
+      y: EASTER_EGG_COORDS.whiteTree.y - 2.2 * ps,
+      r: 3.2 * ps,
+      color: "#fff9d6",
+      dur: 11.2,
+      delay: -2.7,
+      star: false,
+    },
+    {
+      active: !scene.activeEggs.dragon,
+      x: EASTER_EGG_COORDS.ereborSmoke.x,
+      y: EASTER_EGG_COORDS.ereborSmoke.y - 0.5 * ps,
+      r: 2.6 * ps,
+      color: "#ff9f45",
+      dur: 13.7,
+      delay: -4.2,
+      star: false,
+    },
+    {
+      active: !scene.activeEggs.compass,
+      x: COMPASS_RUBY_GLINT_COORD.x,
+      y: COMPASS_RUBY_GLINT_COORD.y,
+      r: 1.5,
+      color: "#fff0ba",
+      dur: 14.8,
+      delay: -3.5,
+      star: false,
+    },
+  ]) {
+    if (!g.active || !inView(g.x, g.y)) continue;
+    const env = rareSparkEnvelope(cycle01(nowSec, g.dur, g.delay));
+    if (env.alpha <= 0.005) continue;
+    ctx.save();
+    ctx.globalAlpha = env.alpha;
+    ctx.fillStyle = g.color;
+    if (g.star) {
+      drawFourPointStar(ctx, g.x, g.y, g.r * env.scale, g.r * 0.22 * env.scale, 0.35 * (1 - env.alpha));
+    } else {
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, g.r * env.scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (!scene.activeEggs.aurora && inView(EASTER_EGG_COORDS.forochelAurora.x, EASTER_EGG_COORDS.forochelAurora.y)) {
+    const ax = EASTER_EGG_COORDS.forochelAurora.x;
+    const ay = EASTER_EGG_COORDS.forochelAurora.y;
+    const w = wave01(nowSec, 6.8);
+    ctx.save();
+    ctx.strokeStyle = "#85e0c8";
+    ctx.lineWidth = 1.6 * ps;
+    ctx.lineCap = "round";
+    ctx.globalAlpha = 0.25 + 0.45 * w;
+    ctx.beginPath();
+    ctx.moveTo(ax - 12 * ps, ay);
+    ctx.quadraticCurveTo(ax - 4 * ps, ay - 6 * ps, ax + 4 * ps, ay);
+    ctx.quadraticCurveTo(ax + 10 * ps, ay + 3 * ps, ax + 16 * ps, ay - 2 * ps);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (!scene.activeEggs.morgul && inView(EASTER_EGG_COORDS.morgulBeam.x, EASTER_EGG_COORDS.morgulBeam.y)) {
+    const w = wave01(nowSec, 4.5);
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.morgulBeam.x,
+      EASTER_EGG_COORDS.morgulBeam.y,
+      8 * ps * (0.94 + 0.13 * w),
+      0.35 + 0.35 * w,
+      "rgba(122, 255, 176, 0.65)",
+      "rgba(61, 212, 130, 0.25)",
+      "rgba(31, 168, 92, 0)",
+    );
+  }
+
+  const runes: Array<{ id: RiddlePuzzleId; x: number; y: number; color: string; delay: number }> = [
+    { id: "doors-of-durin", x: SECRET_PUZZLE_COORDS.doorsOfDurin.x, y: SECRET_PUZZLE_COORDS.doorsOfDurin.y, color: "#cde8ff", delay: 0 },
+    { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },
+    { id: "erebor-keyhole", x: SECRET_PUZZLE_COORDS.ereborKeyhole.x, y: SECRET_PUZZLE_COORDS.ereborKeyhole.y, color: "#cfe8ff", delay: -3.2 },
+    { id: "dimholt-door", x: SECRET_PUZZLE_COORDS.dimholtDoor.x, y: SECRET_PUZZLE_COORDS.dimholtDoor.y, color: "#9effe6", delay: -4.8 },
+  ];
+  for (const rune of runes) {
+    if (scene.solvedRiddles.has(rune.id) || !inView(rune.x, rune.y)) continue;
+    const w = wave01(nowSec, 6.4, rune.delay);
+    ctx.save();
+    ctx.globalAlpha = 0.18 + 0.28 * w;
+    ctx.strokeStyle = rune.color;
+    ctx.lineWidth = 1.4 * ps;
+    ctx.beginPath();
+    ctx.arc(rune.x, rune.y, (8.5 + 1.5 * w) * ps, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawPulseRings(
+  ctx: CanvasRenderingContext2D,
+  pulses: readonly MapPulseRing[],
+  nowSec: number,
+  reducedMotion: boolean,
+  inView: InViewFn,
+): void {
+  const pulseT = reducedMotion ? 0.22 : cycle01(nowSec, 2);
+  const pulseEase = 1 - Math.pow(1 - pulseT, 2);
+  const ringScale = 0.85 + 0.7 * pulseEase;
+  const fade = reducedMotion ? 0.8 : 1 - pulseEase;
+  if (fade <= 0.01) return;
+
+  for (const pulse of pulses) {
+    if (!inView(pulse.x, pulse.y)) continue;
+    const sc = pulse.scale ?? 1;
+    const r = pulse.r * sc * ringScale;
+    ctx.save();
+    if (pulse.fill) {
+      ctx.fillStyle = pulse.fill;
+      ctx.globalAlpha = (pulse.fillOpacity ?? 0.2) * fade;
+      ctx.beginPath();
+      ctx.arc(pulse.x, pulse.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = pulse.color;
+    ctx.lineWidth = (pulse.strokeWidth ?? 1.6) * sc;
+    ctx.globalAlpha = 0.95 * fade;
+    if (pulse.dash) ctx.setLineDash(pulse.dash.map((v) => v * sc));
+    ctx.beginPath();
+    ctx.arc(pulse.x, pulse.y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/** Returns true when the canvas requires a continuous animation loop. */
+export function hasActiveAmbientLoop(scene: MapAmbientScene): boolean {
+  return (
+    scene.ambientFx ||
+    scene.lens === "moon" ||
+    scene.pulses.length > 0 ||
+    Boolean(scene.eyeCorona)
+  );
+}
+
+/** Renders all map ambient ripples, drifts, motes, stars, and pulse rings onto a viewport canvas. */
+export function renderMapAmbientFrame(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  dpr: number,
+  cam: CameraState,
+  scene: MapAmbientScene,
+  nowSec: number,
+  reducedMotion = false,
+): void {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  if (!hasActiveAmbientLoop(scene)) return;
+
+  const pad = 140;
+  const viewMinX = -cam.x / cam.scale - pad;
+  const viewMaxX = (width - cam.x) / cam.scale + pad;
+  const viewMinY = -cam.y / cam.scale - pad;
+  const viewMaxY = (height - cam.y) / cam.scale + pad;
+  const inView: InViewFn = (x, y) =>
+    x >= viewMinX && x <= viewMaxX && y >= viewMinY && y <= viewMaxY;
+
+  ctx.save();
+  ctx.translate(cam.x, cam.y);
+  ctx.scale(cam.scale, cam.scale);
+
+  const paths = getCachedPaths();
+  if (scene.ambientFx && paths) {
+    drawWaterAndRivers(ctx, paths, scene, nowSec, reducedMotion, inView);
+  }
+
+  if (scene.lens === "moon") {
+    ctx.save();
+    ctx.fillStyle = "#dcebff";
+    for (const star of STARFIELD_POINTS) {
+      if (!inView(star.x, star.y)) continue;
+      ctx.globalAlpha = reducedMotion
+        ? 0.72
+        : 0.35 + 0.63 * wave01(nowSec, 3.4, star.delay * 0.8);
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (scene.ambientFx) {
+    drawDriftsAndEmber(ctx, scene, nowSec, reducedMotion, inView);
+    if (!reducedMotion) {
+      drawRegionalMotesAndGlints(ctx, scene, nowSec, inView);
+      ctx.save();
+      for (let idx = 0; idx < BEACON_STATIONS.length; idx++) {
+        const pt = BEACON_STATIONS[idx]!;
+        if (!inView(pt.x, pt.y)) continue;
+        const isLit = idx < scene.effectiveLitBeacons;
+        ctx.globalAlpha = 0.25 + 0.55 * wave01(nowSec, 2.8, (idx % 4) * 0.45);
+        ctx.fillStyle = isLit ? "#ffe37a" : "#f4b942";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isLit ? 5.8 : 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawEasterEggAmbient(ctx, scene, nowSec, inView);
+    }
+  }
+
+  if (scene.eyeCorona && inView(scene.eyeCorona.x, scene.eyeCorona.y)) {
+    const w = reducedMotion ? 0.5 : wave01(nowSec, 2.4);
+    const scale = scene.eyeCorona.scale * (0.95 + 0.15 * w);
+    drawEmberGlow(
+      ctx,
+      scene.eyeCorona.x,
+      scene.eyeCorona.y,
+      24 * scale,
+      0.84 + 0.16 * w,
+      "rgba(255, 226, 138, 0.96)",
+      "rgba(245, 91, 31, 0.78)",
+      "rgba(158, 20, 11, 0)",
+    );
+  }
+
+  if (scene.pulses.length > 0) {
+    drawPulseRings(ctx, scene.pulses, nowSec, reducedMotion, inView);
+  }
+
+  ctx.restore();
+}

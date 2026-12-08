@@ -335,6 +335,16 @@ input {
   animation-play-state: paused;
 }
 
+.map-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .map-paper-grain {
   position: absolute;
   inset: 0;
