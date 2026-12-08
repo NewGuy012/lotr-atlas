@@ -226,13 +226,21 @@ describe("Third Age lore integrity", () => {
     }
     for (const coord of Object.values(EASTER_EGG_COORDS)) expectInBounds(coord);
 
-    for (const [id, plate] of Object.entries(LOCATION_ILLUSTRATIONS)) {
-      expect(LOCATION_BY_ID.has(id)).toBe(true);
-      expect(getEntityIllustration("location", id)).toEqual(plate);
+    expect(Object.keys(LOCATION_ILLUSTRATIONS).length).toBe(LOCATIONS.length);
+    for (const loc of LOCATIONS) {
+      const plate = getEntityIllustration("location", loc.id);
+      expect(plate).toEqual(LOCATION_ILLUSTRATIONS[loc.id]);
+      expect(plate?.src.length).toBeGreaterThan(0);
+      expect(plate?.alt.length).toBeGreaterThan(10);
+      expect(plate?.caption.length).toBeGreaterThan(10);
     }
-    for (const [id, plate] of Object.entries(CHARACTER_ILLUSTRATIONS)) {
-      expect(CHARACTER_BY_ID.has(id)).toBe(true);
-      expect(getEntityIllustration("character", id)).toEqual(plate);
+    expect(Object.keys(CHARACTER_ILLUSTRATIONS).length).toBe(CHARACTERS.length);
+    for (const char of CHARACTERS) {
+      const plate = getEntityIllustration("character", char.id);
+      expect(plate).toEqual(CHARACTER_ILLUSTRATIONS[char.id]);
+      expect(plate?.src.length).toBeGreaterThan(0);
+      expect(plate?.alt.length).toBeGreaterThan(10);
+      expect(plate?.caption.length).toBeGreaterThan(10);
     }
     expect(Object.keys(BATTLE_ILLUSTRATIONS).length).toBe(BATTLES.length);
     for (const battle of BATTLES) {
@@ -458,7 +466,14 @@ describe("UI render integrity", () => {
       );
     }
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
-    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }), "Bree", 'role="separator"', "is-edge-left", 'aria-valuenow="520"')).not.toContain("folio-plate");
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }),
+      "Bree", 'role="separator"', "is-edge-left", 'aria-valuenow="520"', "folio-plate is-landscape", 'loading="lazy"',
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "character", id: "samwise" }, ...detailBase }),
+      "Samwise Gamgee", "folio-plate is-portrait", 'loading="lazy"',
+    );
 
     expect(DEFAULT_BATTLE_ID).toBe(BATTLES[0]!.id);
     expect(DEFAULT_BATTLE_ID).toBe(BATTLE_SCENARIOS[0]!.id);
