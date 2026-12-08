@@ -88,9 +88,7 @@ function isBattleSpeed(value: number): value is BattleSpeed {
 
 interface BriefingRosterSummary {
   cards: BattleUnitCardData[];
-  totalCompanies: number;
   startingCount: number;
-  phase2Count: number;
   startingComposition: string;
   phase2Summary: string | null;
 }
@@ -133,9 +131,7 @@ export function buildBriefingRoster(
 
   return {
     cards: allCards.slice(0, 4),
-    totalCompanies: starting.length + phase2.length,
     startingCount: starting.length,
-    phase2Count: phase2.length,
     startingComposition: summarizeArchetypes(starting),
     phase2Summary,
   };

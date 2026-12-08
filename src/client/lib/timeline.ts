@@ -110,7 +110,6 @@ function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): Ti
     status: activeFrame.status,
     statusTag: activeFrame.statusTag,
     note: activeFrame.note,
-    locationId: activeFrame.locationId,
   };
 }
 
@@ -220,8 +219,6 @@ export function evaluateTimelineSnapshot(
 
   return {
     eraId: era.id,
-    eraSpan: era.span,
-    maxDay: era.maxDay,
     cartoucheLabel: era.cartoucheLabel,
     day,
     dateLabel: era.formatDate(day),

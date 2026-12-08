@@ -216,10 +216,7 @@ export function CodexDrawer({
       icon: <AgesHourglassIcon size={15} />,
       bestScore: searchResults.ages.bestScore,
       cards: filteredAges.map(({ item: age }) => {
-        const active = Boolean(
-          (age.timelineEraId && activeTimelineEra === age.timelineEraId) ||
-            (age.routeId && activeRouteId === age.routeId),
-        );
+        const active = activeTimelineEra === age.timelineEraId;
         return {
           key: `age-${age.id}`,
           active,
@@ -377,10 +374,7 @@ export function CodexDrawer({
         ) : activeTab === "ages" ? (
           filteredAges.map(({ item: age }) => {
             const plate = getEntityIllustration(age.illustrationKind, age.illustrationId);
-            const eraActive = Boolean(
-              (age.timelineEraId && activeTimelineEra === age.timelineEraId) ||
-                (age.routeId && activeRouteId === age.routeId),
-            );
+            const eraActive = activeTimelineEra === age.timelineEraId;
             return (
               <article key={age.id} className={`age-chronicle-card is-${age.id}`}>
                 {plate && (

@@ -116,7 +116,6 @@ export interface AgeChronicle {
   summary: string;
   transitionNote: string;
   parties?: AgePartyEntry[];
-  routeId?: string;
   timelineEraId: TimelineEraId;
   actionLabel: string;
   highlightLocationIds: string[];
@@ -172,7 +171,6 @@ export type TimelinePartyId =
   | "legolas-ithilien"
   | "gimli-dwarves";
 export type TimelineSpeed = 0.5 | 1 | 2 | 4;
-type TimelineEventKind = "milestone" | "battle" | "shadow" | "dawn" | "beacons";
 type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
 
 export interface TimelineKeyframe {
@@ -200,7 +198,6 @@ export interface TimelineMilestone {
   label: string;
   title: string;
   shortTitle?: string;
-  kind: TimelineEventKind;
   battleId?: string;
   locationId?: string;
   note: string;
@@ -227,7 +224,6 @@ export interface TimelinePartyState {
   status: TimelinePartyStatus;
   statusTag?: string;
   note: string;
-  locationId?: string;
 }
 
 export interface TimelineBattleFlare {
@@ -239,8 +235,6 @@ export interface TimelineBattleFlare {
 
 export interface TimelineSnapshot {
   eraId: TimelineEraId;
-  eraSpan: string;
-  maxDay: number;
   cartoucheLabel: string;
   day: number;
   dateLabel: string;
@@ -737,28 +731,21 @@ export interface RingOfPowerNode {
 
 export interface RealmWardField {
   id: string;
-  name: string;
-  keeper: string;
   side: "elven" | "shadow";
   coords: Point;
   radius: number;
-  note: string;
 }
 
 export interface SeatOfSeeingSector {
   id: string;
   compass: string;
   title: string;
-  region: string;
   vision: string;
-  coords: Point;
-  perilous?: boolean;
 }
 
 export interface OathbreakerStation {
   id: string;
   name: string;
-  subtitle: string;
   coords: Point;
 }
 
@@ -766,7 +753,6 @@ export interface GreatHornSpec {
   id: string;
   name: string;
   holder: string;
-  locationLabel: string;
   coords: Point;
   waveRadius: number;
   tone: "gold" | "silver" | "shire";

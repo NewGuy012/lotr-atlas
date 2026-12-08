@@ -49,7 +49,6 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
         side: "shadow",
       },
     ],
-    routeId: "route-last-alliance",
     timelineEraId: "last-alliance",
     actionLabel: "Open Last Alliance Timeline",
     highlightLocationIds: [
@@ -118,7 +117,6 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
         role: "Crowned King Elessar and sailed West from the Grey Havens bearing Narya, Ring of Fire.",
       },
     ],
-    routeId: "route-kings-peace",
     timelineEraId: "kings-peace",
     actionLabel: "Open King's Peace Timeline",
     highlightLocationIds: ["minas-tirith", "hobbiton", "helms-deep", "grey-havens"],

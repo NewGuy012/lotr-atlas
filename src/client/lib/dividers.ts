@@ -8,37 +8,22 @@ const MILES_PER_MAP_UNIT = 100 / MAP_UNITS_PER_100_MILES;
 const HOBBITON_COORDS = LOCATION_BY_ID.get("hobbiton")!.coords;
 const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
 
-export interface DividerWaypoint {
-  x: number;
-  y: number;
-  label?: string;
-  locationId?: string;
-}
+export type DividerWaypoint = Point;
 
 interface DividerLeg {
   index: number;
-  from: DividerWaypoint;
-  to: DividerWaypoint;
   mid: Point;
-  units: number;
   miles: number;
-  leagues: number;
 }
 
-interface DividerMeasurement {
+export interface DividerMeasurement {
   legs: DividerLeg[];
-  totalUnits: number;
   totalMiles: number;
   totalLeagues: number;
   hobbitDays: number;
-  rangerDays: number;
   shadowfaxDays: number;
   eagleHours: number;
   secondBreakfasts: number;
-  crossesMistyMountains: boolean;
-  entersMordor: boolean;
-  crossesBelegaer: boolean;
-  isQuestBenchmark: boolean;
   advisoryTitle: string;
   advisoryNote: string;
 }
@@ -55,7 +40,6 @@ function isNearPoint(a: Point, b: Point, tolerance = 24): boolean {
   return Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
 }
 
-/** Measures multi-segment Brass Dividers paths in miles, Númenórean leagues, and lore travel times. */
 export function measureDividerPath(waypoints: readonly DividerWaypoint[]): DividerMeasurement {
   const legs: DividerLeg[] = [];
   let totalUnits = 0;
@@ -74,12 +58,8 @@ export function measureDividerPath(waypoints: readonly DividerWaypoint[]): Divid
 
     legs.push({
       index: i,
-      from,
-      to,
       mid: { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 },
-      units,
       miles,
-      leagues: miles / 3,
     });
 
     const samples = 24;
@@ -99,7 +79,6 @@ export function measureDividerPath(waypoints: readonly DividerWaypoint[]): Divid
   const totalMiles = totalUnits * MILES_PER_MAP_UNIT;
   const totalLeagues = totalMiles / 3;
   const hobbitDays = totalMiles / 14;
-  const rangerDays = totalMiles / 30;
   const shadowfaxDays = totalMiles / 75;
   const eagleHours = totalMiles / 10;
   const secondBreakfasts = totalMiles >= 1 ? Math.max(1, Math.round(hobbitDays)) : 0;
@@ -139,18 +118,12 @@ export function measureDividerPath(waypoints: readonly DividerWaypoint[]): Divid
 
   return {
     legs,
-    totalUnits,
     totalMiles,
     totalLeagues,
     hobbitDays,
-    rangerDays,
     shadowfaxDays,
     eagleHours,
     secondBreakfasts,
-    crossesMistyMountains,
-    entersMordor,
-    crossesBelegaer,
-    isQuestBenchmark,
     advisoryTitle,
     advisoryNote,
   };

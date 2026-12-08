@@ -4,7 +4,6 @@ import type { Point, SeatOfSeeingSector } from "../data/types.ts";
 import { clamp } from "./camera.ts";
 
 export interface SeatOfSeeingResult {
-  bearingDeg: number;
   sector: SeatOfSeeingSector;
   conePoints: string;
   isLookingAtBaradDur: boolean;
@@ -54,7 +53,6 @@ export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfS
     dist >= 85;
 
   return {
-    bearingDeg,
     sector,
     conePoints,
     isLookingAtBaradDur,

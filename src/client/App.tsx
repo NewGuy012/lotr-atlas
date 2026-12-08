@@ -1449,7 +1449,7 @@ export function App() {
   const handleMapCanvasClick = useCallback(
     (pt: Point, label?: string) => {
       if (dividersActive) {
-        setDividerWaypoints((prev) => [...prev, { x: pt.x, y: pt.y, label }]);
+        setDividerWaypoints((prev) => [...prev, { x: pt.x, y: pt.y }]);
         return;
       }
       if (eagleCustomMode) {

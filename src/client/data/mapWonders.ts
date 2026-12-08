@@ -18,69 +18,13 @@ export const AMON_HEN_COORDS: Point = { x: 955, y: 622 };
 export const OLD_FOREST_GLADE_COORDS: Point = { x: 484, y: 368 };
 
 export const REALM_WARD_FIELDS: RealmWardField[] = [
-  {
-    id: "ward-vilya",
-    name: "Ward of Vilya (Rivendell)",
-    keeper: "Elrond Half-elven",
-    side: "elven",
-    coords: { x: 725, y: 332 },
-    radius: 72,
-    note: "Vilya, Ring of Air, preserves Imladris in timeless starlight behind the roaring Bruinen.",
-  },
-  {
-    id: "ward-nenya",
-    name: "Sanctuary of Nenya (Lothlórien)",
-    keeper: "Lady Galadriel",
-    side: "elven",
-    coords: { x: 842, y: 446 },
-    radius: 68,
-    note: "Galadriel's white ring of adamant holds the Golden Wood untouched by decay or the Eye's reach.",
-  },
-  {
-    id: "ward-narya",
-    name: "Haven of Narya (Lindon)",
-    keeper: "Círdan → Gandalf",
-    side: "elven",
-    coords: { x: 278, y: 342 },
-    radius: 56,
-    note: "Entrusted by Círdan at Mithlond to Gandalf the Grey to rekindle weary hearts across Middle-earth.",
-  },
-  {
-    id: "shadow-barad-dur",
-    name: "Dominion of Barad-dûr",
-    keeper: "Sauron the Great",
-    side: "shadow",
-    coords: { x: 1236, y: 722 },
-    radius: 124,
-    note: "Iron-crowned seat of the Dark Lord; every lesser Ring bends toward Sammath Naur.",
-  },
-  {
-    id: "shadow-dol-guldur",
-    name: "Shadow of Dol Guldur",
-    keeper: "Khamûl & the Necromancer",
-    side: "shadow",
-    coords: { x: 985, y: 458 },
-    radius: 68,
-    note: "Necromancer's hill brooding over southern Mirkwood, contesting Galadriel's veil across the Anduin.",
-  },
-  {
-    id: "shadow-morgul",
-    name: "Gaze of Minas Morgul",
-    keeper: "Witch-king of Angmar",
-    side: "shadow",
-    coords: { x: 1094, y: 752 },
-    radius: 56,
-    note: "Corpselight fortress holding the stolen Ithil-stone and the Nine's main western road.",
-  },
-  {
-    id: "shadow-isengard",
-    name: "Ring of Orthanc",
-    keeper: "Saruman of Many Colours",
-    side: "shadow",
-    coords: { x: 742, y: 582 },
-    radius: 52,
-    note: "Ring-craft turned to rivalry: Saruman forged his own lesser ring and betrayed the White Council.",
-  },
+  { id: "ward-vilya", side: "elven", coords: { x: 725, y: 332 }, radius: 72 },
+  { id: "ward-nenya", side: "elven", coords: { x: 842, y: 446 }, radius: 68 },
+  { id: "ward-narya", side: "elven", coords: { x: 278, y: 342 }, radius: 56 },
+  { id: "shadow-barad-dur", side: "shadow", coords: { x: 1236, y: 722 }, radius: 124 },
+  { id: "shadow-dol-guldur", side: "shadow", coords: { x: 985, y: 458 }, radius: 68 },
+  { id: "shadow-morgul", side: "shadow", coords: { x: 1094, y: 752 }, radius: 56 },
+  { id: "shadow-isengard", side: "shadow", coords: { x: 742, y: 582 }, radius: 52 },
 ];
 
 export const RINGS_OF_POWER: RingOfPowerNode[] = [
@@ -155,114 +99,67 @@ export const SEAT_OF_SEEING_SECTORS: SeatOfSeeingSector[] = [
     id: "north",
     compass: "N",
     title: "Mirkwood, Erebor & the North",
-    region: "Rhovanion",
     vision:
       "Far to the north beneath dark forest eaves, Thranduil's elves clash under misty boughs while the Lonely Mountain stands snow-crowned beside Long Lake.",
-    coords: { x: 955, y: 300 },
   },
   {
     id: "northeast",
     compass: "NE",
     title: "Rhûn & the Brown Lands",
-    region: "Dagorlad & Rhûn",
     vision:
       "Columns of dust rise along the Sea of Rhûn as Easterling wains roll westward toward the blasted plains of Dagorlad.",
-    coords: { x: 1180, y: 420 },
   },
   {
     id: "east",
     compass: "E",
     title: "Gorgoroth & Barad-dûr",
-    region: "Mordor",
     vision:
       "The Dark Tower leaps out of choking soot—a fiery Eye sweeps back toward Amon Hen, searching for the Ring!",
-    coords: { x: 1236, y: 722 },
-    perilous: true,
   },
   {
     id: "southeast",
     compass: "SE",
     title: "Ithilien & Harad Road",
-    region: "Morgul & Harad",
     vision:
       "Beneath green terraces of Ithilien, great Mûmakil and banners of Harad tramp north along the stony road.",
-    coords: { x: 1090, y: 860 },
   },
   {
     id: "south",
     compass: "S",
     title: "Minas Tirith & the Sea",
-    region: "Gondor & Belfalas",
     vision:
       "The White Tower of Ecthelion shines like bone against dark clouds while silver rivers wind down to the Bay of Belfalas.",
-    coords: { x: 955, y: 840 },
   },
   {
     id: "southwest",
     compass: "SW",
     title: "Ered Nimrais & Gondor's Fiefs",
-    region: "White Mountains",
     vision:
       "Cold peaks of the White Mountains gleam above quiet vales where beacons wait along the northern ridges.",
-    coords: { x: 760, y: 760 },
   },
   {
     id: "west",
     compass: "W",
     title: "Rohan, Hornburg & Isengard",
-    region: "Calenardhon",
     vision:
       "Across the green sea of Rohan's plains, black smoke coils out of Nan Curunír around the iron spire of Orthanc.",
-    coords: { x: 742, y: 582 },
   },
   {
     id: "northwest",
     compass: "NW",
     title: "Lothlórien & Misty Mountains",
-    region: "Vales of Anduin",
     vision:
       "Golden mist wraps Caras Galadhon at the confluence of Silverlode and Anduin; further north, snow crowns Caradhras and the Redhorn Gate.",
-    coords: { x: 800, y: 430 },
   },
 ];
 
 export const OATHBREAKERS_STATIONS: OathbreakerStation[] = [
-  {
-    id: "dunharrow",
-    name: "Dunharrow",
-    subtitle: "Harrowdale Muster",
-    coords: { x: 856, y: 678 },
-  },
-  {
-    id: "dimholt",
-    name: "The Dimholt Door",
-    subtitle: "Paths of the Dead",
-    coords: { x: 848, y: 696 },
-  },
-  {
-    id: "erech",
-    name: "Stone of Erech",
-    subtitle: "Shadow Host Summoned",
-    coords: { x: 784, y: 742 },
-  },
-  {
-    id: "morthond",
-    name: "Blackroot Vale",
-    subtitle: "March Through Lamedon",
-    coords: { x: 758, y: 804 },
-  },
-  {
-    id: "pelargir",
-    name: "Pelargir",
-    subtitle: "Corsair Fleet Seized",
-    coords: { x: 966, y: 814 },
-  },
-  {
-    id: "harlond",
-    name: "Harlond Quays",
-    subtitle: "Banner of Elendil Unfurled",
-    coords: { x: 1024, y: 764 },
-  },
+  { id: "dunharrow", name: "Dunharrow", coords: { x: 856, y: 678 } },
+  { id: "dimholt", name: "The Dimholt Door", coords: { x: 848, y: 696 } },
+  { id: "erech", name: "Stone of Erech", coords: { x: 784, y: 742 } },
+  { id: "morthond", name: "Blackroot Vale", coords: { x: 758, y: 804 } },
+  { id: "pelargir", name: "Pelargir", coords: { x: 966, y: 814 } },
+  { id: "harlond", name: "Harlond Quays", coords: { x: 1024, y: 764 } },
 ];
 
 export const OATHBREAKERS_TRAIL_PATH =
@@ -275,7 +172,6 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     id: "horn-gondor",
     name: "Horn of Gondor",
     holder: "Boromir of Gondor",
-    locationLabel: "Amon Hen · Heard in Minas Tirith",
     coords: { x: 955, y: 622 },
     waveRadius: 148,
     tone: "gold",
@@ -285,7 +181,6 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     id: "horn-helm",
     name: "Horn of Helm Hammerhand",
     holder: "King Théoden of Rohan",
-    locationLabel: "Helm's Deep (Hornburg)",
     coords: { x: 782, y: 655 },
     waveRadius: 96,
     tone: "silver",
@@ -295,7 +190,6 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     id: "horn-rohirrim",
     name: "Horns of the Rohirrim",
     holder: "Riders of the Mark",
-    locationLabel: "Pelennor Fields",
     coords: { x: 1018, y: 748 },
     waveRadius: 112,
     tone: "gold",
@@ -305,7 +199,6 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     id: "horn-mark",
     name: "Horn of the Mark",
     holder: "Meriadoc Brandybuck",
-    locationLabel: "Edoras & Buckland",
     coords: { x: 856, y: 678 },
     waveRadius: 82,
     tone: "gold",
@@ -315,7 +208,6 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     id: "horn-buckland",
     name: "Horn-call of Buckland",
     holder: "Bounders of Brandy Hall",
-    locationLabel: "Crickhollow, Buckland",
     coords: { x: 456, y: 356 },
     waveRadius: 58,
     tone: "shire",
@@ -458,7 +350,7 @@ export const SCALE_BAR_BENCHMARKS: readonly string[] = [
   "Erebor to Mirkwood: ~200 miles from the Lonely Mountain down the River Running.",
 ];
 
-export interface EasterEggSpec {
+interface EasterEggSpec {
   durationMs: number;
   toast?: [title: string, message: string, tone?: AtlasToast["tone"]];
 }

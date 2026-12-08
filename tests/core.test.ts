@@ -70,7 +70,6 @@ import {
   PHIAL_SHRINES,
   REALM_WARD_FIELDS,
   RINGS_OF_POWER,
-  SEAT_OF_SEEING_SECTORS,
 } from "../src/client/data/mapWonders.ts";
 import { RED_BOOK_CHAPTERS, RED_BOOK_STAMPS } from "../src/client/data/journal.ts";
 import {
@@ -103,11 +102,8 @@ import {
 } from "../src/client/data/quest.ts";
 import {
   GOLLUM_RIDDLES,
-  checkCirithUngolAnswer,
-  checkDimholtAnswer,
-  checkDurinAnswer,
-  checkEreborKeyholeAnswer,
   checkGollumRiddleAnswer,
+  checkPasswordRiddle,
 } from "../src/client/data/riddles.ts";
 import {
   TIMELINE_ERAS,
@@ -252,7 +248,6 @@ describe("Third Age lore integrity", () => {
     }
     expect(AGES_CHRONICLE.length).toBe(3);
     for (const age of AGES_CHRONICLE) {
-      if (age.routeId) expect(ROUTE_BY_ID.has(age.routeId)).toBe(true);
       for (const lid of age.highlightLocationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
       expect(getEntityIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
     }
@@ -287,7 +282,6 @@ describe("Third Age lore integrity", () => {
     expectInBounds(AMON_HEN_COORDS);
     for (const ring of RINGS_OF_POWER) expectInBounds(ring.coords);
     for (const field of REALM_WARD_FIELDS) expectInBounds(field.coords);
-    for (const sector of SEAT_OF_SEEING_SECTORS) expectInBounds(sector.coords);
     for (const station of OATHBREAKERS_STATIONS) expectInBounds(station.coords);
     for (const horn of GREAT_HORNS) expectInBounds(horn.coords);
     for (const delving of DWARVEN_DELVINGS) {
@@ -1079,11 +1073,11 @@ describe("UI render integrity", () => {
 
 describe("Riddles, quests, timeline, tactics & palantíri", () => {
   test("Doors of Durin and Riddles in the Dark validate canonical answers", () => {
-    expect(checkDurinAnswer("mellon").solved).toBe(true);
-    expect(checkDurinAnswer("  MELLON! ").solved).toBe(true);
-    expect(checkDurinAnswer("Pedo mellon a minno").solved).toBe(true);
-    expect(checkDurinAnswer("friend").reply).toContain("Sindarin");
-    expect(checkDurinAnswer("").solved).toBe(false);
+    expect(checkPasswordRiddle("doors-of-durin", "mellon").solved).toBe(true);
+    expect(checkPasswordRiddle("doors-of-durin", "  MELLON! ").solved).toBe(true);
+    expect(checkPasswordRiddle("doors-of-durin", "Pedo mellon a minno").solved).toBe(true);
+    expect(checkPasswordRiddle("doors-of-durin", "friend").reply).toContain("Sindarin");
+    expect(checkPasswordRiddle("doors-of-durin", "").solved).toBe(false);
 
     const expected = ["Mountain", "wind", "Darkness", "Fish", "time"];
     expect(GOLLUM_RIDDLES.length).toBe(expected.length);
@@ -1442,23 +1436,18 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(scale100.totalMiles).toBeCloseTo(100, 4);
     expect(scale100.totalLeagues).toBeCloseTo(33.333, 2);
     expect(scale100.eagleHours).toBeLessThan(scale100.shadowfaxDays * 24);
-    expect(scale100.shadowfaxDays).toBeLessThan(scale100.rangerDays);
-    expect(scale100.rangerDays).toBeLessThan(scale100.hobbitDays);
+    expect(scale100.shadowfaxDays).toBeLessThan(scale100.hobbitDays);
 
     const questBench = measureDividerPath([
-      { x: 432, y: 344, label: "Hobbiton" },
-      { x: 1185, y: 736, label: "Mount Doom" },
+      { x: 432, y: 344 },
+      { x: 1185, y: 736 },
     ]);
-    expect(questBench.isQuestBenchmark).toBe(true);
-    expect(questBench.crossesMistyMountains).toBe(true);
-    expect(questBench.entersMordor).toBe(true);
     expect(questBench.advisoryTitle).toContain("Road Goes Ever On");
 
     const mordorWalk = measureDividerPath([
       { x: 1018, y: 748 },
       { x: 1185, y: 736 },
     ]);
-    expect(mordorWalk.entersMordor).toBe(true);
     expect(mordorWalk.advisoryTitle).toContain("One Does Not Simply");
 
     // Phial of Galadriel lantern scatters Shadow creatures and illuminates shrines
@@ -1504,13 +1493,13 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     const midWing = sampleEagleFlight(mordorArc, 0.5);
     expectInBounds(midWing.lead);
 
-    expect(checkEreborKeyholeAnswer("Durin's Day").solved).toBe(true);
-    expect(checkEreborKeyholeAnswer("smaug").solved).toBe(false);
-    expect(checkDimholtAnswer("Heir of Isildur").solved).toBe(true);
-    expect(checkDimholtAnswer("Andúril").solved).toBe(true);
-    expect(checkCirithUngolAnswer("A Elbereth Gilthoniel!").solved).toBe(true);
-    expect(checkCirithUngolAnswer("Phial of Starlight").solved).toBe(true);
-    expect(checkCirithUngolAnswer("sword").solved).toBe(false);
+    expect(checkPasswordRiddle("erebor-keyhole", "Durin's Day").solved).toBe(true);
+    expect(checkPasswordRiddle("erebor-keyhole", "smaug").solved).toBe(false);
+    expect(checkPasswordRiddle("dimholt-door", "Heir of Isildur").solved).toBe(true);
+    expect(checkPasswordRiddle("dimholt-door", "Andúril").solved).toBe(true);
+    expect(checkPasswordRiddle("cirith-ungol-watchers", "A Elbereth Gilthoniel!").solved).toBe(true);
+    expect(checkPasswordRiddle("cirith-ungol-watchers", "Phial of Starlight").solved).toBe(true);
+    expect(checkPasswordRiddle("cirith-ungol-watchers", "sword").solved).toBe(false);
 
     expect(MAP_COMBOS.length).toBe(12);
     expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");

@@ -96,7 +96,7 @@ export const ATMOSPHERE_MOTES: readonly AtmosphereMote[] = [
   { x: 1140, y: 950, r: 2.0, delay: 3, variant: "c" },
 ];
 
-export interface AmbientDriftEllipsoid {
+interface AmbientDriftEllipsoid {
   id: string;
   x: number;
   y: number;
@@ -107,7 +107,7 @@ export interface AmbientDriftEllipsoid {
   phase: 0 | 1 | 2;
 }
 
-export interface AmbientMotePoint {
+interface AmbientMotePoint {
   id: string;
   x: number;
   y: number;

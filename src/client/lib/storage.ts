@@ -1,6 +1,5 @@
 const MAX_STORAGE_BYTES = 32_768;
 
-/** Safely read a bounded string from localStorage. */
 export function readStorageRaw(key: string): string | null {
   if (typeof window === "undefined") return null;
   try {
@@ -11,7 +10,6 @@ export function readStorageRaw(key: string): string | null {
   }
 }
 
-/** Safely write or remove a bounded string in localStorage. */
 export function writeStorageRaw(key: string, value: string | null): void {
   if (typeof window === "undefined") return;
   try {
@@ -25,7 +23,6 @@ export function writeStorageRaw(key: string, value: string | null): void {
   }
 }
 
-/** Safely parse a bounded JSON value from localStorage. */
 export function readStorageJson(key: string): unknown {
   const raw = readStorageRaw(key);
   if (!raw) return undefined;
@@ -36,7 +33,6 @@ export function readStorageJson(key: string): unknown {
   }
 }
 
-/** Safely serialize and persist a JSON value in localStorage. */
 export function writeStorageJson(key: string, value: unknown): void {
   try {
     writeStorageRaw(key, JSON.stringify(value));

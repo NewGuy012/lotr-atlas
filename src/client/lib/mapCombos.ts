@@ -1,111 +1,85 @@
 import { normalizeSearchText } from "./codexSearch.ts";
 import type { MapComboId } from "../data/types.ts";
 
-export interface MapComboSpec {
+interface MapComboSpec {
   id: MapComboId;
-  title: string;
   toastTitle: string;
   toastMessage: string;
   tone: "gold" | "crimson" | "moon";
-  hint: string;
 }
 
 export const MAP_COMBOS: readonly MapComboSpec[] = [
   {
     id: "ring-bombadil",
-    title: "Bombadil's Ring Immunity",
     toastTitle: "Master of Wood, Water & Hill!",
     toastMessage: "Old Tom Bombadil sees you plain as day—the One Ring has no power inside the Old Forest.",
     tone: "gold",
-    hint: "Wear the One Ring (R) and move your pointer into Tom Bombadil's Old Forest glade.",
   },
   {
     id: "ring-bruinen",
-    title: "Flood of the Bruinen Repel",
     toastTitle: "The River Rises Against the Nine!",
     toastMessage: "Elrond's white-maned flood sweeps through the Ford and hurls pursuing Nazgûl backward!",
     tone: "moon",
-    hint: "Trigger the Ford of Bruinen easter egg while Nazgûl pursue you in One Ring mode (R).",
   },
   {
     id: "ring-second-breakfast",
-    title: "Put It Out, You Fools!",
     toastTitle: "Put It Out, You Fools!",
     toastMessage: "Cooking tomatoes and sausages on Weathertop while wearing the Ring summons all Five Nazgûl!",
     tone: "crimson",
-    hint: "Light the Weathertop Second Breakfast campfire while wearing the One Ring (R).",
   },
   {
     id: "ring-bag-end",
-    title: "111th Birthday Vanishing",
     toastTitle: "A Rather Dramatic Departure!",
     toastMessage: "I suppose you think that was terribly clever—you vanished right off the Party Field at Bag End!",
     tone: "gold",
-    hint: "Slip on the One Ring (R) while zoomed in near Hobbiton.",
   },
   {
     id: "ring-seat-of-seeing",
-    title: "Fool! Take It Off!",
     toastTitle: "Fool! Take It Off!",
     toastMessage: "Upon the Seat of Seeing, the Lidless Eye leaps straight across Mordor onto your gaze!",
     tone: "crimson",
-    hint: "Aim the Seat of Seeing (S) east toward Barad-dûr—especially while wearing the One Ring (R).",
   },
   {
     id: "ring-horn-gondor",
-    title: "Great Horn Staggers Wraiths",
     toastTitle: "Elendil's Heir! The Great Horn Rings!",
     toastMessage: "The Horn of Gondor shakes Parth Galen and drives back closing Ringwraiths!",
     tone: "gold",
-    hint: "Sound the Horn of Gondor (H) while Nazgûl are pursuing you in One Ring mode (R).",
   },
   {
     id: "black-arrow-smaug",
-    title: "Black Arrow Slays Dragon-Smoke",
     toastTitle: "Arrow! Black Arrow!",
     toastMessage: "Bard's last heirloom pierces the golden hollow under Smaug's breast—Erebor's flames go dark!",
     tone: "gold",
-    hint: "Fire the Black Arrow from Lake-town while Erebor's dragon smoke easter egg is blazing.",
   },
   {
     id: "moon-erebor-keyhole",
-    title: "Durin's Day Lunar Notch",
     toastTitle: "Last Light of Durin's Day!",
     toastMessage: "Moon-Letters illuminate the hidden keyhole high upon Erebor's western shoulder.",
     tone: "moon",
-    hint: "Open the Thrush's Keyhole puzzle while Moon-Letters (M) is shining.",
   },
   {
     id: "phial-cirith-ungol",
-    title: "Starlight Breaks the Watchers",
     toastTitle: "Aiya Eärendil Elenion Ancalima!",
     toastMessage: "Galadriel's starlight drives Shelob back into Torech Ungol and illuminates the Two Watchers!",
     tone: "moon",
-    hint: "Sweep the Phial of Galadriel (L) over Cirith Ungol or open the Two Watchers with the Phial active.",
   },
   {
     id: "dimholt-oathbreakers",
-    title: "Heir of Isildur Summons the Dead",
     toastTitle: "The Dead Keep Their Oath!",
     toastMessage: "The Door of the Dimholt swings wide and the Shadow Host marches forth to Pelargir!",
     tone: "moon",
-    hint: "Unlock the Door of the Dimholt riddle to launch the Oathbreakers' Summons.",
   },
   {
     id: "eagles-mordor-meme",
-    title: "Eagles vs. Mordor Airspace",
     toastTitle: "One Does Not Simply Fly Eagles Into Mordor!",
     toastMessage: "Nazgûl Fell Beasts and the Lidless Eye intercept any Eagle flight crossing Ephel Dúath before the Ring's fall!",
     tone: "crimson",
-    hint: "Dispatch a custom Great Eagle flight (E) directly into Mordor.",
   },
   {
     id: "beacons-dark-sky",
-    title: "Blazing Through the Storm",
     toastTitle: "Hope Kindles Through the Gloom!",
     toastMessage: "The seven Beacons of Gondor pierce right through the dark skies of Middle-earth!",
     tone: "gold",
-    hint: "Light the Beacons of Gondor (B) while Dawnless Day or Hornburg Storm is active.",
   },
 ];
 

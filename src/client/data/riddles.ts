@@ -12,7 +12,7 @@ interface RiddleQuestion {
 
 export type PasswordPuzzleId = Exclude<RiddlePuzzleId, "riddles-in-the-dark">;
 
-export interface RiddlePuzzleMetaSpec {
+interface RiddlePuzzleMetaSpec {
   id: RiddlePuzzleId;
   title: string;
   subtitle: string;
@@ -64,7 +64,7 @@ export const RIDDLE_PUZZLE_LIST: readonly RiddlePuzzleMetaSpec[] = [
   },
 ];
 
-export interface PasswordRiddleSpec {
+interface PasswordRiddleSpec {
   id: PasswordPuzzleId;
   inputId: string;
   inputLabel: string;
@@ -92,14 +92,6 @@ export const DURIN_INSCRIPTION = {
   sindarin: "Ennyn Durin Aran Moria · Pedo mellon a minno",
   translation: "The Doors of Durin, Lord of Moria. Speak, friend, and enter.",
   hint: "Look closely at the riddle itself: Gandalf realized 'Speak, friend' means say the Elvish (Sindarin) word for 'friend'...",
-};
-
-export const DURIN_SECRET_LORE = {
-  title: "The West-gate & Chamber of Mazarbul",
-  subtitle: "Secret Vault of Khazad-dûm Unlocked",
-  summary:
-    "Wrought in the Second Age by Narvi the Dwarf and Celebrimbor of Eregion, these doors answered no battering ram or spell of force—only an open word of friendship spoken in the Grey-elven tongue. Beyond the dark Mirrormere stairs wait Balin's tomb and the hidden mithril veins of Caradhras.",
-  quote: "I have written it in the Book of Mazarbul... We cannot get out. Drums, drums in the deep.",
 };
 
 function normalizeAnswer(raw: string): string {
@@ -136,7 +128,13 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
       },
     ],
     hint: DURIN_INSCRIPTION.hint,
-    secret: DURIN_SECRET_LORE,
+    secret: {
+      title: "The West-gate & Chamber of Mazarbul",
+      subtitle: "Secret Vault of Khazad-dûm Unlocked",
+      summary:
+        "Wrought in the Second Age by Narvi the Dwarf and Celebrimbor of Eregion, these doors answered no battering ram or spell of force—only an open word of friendship spoken in the Grey-elven tongue. Beyond the dark Mirrormere stairs wait Balin's tomb and the hidden mithril veins of Caradhras.",
+      quote: "I have written it in the Book of Mazarbul... We cannot get out. Drums, drums in the deep.",
+    },
   },
   "erebor-keyhole": {
     id: "erebor-keyhole",
@@ -239,10 +237,6 @@ export function checkPasswordRiddle(
   return { solved: false, reply: spec.missReply };
 }
 
-export function checkDurinAnswer(raw: string): { solved: boolean; reply: string } {
-  return checkPasswordRiddle("doors-of-durin", raw);
-}
-
 export const GOLLUM_RIDDLES: RiddleQuestion[] = [
   {
     id: "mountain",
@@ -323,16 +317,4 @@ export function checkGollumRiddleAnswer(
     correct,
     reaction: correct ? riddle.gollumWin : riddle.gollumMiss,
   };
-}
-
-export function checkEreborKeyholeAnswer(raw: string): { solved: boolean; reply: string } {
-  return checkPasswordRiddle("erebor-keyhole", raw);
-}
-
-export function checkDimholtAnswer(raw: string): { solved: boolean; reply: string } {
-  return checkPasswordRiddle("dimholt-door", raw);
-}
-
-export function checkCirithUngolAnswer(raw: string): { solved: boolean; reply: string } {
-  return checkPasswordRiddle("cirith-ungol-watchers", raw);
 }
