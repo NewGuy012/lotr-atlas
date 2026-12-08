@@ -254,6 +254,27 @@ export const LOCATIONS: Location[] = [
     highlights: ["Tower of Orthanc", "Caverns of Uruk-hai", "Flooding by the Ents"],
   },
   {
+    id: "argonath",
+    name: "The Argonath",
+    sindarinName: "Gates of the Kings",
+    region: "Nen Hithoel, River Anduin",
+    faction: "gondor",
+    kind: "landmark",
+    coords: { x: 943, y: 594 },
+    ruler: "Ancient Ward of Gondor",
+    founded: "T.A. 1340",
+    summary:
+      "Twin colossal stone statues of Isildur and Anárion carved into the sheer cliffs framing the northern narrows of Nen Hithoel.",
+    secondAgeOrigin:
+      "Raised in memory of High King Elendil's sons who forged Gondor out of fallen Númenor and stood together against Mordor in the Last Alliance.",
+    thirdAgeSignificance:
+      "Hewn by order of King Rómendacil II to mark Gondor's northern frontier; the Fellowship passed beneath their uplifted stone palms in February T.A. 3019 on their way to Parth Galen.",
+    aftermath:
+      "Under High King Elessar Telcontar, the Pillars of the Kings once again guarded the central river highway of the Reunited Kingdom in peace.",
+    quote: "Long have I desired to look upon the likenesses of Isildur and Anárion, my sires of old.",
+    highlights: ["Pillars of the Kings", "Narrows of Nen Hithoel", "Northern Frontier of Gondor"],
+  },
+  {
     id: "amon-hen",
     name: "Amon Hen",
     sindarinName: "Hill of Sight",
@@ -452,7 +473,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "After helping liberate the Shire without drawing a blade, Frodo served briefly as Deputy Mayor and completed his chronicle in the Red Book. Still weary from his Morgul and Shelob wounds, he bequeathed Bag End to Sam and sailed from the Grey Havens on September 29, T.A. 3021 to find healing in the West.",
     quote: "I will take the Ring, though I do not know the way.",
-    locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "black-gate", "minas-morgul", "mount-doom", "grey-havens"],
+    locationIds: ["hobbiton", "bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "black-gate", "minas-morgul", "mount-doom", "grey-havens"],
     battleIds: ["skirmish-weathertop", "breaking-fellowship"],
     routeId: "route-frodo-sam",
   },
@@ -492,7 +513,7 @@ export const CHARACTERS: Character[] = [
     aftermath:
       "Crowned King Elessar Telcontar on May 1, T.A. 3019 beneath a newly found White Tree, he wedded Arwen Undómiel at Midsummer and ruled the Reunited Kingdom of Gondor and Arnor in peace for 120 years. He pardoned defeated foes, forged treaties with Harad and Rhûn, freed Mordor's thralls to Lake Núrnen, rebuilt Annúminas and Osgiliath, and protected the Shire's freedom—before willingly laying down his life in F.A. 120 to pass the winged crown to his son Eldarion.",
     quote: "A day may come when the courage of men fails... but it is not this day.",
-    locationIds: ["bree", "weathertop", "rivendell", "moria", "lothlorien", "amon-hen", "helms-deep", "edoras", "minas-tirith", "black-gate"],
+    locationIds: ["bree", "weathertop", "rivendell", "moria", "lothlorien", "argonath", "amon-hen", "helms-deep", "edoras", "minas-tirith", "black-gate"],
     battleIds: ["skirmish-weathertop", "breaking-fellowship", "battle-helms-deep", "battle-pelennor", "battle-morannon"],
     routeId: "route-three-hunters",
   },
@@ -566,7 +587,7 @@ export const CHARACTERS: Character[] = [
     thirdAgeRole:
       "Defended Osgiliath before journeying to Rivendell. Though momentarily ensnared by the Ring at Amon Hen, he redeemed himself dying in defense of Merry and Pippin.",
     quote: "One does not simply walk into Mordor.",
-    locationIds: ["minas-tirith", "osgiliath", "rivendell", "moria", "lothlorien", "amon-hen"],
+    locationIds: ["minas-tirith", "osgiliath", "rivendell", "moria", "lothlorien", "argonath", "amon-hen"],
     battleIds: ["breaking-fellowship"],
   },
   {

@@ -25,6 +25,7 @@ import sarumanImg from "../assets/illustrations/characters/saruman.jpg";
 import sauronImg from "../assets/illustrations/characters/sauron.jpg";
 import theodenImg from "../assets/illustrations/characters/theoden.jpg";
 import amonHenImg from "../assets/illustrations/cities/amon-hen.jpg";
+import argonathImg from "../assets/illustrations/cities/argonath.jpg";
 import baradDurImg from "../assets/illustrations/cities/barad-dur.jpg";
 import blackGateImg from "../assets/illustrations/cities/black-gate.jpg";
 import breeImg from "../assets/illustrations/cities/bree.jpg";
@@ -118,6 +119,12 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: isengardImg,
     alt: "Watercolor illustration of the obsidian pinnacle of Orthanc rising from the stone ringwall of Isengard amidst smoking forge-pits and mountain peaks",
     caption: "The black spire of Orthanc within the Ring of Isengard, darkened by Saruman's furnaces.",
+    framing: "landscape",
+  },
+  "argonath": {
+    src: argonathImg,
+    alt: "Watercolor illustration of the Argonath, colossal stone statues of Isildur and Anárion carved into steep cliffs above two small boats entering Nen Hithoel on the River Anduin",
+    caption: "The Pillars of the Kings guarding the northern narrows of Nen Hithoel along the Anduin.",
     framing: "landscape",
   },
   "amon-hen": {

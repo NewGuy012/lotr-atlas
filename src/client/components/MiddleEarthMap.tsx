@@ -1,5 +1,6 @@
 import { type ReactNode, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ARGONATH_COORDS,
   BEACON_STATIONS,
   COAST_RIPPLE_PATHS,
   DEAD_MARSHES_POINTS,
@@ -56,6 +57,7 @@ import { type CameraState, clamp } from "../lib/camera.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import {
+  ArgonathMapGlyph,
   BattleSwordsIcon,
   CompassRose,
   LocationGlyph,
@@ -82,6 +84,7 @@ const LABEL_SIDE: Record<string, LabelSide> = {
   "dol-guldur": "bottom",
   fangorn: "right",
   isengard: "left",
+  argonath: "left",
   "amon-hen": "right",
   "helms-deep": "left",
   edoras: "bottom",
@@ -471,6 +474,8 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
           />
         ))}
       </g>
+
+      {showTopography && <ArgonathMapGlyph x={ARGONATH_COORDS.x} y={ARGONATH_COORDS.y} />}
 
       <g pointerEvents="none">
         {REGION_LABELS.map((label) => (

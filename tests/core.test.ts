@@ -37,6 +37,7 @@ import {
 import { BATTLE_TACTICS, BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
 import { BATTLE_UNIT_PROFILES, getBattleUnitProfile } from "../src/client/data/battleUnits.ts";
 import {
+  ARGONATH_COORDS,
   EASTER_EGG_COORDS,
   FOREST_TREES,
   INLAND_LAKES,
@@ -225,6 +226,11 @@ describe("Third Age lore integrity", () => {
       expectInBounds(lbl, { minX: 20, maxX: MAP_WIDTH - 20, minY: 20, maxY: MAP_HEIGHT - 20 });
     }
     for (const coord of Object.values(EASTER_EGG_COORDS)) expectInBounds(coord);
+    expectInBounds(ARGONATH_COORDS);
+    expect(LOCATION_BY_ID.get("argonath")?.coords).toEqual(ARGONATH_COORDS);
+    expect(DETAIL_LABELS.some((l) => l.text === "Tol Brandir")).toBe(true);
+    expect(DETAIL_LABELS.some((l) => l.text === "Parth Galen")).toBe(true);
+    expect(DETAIL_LABELS.some((l) => l.text === "Amon Lhaw")).toBe(true);
 
     expect(Object.keys(LOCATION_ILLUSTRATIONS).length).toBe(LOCATIONS.length);
     for (const loc of LOCATIONS) {
@@ -469,6 +475,10 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }),
       "Bree", 'role="separator"', "is-edge-left", 'aria-valuenow="520"', "folio-plate is-landscape", 'loading="lazy"',
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, { selection: { kind: "location", id: "argonath" }, ...detailBase }),
+      "The Argonath", "Gates of the Kings", "Pillars of the Kings", "folio-plate is-landscape", 'loading="lazy"',
     );
     expectCleanMarkup(
       createElement(DetailDrawer, { selection: { kind: "character", id: "samwise" }, ...detailBase }),

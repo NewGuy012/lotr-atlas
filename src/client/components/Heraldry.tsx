@@ -330,6 +330,22 @@ export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function ArgonathMapGlyph({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} pointerEvents="none" className="argonath-map-glyph">
+      <path
+        d="M -6.5 4 L -6.5 -6 L -4.2 -8 L -2 -6 L -2 4 Z M 2 4 L 2 -6 L 4.2 -8 L 6.5 -6 L 6.5 4 Z"
+        fill="#b89b6d"
+        fillOpacity="0.72"
+        stroke="#432b18"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      <path d="M -3.5 -5 L -1 -7.2 M 3.5 -5 L 1 -7.2" stroke="#432b18" strokeWidth="0.75" strokeLinecap="round" />
+    </g>
+  );
+}
+
 export function ChevronDownIcon({
   size = 12,
   className,

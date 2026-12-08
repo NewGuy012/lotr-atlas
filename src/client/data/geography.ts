@@ -69,7 +69,7 @@ export const INLAND_LAKES = [
   {
     name: "Nen Hithoel",
     path: "M 956 606 C 966 606, 970 620, 965 636 C 958 638, 951 634, 952 620 C 952 612, 953 607, 956 606 Z",
-    ripplePath: "",
+    ripplePath: "M 957 611 C 963 612, 965 620, 962 630 C 958 632, 954 629, 955 620 Z",
   },
   {
     name: "Long Lake",
@@ -607,6 +607,8 @@ export const STARFIELD_POINTS: Array<Point & { r: number; delay: number }> = [
   { x: 942, y: 54, r: 1.4, delay: 2 },
   { x: 1286, y: 58, r: 1.5, delay: 0 },
 ];
+
+export const ARGONATH_COORDS: Point = { x: 943, y: 594 };
 
 export const SECRET_PUZZLE_COORDS = {
   doorsOfDurin: { x: 754, y: 426 },
