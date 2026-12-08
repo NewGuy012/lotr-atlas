@@ -16,6 +16,7 @@ import {
   TimelineClockIcon,
   TimelineMarkerIcon,
 } from "./Heraldry.tsx";
+import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 interface TimelineBarProps {
   snapshot: TimelineSnapshot;
@@ -24,6 +25,7 @@ interface TimelineBarProps {
   speed: TimelineSpeed;
   focusParty: TimelinePartyId | "all";
   defaultMenuOpen?: boolean;
+  resize?: DrawerResizeProps;
   onSelectEra?: (eraId: TimelineEraId) => void;
   onTogglePlay: () => void;
   onRestart?: () => void;
@@ -43,6 +45,7 @@ export function TimelineBar({
   speed,
   focusParty,
   defaultMenuOpen = false,
+  resize,
   onSelectEra,
   onTogglePlay,
   onRestart,
@@ -73,6 +76,13 @@ export function TimelineBar({
       className="timeline-bar parchment-panel"
       aria-label={`${era.title} Timeline`}
     >
+      {resize && (
+        <PanelResizeHandle
+          edge="left"
+          panelLabel="Atlas Timeline panel"
+          {...resize}
+        />
+      )}
       <div className="drawer-header timeline-drawer-header">
         <div className="timeline-header-top">
           <div className="detail-title-row timeline-title-meta">

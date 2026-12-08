@@ -96,7 +96,7 @@ export interface JourneyRoute {
 }
 
 export type EntityKind = "location" | "character" | "battle";
-export type CodexTab = "locations" | "characters" | "battles" | "routes" | "ages";
+export type CodexTab = "all" | "locations" | "characters" | "battles" | "routes" | "ages";
 
 type AgeId = "second-age" | "third-age" | "fourth-age";
 

@@ -17,6 +17,7 @@ import type {
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import { FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
+import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 interface QuestDrawerProps {
   open: boolean;
@@ -28,6 +29,7 @@ interface QuestDrawerProps {
   unlockedEndings: ReadonlySet<string>;
   hoveredChoiceId: string | null;
   defaultMenuOpen?: boolean;
+  resize?: DrawerResizeProps;
   onSwitchCampaign?: (id: QuestCampaignId) => void;
   onHoverChoice: (choiceId: string | null) => void;
   onChoose: (choice: QuestChoice) => void;
@@ -82,6 +84,7 @@ export function QuestDrawer({
   unlockedEndings,
   hoveredChoiceId,
   defaultMenuOpen = false,
+  resize,
   onSwitchCampaign,
   onHoverChoice,
   onChoose,
@@ -111,6 +114,13 @@ export function QuestDrawer({
 
   return (
     <aside className="quest-drawer parchment-panel" aria-label="Choose Your Path Quest">
+      {resize && (
+        <PanelResizeHandle
+          edge="left"
+          panelLabel="Choose Your Path quest panel"
+          {...resize}
+        />
+      )}
       <div className="drawer-header quest-drawer-header">
         <div className="quest-header-top">
           <div className="quest-header-brand">

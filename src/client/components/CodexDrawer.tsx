@@ -1,9 +1,9 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import { AGES_CHRONICLE } from "../data/ages.ts";
 import { getEntityIllustration } from "../data/illustrations.ts";
-import { BATTLES, CHARACTERS, FACTION_META, LOCATION_BY_ID, LOCATIONS, ROUTES } from "../data/lore.ts";
+import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import { TIMELINE_ERA_BY_ROUTE_ID, getTimelineEra } from "../data/timeline.ts";
 import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
+import { searchCodexEntries } from "../lib/codexSearch.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
@@ -11,6 +11,7 @@ import {
   CompendiumBookIcon,
   FactionCrest,
 } from "./Heraldry.tsx";
+import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 interface CodexCardItem {
   key: string;
@@ -24,6 +25,17 @@ interface CodexCardItem {
   onClick: () => void;
 }
 
+type CategoryTab = Exclude<CodexTab, "all">;
+
+interface CodexGroup {
+  id: CategoryTab;
+  label: string;
+  title: string;
+  icon: ReactNode;
+  bestScore: number;
+  cards: CodexCardItem[];
+}
+
 interface CodexDrawerProps {
   open: boolean;
   activeTab: CodexTab;
@@ -33,6 +45,7 @@ interface CodexDrawerProps {
   activeRouteId: string | null;
   activeTimelineEra?: TimelineEraId | null;
   defaultMenuOpen?: boolean;
+  resize?: DrawerResizeProps;
   onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
@@ -52,9 +65,28 @@ const FACTIONS: Array<Faction | "all"> = [
   "shadow",
 ];
 
-function matchesQuery(fields: Array<string | undefined>, q: string): boolean {
-  if (!q) return true;
-  return fields.some((f) => f?.toLowerCase().includes(q));
+function renderCodexCard(card: CodexCardItem) {
+  return (
+    <button
+      key={card.key}
+      type="button"
+      className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
+      onClick={card.onClick}
+    >
+      <span className="codex-crest" data-faction={card.factionAttr}>
+        {card.crest}
+      </span>
+      <span className="codex-card-body">
+        <span className="codex-card-title">{card.title}</span>
+        <span className="codex-card-meta">{card.meta}</span>
+      </span>
+      {card.badge && (
+        <span className={`codex-badge ${card.badge.gold ? "badge-gold" : ""}`}>
+          {card.badge.label}
+        </span>
+      )}
+    </button>
+  );
 }
 
 export function CodexDrawer({
@@ -66,6 +98,7 @@ export function CodexDrawer({
   activeRouteId,
   activeTimelineEra = null,
   defaultMenuOpen = false,
+  resize,
   onSelectTab,
   onFactionFilterChange,
   onSelect,
@@ -74,65 +107,132 @@ export function CodexDrawer({
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
-  const q = searchQuery.trim().toLowerCase();
+  const q = searchQuery.trim();
+  const effectiveFaction = activeTab === "all" ? "all" : factionFilter;
 
   useEffect(() => {
     if (listRef.current) {
       listRef.current.scrollTop = 0;
     }
-  }, [activeTab, factionFilter]);
+  }, [activeTab, factionFilter, q]);
 
-  const filteredLocations = useMemo(
-    () =>
-      LOCATIONS.filter(
-        (loc) =>
-          (factionFilter === "all" || loc.faction === factionFilter) &&
-          matchesQuery([loc.name, loc.sindarinName, loc.region, loc.summary, loc.aftermath], q),
-      ),
-    [factionFilter, q],
-  );
-
-  const filteredCharacters = useMemo(
-    () =>
-      CHARACTERS.filter(
-        (char) =>
-          (factionFilter === "all" || char.faction === factionFilter) &&
-          matchesQuery([char.name, char.title, char.race, char.summary, char.aftermath], q),
-      ),
-    [factionFilter, q],
-  );
-
-  const filteredBattles = useMemo(
-    () =>
-      BATTLES.filter((b) =>
-        matchesQuery([b.name, b.date, b.theater, b.outcome, b.summary, b.aftermath], q),
-      ),
-    [q],
-  );
-
-  const filteredRoutes = useMemo(
-    () =>
-      ROUTES.filter((r) =>
-        matchesQuery(
-          [r.name, r.travelers, r.summary, ...r.stops.map((s) => s.title)],
-          q,
-        ),
-      ),
-    [q],
-  );
-
-  const filteredAges = useMemo(
-    () =>
-      AGES_CHRONICLE.filter((age) =>
-        matchesQuery(
-          [age.title, age.subtitle, age.eraSpan, age.roleLabel, age.summary, age.transitionNote],
-          q,
-        ),
-      ),
-    [q],
+  const searchResults = useMemo(
+    () => searchCodexEntries(q, effectiveFaction),
+    [q, effectiveFaction],
   );
 
   if (!open) return null;
+
+  const filteredLocations = searchResults.locations.entries;
+  const filteredCharacters = searchResults.characters.entries;
+  const filteredBattles = searchResults.battles.entries;
+  const filteredRoutes = searchResults.routes.entries;
+  const filteredAges = searchResults.ages.entries;
+
+  const groups: CodexGroup[] = [
+    {
+      id: "locations",
+      label: "Cities",
+      title: "Cities & Strongholds",
+      icon: <FactionCrest faction="gondor" size={15} />,
+      bestScore: searchResults.locations.bestScore,
+      cards: filteredLocations.map(({ item: loc }) => ({
+        key: `loc-${loc.id}`,
+        active: selection?.kind === "location" && selection.id === loc.id,
+        factionAttr: loc.faction,
+        crest: <FactionCrest faction={loc.faction} size={20} />,
+        title: loc.name,
+        meta: `${loc.sindarinName ? `${loc.sindarinName} · ` : ""}${loc.region}`,
+        badge: { label: loc.kind },
+        onClick: () => onSelect({ kind: "location", id: loc.id }),
+      })),
+    },
+    {
+      id: "characters",
+      label: "Characters",
+      title: "Heroes & Foes",
+      icon: <FactionCrest faction="free-peoples" size={15} />,
+      bestScore: searchResults.characters.bestScore,
+      cards: filteredCharacters.map(({ item: char }) => ({
+        key: `char-${char.id}`,
+        active: selection?.kind === "character" && selection.id === char.id,
+        factionAttr: char.faction,
+        crest: <FactionCrest faction={char.faction} size={20} />,
+        title: char.name,
+        meta: `${char.race} · ${char.title}`,
+        badge: char.routeId ? { label: "Route", gold: true } : undefined,
+        onClick: () => onSelect({ kind: "character", id: char.id }),
+      })),
+    },
+    {
+      id: "battles",
+      label: "Battles",
+      title: "Great Battles of the Ages",
+      icon: <BattleSwordsIcon size={15} />,
+      bestScore: searchResults.battles.bestScore,
+      cards: filteredBattles.map(({ item: battle }) => ({
+        key: `battle-${battle.id}`,
+        active: selection?.kind === "battle" && selection.id === battle.id,
+        factionAttr: "shadow",
+        crest: <BattleSwordsIcon size={18} />,
+        title: battle.name,
+        meta: `${battle.date} · ${battle.theater}`,
+        onClick: () => onSelect({ kind: "battle", id: battle.id }),
+      })),
+    },
+    {
+      id: "routes",
+      label: "Routes",
+      title: "Fellowship Routes",
+      icon: <CompendiumBookIcon size={15} />,
+      bestScore: searchResults.routes.bestScore,
+      cards: filteredRoutes.map(({ item: route }) => {
+        const linkedEra = TIMELINE_ERA_BY_ROUTE_ID.get(route.id);
+        const active = linkedEra ? activeTimelineEra === linkedEra : activeRouteId === route.id;
+        return {
+          key: `route-${route.id}`,
+          active,
+          className: "route-card",
+          crest: linkedEra ? (
+            <FactionCrest faction={getTimelineEra(linkedEra).crestFaction} size={18} />
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
+            </svg>
+          ),
+          title: route.name,
+          meta: `${route.era} · ${route.stops.length} stops`,
+          badge: { label: active ? "Active" : linkedEra ? "Timeline" : "Follow", gold: true },
+          onClick: () =>
+            linkedEra && onOpenTimeline ? onOpenTimeline(linkedEra) : onStartRoute(route.id),
+        };
+      }),
+    },
+    {
+      id: "ages",
+      label: "Ages",
+      title: "Second to Fourth Age",
+      icon: <AgesHourglassIcon size={15} />,
+      bestScore: searchResults.ages.bestScore,
+      cards: filteredAges.map(({ item: age }) => {
+        const active = Boolean(
+          (age.timelineEraId && activeTimelineEra === age.timelineEraId) ||
+            (age.routeId && activeRouteId === age.routeId),
+        );
+        return {
+          key: `age-${age.id}`,
+          active,
+          className: "route-card",
+          crest: <AgesHourglassIcon size={18} />,
+          title: age.title,
+          meta: `${age.eraSpan} · ${age.subtitle}`,
+          badge: { label: active ? "Active" : "Timeline", gold: true },
+          onClick: () =>
+            onOpenTimeline ? onOpenTimeline(age.timelineEraId) : onSelectTab("ages"),
+        };
+      }),
+    },
+  ];
 
   const chapters: Array<{
     id: CodexTab;
@@ -142,114 +242,58 @@ export function CodexDrawer({
     icon: ReactNode;
   }> = [
     {
-      id: "locations",
-      label: "Cities",
-      title: "Cities & Strongholds",
-      matchCount: filteredLocations.length,
-      icon: <FactionCrest faction="gondor" size={15} />,
-    },
-    {
-      id: "characters",
-      label: "Characters",
-      title: "Heroes & Foes",
-      matchCount: filteredCharacters.length,
-      icon: <FactionCrest faction="free-peoples" size={15} />,
-    },
-    {
-      id: "battles",
-      label: "Battles",
-      title: "Great Battles of the Ages",
-      matchCount: filteredBattles.length,
-      icon: <BattleSwordsIcon size={15} />,
-    },
-    {
-      id: "routes",
-      label: "Routes",
-      title: "Fellowship Routes",
-      matchCount: filteredRoutes.length,
+      id: "all",
+      label: "All",
+      title: q ? "All Categories" : "All Chronicles",
+      matchCount: searchResults.totalCount,
       icon: <CompendiumBookIcon size={15} />,
     },
-    {
-      id: "ages",
-      label: "Ages",
-      title: "Second to Fourth Age",
-      matchCount: filteredAges.length,
-      icon: <AgesHourglassIcon size={15} />,
-    },
+    ...groups.map((g) => ({
+      id: g.id,
+      label: g.label,
+      title: g.title,
+      matchCount: g.cards.length,
+      icon: g.icon,
+    })),
   ];
 
   const activeChapter = chapters.find((c) => c.id === activeTab) ?? chapters[0]!;
   const showFactionFilter = activeTab === "locations" || activeTab === "characters";
+  const activeGroup =
+    activeTab === "all" ? null : groups.find((g) => g.id === activeTab) ?? groups[0]!;
 
-  const cards: CodexCardItem[] =
-    activeTab === "locations"
-      ? filteredLocations.map((loc) => ({
-          key: loc.id,
-          active: selection?.kind === "location" && selection.id === loc.id,
-          factionAttr: loc.faction,
-          crest: <FactionCrest faction={loc.faction} size={20} />,
-          title: loc.name,
-          meta: `${loc.sindarinName ? `${loc.sindarinName} · ` : ""}${loc.region}`,
-          badge: { label: loc.kind },
-          onClick: () => onSelect({ kind: "location", id: loc.id }),
-        }))
-      : activeTab === "characters"
-        ? filteredCharacters.map((char) => ({
-            key: char.id,
-            active: selection?.kind === "character" && selection.id === char.id,
-            factionAttr: char.faction,
-            crest: <FactionCrest faction={char.faction} size={20} />,
-            title: char.name,
-            meta: `${char.race} · ${char.title}`,
-            badge: char.routeId ? { label: "Route", gold: true } : undefined,
-            onClick: () => onSelect({ kind: "character", id: char.id }),
-          }))
-        : activeTab === "battles"
-          ? filteredBattles.map((battle) => ({
-              key: battle.id,
-              active: selection?.kind === "battle" && selection.id === battle.id,
-              factionAttr: "shadow",
-              crest: <BattleSwordsIcon size={18} />,
-              title: battle.name,
-              meta: `${battle.date} · ${battle.theater}`,
-              onClick: () => onSelect({ kind: "battle", id: battle.id }),
-            }))
-          : filteredRoutes.map((route) => {
-              const linkedEra = TIMELINE_ERA_BY_ROUTE_ID.get(route.id);
-              const active = linkedEra
-                ? activeTimelineEra === linkedEra
-                : activeRouteId === route.id;
-              return {
-                key: route.id,
-                active,
-                className: "route-card",
-                crest: linkedEra ? (
-                  <FactionCrest faction={getTimelineEra(linkedEra).crestFaction} size={18} />
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-                    <circle cx="10" cy="10" r="7" fill={route.color} stroke="#2a1a0e" strokeWidth="1.4" />
-                  </svg>
-                ),
-                title: route.name,
-                meta: `${route.era} · ${route.stops.length} stops`,
-                badge: { label: active ? "Active" : linkedEra ? "Timeline" : "Follow", gold: true },
-                onClick: () =>
-                  linkedEra && onOpenTimeline
-                    ? onOpenTimeline(linkedEra)
-                    : onStartRoute(route.id),
-              };
-            });
+  const visibleGroups =
+    activeTab === "all"
+      ? [...groups]
+          .filter((g) => g.cards.length > 0)
+          .sort((a, b) => (q ? b.bestScore - a.bestScore : 0))
+      : [];
 
-  const otherMatches = q
-    ? chapters.filter((chapter) => chapter.id !== activeTab && chapter.matchCount > 0)
-    : [];
+  const otherMatches =
+    q && activeTab !== "all"
+      ? groups.filter((g) => g.id !== activeTab && g.cards.length > 0)
+      : [];
+
+  const isEmpty =
+    activeTab === "all"
+      ? visibleGroups.length === 0
+      : activeTab === "ages"
+        ? filteredAges.length === 0
+        : (activeGroup?.cards.length ?? 0) === 0;
 
   return (
     <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
+      {resize && (
+        <PanelResizeHandle
+          edge="right"
+          panelLabel="Lore Compendium panel"
+          {...resize}
+        />
+      )}
       <div className="drawer-header codex-drawer-header">
         <div className="codex-header-top">
           <div>
-            <p className="drawer-eyebrow">Lore Compendium</p>
+            <p className="drawer-eyebrow">{q ? "Search Across Codex" : "Lore Compendium"}</p>
             <h2 className="drawer-title">{activeChapter.title}</h2>
           </div>
           <button
@@ -298,8 +342,39 @@ export function CodexDrawer({
       )}
 
       <div ref={listRef} className="codex-list">
-        {activeTab === "ages" ? (
-          filteredAges.map((age) => {
+        {q && searchResults.usedFuzzyFallback && !isEmpty && (
+          <p className="codex-fuzzy-note">
+            Showing closest matches for “{q}”
+          </p>
+        )}
+
+        {activeTab === "all" ? (
+          visibleGroups.map((group) => (
+            <section key={group.id} className="codex-group" aria-label={group.title}>
+              <div className="codex-group-header">
+                <span className="codex-group-title-wrap">
+                  <span className="codex-group-icon" aria-hidden="true">
+                    {group.icon}
+                  </span>
+                  <h3 className="codex-group-title">{group.title}</h3>
+                </span>
+                <button
+                  type="button"
+                  className="codex-group-filter-btn"
+                  onClick={() => onSelectTab(group.id)}
+                  title={`Show only ${group.title}`}
+                  aria-label={`Filter to ${group.title} (${group.cards.length})`}
+                >
+                  {group.cards.length}
+                </button>
+              </div>
+              <div className="codex-group-cards">
+                {group.cards.map((card) => renderCodexCard(card))}
+              </div>
+            </section>
+          ))
+        ) : activeTab === "ages" ? (
+          filteredAges.map(({ item: age }) => {
             const plate = getEntityIllustration(age.illustrationKind, age.illustrationId);
             const eraActive = Boolean(
               (age.timelineEraId && activeTimelineEra === age.timelineEraId) ||
@@ -380,36 +455,27 @@ export function CodexDrawer({
             );
           })
         ) : (
-          cards.map((card) => (
-            <button
-              key={card.key}
-              type="button"
-              className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
-              onClick={card.onClick}
-            >
-              <span className="codex-crest" data-faction={card.factionAttr}>
-                {card.crest}
-              </span>
-              <span className="codex-card-body">
-                <span className="codex-card-title">{card.title}</span>
-                <span className="codex-card-meta">{card.meta}</span>
-              </span>
-              {card.badge && (
-                <span className={`codex-badge ${card.badge.gold ? "badge-gold" : ""}`}>
-                  {card.badge.label}
-                </span>
-              )}
-            </button>
-          ))
+          activeGroup?.cards.map((card) => renderCodexCard(card))
         )}
 
-        {(activeTab === "ages" ? filteredAges.length === 0 : cards.length === 0) && (
+        {isEmpty && (
           <div className="codex-empty-wrap">
-            <p className="empty-state">No chronicles match your search in this chapter.</p>
+            <p className="empty-state">
+              {activeTab === "all"
+                ? "No chronicles across Middle-earth match your search."
+                : "No chronicles match your search in this chapter."}
+            </p>
             {otherMatches.length > 0 && (
               <div className="codex-empty-suggestions">
                 <span className="codex-empty-hint">Matches in other chapters:</span>
                 <div className="crosslink-row">
+                  <button
+                    type="button"
+                    className="crosslink-chip"
+                    onClick={() => onSelectTab("all")}
+                  >
+                    All Categories ({searchResults.totalCount})
+                  </button>
                   {otherMatches.map((match) => (
                     <button
                       key={match.id}
@@ -417,7 +483,7 @@ export function CodexDrawer({
                       className="crosslink-chip"
                       onClick={() => onSelectTab(match.id)}
                     >
-                      {match.label} ({match.matchCount})
+                      {match.label} ({match.cards.length})
                     </button>
                   ))}
                 </div>

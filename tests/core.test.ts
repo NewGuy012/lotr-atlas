@@ -16,6 +16,7 @@ import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
+import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
@@ -117,13 +118,22 @@ import {
   getFitCamera,
   zoomAtPoint,
 } from "../src/client/lib/camera.ts";
+import { addUniqueId, createEmptyJournalProgress, evaluateRedBookStamps, getNewlyEarnedStamps, sanitizeJournalProgress } from "../src/client/lib/journal.ts";
+import { isWithinOneEdit, normalizeSearchText, searchCodexEntries } from "../src/client/lib/codexSearch.ts";
 import {
-  addUniqueId,
-  createEmptyJournalProgress,
-  evaluateRedBookStamps,
-  getNewlyEarnedStamps,
-  sanitizeJournalProgress,
-} from "../src/client/lib/journal.ts";
+  DRAWER_MAX_CAP,
+  LEFT_DRAWER_DEFAULT_BASE,
+  LEFT_DRAWER_DEFAULT_CAP,
+  LEFT_DRAWER_MIN_WIDTH,
+  RIGHT_DRAWER_DEFAULT_BASE,
+  RIGHT_DRAWER_DEFAULT_CAP,
+  RIGHT_DRAWER_MIN_WIDTH,
+  getDefaultDrawerWidth,
+  getDrawerInsetPx,
+  getDrawerWidthBounds,
+  resolveDrawerWidthSpec,
+  sanitizeStoredDrawerWidth,
+} from "../src/client/lib/drawerLayout.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../src/client/lib/route.ts";
 import {
   evaluateTimelineFocusBounds,
@@ -250,6 +260,25 @@ describe("Camera & route math", () => {
     const target = { x: 800, y: 550 };
     const cam = focusMapPoint(target, vp, 2, { left: 300, right: 400, top: 0, bottom: 0 });
     expect(cam.x + target.x * cam.scale).toBeCloseTo(550, 1);
+
+    expect(getDefaultDrawerWidth("left", 1280)).toBe(LEFT_DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth("right", 1280)).toBe(RIGHT_DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth("left", 1920)).toBeGreaterThan(LEFT_DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth("right", 1920)).toBeGreaterThan(RIGHT_DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth("left", 3440)).toBe(LEFT_DRAWER_DEFAULT_CAP);
+    expect(getDefaultDrawerWidth("right", 3440)).toBe(RIGHT_DRAWER_DEFAULT_CAP);
+
+    expect(getDrawerWidthBounds("left", 1280)).toEqual({ minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 742 });
+    expect(getDrawerWidthBounds("right", 2560)).toEqual({ minWidth: RIGHT_DRAWER_MIN_WIDTH, maxWidth: DRAWER_MAX_CAP });
+    expect(resolveDrawerWidthSpec("left", null, 1920).width).toBe(getDefaultDrawerWidth("left", 1920));
+    expect(resolveDrawerWidthSpec("left", 1200, 1280).width).toBe(742);
+    expect(resolveDrawerWidthSpec("right", 120, 1920).width).toBe(RIGHT_DRAWER_MIN_WIDTH);
+    expect(getDrawerInsetPx(460)).toBe(488);
+    expect(sanitizeStoredDrawerWidth(null)).toBeNull();
+    expect(sanitizeStoredDrawerWidth("")).toBeNull();
+    expect(sanitizeStoredDrawerWidth("abc")).toBeNull();
+    expect(sanitizeStoredDrawerWidth("-50")).toBeNull();
+    expect(sanitizeStoredDrawerWidth("524.6")).toBe(525);
   });
 
   test("route path builds cubic curves and clamps endpoint interpolation", () => {
@@ -369,10 +398,46 @@ describe("UI render integrity", () => {
       open: true, searchQuery: "", factionFilter: "all" as const, selection: null, activeRouteId: null,
       onSelectTab: noop, onFactionFilterChange: noop, onSelect: noop, onStartRoute: noop, onClose: noop,
     };
+    const leftResizeMock = {
+      width: 440, minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: LEFT_DRAWER_DEFAULT_BASE,
+      onPreviewWidth: noop, onCommitWidth: noop, onResetWidth: noop,
+    };
+    const rightResizeMock = {
+      width: 520, minWidth: RIGHT_DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: RIGHT_DRAWER_DEFAULT_BASE,
+      onPreviewWidth: noop, onCommitWidth: noop, onResetWidth: noop,
+    };
+    expectCleanMarkup(
+      createElement(PanelResizeHandle, { edge: "right", panelLabel: "Lore Compendium panel", ...leftResizeMock }),
+      'role="separator"', 'aria-orientation="vertical"', 'aria-valuenow="440"', "is-edge-right",
+    );
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "locations", resize: leftResizeMock }),
+      'role="separator"', "is-edge-right", 'aria-valuenow="440"',
+    );
     expect(expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations" }), 'aria-expanded="false"')).not.toContain("drawer-picker-menu");
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }), "drawer-picker-menu", "Characters", "Battles", "Routes", "Ages");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }), "drawer-picker-menu", "All", "Characters", "Battles", "Routes", "Ages");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop }), "Second to Fourth Age", "Open Last Alliance Timeline", "Open King&#x27;s Peace Timeline");
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }), "Matches in other chapters:", "Characters (1)");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar", "Fellowship Routes", "Cities &amp; Strongholds");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
+    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Shelob" }), "Matches in other chapters:", "All Categories", "Characters (2)");
+
+    expect(normalizeSearchText("Khazad-dûm · Théoden")).toBe("khazad-dum · theoden");
+    expect(isWithinOneEdit("aragon", "aragorn")).toBe(true);
+    expect(isWithinOneEdit("frood", "frodo")).toBe(true);
+    expect(isWithinOneEdit("aragon", "mordor")).toBe(false);
+
+    const aragornSearch = searchCodexEntries("aragorn");
+    expect(aragornSearch.usedFuzzyFallback).toBe(false);
+    expect(aragornSearch.characters.entries[0]?.item.id).toBe("aragorn");
+    expect(aragornSearch.routes.entries[0]?.item.id).toBe("route-three-hunters");
+    expect(aragornSearch.locations.entries.length).toBeGreaterThan(0);
+
+    const diacriticSearch = searchCodexEntries("theoden");
+    expect(diacriticSearch.characters.entries[0]?.item.id).toBe("theoden");
+
+    const typoSearch = searchCodexEntries("aragon");
+    expect(typoSearch.usedFuzzyFallback).toBe(true);
+    expect(typoSearch.characters.entries.some((e) => e.item.id === "aragorn")).toBe(true);
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onStartRoute: noop, onClose: noop };
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");
@@ -393,7 +458,7 @@ describe("UI render integrity", () => {
       );
     }
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
-    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, ...detailBase }), "Bree")).not.toContain("folio-plate");
+    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }), "Bree", 'role="separator"', "is-edge-left", 'aria-valuenow="520"')).not.toContain("folio-plate");
 
     expect(DEFAULT_BATTLE_ID).toBe(BATTLES[0]!.id);
     expect(DEFAULT_BATTLE_ID).toBe(BATTLE_SCENARIOS[0]!.id);
@@ -436,8 +501,8 @@ describe("UI render integrity", () => {
       "Continue to Aftermath: King&#x27;s Peace →",
     );
     expectCleanMarkup(
-      createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(20, "kings-peace"), activeEraId: "kings-peace", ...timelineBase }),
-      "The King&#x27;s Peace", "Aug, T.A. 3019",
+      createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(20, "kings-peace"), activeEraId: "kings-peace", resize: rightResizeMock, ...timelineBase }),
+      "The King&#x27;s Peace", "Aug, T.A. 3019", 'role="separator"', "is-edge-left",
     );
 
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
@@ -446,8 +511,8 @@ describe("UI render integrity", () => {
     };
     expect(
       expectCleanMarkup(
-        createElement(QuestDrawer, { ...questBase, node: questNode, stats: INITIAL_QUEST_STATS, flags: new Set<QuestFlag>(["hasPhial"]), historyLength: 1, unlockedEndings: new Set(["ending-canon"]) }),
-        'aria-expanded="false"', "Council of Elrond", "1 / 6 fates",
+        createElement(QuestDrawer, { ...questBase, node: questNode, stats: INITIAL_QUEST_STATS, flags: new Set<QuestFlag>(["hasPhial"]), historyLength: 1, unlockedEndings: new Set(["ending-canon"]), resize: rightResizeMock }),
+        'aria-expanded="false"', "Council of Elrond", "1 / 6 fates", 'role="separator"', "is-edge-left",
       ),
     ).not.toContain("drawer-picker-menu");
     const hobbitCampaign = QUEST_CAMPAIGNS["there-and-back-again"];

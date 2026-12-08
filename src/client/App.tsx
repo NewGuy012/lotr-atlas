@@ -56,9 +56,11 @@ import type {
   TimelinePartyId,
   TimelineSpeed,
 } from "./data/types.ts";
+import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type BeaconSequenceCallbacks, type BeaconSequenceController, createBeaconSequenceController } from "./lib/beacons.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
+import { DRAWER_DESKTOP_MIN_VIEWPORT } from "./lib/drawerLayout.ts";
 import {
   RIDDLE_PUZZLE_IDS,
   addUniqueId,
@@ -202,6 +204,7 @@ function getQuestNode(nodeId: string, campaignId: QuestCampaignId) {
 }
 
 export function App() {
+  const mainRef = useRef<HTMLElement | null>(null);
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
   const followScaleRef = useRef<number | null>(null);
   const routeProgressRef = useRef(0);
@@ -213,6 +216,7 @@ export function App() {
 
   const [codexOpen, setCodexOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CodexTab>("locations");
+  const preSearchTabRef = useRef<CodexTab>("locations");
   const [searchQuery, setSearchQuery] = useState("");
   const [factionFilter, setFactionFilter] = useState<Faction | "all">("all");
   const [showTopography, setShowTopography] = useState(true);
@@ -416,6 +420,8 @@ export function App() {
     },
   });
 
+  const { leftResize, rightResize, getLiveInsetWidths } = useDrawerWidths(mainRef, viewport.width);
+
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
   const hasRightDrawer = Boolean(selection) || questOpen || timelineOpen;
@@ -458,12 +464,13 @@ export function App() {
 
   const getInsets = useCallback(
     (hasRightDrawer: boolean, hasBottomBar: boolean, hasCodex = codexOpen): FocusInsets => {
-      const wide = viewport.width >= 980;
+      const wide = viewport.width >= DRAWER_DESKTOP_MIN_VIEWPORT;
       const bottomDrawer = !wide && (hasRightDrawer || hasCodex);
+      const { left, right } = getLiveInsetWidths();
       return {
         top: 16,
-        left: wide && hasCodex ? 376 : 16,
-        right: wide && hasRightDrawer ? 412 : 16,
+        left: wide && hasCodex ? left : 16,
+        right: wide && hasRightDrawer ? right : 16,
         bottom: bottomDrawer
           ? Math.round(viewport.height * 0.58)
           : hasBottomBar
@@ -471,7 +478,7 @@ export function App() {
             : 16,
       };
     },
-    [viewport.width, viewport.height, codexOpen],
+    [viewport.width, viewport.height, codexOpen, getLiveInsetWidths],
   );
   const getInsetsRef = useRef(getInsets);
   getInsetsRef.current = getInsets;
@@ -600,6 +607,8 @@ export function App() {
     setRouteProgress(0);
     setSearchQuery("");
     setFactionFilter("all");
+    preSearchTabRef.current = "locations";
+    setActiveTab((prev) => (prev === "all" ? "locations" : prev));
     setMapLens("parchment");
     setAtmosphere("clear");
     setShowPalantiri(false);
@@ -737,10 +746,24 @@ export function App() {
 
   const handleSearchChange = useCallback(
     (value: string) => {
+      const prevHasQuery = searchQuery.trim().length > 0;
+      const nextHasQuery = value.trim().length > 0;
       setSearchQuery(value);
-      if (value.trim() && !codexOpen) handleOpenCodex();
+
+      if (nextHasQuery) {
+        if (!codexOpen) handleOpenCodex();
+        if (!prevHasQuery || !codexOpen) {
+          if (activeTab !== "all") {
+            preSearchTabRef.current = activeTab;
+          }
+          setActiveTab("all");
+          setFactionFilter("all");
+        }
+      } else if (prevHasQuery && activeTab === "all") {
+        setActiveTab(preSearchTabRef.current === "all" ? "locations" : preSearchTabRef.current);
+      }
     },
-    [codexOpen, handleOpenCodex],
+    [searchQuery, codexOpen, activeTab, handleOpenCodex],
   );
 
   const beginRoutePlayback = useCallback(() => {
@@ -1559,7 +1582,7 @@ export function App() {
         onChangeAtmosphere={handleChangeAtmosphere}
       />
 
-      <main className={mainClassName}>
+      <main ref={mainRef} className={mainClassName}>
         <MiddleEarthMap
           svgRef={mapSvgRef}
           camera={camera}
@@ -1665,6 +1688,7 @@ export function App() {
           selection={selection}
           activeRouteId={activeRouteId}
           activeTimelineEra={timelineOpen ? timelineEraId : null}
+          resize={leftResize}
           onSelectTab={handleSelectTab}
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
@@ -1678,6 +1702,7 @@ export function App() {
           activeBattleTactic={battleTacticState}
           freeWonBattleIds={freeWonBattleSet}
           shadowWonBattleIds={shadowWonBattleSet}
+          resize={rightResize}
           onSelect={handleSelect}
           onFocusPoint={focusPoint}
           onStartRoute={handleStartRoute}
@@ -1697,6 +1722,7 @@ export function App() {
           historyLength={activeCampaignProgress.history.length}
           unlockedEndings={unlockedEndings}
           hoveredChoiceId={hoveredChoiceId}
+          resize={rightResize}
           onSwitchCampaign={handleSwitchQuestCampaign}
           onHoverChoice={setHoveredChoiceId}
           onChoose={handleQuestChoice}
@@ -1712,6 +1738,7 @@ export function App() {
             isPlaying={timelinePlaying}
             speed={timelineSpeed}
             focusParty={focusParty}
+            resize={rightResize}
             onSelectEra={openTimelineEra}
             onTogglePlay={handleToggleTimelinePlay}
             onRestart={handleRestartTimeline}

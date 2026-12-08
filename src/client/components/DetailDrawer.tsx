@@ -18,6 +18,7 @@ import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import { BattleSwordsIcon, FactionCrest, TacticsArrowIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
+import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 export interface ActiveBattleTacticState {
   battleId: string;
@@ -31,6 +32,7 @@ interface DetailDrawerProps {
   freeWonBattleIds?: ReadonlySet<string>;
   shadowWonBattleIds?: ReadonlySet<string>;
   defaultBattleMenuOpen?: boolean;
+  resize?: DrawerResizeProps;
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onStartRoute: (routeId: string) => void;
@@ -103,6 +105,7 @@ export function DetailDrawer({
   freeWonBattleIds,
   shadowWonBattleIds,
   defaultBattleMenuOpen = false,
+  resize,
   onSelect,
   onFocusPoint,
   onStartRoute,
@@ -274,6 +277,13 @@ export function DetailDrawer({
   return (
     <>
       <aside className="detail-drawer parchment-panel" aria-label={vm.title}>
+        {resize && (
+          <PanelResizeHandle
+            edge="left"
+            panelLabel="detail panel"
+            {...resize}
+          />
+        )}
         <div className={`drawer-header detail-header ${vm.isBattle ? "has-picker" : ""}`}>
           <div className="detail-header-top">
             <div className="detail-title-row">
