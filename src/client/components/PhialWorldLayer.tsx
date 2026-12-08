@@ -81,9 +81,12 @@ export function PhialWorldLayer({
       const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
 
-      const next = stepPhialCreatures(unitsRef.current, targetRef.current, dt, PHIAL_LANTERN_RADIUS);
-      unitsRef.current = next;
-      setCreatures(next);
+      const prev = unitsRef.current;
+      const next = stepPhialCreatures(prev, targetRef.current, dt, PHIAL_LANTERN_RADIUS);
+      if (next.some((unit, idx) => unit !== prev[idx])) {
+        unitsRef.current = next;
+        setCreatures(next);
+      }
       frameId = requestAnimationFrame(tick);
     };
 

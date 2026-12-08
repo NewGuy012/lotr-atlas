@@ -874,7 +874,7 @@ describe("UI render integrity", () => {
       svgRef: { current: null }, camera: { x: 0, y: 0, scale: 1 }, selection: null, lens: "parchment" as const,
       showBattles: false, showTopography: false, ambientFx: false, activeRoute: null, routeProgress: 0,
       timelineSnapshot: null, focusParty: "all" as const, questOverlay: null, battleTacticOverlay: null,
-      showPalantiri: false, activePalantirId: null, beaconLitCount: 0, activeEggs: {}, durinSolved: false, gollumSolved: false,
+      showPalantiri: false, activePalantirId: null, beaconLitCount: 0, activeEggs: {},
       shouldIgnoreClick: () => false, onSelect: noop, onSelectRouteStop: noop, onSelectTimelineParty: noop,
       onTriggerBeacons: noop, onTriggerEgg: noop, onOpenRiddle: noop, onZoomIn: noop, onZoomOut: noop, onResetView: noop,
       handlers: { onPointerDown: noop, onPointerMove: noop, onPointerUp: noop, onPointerCancel: noop },

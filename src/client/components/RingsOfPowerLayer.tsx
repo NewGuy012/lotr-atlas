@@ -1,17 +1,33 @@
 import { EREGION_FORGE_COORDS, REALM_WARD_FIELDS, RINGS_OF_POWER } from "../data/mapWonders.ts";
 import type { RingOfPowerNode } from "../data/types.ts";
+import { buildCurvedArcPath } from "../lib/camera.ts";
+import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
+
+const RING_STYLE_BY_KIND: Record<
+  RingOfPowerNode["kind"],
+  { strand: string; fill: string; rim: string }
+> = {
+  three: { strand: "#9fd4ff", fill: "#1e4268", rim: "#b4e0ff" },
+  seven: { strand: "#e09f4c", fill: "#5e3814", rim: "#f5be6b" },
+  nine: { strand: "#d45348", fill: "#521412", rim: "#ff7a61" },
+  one: { strand: "#ffd35c", fill: "#4a3208", rim: "#ffe778" },
+};
 
 interface RingsOfPowerLayerProps {
   pinScale: number;
   selectedRingId: string | null;
+  shouldIgnoreClick?: () => boolean;
   onSelectRing?: (ring: RingOfPowerNode) => void;
 }
 
 export function RingsOfPowerLayer({
   pinScale,
   selectedRingId,
+  shouldIgnoreClick,
   onSelectRing,
 }: RingsOfPowerLayerProps) {
+  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
+
   return (
     <g className="rings-wards-layer">
       <defs>
@@ -46,40 +62,20 @@ export function RingsOfPowerLayer({
         );
       })}
 
-      {/* Curved forging strands radiating from Eregion (Ost-in-Edhil) */}
-      {RINGS_OF_POWER.map((ring) => {
-        const dx = ring.coords.x - EREGION_FORGE_COORDS.x;
-        const dy = ring.coords.y - EREGION_FORGE_COORDS.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const bend = Math.min(46, dist * 0.16);
-        const cx = (EREGION_FORGE_COORDS.x + ring.coords.x) / 2 - (dy / dist) * bend;
-        const cy = (EREGION_FORGE_COORDS.y + ring.coords.y) / 2 + (dx / dist) * bend;
-        const d = `M ${EREGION_FORGE_COORDS.x} ${EREGION_FORGE_COORDS.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ring.coords.x} ${ring.coords.y}`;
-        const stroke =
-          ring.kind === "three"
-            ? "#9fd4ff"
-            : ring.kind === "seven"
-              ? "#e09f4c"
-              : ring.kind === "nine"
-                ? "#d45348"
-                : "#ffd35c";
+      {RINGS_OF_POWER.map((ring) => (
+        <path
+          key={`forge-${ring.id}`}
+          d={buildCurvedArcPath(EREGION_FORGE_COORDS, ring.coords, 0.16, 46)}
+          fill="none"
+          stroke={RING_STYLE_BY_KIND[ring.kind].strand}
+          strokeOpacity="0.62"
+          strokeWidth={1.6 * pinScale}
+          strokeDasharray={`${5 * pinScale} ${4 * pinScale}`}
+          className="palantir-ley-line"
+          pointerEvents="none"
+        />
+      ))}
 
-        return (
-          <path
-            key={`forge-${ring.id}`}
-            d={d}
-            fill="none"
-            stroke={stroke}
-            strokeOpacity="0.62"
-            strokeWidth={1.6 * pinScale}
-            strokeDasharray={`${5 * pinScale} ${4 * pinScale}`}
-            className="palantir-ley-line"
-            pointerEvents="none"
-          />
-        );
-      })}
-
-      {/* Eregion origin anvil */}
       <g
         transform={`translate(${EREGION_FORGE_COORDS.x} ${EREGION_FORGE_COORDS.y}) scale(${pinScale})`}
         pointerEvents="none"
@@ -95,41 +91,14 @@ export function RingsOfPowerLayer({
 
       {RINGS_OF_POWER.map((ring) => {
         const selected = selectedRingId === ring.id;
-        const fill =
-          ring.kind === "three"
-            ? "#1e4268"
-            : ring.kind === "seven"
-              ? "#5e3814"
-              : ring.kind === "nine"
-                ? "#521412"
-                : "#4a3208";
-        const rim =
-          ring.kind === "three"
-            ? "#b4e0ff"
-            : ring.kind === "seven"
-              ? "#f5be6b"
-              : ring.kind === "nine"
-                ? "#ff7a61"
-                : "#ffe778";
+        const { fill, rim } = RING_STYLE_BY_KIND[ring.kind];
 
         return (
           <g
             key={ring.id}
             transform={`translate(${ring.coords.x} ${ring.coords.y}) scale(${pinScale})`}
             className={`ward-ring-pin ${selected ? "is-selected" : ""}`}
-            role="button"
-            tabIndex={0}
-            aria-label={`${ring.name} (${ring.bearer})`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectRing?.(ring);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onSelectRing?.(ring);
-              }
-            }}
+            {...triggerProps(`${ring.name} (${ring.bearer})`, () => onSelectRing?.(ring))}
           >
             {selected && <circle r="15" fill="none" stroke={rim} strokeWidth="1.8" className="pin-pulse-ring" />}
             <circle r="9.5" fill={fill} stroke={rim} strokeWidth={selected ? 2.1 : 1.5} />

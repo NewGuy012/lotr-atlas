@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import {
   AMON_HEN_COORDS,
   CORSAIR_FLEET_COORDS,
-  DWARVEN_DELVINGS,
   DELVING_BY_ID,
+  DWARVEN_DELVINGS,
   GREAT_HORNS,
   HISTORIC_EAGLE_ARCS,
   OATHBREAKERS_STATIONS,
@@ -14,15 +14,22 @@ import type {
   GreatHornSpec,
   Point,
 } from "../data/types.ts";
+import { buildCurvedArcPath } from "../lib/camera.ts";
 import { type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
 import { type EagleFlightArcSpec, sampleEagleFlight } from "../lib/eagleRelay.ts";
-import { evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import {
+  DEFAULT_SEAT_TARGET,
+  type SeatOfSeeingResult,
+  evaluateSeatOfSeeing,
+} from "../lib/seatOfSeeing.ts";
+import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
 interface MapWondersLayerProps {
   pinScale: number;
   cursorMapPt: Point | null;
   isRingMode: boolean;
   showSeatOfSeeing: boolean;
+  seatState?: SeatOfSeeingResult | null;
   oathbreakersStage: number;
   showHorns: boolean;
   activeHornBurst: { id: string; nonce: number } | null;
@@ -50,12 +57,7 @@ const DELVING_EDGES: Array<{ key: string; d: string }> = (() => {
       const key = d.id < target.id ? `${d.id}--${target.id}` : `${target.id}--${d.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const midX = (d.coords.x + target.coords.x) / 2;
-      const midY = (d.coords.y + target.coords.y) / 2 - 14;
-      edges.push({
-        key,
-        d: `M ${d.coords.x} ${d.coords.y} Q ${midX.toFixed(1)} ${midY.toFixed(1)} ${target.coords.x} ${target.coords.y}`,
-      });
+      edges.push({ key, d: buildCurvedArcPath(d.coords, target.coords, 0.14, 24) });
     }
   }
   return edges;
@@ -66,6 +68,7 @@ export function MapWondersLayer({
   cursorMapPt,
   isRingMode,
   showSeatOfSeeing,
+  seatState: providedSeatState = null,
   oathbreakersStage,
   showHorns,
   activeHornBurst,
@@ -107,32 +110,24 @@ export function MapWondersLayer({
   }, [activeEagleFlight]);
 
   const seatState = showSeatOfSeeing
-    ? evaluateSeatOfSeeing(cursorMapPt ?? { x: 1018, y: 748 }, isRingMode)
+    ? (providedSeatState ?? evaluateSeatOfSeeing(cursorMapPt ?? DEFAULT_SEAT_TARGET, isRingMode))
     : null;
 
   const dividerMeasurement =
     dividersActive && dividerWaypoints.length > 0 ? measureDividerPath(dividerWaypoints) : null;
+  const dividerPolyline =
+    dividerWaypoints.length >= 2
+      ? dividerWaypoints.map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`).join(" ")
+      : "";
 
   const activeBirdFormation = activeEagleFlight
     ? sampleEagleFlight(activeEagleFlight.arc, eagleProgress)
     : null;
+  const birdWingPath = activeBirdFormation
+    ? `M -7 ${2 + activeBirdFormation.flapPhase * 1.4} Q -3.5 -3.5 0 -1 Q 3.5 -3.5 7 ${2 + activeBirdFormation.flapPhase * 1.4}`
+    : "";
 
-  const triggerProps = (label: string, action: () => void) => ({
-    role: "button" as const,
-    tabIndex: 0,
-    "aria-label": label,
-    onClick: (e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (shouldIgnoreClick()) return;
-      action();
-    },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        action();
-      }
-    },
-  });
+  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
 
   return (
     <g className="map-wonders-layer">
@@ -404,20 +399,8 @@ export function MapWondersLayer({
                   key={idx}
                   transform={`translate(${bird.x.toFixed(1)} ${bird.y.toFixed(1)}) rotate(${activeBirdFormation.headingDeg.toFixed(1)}) scale(${(pinScale * (idx === 0 ? 1.15 : 0.85)).toFixed(2)})`}
                 >
-                  <path
-                    d={`M -7 ${2 + activeBirdFormation.flapPhase * 1.4} Q -3.5 -3.5 0 -1 Q 3.5 -3.5 7 ${2 + activeBirdFormation.flapPhase * 1.4}`}
-                    fill="none"
-                    stroke="#fff6dd"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d={`M -7 ${2 + activeBirdFormation.flapPhase * 1.4} Q -3.5 -3.5 0 -1 Q 3.5 -3.5 7 ${2 + activeBirdFormation.flapPhase * 1.4}`}
-                    fill="none"
-                    stroke="#4a2e14"
-                    strokeWidth="0.9"
-                    strokeLinecap="round"
-                  />
+                  <path d={birdWingPath} fill="none" stroke="#fff6dd" strokeWidth="2" strokeLinecap="round" />
+                  <path d={birdWingPath} fill="none" stroke="#4a2e14" strokeWidth="0.9" strokeLinecap="round" />
                 </g>
               ))}
 
@@ -438,27 +421,27 @@ export function MapWondersLayer({
 
       {dividersActive && (
         <g className="brass-dividers-layer" pointerEvents="none">
-          {dividerWaypoints.length >= 2 && (
-            <polyline
-              points={dividerWaypoints.map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`).join(" ")}
-              fill="none"
-              stroke="#3b220b"
-              strokeOpacity="0.45"
-              strokeWidth={4.4 * pinScale}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-          {dividerWaypoints.length >= 2 && (
-            <polyline
-              points={dividerWaypoints.map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`).join(" ")}
-              fill="none"
-              stroke="#ffd466"
-              strokeWidth={2.3 * pinScale}
-              strokeDasharray={`${6 * pinScale} ${3.5 * pinScale}`}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          {dividerPolyline && (
+            <>
+              <polyline
+                points={dividerPolyline}
+                fill="none"
+                stroke="#3b220b"
+                strokeOpacity="0.45"
+                strokeWidth={4.4 * pinScale}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <polyline
+                points={dividerPolyline}
+                fill="none"
+                stroke="#ffd466"
+                strokeWidth={2.3 * pinScale}
+                strokeDasharray={`${6 * pinScale} ${3.5 * pinScale}`}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </>
           )}
 
           {dividerWaypoints.length >= 1 && cursorMapPt && (

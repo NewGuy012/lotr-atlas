@@ -54,12 +54,13 @@ import type {
   TimelinePartyState,
   TimelineSnapshot,
 } from "../data/types.ts";
-import { type CameraState, clamp } from "../lib/camera.ts";
+import { type CameraState, buildCurvedArcPath, clamp } from "../lib/camera.ts";
 import type { DividerWaypoint } from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import { PHIAL_DEFAULT_TARGET } from "../lib/phialLantern.ts";
 import { buildSmoothRoutePath, interpolateStops } from "../lib/route.ts";
-import { evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import { DEFAULT_SEAT_TARGET, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import {
   ArgonathMapGlyph,
@@ -515,16 +516,9 @@ const PALANTIR_LEY_EDGES: Array<{ key: string; path: string; perilous: boolean }
       const key = a.id < b.id ? `${a.id}--${b.id}` : `${b.id}--${a.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-
-      const dx = b.coords.x - a.coords.x;
-      const dy = b.coords.y - a.coords.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const bend = Math.min(26, dist * 0.14);
-      const cx = (a.coords.x + b.coords.x) / 2 - (dy / dist) * bend;
-      const cy = (a.coords.y + b.coords.y) / 2 + (dx / dist) * bend;
       edges.push({
         key,
-        path: `M ${a.coords.x} ${a.coords.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.coords.x} ${b.coords.y}`,
+        path: buildCurvedArcPath(a.coords, b.coords, 0.14, 26),
         perilous: Boolean(a.perilous || b.perilous),
       });
     }
@@ -564,8 +558,6 @@ interface MiddleEarthMapProps {
   activePalantirId?: PalantirId | null;
   beaconLitCount: number;
   activeEggs: Partial<Record<EasterEggId, boolean>>;
-  durinSolved?: boolean;
-  gollumSolved?: boolean;
   solvedRiddles?: ReadonlySet<RiddlePuzzleId>;
   dividersActive?: boolean;
   dividerWaypoints?: readonly DividerWaypoint[];
@@ -631,8 +623,6 @@ export function MiddleEarthMap({
   activePalantirId = null,
   beaconLitCount,
   activeEggs,
-  durinSolved = false,
-  gollumSolved = false,
   solvedRiddles,
   dividersActive = false,
   dividerWaypoints = [],
@@ -678,22 +668,7 @@ export function MiddleEarthMap({
   const [isWraithClose, setIsWraithClose] = useState(false);
   const lastPointerClientRef = useRef<Point | null>(null);
 
-  const svgTriggerProps = (label: string, action: () => void) => ({
-    role: "button" as const,
-    tabIndex: 0,
-    "aria-label": label,
-    onClick: (e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (shouldIgnoreClick()) return;
-      action();
-    },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        action();
-      }
-    },
-  });
+  const svgTriggerProps = createSvgTriggerProps(shouldIgnoreClick);
 
   const pinScale = clamp(1 / Math.pow(camera.scale, 0.52), 0.56, 1.35);
 
@@ -770,13 +745,7 @@ export function MiddleEarthMap({
   const isWards = lens === "wards";
   const trackCursor = isRing || isPhial || showSeatOfSeeing || dividersActive || eagleCustomMode;
 
-  const solvedSet = useMemo(() => {
-    if (solvedRiddles) return solvedRiddles;
-    const next = new Set<RiddlePuzzleId>();
-    if (durinSolved) next.add("doors-of-durin");
-    if (gollumSolved) next.add("riddles-in-the-dark");
-    return next;
-  }, [solvedRiddles, durinSolved, gollumSolved]);
+  const solvedSet = useMemo(() => solvedRiddles ?? new Set<RiddlePuzzleId>(), [solvedRiddles]);
 
   const clientToMapPoint = useCallback(
     (clientX: number, clientY: number, cam: CameraState): Point | null => {
@@ -815,7 +784,8 @@ export function MiddleEarthMap({
   }, [trackCursor, camera, clientToMapPoint, onCursorMapMove]);
 
   const seatEval = useMemo(
-    () => (showSeatOfSeeing && cursorMapPt ? evaluateSeatOfSeeing(cursorMapPt, isRing) : null),
+    () =>
+      showSeatOfSeeing ? evaluateSeatOfSeeing(cursorMapPt ?? DEFAULT_SEAT_TARGET, isRing) : null,
     [showSeatOfSeeing, cursorMapPt, isRing],
   );
   const seesBaradDur = Boolean(seatEval?.isLookingAtBaradDur);
@@ -1362,6 +1332,7 @@ export function MiddleEarthMap({
             <RingsOfPowerLayer
               pinScale={pinScale}
               selectedRingId={selectedRingId}
+              shouldIgnoreClick={shouldIgnoreClick}
               onSelectRing={onSelectRing}
             />
           )}
@@ -1382,6 +1353,7 @@ export function MiddleEarthMap({
             cursorMapPt={cursorMapPt}
             isRingMode={isRing}
             showSeatOfSeeing={showSeatOfSeeing}
+            seatState={seatEval}
             oathbreakersStage={oathbreakersStage}
             showHorns={showHorns}
             activeHornBurst={activeHornBurst}

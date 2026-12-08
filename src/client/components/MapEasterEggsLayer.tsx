@@ -1,5 +1,6 @@
 import { EASTER_EGG_COORDS, SECRET_PUZZLE_COORDS } from "../data/geography.ts";
 import type { EasterEggId, Point, RiddlePuzzleId } from "../data/types.ts";
+import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
 interface MapEasterEggsLayerProps {
   pinScale: number;
@@ -24,22 +25,7 @@ export function MapEasterEggsLayer({
   onTriggerEgg,
   onOpenRiddle,
 }: MapEasterEggsLayerProps) {
-  const triggerProps = (label: string, action: () => void) => ({
-    role: "button" as const,
-    tabIndex: 0,
-    "aria-label": label,
-    onClick: (e: React.MouseEvent) => {
-      e.stopPropagation();
-      if (shouldIgnoreClick()) return;
-      action();
-    },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        action();
-      }
-    },
-  });
+  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
 
   const durinSolved = solvedRiddles.has("doors-of-durin");
   const gollumSolved = solvedRiddles.has("riddles-in-the-dark");
