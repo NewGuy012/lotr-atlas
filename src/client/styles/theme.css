@@ -291,7 +291,8 @@ input {
 }
 
 .map-stage,
-.map-svg {
+.map-svg,
+.map-atmosphere-svg {
   width: 100%;
   height: 100%;
   display: block;
@@ -1215,7 +1216,9 @@ body.is-resizing-drawer .map-bottom-dock {
   color: var(--ink-sepia);
 }
 
-.codex-group {
+.codex-group,
+.codex-group-cards,
+.timeline-section {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1277,12 +1280,6 @@ body.is-resizing-drawer .map-bottom-dock {
   border-color: var(--rubric-crimson);
   background: rgba(143, 39, 31, 0.12);
   color: var(--rubric-crimson);
-}
-
-.codex-group-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .age-chronicle-card {
@@ -1787,7 +1784,8 @@ body.is-resizing-drawer .map-bottom-dock {
   font-weight: 500;
 }
 
-.detail-actions {
+.detail-actions,
+.quest-endings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
@@ -1897,7 +1895,9 @@ body.is-resizing-drawer .map-bottom-dock {
   gap: 5px;
 }
 
-.tactical-header {
+.tactical-header,
+.tool-tray-head,
+.quest-header-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2125,7 +2125,8 @@ body.is-resizing-drawer .map-bottom-dock {
   flex-shrink: 0;
 }
 
-.route-title-group {
+.route-title-group,
+.battle-footer-label-row {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
@@ -2377,75 +2378,6 @@ body.is-resizing-drawer .map-bottom-dock {
   transform-box: fill-box;
   transform-origin: center;
   animation: ringRipple 2s ease-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mount-doom-ember,
-  .beacon-flame,
-  .ambient-mist,
-  .route-trail-active,
-  .tactic-arrow-flow,
-  .palantir-ley-line,
-  .palantir-outer-ring,
-  .palantir-swirl-group,
-  .pin-pulse-ring,
-  .moon-star,
-  .eye-corona-pulse,
-  .map-stage.is-tremor .map-svg,
-  .white-ship.is-sailing .white-ship-hull,
-  .bag-end-smoke.is-puffing .smoke-ring,
-  .eagles-eyrie.is-soaring .eagle-pair,
-  .compass-rose.is-spinning .compass-needle,
-  .morgul-beam-ray,
-  .mallorn-leaf,
-  .isen-flood-wave,
-  .dragon-smoke-curl,
-  .bruinen-wave-crest,
-  .barrel-fleet,
-  .marsh-candle,
-  .aurora-ribbon,
-  .black-arrow-streak,
-  .white-tree-petals,
-  .crebain-flock,
-  .horn-shockwave,
-  .oathbreakers-trail,
-  .delving-mithril-road,
-  .eagle-flight-arc,
-  .atmo-mote,
-  .atmo-storm-rain,
-  .atmo-storm-flash {
-    animation: none;
-  }
-
-  .map-bottom-dock,
-  .codex-launcher,
-  .modes-launcher-trigger,
-  .drawer-picker-trigger,
-  .drawer-picker-trigger > svg:last-child,
-  .drawer-picker-option,
-  .layer-settings-trigger,
-  .atlas-tools-dock,
-  .tools-dock-trigger,
-  .tools-trigger-chevron,
-  .tools-menu-item,
-  .milestone-chip,
-  .party-pill,
-  .atlas-toast,
-  .follow-toggle,
-  .folio-plate-img,
-  .folio-plate-zoom-hint,
-  .drawer-resize-handle::before,
-  .drawer-resize-grip,
-  .durin-door-left,
-  .durin-door-right,
-  .ring-vignette::after {
-    transition: none;
-  }
-
-  .folio-plate-trigger:hover .folio-plate-img,
-  .folio-plate-trigger:focus-visible .folio-plate-img {
-    transform: none;
-  }
 }
 
 /* ─── Floating Tools Dock ────────────────────────────────────────────────────── */
@@ -2703,12 +2635,6 @@ body.is-resizing-drawer .map-bottom-dock {
 
 .layer-settings-menu .layer-menu-item.is-active .tools-menu-sublabel {
   color: rgba(246, 234, 208, 0.68);
-}
-
-.tools-menu-section {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
 }
 
 .tools-menu-heading-row {
@@ -3074,12 +3000,6 @@ body.is-resizing-drawer .map-bottom-dock {
     rgba(24, 34, 62, 0.16) 62%,
     rgba(12, 18, 36, 0.34) 100%
   );
-}
-
-.map-atmosphere-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 @keyframes atmoSnowFall {
@@ -3565,13 +3485,6 @@ body.is-resizing-drawer .map-bottom-dock {
   background: rgba(48, 12, 8, 0.95);
 }
 
-.tool-tray-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .tool-tray-title {
   display: inline-flex;
   align-items: center;
@@ -3767,13 +3680,8 @@ body.is-resizing-drawer .map-bottom-dock {
   font-size: 0.66rem;
 }
 
-.timeline-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.timeline-section-head {
+.timeline-section-head,
+.red-book-rank-bar {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -3790,7 +3698,8 @@ body.is-resizing-drawer .map-bottom-dock {
   color: var(--ink-sepia);
 }
 
-.timeline-legend-strip {
+.timeline-legend-strip,
+.quest-flags-row {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -3983,7 +3892,8 @@ body.is-resizing-drawer .map-bottom-dock {
   flex-shrink: 0;
 }
 
-.party-pill-name {
+.party-pill-name,
+.battle-gate-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4095,13 +4005,6 @@ body.is-resizing-drawer .map-bottom-dock {
   align-items: stretch;
   gap: 7px;
   padding: 9px 12px;
-}
-
-.quest-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .quest-header-brand {
@@ -4258,12 +4161,6 @@ body.is-resizing-drawer .map-bottom-dock {
   line-height: 1.38;
 }
 
-.quest-flags-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
 .quest-flag-badge {
   padding: 2px 7px;
   border-radius: 999px;
@@ -4409,12 +4306,6 @@ body.is-resizing-drawer .map-bottom-dock {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--ink-sepia);
-}
-
-.quest-endings-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
 }
 
 .ending-tile {
@@ -4606,34 +4497,6 @@ body.is-resizing-drawer .map-bottom-dock {
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.riddle-tabs {
-  display: inline-flex;
-  gap: 6px;
-}
-
-.riddle-tab {
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: transparent;
-  color: inherit;
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.riddle-tab.is-active {
-  background: rgba(154, 200, 248, 0.22);
-  border-color: #9ac8f8;
-}
-
-.riddle-dialog.is-cavern .riddle-tab.is-active {
-  background: rgba(212, 174, 84, 0.24);
-  border-color: #d4ae54;
 }
 
 .riddle-body,
@@ -5282,12 +5145,6 @@ body.is-resizing-drawer .map-bottom-dock {
   white-space: nowrap;
 }
 
-.battle-gate-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .battle-gate-value {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -5915,14 +5772,6 @@ body.is-resizing-drawer .map-bottom-dock {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-width: 0;
-}
-
-.battle-footer-label-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 8px;
   min-width: 0;
 }
 
@@ -7163,12 +7012,6 @@ body.is-resizing-drawer .map-bottom-dock {
   background: rgba(255, 250, 238, 0.45);
 }
 
-.red-book-rank-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
 .red-book-rank-labels {
   display: flex;
   align-items: baseline;
@@ -7846,5 +7689,21 @@ body.is-resizing-drawer .map-bottom-dock {
   .quest-fates-pill {
     padding: 1px 6px;
     font-size: 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .folio-plate-trigger:hover .folio-plate-img,
+  .folio-plate-trigger:focus-visible .folio-plate-img {
+    transform: none;
   }
 }
