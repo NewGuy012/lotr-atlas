@@ -281,6 +281,8 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
   };
 }
 
+const MAX_BATTLE_FX = 128;
+
 function pushFx(
   state: BattleState,
   kind: BattleState["effects"][number]["kind"],
@@ -290,6 +292,9 @@ function pushFx(
   color?: string,
   radius?: number,
 ): void {
+  if (state.effects.length >= MAX_BATTLE_FX) {
+    state.effects.splice(0, state.effects.length - MAX_BATTLE_FX + 1);
+  }
   state.effects.push({
     kind,
     x,

@@ -94,7 +94,7 @@ interface SearchMemeMatch {
 }
 
 const SEARCH_MEME_RULES: ReadonlyArray<{
-  patterns: readonly string[];
+  patterns: readonly (string | RegExp)[];
   match: SearchMemeMatch;
 }> = [
   {
@@ -107,7 +107,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["po-ta-toes", "potatoes", "boil em", "mash em", "stew"],
+    patterns: ["po-ta-toes", "potatoes", "boil em", "mash em", /\bstew\b/],
     match: {
       id: "meme-potatoes",
       title: "PO-TA-TOES! Boil 'Em, Mash 'Em, Stick 'Em in a Stew!",
@@ -192,9 +192,9 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
 /** Matches classic Tolkien lore phrases & fan memes typed in the search field. */
 export function matchSearchMeme(rawQuery: string): SearchMemeMatch | null {
   const norm = normalizeSearchText(rawQuery.trim().slice(0, 120));
-  if (norm.length < 5) return null;
+  if (norm.length < 4) return null;
   for (const rule of SEARCH_MEME_RULES) {
-    if (rule.patterns.some((p) => norm.includes(p))) {
+    if (rule.patterns.some((p) => (typeof p === "string" ? norm.includes(p) : p.test(norm)))) {
       return rule.match;
     }
   }

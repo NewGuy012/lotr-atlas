@@ -1,10 +1,7 @@
-import {
-  describe,
-  expect,
-  test,
-} from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { registerModalEscape } from "../src/client/hooks/useModalEscape.ts";
 import { hasActiveAmbientLoop, renderMapAmbientFrame } from "../src/client/lib/mapAmbientRenderer.ts";
 import { App } from "../src/client/App.tsx";
 import { AtlasToolsDock } from "../src/client/components/AtlasToolsDock.tsx";
@@ -1361,6 +1358,63 @@ describe("UI render integrity", () => {
     expect(css).toContain(".palantir-orb-svg .eye-corona-pulse");
     expect(css).toContain('.map-svg[data-interacting="true"] .route-trail-active');
   });
+
+  test("registerModalEscape uses LIFO stacking and a single capture listener", () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    try {
+      const listeners = new Set<(e: KeyboardEvent) => void>();
+      let added = 0;
+      let removed = 0;
+      (globalThis as { window: unknown }).window = {
+        addEventListener: (type: string, fn: (e: KeyboardEvent) => void, capture?: boolean) => {
+          if (type === "keydown" && capture) {
+            added += 1;
+            listeners.add(fn);
+          }
+        },
+        removeEventListener: (type: string, fn: (e: KeyboardEvent) => void, capture?: boolean) => {
+          if (type === "keydown" && capture) {
+            removed += 1;
+            listeners.delete(fn);
+          }
+        },
+      };
+
+      const calls: string[] = [];
+      let prevented = 0;
+      let stopped = 0;
+      const fireEscape = () => {
+        for (const fn of listeners) {
+          fn({
+            key: "Escape",
+            preventDefault: () => { prevented += 1; },
+            stopPropagation: () => { stopped += 1; },
+          } as unknown as KeyboardEvent);
+        }
+      };
+
+      const unregisterOuter = registerModalEscape(() => calls.push("outer"));
+      const unregisterInner = registerModalEscape(() => calls.push("inner"));
+      expect(added).toBe(1);
+      expect(listeners.size).toBe(1);
+
+      fireEscape();
+      expect(calls).toEqual(["inner"]);
+      expect(prevented).toBe(1);
+      expect(stopped).toBe(1);
+
+      unregisterInner();
+      fireEscape();
+      expect(calls).toEqual(["inner", "outer"]);
+
+      unregisterOuter();
+      expect(removed).toBe(1);
+      expect(listeners.size).toBe(0);
+    } finally {
+      if (prevWindow === undefined) delete (globalThis as { window?: unknown }).window;
+      else (globalThis as { window: unknown }).window = prevWindow;
+    }
+  });
 });
 
 describe("Riddles, quests, timeline, tactics & palantíri", () => {
@@ -1801,6 +1855,25 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     for (const u of ringUnits) {
       expect(Math.hypot(u.x - oldForest.coords.x, u.y - oldForest.coords.y)).toBeGreaterThanOrEqual(oldForest.radius - 0.1);
     }
+    const zeroKnocked = applyWraithKnockback(
+      [{ ...fordUnits[0]!, x: 696, y: 356 }],
+      { x: 696, y: 356 },
+      120,
+      65,
+      { x: 696, y: 356 },
+    );
+    expect(zeroKnocked.knockedCount).toBe(1);
+    expect(zeroKnocked.units[0]!.distToTarget).toBeCloseTo(65, 1);
+    const repelledFromCenter = stepNazgulPursuit(
+      [{ ...fordUnits[0]!, x: oldForest.coords.x, y: oldForest.coords.y }],
+      oldForest.coords,
+      0,
+      0,
+      1,
+    );
+    expect(
+      Math.hypot(repelledFromCenter[0]!.x - oldForest.coords.x, repelledFromCenter[0]!.y - oldForest.coords.y),
+    ).toBeGreaterThanOrEqual(oldForest.radius - 0.1);
 
     // Seat of Seeing
     const eastSee = evaluateSeatOfSeeing({ x: 1236, y: 722 }, false);
@@ -1831,6 +1904,10 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
     expect(matchSearchMeme("you shall not pass")?.id).toBe("meme-pass");
     expect(matchSearchMeme("riv")).toBeNull();
+    expect(matchSearchMeme("steward")).toBeNull();
+    expect(matchSearchMeme("Stewardship of Gondor")).toBeNull();
+    expect(matchSearchMeme("stew")?.id).toBe("meme-potatoes");
+    expect(matchSearchMeme("rabbit stew")?.id).toBe("meme-potatoes");
 
     // Opt-in Wonder sound synthesizer
     let ctxCreated = 0;
@@ -1853,13 +1930,17 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     }
     type MockAudioBuffer = { getChannelData: () => Float32Array };
     let gainIndex = 0;
+    let mockCtxState: AudioContextState = "suspended";
     const mockCtx: SoundContextLike<MockAudioNode, MockAudioBuffer> = {
-      state: "suspended",
+      get state() {
+        return mockCtxState;
+      },
       currentTime: 10,
       sampleRate: 44_100,
       destination: { connect: () => {} },
       resume: () => {
         resumed += 1;
+        mockCtxState = "running";
         return Promise.resolve();
       },
       close: () => {
@@ -1916,6 +1997,11 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(ctxCreated).toBe(1);
     expect(resumed).toBe(1);
     expect(masterGainTargets.at(-1)).toBeGreaterThan(0);
+
+    mockCtxState = "suspended";
+    sound.play("confirm");
+    expect(resumed).toBe(2);
+    expect(mockCtx.state).toBe("running");
 
     sound.play("confirm");
     sound.playBeacon(-2);
@@ -2047,6 +2133,10 @@ describe("All 11 Second & Third Age tactical RTS battles", () => {
 
     const enemy = state.companies.find((c) => c.side === "shadow")!;
     expect(issueAttackOrder(state, enemy.id)).toBe(true);
+    for (let i = 0; i < 160; i++) {
+      expect(issueMoveOrder(state, { x: 420 + (i % 10), y: 280 }, PELENNOR_SCENARIO)).toBe(true);
+    }
+    expect(state.effects.length).toBeLessThanOrEqual(128);
 
     const base = startBattle(createBattleState(PELENNOR_SCENARIO));
     const shielded = startBattle(createBattleState(PELENNOR_SCENARIO));

@@ -56,9 +56,10 @@ function pushOutsideSanctuaries(x: number, y: number): Point {
     const dy = outY - s.coords.y;
     const dist = Math.hypot(dx, dy);
     if (dist < s.radius) {
-      const safeDist = Math.max(0.5, dist);
-      outX = s.coords.x + (dx / safeDist) * s.radius;
-      outY = s.coords.y + (dy / safeDist) * s.radius;
+      const ux = dist > 1e-3 ? dx / dist : 1;
+      const uy = dist > 1e-3 ? dy / dist : 0;
+      outX = s.coords.x + ux * s.radius;
+      outY = s.coords.y + uy * s.radius;
     }
   }
   return { x: outX, y: outY };
@@ -182,15 +183,16 @@ export function applyWraithKnockback(
     const dist = Math.hypot(dx, dy);
     if (dist > radius) return unit;
     knockedCount += 1;
-    const safeDist = Math.max(1, dist);
-    const nx = clamp(unit.x + (dx / safeDist) * impulse, 40, MAP_WIDTH - 40);
-    const ny = clamp(unit.y + (dy / safeDist) * impulse, 40, MAP_HEIGHT - 40);
+    const ux = dist > 1e-3 ? dx / dist : 1;
+    const uy = dist > 1e-3 ? dy / dist : 0;
+    const nx = clamp(unit.x + ux * impulse, 40, MAP_WIDTH - 40);
+    const ny = clamp(unit.y + uy * impulse, 40, MAP_HEIGHT - 40);
     const nextDist = Math.hypot(target.x - nx, target.y - ny);
     return {
       ...unit,
       x: nx,
       y: ny,
-      headingDeg: headingFromVec(dx, dy, unit.headingDeg),
+      headingDeg: headingFromVec(ux, uy, unit.headingDeg),
       distToTarget: nextDist,
       proximity: clamp(1 - nextDist / PROXIMITY_HORIZON, 0, 1),
     };

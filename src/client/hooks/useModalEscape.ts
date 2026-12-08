@@ -1,5 +1,31 @@
 import { type RefObject, useEffect, useRef } from "react";
 
+const escapeStack: Array<() => void> = [];
+
+function handleWindowKeyDown(e: KeyboardEvent): void {
+  if (e.key !== "Escape") return;
+  const top = escapeStack[escapeStack.length - 1];
+  if (!top) return;
+  e.preventDefault();
+  e.stopPropagation();
+  top();
+}
+
+export function registerModalEscape(onEscape: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (escapeStack.length === 0) {
+    window.addEventListener("keydown", handleWindowKeyDown, true);
+  }
+  escapeStack.push(onEscape);
+  return () => {
+    const idx = escapeStack.lastIndexOf(onEscape);
+    if (idx !== -1) escapeStack.splice(idx, 1);
+    if (escapeStack.length === 0) {
+      window.removeEventListener("keydown", handleWindowKeyDown, true);
+    }
+  };
+}
+
 export function useModalEscape(
   active: boolean,
   onEscape: () => void,
@@ -16,16 +42,9 @@ export function useModalEscape(
         : null;
     focusRef?.current?.focus();
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        onEscapeRef.current();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
+    const unregister = registerModalEscape(() => onEscapeRef.current());
     return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
+      unregister();
       if (prevFocus?.isConnected) prevFocus.focus();
     };
   }, [active, focusRef]);

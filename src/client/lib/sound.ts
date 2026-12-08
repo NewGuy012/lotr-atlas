@@ -191,9 +191,6 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
 
     const ctx = this.ensureActive();
     if (!ctx || !this.masterGain) return;
-    if (ctx.state === "suspended") {
-      void ctx.resume().catch(() => {});
-    }
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setTargetAtTime(MASTER_GAIN_LEVEL, now, 0.03);
@@ -234,7 +231,10 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
 
   private ensureActive(): SoundContextLike<TNode, TBuffer> | null {
     if (!this.enabled) return null;
-    if (this.ctx) return this.ctx;
+    if (this.ctx) {
+      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
 
     const ctx = this.createContext();
     if (!ctx) return null;
@@ -258,6 +258,7 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
       samples[i] = Math.random() * 2 - 1;
     }
     this.noiseBuffer = buffer;
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
 
     return ctx;
   }

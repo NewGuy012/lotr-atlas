@@ -303,9 +303,13 @@ export function App() {
 
   const [questOpen, setQuestOpen] = useState(false);
   const [activeCampaignId, setActiveCampaignId] = useState<QuestCampaignId>("ring-goes-south");
+  const activeCampaignIdRef = useRef(activeCampaignId);
+  activeCampaignIdRef.current = activeCampaignId;
   const [questProgressByCampaign, setQuestProgressByCampaign] = useState<
     Record<QuestCampaignId, QuestCampaignProgress>
   >(createInitialQuestProgress);
+  const questProgressRef = useRef(questProgressByCampaign);
+  questProgressRef.current = questProgressByCampaign;
   const [hoveredChoiceId, setHoveredChoiceId] = useState<string | null>(null);
   const {
     set: unlockedEndings,
@@ -315,7 +319,9 @@ export function App() {
   } = usePersistedIdSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS);
 
   const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
-  const [selectedBattleId, setSelectedBattleId] = useState(DEFAULT_BATTLE_ID);
+  const [selectedBattleId, setSelectedBattleId] = useState(() =>
+    selection?.kind === "battle" ? selection.id : DEFAULT_BATTLE_ID,
+  );
   const [activeBattleId, setActiveBattleId] = useState<string | null>(null);
   const [battleLaunchSide, setBattleLaunchSide] = useState<BattleSide>("free");
 
@@ -411,8 +417,9 @@ export function App() {
     [],
   );
 
-  const dismissToast = useCallback((title?: string) => {
-    if (!toastRef.current || (title && toastRef.current.title !== title)) return;
+  const dismissToast = useCallback((...titles: string[]) => {
+    if (!toastRef.current) return;
+    if (titles.length > 0 && !titles.includes(toastRef.current.title)) return;
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = null;
@@ -700,9 +707,12 @@ export function App() {
     }
     const initial = selectionRef.current;
     if (!initial) return;
+    if (initial.kind === "location") {
+      recordJournalId("visitedLocations", initial.id);
+    }
     const frameId = requestAnimationFrame(() => flyToSelection(initial));
     return () => cancelAnimationFrame(frameId);
-  }, [flyToSelection]);
+  }, [flyToSelection, recordJournalId]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -984,7 +994,7 @@ export function App() {
     let frameId = 0;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      const dt = clamp((now - lastTime) / 1000, 0, 0.1);
       lastTime = now;
 
       const next = Math.min(maxStep, routeProgressRef.current + dt * STOP_SPEED * routeSpeed);
@@ -1035,7 +1045,7 @@ export function App() {
     let frameId = 0;
 
     const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      const dt = clamp((now - lastTime) / 1000, 0, 0.1);
       lastTime = now;
 
       const prevDay = timelineDayRef.current;
@@ -1095,41 +1105,46 @@ export function App() {
 
   const handleSwitchQuestCampaign = useCallback(
     (nextCampaignId: QuestCampaignId) => {
-      if (nextCampaignId === activeCampaignId) return;
+      if (nextCampaignId === activeCampaignIdRef.current) return;
+      activeCampaignIdRef.current = nextCampaignId;
       setHoveredChoiceId(null);
       setActiveCampaignId(nextCampaignId);
-      const node = getQuestNode(questProgressByCampaign[nextCampaignId].nodeId, nextCampaignId);
+      const node = getQuestNode(questProgressRef.current[nextCampaignId].nodeId, nextCampaignId);
       focusWithRightDrawer(node.coords, 1.48);
     },
-    [activeCampaignId, questProgressByCampaign, focusWithRightDrawer],
+    [focusWithRightDrawer],
   );
 
   const handleQuestChoice = useCallback(
     (choice: QuestChoice) => {
       setHoveredChoiceId(null);
-      const campaignId = activeCampaignId;
+      const campaignId = activeCampaignIdRef.current;
       const campaignMeta = QUEST_CAMPAIGNS[campaignId];
-      const current = questProgressByCampaign[campaignId];
-      const currentFlagSet = new Set(current.flags);
+      const prevMap = questProgressRef.current;
+      const current = prevMap[campaignId];
+      const currentNode = getQuestNode(current.nodeId, campaignId);
+      if (!currentNode.choices.some((c) => c.id === choice.id)) return;
+
       const resolved = resolveQuestChoice(
         choice,
         current.stats,
-        currentFlagSet,
+        new Set(current.flags),
         campaignMeta.startNodeId,
       );
-
-      setQuestProgressByCampaign((prev) => ({
-        ...prev,
+      const nextMap: Record<QuestCampaignId, QuestCampaignProgress> = {
+        ...prevMap,
         [campaignId]: {
           nodeId: resolved.nextNodeId,
           stats: resolved.nextStats,
           flags: Array.from(resolved.nextFlags),
           history: [
-            ...prev[campaignId].history,
-            { nodeId: prev[campaignId].nodeId, stats: prev[campaignId].stats, flags: prev[campaignId].flags },
+            ...current.history,
+            { nodeId: current.nodeId, stats: current.stats, flags: current.flags },
           ],
         },
-      }));
+      };
+      questProgressRef.current = nextMap;
+      setQuestProgressByCampaign(nextMap);
 
       const nextNode = ALL_QUEST_NODE_BY_ID.get(resolved.nextNodeId);
       if (nextNode) {
@@ -1146,39 +1161,44 @@ export function App() {
         }
       }
     },
-    [activeCampaignId, questProgressByCampaign, focusWithRightDrawer, addUnlockedEnding, showToast],
+    [focusWithRightDrawer, addUnlockedEnding, showToast],
   );
 
   const handleQuestRewind = useCallback(() => {
-    const campaignId = activeCampaignId;
-    const current = questProgressByCampaign[campaignId];
-    if (current.history.length === 0) return;
-    const last = current.history[current.history.length - 1]!;
+    const campaignId = activeCampaignIdRef.current;
+    const prevMap = questProgressRef.current;
+    const current = prevMap[campaignId];
+    const last = current.history[current.history.length - 1];
+    if (!last) return;
 
-    setQuestProgressByCampaign((prev) => ({
-      ...prev,
+    const nextMap: Record<QuestCampaignId, QuestCampaignProgress> = {
+      ...prevMap,
       [campaignId]: {
         nodeId: last.nodeId,
         stats: last.stats,
         flags: last.flags,
-        history: prev[campaignId].history.slice(0, -1),
+        history: current.history.slice(0, -1),
       },
-    }));
+    };
+    questProgressRef.current = nextMap;
+    setQuestProgressByCampaign(nextMap);
 
     const node = ALL_QUEST_NODE_BY_ID.get(last.nodeId);
     if (node) focusWithRightDrawer(node.coords, 1.48, 450);
-  }, [activeCampaignId, questProgressByCampaign, focusWithRightDrawer]);
+  }, [focusWithRightDrawer]);
 
   const handleQuestRestart = useCallback(() => {
-    const campaignId = activeCampaignId;
+    const campaignId = activeCampaignIdRef.current;
     const initial = createInitialCampaignProgress(campaignId);
-    setQuestProgressByCampaign((prev) => ({
-      ...prev,
+    const nextMap: Record<QuestCampaignId, QuestCampaignProgress> = {
+      ...questProgressRef.current,
       [campaignId]: initial,
-    }));
+    };
+    questProgressRef.current = nextMap;
+    setQuestProgressByCampaign(nextMap);
     const startNode = ALL_QUEST_NODE_BY_ID.get(initial.nodeId)!;
     focusWithRightDrawer(startNode.coords, 1.52);
-  }, [activeCampaignId, focusWithRightDrawer]);
+  }, [focusWithRightDrawer]);
 
   beaconCallbacksRef.current = {
     setStep: setBeaconLitCount,
@@ -1212,12 +1232,7 @@ export function App() {
     },
     onStop: () => {
       cancelCameraAnimation();
-      setToast((prev) =>
-        prev &&
-        (prev.title === "Minas Tirith Calls for Aid!" || prev.title === "The Beacons Are Lit!")
-          ? null
-          : prev,
-      );
+      dismissToast("Minas Tirith Calls for Aid!", "The Beacons Are Lit!");
     },
   };
 
@@ -1267,12 +1282,7 @@ export function App() {
     },
     onStop: () => {
       cancelCameraAnimation();
-      setToast((prev) =>
-        prev &&
-        (prev.title === "The Paths of the Dead" || prev.title === "The Oath Is Fulfilled!")
-          ? null
-          : prev,
-      );
+      dismissToast("The Paths of the Dead", "The Oath Is Fulfilled!");
     },
   };
 
