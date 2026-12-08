@@ -331,7 +331,6 @@ input {
   pointer-events: none;
 }
 
-.map-svg[data-interacting="true"] .route-trail-active,
 .map-svg[data-interacting="true"] .tactic-arrow-flow,
 .map-svg[data-interacting="true"] .palantir-ley-line,
 .map-svg[data-interacting="true"] .oathbreakers-trail,
@@ -486,7 +485,6 @@ input {
 }
 
 .map-pin,
-.route-waypoint,
 .beacon-hit,
 .easter-egg-btn,
 .secret-rune-pin,
@@ -498,8 +496,7 @@ input {
   outline: none;
 }
 
-.map-pin:focus-visible circle,
-.route-waypoint:focus-visible circle {
+.map-pin:focus-visible circle {
   stroke: #9e2a22;
   stroke-width: 2.8;
 }
@@ -1857,8 +1854,7 @@ body.is-resizing-drawer .atlas-toast {
   min-width: 0;
 }
 
-.folio-lightbox-actions,
-.route-top-controls {
+.folio-lightbox-actions {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2370,188 +2366,12 @@ body.is-resizing-drawer .atlas-toast {
   background: #fff9eb;
 }
 
-/* ─── Route Player ───────────────────────────────────────────────────────────── */
-
-.route-player {
-  position: relative;
-  z-index: 28;
-  flex-shrink: 0;
-  border: 0;
-  border-top: 2px solid #5b3f28;
-  border-radius: 0;
-  padding: 8px 16px 10px;
-  box-shadow:
-    inset 0 2px 0 rgba(182, 134, 39, 0.32),
-    0 -8px 24px rgba(10, 6, 3, 0.45);
-}
-
-.route-bar-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.route-player-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  flex-wrap: wrap;
-}
-
-.route-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1 1 220px;
-}
-
-.route-swatch {
-  flex-shrink: 0;
-}
-
-.route-title-group,
 .battle-footer-label-row {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: 2px 8px;
   min-width: 0;
-}
-
-.route-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  line-height: 1.2;
-}
-
-.route-subtitle {
-  margin: 0;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-}
-
-.follow-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-ink);
-  background: rgba(255, 250, 238, 0.72);
-  color: var(--ink-sepia);
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.follow-toggle:hover {
-  border-color: var(--gold-burnished);
-  color: var(--ink-dark);
-}
-
-.follow-toggle.is-active,
-.transport-btn.is-active {
-  background: var(--ink-dark);
-  border-color: var(--ink-dark);
-  color: var(--gold-bright);
-}
-
-.follow-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
-}
-
-.follow-toggle.is-active .follow-indicator {
-  opacity: 1;
-}
-
-.route-stop-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 10px;
-  border-radius: 5px;
-  background: rgba(255, 250, 238, 0.62);
-  border: 1px solid rgba(74, 50, 32, 0.22);
-}
-
-.route-stop-content {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.route-stop-meta {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 3px 8px;
-  margin-bottom: 1px;
-}
-
-.stop-counter,
-.stop-date {
-  font-family: var(--font-display);
-  font-size: 0.67rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: var(--rubric-crimson);
-  font-weight: 600;
-}
-
-.stop-date {
-  color: var(--ink-sepia);
-  font-weight: 500;
-}
-
-.stop-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.86rem;
-  color: var(--ink-dark);
-}
-
-.stop-chapter {
-  font-style: italic;
-  font-size: 0.82rem;
-  color: var(--ink-muted);
-}
-
-.stop-note {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.32;
-  color: var(--ink-dark);
-}
-
-.route-inspect-btn {
-  flex-shrink: 0;
-  padding: 6px 11px;
-  font-size: 0.7rem;
-}
-
-.route-transport {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.transport-buttons {
-  display: flex;
-  align-items: center;
-  gap: 5px;
 }
 
 .transport-btn {
@@ -2570,51 +2390,15 @@ body.is-resizing-drawer .atlas-toast {
   cursor: not-allowed;
 }
 
-.transport-restart-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 7px;
-}
-
 .transport-play {
   padding: 5px 12px;
   font-size: 0.72rem;
-}
-
-.stop-beads {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-wrap: wrap;
-}
-
-.stop-bead {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 1px solid var(--border-ink);
-  background: rgba(255, 250, 238, 0.68);
-  color: var(--ink-dark);
-  font-family: var(--font-display);
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0;
-  cursor: pointer;
-}
-
-.stop-bead.is-visited {
-  background: rgba(182, 134, 39, 0.3);
 }
 
 /* ─── Light Cartographic Animations ──────────────────────────────────────────── */
 
 @keyframes routeMarch {
   to { stroke-dashoffset: -36; }
-}
-
-.route-trail-active {
-  animation: routeMarch 2.2s linear infinite;
 }
 
 /* ─── Header Tools Dock ─────────────────────────────────────────────────────── */
@@ -4093,7 +3877,6 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .tactical-pip.is-active,
-.stop-bead.is-current,
 .milestone-chip.is-active {
   background: var(--rubric-crimson);
   border-color: var(--rubric-crimson);
@@ -8050,10 +7833,6 @@ body.is-resizing-drawer .atlas-toast {
   .atlas-tools-dock .tools-dropdown-menu {
     max-height: min(400px, calc(100dvh - 170px));
   }
-
-  .route-subtitle {
-    display: none;
-  }
 }
 
 @media (max-width: 959px) {
@@ -8216,24 +7995,6 @@ body.is-resizing-drawer .atlas-toast {
 @media (max-width: 619px) {
   .folio-lightbox-dialog.is-maximized .folio-lightbox-figure {
     padding: 10px 12px 12px;
-  }
-
-  .route-player {
-    padding: 7px 10px 8px;
-  }
-
-  .route-stop-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-  }
-
-  .stop-chapter {
-    display: none;
-  }
-
-  .route-inspect-btn {
-    align-self: flex-start;
   }
 
   .battle-header-actions,

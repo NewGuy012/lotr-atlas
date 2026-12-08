@@ -1352,7 +1352,7 @@ describe("UI render integrity", () => {
     }
     expect(css).toContain(".map-ambient-canvas");
     expect(css).toContain(".palantir-orb-svg .eye-corona-pulse");
-    expect(css).toContain('.map-svg[data-interacting="true"] .route-trail-active');
+    expect(css).toContain('.map-svg[data-interacting="true"] .tactic-arrow-flow');
   });
 
   test("registerModalEscape uses LIFO stacking and a single capture listener", () => {
