@@ -1510,14 +1510,6 @@ body.is-resizing-drawer .map-bottom-dock {
   padding: 10px 11px;
 }
 
-.detail-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-}
-
 .detail-drawer .detail-title-row {
   flex: 1 1 auto;
   min-width: 0;
@@ -1709,7 +1701,8 @@ body.is-resizing-drawer .map-bottom-dock {
   backdrop-filter: blur(4px);
 }
 
-.folio-lightbox-backdrop.is-maximized {
+.folio-lightbox-backdrop.is-maximized,
+.battle-modal-backdrop.is-maximized {
   padding: 0;
 }
 
@@ -1729,7 +1722,8 @@ body.is-resizing-drawer .map-bottom-dock {
   border-radius: 7px;
 }
 
-.folio-lightbox-dialog.is-maximized {
+.folio-lightbox-dialog.is-maximized,
+.battle-dialog.is-maximized {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -1754,7 +1748,8 @@ body.is-resizing-drawer .map-bottom-dock {
   min-width: 0;
 }
 
-.folio-lightbox-actions {
+.folio-lightbox-actions,
+.route-top-controls {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2023,6 +2018,7 @@ body.is-resizing-drawer .map-bottom-dock {
   gap: 5px;
 }
 
+.detail-header-top,
 .tactical-header,
 .tool-tray-head,
 .quest-header-top {
@@ -2276,13 +2272,6 @@ body.is-resizing-drawer .map-bottom-dock {
   color: var(--ink-muted);
 }
 
-.route-top-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .follow-toggle {
   display: inline-flex;
   align-items: center;
@@ -2481,18 +2470,13 @@ body.is-resizing-drawer .map-bottom-dock {
   100% { opacity: 0; transform: scale(1.55); }
 }
 
-@keyframes coastRippleBreath {
-  0%, 100% { opacity: 0.48; }
+@keyframes waterRippleBreath {
+  0%, 100% { opacity: 0.46; }
   50% { opacity: 1; }
 }
 
 @keyframes coastDashDrift {
   to { stroke-dashoffset: -20; }
-}
-
-@keyframes lakeRippleBreath {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
 }
 
 @keyframes riverCurrentFlow {
@@ -2537,40 +2521,30 @@ body.is-resizing-drawer .map-bottom-dock {
   opacity: 0;
 }
 
-.map-stage.has-ambient-fx .coast-ripple-0 {
-  animation: coastRippleBreath 8.4s ease-in-out infinite;
+.map-stage.has-ambient-fx .coast-ripple {
+  animation: waterRippleBreath var(--ripple-dur, 9s) ease-in-out var(--ripple-delay, 0s) infinite;
 }
 
-.map-stage.has-ambient-fx .coast-ripple-1 {
-  animation: coastRippleBreath 10.2s ease-in-out -3.1s infinite;
+.map-stage.has-ambient-fx .coast-ripple.is-dashed {
+  animation:
+    waterRippleBreath var(--ripple-dur, 9s) ease-in-out var(--ripple-delay, 0s) infinite,
+    coastDashDrift 16s linear infinite;
 }
 
-.map-stage.has-ambient-fx .coast-ripple-2 {
-  animation: coastRippleBreath 11.8s ease-in-out -6.2s infinite;
-}
-
-.map-stage.has-ambient-fx .coast-ripple-0.is-dashed {
-  animation: coastRippleBreath 8.4s ease-in-out infinite, coastDashDrift 16s linear infinite;
-}
-
-.map-stage.has-ambient-fx .coast-ripple-1.is-dashed {
-  animation: coastRippleBreath 10.2s ease-in-out -3.1s infinite, coastDashDrift 16s linear infinite;
-}
-
-.map-stage.has-ambient-fx .coast-ripple-2.is-dashed {
-  animation: coastRippleBreath 11.8s ease-in-out -6.2s infinite, coastDashDrift 16s linear infinite;
-}
+.map-stage.has-ambient-fx .coast-ripple-0 { --ripple-dur: 8.4s; }
+.map-stage.has-ambient-fx .coast-ripple-1 { --ripple-dur: 10.2s; --ripple-delay: -3.1s; }
+.map-stage.has-ambient-fx .coast-ripple-2 { --ripple-dur: 11.8s; --ripple-delay: -6.2s; }
 
 .map-stage.has-ambient-fx .lake-ripple-0 {
-  animation: lakeRippleBreath 7.6s ease-in-out infinite;
+  animation: waterRippleBreath 7.6s ease-in-out infinite;
 }
 
 .map-stage.has-ambient-fx .lake-ripple-1 {
-  animation: lakeRippleBreath 9.2s ease-in-out -2.8s infinite;
+  animation: waterRippleBreath 9.2s ease-in-out -2.8s infinite;
 }
 
 .map-stage.has-ambient-fx .lake-ripple-2 {
-  animation: lakeRippleBreath 10.6s ease-in-out -5.4s infinite;
+  animation: waterRippleBreath 10.6s ease-in-out -5.4s infinite;
 }
 
 .map-stage.has-ambient-fx .river-current {
@@ -3924,18 +3898,13 @@ body.is-resizing-drawer .map-bottom-dock {
 
 @keyframes auroraShimmer {
   0%, 100% { opacity: 0.45; transform: scaleX(0.92); }
-  50% { opacity: 0.96; transform: scaleX(1.1); }
-}
-
-@keyframes auroraIdleBreath {
-  0%, 100% { opacity: 0.48; transform: scaleX(0.95); }
-  50% { opacity: 0.98; transform: scaleX(1.06); }
+  50% { opacity: 0.96; transform: scaleX(1.08); }
 }
 
 .map-stage.has-ambient-fx .forochel-aurora:not(.is-shimmering) .aurora-idle-arc {
   transform-box: fill-box;
   transform-origin: center;
-  animation: auroraIdleBreath 6.8s ease-in-out infinite;
+  animation: auroraShimmer 6.8s ease-in-out infinite;
 }
 
 .aurora-ribbon {
@@ -5492,10 +5461,6 @@ body.is-resizing-drawer .map-bottom-dock {
   backdrop-filter: blur(2.5px);
 }
 
-.battle-modal-backdrop.is-maximized {
-  padding: 0;
-}
-
 .battle-dialog {
   width: min(94vw, 1420px);
   height: min(92vh, 890px);
@@ -5505,16 +5470,6 @@ body.is-resizing-drawer .map-bottom-dock {
   box-shadow:
     0 28px 80px rgba(0, 0, 0, 0.72),
     0 0 0 1px rgba(91, 63, 40, 0.55);
-}
-
-.battle-dialog.is-maximized {
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
-  border-radius: 0;
-  border-width: 1px;
-  box-shadow: none;
 }
 
 .battle-header {
@@ -8292,20 +8247,14 @@ body.is-resizing-drawer .map-bottom-dock {
     padding: 12px 14px;
   }
 
-  .battle-palantir-hud {
-    grid-template-columns: 1fr;
-  }
-
-  .battle-powers-grid {
+  .battle-palantir-hud,
+  .battle-powers-grid,
+  .red-book-stamps-grid {
     grid-template-columns: 1fr;
   }
 
   .red-book-tally-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .red-book-stamps-grid {
-    grid-template-columns: 1fr;
   }
 
   .red-book-chapter-banner {
@@ -8417,7 +8366,8 @@ body.is-resizing-drawer .map-bottom-dock {
 
   .map-stage.has-ambient-fx .river-current,
   .map-stage.has-ambient-fx .gladden-star-spark,
-  .map-stage.has-ambient-fx .campfire-idle-glow {
+  .map-stage.has-ambient-fx .campfire-idle-glow,
+  .map-stage.has-ambient-fx .ambient-mote {
     opacity: 0;
   }
 }
