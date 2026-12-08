@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Point } from "../data/types.ts";
+import { useVisibleAnimationFrame } from "../hooks/useVisibleAnimationFrame.ts";
 import { clamp } from "../lib/camera.ts";
 import { type LabelBox, resolveDynamicUnitLabels } from "../lib/mapLabels.ts";
 import {
@@ -79,64 +80,26 @@ export function WraithWorldLayer({
     lastSanctuaryRef.current = nextId;
   }, [activeSanctuary]);
 
-  useEffect(() => {
-    let elapsedSec = 0;
-    let lastTime = performance.now();
-    let frameId = 0;
+  useVisibleAnimationFrame((dt, elapsedSec) => {
+    const nextUnits = stepNazgulPursuit(
+      unitsRef.current,
+      eyeTargetRef.current,
+      dt,
+      elapsedSec,
+      pinScaleRef.current,
+    );
+    unitsRef.current = nextUnits;
+    setNazgulUnits(nextUnits);
 
-    const tick = (now: number) => {
-      if (typeof document !== "undefined" && document.hidden) {
-        frameId = 0;
-        return;
-      }
-      const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-      elapsedSec += dt;
-
-      const nextUnits = stepNazgulPursuit(
-        unitsRef.current,
-        eyeTargetRef.current,
-        dt,
-        elapsedSec,
-        pinScaleRef.current,
-      );
-      unitsRef.current = nextUnits;
-      setNazgulUnits(nextUnits);
-
-      const { isClose } = getWraithThreatSummary(nextUnits, pinScaleRef.current);
-      if (isClose !== lastIsCloseRef.current) {
-        lastIsCloseRef.current = isClose;
-        onThreatChangeRef.current?.(isClose);
-      }
-
-      frameId = requestAnimationFrame(tick);
-    };
-
-    const schedule = () => {
-      if (frameId === 0 && (typeof document === "undefined" || !document.hidden)) {
-        lastTime = performance.now();
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.hidden && frameId !== 0) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-      } else if (!document.hidden) {
-        schedule();
-      }
-    };
-
-    schedule();
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", onVisibilityChange);
+    const { isClose } = getWraithThreatSummary(nextUnits, pinScaleRef.current);
+    if (isClose !== lastIsCloseRef.current) {
+      lastIsCloseRef.current = isClose;
+      onThreatChangeRef.current?.(isClose);
     }
+  });
+
+  useEffect(() => {
     return () => {
-      if (frameId !== 0) cancelAnimationFrame(frameId);
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", onVisibilityChange);
-      }
       if (lastIsCloseRef.current) {
         lastIsCloseRef.current = false;
         onThreatChangeRef.current?.(false);

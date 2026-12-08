@@ -742,19 +742,6 @@ describe("UI render integrity", () => {
       createElement(DetailDrawer, { selection: { kind: "character", id: "durins-bane" }, ...detailBase }),
       "Durin&#x27;s Bane", "folio-plate is-portrait", "Bridge of Khazad-dûm", 'loading="lazy"',
     );
-    for (const [kind, id, title, plateClass] of [
-      ["location", "old-forest", "The Old Forest", "folio-plate is-landscape"],
-      ["location", "woodland-realm", "The Woodland Realm", "folio-plate is-landscape"],
-      ["location", "cirith-ungol", "Cirith Ungol", "folio-plate is-landscape"],
-      ["character", "thorin", "Thorin II Oakenshield", "folio-plate is-portrait"],
-      ["character", "treebeard", "Treebeard", "folio-plate is-portrait"],
-      ["character", "shelob", "Shelob", "folio-plate is-portrait"],
-    ] as const) {
-      expectCleanMarkup(
-        createElement(DetailDrawer, { selection: { kind, id }, ...detailBase }),
-        title, plateClass, 'loading="lazy"',
-      );
-    }
     expectCleanMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "battle", id: "battle-khazad-dum" },

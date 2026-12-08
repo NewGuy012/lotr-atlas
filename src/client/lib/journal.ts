@@ -58,15 +58,7 @@ const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
 
 export function loadStoredSet<T extends string>(key: string, validIds: ReadonlySet<string>): Set<T> {
-  const parsed = readStorageJson(key);
-  if (!Array.isArray(parsed)) return new Set();
-  const out = new Set<T>();
-  const limit = Math.min(parsed.length, MAX_STORED_ITEMS);
-  for (let i = 0; i < limit; i++) {
-    const item: unknown = parsed[i];
-    if (typeof item === "string" && validIds.has(item)) out.add(item as T);
-  }
-  return out;
+  return new Set(sanitizeIdList(readStorageJson(key), (value): value is T => validIds.has(value)));
 }
 
 export function saveStoredSet(key: string, values: ReadonlySet<string>): void {

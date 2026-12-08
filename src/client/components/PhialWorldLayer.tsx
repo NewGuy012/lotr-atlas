@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
 import { PHIAL_SHRINES } from "../data/mapWonders.ts";
 import type { Point } from "../data/types.ts";
+import { useVisibleAnimationFrame } from "../hooks/useVisibleAnimationFrame.ts";
 import { type LabelBox, resolveDynamicUnitLabels } from "../lib/mapLabels.ts";
 import {
   PHIAL_LANTERN_RADIUS,
@@ -76,54 +77,14 @@ export function PhialWorldLayer({
   onCirithRef.current = onIlluminateCirithUngol;
   const cirithLitRef = useRef(false);
 
-  useEffect(() => {
-    let lastTime = performance.now();
-    let frameId = 0;
-
-    const tick = (now: number) => {
-      if (typeof document !== "undefined" && document.hidden) {
-        frameId = 0;
-        return;
-      }
-      const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-
-      const prev = unitsRef.current;
-      const next = stepPhialCreatures(prev, targetRef.current, dt, PHIAL_LANTERN_RADIUS);
-      if (next.some((unit, idx) => unit !== prev[idx])) {
-        unitsRef.current = next;
-        setCreatures(next);
-      }
-      frameId = requestAnimationFrame(tick);
-    };
-
-    const schedule = () => {
-      if (frameId === 0 && (typeof document === "undefined" || !document.hidden)) {
-        lastTime = performance.now();
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.hidden && frameId !== 0) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-      } else if (!document.hidden) {
-        schedule();
-      }
-    };
-
-    schedule();
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", onVisibilityChange);
+  useVisibleAnimationFrame((dt) => {
+    const prev = unitsRef.current;
+    const next = stepPhialCreatures(prev, targetRef.current, dt, PHIAL_LANTERN_RADIUS);
+    if (next.some((unit, idx) => unit !== prev[idx])) {
+      unitsRef.current = next;
+      setCreatures(next);
     }
-    return () => {
-      if (frameId !== 0) cancelAnimationFrame(frameId);
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", onVisibilityChange);
-      }
-    };
-  }, []);
+  });
 
   const illuminated = getIlluminatedShrines(lanternTarget, PHIAL_LANTERN_RADIUS);
   const illuminatedIds = new Set(illuminated.map((s) => s.id));

@@ -1,6 +1,6 @@
 import { isInsideMordor } from "../data/geography.ts";
 import type { Point } from "../data/types.ts";
-import { clamp } from "./camera.ts";
+import { clamp, headingFromVec } from "./camera.ts";
 import { evalCubic, formatCubicSegment } from "./route.ts";
 
 export interface EagleFlightArcSpec {
@@ -93,7 +93,7 @@ export function sampleEagleFlight(arc: EagleFlightArcSpec, progress: number): Ea
   const uy = tangent.y / mag;
   const px = -uy;
   const py = ux;
-  const headingDeg = (Math.atan2(ux, -uy) * 180) / Math.PI;
+  const headingDeg = headingFromVec(ux, uy);
 
   return {
     lead,
