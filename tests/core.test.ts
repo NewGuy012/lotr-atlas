@@ -13,13 +13,18 @@ import {
 import { CodexDrawer } from "../src/client/components/CodexDrawer.tsx";
 import { DetailDrawer } from "../src/client/components/DetailDrawer.tsx";
 import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
+import { MapEasterEggsLayer } from "../src/client/components/MapEasterEggsLayer.tsx";
+import { MapToolTray } from "../src/client/components/MapToolTray.tsx";
+import { MapWondersLayer } from "../src/client/components/MapWondersLayer.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.tsx";
+import { PhialWorldLayer } from "../src/client/components/PhialWorldLayer.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
+import { RingsOfPowerLayer } from "../src/client/components/RingsOfPowerLayer.tsx";
 import { RoutePlayer } from "../src/client/components/RoutePlayer.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
@@ -599,12 +604,114 @@ describe("UI render integrity", () => {
       'aria-expanded="true"', "There &amp; Back Again",
     );
 
-    for (const puzzleId of ["doors-of-durin", "riddles-in-the-dark"] as const) {
+    for (const puzzleId of [
+      "doors-of-durin",
+      "riddles-in-the-dark",
+      "erebor-keyhole",
+      "dimholt-door",
+      "cirith-ungol-watchers",
+    ] as const) {
       expectCleanMarkup(
-        createElement(RiddleModal, { open: true, puzzleId, solvedPuzzles: new Set<RiddlePuzzleId>(), onSwitchPuzzle: noop, onSolvePuzzle: noop, onClose: noop }),
+        createElement(RiddleModal, {
+          open: true,
+          puzzleId,
+          solvedPuzzles: new Set<RiddlePuzzleId>([puzzleId]),
+          isMoonMode: puzzleId === "erebor-keyhole",
+          isPhialMode: puzzleId === "cirith-ungol-watchers",
+          defaultMenuOpen: puzzleId === "doors-of-durin",
+          onSwitchPuzzle: noop,
+          onSolvePuzzle: noop,
+          onSummonOathbreakers: noop,
+          onClose: noop,
+        }),
         'role="dialog"',
       );
     }
+
+    expectCleanMarkup(
+      createElement(
+        "svg",
+        null,
+        createElement(PhialWorldLayer, { lanternTarget: { x: 842, y: 446 }, pinScale: 1 }),
+        createElement(RingsOfPowerLayer, { pinScale: 1, selectedRingId: "vilya" }),
+        createElement(MapWondersLayer, {
+          pinScale: 1,
+          cursorMapPt: { x: 1018, y: 748 },
+          isRingMode: false,
+          showSeatOfSeeing: true,
+          oathbreakersStage: 6,
+          showHorns: true,
+          activeHornBurst: { id: "horn-gondor", nonce: 1 },
+          showDelvings: true,
+          selectedDelvingId: "khazad-dum",
+          showEagles: true,
+          activeEagleFlight: { arc: HISTORIC_EAGLE_ARCS[0]!, nonce: 1, blocked: false },
+          customEagleOrigin: { x: 725, y: 332 },
+          dividersActive: true,
+          dividerWaypoints: [{ x: 432, y: 344 }, { x: 725, y: 332 }],
+          shouldIgnoreClick: () => false,
+          onSoundHorn: noop,
+          onSelectDelving: noop,
+          onLaunchEagleArc: noop,
+          onTriggerOathbreakers: noop,
+        }),
+        createElement(MapEasterEggsLayer, {
+          pinScale: 1,
+          isMoon: true,
+          isPhial: true,
+          mountDoomCoords: { x: 1185, y: 736 },
+          activeEggs: {
+            ship: true, volcano: true, compass: true, smoke: true, eagles: true, morgul: true,
+            leaves: true, flood: true, dragon: true, bruinen: true, barrels: true, marshes: true,
+            mirrormere: true, gladden: true, bombadil: true, rauros: true, blackArrow: true,
+            whiteTree: true, aurora: true, woses: true, watcher: true, crebain: true,
+            secondBreakfast: true, potatoes: true, scaleBar: true,
+          },
+          solvedRiddles: new Set<RiddlePuzzleId>(["doors-of-durin", "erebor-keyhole"]),
+          shouldIgnoreClick: () => false,
+          onTriggerEgg: noop,
+          onOpenRiddle: noop,
+        }),
+      ),
+      "phial-world-layer",
+      "rings-wards-layer",
+      "seat-of-seeing-layer",
+      "oathbreakers-layer",
+      "great-horns-layer",
+      "dwarven-delvings-layer",
+      "eagle-relay-layer",
+      "brass-dividers-layer",
+      "PO-TA-TOES!",
+    );
+
+    expectCleanMarkup(
+      createElement(MapToolTray, {
+        dividersActive: true,
+        dividerWaypoints: [{ x: 432, y: 344 }, { x: 1185, y: 736 }],
+        onUndoDivider: noop,
+        onClearDividers: noop,
+        onCloseDividers: noop,
+        showSeatOfSeeing: true,
+        cursorMapPt: { x: 1236, y: 722 },
+        isRingMode: false,
+        onCloseSeatOfSeeing: noop,
+        showEagles: true,
+        eagleCustomMode: true,
+        customEagleOrigin: { x: 725, y: 332 },
+        onToggleEagleCustomMode: noop,
+        onLaunchEagleArc: noop,
+        onCloseEagles: noop,
+        selectedDelving: DWARVEN_DELVINGS[2]!,
+        onCloseDelving: noop,
+        selectedRing: RINGS_OF_POWER[0]!,
+        onCloseRing: noop,
+      }),
+      "Brass Dividers",
+      "Seat of Seeing",
+      "Windlord Dispatch",
+      "Khazad-dûm",
+      "Vilya",
+    );
 
     const dockBase = { onToggleLens: noop, onTriggerBeacons: noop, onTogglePalantiri: noop, onOpenRiddle: noop };
     expect(

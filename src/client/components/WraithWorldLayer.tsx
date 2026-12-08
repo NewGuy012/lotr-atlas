@@ -3,23 +3,37 @@ import type { Point } from "../data/types.ts";
 import { clamp } from "../lib/camera.ts";
 import {
   type NazgulPursuitUnit,
+  RING_SANCTUARIES,
+  applyWraithKnockback,
   createInitialNazgulPursuit,
+  getCursorSanctuary,
   getWraithThreatSummary,
   stepNazgulPursuit,
 } from "../lib/wraithPursuit.ts";
+
+export interface WraithKnockbackSignal {
+  id: number;
+  origin: Point;
+  radius: number;
+  impulse: number;
+}
 
 interface WraithWorldLayerProps {
   eyeOrigin: Point;
   eyeTarget: Point;
   pinScale: number;
+  knockbackSignal?: WraithKnockbackSignal | null;
   onThreatChange?: (isClose: boolean) => void;
+  onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
 }
 
 export function WraithWorldLayer({
   eyeOrigin,
   eyeTarget,
   pinScale,
+  knockbackSignal = null,
   onThreatChange,
+  onSanctuaryEnter,
 }: WraithWorldLayerProps) {
   const [nazgulUnits, setNazgulUnits] = useState<NazgulPursuitUnit[]>(() =>
     createInitialNazgulPursuit(eyeTarget),
@@ -31,9 +45,36 @@ export function WraithWorldLayer({
   pinScaleRef.current = pinScale;
   const onThreatChangeRef = useRef(onThreatChange);
   onThreatChangeRef.current = onThreatChange;
+  const onSanctuaryEnterRef = useRef(onSanctuaryEnter);
+  onSanctuaryEnterRef.current = onSanctuaryEnter;
   const unitsRef = useRef(nazgulUnits);
   unitsRef.current = nazgulUnits;
   const lastIsCloseRef = useRef(false);
+  const lastSanctuaryRef = useRef<string | null>(null);
+  const lastKnockbackIdRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!knockbackSignal || knockbackSignal.id === lastKnockbackIdRef.current) return;
+    lastKnockbackIdRef.current = knockbackSignal.id;
+    const pushed = applyWraithKnockback(
+      unitsRef.current,
+      knockbackSignal.origin,
+      knockbackSignal.radius,
+      knockbackSignal.impulse,
+      eyeTargetRef.current,
+    );
+    unitsRef.current = pushed.units;
+    setNazgulUnits(pushed.units);
+  }, [knockbackSignal]);
+
+  const activeSanctuary = getCursorSanctuary(eyeTarget);
+  useEffect(() => {
+    const nextId = activeSanctuary?.id ?? null;
+    if (nextId && nextId !== lastSanctuaryRef.current) {
+      onSanctuaryEnterRef.current?.(activeSanctuary!.id);
+    }
+    lastSanctuaryRef.current = nextId;
+  }, [activeSanctuary]);
 
   useEffect(() => {
     const startTime = performance.now();
@@ -92,9 +133,30 @@ export function WraithWorldLayer({
   const threat = getWraithThreatSummary(nazgulUnits, pinScale);
   const showConvergenceRing = threat.minDist <= 105 * clamp(pinScale, 0.55, 1.25);
 
+  const isInBombadilGlade = activeSanctuary?.id === "old-forest";
+
   return (
     <g className="wraith-world-layer" pointerEvents="none">
-      <polygon points={gazeConePoints} fill="url(#gaze-beam)" />
+      {RING_SANCTUARIES.map((s) => (
+        <circle
+          key={s.id}
+          cx={s.coords.x}
+          cy={s.coords.y}
+          r={s.radius}
+          fill={s.id === "old-forest" ? "#ffe37a" : "#9ed2ff"}
+          fillOpacity={activeSanctuary?.id === s.id ? 0.16 : 0.05}
+          stroke={s.id === "old-forest" ? "#f6d15c" : "#8fc4ff"}
+          strokeOpacity={activeSanctuary?.id === s.id ? 0.8 : 0.34}
+          strokeWidth="1.2"
+          strokeDasharray="4 4"
+        />
+      ))}
+
+      <polygon
+        points={gazeConePoints}
+        fill="url(#gaze-beam)"
+        fillOpacity={isInBombadilGlade ? 0.16 : 1}
+      />
 
       {showConvergenceRing && (
         <g transform={`translate(${eyeTarget.x.toFixed(1)} ${eyeTarget.y.toFixed(1)}) scale(${pinScale})`}>

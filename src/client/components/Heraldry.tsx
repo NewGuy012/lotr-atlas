@@ -330,6 +330,115 @@ export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function BrassDividersIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <circle cx="10" cy="4.4" r="1.8" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M10 6.2L5.2 16.8M10 6.2L14.8 16.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M7.2 12.2a4.6 4.6 0 0 0 5.6 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </Icon>
+  );
+}
+
+export function PhialStarIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M8.5 3.6h3v2.1l3.2 4.1a4.7 4.7 0 0 1-9.4 0l3.2-4.1V3.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10 8.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9Z"
+        fill="currentColor"
+      />
+    </Icon>
+  );
+}
+
+export function RingWardsIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <circle cx="10" cy="7.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="7.2" cy="12.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="12.8" cy="12.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
+    </Icon>
+  );
+}
+
+export function SeatOfSeeingIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <circle cx="10" cy="10" r="6.4" stroke="currentColor" strokeWidth="1.35" strokeDasharray="2.5 2" />
+      <path d="M10 10L15.4 5.2M10 10L16 12.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <circle cx="10" cy="10" r="2.1" fill="currentColor" />
+    </Icon>
+  );
+}
+
+export function OathbreakersIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M10 3.2l2 3.1 2-.9-.9 3.6H6.9l-.9-3.6 2 .9 2-3.1Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.5 16.5c1.3-2.5 3.1-3.8 4.5-3.8s3.2 1.3 4.5 3.8M10 9v3.7"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </Icon>
+  );
+}
+
+export function WarHornIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M4.2 13.8c2.4 0 5.4-1.3 7.8-4.1l3.6-4.2 1.4 3.4c-3.1 3.7-7 6.8-12.1 6.8l-.7-1.9Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M15.4 12.2a3.5 3.5 0 0 1-1.5 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </Icon>
+  );
+}
+
+export function DwarfDelvingIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M4.5 16V8.5L10 4l5.5 4.5V16H4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M7.8 16v-4.2L10 10l2.2 1.8V16" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
+    </Icon>
+  );
+}
+
+export function EagleWingIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M3 12.4c2.4-3.8 5.2-4.6 7-1.6 1.8-3 4.6-2.2 7 1.6"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M6.4 6.6c1.5-1.6 2.8-1.8 3.6-.5.8-1.3 2.1-1.1 3.6.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+    </Icon>
+  );
+}
+
 export function ArgonathMapGlyph({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none" className="argonath-map-glyph">

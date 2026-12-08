@@ -7,6 +7,7 @@ import { ALL_QUEST_ENDINGS } from "../data/quest.ts";
 import type { RedBookActionKind } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { EASTER_EGG_IDS, RIDDLE_PUZZLE_IDS, type RedBookEvaluation } from "../lib/journal.ts";
+import { MAP_COMBOS } from "../lib/mapCombos.ts";
 import { RedBookSealIcon, StampSigilIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
@@ -43,6 +44,7 @@ export function RedBookModal({
     { label: "Palantíri", value: `${tallies.palantiriGazed}/${PALANTIRI.length}` },
     { label: "Riddles", value: `${tallies.riddlesSolved}/${RIDDLE_PUZZLE_IDS.length}` },
     { label: "Wonders", value: `${tallies.eggsDiscovered}/${EASTER_EGG_IDS.length}` },
+    { label: "Combos", value: `${tallies.combosDiscovered}/${MAP_COMBOS.length}` },
   ];
 
   return (
