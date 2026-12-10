@@ -2276,11 +2276,11 @@ export function MiddleEarthMap({
 
       <div className="map-bottom-dock">
         <div className="map-controls" role="group" aria-label="Map zoom controls">
-          <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">
-            +
-          </button>
           <button type="button" className="map-ctrl-btn" onClick={onZoomOut} title="Zoom out (−)">
             −
+          </button>
+          <button type="button" className="map-ctrl-btn" onClick={onZoomIn} title="Zoom in (+)">
+            +
           </button>
           <button
             type="button"

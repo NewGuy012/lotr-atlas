@@ -436,6 +436,8 @@ describe("Camera & route math", () => {
     expect(getDefaultDrawerWidth("right", 1920)).toBeGreaterThan(RIGHT_DRAWER_DEFAULT_BASE);
     expect(getDefaultDrawerWidth("left", 3440)).toBe(LEFT_DRAWER_DEFAULT_CAP);
     expect(getDefaultDrawerWidth("right", 3440)).toBe(RIGHT_DRAWER_DEFAULT_CAP);
+    expect(getDefaultDrawerWidth("left", 1920)).toBe(getDefaultDrawerWidth("right", 1920));
+    expect(getDrawerWidthBounds("left", 1280)).toEqual(getDrawerWidthBounds("right", 1280));
 
     expect(getDrawerWidthBounds("left", 1280)).toEqual({ minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 742 });
     expect(getDrawerWidthBounds("right", 2560)).toEqual({ minWidth: RIGHT_DRAWER_MIN_WIDTH, maxWidth: DRAWER_MAX_CAP });
@@ -597,6 +599,9 @@ describe("UI render integrity", () => {
     expect(appHtml).not.toContain("ambient-life-layer");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
     expect(bottomDockSlice).not.toContain("atlas-tools-dock");
+    expect(bottomDockSlice.indexOf("Zoom out")).toBeGreaterThan(-1);
+    expect(bottomDockSlice.indexOf("Zoom out")).toBeLessThan(bottomDockSlice.indexOf("Zoom in"));
+    expect(bottomDockSlice.indexOf("Zoom in")).toBeLessThan(bottomDockSlice.indexOf("Reset Atlas View"));
     const crashedBoundary = new ErrorBoundary({ children: null });
     crashedBoundary.state = ErrorBoundary.getDerivedStateFromError();
     expectCleanMarkup(crashedBoundary.render() as ReactElement, 'role="alert"', "Try Again", "Reload Atlas");
@@ -1347,6 +1352,8 @@ describe("UI render integrity", () => {
       "@keyframes riverCurrentFlow",
       "@keyframes ringRipple",
       ".moon-secret-path {",
+      ".has-codex .map-bottom-dock",
+      ".has-detail .map-bottom-dock",
     ]) {
       expect(css).not.toContain(forbidden);
     }

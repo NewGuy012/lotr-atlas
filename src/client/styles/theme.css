@@ -13,6 +13,7 @@
 
   --font-display: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --font-body: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --drawer-default-width: clamp(372px, 25.5vw, 520px);
 }
 
 *,
@@ -588,7 +589,7 @@ input {
   top: 14px;
   bottom: 14px;
   left: 14px;
-  width: min(var(--left-drawer-width, clamp(348px, 24vw, 480px)), calc(100% - 180px));
+  width: min(var(--left-drawer-width, var(--drawer-default-width)), calc(100% - 180px));
   z-index: 25;
   border-radius: 6px;
   display: flex;
@@ -931,7 +932,7 @@ input {
   top: 14px;
   bottom: 14px;
   right: 14px;
-  width: min(var(--right-drawer-width, clamp(396px, 27vw, 560px)), calc(100% - 180px));
+  width: min(var(--right-drawer-width, var(--drawer-default-width)), calc(100% - 180px));
   z-index: 26;
   border-radius: 6px;
   display: flex;
@@ -2426,41 +2427,39 @@ body.is-resizing-drawer .atlas-toast {
 @media (min-width: 980px) {
   .atlas-main.has-codex {
     --active-left-inset: calc(
-      min(var(--left-drawer-width, clamp(348px, 24vw, 480px)), calc(100% - 180px)) + 14px
+      min(var(--left-drawer-width, var(--drawer-default-width)), calc(100% - 180px)) + 14px
     );
   }
 
   .atlas-main.has-detail {
     --active-right-inset: calc(
-      min(var(--right-drawer-width, clamp(396px, 27vw, 560px)), calc(100% - 180px)) + 14px
+      min(var(--right-drawer-width, var(--drawer-default-width)), calc(100% - 180px)) + 14px
     );
   }
 
   .atlas-main.has-codex.has-detail {
     --active-left-inset: calc(
-      min(var(--left-drawer-width, clamp(348px, 24vw, 480px)), calc(46% - 14px)) + 14px
+      min(var(--left-drawer-width, var(--drawer-default-width)), calc(48% - 14px)) + 14px
     );
     --active-right-inset: calc(
-      min(var(--right-drawer-width, clamp(396px, 27vw, 560px)), calc(50% - 14px)) + 14px
+      min(var(--right-drawer-width, var(--drawer-default-width)), calc(48% - 14px)) + 14px
     );
   }
 
   .atlas-main.has-codex.has-detail .codex-drawer {
-    width: min(var(--left-drawer-width, clamp(348px, 24vw, 480px)), calc(46% - 14px));
+    width: min(var(--left-drawer-width, var(--drawer-default-width)), calc(48% - 14px));
   }
 
   .atlas-main.has-codex.has-detail .detail-drawer,
   .atlas-main.has-codex.has-detail .quest-drawer,
   .atlas-main.has-codex.has-detail .timeline-bar {
-    width: min(var(--right-drawer-width, clamp(396px, 27vw, 560px)), calc(50% - 14px));
+    width: min(var(--right-drawer-width, var(--drawer-default-width)), calc(48% - 14px));
   }
 
   .atlas-main.has-codex .atlas-toast,
   .atlas-main.has-detail .atlas-toast,
   .atlas-main.has-codex .map-tool-tray,
-  .atlas-main.has-detail .map-tool-tray,
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock {
+  .atlas-main.has-detail .map-tool-tray {
     left: calc(50% + (var(--active-left-inset, 0px) - var(--active-right-inset, 0px)) / 2);
   }
 
@@ -2473,9 +2472,7 @@ body.is-resizing-drawer .atlas-toast {
   }
 
   .atlas-main.has-codex .map-tool-tray,
-  .atlas-main.has-detail .map-tool-tray,
-  .atlas-main.has-codex .map-bottom-dock,
-  .atlas-main.has-detail .map-bottom-dock {
+  .atlas-main.has-detail .map-tool-tray {
     max-width: calc(100% - var(--active-left-inset, 0px) - var(--active-right-inset, 0px) - 24px);
   }
 }
