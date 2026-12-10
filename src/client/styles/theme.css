@@ -5620,25 +5620,28 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .battle-briefing-units {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 1.1vw, 14px);
+  --briefing-units-cols: 4;
+  --briefing-units-gap: clamp(8px, 1.1vw, 14px);
+  --briefing-unit-card-width: calc(
+    (100% - (var(--briefing-units-cols) - 1) * var(--briefing-units-gap) - 1px) /
+      var(--briefing-units-cols)
+  );
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: stretch;
+  align-content: center;
+  gap: var(--briefing-units-gap);
   flex: 1 0 auto;
   min-height: max-content;
 }
 
-.battle-briefing-units.is-two-cards {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.battle-briefing-units.is-four-cards {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .battle-briefing-units .unit-profile-card {
+  flex: 0 0 var(--briefing-unit-card-width);
+  width: var(--briefing-unit-card-width);
+  min-width: 0;
   height: auto;
-  min-height: 100%;
+  min-height: 0;
 }
 
 .battle-briefing-units .unit-card-banner {
@@ -5663,10 +5666,10 @@ body.is-resizing-drawer .atlas-toast {
 
 .battle-briefing-units .unit-profile-card .unit-card-arch,
 .battle-briefing-units .unit-profile-card.is-compact .unit-card-arch {
-  flex: 1 1 110px;
-  min-height: 84px;
+  flex: 0 0 auto;
+  aspect-ratio: 3 / 2;
+  min-height: 0;
   max-height: none;
-  aspect-ratio: auto;
 }
 
 .battle-briefing-units .unit-card-title-row {
@@ -5858,7 +5861,7 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .battle-dialog.is-maximized .battle-briefing-units {
-  gap: clamp(12px, 1.3vw, 20px);
+  --briefing-units-gap: clamp(12px, 1.3vw, 20px);
 }
 
 .battle-dialog.is-maximized .battle-briefing-units .unit-card-name {
@@ -7794,8 +7797,8 @@ body.is-resizing-drawer .atlas-toast {
     bottom: auto;
   }
 
-  .battle-briefing-units.is-four-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .battle-briefing-units {
+    --briefing-units-cols: 2;
   }
 
   .battle-briefing-tactics {
@@ -7927,13 +7930,6 @@ body.is-resizing-drawer .atlas-toast {
     min-height: 0;
   }
 
-  .battle-dialog:not(.is-maximized) .battle-briefing-units .unit-profile-card .unit-card-arch,
-  .battle-dialog:not(.is-maximized) .battle-briefing-units .unit-profile-card.is-compact .unit-card-arch {
-    flex: 0 0 auto;
-    aspect-ratio: 3 / 2;
-    min-height: 96px;
-  }
-
   .red-book-tally-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -7944,9 +7940,14 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 @media (max-width: 720px) {
-  .battle-briefing-units,
-  .battle-briefing-units.is-two-cards,
-  .battle-briefing-units.is-four-cards,
+  .battle-briefing-units {
+    --briefing-units-cols: 1;
+  }
+
+  .battle-briefing-units .unit-profile-card {
+    max-width: 380px;
+  }
+
   .battle-ability-briefing {
     grid-template-columns: 1fr;
   }

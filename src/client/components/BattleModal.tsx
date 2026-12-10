@@ -1011,7 +1011,7 @@ export function BattleModal({
                   </div>
 
                   <div
-                    className={`battle-briefing-units ${activeBriefing.cards.length === 4 ? "is-four-cards" : activeBriefing.cards.length === 2 ? "is-two-cards" : ""}`}
+                    className="battle-briefing-units"
                     aria-label={commandSide === "shadow" ? "Shadow forces" : "Free Peoples forces"}
                   >
                     {activeBriefing.cards.map((card) => (
