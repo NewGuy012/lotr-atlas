@@ -5064,7 +5064,6 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .battle-header.is-briefing {
-  align-items: center;
   gap: 8px;
   padding: 6px 12px;
 }
