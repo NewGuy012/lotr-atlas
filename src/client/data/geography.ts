@@ -644,6 +644,12 @@ export const EASTER_EGG_COORDS = {
   dunlandCrebain: { x: 662, y: 546 },
   weathertopCampfire: { x: 582, y: 344 },
   ithilienStew: { x: 1072, y: 768 },
+  sunkenNumenor: { x: 174, y: 706 },
+  prancingPony: { x: 534, y: 356 },
+  beornTracks: { x: 892, y: 274 },
+  stoneTrolls: { x: 656, y: 318 },
+  fangornEnts: { x: 806, y: 554 },
+  mirkwoodFeast: { x: 1024, y: 316 },
 } as const;
 
 interface MapRegionLabel {

@@ -1128,6 +1128,12 @@ describe("UI render integrity", () => {
       "eagle-relay-layer",
       "brass-dividers-layer",
       "PO-TA-TOES!",
+      "Hoom, hom!",
+      "Dawn!",
+      "sunken-numenor",
+      "prancing-pony",
+      "beorn-tracks",
+      "mirkwood-feast",
     );
     const lastPinEnd = Math.max(
       fullMapHtml.lastIndexOf('data-map-pin="location"'),
@@ -1346,6 +1352,21 @@ describe("UI render integrity", () => {
       3.1,
     );
     expect(strokeColors).toContain("#e3725b");
+
+    const countDrawsAtMirkwood = (activeEggs: Partial<Record<EasterEggId, boolean>>) => {
+      drawCount = 0;
+      renderMapAmbientFrame(
+        mockCtx,
+        200,
+        200,
+        1,
+        { x: 100 - EASTER_EGG_COORDS.mirkwoodFeast.x, y: 100 - EASTER_EGG_COORDS.mirkwoodFeast.y, scale: 1 },
+        { ...emptyScene, ambientFx: true, activeEggs },
+        1.5,
+      );
+      return drawCount;
+    };
+    expect(countDrawsAtMirkwood({})).toBeGreaterThan(countDrawsAtMirkwood({ mirkwoodFeast: true }));
   });
 
   test("stylesheet keeps zero idle SVG animations inside map-camera-layer", async () => {
@@ -1651,8 +1672,8 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       gazedPalantiri: ["orthanc", "bad-stone"],
       usedLenses: ["moon", "parchment", "hack"],
       usedAtmospheres: ["clear", "caradhras-snow", "bogus"],
-      triggeredEggs: ["ship", "dragon", "fake-egg"],
-      discoveredCombos: ["ring-bombadil", "invalid-combo"],
+      triggeredEggs: ["ship", "dragon", "numenor", "fake-egg"],
+      discoveredCombos: ["ring-bombadil", "moon-sunken-numenor", "moon-stone-trolls", "invalid-combo"],
       litBeacons: "yes",
     });
     expect(sanitized).toEqual({
@@ -1663,8 +1684,8 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       gazedPalantiri: ["orthanc"],
       usedLenses: ["moon"],
       usedAtmospheres: ["caradhras-snow"],
-      triggeredEggs: ["ship", "dragon"],
-      discoveredCombos: ["ring-bombadil"],
+      triggeredEggs: ["ship", "dragon", "numenor"],
+      discoveredCombos: ["ring-bombadil", "moon-sunken-numenor", "moon-stone-trolls"],
       litBeacons: false,
     });
     expect(addUniqueId(sanitized.visitedLocations, "hobbiton")).toBe(sanitized.visitedLocations);
@@ -1921,7 +1942,8 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(checkPasswordRiddle("cirith-ungol-watchers", "Phial of Starlight").solved).toBe(true);
     expect(checkPasswordRiddle("cirith-ungol-watchers", "sword").solved).toBe(false);
 
-    expect(MAP_COMBOS.length).toBe(12);
+    expect(Object.keys(EASTER_EGG_SPECS).length).toBe(31);
+    expect(MAP_COMBOS.length).toBe(14);
     expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");
     expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
@@ -2038,6 +2060,13 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "eagle-launch",
       "eagle-blocked",
       "barad-dur-gaze",
+      "numenor-chime",
+      "tavern-bell",
+      "bear-rumble",
+      "stone-crack",
+      "ent-rumble",
+      "mirkwood-wink",
+      "drums-deep",
     ] as const) {
       sound.play(cue);
     }

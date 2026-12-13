@@ -532,4 +532,52 @@ export const EASTER_EGG_SPECS: Record<EasterEggId, EasterEggSpec> = {
     ],
   },
   scaleBar: { durationMs: 900 },
+  numenor: {
+    durationMs: 3400,
+    toast: [
+      "Sunken Númenor · Star of Elenna",
+      "Beneath the waves of Belegaer, a pale five-pointed memory of Westernesse glimmers under the tide.",
+      "moon",
+    ],
+  },
+  prancingPony: {
+    durationMs: 2600,
+    toast: [
+      "The Prancing Pony · Bree",
+      "Barliman Butterbur's sign swings in the lantern-light while a dark Ranger watches from the corner.",
+      "gold",
+    ],
+  },
+  beornTracks: {
+    durationMs: 2800,
+    toast: [
+      "Great Bear of the Carrock",
+      "Huge bear-tracks cross the Anduin ford toward Beorn's wooden hall beneath the moon.",
+      "gold",
+    ],
+  },
+  stoneTrolls: {
+    durationMs: 2800,
+    toast: [
+      "Dawn Take You All!",
+      "First sunlight breaks over the Trollshaws—Tom, Bert, and William turn straight to cracked grey stone!",
+      "gold",
+    ],
+  },
+  fangornEnts: {
+    durationMs: 3000,
+    toast: [
+      "Hoom, Hom! The Ents Awaken",
+      "Ancient shepherds of Fangorn stride westward from Entmoot—don't be hasty!",
+      "gold",
+    ],
+  },
+  mirkwoodFeast: {
+    durationMs: 3200,
+    toast: [
+      "Out Went the Elven Torches!",
+      "Golden feast-lights beneath Mirkwood's eaves wink out in an instant, leaving silence in the dark.",
+      "moon",
+    ],
+  },
 };

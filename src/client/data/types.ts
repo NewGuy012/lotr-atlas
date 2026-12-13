@@ -724,7 +724,13 @@ export type EasterEggId =
   | "crebain"
   | "secondBreakfast"
   | "potatoes"
-  | "scaleBar";
+  | "scaleBar"
+  | "numenor"
+  | "prancingPony"
+  | "beornTracks"
+  | "stoneTrolls"
+  | "fangornEnts"
+  | "mirkwoodFeast";
 
 export type MapComboId =
   | "ring-bombadil"
@@ -735,6 +741,8 @@ export type MapComboId =
   | "ring-horn-gondor"
   | "black-arrow-smaug"
   | "moon-erebor-keyhole"
+  | "moon-sunken-numenor"
+  | "moon-stone-trolls"
   | "phial-cirith-ungol"
   | "dimholt-oathbreakers"
   | "eagles-mordor-meme"

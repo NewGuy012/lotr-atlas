@@ -1111,6 +1111,36 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
+    if (activeEggs.numenor) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.sunkenNumenor.x,
+        y: EASTER_EGG_COORDS.sunkenNumenor.y,
+        r: 18,
+        color: "#bdeaff",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.stoneTrolls) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.stoneTrolls.x,
+        y: EASTER_EGG_COORDS.stoneTrolls.y,
+        r: 15,
+        color: isMoon ? "#ffa84c" : "#ffe28a",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.fangornEnts) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.fangornEnts.x,
+        y: EASTER_EGG_COORDS.fangornEnts.y,
+        r: 16,
+        color: "#8cd668",
+        strokeWidth: 1.6,
+        scale: pinScale,
+      });
+    }
 
     return {
       ambientFx,
@@ -1149,6 +1179,7 @@ export function MiddleEarthMap({
     customEagleOrigin,
     activeEagleFlight,
     isWards,
+    isMoon,
     selectedRingId,
     isPhial,
     phialTarget,

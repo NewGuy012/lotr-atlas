@@ -699,6 +699,74 @@ function drawEasterEggAmbient(
     );
   }
 
+  if (!scene.activeEggs.numenor && inView(EASTER_EGG_COORDS.sunkenNumenor.x, EASTER_EGG_COORDS.sunkenNumenor.y)) {
+    const nx = EASTER_EGG_COORDS.sunkenNumenor.x;
+    const ny = EASTER_EGG_COORDS.sunkenNumenor.y;
+    const w = wave01(nowSec, 7.2);
+    const moonBoost = scene.lens === "moon" ? 1.85 : 1;
+    drawEmberGlow(
+      ctx,
+      nx,
+      ny,
+      9 * ps * (0.9 + 0.16 * w),
+      (0.14 + 0.18 * w) * moonBoost,
+      "rgba(224, 246, 255, 0.85)",
+      "rgba(130, 206, 238, 0.32)",
+      "rgba(96, 172, 214, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.prancingPony && inView(EASTER_EGG_COORDS.prancingPony.x, EASTER_EGG_COORDS.prancingPony.y)) {
+    const w = wave01(nowSec, 3.6);
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.prancingPony.x,
+      EASTER_EGG_COORDS.prancingPony.y,
+      6 * ps * (0.92 + 0.14 * w),
+      0.16 + 0.16 * w,
+      "rgba(255, 214, 128, 0.8)",
+      "rgba(236, 152, 56, 0.3)",
+      "rgba(200, 112, 32, 0)",
+    );
+  }
+
+  if (
+    scene.lens === "moon" &&
+    !scene.activeEggs.stoneTrolls &&
+    inView(EASTER_EGG_COORDS.stoneTrolls.x, EASTER_EGG_COORDS.stoneTrolls.y)
+  ) {
+    const w = wave01(nowSec, 2.1);
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.stoneTrolls.x + 0.6 * ps,
+      EASTER_EGG_COORDS.stoneTrolls.y + 4.2 * ps,
+      6.5 * ps * (0.9 + 0.18 * w),
+      0.28 + 0.24 * w,
+      "rgba(255, 198, 96, 0.9)",
+      "rgba(255, 134, 42, 0.4)",
+      "rgba(220, 88, 22, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.mirkwoodFeast && inView(EASTER_EGG_COORDS.mirkwoodFeast.x, EASTER_EGG_COORDS.mirkwoodFeast.y)) {
+    const fx = EASTER_EGG_COORDS.mirkwoodFeast.x;
+    const fy = EASTER_EGG_COORDS.mirkwoodFeast.y;
+    ctx.save();
+    for (const lantern of [
+      { cx: -4, cy: 1, r: 1.9, dur: 3.1, delay: 0 },
+      { cx: 0.5, cy: -2.5, r: 2.1, dur: 3.7, delay: -1.1 },
+      { cx: 4.5, cy: 1.5, r: 1.8, dur: 2.9, delay: -2.0 },
+    ]) {
+      const w = wave01(nowSec, lantern.dur, lantern.delay);
+      ctx.globalAlpha = 0.4 + 0.52 * w;
+      ctx.fillStyle = "#ffe27d";
+      ctx.beginPath();
+      ctx.arc(fx + lantern.cx * ps, fy + lantern.cy * ps, lantern.r * (0.9 + 0.2 * w) * ps, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   const runes: Array<{ id: RiddlePuzzleId; x: number; y: number; color: string; delay: number }> = [
     { id: "doors-of-durin", x: SECRET_PUZZLE_COORDS.doorsOfDurin.x, y: SECRET_PUZZLE_COORDS.doorsOfDurin.y, color: "#cde8ff", delay: 0 },
     { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },

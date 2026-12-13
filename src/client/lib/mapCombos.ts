@@ -58,6 +58,20 @@ export const MAP_COMBOS: readonly MapComboSpec[] = [
     tone: "moon",
   },
   {
+    id: "moon-sunken-numenor",
+    toastTitle: "Akallabêth · Star of Elenna!",
+    toastMessage:
+      "Moonlight over Belegaer wakes the sunken five-pointed Star-isle beneath the Sundering Seas.",
+    tone: "moon",
+  },
+  {
+    id: "moon-stone-trolls",
+    toastTitle: "Mutton Yesterday, Mutton Today!",
+    toastMessage:
+      "By pale moonlight, three bickering trolls crouch around glowing embers beside the East Road.",
+    tone: "moon",
+  },
+  {
     id: "phial-cirith-ungol",
     toastTitle: "Aiya Eärendil Elenion Ancalima!",
     toastMessage: "Galadriel's starlight drives Shelob back into Torech Ungol and illuminates the Two Watchers!",

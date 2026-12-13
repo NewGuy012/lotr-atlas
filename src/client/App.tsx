@@ -95,7 +95,7 @@ import {
   createSteppedSequenceController,
 } from "./lib/sequence.ts";
 import type { SeatTrayState } from "./lib/seatOfSeeing.ts";
-import { AtlasSoundEngine } from "./lib/sound.ts";
+import { AtlasSoundEngine, type WonderSoundCue } from "./lib/sound.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -111,6 +111,15 @@ const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 const DIVIDERS_TOAST_TITLE = "Cartographer's Brass Dividers";
+
+const EGG_SOUND_CUES: Partial<Record<EasterEggId, WonderSoundCue>> = {
+  numenor: "numenor-chime",
+  prancingPony: "tavern-bell",
+  beornTracks: "bear-rumble",
+  stoneTrolls: "stone-crack",
+  fangornEnts: "ent-rumble",
+  mirkwoodFeast: "mirkwood-wink",
+};
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
@@ -1182,10 +1191,23 @@ export function App() {
         spec.durationMs,
       );
 
+      const eggCue = EGG_SOUND_CUES[id];
+      if (eggCue) soundRef.current?.play(eggCue);
+
       if (id === "scaleBar") {
         const idx = scaleBenchmarkIdxRef.current % SCALE_BAR_BENCHMARKS.length;
         scaleBenchmarkIdxRef.current = idx + 1;
         showToast("Cartographer's Scale", SCALE_BAR_BENCHMARKS[idx]!, "gold", 4200);
+        return;
+      }
+
+      if (id === "numenor" && mapLensRef.current === "moon") {
+        unlockCombo("moon-sunken-numenor", true);
+        return;
+      }
+
+      if (id === "stoneTrolls" && mapLensRef.current === "moon") {
+        unlockCombo("moon-stone-trolls", true);
         return;
       }
 

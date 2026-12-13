@@ -382,6 +382,136 @@ export function MapEasterEggsLayer({
       </g>
 
       <g
+        transform={`translate(${EASTER_EGG_COORDS.sunkenNumenor.x} ${EASTER_EGG_COORDS.sunkenNumenor.y}) scale(${pinScale})`}
+        className={`easter-egg-btn sunken-numenor ${activeEggs.numenor ? "is-rising" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Gaze into Belegaer for the sunken Star-isle of Númenor", () => onTriggerEgg("numenor"))}
+      >
+        <circle r="11" fill="transparent" />
+        <polygon
+          points="0,-7 1.8,-2.1 7,-2.1 2.8,1.2 4.4,6.4 0,3.2 -4.4,6.4 -2.8,1.2 -7,-2.1 -1.8,-2.1"
+          fill="#7fb6c4"
+          fillOpacity={isMoon || activeEggs.numenor ? 0.5 : 0.24}
+          stroke="#d4f1ff"
+          strokeOpacity={isMoon || activeEggs.numenor ? 0.92 : 0.45}
+          strokeWidth="0.85"
+        />
+        {(isMoon || activeEggs.numenor) && (
+          <circle cx="0" cy="0" r="1.4" fill="#eefaff" pointerEvents="none" />
+        )}
+        {activeEggs.numenor && (
+          <g pointerEvents="none">
+            <circle r="12" fill="none" stroke="#c8ecff" strokeWidth="1.3" className="numenor-wave" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.prancingPony.x} ${EASTER_EGG_COORDS.prancingPony.y}) scale(${pinScale})`}
+        className={`easter-egg-btn prancing-pony ${activeEggs.prancingPony ? "is-swinging" : ""}`}
+        {...triggerProps("Knock at the Sign of the Prancing Pony in Bree", () => onTriggerEgg("prancingPony"))}
+      >
+        <circle r="9" fill="transparent" />
+        <path d="M-5 -4 H5" fill="none" stroke="#422c1b" strokeWidth="1.2" strokeLinecap="round" />
+        <g className="pony-sign-board">
+          <rect x="-4" y="-3.5" width="8" height="6.5" rx="1" fill="#5c361a" stroke="#f0c766" strokeWidth="0.9" />
+          <path d="M-1.8 1.5 Q-0.5 -1.5 1.8 -0.4 Q0.6 0.5 1.4 1.8" fill="none" stroke="#ffe49e" strokeWidth="1.1" strokeLinecap="round" />
+        </g>
+        {activeEggs.prancingPony && (
+          <circle cx="0" cy="0" r="9.5" fill="#ffb84d" fillOpacity="0.22" pointerEvents="none" />
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.beornTracks.x} ${EASTER_EGG_COORDS.beornTracks.y}) scale(${pinScale})`}
+        className={`easter-egg-btn beorn-tracks ${activeEggs.beornTracks ? "is-stalking" : ""}`}
+        {...triggerProps("Follow Beorn's Great Bear tracks beside the Carrock", () => onTriggerEgg("beornTracks"))}
+      >
+        <circle r="10" fill="transparent" />
+        <g fill="#422a19" fillOpacity={activeEggs.beornTracks ? 0.95 : 0.65}>
+          <ellipse cx="-2.4" cy="1.8" rx="2.1" ry="1.6" />
+          <circle cx="-4" cy="-0.4" r="0.7" />
+          <circle cx="-2.4" cy="-0.8" r="0.7" />
+          <circle cx="-0.8" cy="-0.4" r="0.7" />
+          <ellipse cx="3" cy="-2.2" rx="2" ry="1.5" />
+          <circle cx="1.6" cy="-4.3" r="0.65" />
+          <circle cx="3.1" cy="-4.7" r="0.65" />
+          <circle cx="4.5" cy="-4.2" r="0.65" />
+        </g>
+        {activeEggs.beornTracks && (
+          <g pointerEvents="none" fill="#ffd98a">
+            <circle cx="-3" cy="3" r="1.4" className="bear-paw paw-1" />
+            <circle cx="3" cy="-2" r="1.5" className="bear-paw paw-2" />
+            <circle cx="9" cy="-7" r="1.6" className="bear-paw paw-3" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.stoneTrolls.x} ${EASTER_EGG_COORDS.stoneTrolls.y}) scale(${pinScale})`}
+        className={`easter-egg-btn stone-trolls ${activeEggs.stoneTrolls ? "is-petrifying" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Spy on the Three Stone Trolls in the Trollshaws", () => onTriggerEgg("stoneTrolls"))}
+      >
+        <circle r="10" fill="transparent" />
+        <g
+          fill={!isMoon && activeEggs.stoneTrolls ? "#b5b2a8" : "#5e574c"}
+          stroke="#2c261f"
+          strokeWidth="0.85"
+        >
+          <path d="M-6 3.5 C-6 0, -4.8 -2, -3.4 -2 C-2 -2, -1 0, -1 3.5 Z" />
+          <path d="M-2 3.5 C-2 -0.8, -0.8 -3.5, 0.8 -3.5 C2.4 -3.5, 3.4 -0.8, 3.4 3.5 Z" />
+          <path d="M2.4 3.5 C2.4 0.5, 3.5 -1.4, 4.8 -1.4 C6 -1.4, 7 0.5, 7 3.5 Z" />
+        </g>
+        {isMoon && (
+          <circle cx="0.6" cy="4.2" r={activeEggs.stoneTrolls ? 2.4 : 1.5} fill="#ff9e42" pointerEvents="none" />
+        )}
+        {activeEggs.stoneTrolls && !isMoon && (
+          <g pointerEvents="none">
+            <polygon points="-9,-14 -3,-14 4,4 -4,4" fill="#ffe794" fillOpacity="0.58" className="troll-dawn-ray" />
+            <text y="-9" textAnchor="middle" className="egg-float-note">
+              Dawn!
+            </text>
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.fangornEnts.x} ${EASTER_EGG_COORDS.fangornEnts.y}) scale(${pinScale})`}
+        className={`easter-egg-btn fangorn-ents ${activeEggs.fangornEnts ? "is-striding" : ""}`}
+        {...triggerProps("Rouse the walking Ents of Fangorn Forest", () => onTriggerEgg("fangornEnts"))}
+      >
+        <circle r="10" fill="transparent" />
+        <g className="ent-boughs" stroke="#3c2a19" strokeWidth="1" strokeLinecap="round">
+          <path d="M-2.5 4.5 L-1.5 -1 M-1.5 -1 L-4.5 -3.5 M-1.5 -1 L1 -4.2 M-2.5 4.5 L-4.2 5.5 M-2.5 4.5 L-0.8 5.5" fill="none" />
+          <circle cx="-1.8" cy="-3.6" r="2.2" fill="#4f7438" fillOpacity="0.88" stroke="none" />
+          <path d="M3 4.5 L3.5 0 M3.5 0 L1.8 -2.4 M3.5 0 L5.4 -2.2" fill="none" />
+          <circle cx="3.6" cy="-2.2" r="1.8" fill="#638c45" fillOpacity="0.86" stroke="none" />
+        </g>
+        {activeEggs.fangornEnts && (
+          <text y="-9" textAnchor="middle" className="egg-float-note">
+            Hoom, hom!
+          </text>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.mirkwoodFeast.x} ${EASTER_EGG_COORDS.mirkwoodFeast.y}) scale(${pinScale})`}
+        className={`easter-egg-btn mirkwood-feast ${activeEggs.mirkwoodFeast ? "is-darkened" : ""}`}
+        {...triggerProps("Step toward the Mirkwood Elven feast-lights", () => onTriggerEgg("mirkwoodFeast"))}
+      >
+        <circle r="10" fill="transparent" />
+        <g className="feast-lanterns">
+          <circle cx="-4" cy="1" r="1.7" fill={activeEggs.mirkwoodFeast ? "#231f1a" : "#ffd86e"} stroke="#5c4215" strokeWidth="0.7" className="feast-lantern" />
+          <circle cx="0.5" cy="-2.5" r="1.9" fill={activeEggs.mirkwoodFeast ? "#231f1a" : "#ffe68a"} stroke="#5c4215" strokeWidth="0.7" className="feast-lantern" />
+          <circle cx="4.5" cy="1.5" r="1.6" fill={activeEggs.mirkwoodFeast ? "#231f1a" : "#ffd25e"} stroke="#5c4215" strokeWidth="0.7" className="feast-lantern" />
+        </g>
+        {activeEggs.mirkwoodFeast && (
+          <text y="-8" textAnchor="middle" className="egg-float-note">
+            Out!
+          </text>
+        )}
+      </g>
+
+      <g
         transform={`translate(${SECRET_PUZZLE_COORDS.doorsOfDurin.x} ${SECRET_PUZZLE_COORDS.doorsOfDurin.y}) scale(${pinScale})`}
         className={`secret-rune-pin ${durinSolved ? "is-solved" : ""} ${isMoon ? "is-moon-bright" : ""}`}
         {...triggerProps("Approach the Doors of Durin puzzle", () => onOpenRiddle("doors-of-durin"))}

@@ -1,11 +1,18 @@
-type WonderSoundCue =
+export type WonderSoundCue =
   | "confirm"
   | "beacon-finish"
   | "oathbreakers-start"
   | "oathbreakers-complete"
   | "eagle-launch"
   | "eagle-blocked"
-  | "barad-dur-gaze";
+  | "barad-dur-gaze"
+  | "numenor-chime"
+  | "tavern-bell"
+  | "bear-rumble"
+  | "stone-crack"
+  | "ent-rumble"
+  | "mirkwood-wink"
+  | "drums-deep";
 
 interface SoundParamLike {
   value: number;
@@ -150,6 +157,55 @@ const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; n
       [98.0, 0.95, "triangle", 0.08, 0.06],
     ],
     noise: [180, 0.9, 0.72, 0.11, 0],
+  },
+  "numenor-chime": {
+    tones: [
+      [523.25, 0.95, "sine", 0.08, 0],
+      [659.25, 0.9, "sine", 0.06, 0.11],
+      [783.99, 1.15, "triangle", 0.055, 0.24],
+    ],
+  },
+  "tavern-bell": {
+    tones: [
+      [783.99, 0.36, "triangle", 0.09, 0],
+      [1046.5, 0.52, "sine", 0.08, 0.13],
+    ],
+  },
+  "bear-rumble": {
+    tones: [
+      [82.41, 0.72, "sawtooth", 0.06, 0, 65.41],
+      [110.0, 0.68, "triangle", 0.1, 0.05, 87.31],
+    ],
+    noise: [210, 1.2, 0.45, 0.09, 0, 140],
+  },
+  "stone-crack": {
+    tones: [
+      [146.83, 0.28, "triangle", 0.1, 0.02, 73.42],
+      [98.0, 0.42, "sine", 0.09, 0.06, 61.74],
+    ],
+    noise: [1350, 2.2, 0.16, 0.14, 0, 420],
+  },
+  "ent-rumble": {
+    tones: [
+      [73.42, 1.15, "triangle", 0.11, 0, 82.41],
+      [110.0, 1.1, "sine", 0.09, 0.12],
+      [146.83, 0.95, "sine", 0.055, 0.24],
+    ],
+  },
+  "mirkwood-wink": {
+    tones: [
+      [880.0, 0.2, "sine", 0.07, 0],
+      [739.99, 0.18, "sine", 0.055, 0.09],
+      [587.33, 0.16, "triangle", 0.04, 0.18],
+    ],
+  },
+  "drums-deep": {
+    tones: [
+      [73.42, 0.32, "sine", 0.14, 0, 51.91],
+      [73.42, 0.32, "sine", 0.14, 0.26, 51.91],
+      [65.41, 0.58, "sine", 0.16, 0.52, 43.65],
+    ],
+    noise: [160, 1.4, 0.24, 0.1, 0.52, 90],
   },
 };
 
