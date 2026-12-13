@@ -42,22 +42,40 @@ export const NUMENOR_CHAPTERS: NumenorChapter[] = [
       "To the Fathers of Men was given a land apart, set in the midst of the Great Sea beyond the perils of Middle-earth.",
   },
   {
-    id: "shadow-and-armament",
+    id: "umbar-zenith",
     roman: "II",
-    eraSpan: "S.A. 600 – 3310",
-    title: "Mariners of the Noon & the Shadow of Pride",
-    subtitle: "King's Men, the Faithful & Ar-Pharazôn's Great Armament",
+    eraSpan: "S.A. 600 – 3261",
+    title: "Height of Westernesse & Landing at Umbar",
+    subtitle: "Tar-Minastir on the Gwathló & Ar-Pharazôn's Armada at Umbar",
     summary:
-      "For centuries Númenórean mariners built havens along Middle-earth's shores—from Lond Daer to Pelargir—teaching lore and craft to lesser Men. Yet fear of death curdled pride into envy of Elven immortality. The realm split between the proud King's Men and the Faithful led by Amandil of Andúnië; when Ar-Pharazôn captured Sauron in Umbar, the Maia's silver tongue corrupted the island from within, raising a smoking Temple and launching the Great Armament westward against the Undying Lands.",
+      "At their uncorrupted zenith, Númenor's mariners raised Lond Daer, Pelargir, and Umbar, and Tar-Minastir's fleet under Admiral Ciryatur crushed Sauron at the Battle of the Gwathló (S.A. 1700). Later, in S.A. 3261, Ar-Pharazôn the Golden landed at Umbar with a host so vast—crimson-and-gold sails choking the bay and steel-bow legions marching behind brass horns—that Sauron's armies fled without striking a blow.",
     bridgeNote:
-      "Númenor's coastal colonies seeded Pelargir, Umbar, and Gondor's ancient stonecraft—while Sauron's captivity planted the mortal enmity that drove the Last Alliance.",
+      "Númenor's harbors seeded Gondor's stonecraft and sea-lore, yet bringing Sauron back captive from Umbar planted the ruin of the Star-Isle.",
+    illustrationId: "umbar-landing",
+    quote:
+      "From the Gwathló to the bay of Umbar, no host in Middle-earth could endure the trumpets and steel bows of Westernesse.",
+    link: {
+      label: "Inspect Battle of the Gwathló →",
+      selection: { kind: "battle", id: "battle-gwathlo" },
+    },
+  },
+  {
+    id: "shadow-and-armament",
+    roman: "III",
+    eraSpan: "S.A. 3262 – 3319",
+    title: "Sauron's Counsel & the Shadow of Pride",
+    subtitle: "King's Men, the Faithful & the Great Armament Westward",
+    summary:
+      "Ensnaring Ar-Pharazôn with fear of death and envy of Elven immortality, captive Sauron split the King's Men from Amandil's Faithful, raised a smoking Temple upon Armenelos's heights, burned Nimloth save for Isildur's rescued fruit, and drove the Great Armament westward against the Undying Lands.",
+    bridgeNote:
+      "Amandil's counsel saved the Faithful and Nimloth's heir, while Sauron's captivity forged the mortal enmity that climaxed in the Last Alliance.",
     illustrationId: "shadow-great-armament",
     quote:
       "Though the Valar gave them long years and great wisdom, they hungered for the one gift forbidden to mortal Men.",
   },
   {
     id: "akallabeth",
-    roman: "III",
+    roman: "IV",
     eraSpan: "S.A. 3319",
     title: "Akallabêth · The Downfall Beneath Belegaer",
     subtitle: "The Bending of the World & the Sinking of the Star-Isle",
@@ -71,7 +89,7 @@ export const NUMENOR_CHAPTERS: NumenorChapter[] = [
   },
   {
     id: "nine-ships",
-    roman: "IV",
+    roman: "V",
     eraSpan: "S.A. 3319 – 3320",
     title: "The Nine Ships & the Realms in Exile",
     subtitle: "Elendil, Isildur & Anárion Reach Middle-earth",

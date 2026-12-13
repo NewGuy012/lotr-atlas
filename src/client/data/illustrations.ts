@@ -93,6 +93,7 @@ import armenelosMeneltarmaImg from "../assets/illustrations/numenor/armenelos-me
 import nineShipsFaithfulImg from "../assets/illustrations/numenor/nine-ships-faithful.jpg";
 import shadowGreatArmamentImg from "../assets/illustrations/numenor/shadow-great-armament.jpg";
 import starIsleMapImg from "../assets/illustrations/numenor/star-isle-map.jpg";
+import umbarLandingImg from "../assets/illustrations/numenor/umbar-landing.jpg";
 import fordOfBruinenImg from "../assets/illustrations/quests/ford-of-bruinen.jpg";
 import gilGaladElendilImg from "../assets/illustrations/quests/gil-galad-elendil.jpg";
 import isildurSammathNaurImg from "../assets/illustrations/quests/isildur-sammath-naur.jpg";
@@ -705,6 +706,12 @@ export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: armenelosMeneltarmaImg,
     alt: "Watercolor illustration of Armenelos the Golden in Númenor with white-stone and gold-domed terraces, the silver-blossomed White Tree Nimloth in its sunlit courtyard, bay ships, and flat-topped Meneltarma rising under sunbeams",
     caption: "Armenelos the Golden beneath Meneltarma, where Nimloth the Fair bloomed in the King's Court.",
+    framing: "landscape",
+  },
+  "umbar-landing": {
+    src: umbarLandingImg,
+    alt: "Panoramic watercolor illustration of Ar-Pharazôn's golden-age Númenórean armada filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in crimson-and-gold cloaks march ashore and distant enemy scouts scatter",
+    caption: "At Umbar in S.A. 3261, Ar-Pharazôn's golden armada and steel-bow legions shone so brightly that Sauron's hosts fled without battle.",
     framing: "landscape",
   },
   "shadow-great-armament": {

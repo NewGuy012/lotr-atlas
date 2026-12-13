@@ -118,6 +118,7 @@ export interface NumenorChapter {
   bridgeNote: string;
   illustrationId: string;
   quote?: string;
+  link?: { label: string; selection: NonNullable<Selection> };
 }
 
 export interface NumenorHeirloom {

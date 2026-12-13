@@ -8,7 +8,7 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     subtitle: "From Elros Tar-Minyatur to the Nine Ships & the Lineage of Kings",
     roleLabel: "Ancient Prologue",
     summary:
-      "Raised out of Belegaer for the Edain after the First Age, the five-pointed Star-isle of Númenor flourished beneath Elros—twin brother of Elrond—and the White Tree Nimloth. Over three millennia pride and fear of death split the King's Men from the Faithful, until Sauron deceived Ar-Pharazôn into sailing against Aman, bringing the Akallabêth that drowned Westernesse beneath the Sundering Seas.",
+      "Raised out of Belegaer for the Edain after the First Age, the five-pointed Star-isle of Númenor flourished beneath Elros and Nimloth. From victories at the Gwathló and Ar-Pharazôn's dazzling landing at Umbar, pride and fear of death split the King's Men from the Faithful until Sauron's counsel brought the Akallabêth beneath the Sundering Seas.",
     transitionNote:
       "Elendil and his sons Isildur and Anárion escaped eastward on nine ships bearing the seven Palantíri, the Ring of Barahir, and Nimloth's sapling—founding Arnor and Gondor and establishing the royal bloodline that endured thirty-nine generations to Aragorn II Elessar.",
     opensNumenorTab: "history",
@@ -22,6 +22,14 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "meneltarma",
       "armenelos",
       "andunie",
+      "romenna",
+      "east bay",
+      "umbar",
+      "landing at umbar",
+      "gwathlo",
+      "lond daer",
+      "tar-minastir",
+      "ciryatur",
       "elros",
       "tar-minyatur",
       "ar-pharazon",

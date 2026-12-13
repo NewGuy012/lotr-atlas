@@ -8533,6 +8533,16 @@ body.is-resizing-drawer .atlas-toast {
   gap: 6px;
 }
 
+@media (min-width: 781px) {
+  .numenor-chapter-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+}
+
 @media (max-width: 780px) {
   .numenor-map-feature,
   .numenor-chapters-grid,

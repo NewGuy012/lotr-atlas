@@ -268,9 +268,19 @@ describe("Third Age lore integrity", () => {
     }
 
     expect(getChronicleIllustration("numenor", NUMENOR_MAP_PLATE.illustrationId)).toBeDefined();
-    expect(NUMENOR_CHAPTERS.length).toBe(4);
+    expect(NUMENOR_CHAPTERS.length).toBe(5);
     for (const ch of NUMENOR_CHAPTERS) {
       expect(getChronicleIllustration("numenor", ch.illustrationId)).toBeDefined();
+      if (ch.link) {
+        const sel = ch.link.selection;
+        expect(
+          sel.kind === "battle"
+            ? BATTLE_BY_ID.has(sel.id)
+            : sel.kind === "location"
+              ? LOCATION_BY_ID.has(sel.id)
+              : CHARACTER_BY_ID.has(sel.id),
+        ).toBe(true);
+      }
     }
     expect(NUMENOREAN_HEIRLOOMS.length).toBe(5);
     for (const heirloom of NUMENOREAN_HEIRLOOMS) {
@@ -364,7 +374,7 @@ describe("Third Age lore integrity", () => {
       }
     }
 
-    expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(5);
+    expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(6);
     for (const [id, plate] of Object.entries(NUMENOR_ILLUSTRATIONS)) {
       expect(getChronicleIllustration("numenor", id)).toEqual(plate);
       expect(plate.src.length).toBeGreaterThan(0);
@@ -793,9 +803,10 @@ describe("UI render integrity", () => {
     }
     expect(searchCodexEntries("woodland realm").locations.entries[0]?.item.id).toBe("woodland-realm");
     expect(searchCodexEntries("cirith ungol").locations.entries[0]?.item.id).toBe("cirith-ungol");
-    for (const numenorQuery of ["numenor", "akallabeth", "elros", "arvedui"]) {
+    for (const numenorQuery of ["numenor", "akallabeth", "elros", "arvedui", "umbar"]) {
       expect(searchCodexEntries(numenorQuery).ages.entries[0]?.item.id).toBe("numenor");
     }
+    expect(searchCodexEntries("gwathlo").battles.entries[0]?.item.id).toBe("battle-gwathlo");
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onOpenTimeline: noop, onClose: noop };
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");
@@ -1108,6 +1119,8 @@ describe("UI render integrity", () => {
       "Númenor &amp; the Lineage of Kings",
       "Elenna-nórë",
       "The Gift of Elenna",
+      "Landing at Umbar",
+      "Inspect Battle of the Gwathló →",
       "Akallabêth",
       "The Nine Ships",
       "Inspect Map Plate",

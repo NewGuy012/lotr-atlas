@@ -214,7 +214,7 @@ export function NumenorModal({
             }}
           >
             <span className="numenor-tab-title">Rise &amp; Fall of Númenor</span>
-            <span className="numenor-tab-meta">Star-Isle Map · 4 Chapters</span>
+            <span className="numenor-tab-meta">Star-Isle Map · {NUMENOR_CHAPTERS.length} Chapters</span>
           </button>
           <button
             type="button"
@@ -332,6 +332,17 @@ export function NumenorModal({
                         </p>
                         {chapter.quote && (
                           <blockquote className="folio-quote">“{chapter.quote}”</blockquote>
+                        )}
+                        {chapter.link && (
+                          <div className="crosslink-row">
+                            <button
+                              type="button"
+                              className="crosslink-chip"
+                              onClick={() => jumpToEntity(chapter.link!.selection)}
+                            >
+                              {chapter.link.label}
+                            </button>
+                          </div>
                         )}
                       </div>
                     </article>
