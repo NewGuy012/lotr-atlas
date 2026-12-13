@@ -114,10 +114,8 @@ export function TopBar({
         </span>
       </button>
 
-      {tools}
-
       <label className="search-field">
-        <span className="sr-only">Search lore</span>
+        <span className="sr-only">Search codex</span>
         <svg
           className="search-icon"
           viewBox="0 0 16 16"
@@ -136,142 +134,146 @@ export function TopBar({
           value={searchQuery}
           maxLength={120}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search"
+          placeholder="Search codex"
           aria-label="Search realms, heroes, and battles"
         />
       </label>
 
-      <div ref={layersRef} className="layer-settings">
-        <button
-          ref={layersTriggerRef}
-          type="button"
-          className={`layer-settings-trigger ${layersOpen ? "is-open" : ""} ${
-            hasModified ? "has-modified" : ""
-          }`}
-          aria-haspopup="menu"
-          aria-expanded={layersOpen}
-          aria-controls={layersOpen ? layersMenuId : undefined}
-          aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sound: ${soundEnabled ? "on" : "off"}, sky: ${activeAtmosphere.label})`}
-          title={layersOpen ? undefined : "Map layer, sound & atmosphere settings"}
-          onClick={() => setLayersOpen((prev) => !prev)}
-          onKeyDown={handleLayersTriggerKeyDown}
-        >
-          <SettingsGearIcon size={16} className="settings-gear-icon" />
-          <ChevronDownIcon
-            size={11}
-            className={`tools-trigger-chevron ${layersOpen ? "is-open" : ""}`}
-          />
-        </button>
+      <div className="top-bar-actions">
+        {tools}
 
-        {layersOpen && (
-          <div
-            id={layersMenuId}
-            ref={layersMenuRef}
-            className="tools-dropdown-menu layer-settings-menu"
-            role="menu"
-            aria-label="Map layer settings"
-            onKeyDown={handleLayersMenuKeyDown}
+        <div ref={layersRef} className="layer-settings">
+          <button
+            ref={layersTriggerRef}
+            type="button"
+            className={`layer-settings-trigger ${layersOpen ? "is-open" : ""} ${
+              hasModified ? "has-modified" : ""
+            }`}
+            aria-haspopup="menu"
+            aria-expanded={layersOpen}
+            aria-controls={layersOpen ? layersMenuId : undefined}
+            aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sound: ${soundEnabled ? "on" : "off"}, sky: ${activeAtmosphere.label})`}
+            title={layersOpen ? undefined : "Map layer, sound & atmosphere settings"}
+            onClick={() => setLayersOpen((prev) => !prev)}
+            onKeyDown={handleLayersTriggerKeyDown}
           >
-            <div className="tools-menu-heading-row">
-              <p className="tools-menu-heading">Map Layers</p>
-              <span className="dock-badge">
-                {activeLayerCount}/{layerItems.length}
-              </span>
-            </div>
-            {layerItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={item.active}
-                className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
-                title={item.title}
-                onClick={item.onToggle}
-              >
-                <span className="tools-menu-item-main">
-                  <span className="tools-menu-icon">{item.icon}</span>
-                  <span className="tools-menu-label">
-                    <span className="tools-menu-title">{item.label}</span>
-                    <span className="tools-menu-sublabel">{item.subtitle}</span>
-                  </span>
-                </span>
-                <span className="tools-menu-meta">
-                  <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
-                    {item.active ? "On" : "Off"}
-                  </span>
-                </span>
-              </button>
-            ))}
+            <SettingsGearIcon size={16} className="settings-gear-icon" />
+            <ChevronDownIcon
+              size={11}
+              className={`tools-trigger-chevron ${layersOpen ? "is-open" : ""}`}
+            />
+          </button>
 
-            <div className="tools-menu-divider" role="separator" />
-
-            <div className="tools-menu-heading-row">
-              <p className="tools-menu-heading">Sound</p>
-              <span className="dock-badge">{soundEnabled ? "On" : "Off"}</span>
-            </div>
-
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={soundEnabled}
-              className={`tools-menu-item layer-menu-item ${soundEnabled ? "is-active" : ""}`}
-              title="Toggle subtle sound effects for horns, beacons & map wonders (off by default)"
-              onClick={() => onToggleSound?.()}
+          {layersOpen && (
+            <div
+              id={layersMenuId}
+              ref={layersMenuRef}
+              className="tools-dropdown-menu layer-settings-menu"
+              role="menu"
+              aria-label="Map layer settings"
+              onKeyDown={handleLayersMenuKeyDown}
             >
-              <span className="tools-menu-item-main">
-                <span className="tools-menu-icon">
-                  <SoundIcon size={15} enabled={soundEnabled} />
+              <div className="tools-menu-heading-row">
+                <p className="tools-menu-heading">Map Layers</p>
+                <span className="dock-badge">
+                  {activeLayerCount}/{layerItems.length}
                 </span>
-                <span className="tools-menu-label">
-                  <span className="tools-menu-title">Sound Effects</span>
-                  <span className="tools-menu-sublabel">Horns, beacons &amp; wonders</span>
-                </span>
-              </span>
-              <span className="tools-menu-meta">
-                <span className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}>
-                  {soundEnabled ? "On" : "Off"}
-                </span>
-              </span>
-            </button>
-
-            <div className="tools-menu-divider" role="separator" />
-
-            <div className="tools-menu-heading-row">
-              <p className="tools-menu-heading">Atmosphere</p>
-              <span className="dock-badge">{activeAtmosphere.shortLabel}</span>
-            </div>
-
-            {ATMOSPHERE_PRESETS.map((preset) => {
-              const active = atmosphere === preset.id;
-              return (
+              </div>
+              {layerItems.map((item) => (
                 <button
-                  key={preset.id}
+                  key={item.id}
                   type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  className={`tools-menu-item layer-menu-item ${active ? "is-active" : ""}`}
-                  title={preset.subtitle}
-                  onClick={() => onChangeAtmosphere?.(preset.id)}
+                  role="menuitemcheckbox"
+                  aria-checked={item.active}
+                  className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
+                  title={item.title}
+                  onClick={item.onToggle}
                 >
                   <span className="tools-menu-item-main">
-                    <span className="tools-menu-icon">
-                      <AtmosphereIcon size={15} />
-                    </span>
+                    <span className="tools-menu-icon">{item.icon}</span>
                     <span className="tools-menu-label">
-                      <span className="tools-menu-title">{preset.label}</span>
-                      <span className="tools-menu-sublabel">{preset.subtitle}</span>
+                      <span className="tools-menu-title">{item.label}</span>
+                      <span className="tools-menu-sublabel">{item.subtitle}</span>
                     </span>
                   </span>
                   <span className="tools-menu-meta">
-                    <span className={`layer-status-pill ${active ? "is-on" : ""}`}>
-                      {active ? "Active" : preset.shortLabel}
+                    <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
+                      {item.active ? "On" : "Off"}
                     </span>
                   </span>
                 </button>
-              );
-            })}
-          </div>
-        )}
+              ))}
+
+              <div className="tools-menu-divider" role="separator" />
+
+              <div className="tools-menu-heading-row">
+                <p className="tools-menu-heading">Sound</p>
+                <span className="dock-badge">{soundEnabled ? "On" : "Off"}</span>
+              </div>
+
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={soundEnabled}
+                className={`tools-menu-item layer-menu-item ${soundEnabled ? "is-active" : ""}`}
+                title="Toggle subtle sound effects for horns, beacons & map wonders (off by default)"
+                onClick={() => onToggleSound?.()}
+              >
+                <span className="tools-menu-item-main">
+                  <span className="tools-menu-icon">
+                    <SoundIcon size={15} enabled={soundEnabled} />
+                  </span>
+                  <span className="tools-menu-label">
+                    <span className="tools-menu-title">Sound Effects</span>
+                    <span className="tools-menu-sublabel">Horns, beacons &amp; wonders</span>
+                  </span>
+                </span>
+                <span className="tools-menu-meta">
+                  <span className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}>
+                    {soundEnabled ? "On" : "Off"}
+                  </span>
+                </span>
+              </button>
+
+              <div className="tools-menu-divider" role="separator" />
+
+              <div className="tools-menu-heading-row">
+                <p className="tools-menu-heading">Atmosphere</p>
+                <span className="dock-badge">{activeAtmosphere.shortLabel}</span>
+              </div>
+
+              {ATMOSPHERE_PRESETS.map((preset) => {
+                const active = atmosphere === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={active}
+                    className={`tools-menu-item layer-menu-item ${active ? "is-active" : ""}`}
+                    title={preset.subtitle}
+                    onClick={() => onChangeAtmosphere?.(preset.id)}
+                  >
+                    <span className="tools-menu-item-main">
+                      <span className="tools-menu-icon">
+                        <AtmosphereIcon size={15} />
+                      </span>
+                      <span className="tools-menu-label">
+                        <span className="tools-menu-title">{preset.label}</span>
+                        <span className="tools-menu-sublabel">{preset.subtitle}</span>
+                      </span>
+                    </span>
+                    <span className="tools-menu-meta">
+                      <span className={`layer-status-pill ${active ? "is-on" : ""}`}>
+                        {active ? "Active" : preset.shortLabel}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

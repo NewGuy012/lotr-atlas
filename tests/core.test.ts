@@ -655,9 +655,9 @@ describe("UI render integrity", () => {
       '<div class="map-bottom-dock"><div class="map-controls"',
     );
     const topBarSlice = appHtml.slice(appHtml.indexOf('<header class="top-bar">'), appHtml.indexOf("</header>"));
-    expect(topBarSlice.indexOf("brand-cluster")).toBeLessThan(topBarSlice.indexOf("atlas-tools-dock"));
-    expect(topBarSlice.indexOf("atlas-tools-dock")).toBeLessThan(topBarSlice.indexOf("search-field"));
-    expect(topBarSlice.indexOf("search-field")).toBeLessThan(topBarSlice.indexOf("layer-settings"));
+    expect(topBarSlice.indexOf("brand-cluster")).toBeLessThan(topBarSlice.indexOf("search-field"));
+    expect(topBarSlice.indexOf("search-field")).toBeLessThan(topBarSlice.indexOf("top-bar-actions"));
+    expect(topBarSlice.indexOf("atlas-tools-dock")).toBeLessThan(topBarSlice.indexOf("layer-settings"));
     expect(appHtml).toContain("has-ambient-fx");
     expect(appHtml).toContain("map-ambient-canvas");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
@@ -673,7 +673,7 @@ describe("UI render integrity", () => {
       searchQuery: "", showBattles: true, showTopography: true, ambientFx: true,
       onGoHome: noop, onSearchChange: noop, onToggleBattles: noop, onToggleTopography: noop, onToggleAmbientFx: noop,
     };
-    expect(expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"', "sound: off")).not.toContain("layer-settings-menu");
+    expect(expectCleanMarkup(createElement(TopBar, topBarBase), 'aria-expanded="false"', "sound: off", 'placeholder="Search codex"')).not.toContain("layer-settings-menu");
     expectCleanMarkup(
       createElement(TopBar, { ...topBarBase, showBattles: false, atmosphere: "caradhras-snow", defaultLayersOpen: true }),
       'aria-expanded="true"', "Map Layers", "Living Map", "Beacons, waters &amp; drift", "2/3", "Sound Effects", "Horns, beacons &amp; wonders", 'aria-checked="false"', "Snows of Caradhras", "Starlight of Lórien",
