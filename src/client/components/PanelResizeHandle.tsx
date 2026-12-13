@@ -11,7 +11,7 @@ export interface DrawerResizeProps {
   onResetWidth: () => void;
 }
 
-export interface VerticalResizeProps {
+interface VerticalResizeProps {
   height: number;
   minHeight: number;
   maxHeight: number;

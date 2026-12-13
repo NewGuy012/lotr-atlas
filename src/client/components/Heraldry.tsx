@@ -24,7 +24,6 @@ export function FactionCrest({
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
-      className="crest-icon"
     >
       {faction === "gondor" && (
         <>

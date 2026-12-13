@@ -12,12 +12,6 @@ export const DRAWER_DEFAULT_BASE = 372;
 export const DRAWER_DEFAULT_CAP = 520;
 const DRAWER_DEFAULT_RATIO = 0.255;
 
-export const LEFT_DRAWER_MIN_WIDTH = DRAWER_MIN_WIDTH;
-export const RIGHT_DRAWER_MIN_WIDTH = DRAWER_MIN_WIDTH;
-export const LEFT_DRAWER_DEFAULT_BASE = DRAWER_DEFAULT_BASE;
-export const RIGHT_DRAWER_DEFAULT_BASE = DRAWER_DEFAULT_BASE;
-export const LEFT_DRAWER_DEFAULT_CAP = DRAWER_DEFAULT_CAP;
-export const RIGHT_DRAWER_DEFAULT_CAP = DRAWER_DEFAULT_CAP;
 export const DRAWER_MAX_CAP = 960;
 const DRAWER_EDGE_MARGIN = 14;
 const DRAWER_FOCUS_CLEARANCE = 14;
@@ -29,7 +23,7 @@ interface DrawerWidthSpec {
   defaultWidth: number;
 }
 
-export function getDefaultDrawerWidth(_side: DrawerSide, viewportWidth: number): number {
+export function getDefaultDrawerWidth(viewportWidth: number): number {
   return clamp(
     Math.round(viewportWidth * DRAWER_DEFAULT_RATIO),
     DRAWER_DEFAULT_BASE,
@@ -38,7 +32,6 @@ export function getDefaultDrawerWidth(_side: DrawerSide, viewportWidth: number):
 }
 
 export function getDrawerWidthBounds(
-  _side: DrawerSide,
   viewportWidth: number,
 ): { minWidth: number; maxWidth: number } {
   const minWidth = DRAWER_MIN_WIDTH;
@@ -49,12 +42,11 @@ export function getDrawerWidthBounds(
 }
 
 export function resolveDrawerWidthSpec(
-  side: DrawerSide,
   customWidth: number | null,
   viewportWidth: number,
 ): DrawerWidthSpec {
-  const { minWidth, maxWidth } = getDrawerWidthBounds(side, viewportWidth);
-  const defaultWidth = clamp(getDefaultDrawerWidth(side, viewportWidth), minWidth, maxWidth);
+  const { minWidth, maxWidth } = getDrawerWidthBounds(viewportWidth);
+  const defaultWidth = clamp(getDefaultDrawerWidth(viewportWidth), minWidth, maxWidth);
   const width =
     customWidth !== null && Number.isFinite(customWidth)
       ? clamp(Math.round(customWidth), minWidth, maxWidth)

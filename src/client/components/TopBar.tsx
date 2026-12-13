@@ -249,7 +249,7 @@ export function TopBar({
                   type="button"
                   role="menuitemradio"
                   aria-checked={active}
-                  className={`tools-menu-item layer-menu-item atmosphere-menu-item ${active ? "is-active" : ""}`}
+                  className={`tools-menu-item layer-menu-item ${active ? "is-active" : ""}`}
                   title={preset.subtitle}
                   onClick={() => onChangeAtmosphere?.(preset.id)}
                 >

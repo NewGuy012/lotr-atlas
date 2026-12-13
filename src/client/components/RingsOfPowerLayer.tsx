@@ -67,7 +67,6 @@ export function RingsOfPowerLayer({
               strokeOpacity={isElven ? 0.72 : 0.62}
               strokeWidth={1.3 * pinScale}
               strokeDasharray={isElven ? `${5 * pinScale} ${3.5 * pinScale}` : `${3 * pinScale} ${4 * pinScale}`}
-              className="ward-sanctuary-ring"
             />
           </g>
         );

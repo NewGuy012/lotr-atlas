@@ -125,7 +125,7 @@ export type MapAtmosphere =
   | "helms-deep-storm"
   | "lorien-starlight";
 
-export type TimelineScope = "era" | "journey";
+type TimelineScope = "era" | "journey";
 
 export type TimelineEraId =
   | "last-alliance"

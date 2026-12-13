@@ -29,8 +29,8 @@ function useSingleDrawerWidth(
     loadStoredDrawerWidth(storageKey),
   );
   const spec = useMemo(
-    () => resolveDrawerWidthSpec(side, customWidth, viewportWidth),
-    [side, customWidth, viewportWidth],
+    () => resolveDrawerWidthSpec(customWidth, viewportWidth),
+    [customWidth, viewportWidth],
   );
   const liveWidthRef = useRef(spec.width);
 

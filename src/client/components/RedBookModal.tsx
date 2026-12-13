@@ -200,7 +200,7 @@ export function RedBookModal({
             <span className="red-book-reset-warn">Clear all seals, riddles &amp; endings?</span>
             <button
               type="button"
-              className="btn-primary stamp-reset-confirm-btn"
+              className="btn-primary"
               onClick={() => {
                 setConfirmingReset(false);
                 onResetProgress();

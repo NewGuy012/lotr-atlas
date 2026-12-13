@@ -327,7 +327,7 @@ export function RiddleModal({
             </div>
           ) : (
             <blockquote className="riddle-verse">
-              <span className="riddle-verse-line">{passwordSpec.inscription}</span>
+              <span>{passwordSpec.inscription}</span>
             </blockquote>
           )}
 
@@ -440,9 +440,7 @@ export function RiddleModal({
 
           <blockquote className="riddle-verse">
             {currentRiddle.verse.map((line) => (
-              <span key={line} className="riddle-verse-line">
-                {line}
-              </span>
+              <span key={line}>{line}</span>
             ))}
           </blockquote>
 

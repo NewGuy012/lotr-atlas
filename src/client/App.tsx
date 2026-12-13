@@ -1671,10 +1671,7 @@ export function App() {
           }
           break;
         case "beacons":
-          if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
-            beaconControllerRef.current?.stop(false);
-          }
-          handleTriggerBeacons();
+          getBeaconController().trigger();
           break;
         case "sky-lens":
           if (mapLens !== "moon") {
@@ -1697,17 +1694,16 @@ export function App() {
       }
     },
     [
-      beaconLitCount,
       currentQuestNode.coords,
       flyToPoint,
       focusWithRightDrawer,
+      getBeaconController,
       handleOpenBattle,
       handleSelectTab,
       openTimelineEra,
       handleToggleLens,
       handleTogglePalantiri,
       handleToggleQuest,
-      handleTriggerBeacons,
       mapLens,
       questOpen,
       selectedBattleId,

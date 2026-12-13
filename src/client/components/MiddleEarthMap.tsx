@@ -30,7 +30,7 @@ import {
 } from "../data/topography.ts";
 import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
-import { BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
+import { BATTLE_BY_ID, BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
 import {
   DELVING_BY_ID,
   GREAT_HORNS,
@@ -959,7 +959,7 @@ export function MiddleEarthMap({
       }
     }
     if (showBattles && selection?.kind === "battle") {
-      const battle = BATTLES.find((b) => b.id === selection.id);
+      const battle = BATTLE_BY_ID.get(selection.id);
       if (battle) {
         const pinOff = getBattlePinOffset(battle.id);
         pulses.push({
@@ -1167,7 +1167,6 @@ export function MiddleEarthMap({
         isPhial ? "is-phial-lens" : "",
         isWards ? "is-wards-lens" : "",
         isMeasuring ? "is-measuring" : "",
-        atmosphere !== "clear" ? `atmosphere-${atmosphere}` : "",
         activeEggs.volcano ? "is-tremor" : "",
       ]
         .filter(Boolean)

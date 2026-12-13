@@ -898,7 +898,7 @@ export function BattleModal({
               {hud.phase !== "briefing" && (
                 <button
                   type="button"
-                  className="battle-ctrl-btn battle-icon-btn battle-restart-btn"
+                  className="battle-ctrl-btn battle-icon-btn"
                   onClick={() => resetBattle(true)}
                   title="Restart the battle"
                   aria-label="Restart battle"
@@ -921,7 +921,7 @@ export function BattleModal({
               <button
                 ref={closeBtnRef}
                 type="button"
-                className="close-btn battle-return-btn"
+                className="close-btn"
                 onClick={onClose}
                 title="Close battle modal (Esc)"
                 aria-label="Close battle modal"

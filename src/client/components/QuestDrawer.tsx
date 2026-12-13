@@ -259,7 +259,7 @@ export function QuestDrawer({
             </div>
           </div>
         ) : (
-          <section className="quest-choices-section" aria-label="Quest decisions">
+          <section aria-label="Quest decisions">
             <div className="quest-choices-head">
               <h4>Next Step</h4>
               <span className="quest-choices-tip">or click a map beacon</span>

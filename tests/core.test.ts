@@ -172,13 +172,10 @@ import {
   BATTLE_HUD_EXPANDED_HEIGHT,
   BATTLE_HUD_MAX_CAP,
   BATTLE_HUD_MIN_HEIGHT,
+  DRAWER_DEFAULT_BASE,
+  DRAWER_DEFAULT_CAP,
   DRAWER_MAX_CAP,
-  LEFT_DRAWER_DEFAULT_BASE,
-  LEFT_DRAWER_DEFAULT_CAP,
-  LEFT_DRAWER_MIN_WIDTH,
-  RIGHT_DRAWER_DEFAULT_BASE,
-  RIGHT_DRAWER_DEFAULT_CAP,
-  RIGHT_DRAWER_MIN_WIDTH,
+  DRAWER_MIN_WIDTH,
   getBattleHudHeightBounds,
   getDefaultDrawerWidth,
   getDrawerInsetPx,
@@ -430,20 +427,15 @@ describe("Camera & route math", () => {
     const cam = focusMapPoint(target, vp, 2, { left: 300, right: 400, top: 0, bottom: 0 });
     expect(cam.x + target.x * cam.scale).toBeCloseTo(550, 1);
 
-    expect(getDefaultDrawerWidth("left", 1280)).toBe(LEFT_DRAWER_DEFAULT_BASE);
-    expect(getDefaultDrawerWidth("right", 1280)).toBe(RIGHT_DRAWER_DEFAULT_BASE);
-    expect(getDefaultDrawerWidth("left", 1920)).toBeGreaterThan(LEFT_DRAWER_DEFAULT_BASE);
-    expect(getDefaultDrawerWidth("right", 1920)).toBeGreaterThan(RIGHT_DRAWER_DEFAULT_BASE);
-    expect(getDefaultDrawerWidth("left", 3440)).toBe(LEFT_DRAWER_DEFAULT_CAP);
-    expect(getDefaultDrawerWidth("right", 3440)).toBe(RIGHT_DRAWER_DEFAULT_CAP);
-    expect(getDefaultDrawerWidth("left", 1920)).toBe(getDefaultDrawerWidth("right", 1920));
-    expect(getDrawerWidthBounds("left", 1280)).toEqual(getDrawerWidthBounds("right", 1280));
+    expect(getDefaultDrawerWidth(1280)).toBe(DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth(1920)).toBeGreaterThan(DRAWER_DEFAULT_BASE);
+    expect(getDefaultDrawerWidth(3440)).toBe(DRAWER_DEFAULT_CAP);
 
-    expect(getDrawerWidthBounds("left", 1280)).toEqual({ minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 742 });
-    expect(getDrawerWidthBounds("right", 2560)).toEqual({ minWidth: RIGHT_DRAWER_MIN_WIDTH, maxWidth: DRAWER_MAX_CAP });
-    expect(resolveDrawerWidthSpec("left", null, 1920).width).toBe(getDefaultDrawerWidth("left", 1920));
-    expect(resolveDrawerWidthSpec("left", 1200, 1280).width).toBe(742);
-    expect(resolveDrawerWidthSpec("right", 120, 1920).width).toBe(RIGHT_DRAWER_MIN_WIDTH);
+    expect(getDrawerWidthBounds(1280)).toEqual({ minWidth: DRAWER_MIN_WIDTH, maxWidth: 742 });
+    expect(getDrawerWidthBounds(2560)).toEqual({ minWidth: DRAWER_MIN_WIDTH, maxWidth: DRAWER_MAX_CAP });
+    expect(resolveDrawerWidthSpec(null, 1920).width).toBe(getDefaultDrawerWidth(1920));
+    expect(resolveDrawerWidthSpec(1200, 1280).width).toBe(742);
+    expect(resolveDrawerWidthSpec(120, 1920).width).toBe(DRAWER_MIN_WIDTH);
     expect(getDrawerInsetPx(460)).toBe(488);
     expect(sanitizeStoredDrawerWidth(null)).toBeNull();
     expect(sanitizeStoredDrawerWidth("")).toBeNull();
@@ -635,11 +627,11 @@ describe("UI render integrity", () => {
       onSelectTab: noop, onFactionFilterChange: noop, onSelect: noop, onOpenTimeline: noop, onClose: noop,
     };
     const leftResizeMock = {
-      width: 440, minWidth: LEFT_DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: LEFT_DRAWER_DEFAULT_BASE,
+      width: 440, minWidth: DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: DRAWER_DEFAULT_BASE,
       onPreviewWidth: noop, onCommitWidth: noop, onResetWidth: noop,
     };
     const rightResizeMock = {
-      width: 520, minWidth: RIGHT_DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: RIGHT_DRAWER_DEFAULT_BASE,
+      width: 520, minWidth: DRAWER_MIN_WIDTH, maxWidth: 960, defaultWidth: DRAWER_DEFAULT_BASE,
       onPreviewWidth: noop, onCommitWidth: noop, onResetWidth: noop,
     };
     expectCleanMarkup(

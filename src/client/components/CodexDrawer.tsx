@@ -18,7 +18,6 @@ import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.t
 interface CodexCardItem {
   key: string;
   active: boolean;
-  className?: string;
   factionAttr?: Faction | "shadow";
   crest: ReactNode;
   title: string;
@@ -70,7 +69,7 @@ function renderCodexCard(card: CodexCardItem) {
     <button
       key={card.key}
       type="button"
-      className={`codex-card ${card.className ?? ""} ${card.active ? "is-selected" : ""}`}
+      className={`codex-card ${card.active ? "is-selected" : ""}`}
       onClick={card.onClick}
     >
       <span className="codex-crest" data-faction={card.factionAttr}>

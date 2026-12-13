@@ -1,7 +1,9 @@
 import { ATMOSPHERE_IDS } from "../data/atmosphere.ts";
 import { RED_BOOK_RANKS, RED_BOOK_STAMPS, type RedBookRankSpec, type RedBookStampSpec } from "../data/journal.ts";
 import { BATTLE_BY_ID, LOCATION_BY_ID } from "../data/lore.ts";
+import { EASTER_EGG_SPECS } from "../data/mapWonders.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
+import { RIDDLE_PUZZLE_LIST } from "../data/riddles.ts";
 import { TIMELINE_ERA_BY_ID } from "../data/timeline.ts";
 import { MAP_COMBO_IDS } from "./mapCombos.ts";
 import { readStorageJson, writeStorageJson } from "./storage.ts";
@@ -30,41 +32,9 @@ const LEGACY_ROUTE_TO_TIMELINE_ID: Record<string, TimelineEraId> = {
   "route-merry-pippin": "merry-pippin",
 };
 
-export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = [
-  "doors-of-durin",
-  "riddles-in-the-dark",
-  "erebor-keyhole",
-  "dimholt-door",
-  "cirith-ungol-watchers",
-];
+export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = RIDDLE_PUZZLE_LIST.map((r) => r.id);
 
-export const EASTER_EGG_IDS: readonly EasterEggId[] = [
-  "ship",
-  "volcano",
-  "compass",
-  "smoke",
-  "eagles",
-  "morgul",
-  "leaves",
-  "flood",
-  "dragon",
-  "bruinen",
-  "barrels",
-  "marshes",
-  "mirrormere",
-  "gladden",
-  "bombadil",
-  "rauros",
-  "blackArrow",
-  "whiteTree",
-  "aurora",
-  "woses",
-  "watcher",
-  "crebain",
-  "secondBreakfast",
-  "potatoes",
-  "scaleBar",
-];
+export const EASTER_EGG_IDS = Object.keys(EASTER_EGG_SPECS) as readonly EasterEggId[];
 
 const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
