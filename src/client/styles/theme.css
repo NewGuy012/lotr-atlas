@@ -573,7 +573,7 @@ input {
   color: var(--gold-bright);
 }
 
-/* ─── Parchment Drawers & Route Player ───────────────────────────────────────── */
+/* ─── Parchment Drawers & Timeline Panel ─────────────────────────────────────── */
 
 .parchment-panel {
   background: linear-gradient(160deg, var(--parchment-light) 0%, var(--parchment-mid) 65%, #e2c89b 100%);

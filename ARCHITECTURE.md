@@ -57,7 +57,7 @@ The codebase separates **static world data**, **pure logic/simulation**, **React
 | `src/security.ts` | Shared `CSP_HEADER`, `SECURITY_HEADERS`, and `applySecurityHeaders()` helper. |
 | `src/dev.ts` | Local Bun development server (`127.0.0.1:3000`) with HMR. |
 | `src/client/main.tsx` | Client entrypoint mounting `<ErrorBoundary><App /></ErrorBoundary>`. |
-| `src/client/App.tsx` | Central state coordinator, keyboard shortcut router, URL hash sync, and shell layout. |
+| `src/client/App.tsx` | Central state coordinator, keyboard shortcut router, URL hash deep-link loading, and shell layout. |
 | `src/client/data/` | Strongly typed static datasets (`types.ts` + lore, geography, topography, timelines, quests, battles, riddles, palantíri, journal, illustrations). |
 | `src/client/lib/` | Pure logic, math, search, label collision layout, timeline splines, RTS battle simulation & Canvas renderer, ambient Canvas renderer, sound synthesizer, and safe storage helpers. |
 | `src/client/hooks/` | Stateful browser hooks: camera pan/zoom (`useMapCamera`), resizable panels (`useDrawerWidths`), modal Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
