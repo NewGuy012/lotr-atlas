@@ -796,7 +796,16 @@ export function App() {
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
-      if (id === "numenor" && activeEggsRef.current.numenor && !options?.suppressToast) {
+      const needsMoonCombo =
+        id === "numenor" &&
+        mapLensRef.current === "moon" &&
+        !journalProgressRef.current.discoveredCombos.includes("moon-sunken-numenor");
+      if (
+        id === "numenor" &&
+        activeEggsRef.current.numenor &&
+        !options?.suppressToast &&
+        !needsMoonCombo
+      ) {
         dismissToast();
         handleOpenNumenor("history");
         return;
