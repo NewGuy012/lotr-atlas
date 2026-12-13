@@ -172,7 +172,7 @@ sequenceDiagram
 
 ### 4. Lenses, Wonders, Combos & Red Book (`mapWonders.ts`, `mapCombos.ts`, `riddles.ts`, `journal.ts`)
 - **4 special lenses** (*Moon-Letters*, *One Ring* Wraith-World with Nazgûl pursuit, *Phial of Galadriel* lantern sweep, *Rings & Realm-Wards*) plus default *Parchment*.
-- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **25 Easter eggs**, and **12 cross-feature combos**.
+- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **31 Easter eggs**, and **14 cross-feature combos**.
 - Progress feeds into `RedBookProgress` and `evaluateRedBookStamps()` to award **12 Westmarch seals** and progression ranks.
 
 ---
