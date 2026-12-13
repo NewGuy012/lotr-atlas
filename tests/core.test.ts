@@ -18,6 +18,7 @@ import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
 import { MapToolTray } from "../src/client/components/MapToolTray.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
+import { NumenorModal } from "../src/client/components/NumenorModal.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
@@ -804,8 +805,8 @@ describe("UI render integrity", () => {
       "Timelines Passing Through", "Aragorn, Legolas &amp; Gimli",
     );
     expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, ...detailBase }),
-      "Open Timeline", "Smaller Timeline", "Timelines",
+      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, onOpenNumenor: noop, ...detailBase }),
+      "Open Timeline", "Smaller Timeline", "Timelines", "Westernesse Prologue", "Trace Lineage from Númenor",
     );
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
     expectCleanMarkup(
@@ -1080,9 +1081,33 @@ describe("UI render integrity", () => {
       "1/5",
     );
 
-    const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onClose: noop };
-    expect(expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "minas-anor", isRingMode: false }), "The Anor-Stone")).not.toContain("The Lidless Eye Answers!");
+    const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onOpenNumenor: noop, onClose: noop };
+    expect(expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "minas-anor", isRingMode: false }), "The Anor-Stone", "Seven Stones rescued from sunken Númenor")).not.toContain("The Lidless Eye Answers!");
     expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "orthanc", isRingMode: true }), "The Lidless Eye Answers!");
+
+    const numenorBase = { onSelectTab: noop, onSelectEntity: noop, onOpenTimeline: noop, onClose: noop };
+    expect(expectCleanMarkup(createElement(NumenorModal, { open: false, activeTab: "history", ...numenorBase }))).toBe("");
+    expectCleanMarkup(
+      createElement(NumenorModal, { open: true, activeTab: "history", ...numenorBase }),
+      'role="dialog"',
+      "Númenor &amp; the Lineage of Kings",
+      "Elenna-nórë",
+      "The Gift of Elenna",
+      "Akallabêth",
+      "The Nine Ships",
+      "Inspect Map Plate",
+      "Trace the Lineage to Aragorn →",
+    );
+    expectCleanMarkup(
+      createElement(NumenorModal, { open: true, activeTab: "lineage", ...numenorBase }),
+      'role="dialog"',
+      "Heirlooms Carried Out of Westernesse",
+      "Elros Tar-Minyatur",
+      "Kings of Arnor &amp; Dúnedain Rangers",
+      "Kings of Gondor &amp; Ruling Stewards",
+      "King Aragorn II Elessar &amp; Queen Arwen Undómiel",
+      "Open King&#x27;s Peace Timeline",
+    );
 
     const emptyJournalEval = evaluateRedBookStamps(createEmptyJournalProgress(), {
       solvedRiddles: new Set<RiddlePuzzleId>(),

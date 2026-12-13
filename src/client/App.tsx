@@ -7,6 +7,7 @@ import { CompendiumBookIcon } from "./components/Heraldry.tsx";
 import { MapToolTray } from "./components/MapToolTray.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
+import { NumenorModal } from "./components/NumenorModal.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RedBookModal } from "./components/RedBookModal.tsx";
@@ -52,6 +53,7 @@ import type {
   MapAtmosphere,
   MapComboId,
   MapLens,
+  NumenorTabId,
   PalantirId,
   Point,
   QuestCampaignId,
@@ -369,6 +371,8 @@ export function App() {
   const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(null);
 
   const [journalOpen, setJournalOpen] = useState(false);
+  const [numenorOpen, setNumenorOpen] = useState(false);
+  const [numenorTab, setNumenorTab] = useState<NumenorTabId>("history");
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
   const journalProgressRef = useRef(journalProgress);
   journalProgressRef.current = journalProgress;
@@ -410,12 +414,24 @@ export function App() {
   );
 
   const showToast = useCallback(
-    (title: string, message: string, tone: AtlasToast["tone"] = "gold", ms = 3800) => {
+    (
+      title: string,
+      message: string,
+      tone: AtlasToast["tone"] = "gold",
+      ms = 3800,
+      action?: { actionLabel: string; onAction: () => void },
+    ) => {
       if (typeof window === "undefined") return;
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
-      const next: AtlasToast = { id: ++toastIdRef.current, title, message, tone };
+      const next: AtlasToast = {
+        id: ++toastIdRef.current,
+        title,
+        message,
+        tone,
+        ...(action ? action : {}),
+      };
       toastRef.current = next;
       setToast(next);
       toastTimerRef.current = window.setTimeout(() => {
@@ -496,16 +512,29 @@ export function App() {
   mapLensRef.current = mapLens;
 
   const unlockCombo = useCallback(
-    (comboId: MapComboId, alwaysToast = false) => {
+    (
+      comboId: MapComboId,
+      alwaysToast = false,
+      action?: { actionLabel: string; onAction: () => void },
+    ) => {
       const alreadyUnlocked = journalProgressRef.current.discoveredCombos.includes(comboId);
       const spec = MAP_COMBO_BY_ID.get(comboId);
       if (spec && (!alreadyUnlocked || alwaysToast)) {
-        showToast(spec.toastTitle, spec.toastMessage, spec.tone, 4400);
+        showToast(spec.toastTitle, spec.toastMessage, spec.tone, action ? 5600 : 4400, action);
       }
       recordJournalId("discoveredCombos", comboId, !alreadyUnlocked);
     },
     [recordJournalId, showToast],
   );
+
+  const handleOpenNumenor = useCallback((tab: NumenorTabId = "history") => {
+    setActivePalantirId(null);
+    setActiveRiddle(null);
+    setJournalOpen(false);
+    setNumenorTab(tab);
+    setNumenorOpen(true);
+    soundRef.current?.play("numenor-chime");
+  }, []);
 
   useEffect(() => {
     const eggTimers = eggTimersRef.current;
@@ -767,9 +796,15 @@ export function App() {
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
+      if (id === "numenor" && activeEggsRef.current.numenor && !options?.suppressToast) {
+        dismissToast();
+        handleOpenNumenor("history");
+        return;
+      }
+
       const spec = EASTER_EGG_SPECS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      if (spec.toast && !options?.suppressToast) showToast(...spec.toast);
+      if (id !== "numenor" && spec.toast && !options?.suppressToast) showToast(...spec.toast);
       recordJournalId("triggeredEggs", id, false);
       scheduleKeyedTimer(
         id,
@@ -789,8 +824,19 @@ export function App() {
         return;
       }
 
-      if (id === "numenor" && mapLensRef.current === "moon") {
-        unlockCombo("moon-sunken-numenor", !options?.suppressToast);
+      if (id === "numenor") {
+        const numenorAction = {
+          actionLabel: "Open Númenor Chronicle →",
+          onAction: () => {
+            dismissToast();
+            handleOpenNumenor("history");
+          },
+        };
+        if (mapLensRef.current === "moon") {
+          unlockCombo("moon-sunken-numenor", !options?.suppressToast, numenorAction);
+        } else if (spec.toast && !options?.suppressToast) {
+          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, numenorAction);
+        }
         return;
       }
 
@@ -843,7 +889,7 @@ export function App() {
         }
       }
     },
-    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
+    [dismissToast, handleOpenNumenor, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
   );
 
   const runSearchMemeReaction = useCallback(
@@ -908,6 +954,7 @@ export function App() {
     setWraithKnockbackSignal(null);
     setActiveRiddle(null);
     setJournalOpen(false);
+    setNumenorOpen(false);
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -1894,7 +1941,15 @@ export function App() {
   // Global keyboard shortcuts (registered once via ref; ignores typing & modal-captured keys).
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandlerRef.current = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || activeBattleId || activeRiddle || e.metaKey || e.ctrlKey || e.altKey) {
+    if (
+      e.defaultPrevented ||
+      activeBattleId ||
+      activeRiddle ||
+      numenorOpen ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey
+    ) {
       return;
     }
     const target = e.target as HTMLElement | null;
@@ -2165,12 +2220,23 @@ export function App() {
         {toast && (
           <div
             key={toast.id}
-            className={`atlas-toast parchment-panel tone-${toast.tone ?? "gold"}`}
+            className={`atlas-toast parchment-panel tone-${toast.tone ?? "gold"} ${
+              toast.actionLabel && toast.onAction ? "has-action" : ""
+            }`.trim()}
             role="status"
             aria-live="polite"
           >
             <strong className="atlas-toast-title">{toast.title}</strong>
             <span className="atlas-toast-msg">{toast.message}</span>
+            {toast.actionLabel && toast.onAction && (
+              <button
+                type="button"
+                className="atlas-toast-action"
+                onClick={toast.onAction}
+              >
+                {toast.actionLabel}
+              </button>
+            )}
           </div>
         )}
 
@@ -2186,6 +2252,7 @@ export function App() {
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
           onOpenTimeline={handleToggleTimeline}
+          onOpenNumenor={handleOpenNumenor}
           onReplaySearchMeme={runSearchMemeReaction}
           onClose={() => setCodexOpen(false)}
         />
@@ -2201,6 +2268,7 @@ export function App() {
           onOpenTimeline={(eraId, locationId) =>
             openTimelineEra(eraId, { restartFromZero: true, locationId })
           }
+          onOpenNumenor={handleOpenNumenor}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}
@@ -2271,6 +2339,7 @@ export function App() {
           isRingMode={mapLens === "ring"}
           onGazeDeeper={handleGazeDeeper}
           onSelectStone={handleSelectPalantir}
+          onOpenNumenor={handleOpenNumenor}
           onClose={() => setActivePalantirId(null)}
         />
       )}
@@ -2301,6 +2370,17 @@ export function App() {
           onPerformAction={handleRedBookAction}
           onResetProgress={handleResetJournalProgress}
           onClose={() => setJournalOpen(false)}
+        />
+      )}
+
+      {numenorOpen && (
+        <NumenorModal
+          open
+          activeTab={numenorTab}
+          onSelectTab={setNumenorTab}
+          onSelectEntity={handleSelect}
+          onOpenTimeline={(eraId) => openTimelineEra(eraId, { restartFromZero: true })}
+          onClose={() => setNumenorOpen(false)}
         />
       )}
     </div>
