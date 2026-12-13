@@ -315,6 +315,101 @@ const PELENNOR_SCENARIO: BattleScenario = {
 
 export const BATTLE_SCENARIOS: BattleScenario[] = [
   {
+    id: "battle-gwathlo",
+    title: "Battle of the Gwathló",
+    dateLabel: "S.A. 1700",
+    theater: "Lond Daer Estuary & Tharbad Crossing",
+    briefing:
+      "Disembark Admiral Ciryatur's Númenórean marines and steel-bowmen from the Greyflood quays at Lond Daer, crush Sauron's retreating Eriador host, and seize the Tharbad Bridge as High King Gil-galad strikes from the north.",
+    shadowBriefing:
+      "Command Sauron's retreating Eriador host before the Tharbad Crossing. Break Ciryatur's disembarking Númenórean vanguard and shatter the bridgehead before Gil-galad's Elven relief traps you in a pincer.",
+    victoryTitle: "Sauron Driven From Eriador",
+    victoryEpilogue:
+      "Caught between Ciryatur's Númenórean legions and Gil-galad's High Elves, Sauron's army was annihilated on the Gwathló; the Dark Lord fled back to Mordor with barely a bodyguard, securing Eriador's peace for a millennium.",
+    defeatTitle: "Thrown Back to the Quays",
+    defeatEpilogue:
+      "Sauron's Orcs and hillmen held the Tharbad road long enough to slip past the Greyflood. Reform Ciryatur's phalanx beside the river quays and loose steel-bow volleys on the Warg flank.",
+    shadowVictoryTitle: "The Gwathló Crossings Held",
+    shadowVictoryEpilogue:
+      "Sauron's Eriador army broke Ciryatur's landing force at Lond Daer and held Tharbad intact, keeping the northern realms beneath Barad-dûr's shadow.",
+    shadowDefeatTitle: "Broken on the Greyflood",
+    shadowDefeatEpilogue:
+      "Númenor's steel bows and Gil-galad's Elven spears closed the pincer around Tharbad. Screen the crossing with Dunland hillmen and strike Ciryatur's flank early.",
+    bounds: { minX: 48, maxX: 842, minY: 34, maxY: 526 },
+    objective: { mode: "assault", label: "Tharbad Bridge", x: 866, y: 280, radius: 34, maxHp: 300 },
+    phase2TriggerSec: 20,
+    phase2EarlyKillSec: 11,
+    phase2Banner:
+      "High King Gil-galad's Lindon host closes from the north as Sauron rallies his guard!",
+    abilityOverrides: {
+      horn: {
+        label: "Horns of Westernesse",
+        description: "+35% speed & attack damage for Númenórean & Elven hosts for 6s.",
+        banner: "Horns of Tar-Minastir! Press the pincer on the Gwathló!",
+      },
+      "shield-wall": {
+        label: "Sea-Guard Shield Wall",
+        description: "Locks Númenórean & Elven shields (-45% dmg taken on Infantry, -25% on others) for 6s.",
+        banner: "Shields of Westernesse locked! Hold the riverhead!",
+      },
+    },
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Steel-Bow Storm",
+        description: "Númenórean hollowbow corps loose heavy steel-fletched shafts on the target zone.",
+        banner: "Steel-Bow Storm! Heavy Westernesse shafts sweep the bank!",
+      },
+    },
+    shadowAbilityOverrides: {
+      horn: {
+        label: "Dark Lord's Fury",
+        description: "+35% speed & attack damage for Sauron's Eriador host for 6s.",
+        banner: "Break the sea-kings! Hold the Tharbad road!",
+      },
+    },
+    shadowPowerOverrides: {
+      "arrow-volley": {
+        label: "Eriador Dark Volley",
+        description: "Orc bowmen rain black shafts across the Lond Daer quays.",
+        banner: "Black-fletched arrows rain along the Greyflood bank!",
+      },
+    },
+    startingCompanies: [
+      { id: "ciryatur-sea-guard", name: "Ciryatur's Sea-Guard", shortName: "Ciryatur", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "ciryatur-mariners", isHero: true, x: 240, y: 205, facing: 0 },
+      { id: "numenor-landing-cohorts", name: "Númenórean Landing Guard", shortName: "Sea-Guard", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "numenor-infantry", x: 240, y: 355, facing: 0 },
+      { id: "numenor-steel-bows", name: "Númenórean Steel-Bows", shortName: "Steel-Bows", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "numenor-steelbows", x: 162, y: 280, facing: 0 },
+      { id: "eriador-orcs-1", name: "Eriador Orc Vanguard", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 640, y: 195, facing: Math.PI, hpScale: 0.92 },
+      { id: "dunland-hillmen", name: "Enedwaith Hillmen", shortName: "Hillmen", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "dunland-guard", x: 640, y: 365, facing: Math.PI, hpScale: 0.92 },
+      { id: "eriador-orc-bows", name: "Mordor Skirmishers", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 738, y: 280, facing: Math.PI, hpScale: 0.92 },
+    ],
+    phase2Companies: [
+      { id: "gil-galad-relief", name: "Gil-galad's Lindon Host", shortName: "Gil-galad", side: "free", faction: "elves", archetype: "infantry", unitProfileId: "gil-galad-host", isHero: true, x: 355, y: 50, facing: Math.PI / 2.3, initialTarget: { x: 585, y: 240 } },
+      { id: "sauron-eriador-guard", name: "Sauron & Guard", shortName: "Sauron", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "sauron-mordor", isHero: true, x: 822, y: 278, facing: Math.PI, soldiers: 2, hpScale: 0.96 },
+      { id: "gwathlo-warg-pack", name: "Gwathló Warg Raiders", shortName: "Wargs", side: "shadow", faction: "shadow", archetype: "cavalry", unitProfileId: "warg-riders", x: 820, y: 165, facing: Math.PI, hpScale: 0.88 },
+      { id: "tharbad-orc-reserve", name: "Tharbad Orc Reserve", shortName: "Orc Res.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 820, y: 392, facing: Math.PI, hpScale: 0.88 },
+    ],
+    terrain: {
+      theme: "meadow",
+      waterPolys: [
+        [{ x: 0, y: 0 }, { x: 112, y: 0 }, { x: 98, y: 210 }, { x: 118, y: 375 }, { x: 132, y: 560 }, { x: 0, y: 560 }],
+        [{ x: 882, y: 0 }, { x: 960, y: 0 }, { x: 960, y: 560 }, { x: 888, y: 560 }, { x: 874, y: 340 }, { x: 874, y: 220 }],
+      ],
+      wallArcs: [
+        { points: [{ x: 108, y: 155 }, { x: 122, y: 280 }, { x: 114, y: 410 }] },
+      ],
+      roads: [[{ x: 118, y: 280 }, { x: 480, y: 280 }, { x: 866, y: 280 }]],
+      contours: [
+        [{ x: 260, y: 88 }, { x: 390, y: 70 }, { x: 520, y: 96 }],
+        [{ x: 350, y: 472 }, { x: 485, y: 448 }, { x: 610, y: 476 }],
+      ],
+      labels: [
+        { text: "LOND DAER QUAYS", x: 62, y: 118, tone: "water" },
+        { text: "MINHIRIATH WOODS", x: 430, y: 46 },
+        { text: "GWATHLÓ", x: 922, y: 120, rotate: Math.PI / 2, tone: "water" },
+      ],
+    },
+  },
+  {
     id: "battle-last-alliance",
     title: "Battle of the Last Alliance",
     dateLabel: "S.A. 3434 – 3441",

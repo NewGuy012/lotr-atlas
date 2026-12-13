@@ -1,5 +1,6 @@
 import battleAzanulbizarImg from "../assets/illustrations/battles/battle-azanulbizar.jpg";
 import battleFiveArmiesImg from "../assets/illustrations/battles/battle-five-armies.jpg";
+import battleGwathloImg from "../assets/illustrations/battles/battle-gwathlo.jpg";
 import battleHelmsDeepImg from "../assets/illustrations/battles/battle-helms-deep.jpg";
 import battleKhazadDumImg from "../assets/illustrations/battles/battle-khazad-dum.jpg";
 import battleLastAllianceImg from "../assets/illustrations/battles/battle-last-alliance.jpg";
@@ -580,6 +581,12 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
 };
 
 export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+  "battle-gwathlo": {
+    src: battleGwathloImg,
+    alt: "Panoramic watercolor battle painting of Tar-Minastir's swan-prowed Númenórean warships sailing up the forested estuary of the Gwathló at Lond Daer while silver-armored warriors and steel-bow archers under Admiral Ciryatur shatter Sauron's retreating host",
+    caption: "Admiral Ciryatur's Númenórean fleet lands at Lond Daer and breaks Sauron's army on the Gwathló (S.A. 1700).",
+    framing: "landscape",
+  },
   "battle-last-alliance": {
     src: battleLastAllianceImg,
     alt: "Panoramic watercolor battle painting of High Elves, winged-helm Dúnedain, and Dwarves of Khazad-dûm clashing on Dagorlad against Orcs, Trolls, Easterlings, and Haradrim before Barad-dûr and Mount Doom",

@@ -383,6 +383,7 @@ export function DetailDrawer({
               },
             ]
           : []),
+        ...(numenorGroup ? [numenorGroup] : []),
       ];
       vm = {
         eyebrow: `${battle.date.startsWith("S.A.") ? "Second Age Battle" : "Third Age Battle"} · ${battle.date}`,

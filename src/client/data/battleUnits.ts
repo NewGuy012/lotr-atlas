@@ -44,6 +44,34 @@ import woodlandElvesImg from "../assets/illustrations/units/woodland-elves.jpg";
 import type { BattleUnitProfile } from "./types.ts";
 
 export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
+  "ciryatur-mariners": {
+    factionLabel: "Númenor · Ciryatur's Fleet",
+    visual: "hero-champion",
+    portraitSrc: elendilHostImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Admiral Ciryatur leading Númenórean sea-guard in winged sea-helms beneath starry banners",
+    wargear: "Swan-Hilted Sword · Silver Sea-Helm · Starred Scale",
+    specialTrait: "Royal landing vanguard shattering Sauron's flanks",
+    isHero: true,
+  },
+  "numenor-infantry": {
+    factionLabel: "Númenor · Royal Armada",
+    visual: "gondor-infantry",
+    portraitSrc: gondorGuardImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Númenórean marine spearmen in winged silver helms holding sea-blue kite shields",
+    wargear: "Winged Steel Helm · Long Spear · Sea-Shield",
+    specialTrait: "Unbroken Westernesse phalanx holding the riverhead",
+  },
+  "numenor-steelbows": {
+    factionLabel: "Númenor · Hollowbow Corps",
+    visual: "gondor-archer",
+    portraitSrc: citadelArchersImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Númenórean bowmen drawing gleaming hollow steel bows beneath white-stone battlements",
+    wargear: "Hollow Steel Bow · Silver Scale · Broad Quiver",
+    specialTrait: "Long-range armor-piercing volleys terrorizing Orc hosts",
+  },
   "gil-galad-host": {
     factionLabel: "Lindon & Imladris",
     visual: "gondor-infantry",

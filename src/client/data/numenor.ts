@@ -351,6 +351,7 @@ const NUMENOR_DETAIL_LINKS = new Map<string, NumenorDetailLinkSpec>([
   ["location:argonath", { tab: "lineage", label: "Heirs of Elendil & Anárion", hint: "Lineage of Kings" }],
   ["location:isengard", { tab: "history", label: "Númenórean Tower & Palantír", hint: "Exile Stonework" }],
   ["location:gladden-fields", { tab: "lineage", label: "Fall of Isildur & Northern Line", hint: "Lineage of Kings" }],
+  ["battle:battle-gwathlo", { tab: "history", label: "Númenor at Its Height", hint: "Tar-Minastir & Umbar" }],
 ]);
 
 export function getNumenorDetailLink(selection: Selection): NumenorDetailLinkSpec | null {

@@ -2,6 +2,86 @@ import type { BattleTactic } from "./types.ts";
 
 export const BATTLE_TACTICS: BattleTactic[] = [
   {
+    battleId: "battle-gwathlo",
+    focusCoords: { x: 495, y: 535 },
+    focusScale: 1.65,
+    phases: [
+      {
+        step: 1,
+        title: "Tar-Minastir's Armada Enters the Gwathló",
+        summary:
+          "While one Númenórean squadron reinforces Gil-galad at Mithlond, Admiral Ciryatur sails the main fleet up the Greyflood estuary to disembark at Lond Daer.",
+        maneuvers: [
+          {
+            id: "gw-1-fleet",
+            label: "Ciryatur's Armada",
+            side: "free",
+            kind: "fleet",
+            path: "M 358 684 C 402 674, 434 658, 468 634",
+          },
+          {
+            id: "gw-1-mithlond",
+            label: "Lindon Relief Wing",
+            side: "ally",
+            kind: "advance",
+            path: "M 278 342 C 330 374, 386 410, 442 442",
+          },
+          {
+            id: "gw-1-sauron",
+            label: "Sauron Falls Back South",
+            side: "shadow",
+            kind: "advance",
+            path: "M 548 408 C 556 442, 558 474, 558 502",
+          },
+        ],
+      },
+      {
+        step: 2,
+        title: "Pincer Across Minhiriath & the Greyflood",
+        summary:
+          "Ciryatur's steel-bow legions surge northeast from Lond Daer along the Gwathló behind Sauron's retreating columns while Gil-galad presses down from Eriador.",
+        maneuvers: [
+          {
+            id: "gw-2-ciryatur",
+            label: "Ciryatur Advances Upriver",
+            side: "free",
+            kind: "advance",
+            path: "M 470 632 C 492 590, 520 548, 552 514",
+          },
+          {
+            id: "gw-2-gilgalad",
+            label: "Gil-galad's Northern Pressure",
+            side: "ally",
+            kind: "flank",
+            path: "M 462 452 C 500 472, 528 488, 552 502",
+          },
+        ],
+      },
+      {
+        step: 3,
+        title: "Sauron's Host Shattered at Tharbad",
+        summary:
+          "Trapped at the crossings of Tharbad, Sauron's army is broken by Númenórean steel bows and Elven spears; Sauron barely escapes southeast toward Mordor with a remnant guard.",
+        maneuvers: [
+          {
+            id: "gw-3-break",
+            label: "Pincer Closes at Tharbad",
+            side: "free",
+            kind: "siege",
+            path: "M 544 516 L 560 506",
+          },
+          {
+            id: "gw-3-flight",
+            label: "Sauron's Flight Toward Mordor",
+            side: "shadow",
+            kind: "flank",
+            path: "M 564 510 C 608 548, 658 586, 706 616",
+          },
+        ],
+      },
+    ],
+  },
+  {
     battleId: "battle-last-alliance",
     focusCoords: { x: 1126, y: 682 },
     focusScale: 1.9,

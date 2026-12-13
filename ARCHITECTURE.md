@@ -63,7 +63,7 @@ The codebase separates **static world data**, **pure logic/simulation**, **React
 | `src/client/hooks/` | Stateful browser hooks: camera pan/zoom (`useMapCamera`), resizable panels (`useDrawerWidths`), modal Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
 | `src/client/components/` | React presentation: top bar, tool docks, map SVG/Canvas layers, drawers, modals, resize handles, and hand-authored SVG heraldry (`Heraldry.tsx`). |
 | `src/client/styles/theme.css` | Single global stylesheet defining parchment/lens themes, layout rules, and animations. |
-| `tests/core.test.ts` | Bun test suite covering lore integrity, camera/spline math, Worker/CSP headers, SSR UI markup integrity (including zero inline styles), timelines, quests, riddles, and all 11 tactical RTS battles. |
+| `tests/core.test.ts` | Bun test suite covering lore integrity, camera/spline math, Worker/CSP headers, SSR UI markup integrity (including zero inline styles), timelines, quests, riddles, and all 12 tactical RTS battles. |
 
 ---
 

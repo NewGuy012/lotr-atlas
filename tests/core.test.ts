@@ -297,6 +297,7 @@ describe("Third Age lore integrity", () => {
     }
     expect(getNumenorDetailLink({ kind: "character", id: "aragorn" })?.tab).toBe("lineage");
     expect(getNumenorDetailLink({ kind: "location", id: "minas-tirith" })?.tab).toBe("history");
+    expect(getNumenorDetailLink({ kind: "battle", id: "battle-gwathlo" })?.tab).toBe("history");
     expect(getNumenorDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
     expect(getNumenorDetailLink(null)).toBeNull();
   });
@@ -878,9 +879,9 @@ describe("UI render integrity", () => {
         selection: { kind: "battle", id: BATTLES[0]!.id },
         freeWonBattleIds: new Set(["battle-pelennor"]),
         shadowWonBattleIds: new Set(["battle-helms-deep"]),
-        defaultBattleMenuOpen: true, onLaunchBattle: noop, onToggleBattleTactics: noop, ...detailBase,
+        defaultBattleMenuOpen: true, onLaunchBattle: noop, onToggleBattleTactics: noop, onOpenNumenor: noop, ...detailBase,
       }),
-      "Second Age Battle", "1/11", "drawer-picker-menu", "War Table", "Command Battle", "Atlas Map", "Center Battlefield", "Replay Battle Plan", "Free ✓", "Shadow ✓",
+      "Second Age Battle", "1/12", "drawer-picker-menu", "War Table", "Command Battle", "Atlas Map", "Center Battlefield", "Replay Battle Plan", "Númenor at Its Height", "Free ✓", "Shadow ✓",
     );
     expect(battleDetailHtml).not.toContain("Command Shadow");
     for (const b of BATTLES) expect(battleDetailHtml).toContain(b.name);
@@ -2212,12 +2213,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   });
 });
 
-describe("All 11 Second & Third Age tactical RTS battles", () => {
+describe("All 12 Second & Third Age tactical RTS battles", () => {
   const totalSideHp = (sim: ReturnType<typeof createBattleState>, side: "free" | "shadow"): number =>
     sim.companies.filter((c) => c.side === side && c.hp > 0).reduce((sum, c) => sum + c.hp, 0);
 
-  test("all 11 battles have bounded scenarios, valid unit profiles, and run & render for Free and Shadow", () => {
-    expect(BATTLE_SCENARIOS.length).toBe(11);
+  test("all 12 battles have bounded scenarios, valid unit profiles, and run & render for Free and Shadow", () => {
+    expect(BATTLE_SCENARIOS.length).toBe(12);
     expect(BATTLE_SCENARIO_BY_ID.size).toBe(BATTLES.length);
 
     const gradientStub = { addColorStop: () => {} };

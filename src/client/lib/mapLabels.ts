@@ -101,6 +101,7 @@ const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
 
 /** Pin diamond offsets (unscaled pin-space) keeping battle pins clear of city labels. */
 const BATTLE_PIN_OFFSETS: Record<string, Point> = {
+  "battle-gwathlo": { x: 0, y: 0 },
   "battle-last-alliance": { x: 0, y: 2 },
   "battle-azanulbizar": { x: 13, y: -10 },
   "battle-five-armies": { x: 15, y: 6 },

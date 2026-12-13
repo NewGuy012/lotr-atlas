@@ -31,7 +31,7 @@ export const LOCATIONS: Location[] = [
     summary:
       "Ancient Elven port at the head of the Gulf of Lune, where white ships sail along the Straight Road out of the circles of the world.",
     secondAgeOrigin:
-      "Founded by High King Gil-galad and Círdan at the dawn of the Second Age as the last western realm of the High Elves in Eriador. From Mithlond's quays, Gil-galad marched east in S.A. 3430 beside Elendil to form the Last Alliance against Sauron.",
+      "Founded by High King Gil-galad and Círdan at the dawn of the Second Age as the last western realm of the High Elves in Eriador. In S.A. 1700 Mithlond received Tar-Minastir's first Númenórean relief squadron to break Sauron's siege of the Lhûn, and in S.A. 3430 Gil-galad marched east beside Elendil to form the Last Alliance.",
     thirdAgeSignificance:
       "Círdan sheltered the Ring of Fire, Narya, before entrusting it to Gandalf. At the close of the Third Age, Elrond, Galadriel, Gandalf, Bilbo, and Frodo departed from these quays.",
     aftermath:
@@ -813,7 +813,7 @@ export const CHARACTERS: Character[] = [
       "After Sauron's defeat, Elrond brought Arwen to Minas Tirith at Midsummer to wed King Elessar before parting from Middle-earth forever. Bearing Vilya, whose power had faded, he sailed from the Grey Havens in T.A. 3021 to reunite with Celebrían in the West.",
     quote: "This is the hour of the Shire-folk, when they arise from their quiet fields.",
     locationIds: ["rivendell", "grey-havens", "minas-tirith"],
-    battleIds: ["battle-last-alliance"],
+    battleIds: ["battle-gwathlo", "battle-last-alliance"],
   },
   {
     id: "galadriel",
@@ -921,7 +921,7 @@ export const CHARACTERS: Character[] = [
       "Operated first as the Necromancer of Dol Guldur before rebuilding Barad-dûr and launching the War of the Ring—undone when his blind hubris overlooked the Hobbits.",
     quote: "There is no life in the void. Only death.",
     locationIds: ["dol-guldur", "barad-dur", "mount-doom", "black-gate", "minas-morgul"],
-    battleIds: ["battle-last-alliance", "fall-osgiliath", "battle-pelennor", "battle-morannon"],
+    battleIds: ["battle-gwathlo", "battle-last-alliance", "fall-osgiliath", "battle-pelennor", "battle-morannon"],
   },
   {
     id: "durins-bane",
@@ -1464,6 +1464,27 @@ export const CHARACTERS: Character[] = [
 ];
 
 export const BATTLES: Battle[] = [
+  {
+    id: "battle-gwathlo",
+    name: "Battle of the Gwathló",
+    date: "S.A. 1700",
+    theater: "Lond Daer & River Gwathló to Tharbad",
+    locationId: "grey-havens",
+    coords: { x: 470, y: 632 },
+    belligerents: {
+      freePeoples: "Númenórean Armada & Army of Tar-Minastir (Admiral Ciryatur) & Elves of Lindon (Gil-galad)",
+      shadow: "Sauron's Eriador Invasion Host (Orcs, Warg-riders & Men of Dunland/Enedwaith)",
+    },
+    commanders: ["Admiral Ciryatur", "High King Gil-galad", "Elrond", "Sauron"],
+    outcome: "Decisive Númenórean–Elven victory; Sauron's host annihilated and Eriador freed",
+    summary:
+      "At the height of the War of the Elves and Sauron, King Tar-Minastir of Númenor dispatched a mighty armada under Admiral Ciryatur. While one squadron reinforced Mithlond beside Gil-galad, Ciryatur sailed the main fleet up the mouth of the Gwathló at Lond Daer, landed an overwhelming army in Sauron's rear, and shattered his host at Tharbad.",
+    significance:
+      "Proved the noble zenith of uncorrupted Númenórean sea-and-land power in Middle-earth: Sauron barely escaped back to Mordor with a bodyguard, leaving Eriador in peace for over a thousand years.",
+    aftermath:
+      "Númenor's timber shipyards at Lond Daer expanded across Minhiriath and Enedwaith, though centuries later pride turned Westernesse's fleets from deliverance toward tribute and dominion.",
+    characterIds: ["elrond", "sauron"],
+  },
   {
     id: "battle-last-alliance",
     name: "Battle of the Last Alliance",
