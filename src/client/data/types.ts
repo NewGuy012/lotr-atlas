@@ -76,9 +76,11 @@ export interface Battle {
 }
 
 export type EntityKind = "location" | "character" | "battle";
+export type NumenorTabId = "history" | "lineage";
+export type ChronicleIllustrationKind = EntityKind | "quest" | "numenor";
 export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages";
 
-type AgeId = "second-age" | "third-age" | "fourth-age";
+type AgeId = "numenor" | "second-age" | "third-age" | "fourth-age";
 
 interface AgePartyEntry {
   realm: string;
@@ -96,11 +98,50 @@ export interface AgeChronicle {
   summary: string;
   transitionNote: string;
   parties?: AgePartyEntry[];
-  timelineEraId: TimelineEraId;
+  timelineEraId?: TimelineEraId;
+  opensNumenorTab?: NumenorTabId;
   actionLabel: string;
+  secondaryActionLabel?: string;
+  searchKeywords?: string[];
   highlightLocationIds: string[];
-  illustrationKind: EntityKind;
+  illustrationKind: ChronicleIllustrationKind;
   illustrationId: string;
+}
+
+export interface NumenorChapter {
+  id: string;
+  roman: string;
+  eraSpan: string;
+  title: string;
+  subtitle: string;
+  summary: string;
+  bridgeNote: string;
+  illustrationId: string;
+  quote?: string;
+}
+
+export interface NumenorHeirloom {
+  id: string;
+  name: string;
+  origin: string;
+  thirdAgeFate: string;
+  link?: NonNullable<Selection>;
+}
+
+export type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
+
+export interface LineageMilestone {
+  id: string;
+  branch: LineageBranch;
+  name: string;
+  epithet: string;
+  dates: string;
+  realm: string;
+  summary: string;
+  bridgeNote: string;
+  illustrationKind?: ChronicleIllustrationKind;
+  illustrationId?: string;
+  links: Array<{ label: string; selection: NonNullable<Selection> }>;
 }
 
 export interface EntityIllustration {
@@ -697,6 +738,8 @@ export interface AtlasToast {
   title: string;
   message: string;
   tone?: "gold" | "crimson" | "moon";
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 export type EasterEggId =

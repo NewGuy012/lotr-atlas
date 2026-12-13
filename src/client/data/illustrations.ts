@@ -87,13 +87,23 @@ import rhosgobelImg from "../assets/illustrations/cities/rhosgobel.jpg";
 import rivendellImg from "../assets/illustrations/cities/rivendell.jpg";
 import weathertopImg from "../assets/illustrations/cities/weathertop.jpg";
 import woodlandRealmImg from "../assets/illustrations/cities/woodland-realm.jpg";
+import akallabethDownfallImg from "../assets/illustrations/numenor/akallabeth-downfall.jpg";
+import armenelosMeneltarmaImg from "../assets/illustrations/numenor/armenelos-meneltarma.jpg";
+import nineShipsFaithfulImg from "../assets/illustrations/numenor/nine-ships-faithful.jpg";
+import shadowGreatArmamentImg from "../assets/illustrations/numenor/shadow-great-armament.jpg";
+import starIsleMapImg from "../assets/illustrations/numenor/star-isle-map.jpg";
 import fordOfBruinenImg from "../assets/illustrations/quests/ford-of-bruinen.jpg";
 import gilGaladElendilImg from "../assets/illustrations/quests/gil-galad-elendil.jpg";
 import isildurSammathNaurImg from "../assets/illustrations/quests/isildur-sammath-naur.jpg";
 import pathsOfTheDeadImg from "../assets/illustrations/quests/paths-of-the-dead.jpg";
 import pelargirCorsairsImg from "../assets/illustrations/quests/pelargir-corsairs.jpg";
 import witchKingNineImg from "../assets/illustrations/quests/witch-king-nine.jpg";
-import type { EntityIllustration, EntityKind, QuestIllustrationKind } from "./types.ts";
+import type {
+  ChronicleIllustrationKind,
+  EntityIllustration,
+  EntityKind,
+  QuestIllustrationKind,
+} from "./types.ts";
 
 export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "grey-havens": {
@@ -677,6 +687,39 @@ export const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
+export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+  "star-isle-map": {
+    src: starIsleMapImg,
+    alt: "Hand-inked watercolor cartographic plate of the five-pointed Star-isle of Númenor in Belegaer, showing central Meneltarma, the walled eastern bay city, western port cliffs, compass rose, and ships sailing eastward",
+    caption: "Elenna-nórë, the five-pointed Star-isle raised in the Sundering Seas between Middle-earth and Valinor.",
+    framing: "landscape",
+  },
+  "armenelos-meneltarma": {
+    src: armenelosMeneltarmaImg,
+    alt: "Watercolor illustration of Armenelos the Golden in Númenor with white-stone and gold-domed terraces, the silver-blossomed White Tree Nimloth in its sunlit courtyard, bay ships, and flat-topped Meneltarma rising under sunbeams",
+    caption: "Armenelos the Golden beneath Meneltarma, where Nimloth the Fair bloomed in the King's Court.",
+    framing: "landscape",
+  },
+  "shadow-great-armament": {
+    src: shadowGreatArmamentImg,
+    alt: "Watercolor illustration of the smoke-venting domed temple on Númenor's cliff above a walled harbor as Ar-Pharazôn's armada of crimson-and-gold-sailed galleys sails west into darkening storm clouds",
+    caption: "Under Sauron's counsel, Ar-Pharazôn's Great Armament sails westward to break the Ban of the Valar.",
+    framing: "landscape",
+  },
+  "akallabeth-downfall": {
+    src: akallabethDownfallImg,
+    alt: "Dramatic watercolor illustration of Akallabêth showing a towering green-indigo ocean wave rising from a splitting sea chasm to overwhelm marble temples and smoking Meneltarma beneath lightning clouds",
+    caption: "Akallabêth (S.A. 3319): Eru reshapes the world and the Great Wave engulfs Westernesse beneath Belegaer.",
+    framing: "landscape",
+  },
+  "nine-ships-faithful": {
+    src: nineShipsFaithfulImg,
+    alt: "Watercolor illustration of tall white-sailed ships with starry banners riding storm swells eastward toward dawn shores while cloaked exiles on the lead prow guard a white-barked sapling and glowing palantír",
+    caption: "Elendil, Isildur, and Anárion escape the Downfall eastward, bearing Nimloth's sapling and the seven Palantíri.",
+    framing: "landscape",
+  },
+};
+
 export function getEntityIllustration(
   kind: EntityKind,
   id: string,
@@ -690,12 +733,22 @@ export function getEntityIllustration(
   return Object.hasOwn(table, id) ? table[id] : undefined;
 }
 
-export function getQuestIllustration(
-  kind: QuestIllustrationKind,
+export function getChronicleIllustration(
+  kind: ChronicleIllustrationKind,
   id: string,
 ): EntityIllustration | undefined {
   if (kind === "quest") {
     return Object.hasOwn(QUEST_ILLUSTRATIONS, id) ? QUEST_ILLUSTRATIONS[id] : undefined;
   }
+  if (kind === "numenor") {
+    return Object.hasOwn(NUMENOR_ILLUSTRATIONS, id) ? NUMENOR_ILLUSTRATIONS[id] : undefined;
+  }
   return getEntityIllustration(kind, id);
+}
+
+export function getQuestIllustration(
+  kind: QuestIllustrationKind,
+  id: string,
+): EntityIllustration | undefined {
+  return getChronicleIllustration(kind, id);
 }

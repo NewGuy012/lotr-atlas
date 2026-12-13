@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
-import { getEntityIllustration } from "../data/illustrations.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
 import { searchCodexEntries } from "../lib/codexSearch.ts";
@@ -376,7 +376,7 @@ export function CodexDrawer({
           ))
         ) : activeTab === "ages" ? (
           filteredAges.map(({ item: age }) => {
-            const plate = getEntityIllustration(age.illustrationKind, age.illustrationId);
+            const plate = getChronicleIllustration(age.illustrationKind, age.illustrationId);
             const eraActive = activeTimelineEra === age.timelineEraId;
             return (
               <article key={age.id} className={`age-chronicle-card is-${age.id}`}>

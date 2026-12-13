@@ -72,7 +72,9 @@ import {
   BATTLE_ILLUSTRATIONS,
   CHARACTER_ILLUSTRATIONS,
   LOCATION_ILLUSTRATIONS,
+  NUMENOR_ILLUSTRATIONS,
   QUEST_ILLUSTRATIONS,
+  getChronicleIllustration,
   getEntityIllustration,
   getQuestIllustration,
 } from "../src/client/data/illustrations.ts";
@@ -253,7 +255,7 @@ describe("Third Age lore integrity", () => {
     expect(AGES_CHRONICLE.length).toBe(3);
     for (const age of AGES_CHRONICLE) {
       for (const lid of age.highlightLocationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
-      expect(getEntityIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
+      expect(getChronicleIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
     }
   });
 
@@ -313,6 +315,15 @@ describe("Third Age lore integrity", () => {
         expect(plate?.alt.length).toBeGreaterThan(10);
         expect(plate?.caption.length).toBeGreaterThan(10);
       }
+    }
+
+    expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(5);
+    for (const [id, plate] of Object.entries(NUMENOR_ILLUSTRATIONS)) {
+      expect(getChronicleIllustration("numenor", id)).toEqual(plate);
+      expect(plate.src.length).toBeGreaterThan(0);
+      expect(plate.alt.length).toBeGreaterThan(10);
+      expect(plate.caption.length).toBeGreaterThan(10);
+      expect(plate.framing).toBe("landscape");
     }
   });
 
@@ -510,6 +521,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     }
 
     expect(getEntityIllustration("location", "toString")).toBeUndefined();
+    expect(getChronicleIllustration("numenor", "toString")).toBeUndefined();
     expect(getBattleUnitProfile("constructor")).toEqual(BATTLE_UNIT_PROFILES["gondor-guard"]!);
 
     const wrangler = (await Bun.file("wrangler.json").json()) as {
