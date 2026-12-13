@@ -12,16 +12,17 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
+import { getNumenorDetailLink } from "../data/numenor.ts";
 import type {
   BattleSide,
   EntityIllustration,
   Faction,
+  NumenorTabId,
   Point,
   Selection,
   TimelineEraConfig,
   TimelineEraId,
 } from "../data/types.ts";
-import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
@@ -29,12 +30,12 @@ import {
   BattleSwordsIcon,
   CloseIcon,
   FactionCrest,
-  MaximizeIcon,
+  NumenorStarIcon,
   SeatOfSeeingIcon,
   TacticsArrowIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
-import { ModalDialog } from "./ModalDialog.tsx";
+import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 export interface ActiveBattleTacticState {
@@ -55,6 +56,7 @@ interface DetailDrawerProps {
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onOpenTimeline: (eraId: TimelineEraId, locationId?: string) => void;
+  onOpenNumenor?: (tab?: NumenorTabId) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
@@ -143,6 +145,7 @@ export function DetailDrawer({
   onSelect,
   onFocusPoint,
   onOpenTimeline,
+  onOpenNumenor,
   onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
@@ -150,9 +153,7 @@ export function DetailDrawer({
   onClose,
 }: DetailDrawerProps) {
   const [lightboxOpen, setLightboxOpen] = useState(defaultLightboxOpen);
-  const [lightboxMaximized, setLightboxMaximized] = useState(defaultLightboxMaximized);
   const detailBodyRef = useRef<HTMLDivElement | null>(null);
-  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
   const prevSelectionKeyRef = useRef(selectionKey);
 
@@ -160,7 +161,6 @@ export function DetailDrawer({
     if (prevSelectionKeyRef.current !== selectionKey) {
       prevSelectionKeyRef.current = selectionKey;
       setLightboxOpen(false);
-      setLightboxMaximized(false);
     }
   }, [selectionKey]);
 
@@ -169,13 +169,6 @@ export function DetailDrawer({
       detailBodyRef.current.scrollTop = 0;
     }
   }, [selection]);
-
-  const closeLightbox = () => {
-    setLightboxOpen(false);
-    setLightboxMaximized(false);
-  };
-
-  useModalEscape(lightboxOpen, closeLightbox, lightboxCloseRef);
 
   if (!selection) return null;
 
@@ -206,6 +199,24 @@ export function DetailDrawer({
   const tacticsActive = Boolean(
     battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
   );
+  const numenorLink = getNumenorDetailLink(selection);
+  const numenorGroup: DetailActionGroup | null =
+    numenorLink && onOpenNumenor
+      ? {
+          key: "westernesse",
+          title: "Westernesse Prologue",
+          items: [
+            {
+              key: "open-numenor",
+              label: numenorLink.label,
+              hint: numenorLink.hint,
+              tone: "secondary",
+              icon: <NumenorStarIcon size={14} />,
+              onClick: () => onOpenNumenor(numenorLink.tab),
+            },
+          ],
+        }
+      : null;
 
   let vm: DetailViewModel | null = null;
 
@@ -246,6 +257,7 @@ export function DetailDrawer({
               },
             ],
           },
+          ...(numenorGroup ? [numenorGroup] : []),
         ],
         groups: [
           { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
@@ -295,7 +307,10 @@ export function DetailDrawer({
         secondBody: char.thirdAgeRole,
         aftermath: char.aftermath,
         quote: char.quote,
-        actionGroups: mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : [],
+        actionGroups: [
+          ...(mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : []),
+          ...(numenorGroup ? [numenorGroup] : []),
+        ],
         groups: [
           { title: "Key Locations", chips: entityChips(rel.locations, "location") },
           { title: "Battles Fought", chips: entityChips(rel.battles, "battle") },
@@ -670,61 +685,14 @@ export function DetailDrawer({
         </div>
       </aside>
 
-      {lightboxOpen && vm.illustration && (
-        <ModalDialog
-          label={`${vm.title} illustration`}
-          backdropClassName={lightboxMaximized ? "is-maximized" : ""}
-          dialogClassName={`folio-lightbox-dialog ${lightboxMaximized ? "is-maximized" : ""}`.trim()}
-          onClose={closeLightbox}
-        >
-          <div className="folio-lightbox-header">
-            <div className="folio-lightbox-heading">
-              <p className="drawer-eyebrow">{vm.eyebrow}</p>
-              <h2 className="folio-lightbox-title">{vm.title}</h2>
-            </div>
-            <div className="folio-lightbox-actions">
-              <button
-                type="button"
-                className={`folio-lightbox-maximize-btn ${lightboxMaximized ? "is-active" : ""}`.trim()}
-                onClick={() => setLightboxMaximized((prev) => !prev)}
-                aria-pressed={lightboxMaximized}
-                title={
-                  lightboxMaximized
-                    ? "Restore plate window size"
-                    : "Maximize plate to full screen"
-                }
-                aria-label={
-                  lightboxMaximized
-                    ? "Restore plate window size"
-                    : "Maximize plate to full screen"
-                }
-              >
-                <MaximizeIcon size={13} maximized={lightboxMaximized} />
-              </button>
-              <button
-                ref={lightboxCloseRef}
-                type="button"
-                className="close-btn"
-                onClick={closeLightbox}
-                title="Close enlarged illustration (Esc)"
-                aria-label="Close enlarged illustration"
-              >
-                <CloseIcon size={12} />
-              </button>
-            </div>
-          </div>
-          <figure className="folio-lightbox-figure">
-            <div className="folio-lightbox-stage">
-              <img
-                src={vm.illustration.src}
-                alt={vm.illustration.alt}
-                className="folio-lightbox-img"
-              />
-            </div>
-            <figcaption className="folio-lightbox-caption">{vm.illustration.caption}</figcaption>
-          </figure>
-        </ModalDialog>
-      )}
+      <IllustrationLightbox
+        open={lightboxOpen}
+        eyebrow={vm.eyebrow}
+        title={vm.title}
+        illustration={vm.illustration}
+        defaultMaximized={defaultLightboxMaximized}
+        onClose={() => setLightboxOpen(false)}
+      />
     </>
   );
 }

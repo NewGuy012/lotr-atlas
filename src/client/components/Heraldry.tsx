@@ -551,6 +551,22 @@ export function AgesHourglassIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function NumenorStarIcon({ size = 15 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <polygon
+        points="10,2.2 12,7.3 17.5,7.6 13.1,11.1 14.6,16.5 10,13.4 5.4,16.5 6.9,11.1 2.5,7.6 8,7.3"
+        fill="currentColor"
+        fillOpacity="0.2"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="10" r="1.4" fill="currentColor" />
+    </Icon>
+  );
+}
+
 export function AtmosphereIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>

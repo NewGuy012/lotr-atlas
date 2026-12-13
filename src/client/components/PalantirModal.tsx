@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { PALANTIR_BY_ID, getPalantirVision } from "../data/palantiri.ts";
-import type { PalantirId } from "../data/types.ts";
+import type { NumenorTabId, PalantirId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
-import { CloseIcon } from "./Heraldry.tsx";
+import { CloseIcon, NumenorStarIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface PalantirModalProps {
@@ -12,6 +12,7 @@ interface PalantirModalProps {
   isRingMode: boolean;
   onGazeDeeper: () => void;
   onSelectStone: (id: PalantirId) => void;
+  onOpenNumenor?: (tab?: NumenorTabId) => void;
   onClose: () => void;
 }
 
@@ -22,6 +23,7 @@ export function PalantirModal({
   isRingMode,
   onGazeDeeper,
   onSelectStone,
+  onOpenNumenor,
   onClose,
 }: PalantirModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -229,6 +231,20 @@ export function PalantirModal({
               })}
             </div>
           </section>
+
+          {onOpenNumenor && (
+            <button
+              type="button"
+              className="palantir-numenor-btn"
+              onClick={() => {
+                onClose();
+                onOpenNumenor("history");
+              }}
+            >
+              <NumenorStarIcon size={13} />
+              <span>Seven Stones rescued from sunken Númenor · Read Chronicle →</span>
+            </button>
+          )}
         </div>
     </ModalDialog>
   );
