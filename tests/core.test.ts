@@ -53,6 +53,7 @@ import {
   MOUNTAIN_GLYPHS,
   RIVER_PATHS,
   SECRET_PUZZLE_COORDS,
+  SUNKEN_NUMENOR_OUTLINE,
 } from "../src/client/data/geography.ts";
 import {
   AMON_HEN_COORDS,
@@ -323,6 +324,10 @@ describe("Third Age lore integrity", () => {
       expectInBounds(lbl, { minX: 20, maxX: MAP_WIDTH - 20, minY: 20, maxY: MAP_HEIGHT - 20 });
     }
     for (const coord of Object.values(EASTER_EGG_COORDS)) expectInBounds(coord);
+    expect(SUNKEN_NUMENOR_OUTLINE.coastPath.length).toBeGreaterThan(0);
+    expect(SUNKEN_NUMENOR_OUTLINE.ripplePath.length).toBeGreaterThan(0);
+    expect(SUNKEN_NUMENOR_OUTLINE.meneltarmaPath.length).toBeGreaterThan(0);
+    for (const islet of SUNKEN_NUMENOR_OUTLINE.islets) expectInBounds(islet);
     for (const coord of Object.values(SECRET_PUZZLE_COORDS)) expectInBounds(coord);
     expectInBounds(ARGONATH_COORDS);
     expectInBounds(EREGION_FORGE_COORDS);
@@ -699,15 +704,24 @@ describe("UI render integrity", () => {
       }),
       'role="separator"', 'aria-orientation="horizontal"', 'aria-valuenow="118"', "is-edge-top",
     );
-    expectCleanMarkup(
+    const collapsedCodexHtml = expectCleanMarkup(
       createElement(CodexDrawer, { ...codexBase, activeTab: "all", resize: leftResizeMock }),
       "Lore Compendium",
       "All Chronicles",
       "Cities &amp; Strongholds",
       "Heroes &amp; Foes",
+      "codex-group is-collapsed",
       'role="separator"',
       "is-edge-right",
       'aria-valuenow="440"',
+    );
+    expect(collapsedCodexHtml).not.toContain("codex-group-cards");
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "all", defaultExpandedGroups: ["locations"] }),
+      "codex-group is-expanded",
+      "codex-group is-collapsed",
+      "codex-group-cards",
+      "Minas Tirith",
     );
     expect(expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations" }), 'aria-expanded="false"')).not.toContain("drawer-picker-menu");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", defaultMenuOpen: true }), "drawer-picker-menu", "All", "Characters", "Battles", "Timelines", "Ages");
@@ -1218,6 +1232,7 @@ describe("UI render integrity", () => {
       }),
       "Minas Tirith",
       "Argonath",
+      "sunken-numenor-outline",
       "battle-tactics-layer",
       "palantir-network-layer",
       "map-wonders-layer",

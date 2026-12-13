@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type { CodexTab, Faction, NumenorTabId, Selection, TimelineEraId } from "../data/types.ts";
@@ -8,6 +8,7 @@ import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
   BattleSwordsIcon,
+  ChevronDownIcon,
   CloseIcon,
   CompendiumBookIcon,
   FactionCrest,
@@ -46,6 +47,7 @@ interface CodexDrawerProps {
   selection: Selection;
   activeTimelineEra?: TimelineEraId | null;
   defaultMenuOpen?: boolean;
+  defaultExpandedGroups?: readonly CategoryTab[];
   resize?: DrawerResizeProps;
   onSelectTab: (tab: CodexTab) => void;
   onFactionFilterChange: (faction: Faction | "all") => void;
@@ -66,6 +68,13 @@ const FACTIONS: Array<Faction | "all"> = [
   "free-peoples",
   "shadow",
 ];
+
+function toggleSetItem<T>(prev: ReadonlySet<T>, item: T): Set<T> {
+  const next = new Set(prev);
+  if (next.has(item)) next.delete(item);
+  else next.add(item);
+  return next;
+}
 
 function renderCodexCard(card: CodexCardItem) {
   return (
@@ -99,6 +108,7 @@ export function CodexDrawer({
   selection,
   activeTimelineEra = null,
   defaultMenuOpen = false,
+  defaultExpandedGroups = [],
   resize,
   onSelectTab,
   onFactionFilterChange,
@@ -109,6 +119,14 @@ export function CodexDrawer({
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
+  const groupIdPrefix = useId();
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<CategoryTab>>(
+    () => new Set(defaultExpandedGroups),
+  );
+  const [searchCollapsed, setSearchCollapsed] = useState<{
+    query: string;
+    ids: ReadonlySet<CategoryTab>;
+  }>({ query: "", ids: new Set() });
   const q = searchQuery.trim();
   const effectiveFaction = activeTab === "all" ? "all" : factionFilter;
 
@@ -294,6 +312,22 @@ export function CodexDrawer({
         : (activeGroup?.cards.length ?? 0) === 0;
   const matchedMeme = isEmpty && q ? matchSearchMeme(q) : null;
 
+  const isGroupExpanded = (groupId: CategoryTab): boolean =>
+    q
+      ? !(searchCollapsed.query === q && searchCollapsed.ids.has(groupId))
+      : expandedGroups.has(groupId);
+
+  const toggleGroup = (groupId: CategoryTab) => {
+    if (q) {
+      setSearchCollapsed((prev) => ({
+        query: q,
+        ids: toggleSetItem(prev.query === q ? prev.ids : new Set<CategoryTab>(), groupId),
+      }));
+      return;
+    }
+    setExpandedGroups((prev) => toggleSetItem(prev, groupId));
+  };
+
   return (
     <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
       {resize && (
@@ -362,30 +396,54 @@ export function CodexDrawer({
         )}
 
         {activeTab === "all" ? (
-          visibleGroups.map((group) => (
-            <section key={group.id} className="codex-group" aria-label={group.title}>
-              <div className="codex-group-header">
-                <span className="codex-group-title-wrap">
-                  <span className="codex-group-icon" aria-hidden="true">
-                    {group.icon}
-                  </span>
-                  <h3 className="codex-group-title">{group.title}</h3>
-                </span>
-                <button
-                  type="button"
-                  className="codex-group-filter-btn"
-                  onClick={() => onSelectTab(group.id)}
-                  title={`Show only ${group.title}`}
-                  aria-label={`Filter to ${group.title} (${group.cards.length})`}
-                >
-                  {group.cards.length}
-                </button>
-              </div>
-              <div className="codex-group-cards">
-                {group.cards.map((card) => renderCodexCard(card))}
-              </div>
-            </section>
-          ))
+          visibleGroups.map((group) => {
+            const expanded = isGroupExpanded(group.id);
+            const cardsId = `${groupIdPrefix}-${group.id}`;
+            return (
+              <section
+                key={group.id}
+                className={`codex-group ${expanded ? "is-expanded" : "is-collapsed"}`}
+                aria-label={group.title}
+              >
+                <div className="codex-group-header">
+                  <h3 className="codex-group-heading">
+                    <button
+                      type="button"
+                      className="codex-group-toggle"
+                      aria-expanded={expanded}
+                      aria-controls={expanded ? cardsId : undefined}
+                      onClick={() => toggleGroup(group.id)}
+                    >
+                      <span className="codex-group-title-wrap">
+                        <span className="codex-group-icon" aria-hidden="true">
+                          {group.icon}
+                        </span>
+                        <span className="codex-group-title">{group.title}</span>
+                      </span>
+                      <ChevronDownIcon
+                        size={12}
+                        className={`tools-trigger-chevron ${expanded ? "is-open" : ""}`}
+                      />
+                    </button>
+                  </h3>
+                  <button
+                    type="button"
+                    className="codex-group-filter-btn"
+                    onClick={() => onSelectTab(group.id)}
+                    title={`Show only ${group.title}`}
+                    aria-label={`Filter to ${group.title} (${group.cards.length})`}
+                  >
+                    {group.cards.length}
+                  </button>
+                </div>
+                {expanded && (
+                  <div id={cardsId} className="codex-group-cards">
+                    {group.cards.map((card) => renderCodexCard(card))}
+                  </div>
+                )}
+              </section>
+            );
+          })
         ) : activeTab === "ages" ? (
           filteredAges.map(({ item: age }) => {
             const plate = getChronicleIllustration(age.illustrationKind, age.illustrationId);

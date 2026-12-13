@@ -18,6 +18,7 @@ import {
   MOUNTAIN_GLYPHS,
   REGION_LABELS,
   RIVER_PATHS,
+  SUNKEN_NUMENOR_OUTLINE,
 } from "../data/geography.ts";
 import {
   BIOME_WASHES,
@@ -254,6 +255,45 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             strokeWidth={idx === 0 ? 1.05 : 0.85}
             strokeDasharray={idx >= 2 ? "6 4" : undefined}
             className="coast-ripple"
+          />
+        ))}
+      </g>
+
+      <g className="sunken-numenor-outline" fill="none" pointerEvents="none">
+        <path
+          d={SUNKEN_NUMENOR_OUTLINE.ripplePath}
+          stroke={isMoon ? "#7db7e0" : isRing ? "#666373" : "#4d6266"}
+          strokeOpacity={isMoon ? 0.22 : 0.13}
+          strokeWidth="0.65"
+          strokeDasharray="5 4"
+        />
+        <path
+          d={SUNKEN_NUMENOR_OUTLINE.coastPath}
+          fill={isMoon ? "#6ba8cc" : isRing ? "#6d6a78" : "#5e8792"}
+          fillOpacity={isMoon ? 0.12 : 0.065}
+          stroke={isMoon ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+          strokeOpacity={isMoon ? 0.44 : 0.28}
+          strokeWidth="0.9"
+          strokeDasharray="2.8 2.1"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        <path
+          d={SUNKEN_NUMENOR_OUTLINE.meneltarmaPath}
+          stroke={isMoon ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+          strokeOpacity={isMoon ? 0.3 : 0.16}
+          strokeWidth="0.65"
+          strokeDasharray="1.8 1.8"
+        />
+        {SUNKEN_NUMENOR_OUTLINE.islets.map((islet) => (
+          <circle
+            key={`${islet.x}-${islet.y}`}
+            cx={islet.x}
+            cy={islet.y}
+            r={islet.r}
+            stroke={isMoon ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+            strokeOpacity={isMoon ? 0.34 : 0.22}
+            strokeWidth="0.65"
           />
         ))}
       </g>
