@@ -8113,6 +8113,7 @@ body.is-resizing-drawer .atlas-toast {
 
 .numenor-map-stage {
   position: relative;
+  container-type: inline-size;
 }
 
 .numenor-star-marker {
@@ -8120,20 +8121,12 @@ body.is-resizing-drawer .atlas-toast {
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 7px 2px 5px;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 210, 130, 0.88);
-  background: rgba(24, 34, 48, 0.88);
-  color: #f9edd2;
-  font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 0.05em;
-  white-space: nowrap;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   transform: translate(-50%, -50%);
-  box-shadow: 0 2px 8px rgba(15, 22, 34, 0.38);
-  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
 .numenor-star-marker.is-romenna {
@@ -8141,24 +8134,75 @@ body.is-resizing-drawer .atlas-toast {
   top: 56.5%;
 }
 
-.numenor-star-marker:hover,
-.numenor-star-marker:focus-visible {
-  background: #1f3d57;
-  border-color: var(--gold-bright);
-  transform: translate(-50%, -50%) scale(1.06);
-}
-
-.numenor-star-marker:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 2px;
+.numenor-star-marker::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 1.5px;
+  height: calc(50% + clamp(8px, 2.8cqi, 16px));
+  background: rgba(242, 210, 130, 0.95);
+  box-shadow: 0 0 2px rgba(15, 22, 34, 0.72);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .numenor-star-marker-dot {
-  width: 7px;
-  height: 7px;
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 10px;
+  height: 10px;
   border-radius: 999px;
+  border: 1.5px solid rgba(242, 210, 130, 0.96);
+  background: #182230;
+  box-shadow:
+    0 0 0 2px rgba(242, 210, 130, 0.34),
+    0 2px 6px rgba(15, 22, 34, 0.45);
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.numenor-star-marker-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + clamp(8px, 2.8cqi, 16px));
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 210, 130, 0.88);
+  background: rgba(24, 34, 48, 0.92);
+  color: #f9edd2;
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 1.55cqi, 0.58rem);
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: translateX(-36%);
+  box-shadow: 0 2px 8px rgba(15, 22, 34, 0.38);
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.numenor-star-marker:hover .numenor-star-marker-dot,
+.numenor-star-marker:focus-visible .numenor-star-marker-dot {
   background: var(--gold-bright);
-  box-shadow: 0 0 0 2px rgba(242, 210, 130, 0.32);
+  border-color: #182230;
+  transform: scale(1.18);
+}
+
+.numenor-star-marker:hover .numenor-star-marker-label,
+.numenor-star-marker:focus-visible .numenor-star-marker-label {
+  background: #1f3d57;
+  border-color: var(--gold-bright);
+  transform: translateX(-36%) translateY(-1px);
+}
+
+.numenor-star-marker:focus-visible {
+  outline: none;
+}
+
+.numenor-star-marker:focus-visible .numenor-star-marker-label {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }
 
 .numenor-map-aside {
