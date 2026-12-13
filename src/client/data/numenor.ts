@@ -118,6 +118,10 @@ export const NUMENOR_CHAPTERS: NumenorChapter[] = [
     illustrationId: "nine-ships-faithful",
     quote:
       "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
+    link: {
+      label: "Inspect High King Elendil →",
+      selection: { kind: "character", id: "elendil" },
+    },
   },
 ];
 
@@ -189,9 +193,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Amandil sailed west in a desperate plea to Valinor and never returned, entrusting the Faithful to his son Elendil. After escaping the Downfall, Elendil forged the Last Alliance with Gil-galad and perished slaying Sauron beside Mount Doom.",
     bridgeNote:
       "His sword Narsil and the Star of Elendil became the tokens by which Aragorn proved his bloodright thirty-nine generations later.",
-    illustrationKind: "quest",
-    illustrationId: "gil-galad-elendil",
+    illustrationKind: "character",
+    illustrationId: "elendil",
     links: [
+      { label: "High King Elendil", selection: { kind: "character", id: "elendil" } },
       { label: "Weathertop (Amon Sûl)", selection: { kind: "location", id: "weathertop" } },
       { label: "Grey Havens", selection: { kind: "location", id: "grey-havens" } },
     ],
@@ -207,9 +212,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Co-founder of Osgiliath who cut the One Ring from Sauron's hand with Narsil's broken blade, yet kept it as weregild for Elendil and Anárion before marching north to claim Arnor's throne.",
     bridgeNote:
       "Ambush at the Gladden Fields cost Isildur his life and hid the Ring for two and a half millennia, while Ohtar carried Narsil's shards safely to Imladris.",
-    illustrationKind: "quest",
-    illustrationId: "isildur-sammath-naur",
+    illustrationKind: "character",
+    illustrationId: "isildur",
     links: [
+      { label: "High King Isildur", selection: { kind: "character", id: "isildur" } },
       { label: "Gladden Fields", selection: { kind: "location", id: "gladden-fields" } },
       { label: "The Argonath", selection: { kind: "location", id: "argonath" } },
     ],
@@ -280,9 +286,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Younger son of Elendil who raised the Tower of the Sun (Minas Anor) beneath Mount Mindolluin and held the Anduin crossings against Sauron until the Last Alliance arrived—falling to a stone cast from Barad-dûr during the siege.",
     bridgeNote:
       "While Isildur's sons ruled the North, Anárion's line held Gondor's throne for more than two millennia.",
-    illustrationKind: "location",
-    illustrationId: "argonath",
+    illustrationKind: "character",
+    illustrationId: "anarion",
     links: [
+      { label: "Anárion", selection: { kind: "character", id: "anarion" } },
       { label: "Osgiliath", selection: { kind: "location", id: "osgiliath" } },
       { label: "Minas Tirith", selection: { kind: "location", id: "minas-tirith" } },
     ],
@@ -376,6 +383,9 @@ export interface NumenorDetailLinkSpec {
 
 const NUMENOR_DETAIL_LINKS = new Map<string, NumenorDetailLinkSpec>([
   ["character:aragorn", { tab: "lineage", label: "Trace Lineage from Númenor", hint: "Elros to Elessar" }],
+  ["character:elendil", { tab: "lineage", label: "Nine Ships & High Kingship", hint: "Lineage of Kings" }],
+  ["character:isildur", { tab: "lineage", label: "Northern Line & White Tree", hint: "Lineage of Kings" }],
+  ["character:anarion", { tab: "lineage", label: "Southern Line & Gondor", hint: "Lineage of Kings" }],
   ["character:elrond", { tab: "lineage", label: "Twin Choice & Royal Line", hint: "Elros & Elrond" }],
   ["character:arwen", { tab: "lineage", label: "Reunion of the Half-elven", hint: "Lineage of Kings" }],
   ["character:denethor", { tab: "lineage", label: "Kings & Ruling Stewards", hint: "Lineage of Gondor" }],

@@ -11,7 +11,7 @@ The project uses a thin edge wrapper in front of a prebuilt Single-Page Applicat
 ```mermaid
 flowchart LR
   subgraph Build["Build & Local Dev (Bun)"]
-    SRC["src/client/ (React 19 + TS + CSS + 135 JPGs)"]
+    SRC["src/client/ (React 19 + TS + CSS + 142 JPGs)"]
     DEV["src/dev.ts (Bun.serve HMR on 127.0.0.1:3000)"]
     DIST["dist/client/ (Production static bundle)"]
     SRC --> DEV

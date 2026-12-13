@@ -233,7 +233,7 @@ function expectCleanMarkup(element: ReactElement, ...snippets: string[]): string
 describe("Third Age lore integrity", () => {
   test("unique IDs and valid map bounds for all entities", () => {
     expect(LOCATIONS.length).toBe(30);
-    expect(CHARACTERS.length).toBe(48);
+    expect(CHARACTERS.length).toBe(52);
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
     expect(BATTLE_BY_ID.size).toBe(BATTLES.length);
@@ -311,6 +311,9 @@ describe("Third Age lore integrity", () => {
       }
     }
     expect(getNumenorDetailLink({ kind: "character", id: "aragorn" })?.tab).toBe("lineage");
+    expect(getNumenorDetailLink({ kind: "character", id: "elendil" })?.tab).toBe("lineage");
+    expect(getNumenorDetailLink({ kind: "character", id: "isildur" })?.tab).toBe("lineage");
+    expect(getNumenorDetailLink({ kind: "character", id: "anarion" })?.tab).toBe("lineage");
     expect(getNumenorDetailLink({ kind: "location", id: "minas-tirith" })?.tab).toBe("history");
     expect(getNumenorDetailLink({ kind: "battle", id: "battle-gwathlo" })?.tab).toBe("history");
     expect(getNumenorDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
@@ -797,6 +800,10 @@ describe("UI render integrity", () => {
 
     for (const [query, expectedId] of [
       ["celeborn", "celeborn"],
+      ["gil-galad", "gil-galad"],
+      ["elendil", "elendil"],
+      ["isildur", "isildur"],
+      ["anarion", "anarion"],
       ["eomer", "eomer"],
       ["dain", "dain-ironfoot"],
       ["smeagol", "gollum"],
@@ -839,6 +846,21 @@ describe("UI render integrity", () => {
       createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, onOpenNumenor: noop, ...detailBase }),
       "Open Timeline", "Smaller Timeline", "Timelines", "Westernesse Prologue", "Trace Lineage from Númenor",
     );
+    for (const [charId, charName] of [
+      ["gil-galad", "Gil-galad"],
+      ["elendil", "Elendil"],
+      ["isildur", "Isildur"],
+      ["anarion", "Anárion"],
+    ] as const) {
+      expectCleanMarkup(
+        createElement(DetailDrawer, { selection: { kind: "character", id: charId }, onOpenNumenor: noop, ...detailBase }),
+        charName,
+        "folio-plate is-portrait",
+        "Prologue · End of the Second Age",
+        "The Last Alliance",
+        ...(charId === "gil-galad" ? ["Battle of the Gwathló"] : ["Westernesse Prologue"]),
+      );
+    }
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
     expectCleanMarkup(
       createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }),

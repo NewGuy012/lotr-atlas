@@ -10,6 +10,7 @@ import breakingFellowshipImg from "../assets/illustrations/battles/breaking-fell
 import destructionIsengardImg from "../assets/illustrations/battles/destruction-isengard.jpg";
 import fallOsgiliathImg from "../assets/illustrations/battles/fall-osgiliath.jpg";
 import skirmishWeathertopImg from "../assets/illustrations/battles/skirmish-weathertop.jpg";
+import anarionImg from "../assets/illustrations/characters/anarion.jpg";
 import aragornImg from "../assets/illustrations/characters/aragorn.jpg";
 import arwenImg from "../assets/illustrations/characters/arwen.jpg";
 import azogImg from "../assets/illustrations/characters/azog.jpg";
@@ -28,6 +29,7 @@ import denethorImg from "../assets/illustrations/characters/denethor.jpg";
 import doriImg from "../assets/illustrations/characters/dori.jpg";
 import durinsBaneImg from "../assets/illustrations/characters/durins-bane.jpg";
 import dwalinImg from "../assets/illustrations/characters/dwalin.jpg";
+import elendilImg from "../assets/illustrations/characters/elendil.jpg";
 import elrondImg from "../assets/illustrations/characters/elrond.jpg";
 import eomerImg from "../assets/illustrations/characters/eomer.jpg";
 import eowynImg from "../assets/illustrations/characters/eowyn.jpg";
@@ -36,10 +38,12 @@ import filiImg from "../assets/illustrations/characters/fili.jpg";
 import frodoImg from "../assets/illustrations/characters/frodo.jpg";
 import galadrielImg from "../assets/illustrations/characters/galadriel.jpg";
 import gandalfImg from "../assets/illustrations/characters/gandalf.jpg";
+import gilGaladImg from "../assets/illustrations/characters/gil-galad.jpg";
 import gimliImg from "../assets/illustrations/characters/gimli.jpg";
 import gloinImg from "../assets/illustrations/characters/gloin.jpg";
 import gollumImg from "../assets/illustrations/characters/gollum.jpg";
 import greatEaglesImg from "../assets/illustrations/characters/great-eagles.jpg";
+import isildurImg from "../assets/illustrations/characters/isildur.jpg";
 import kiliImg from "../assets/illustrations/characters/kili.jpg";
 import legolasImg from "../assets/illustrations/characters/legolas.jpg";
 import merryImg from "../assets/illustrations/characters/merry.jpg";
@@ -368,6 +372,30 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: celebornImg,
     alt: "Painterly bookplate portrait of Lord Celeborn with long silver hair, slender silver circlet, and white leaf-embroidered robes holding an upright Elven sword before Caras Galadhon's lantern-lit mallorn trees",
     caption: "Celeborn the Wise, Lord of Lothlórien and guardian of the Galadhrim beneath the mallorn boughs.",
+    framing: "portrait",
+  },
+  "gil-galad": {
+    src: gilGaladImg,
+    alt: "Painterly bookplate portrait of High King Gil-galad wearing a silver starlight circlet, gilded gold-and-silver Elven armor, and star-trimmed royal blue cloak while holding the spear Aeglos upright before the white quays, swan-ships, and golden-eagle banners of Mithlond",
+    caption: "Ereinion Gil-galad, High King of the Noldor at Mithlond, bearing the star-lit spear Aeglos.",
+    framing: "portrait",
+  },
+  elendil: {
+    src: elendilImg,
+    alt: "Painterly bookplate portrait of High King Elendil in a winged silver sea-helm with the star Elendilmir, silver White Tree and Seven Stars breastplate, and cobalt cloak raising unbroken Narsil before Amon Sûl's stone tower and distant western sea",
+    caption: "Elendil the Tall, High King of Arnor and Gondor, raising Narsil beneath the Seven Stars.",
+    framing: "portrait",
+  },
+  isildur: {
+    src: isildurImg,
+    alt: "Painterly bookplate portrait of King Isildur wearing a silver star-fillet, burnished silver armor engraved with crescent moon and White Tree, slate-blue cloak, and the One Ring on a fine chain while cradling a sapling of Nimloth and gripping his sword before Minas Ithil and the Anduin",
+    caption: "Isildur, rescuer of Nimloth's sapling and Heir of Elendil beside Minas Ithil and the Anduin.",
+    framing: "portrait",
+  },
+  anarion: {
+    src: anarionImg,
+    alt: "Painterly bookplate portrait of Anárion in a gilded sun circlet, silver scale armor with sun-ray pauldrons, and ochre-lined sea-blue cloak gripping a Gondorian broadsword and golden-sun White Tree kite shield before Osgiliath and Minas Anor",
+    caption: "Anárion, builder of Minas Anor and defender of Osgiliath's crossings across the Anduin.",
     framing: "portrait",
   },
   theoden: {

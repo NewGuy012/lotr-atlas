@@ -856,6 +856,82 @@ export const CHARACTERS: Character[] = [
     battleIds: [],
   },
   {
+    id: "gil-galad",
+    name: "Gil-galad",
+    title: "High King of the Noldor · Star of Radiance",
+    race: "Elf (Noldor)",
+    faction: "elves",
+    homeLocationId: "grey-havens",
+    eraActive: "First Age – S.A. 3441",
+    summary:
+      "Last High King of the Noldor in Middle-earth, Ereinion ruler of Lindon whose silver spear Aeglos led the High Elves alongside Elendil at the end of the Second Age.",
+    secondAgeOrigin:
+      "Founded the realm of Lindon beside Círdan at Mithlond after Beleriand's ruin, saw through Sauron's fair disguise as Annatar, welcomed Tar-Minastir's fleet to break Sauron at the Gwathló (S.A. 1700), and entrusted Vilya to Elrond and Narya to Círdan before uniting with Elendil at Amon Sûl in the Last Alliance.",
+    thirdAgeRole:
+      "Fell upon the slopes of Orodruin in S.A. 3441 wrestling Sauron to the earth beside Elendil; yet through his foresight, Mithlond endured as the Elves' last western haven, Vilya guarded Rivendell under Elrond, and songs of Gil-galad's star-lit spear still echoed across Eriador.",
+    quote: "Gil-galad was an Elven-king. Of him the harpers sadly sing.",
+    locationIds: ["grey-havens", "weathertop", "rivendell", "moria", "lothlorien", "black-gate", "barad-dur", "mount-doom"],
+    battleIds: ["battle-gwathlo", "battle-last-alliance"],
+    timelineId: "last-alliance",
+  },
+  {
+    id: "elendil",
+    name: "Elendil",
+    title: "The Tall · High King of Arnor & Gondor",
+    race: "Man (Númenórean / Dúnedain)",
+    faction: "gondor",
+    homeLocationId: "weathertop",
+    eraActive: "S.A. 3119 – 3441",
+    summary:
+      "Lord of the Faithful who led nine ships out of fallen Númenor, founded the Realms in Exile, and forged the Last Alliance with High King Gil-galad to overthrow Sauron.",
+    secondAgeOrigin:
+      "Son of Amandil, last Lord of Andúnië, Elendil escaped Akallabêth in S.A. 3319 bearing the seven Palantíri, the Ring of Barahir, and Telchar's sword Narsil. Driven to Lindon, he raised Annúminas and Amon Sûl in Arnor while his sons built Gondor, marching beside Gil-galad through Dagorlad and Barad-dûr's seven-year siege.",
+    thirdAgeRole:
+      "Though Elendil perished upon Mount Doom in S.A. 3441 as Narsil shattered beneath him, his bloodline endured across thirty-nine generations through Isildur and Anárion; the Star of Elendil, the Seeing-stones, and Narsil's shards remained the tokens by which Aragorn II Elessar reclaimed the Reunited Kingdom.",
+    quote: "Out of the Great Sea to Middle-earth I am come. In this place will I abide, and my heirs, unto the ending of the world.",
+    locationIds: ["grey-havens", "weathertop", "rivendell", "osgiliath", "black-gate", "barad-dur", "mount-doom"],
+    battleIds: ["battle-last-alliance"],
+    timelineId: "last-alliance",
+  },
+  {
+    id: "isildur",
+    name: "Isildur",
+    title: "Heir of Elendil · High King of Arnor & Gondor",
+    race: "Man (Númenórean / Dúnedain)",
+    faction: "gondor",
+    homeLocationId: "osgiliath",
+    eraActive: "S.A. 3209 – T.A. 2",
+    summary:
+      "Elder son of Elendil who braved Sauron's guards in Armenelos to rescue a fruit of Nimloth, co-founded Gondor, and cut the One Ring from Sauron's hand with Narsil's broken hilt.",
+    secondAgeOrigin:
+      "Sailing out of Rómenna with his father and brother, Isildur built Minas Ithil and shared Gondor's throne in Osgiliath with Anárion until Sauron burned his White Tree in S.A. 3429. Summoning Elendil and Gil-galad, he fought through Dagorlad and Barad-dûr before severing the One Ring on Orodruin and claiming it as weregild despite Elrond's counsel.",
+    thirdAgeRole:
+      "Having planted Nimloth's sapling in Minas Anor and instructed Anárion's son Meneldil, High King Isildur marched north toward Arnor in T.A. 2—only to be betrayed by the Ring in Orc-ambush at the Gladden Fields. Yet Ohtar carried Narsil's shards safely to Imladris, Valandil preserved the Northern Line to Aragorn, and the Oathbreakers of Erech awaited his Heir.",
+    quote: "This I will have as weregild for my father, and my brother.",
+    locationIds: ["osgiliath", "minas-morgul", "minas-tirith", "argonath", "gladden-fields", "rivendell", "weathertop", "black-gate", "barad-dur", "mount-doom"],
+    battleIds: ["battle-last-alliance"],
+    timelineId: "last-alliance",
+  },
+  {
+    id: "anarion",
+    name: "Anárion",
+    title: "Builder of Minas Anor · Co-Founder of Gondor",
+    race: "Man (Númenórean / Dúnedain)",
+    faction: "gondor",
+    homeLocationId: "minas-tirith",
+    eraActive: "S.A. 3219 – 3440",
+    summary:
+      "Younger son of Elendil and brother of Isildur, who raised the Tower of the Sun beneath Mount Mindolluin and held the Anduin crossings against Sauron until the Last Alliance arrived.",
+    secondAgeOrigin:
+      "Escaping Númenor's downfall aboard the Nine Ships, Anárion founded Minas Anor and shared Gondor's twin rule in Osgiliath with Isildur. When Sauron struck in S.A. 3429 and took Minas Ithil, Anárion defended Osgiliath along the Anduin and drove Mordor's vanguard back before marching to Barad-dûr, where a stone cast from the Dark Tower slew him in S.A. 3440.",
+    thirdAgeRole:
+      "Anárion's son Meneldil ushered in Gondor's Southern Line of Kings, who carved the colossal Pillars of the Argonath honoring Isildur and Anárion above the Anduin and ruled from Minas Anor—renamed Minas Tirith—for two millennia until Eärnur vanished and the Ruling Stewards held the throne until Aragorn reunited both brothers' lines.",
+    quote: "Long stood the Tower of the Sun beside the Anduin, unbroken while Anárion held the crossings.",
+    locationIds: ["minas-tirith", "osgiliath", "argonath", "black-gate", "barad-dur"],
+    battleIds: ["battle-last-alliance"],
+    timelineId: "last-alliance",
+  },
+  {
     id: "theoden",
     name: "Théoden",
     title: "King of the Mark · Ednew",
@@ -1483,7 +1559,7 @@ export const BATTLES: Battle[] = [
       "Proved the noble zenith of uncorrupted Númenórean sea-and-land power in Middle-earth: Sauron barely escaped back to Mordor with a bodyguard, leaving Eriador in peace for over a thousand years.",
     aftermath:
       "Númenor's timber shipyards at Lond Daer expanded across Minhiriath and Enedwaith, though centuries later pride turned Westernesse's fleets from deliverance toward tribute and dominion.",
-    characterIds: ["elrond", "sauron"],
+    characterIds: ["gil-galad", "elrond", "sauron"],
   },
   {
     id: "battle-last-alliance",
@@ -1512,7 +1588,7 @@ export const BATTLES: Battle[] = [
       "The grand coalition of High and Silvan Elves, Northern and Southern Dúnedain, and Dwarves of Khazad-dûm broke Sauron's host on the Battle Plain of Dagorlad before besieging Barad-dûr for seven bitter years until Sauron was cast down on the slopes of Mount Doom.",
     significance:
       "Ended the Second Age and shattered Sauron's bodily dominion, yet Isildur's refusal to cast the severed One Ring into Orodruin ensured the Dark Lord's eventual return in the Third Age.",
-    characterIds: ["elrond", "sauron", "aragorn", "thranduil"],
+    characterIds: ["gil-galad", "elendil", "isildur", "anarion", "elrond", "sauron", "aragorn", "thranduil"],
   },
   {
     id: "battle-azanulbizar",
