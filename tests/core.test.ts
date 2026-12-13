@@ -268,6 +268,11 @@ describe("Third Age lore integrity", () => {
     }
 
     expect(getChronicleIllustration("numenor", NUMENOR_MAP_PLATE.illustrationId)).toBeDefined();
+    for (const lm of NUMENOR_MAP_PLATE.landmarks) {
+      if (lm.illustrationId) {
+        expect(getChronicleIllustration("numenor", lm.illustrationId)).toBeDefined();
+      }
+    }
     expect(NUMENOR_CHAPTERS.length).toBe(5);
     for (const ch of NUMENOR_CHAPTERS) {
       expect(getChronicleIllustration("numenor", ch.illustrationId)).toBeDefined();
@@ -374,7 +379,7 @@ describe("Third Age lore integrity", () => {
       }
     }
 
-    expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(6);
+    expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(7);
     for (const [id, plate] of Object.entries(NUMENOR_ILLUSTRATIONS)) {
       expect(getChronicleIllustration("numenor", id)).toEqual(plate);
       expect(plate.src.length).toBeGreaterThan(0);
@@ -1118,6 +1123,9 @@ describe("UI render integrity", () => {
       'role="dialog"',
       "Númenor &amp; the Lineage of Kings",
       "Elenna-nórë",
+      "numenor-star-marker is-romenna",
+      "Rómenna · East Bay",
+      "Inspect East Bay →",
       "The Gift of Elenna",
       "Landing at Umbar",
       "Inspect Battle of the Gwathló →",
@@ -1125,6 +1133,16 @@ describe("UI render integrity", () => {
       "The Nine Ships",
       "Inspect Map Plate",
       "Trace the Lineage to Aragorn →",
+    );
+    expectCleanMarkup(
+      createElement(NumenorModal, {
+        open: true,
+        activeTab: "history",
+        initialPlateId: "romenna-east-bay",
+        ...numenorBase,
+      }),
+      "folio-lightbox-dialog",
+      "Rómenna &amp; the East Bay of Númenor",
     );
     expectCleanMarkup(
       createElement(NumenorModal, { open: true, activeTab: "lineage", ...numenorBase }),
@@ -1260,6 +1278,7 @@ describe("UI render integrity", () => {
       "Hoom, hom!",
       "Dawn!",
       "sunken-numenor",
+      "sunken-romenna",
       "prancing-pony",
       "beorn-tracks",
       "mirkwood-feast",
@@ -2071,7 +2090,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(checkPasswordRiddle("cirith-ungol-watchers", "Phial of Starlight").solved).toBe(true);
     expect(checkPasswordRiddle("cirith-ungol-watchers", "sword").solved).toBe(false);
 
-    expect(Object.keys(EASTER_EGG_SPECS).length).toBe(31);
+    expect(Object.keys(EASTER_EGG_SPECS).length).toBe(32);
     expect(MAP_COMBOS.length).toBe(14);
     expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");
     expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");

@@ -3675,7 +3675,8 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: scale(1.85); opacity: 0; }
 }
 
-.sunken-numenor.is-rising .numenor-wave {
+.sunken-numenor.is-rising .numenor-wave,
+.sunken-romenna.is-beacon-lit .numenor-wave {
   transform-box: fill-box;
   transform-origin: center;
   animation: numenorRipple 2.4s ease-out infinite;
@@ -8110,6 +8111,56 @@ body.is-resizing-drawer .atlas-toast {
   aspect-ratio: 16 / 9;
 }
 
+.numenor-map-stage {
+  position: relative;
+}
+
+.numenor-star-marker {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 210, 130, 0.88);
+  background: rgba(24, 34, 48, 0.88);
+  color: #f9edd2;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgba(15, 22, 34, 0.38);
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.numenor-star-marker.is-romenna {
+  left: 63.5%;
+  top: 56.5%;
+}
+
+.numenor-star-marker:hover,
+.numenor-star-marker:focus-visible {
+  background: #1f3d57;
+  border-color: var(--gold-bright);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.numenor-star-marker:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.numenor-star-marker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 2px rgba(242, 210, 130, 0.32);
+}
+
 .numenor-map-aside {
   display: flex;
   flex-direction: column;
@@ -8162,6 +8213,50 @@ body.is-resizing-drawer .atlas-toast {
 
 .numenor-landmark-item span {
   color: var(--ink-sepia);
+}
+
+.numenor-landmark-item.has-plate {
+  padding: 0;
+  border-left-color: #b68627;
+}
+
+.numenor-landmark-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.numenor-landmark-btn:hover,
+.numenor-landmark-btn:focus-visible {
+  background: rgba(182, 134, 39, 0.14);
+}
+
+.numenor-landmark-btn:focus-visible {
+  outline: 2px solid var(--gold-burnished);
+  outline-offset: -2px;
+}
+
+.numenor-landmark-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.numenor-landmark-item .numenor-landmark-cta {
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: #7a5210;
 }
 
 .numenor-chapters-grid {

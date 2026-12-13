@@ -116,6 +116,7 @@ const DIVIDERS_TOAST_TITLE = "Cartographer's Brass Dividers";
 
 const EGG_SOUND_CUES: Partial<Record<EasterEggId, WonderSoundCue>> = {
   numenor: "numenor-chime",
+  romennaBay: "numenor-chime",
   prancingPony: "tavern-bell",
   beornTracks: "bear-rumble",
   stoneTrolls: "stone-crack",
@@ -373,6 +374,7 @@ export function App() {
   const [journalOpen, setJournalOpen] = useState(false);
   const [numenorOpen, setNumenorOpen] = useState(false);
   const [numenorTab, setNumenorTab] = useState<NumenorTabId>("history");
+  const [numenorPlateId, setNumenorPlateId] = useState<string | null>(null);
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
   const journalProgressRef = useRef(journalProgress);
   journalProgressRef.current = journalProgress;
@@ -527,14 +529,18 @@ export function App() {
     [recordJournalId, showToast],
   );
 
-  const handleOpenNumenor = useCallback((tab: NumenorTabId = "history") => {
-    setActivePalantirId(null);
-    setActiveRiddle(null);
-    setJournalOpen(false);
-    setNumenorTab(tab);
-    setNumenorOpen(true);
-    soundRef.current?.play("numenor-chime");
-  }, []);
+  const handleOpenNumenor = useCallback(
+    (tab: NumenorTabId = "history", plateId: string | null = null) => {
+      setActivePalantirId(null);
+      setActiveRiddle(null);
+      setJournalOpen(false);
+      setNumenorTab(tab);
+      setNumenorPlateId(plateId);
+      setNumenorOpen(true);
+      soundRef.current?.play("numenor-chime");
+    },
+    [],
+  );
 
   useEffect(() => {
     const eggTimers = eggTimersRef.current;
@@ -811,9 +817,21 @@ export function App() {
         return;
       }
 
+      if (
+        id === "romennaBay" &&
+        activeEggsRef.current.romennaBay &&
+        !options?.suppressToast
+      ) {
+        dismissToast();
+        handleOpenNumenor("history", "romenna-east-bay");
+        return;
+      }
+
       const spec = EASTER_EGG_SPECS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      if (id !== "numenor" && spec.toast && !options?.suppressToast) showToast(...spec.toast);
+      if (id !== "numenor" && id !== "romennaBay" && spec.toast && !options?.suppressToast) {
+        showToast(...spec.toast);
+      }
       recordJournalId("triggeredEggs", id, false);
       scheduleKeyedTimer(
         id,
@@ -845,6 +863,19 @@ export function App() {
           unlockCombo("moon-sunken-numenor", !options?.suppressToast, numenorAction);
         } else if (spec.toast && !options?.suppressToast) {
           showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, numenorAction);
+        }
+        return;
+      }
+
+      if (id === "romennaBay") {
+        if (spec.toast && !options?.suppressToast) {
+          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, {
+            actionLabel: "Inspect Rómenna Plate →",
+            onAction: () => {
+              dismissToast();
+              handleOpenNumenor("history", "romenna-east-bay");
+            },
+          });
         }
         return;
       }
@@ -964,6 +995,7 @@ export function App() {
     setActiveRiddle(null);
     setJournalOpen(false);
     setNumenorOpen(false);
+    setNumenorPlateId(null);
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -2386,10 +2418,14 @@ export function App() {
         <NumenorModal
           open
           activeTab={numenorTab}
+          initialPlateId={numenorPlateId}
           onSelectTab={setNumenorTab}
           onSelectEntity={handleSelect}
           onOpenTimeline={(eraId) => openTimelineEra(eraId, { restartFromZero: true })}
-          onClose={() => setNumenorOpen(false)}
+          onClose={() => {
+            setNumenorOpen(false);
+            setNumenorPlateId(null);
+          }}
         />
       )}
     </div>

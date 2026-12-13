@@ -6,11 +6,21 @@ import type {
   Selection,
 } from "./types.ts";
 
+export interface NumenorMapLandmark {
+  name: string;
+  note: string;
+  illustrationId?: string;
+  eyebrow?: string;
+  title?: string;
+  markerClass?: string;
+  markerLabel?: string;
+}
+
 export interface NumenorMapPlate {
   illustrationId: string;
   title: string;
   subtitle: string;
-  landmarks: Array<{ name: string; note: string }>;
+  landmarks: NumenorMapLandmark[];
 }
 
 export const NUMENOR_MAP_PLATE: NumenorMapPlate = {
@@ -21,7 +31,15 @@ export const NUMENOR_MAP_PLATE: NumenorMapPlate = {
     { name: "Meneltarma", note: "Central Pillar of Heaven where the Three Prayers rose" },
     { name: "Armenelos", note: "The Golden City & Court of the White Tree Nimloth" },
     { name: "Andúnië", note: "Western haven of the Lords of Andúnië & the Faithful" },
-    { name: "Rómenna", note: "Great eastern shipyard facing Middle-earth" },
+    {
+      name: "Rómenna",
+      note: "Great eastern shipyard & East Bay facing Middle-earth",
+      illustrationId: "romenna-east-bay",
+      eyebrow: "East Bay of Númenor · Star-Isle",
+      title: "Rómenna & the East Bay of Númenor",
+      markerClass: "is-romenna",
+      markerLabel: "Rómenna · East Bay",
+    },
     { name: "Eldalondë", note: "Haven where Elven ships sailed from Tol Eressëa" },
   ],
 };

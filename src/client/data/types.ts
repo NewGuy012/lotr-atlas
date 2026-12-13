@@ -770,6 +770,7 @@ export type EasterEggId =
   | "potatoes"
   | "scaleBar"
   | "numenor"
+  | "romennaBay"
   | "prancingPony"
   | "beornTracks"
   | "stoneTrolls"

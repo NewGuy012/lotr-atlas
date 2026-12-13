@@ -91,6 +91,7 @@ import woodlandRealmImg from "../assets/illustrations/cities/woodland-realm.jpg"
 import akallabethDownfallImg from "../assets/illustrations/numenor/akallabeth-downfall.jpg";
 import armenelosMeneltarmaImg from "../assets/illustrations/numenor/armenelos-meneltarma.jpg";
 import nineShipsFaithfulImg from "../assets/illustrations/numenor/nine-ships-faithful.jpg";
+import romennaEastBayImg from "../assets/illustrations/numenor/romenna-east-bay.jpg";
 import shadowGreatArmamentImg from "../assets/illustrations/numenor/shadow-great-armament.jpg";
 import starIsleMapImg from "../assets/illustrations/numenor/star-isle-map.jpg";
 import umbarLandingImg from "../assets/illustrations/numenor/umbar-landing.jpg";
@@ -700,6 +701,12 @@ export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: starIsleMapImg,
     alt: "Hand-inked watercolor cartographic plate of the five-pointed Star-isle of Númenor in Belegaer, showing central Meneltarma, the walled eastern bay city, western port cliffs, compass rose, and ships sailing eastward",
     caption: "Elenna-nórë, the five-pointed Star-isle raised in the Sundering Seas between Middle-earth and Valinor.",
+    framing: "landscape",
+  },
+  "romenna-east-bay": {
+    src: romennaEastBayImg,
+    alt: "Panoramic ink-and-watercolor illustration of Rómenna and the East Bay of Númenor looking eastward at dawn, with curved white-stone breakwaters, twin beacon towers, timber drydocks, swan-prowed expedition ships, and mist-wreathed Meneltarma inland",
+    caption: "Rómenna on the East Bay of Númenor, great shipyard of the Guild of Venturers where royal fleets set sail for Middle-earth.",
     framing: "landscape",
   },
   "armenelos-meneltarma": {

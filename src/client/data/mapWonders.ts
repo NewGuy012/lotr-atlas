@@ -540,6 +540,14 @@ export const EASTER_EGG_SPECS: Record<EasterEggId, EasterEggSpec> = {
       "moon",
     ],
   },
+  romennaBay: {
+    durationMs: 3400,
+    toast: [
+      "Rómenna · East Bay of Númenor",
+      "From the great eastern shipyard of the Star-Isle, the tall ships of Westernesse sailed for Middle-earth.",
+      "moon",
+    ],
+  },
   prancingPony: {
     durationMs: 2600,
     toast: [

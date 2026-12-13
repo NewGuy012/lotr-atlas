@@ -21,6 +21,7 @@ import { ModalDialog } from "./ModalDialog.tsx";
 interface NumenorModalProps {
   open: boolean;
   activeTab: NumenorTabId;
+  initialPlateId?: string | null;
   onSelectTab: (tab: NumenorTabId) => void;
   onSelectEntity: (selection: NonNullable<Selection>) => void;
   onOpenTimeline: (eraId: TimelineEraId) => void;
@@ -33,9 +34,22 @@ interface LightboxPlateState {
   illustration: EntityIllustration;
 }
 
+function resolveLandmarkPlate(illustrationId?: string | null): LightboxPlateState | null {
+  if (!illustrationId) return null;
+  const landmark = NUMENOR_MAP_PLATE.landmarks.find((lm) => lm.illustrationId === illustrationId);
+  const illustration = getChronicleIllustration("numenor", illustrationId);
+  if (!landmark || !illustration) return null;
+  return {
+    eyebrow: landmark.eyebrow ?? "Star-Isle Landmark · Westernesse",
+    title: landmark.title ?? landmark.name,
+    illustration,
+  };
+}
+
 export function NumenorModal({
   open,
   activeTab,
+  initialPlateId = null,
   onSelectTab,
   onSelectEntity,
   onOpenTimeline,
@@ -43,11 +57,18 @@ export function NumenorModal({
 }: NumenorModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
-  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(null);
+  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(() =>
+    open ? resolveLandmarkPlate(initialPlateId) : null,
+  );
 
   useEffect(() => {
-    if (!open) setLightboxPlate(null);
-  }, [open]);
+    if (!open) {
+      setLightboxPlate(null);
+      return;
+    }
+    const preset = resolveLandmarkPlate(initialPlateId);
+    if (preset) setLightboxPlate(preset);
+  }, [open, initialPlateId]);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
@@ -244,28 +265,51 @@ export function NumenorModal({
               {mapPlate && (
                 <section className="numenor-map-feature" aria-label={NUMENOR_MAP_PLATE.title}>
                   <figure className={`folio-plate is-${mapPlate.framing} numenor-map-plate`}>
-                    <button
-                      type="button"
-                      className="folio-plate-trigger"
-                      onClick={() =>
-                        setLightboxPlate({
-                          eyebrow: "Cartographic Plate · Westernesse",
-                          title: NUMENOR_MAP_PLATE.title,
-                          illustration: mapPlate,
-                        })
-                      }
-                      aria-label={`Expand illustration: ${NUMENOR_MAP_PLATE.title}`}
-                    >
-                      <img
-                        src={mapPlate.src}
-                        alt={mapPlate.alt}
-                        className="folio-plate-img"
-                        decoding="async"
-                      />
-                      <span className="folio-plate-zoom-hint" aria-hidden="true">
-                        Inspect Map Plate
-                      </span>
-                    </button>
+                    <div className="numenor-map-stage">
+                      <button
+                        type="button"
+                        className="folio-plate-trigger"
+                        onClick={() =>
+                          setLightboxPlate({
+                            eyebrow: "Cartographic Plate · Westernesse",
+                            title: NUMENOR_MAP_PLATE.title,
+                            illustration: mapPlate,
+                          })
+                        }
+                        aria-label={`Expand illustration: ${NUMENOR_MAP_PLATE.title}`}
+                      >
+                        <img
+                          src={mapPlate.src}
+                          alt={mapPlate.alt}
+                          className="folio-plate-img"
+                          decoding="async"
+                        />
+                        <span className="folio-plate-zoom-hint" aria-hidden="true">
+                          Inspect Map Plate
+                        </span>
+                      </button>
+
+                      {NUMENOR_MAP_PLATE.landmarks.map((lm) => {
+                        if (!lm.markerClass || !lm.illustrationId) return null;
+                        const plate = resolveLandmarkPlate(lm.illustrationId);
+                        if (!plate) return null;
+                        return (
+                          <button
+                            key={lm.name}
+                            type="button"
+                            className={`numenor-star-marker ${lm.markerClass}`}
+                            onClick={() => setLightboxPlate(plate)}
+                            aria-label={`Inspect ${plate.title}`}
+                            title={plate.title}
+                          >
+                            <span className="numenor-star-marker-dot" aria-hidden="true" />
+                            <span className="numenor-star-marker-label">
+                              {lm.markerLabel ?? lm.name}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                     <figcaption className="folio-plate-caption">{mapPlate.caption}</figcaption>
                   </figure>
 
@@ -274,12 +318,34 @@ export function NumenorModal({
                     <h3 className="numenor-map-title">{NUMENOR_MAP_PLATE.title}</h3>
                     <p className="numenor-map-subtitle">{NUMENOR_MAP_PLATE.subtitle}</p>
                     <ul className="numenor-landmarks-list">
-                      {NUMENOR_MAP_PLATE.landmarks.map((lm) => (
-                        <li key={lm.name} className="numenor-landmark-item">
-                          <strong>{lm.name}</strong>
-                          <span>{lm.note}</span>
-                        </li>
-                      ))}
+                      {NUMENOR_MAP_PLATE.landmarks.map((lm) => {
+                        const plate = resolveLandmarkPlate(lm.illustrationId);
+                        return (
+                          <li
+                            key={lm.name}
+                            className={`numenor-landmark-item ${plate ? "has-plate" : ""}`.trim()}
+                          >
+                            {plate ? (
+                              <button
+                                type="button"
+                                className="numenor-landmark-btn"
+                                onClick={() => setLightboxPlate(plate)}
+                              >
+                                <span className="numenor-landmark-head">
+                                  <strong>{lm.name}</strong>
+                                  <span className="numenor-landmark-cta">Inspect East Bay →</span>
+                                </span>
+                                <span>{lm.note}</span>
+                              </button>
+                            ) : (
+                              <>
+                                <strong>{lm.name}</strong>
+                                <span>{lm.note}</span>
+                              </>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 </section>

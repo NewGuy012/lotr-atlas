@@ -1165,6 +1165,16 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
+    if (activeEggs.romennaBay) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.romennaBay.x,
+        y: EASTER_EGG_COORDS.romennaBay.y,
+        r: 14,
+        color: "#f2d282",
+        strokeWidth: 1.4,
+        scale: pinScale,
+      });
+    }
     if (activeEggs.stoneTrolls) {
       pulses.push({
         x: EASTER_EGG_COORDS.stoneTrolls.x,

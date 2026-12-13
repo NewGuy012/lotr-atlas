@@ -716,6 +716,23 @@ function drawEasterEggAmbient(
     );
   }
 
+  if (!scene.activeEggs.romennaBay && inView(EASTER_EGG_COORDS.romennaBay.x, EASTER_EGG_COORDS.romennaBay.y)) {
+    const rx = EASTER_EGG_COORDS.romennaBay.x;
+    const ry = EASTER_EGG_COORDS.romennaBay.y;
+    const w = wave01(nowSec, 4.9);
+    const moonBoost = scene.lens === "moon" ? 1.65 : 1;
+    drawEmberGlow(
+      ctx,
+      rx,
+      ry - 2.4 * ps,
+      6.5 * ps * (0.9 + 0.15 * w),
+      (0.16 + 0.18 * w) * moonBoost,
+      "rgba(255, 230, 153, 0.85)",
+      "rgba(226, 178, 84, 0.3)",
+      "rgba(180, 134, 48, 0)",
+    );
+  }
+
   if (!scene.activeEggs.prancingPony && inView(EASTER_EGG_COORDS.prancingPony.x, EASTER_EGG_COORDS.prancingPony.y)) {
     const w = wave01(nowSec, 3.6);
     drawEmberGlow(

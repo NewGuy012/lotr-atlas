@@ -30,7 +30,7 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 - 🧭 **Unified Era & Smaller Timelines** — Scrub 3 synchronized *Era Timelines* (*The Last Alliance*, *War of the Ring*, and *The King's Peace*) or follow 5 focused *Smaller Timelines* (*Bilbo & Thorin's Company*, *Frodo & Sam*, *The Three Hunters*, *Gandalf*, and *Merry & Pippin*) with distinct kindred markers across Middle-earth.
 - 📜 **Choose Your Path** — Play 5 branching Second & Third Age campaigns (*The Ring Goes South*, *The Three Hunters*, *There & Back Again*, *The Last Alliance*, and *Eye of Barad-dûr*) with 30 canon and alternate endings.
 - 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders & combos (`J`).
-- 🔮 **Lenses, Wonders, Dividers & Riddles** — Switch between *Moon-Letters*, *One Ring* Wraith-World, *Phial of Galadriel* starlight, and *Rings & Realm-Wards*; summon the *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, and *Great Eagles*; measure leagues with the *Brass Dividers*; solve 5 riddles & hidden doors; and trigger 31 interactive map easter eggs and 14 cross-feature combos.
+- 🔮 **Lenses, Wonders, Dividers & Riddles** — Switch between *Moon-Letters*, *One Ring* Wraith-World, *Phial of Galadriel* starlight, and *Rings & Realm-Wards*; summon the *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, and *Great Eagles*; measure leagues with the *Brass Dividers*; solve 5 riddles & hidden doors; and trigger 32 interactive map easter eggs and 14 cross-feature combos.
 
 ## Controls
 

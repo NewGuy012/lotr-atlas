@@ -386,7 +386,7 @@ export function MapEasterEggsLayer({
         className={`easter-egg-btn sunken-numenor ${activeEggs.numenor ? "is-rising" : ""} ${isMoon ? "is-moon-bright" : ""}`}
         {...triggerProps("Gaze into Belegaer for the sunken Star-isle of Númenor", () => onTriggerEgg("numenor"))}
       >
-        <circle r="11" fill="transparent" />
+        <circle r="9.5" fill="transparent" />
         <polygon
           points="0,-7 1.8,-2.1 7,-2.1 2.8,1.2 4.4,6.4 0,3.2 -4.4,6.4 -2.8,1.2 -7,-2.1 -1.8,-2.1"
           fill="#7fb6c4"
@@ -402,6 +402,44 @@ export function MapEasterEggsLayer({
           <g pointerEvents="none">
             <circle r="12" fill="none" stroke="#c8ecff" strokeWidth="1.3" className="numenor-wave" />
           </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.romennaBay.x} ${EASTER_EGG_COORDS.romennaBay.y}) scale(${pinScale})`}
+        className={`easter-egg-btn sunken-romenna ${activeEggs.romennaBay ? "is-beacon-lit" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Inspect Rómenna & the East Bay of Númenor (off-map, on the Star-Isle)", () =>
+          onTriggerEgg("romennaBay"),
+        )}
+      >
+        <circle r="8" fill="transparent" />
+        <path
+          d="M-3.4 2.6 C-1.4 4.1, 1.4 4.1, 3.4 2.6"
+          fill="none"
+          stroke="#e8c87a"
+          strokeOpacity={isMoon || activeEggs.romennaBay ? 0.95 : 0.62}
+          strokeWidth="1.05"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-0.4 1.6 L-0.4 -4.4 L3.4 -1.1 Z"
+          fill="#9cd8eb"
+          fillOpacity={isMoon || activeEggs.romennaBay ? 0.72 : 0.42}
+          stroke="#eaf8ff"
+          strokeOpacity={isMoon || activeEggs.romennaBay ? 0.96 : 0.62}
+          strokeWidth="0.7"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="-0.4"
+          cy="-4.8"
+          r={activeEggs.romennaBay ? 1.5 : 1.05}
+          fill="#ffe699"
+          fillOpacity={isMoon || activeEggs.romennaBay ? 0.98 : 0.72}
+          pointerEvents="none"
+        />
+        {activeEggs.romennaBay && (
+          <circle r="9.5" fill="none" stroke="#f2d282" strokeWidth="1.15" className="numenor-wave" pointerEvents="none" />
         )}
       </g>
 

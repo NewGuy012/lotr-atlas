@@ -702,6 +702,7 @@ export const EASTER_EGG_COORDS = {
   weathertopCampfire: { x: 582, y: 344 },
   ithilienStew: { x: 1072, y: 768 },
   sunkenNumenor: { x: 174, y: 706 },
+  romennaBay: { x: 198, y: 705 },
   prancingPony: { x: 534, y: 356 },
   beornTracks: { x: 892, y: 274 },
   stoneTrolls: { x: 656, y: 318 },
