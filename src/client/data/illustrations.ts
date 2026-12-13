@@ -717,8 +717,8 @@ export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
   "umbar-landing": {
     src: umbarLandingImg,
-    alt: "Panoramic watercolor illustration of Ar-Pharazôn's golden-age Númenórean armada filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in crimson-and-gold cloaks march ashore and distant enemy scouts scatter",
-    caption: "At Umbar in S.A. 3261, Ar-Pharazôn's golden armada and steel-bow legions shone so brightly that Sauron's hosts fled without battle.",
+    alt: "Panoramic watercolor illustration of Ar-Pharazôn's Númenórean armada of white-and-cobalt star-sailed warships filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in silver scale armor, winged sea-helms, and sea-blue cloaks march ashore and distant enemy scouts scatter",
+    caption: "At Umbar in S.A. 3261, Ar-Pharazôn's armada and silver-armored legions shone so brightly that Sauron's hosts fled without battle.",
     framing: "landscape",
   },
   "shadow-great-armament": {

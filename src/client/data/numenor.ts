@@ -66,7 +66,7 @@ export const NUMENOR_CHAPTERS: NumenorChapter[] = [
     title: "Height of Westernesse & Landing at Umbar",
     subtitle: "Tar-Minastir on the Gwathló & Ar-Pharazôn's Armada at Umbar",
     summary:
-      "At their uncorrupted zenith, Númenor's mariners raised Lond Daer, Pelargir, and Umbar, and Tar-Minastir's fleet under Admiral Ciryatur crushed Sauron at the Battle of the Gwathló (S.A. 1700). Later, in S.A. 3261, Ar-Pharazôn the Golden landed at Umbar with a host so vast—crimson-and-gold sails choking the bay and steel-bow legions marching behind brass horns—that Sauron's armies fled without striking a blow.",
+      "At their uncorrupted zenith, Númenor's mariners raised Lond Daer, Pelargir, and Umbar, and Tar-Minastir's fleet under Admiral Ciryatur crushed Sauron at the Battle of the Gwathló (S.A. 1700). Later, in S.A. 3261, Ar-Pharazôn the Golden landed at Umbar with a host so vast—sea-blue and white star-sails choking the bay and steel-bow legions in silver scale armor marching behind brass horns—that Sauron's armies fled without striking a blow.",
     bridgeNote:
       "Númenor's harbors seeded Gondor's stonecraft and sea-lore, yet bringing Sauron back captive from Umbar planted the ruin of the Star-Isle.",
     illustrationId: "umbar-landing",
