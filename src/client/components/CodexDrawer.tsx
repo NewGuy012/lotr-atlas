@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
-import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
+import type { CodexTab, Faction, NumenorTabId, Selection, TimelineEraId } from "../data/types.ts";
 import { searchCodexEntries } from "../lib/codexSearch.ts";
 import { type SearchMemeMatch, matchSearchMeme } from "../lib/mapCombos.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
@@ -51,6 +51,7 @@ interface CodexDrawerProps {
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
+  onOpenNumenor?: (tab?: NumenorTabId) => void;
   onReplaySearchMeme?: (meme: SearchMemeMatch) => void;
   onClose: () => void;
 }
@@ -103,6 +104,7 @@ export function CodexDrawer({
   onFactionFilterChange,
   onSelect,
   onOpenTimeline,
+  onOpenNumenor,
   onReplaySearchMeme,
   onClose,
 }: CodexDrawerProps) {
@@ -219,16 +221,26 @@ export function CodexDrawer({
       icon: <AgesHourglassIcon size={15} />,
       bestScore: searchResults.ages.bestScore,
       cards: filteredAges.map(({ item: age }) => {
-        const active = activeTimelineEra === age.timelineEraId;
+        const active = Boolean(age.timelineEraId && activeTimelineEra === age.timelineEraId);
         return {
           key: `age-${age.id}`,
           active,
           crest: <AgesHourglassIcon size={18} />,
           title: age.title,
           meta: `${age.eraSpan} · ${age.subtitle}`,
-          badge: { label: active ? "Active" : "Timeline", gold: true },
-          onClick: () =>
-            onOpenTimeline ? onOpenTimeline(age.timelineEraId) : onSelectTab("ages"),
+          badge: {
+            label: active ? "Active" : age.opensNumenorTab ? "Chronicle" : "Timeline",
+            gold: true,
+          },
+          onClick: () => {
+            if (age.opensNumenorTab && onOpenNumenor) {
+              onOpenNumenor(age.opensNumenorTab);
+            } else if (age.timelineEraId && onOpenTimeline) {
+              onOpenTimeline(age.timelineEraId);
+            } else {
+              onSelectTab("ages");
+            }
+          },
         };
       }),
     },
@@ -377,7 +389,7 @@ export function CodexDrawer({
         ) : activeTab === "ages" ? (
           filteredAges.map(({ item: age }) => {
             const plate = getChronicleIllustration(age.illustrationKind, age.illustrationId);
-            const eraActive = activeTimelineEra === age.timelineEraId;
+            const eraActive = Boolean(age.timelineEraId && activeTimelineEra === age.timelineEraId);
             return (
               <article key={age.id} className={`age-chronicle-card is-${age.id}`}>
                 {plate && (
@@ -423,13 +435,34 @@ export function CodexDrawer({
                   )}
 
                   <div className="age-card-actions">
-                    <button
-                      type="button"
-                      className={eraActive ? "btn-secondary" : "btn-primary"}
-                      onClick={() => onOpenTimeline?.(age.timelineEraId)}
-                    >
-                      {eraActive ? "Replay Timeline" : age.actionLabel}
-                    </button>
+                    {age.opensNumenorTab ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => onOpenNumenor?.(age.opensNumenorTab)}
+                        >
+                          {age.actionLabel}
+                        </button>
+                        {age.secondaryActionLabel && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => onOpenNumenor?.("lineage")}
+                          >
+                            {age.secondaryActionLabel}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className={eraActive ? "btn-secondary" : "btn-primary"}
+                        onClick={() => age.timelineEraId && onOpenTimeline?.(age.timelineEraId)}
+                      >
+                        {eraActive ? "Replay Timeline" : age.actionLabel}
+                      </button>
+                    )}
                   </div>
 
                   <div className="crosslink-row">

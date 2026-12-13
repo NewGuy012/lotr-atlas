@@ -2,6 +2,43 @@ import type { AgeChronicle } from "./types.ts";
 
 export const AGES_CHRONICLE: AgeChronicle[] = [
   {
+    id: "numenor",
+    eraSpan: "S.A. 32 – 3319",
+    title: "Rise & Downfall of Númenor · Westernesse",
+    subtitle: "From Elros Tar-Minyatur to the Nine Ships & the Lineage of Kings",
+    roleLabel: "Ancient Prologue",
+    summary:
+      "Raised out of Belegaer for the Edain after the First Age, the five-pointed Star-isle of Númenor flourished beneath Elros—twin brother of Elrond—and the White Tree Nimloth. Over three millennia pride and fear of death split the King's Men from the Faithful, until Sauron deceived Ar-Pharazôn into sailing against Aman, bringing the Akallabêth that drowned Westernesse beneath the Sundering Seas.",
+    transitionNote:
+      "Elendil and his sons Isildur and Anárion escaped eastward on nine ships bearing the seven Palantíri, the Ring of Barahir, and Nimloth's sapling—founding Arnor and Gondor and establishing the royal bloodline that endured thirty-nine generations to Aragorn II Elessar.",
+    opensNumenorTab: "history",
+    actionLabel: "Read Númenor Chronicle",
+    secondaryActionLabel: "Lineage of Kings",
+    searchKeywords: [
+      "numenor",
+      "westernesse",
+      "akallabeth",
+      "elenna",
+      "meneltarma",
+      "armenelos",
+      "andunie",
+      "elros",
+      "tar-minyatur",
+      "ar-pharazon",
+      "faithful",
+      "nine ships",
+      "arvedui",
+      "valandil",
+      "earnur",
+      "stewards",
+      "lineage of kings",
+      "dunedain",
+    ],
+    highlightLocationIds: ["minas-tirith", "osgiliath", "weathertop", "argonath"],
+    illustrationKind: "numenor",
+    illustrationId: "armenelos-meneltarma",
+  },
+  {
     id: "second-age",
     eraSpan: "S.A. 1600 – 3441",
     title: "End of the Second Age · The Last Alliance",

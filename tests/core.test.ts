@@ -87,6 +87,13 @@ import {
   LOCATIONS,
   parseHashSelection,
 } from "../src/client/data/lore.ts";
+import {
+  NUMENOREAN_HEIRLOOMS,
+  NUMENOR_CHAPTERS,
+  NUMENOR_MAP_PLATE,
+  ROYAL_LINEAGE,
+  getNumenorDetailLink,
+} from "../src/client/data/numenor.ts";
 import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data/palantiri.ts";
 import {
   ALL_QUEST_ENDINGS,
@@ -252,11 +259,44 @@ describe("Third Age lore integrity", () => {
       for (const bid of char.battleIds) expect(BATTLE_BY_ID.has(bid)).toBe(true);
       if (char.timelineId) expect(TIMELINE_ERA_BY_ID.has(char.timelineId)).toBe(true);
     }
-    expect(AGES_CHRONICLE.length).toBe(3);
+    expect(AGES_CHRONICLE.length).toBe(4);
     for (const age of AGES_CHRONICLE) {
       for (const lid of age.highlightLocationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
       expect(getChronicleIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
     }
+
+    expect(getChronicleIllustration("numenor", NUMENOR_MAP_PLATE.illustrationId)).toBeDefined();
+    expect(NUMENOR_CHAPTERS.length).toBe(4);
+    for (const ch of NUMENOR_CHAPTERS) {
+      expect(getChronicleIllustration("numenor", ch.illustrationId)).toBeDefined();
+    }
+    expect(NUMENOREAN_HEIRLOOMS.length).toBe(5);
+    for (const heirloom of NUMENOREAN_HEIRLOOMS) {
+      if (heirloom.link) {
+        expect(
+          heirloom.link.kind === "location"
+            ? LOCATION_BY_ID.has(heirloom.link.id)
+            : CHARACTER_BY_ID.has(heirloom.link.id),
+        ).toBe(true);
+      }
+    }
+    expect(ROYAL_LINEAGE.length).toBe(13);
+    for (const node of ROYAL_LINEAGE) {
+      if (node.illustrationKind && node.illustrationId) {
+        expect(getChronicleIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+      }
+      for (const link of node.links) {
+        expect(
+          link.selection.kind === "location"
+            ? LOCATION_BY_ID.has(link.selection.id)
+            : CHARACTER_BY_ID.has(link.selection.id),
+        ).toBe(true);
+      }
+    }
+    expect(getNumenorDetailLink({ kind: "character", id: "aragorn" })?.tab).toBe("lineage");
+    expect(getNumenorDetailLink({ kind: "location", id: "minas-tirith" })?.tab).toBe("history");
+    expect(getNumenorDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
+    expect(getNumenorDetailLink(null)).toBeNull();
   });
 
   test("cartography, topography, easter eggs, and illustrations stay bounded and valid", () => {
@@ -674,7 +714,14 @@ describe("UI render integrity", () => {
       createElement(CodexDrawer, { ...codexBase, activeTab: "timelines", activeTimelineEra: "bilbo-thorin" }),
       "Era &amp; Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company — There and Back Again", "Active", "Smaller",
     );
-    expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "ages" }), "Second to Fourth Age", "Open Last Alliance Timeline", "Open King&#x27;s Peace Timeline");
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenNumenor: noop }),
+      "Second to Fourth Age",
+      "Read Númenor Chronicle",
+      "Lineage of Kings",
+      "Open Last Alliance Timeline",
+      "Open King&#x27;s Peace Timeline",
+    );
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Istari" }), "Matches in other chapters:", "Characters (3)");
@@ -730,6 +777,9 @@ describe("UI render integrity", () => {
     }
     expect(searchCodexEntries("woodland realm").locations.entries[0]?.item.id).toBe("woodland-realm");
     expect(searchCodexEntries("cirith ungol").locations.entries[0]?.item.id).toBe("cirith-ungol");
+    for (const numenorQuery of ["numenor", "akallabeth", "elros", "arvedui"]) {
+      expect(searchCodexEntries(numenorQuery).ages.entries[0]?.item.id).toBe("numenor");
+    }
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onOpenTimeline: noop, onClose: noop };
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: null, ...detailBase }))).toBe("");

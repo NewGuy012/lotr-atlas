@@ -182,6 +182,7 @@ const INDEXED_AGES = buildSearchIndex(
     age.roleLabel,
     age.summary,
     age.transitionNote,
+    ...(age.searchKeywords ?? []),
     ...(age.parties?.flatMap((p) => [p.realm, p.leaders, p.role]) ?? []),
   ],
 );
