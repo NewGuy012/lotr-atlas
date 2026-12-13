@@ -13,13 +13,13 @@ import type {
   QuestStats,
 } from "./types.ts";
 
-export const QUEST_START_NODE_ID = "council-rivendell";
+const QUEST_START_NODE_ID = "council-rivendell";
 const HOBBIT_QUEST_START_NODE_ID = "hobbit-bag-end";
 const THREE_HUNTERS_START_NODE_ID = "hunters-amon-hen";
 const LAST_ALLIANCE_START_NODE_ID = "alliance-grey-havens";
 const EYE_OF_BARAD_DUR_START_NODE_ID = "shadow-minas-morgul";
 
-export const INITIAL_QUEST_STATS: QuestStats = {
+const INITIAL_QUEST_STATS: QuestStats = {
   hope: 65,
   stealth: 60,
   shadow: 15,

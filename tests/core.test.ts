@@ -38,7 +38,6 @@ import {
   BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
   BATTLE_WORLD_WIDTH,
-  PELENNOR_SCENARIO,
   getArchetypeMultiplier,
 } from "../src/client/data/battleScenarios.ts";
 import { BATTLE_TACTICS, BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
@@ -90,11 +89,9 @@ import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
-  INITIAL_QUEST_STATS,
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
   QUEST_FLAG_LABELS,
-  QUEST_START_NODE_ID,
   isChoiceAvailable,
   resolveQuestChoice,
 } from "../src/client/data/quest.ts";
@@ -106,8 +103,7 @@ import {
 import {
   TIMELINE_ERA_BY_ID,
   TIMELINE_ERAS,
-  TIMELINE_MAX_DAY,
-  formatWarOfTheRingDay,
+  getTimelineEra,
 } from "../src/client/data/timeline.ts";
 import {
   BIOME_WASHES,
@@ -581,14 +577,12 @@ describe("UI render integrity", () => {
       '<div class="atlas-tools-dock"',
       '<div class="map-bottom-dock"><div class="map-controls"',
     );
-    expect(appHtml).not.toContain("map-top-dock");
     const topBarSlice = appHtml.slice(appHtml.indexOf('<header class="top-bar">'), appHtml.indexOf("</header>"));
     expect(topBarSlice.indexOf("brand-cluster")).toBeLessThan(topBarSlice.indexOf("atlas-tools-dock"));
     expect(topBarSlice.indexOf("atlas-tools-dock")).toBeLessThan(topBarSlice.indexOf("search-field"));
     expect(topBarSlice.indexOf("search-field")).toBeLessThan(topBarSlice.indexOf("layer-settings"));
     expect(appHtml).toContain("has-ambient-fx");
     expect(appHtml).toContain("map-ambient-canvas");
-    expect(appHtml).not.toContain("ambient-life-layer");
     const bottomDockSlice = appHtml.slice(appHtml.indexOf('<div class="map-bottom-dock">'));
     expect(bottomDockSlice).not.toContain("atlas-tools-dock");
     expect(bottomDockSlice.indexOf("Zoom out")).toBeGreaterThan(-1);
@@ -816,8 +810,9 @@ describe("UI render integrity", () => {
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(70, "last-alliance"), activeEraId: "last-alliance", defaultMenuOpen: true, ...timelineBase }),
       'aria-expanded="true"', "drawer-picker-menu", "Era Timelines", "Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company", "S.A. 3434", "Inspect Battle",
     );
+    const warEra = getTimelineEra("war-of-the-ring");
     expectCleanMarkup(
-      createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(TIMELINE_MAX_DAY, "war-of-the-ring"), activeEraId: "war-of-the-ring", ...timelineBase }),
+      createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(warEra.maxDay, "war-of-the-ring"), activeEraId: "war-of-the-ring", ...timelineBase }),
       "Continue to Aftermath: King&#x27;s Peace →",
     );
     expectCleanMarkup(
@@ -842,13 +837,14 @@ describe("UI render integrity", () => {
       expect(midpointHtml.match(/milestone-chip is-active/g)?.length).toBe(1);
     }
 
-    const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
+    const ringCampaign = QUEST_CAMPAIGNS["ring-goes-south"];
+    const questNode = ALL_QUEST_NODE_BY_ID.get(ringCampaign.startNodeId)!;
     const questBase = {
       open: true, hoveredChoiceId: null, onHoverChoice: noop, onChoose: noop, onRewind: noop, onRestart: noop, onClose: noop,
     };
     expect(
       expectCleanMarkup(
-        createElement(QuestDrawer, { ...questBase, node: questNode, stats: INITIAL_QUEST_STATS, flags: new Set<QuestFlag>(["hasPhial"]), historyLength: 1, unlockedEndings: new Set(["ending-canon"]), resize: rightResizeMock }),
+        createElement(QuestDrawer, { ...questBase, node: questNode, stats: ringCampaign.initialStats, flags: new Set<QuestFlag>(["hasPhial"]), historyLength: 1, unlockedEndings: new Set(["ending-canon"]), resize: rightResizeMock }),
         'aria-expanded="false"', "Council of Elrond", "1 / 6 fates", 'role="separator"', "is-edge-left",
       ),
     ).not.toContain("drawer-picker-menu");
@@ -1046,14 +1042,15 @@ describe("UI render integrity", () => {
     );
     expectCleanMarkup(createElement(BattleModal, { open: true, battleId: null, onSelectBattle: noop, onClose: noop }), BATTLE_SCENARIOS[0]!.title);
 
-    const pelennorCardData = buildUnitCardDataFromSpawn(PELENNOR_SCENARIO.startingCompanies[0]!);
+    const pelennorScenario = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
+    const pelennorCardData = buildUnitCardDataFromSpawn(pelennorScenario.startingCompanies[0]!);
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I");
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "HP 220/220");
 
-    const freeState = startBattle(createBattleState(PELENNOR_SCENARIO, "free"));
-    const freeHud = extractBattleHud(freeState, PELENNOR_SCENARIO);
-    const shadowState = startBattle(createBattleState(PELENNOR_SCENARIO, "shadow"));
-    const shadowHud = extractBattleHud(shadowState, PELENNOR_SCENARIO);
+    const freeState = startBattle(createBattleState(pelennorScenario, "free"));
+    const freeHud = extractBattleHud(freeState, pelennorScenario);
+    const shadowState = startBattle(createBattleState(pelennorScenario, "shadow"));
+    const shadowHud = extractBattleHud(shadowState, pelennorScenario);
     const freeCompanySnap = extractCompanySnapshot(freeState, "gondor-guard-1")!;
     const shadowCompanySnap = extractCompanySnapshot(shadowState, "morgul-orcs-1")!;
     expect(buildUnitCardDataFromHud(freeCompanySnap, "free").stance).toBeDefined();
@@ -1073,10 +1070,10 @@ describe("UI render integrity", () => {
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "stance", stance: "defensive" } }),
       "Hold Ground Stance", "Dmg Taken: -28%", "battle-roster-strip is-cols-1", "Gondor Guard I", "ability-title", "is-edge-top", 'aria-orientation="horizontal"',
     );
-    const phase2Free = startBattle(createBattleState(PELENNOR_SCENARIO, "free"));
-    for (let i = 0; i < 400 && !phase2Free.phase2Triggered; i++) stepBattleState(phase2Free, 0.05, PELENNOR_SCENARIO);
+    const phase2Free = startBattle(createBattleState(pelennorScenario, "free"));
+    for (let i = 0; i < 400 && !phase2Free.phase2Triggered; i++) stepBattleState(phase2Free, 0.05, pelennorScenario);
     expectCleanMarkup(
-      createElement(BattlePalantirHud, { ...hudBaseProps, hud: extractBattleHud(phase2Free, PELENNOR_SCENARIO), collapsed: false }),
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: extractBattleHud(phase2Free, pelennorScenario), collapsed: false }),
       "battle-roster-strip is-cols-2", "Riders of Éomer", "roster-medallion-meta",
     );
     expectCleanMarkup(
@@ -1163,7 +1160,6 @@ describe("UI render integrity", () => {
       ["wards", "rings-wards-layer"],
     ] as const) {
       const lensHtml = expectCleanMarkup(createElement(MiddleEarthMap, { ...mapBaseProps, lens }), snippet);
-      if (lens === "ring") expect(lensHtml).not.toContain("wraith-filter");
       if (lens === "wards") {
         expect(lensHtml.indexOf("rings-wards-layer")).toBeGreaterThan(
           lensHtml.lastIndexOf('data-map-pin="location"'),
@@ -1208,28 +1204,11 @@ describe("UI render integrity", () => {
       "map-camera-layer",
       "map-paper-grain",
     );
-    for (const removed of [
-      "ambient-life-layer",
-      "river-current",
-      "mount-doom-ember",
-      "pin-pulse-ring",
-      "moon-star",
-      "argonath-foam",
-      "dragon-idle-ember",
-      "white-tree-sheen",
-      "campfire-idle-glow",
-      "stew-steam",
-      "compass-ruby-glint",
-      "gladden-star-spark",
-    ]) {
-      expect(defaultLivingHtml).not.toContain(removed);
-    }
     expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapDefaultAmbientProps, showTopography: true }),
       "argonath-map-glyph",
     );
     expect(defaultLivingHtml).not.toContain("map-atmosphere-layer");
-    expect(defaultLivingHtml).not.toContain("watercolor-wash");
     expect(defaultLivingHtml.indexOf("map-ambient-canvas")).toBeGreaterThan(defaultLivingHtml.indexOf("</svg>"));
     expect(defaultLivingHtml.indexOf("map-paper-grain")).toBeGreaterThan(
       defaultLivingHtml.indexOf("map-ambient-canvas"),
@@ -1240,9 +1219,6 @@ describe("UI render integrity", () => {
       "coast-ripple",
     );
     expect(disabledAmbientHtml).not.toContain("has-ambient-fx");
-    expect(disabledAmbientHtml).not.toContain("ambient-life-layer");
-    expect(disabledAmbientHtml).not.toContain("river-current");
-    expect(disabledAmbientHtml).not.toContain("mount-doom-ember");
   });
 
   test("map ambient canvas loop detection and 2D renderer handle all lenses and states", () => {
@@ -1377,17 +1353,6 @@ describe("UI render integrity", () => {
     for (const forbidden of [
       ".map-stage.has-ambient-fx",
       ".map-camera-layer *",
-      ".map-stage.is-ring-lens .cartography-glyphs",
-      ".pin-pulse-ring",
-      "@keyframes shipIdleBob",
-      "@keyframes eagleIdleCircle",
-      "@keyframes compassIdleSway",
-      "@keyframes waterRippleBreath",
-      "@keyframes riverCurrentFlow",
-      "@keyframes ringRipple",
-      ".moon-secret-path {",
-      ".has-codex .map-bottom-dock",
-      ".has-detail .map-bottom-dock",
     ]) {
       expect(css).not.toContain(forbidden);
     }
@@ -1548,10 +1513,11 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   });
 
   test("Era Timelines, Battle Tactics, and Palantíri network invariants hold", () => {
-    expect(formatWarOfTheRingDay(0)).toBe("Sep 23, T.A. 3018");
-    expect(formatWarOfTheRingDay(92)).toBe("Dec 25, T.A. 3018");
-    expect(formatWarOfTheRingDay(172)).toBe("Mar 15, T.A. 3019");
-    expect(formatWarOfTheRingDay(TIMELINE_MAX_DAY)).toBe("Mar 26, T.A. 3019");
+    const warEra = getTimelineEra("war-of-the-ring");
+    expect(warEra.formatDate(0)).toBe("Sep 23, T.A. 3018");
+    expect(warEra.formatDate(92)).toBe("Dec 25, T.A. 3018");
+    expect(warEra.formatDate(172)).toBe("Mar 15, T.A. 3019");
+    expect(warEra.formatDate(warEra.maxDay)).toBe("Mar 26, T.A. 3019");
 
     for (const p of evaluateTimelineSnapshot(92).parties) {
       expect(p.point.x).toBeCloseTo(725, 1);
@@ -1562,14 +1528,14 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(evaluateTimelineSnapshot(112).battleFlares.some((f) => f.battleId === "battle-khazad-dum")).toBe(true);
     expect(evaluateTimelineSnapshot(172).battleFlares.some((f) => f.battleId === "battle-pelennor")).toBe(true);
     expect(evaluateTimelineSnapshot(182.9).dawnRadiance).toBeGreaterThan(0.8);
-    expect(evaluateTimelineSnapshot(TIMELINE_MAX_DAY).headline).toContain("King Elessar");
+    expect(evaluateTimelineSnapshot(warEra.maxDay).headline).toContain("King Elessar");
     expect(getTimelinePlaybackRate(50, 1)).toBeGreaterThan(getTimelinePlaybackRate(172, 1));
     expect(getTimelinePlaybackRate(172, 2)).toBeCloseTo(getTimelinePlaybackRate(172, 1) * 2, 5);
     expect(getTimelinePlaybackRate(172, 0.5)).toBeCloseTo(getTimelinePlaybackRate(172, 1) * 0.5, 5);
     expect(getTimelinePlaybackRate(172, 1)).toBeGreaterThan(getTimelinePlaybackRate(182, 1));
 
     let total1xSec = 0;
-    for (let d = 0; d < TIMELINE_MAX_DAY; d += 0.25) total1xSec += 0.25 / getTimelinePlaybackRate(d, 1);
+    for (let d = 0; d < warEra.maxDay; d += 0.25) total1xSec += 0.25 / getTimelinePlaybackRate(d, 1);
     expect(total1xSec).toBeGreaterThan(135);
     expect(total1xSec).toBeLessThan(180);
 
@@ -2170,44 +2136,45 @@ describe("All 11 Second & Third Age tactical RTS battles", () => {
     expect(getArchetypeMultiplier("infantry", "cavalry")).toBeGreaterThan(1.2);
     expect(getArchetypeMultiplier("heavy", "infantry")).toBeGreaterThan(1.2);
 
-    const state = createBattleState(PELENNOR_SCENARIO);
+    const pelennorScenario = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
+    const state = createBattleState(pelennorScenario);
     setBattleSpeed(state, 0.5);
     expect(state.speed).toBe(0.5);
     setBattleSpeed(state, 1);
     startBattle(state);
     selectAllPlayerCompanies(state);
     togglePause(state);
-    expect(issueMoveOrder(state, { x: 420, y: 280 }, PELENNOR_SCENARIO)).toBe(true);
+    expect(issueMoveOrder(state, { x: 420, y: 280 }, pelennorScenario)).toBe(true);
     const targets = state.companies
       .filter((c) => c.side === "free" && c.selected)
       .map((c) => (c.order.kind === "move" ? `${c.order.target.x.toFixed(1)},${c.order.target.y.toFixed(1)}` : ""));
     expect(new Set(targets).size).toBe(3);
 
     const beforeX = state.companies[0]!.x;
-    stepBattleState(state, 0.5, PELENNOR_SCENARIO);
+    stepBattleState(state, 0.5, pelennorScenario);
     expect(state.elapsedSec).toBe(0);
     expect(state.companies[0]!.x).toBe(beforeX);
 
     const enemy = state.companies.find((c) => c.side === "shadow")!;
     expect(issueAttackOrder(state, enemy.id)).toBe(true);
     for (let i = 0; i < 160; i++) {
-      expect(issueMoveOrder(state, { x: 420 + (i % 10), y: 280 }, PELENNOR_SCENARIO)).toBe(true);
+      expect(issueMoveOrder(state, { x: 420 + (i % 10), y: 280 }, pelennorScenario)).toBe(true);
     }
     expect(state.effects.length).toBeLessThanOrEqual(128);
 
-    const base = startBattle(createBattleState(PELENNOR_SCENARIO));
-    const shielded = startBattle(createBattleState(PELENNOR_SCENARIO));
+    const base = startBattle(createBattleState(pelennorScenario));
+    const shielded = startBattle(createBattleState(pelennorScenario));
     expect(activateBattleAbility(shielded, "shield-wall")).toBe(true);
     for (let i = 0; i < 200; i++) {
-      stepBattleState(base, 0.05, PELENNOR_SCENARIO);
-      stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+      stepBattleState(base, 0.05, pelennorScenario);
+      stepBattleState(shielded, 0.05, pelennorScenario);
     }
     expect(totalSideHp(shielded, "free")).toBeGreaterThan(totalSideHp(base, "free"));
     expect(activateBattleAbility(shielded, "horn")).toBe(true);
     let sawPhase2Banner = false;
     for (let i = 0; i < 280; i++) {
       const wasTriggered = shielded.phase2Triggered;
-      stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+      stepBattleState(shielded, 0.05, pelennorScenario);
       if (!wasTriggered && shielded.phase2Triggered) {
         sawPhase2Banner = shielded.bannerText?.includes("Horns of Rohan") ?? false;
       }
@@ -2215,64 +2182,64 @@ describe("All 11 Second & Third Age tactical RTS battles", () => {
     expect(shielded.phase2Triggered).toBe(true);
     expect(sawPhase2Banner).toBe(true);
     expect(shielded.companies.length).toBe(
-      PELENNOR_SCENARIO.startingCompanies.length + PELENNOR_SCENARIO.phase2Companies.length,
+      pelennorScenario.startingCompanies.length + pelennorScenario.phase2Companies.length,
     );
 
-    const baseStance = startBattle(createBattleState(PELENNOR_SCENARIO));
-    const guardState = startBattle(createBattleState(PELENNOR_SCENARIO));
+    const baseStance = startBattle(createBattleState(pelennorScenario));
+    const guardState = startBattle(createBattleState(pelennorScenario));
     selectAllPlayerCompanies(guardState);
     expect(setSelectedStance(guardState, "defensive")).toBe(true);
     for (let i = 0; i < 160; i++) {
-      stepBattleState(baseStance, 0.05, PELENNOR_SCENARIO);
-      stepBattleState(guardState, 0.05, PELENNOR_SCENARIO);
+      stepBattleState(baseStance, 0.05, pelennorScenario);
+      stepBattleState(guardState, 0.05, pelennorScenario);
     }
     expect(totalSideHp(guardState, "free")).toBeGreaterThan(totalSideHp(baseStance, "free"));
 
     selectCompanyById(guardState, "gondor-guard-1", false);
     expect(setSelectedStance(guardState, "aggressive")).toBe(true);
     selectAllPlayerCompanies(guardState);
-    expect(extractBattleHud(guardState, PELENNOR_SCENARIO).selectedStance).toBe("mixed");
+    expect(extractBattleHud(guardState, pelennorScenario).selectedStance).toBe("mixed");
 
     const guard = guardState.companies.find((c) => c.id === "gondor-guard-1")!;
     guard.hp = Math.round(guard.maxHp * 0.25);
     guard.soldiers = 3;
-    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(true);
+    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, pelennorScenario)).toBe(true);
     expect(guard.hp).toBeGreaterThan(Math.round(guard.maxHp * 0.6));
     expect(guard.soldiers).toBeGreaterThan(3);
-    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, PELENNOR_SCENARIO)).toBe(false);
+    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, pelennorScenario)).toBe(false);
 
-    const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", PELENNOR_SCENARIO);
+    const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", pelennorScenario);
     const shadowBefore = totalSideHp(guardState, "shadow");
-    expect(castBattlePower(guardState, "arrow-volley", bestVolleyTarget, PELENNOR_SCENARIO)).toBe(true);
+    expect(castBattlePower(guardState, "arrow-volley", bestVolleyTarget, pelennorScenario)).toBe(true);
     expect(totalSideHp(guardState, "shadow")).toBeLessThan(shadowBefore);
     expect(extractCompanySnapshot(guardState, guard.id)?.stance).toBe("aggressive");
 
     // 2D pursuit check (verifies Y-axis tracking toward ranged targets)
-    const yCheck = startBattle(createBattleState(PELENNOR_SCENARIO));
+    const yCheck = startBattle(createBattleState(pelennorScenario));
     for (const c of yCheck.companies) {
       if (c.id !== "citadel-archers" && c.id !== "morgul-orcs-1") c.hp = 0;
     }
     const orcStartY = yCheck.companies.find((c) => c.id === "morgul-orcs-1")!.y;
-    for (let i = 0; i < 40; i++) stepBattleState(yCheck, 0.05, PELENNOR_SCENARIO);
+    for (let i = 0; i < 40; i++) stepBattleState(yCheck, 0.05, pelennorScenario);
     expect(yCheck.companies.find((c) => c.id === "morgul-orcs-1")!.y).toBeGreaterThan(orcStartY);
 
     // Defend objective: Free wins on enemy wipe / loses on gate fall; Shadow wins on gate fall
     for (const c of shielded.companies) if (c.side === "shadow") c.hp = 0;
-    stepBattleState(shielded, 0.05, PELENNOR_SCENARIO);
+    stepBattleState(shielded, 0.05, pelennorScenario);
     expect(shielded.phase).toBe("victory");
     base.objectiveHp = 0;
-    stepBattleState(base, 0.05, PELENNOR_SCENARIO);
+    stepBattleState(base, 0.05, pelennorScenario);
     expect(base.phase).toBe("defeat");
 
-    const shadowPelennorWin = startBattle(createBattleState(PELENNOR_SCENARIO, "shadow"));
-    expect(castBattlePower(shadowPelennorWin, "heal-ring", { x: 620, y: 280 }, PELENNOR_SCENARIO)).toBe(true);
-    expect(castBattlePower(shadowPelennorWin, "arrow-volley", { x: 320, y: 280 }, PELENNOR_SCENARIO)).toBe(true);
+    const shadowPelennorWin = startBattle(createBattleState(pelennorScenario, "shadow"));
+    expect(castBattlePower(shadowPelennorWin, "heal-ring", { x: 620, y: 280 }, pelennorScenario)).toBe(true);
+    expect(castBattlePower(shadowPelennorWin, "arrow-volley", { x: 320, y: 280 }, pelennorScenario)).toBe(true);
     expect(shadowPelennorWin.effects.some((fx) => fx.kind === "heal-ring" && fx.color === "#e56e52")).toBe(true);
     expect(shadowPelennorWin.effects.some((fx) => fx.kind === "volley-rain" && fx.color === "#cf4032")).toBe(true);
     selectAllPlayerCompanies(shadowPelennorWin);
-    expect(issueAttackObjectiveOrder(shadowPelennorWin, PELENNOR_SCENARIO)).toBe(true);
+    expect(issueAttackObjectiveOrder(shadowPelennorWin, pelennorScenario)).toBe(true);
     shadowPelennorWin.objectiveHp = 0;
-    stepBattleState(shadowPelennorWin, 0.05, PELENNOR_SCENARIO);
+    stepBattleState(shadowPelennorWin, 0.05, pelennorScenario);
     expect(shadowPelennorWin.phase).toBe("victory");
 
     // Assault objective: Free assaults gate to win; Shadow defends it

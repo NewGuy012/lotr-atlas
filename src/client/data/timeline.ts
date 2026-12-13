@@ -17,7 +17,7 @@ import type {
  * Months use 30 days each (matching Appendix D & lore.ts dates including Feb 29, 3019).
  */
 export const TIMELINE_START_DAY = 0;
-export const TIMELINE_MAX_DAY = 183;
+const TIMELINE_MAX_DAY = 183;
 
 const TIMELINE_MONTH_SEGMENTS = [
   { month: "Sep", year: 3018, startDay: 0, firstDayOfMonth: 23, length: 8 }, // Sep 23–30 (0..7)
@@ -787,7 +787,7 @@ const WAR_HEADLINE_BANDS: ReadonlyArray<readonly [maxDayExclusive: number, text:
   [Infinity, "At the Black Gate and Mount Doom, the Third Age reaches its final hour."],
 ];
 
-export function formatWarOfTheRingDay(day: number): string {
+function formatWarOfTheRingDay(day: number): string {
   const whole = Math.round(clamp(day, TIMELINE_START_DAY, TIMELINE_MAX_DAY));
   for (const seg of TIMELINE_MONTH_SEGMENTS) {
     if (whole >= seg.startDay && whole < seg.startDay + seg.length) {

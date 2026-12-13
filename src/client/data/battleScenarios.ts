@@ -229,7 +229,7 @@ export function createInitialPowers(
   );
 }
 
-export const PELENNOR_SCENARIO: BattleScenario = {
+const PELENNOR_SCENARIO: BattleScenario = {
   id: "battle-pelennor",
   title: "Battle of the Pelennor Fields",
   dateLabel: "March 15, T.A. 3019",
