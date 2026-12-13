@@ -666,6 +666,18 @@ describe("UI render integrity", () => {
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "locations", searchQuery: "Istari" }), "Matches in other chapters:", "Characters (3)");
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "entwives", onReplaySearchMeme: noop }),
+      "codex-scribe-note tone-gold",
+      "Red Book Scribe&#x27;s Note",
+      "Where Have the Entwives Gone?",
+      "Stir Fangorn Ents →",
+    );
+    expectCleanMarkup(
+      createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "blue wizards", onReplaySearchMeme: noop }),
+      "codex-scribe-note tone-moon",
+      "Ithryn Luin",
+    );
 
     expect(normalizeSearchText("Khazad-dûm · Théoden")).toBe("khazad-dum · theoden");
     expect(searchCodexEntries(`aragorn${" ".repeat(120)}zzzzzz`).characters.entries[0]?.item.id).toBe(
@@ -1115,6 +1127,7 @@ describe("UI render integrity", () => {
         solvedRiddles: allSolved,
         showSeatOfSeeing: true, oathbreakersStage: 4, showHorns: true, showDelvings: true,
         showEagles: true, dividersActive: true, dividerWaypoints: [{ x: 432, y: 344 }, { x: 725, y: 332 }],
+        mapTremor: true, searchReactionPulse: { x: 774, y: 424, color: "#ff482b" },
       }),
       "Minas Tirith",
       "Argonath",
@@ -1953,6 +1966,19 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(matchSearchMeme("Stewardship of Gondor")).toBeNull();
     expect(matchSearchMeme("stew")?.id).toBe("meme-potatoes");
     expect(matchSearchMeme("rabbit stew")?.id).toBe("meme-potatoes");
+    for (const [query, expectedId] of [
+      ["entwives", "lore-entwives"],
+      ["Alatar and Pallando", "lore-blue-wizards"],
+      ["Gondolin", "lore-beleriand"],
+      ["Silmarils", "lore-silmarils"],
+      ["Bill the Pony", "lore-bill-pony"],
+      ["Ash Nazg", "lore-black-speech"],
+    ] as const) {
+      const m = matchSearchMeme(query);
+      expect(m?.id).toBe(expectedId);
+      expectInBounds(m!.focusPoint);
+      expect(m!.actionLabel.length).toBeGreaterThan(3);
+    }
 
     // Opt-in Wonder sound synthesizer
     let ctxCreated = 0;

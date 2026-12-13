@@ -1,5 +1,8 @@
+import { EASTER_EGG_COORDS, SECRET_PUZZLE_COORDS } from "../data/geography.ts";
+import { LOCATION_BY_ID } from "../data/lore.ts";
+import type { EasterEggId, MapComboId, Point } from "../data/types.ts";
 import { normalizeSearchText } from "./codexSearch.ts";
-import type { MapComboId } from "../data/types.ts";
+import type { WonderSoundCue } from "./sound.ts";
 
 interface MapComboSpec {
   id: MapComboId;
@@ -100,11 +103,19 @@ export const MAP_COMBOS: readonly MapComboSpec[] = [
 export const MAP_COMBO_IDS = new Set<string>(MAP_COMBOS.map((c) => c.id));
 export const MAP_COMBO_BY_ID = new Map<MapComboId, MapComboSpec>(MAP_COMBOS.map((c) => [c.id, c]));
 
-interface SearchMemeMatch {
+export interface SearchMemeMatch {
   id: string;
   title: string;
   message: string;
   tone: "gold" | "crimson" | "moon";
+  eyebrow?: string;
+  actionLabel: string;
+  focusPoint: Point;
+  focusScale?: number;
+  triggerEgg?: EasterEggId;
+  pulseColor?: string;
+  tremor?: boolean;
+  soundCue?: WonderSoundCue;
 }
 
 const SEARCH_MEME_RULES: ReadonlyArray<{
@@ -118,6 +129,12 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "One Does Not Simply Walk Into Mordor",
       message: "Its black gates are guarded by more than Orcs—try Brass Dividers (V) or Eagles (E) toward Orodruin!",
       tone: "crimson",
+      actionLabel: "Stir Mount Doom",
+      focusPoint: LOCATION_BY_ID.get("mount-doom")!.coords,
+      focusScale: 1.45,
+      triggerEgg: "volcano",
+      pulseColor: "#ff6b3d",
+      soundCue: "barad-dur-gaze",
     },
   },
   {
@@ -127,6 +144,11 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "PO-TA-TOES! Boil 'Em, Mash 'Em, Stick 'Em in a Stew!",
       message: "Samwise's campfire simmers over rabbit stew in the quiet woods of Ithilien.",
       tone: "gold",
+      actionLabel: "Tend Ithilien Stew",
+      focusPoint: EASTER_EGG_COORDS.ithilienStew,
+      focusScale: 1.55,
+      triggerEgg: "potatoes",
+      pulseColor: "#ffd878",
     },
   },
   {
@@ -136,6 +158,11 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "What About Second Breakfast?",
       message: "Pippin and Merry light a tiny fire in the western dell beneath Amon Sûl.",
       tone: "gold",
+      actionLabel: "Light Weathertop Campfire",
+      focusPoint: EASTER_EGG_COORDS.weathertopCampfire,
+      focusScale: 1.55,
+      triggerEgg: "secondBreakfast",
+      pulseColor: "#ff9b42",
     },
   },
   {
@@ -145,6 +172,12 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Fly, You Fools!",
       message: "Gandalf faces Durin's Bane at the Bridge of Khazad-dûm—while Gwaihir wheels overhead.",
       tone: "moon",
+      actionLabel: "Summon the Great Eagles",
+      focusPoint: EASTER_EGG_COORDS.eaglesEyrie,
+      focusScale: 1.48,
+      triggerEgg: "eagles",
+      pulseColor: "#cde8ff",
+      soundCue: "eagle-launch",
     },
   },
   {
@@ -154,6 +187,12 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "You Cannot Pass!",
       message: "Gandalf stands against Durin's Bane on the Bridge of Khazad-dûm, Servant of the Secret Fire.",
       tone: "crimson",
+      actionLabel: "Stand at Khazad-dûm",
+      focusPoint: LOCATION_BY_ID.get("moria")!.coords,
+      focusScale: 1.55,
+      pulseColor: "#ff5c38",
+      tremor: true,
+      soundCue: "drums-deep",
     },
   },
   {
@@ -163,6 +202,12 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Fool of a Took!",
       message: "Throw yourself in next time and rid us of your stupidity! Drums echo from the deep in Moria.",
       tone: "crimson",
+      actionLabel: "Hear Drums in the Deep",
+      focusPoint: LOCATION_BY_ID.get("moria")!.coords,
+      focusScale: 1.55,
+      pulseColor: "#ff482b",
+      tremor: true,
+      soundCue: "drums-deep",
     },
   },
   {
@@ -172,6 +217,12 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "They're Taking the Hobbits to Isengard!",
       message: "Tell me, where is Gandalf? Legolas spots Saruman's Uruk-hai racing west across Rohan.",
       tone: "gold",
+      actionLabel: "Rouse Fangorn Edge",
+      focusPoint: { x: 782, y: 564 },
+      focusScale: 1.48,
+      triggerEgg: "fangornEnts",
+      pulseColor: "#f3c75a",
+      soundCue: "ent-rumble",
     },
   },
   {
@@ -181,6 +232,11 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "And My Axe!",
       message: "Gimli, son of Glóin, pledges Durin's Folk at the Council of Elrond.",
       tone: "gold",
+      actionLabel: "View Council at Rivendell",
+      focusPoint: LOCATION_BY_ID.get("rivendell")!.coords,
+      focusScale: 1.52,
+      pulseColor: "#f2c45e",
+      soundCue: "confirm",
     },
   },
   {
@@ -190,6 +246,11 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Pedo Mellon a Minno!",
       message: "Silver ithildin flares beside the West-gate of Khazad-dûm.",
       tone: "moon",
+      actionLabel: "Illuminate Moria West-gate",
+      focusPoint: SECRET_PUZZLE_COORDS.doorsOfDurin,
+      focusScale: 1.62,
+      pulseColor: "#9fd6ff",
+      soundCue: "numenor-chime",
     },
   },
   {
@@ -199,6 +260,107 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "My Precioussss...",
       message: "Pale eyes blink in the darkness beneath the High Pass of the Misty Mountains.",
       tone: "crimson",
+      actionLabel: "Peer Beneath High Pass",
+      focusPoint: SECRET_PUZZLE_COORDS.highPassRiddles,
+      focusScale: 1.6,
+      pulseColor: "#f0c75a",
+      soundCue: "mirkwood-wink",
+    },
+  },
+  {
+    patterns: ["entwives", "entwife", "fimbrethil"],
+    match: {
+      id: "lore-entwives",
+      eyebrow: "Red Book Scribe's Note",
+      title: "Where Have the Entwives Gone?",
+      message: "Treebeard still searches the Brown Lands and Fangorn's quiet eaves, hoping one day to hear Fimbrethil's song.",
+      tone: "gold",
+      actionLabel: "Stir Fangorn Ents",
+      focusPoint: EASTER_EGG_COORDS.fangornEnts,
+      focusScale: 1.5,
+      triggerEgg: "fangornEnts",
+      pulseColor: "#8cd668",
+      soundCue: "ent-rumble",
+    },
+  },
+  {
+    patterns: ["blue wizards", "blue wizard", "alatar", "pallando", "ithryn luin"],
+    match: {
+      id: "lore-blue-wizards",
+      eyebrow: "Red Book Scribe's Note",
+      title: "Ithryn Luin · The Blue Wizards",
+      message: "Alatar and Pallando passed far into the East beyond Rhûn; what lore they wrought there never reached Westmarch.",
+      tone: "moon",
+      actionLabel: "Gaze East Toward Rhûn",
+      focusPoint: { x: 1412, y: 488 },
+      focusScale: 1.32,
+      pulseColor: "#7bbcff",
+      soundCue: "numenor-chime",
+    },
+  },
+  {
+    patterns: ["gondolin", "nargothrond", "angband", "ossiriand"],
+    match: {
+      id: "lore-beleriand",
+      eyebrow: "Red Book Scribe's Note",
+      title: "Kingdoms Beneath the Waves",
+      message: "Ancient Beleriand sank beneath Belegaer at the First Age's end—only western Lindon and sunken starlight endure.",
+      tone: "moon",
+      actionLabel: "Gaze Into Belegaer",
+      focusPoint: EASTER_EGG_COORDS.sunkenNumenor,
+      focusScale: 1.38,
+      triggerEgg: "numenor",
+      pulseColor: "#bdeaff",
+      soundCue: "numenor-chime",
+    },
+  },
+  {
+    patterns: ["silmaril", "silmarils", "feanor"],
+    match: {
+      id: "lore-silmarils",
+      eyebrow: "Red Book Scribe's Note",
+      title: "The Three Jewels of Fëanor",
+      message: "One rides the evening sky with Eärendil, one lies deep in earth's fire, and one rests beneath the Sundering Seas.",
+      tone: "moon",
+      actionLabel: "Look Beyond Mithlond",
+      focusPoint: EASTER_EGG_COORDS.whiteShip,
+      focusScale: 1.45,
+      triggerEgg: "ship",
+      pulseColor: "#dcebff",
+      soundCue: "numenor-chime",
+    },
+  },
+  {
+    patterns: ["bill the pony", "bill pony"],
+    match: {
+      id: "lore-bill-pony",
+      eyebrow: "Red Book Scribe's Note",
+      title: "Bill the Pony Knows the Way Home",
+      message: "Bought in Bree from Bill Ferny and freed before Moria's dark gate, brave Bill trotted all the way back to Butterbur's stable!",
+      tone: "gold",
+      actionLabel: "Ring at Prancing Pony",
+      focusPoint: EASTER_EGG_COORDS.prancingPony,
+      focusScale: 1.58,
+      triggerEgg: "prancingPony",
+      pulseColor: "#ffd278",
+      soundCue: "tavern-bell",
+    },
+  },
+  {
+    patterns: ["ash nazg", "one ring to rule them all", "durbatuluk", "gimbatul"],
+    match: {
+      id: "lore-black-speech",
+      eyebrow: "Red Book Scribe's Note",
+      title: "The Black Speech of Mordor",
+      message: "Here in Elrond's house none dare utter that tongue aloud—even the shadow of Orodruin trembles at its echo.",
+      tone: "crimson",
+      actionLabel: "Look Toward Orodruin",
+      focusPoint: LOCATION_BY_ID.get("mount-doom")!.coords,
+      focusScale: 1.48,
+      triggerEgg: "volcano",
+      pulseColor: "#ff5c38",
+      tremor: true,
+      soundCue: "barad-dur-gaze",
     },
   },
 ];

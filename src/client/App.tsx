@@ -88,7 +88,7 @@ import {
   saveJournalProgress,
   saveStoredSet,
 } from "./lib/journal.ts";
-import { MAP_COMBO_BY_ID, matchSearchMeme } from "./lib/mapCombos.ts";
+import { MAP_COMBO_BY_ID, type SearchMemeMatch, matchSearchMeme } from "./lib/mapCombos.ts";
 import {
   type SteppedSequenceCallbacks,
   type SteppedSequenceController,
@@ -261,6 +261,8 @@ export function App() {
   const knockbackIdRef = useRef(0);
   const scaleBenchmarkIdxRef = useRef(0);
   const lastMemeIdRef = useRef<string | null>(null);
+  const searchMemeTimerRef = useRef<number | null>(null);
+  const searchReactionTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const pendingFocusFrameRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
@@ -358,6 +360,12 @@ export function App() {
   const [dividerWaypoints, setDividerWaypoints] = useState<DividerWaypoint[]>([]);
   const [selectedRing, setSelectedRing] = useState<RingOfPowerNode | null>(null);
   const [wraithKnockbackSignal, setWraithKnockbackSignal] = useState<WraithKnockbackSignal | null>(null);
+  const [searchTremor, setSearchTremor] = useState(false);
+  const [searchReactionPulse, setSearchReactionPulse] = useState<{
+    x: number;
+    y: number;
+    color: string;
+  } | null>(null);
   const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(null);
 
   const [journalOpen, setJournalOpen] = useState(false);
@@ -507,6 +515,8 @@ export function App() {
       beaconControllerRef.current?.dispose();
       oathbreakersControllerRef.current?.dispose();
       if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
+      if (searchMemeTimerRef.current !== null) window.clearTimeout(searchMemeTimerRef.current);
+      if (searchReactionTimerRef.current !== null) window.clearTimeout(searchReactionTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       if (pendingFocusFrameRef.current !== null) cancelAnimationFrame(pendingFocusFrameRef.current);
       soundRef.current?.dispose();
@@ -746,7 +756,144 @@ export function App() {
     setSelectedDelving(null);
   }, [closeEagles, closeHorns]);
 
+  const clearSearchReaction = useCallback(() => {
+    if (searchReactionTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(searchReactionTimerRef.current);
+      searchReactionTimerRef.current = null;
+    }
+    setSearchTremor(false);
+    setSearchReactionPulse(null);
+  }, []);
+
+  const triggerEasterEgg = useCallback(
+    (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
+      const spec = EASTER_EGG_SPECS[id];
+      setActiveEggs((prev) => ({ ...prev, [id]: true }));
+      if (spec.toast && !options?.suppressToast) showToast(...spec.toast);
+      recordJournalId("triggeredEggs", id, false);
+      scheduleKeyedTimer(
+        id,
+        () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
+        spec.durationMs,
+      );
+
+      if (!options?.suppressSound) {
+        const eggCue = EGG_SOUND_CUES[id];
+        if (eggCue) soundRef.current?.play(eggCue);
+      }
+
+      if (id === "scaleBar") {
+        const idx = scaleBenchmarkIdxRef.current % SCALE_BAR_BENCHMARKS.length;
+        scaleBenchmarkIdxRef.current = idx + 1;
+        showToast("Cartographer's Scale", SCALE_BAR_BENCHMARKS[idx]!, "gold", 4200);
+        return;
+      }
+
+      if (id === "numenor" && mapLensRef.current === "moon") {
+        unlockCombo("moon-sunken-numenor", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "stoneTrolls" && mapLensRef.current === "moon") {
+        unlockCombo("moon-stone-trolls", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "bruinen" && mapLensRef.current === "ring") {
+        setWraithKnockbackSignal({
+          id: ++knockbackIdRef.current,
+          origin: EASTER_EGG_COORDS.bruinenFord,
+          radius: 195,
+          impulse: 135,
+        });
+        unlockCombo("ring-bruinen", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "secondBreakfast" && mapLensRef.current === "ring") {
+        unlockCombo("ring-second-breakfast", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "blackArrow" && activeEggsRef.current.dragon) {
+        if (typeof window !== "undefined") {
+          const dragonTimer = eggTimersRef.current.get("dragon");
+          if (dragonTimer !== undefined) {
+            window.clearTimeout(dragonTimer);
+            eggTimersRef.current.delete("dragon");
+          }
+        }
+        setActiveEggs((prev) => ({ ...prev, dragon: false }));
+        unlockCombo("black-arrow-smaug", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "compass") {
+        const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
+          ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
+          ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
+        ].filter(
+          (item) =>
+            !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id),
+        );
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) {
+          handleSelect(pick.sel);
+          showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
+        }
+      }
+    },
+    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
+  );
+
+  const runSearchMemeReaction = useCallback(
+    (meme: SearchMemeMatch) => {
+      lastMemeIdRef.current = meme.id;
+      showToast(meme.title, meme.message, meme.tone, 4400);
+      flyToPoint(
+        meme.focusPoint,
+        Math.max(cameraScaleRef.current, meme.focusScale ?? 1.48),
+        getInsetsRef.current(hasRightDrawerRef.current, true),
+        620,
+      );
+      if (meme.triggerEgg) {
+        triggerEasterEgg(meme.triggerEgg, {
+          suppressToast: true,
+          suppressSound: Boolean(meme.soundCue),
+        });
+      }
+      if (meme.soundCue) {
+        soundRef.current?.play(meme.soundCue);
+      }
+      if (meme.pulseColor || meme.tremor) {
+        clearSearchReaction();
+        if (meme.tremor) setSearchTremor(true);
+        if (meme.pulseColor) {
+          setSearchReactionPulse({
+            x: meme.focusPoint.x,
+            y: meme.focusPoint.y,
+            color: meme.pulseColor,
+          });
+        }
+        if (typeof window !== "undefined") {
+          searchReactionTimerRef.current = window.setTimeout(() => {
+            searchReactionTimerRef.current = null;
+            setSearchTremor(false);
+            setSearchReactionPulse(null);
+          }, 2200);
+        }
+      }
+    },
+    [clearSearchReaction, flyToPoint, showToast, triggerEasterEgg],
+  );
+
   const handleGoHome = useCallback(() => {
+    if (searchMemeTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(searchMemeTimerRef.current);
+      searchMemeTimerRef.current = null;
+    }
+    lastMemeIdRef.current = null;
+    clearSearchReaction();
     closeModes();
     handleClearWonders();
     setSearchQuery("");
@@ -765,7 +912,7 @@ export function App() {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     resetView();
-  }, [closeDividers, closeModes, handleClearWonders, resetView]);
+  }, [clearSearchReaction, closeDividers, closeModes, handleClearWonders, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -895,6 +1042,11 @@ export function App() {
       const nextHasQuery = value.trim().length > 0;
       setSearchQuery(value);
 
+      if (searchMemeTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(searchMemeTimerRef.current);
+        searchMemeTimerRef.current = null;
+      }
+
       if (nextHasQuery) {
         if (!codexOpen) handleOpenCodex();
         if (!prevHasQuery || !codexOpen) {
@@ -903,9 +1055,13 @@ export function App() {
           setFactionFilter("all");
         }
         const meme = matchSearchMeme(value);
-        if (meme && meme.id !== lastMemeIdRef.current) {
-          lastMemeIdRef.current = meme.id;
-          showToast(meme.title, meme.message, meme.tone, 4200);
+        if (!meme) {
+          lastMemeIdRef.current = null;
+        } else if (meme.id !== lastMemeIdRef.current && typeof window !== "undefined") {
+          searchMemeTimerRef.current = window.setTimeout(() => {
+            searchMemeTimerRef.current = null;
+            runSearchMemeReaction(meme);
+          }, 350);
         }
       } else {
         lastMemeIdRef.current = null;
@@ -914,7 +1070,7 @@ export function App() {
         }
       }
     },
-    [searchQuery, codexOpen, activeTab, handleOpenCodex, showToast],
+    [searchQuery, codexOpen, activeTab, handleOpenCodex, runSearchMemeReaction],
   );
 
   useEffect(() => {
@@ -1178,85 +1334,6 @@ export function App() {
   const handleTriggerOathbreakers = useCallback(() => {
     getOathbreakersController().toggle();
   }, [getOathbreakersController]);
-
-  const triggerEasterEgg = useCallback(
-    (id: EasterEggId) => {
-      const spec = EASTER_EGG_SPECS[id];
-      setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      if (spec.toast) showToast(...spec.toast);
-      recordJournalId("triggeredEggs", id, false);
-      scheduleKeyedTimer(
-        id,
-        () => setActiveEggs((prev) => ({ ...prev, [id]: false })),
-        spec.durationMs,
-      );
-
-      const eggCue = EGG_SOUND_CUES[id];
-      if (eggCue) soundRef.current?.play(eggCue);
-
-      if (id === "scaleBar") {
-        const idx = scaleBenchmarkIdxRef.current % SCALE_BAR_BENCHMARKS.length;
-        scaleBenchmarkIdxRef.current = idx + 1;
-        showToast("Cartographer's Scale", SCALE_BAR_BENCHMARKS[idx]!, "gold", 4200);
-        return;
-      }
-
-      if (id === "numenor" && mapLensRef.current === "moon") {
-        unlockCombo("moon-sunken-numenor", true);
-        return;
-      }
-
-      if (id === "stoneTrolls" && mapLensRef.current === "moon") {
-        unlockCombo("moon-stone-trolls", true);
-        return;
-      }
-
-      if (id === "bruinen" && mapLensRef.current === "ring") {
-        setWraithKnockbackSignal({
-          id: ++knockbackIdRef.current,
-          origin: EASTER_EGG_COORDS.bruinenFord,
-          radius: 195,
-          impulse: 135,
-        });
-        unlockCombo("ring-bruinen", true);
-        return;
-      }
-
-      if (id === "secondBreakfast" && mapLensRef.current === "ring") {
-        unlockCombo("ring-second-breakfast", true);
-        return;
-      }
-
-      if (id === "blackArrow" && activeEggsRef.current.dragon) {
-        if (typeof window !== "undefined") {
-          const dragonTimer = eggTimersRef.current.get("dragon");
-          if (dragonTimer !== undefined) {
-            window.clearTimeout(dragonTimer);
-            eggTimersRef.current.delete("dragon");
-          }
-        }
-        setActiveEggs((prev) => ({ ...prev, dragon: false }));
-        unlockCombo("black-arrow-smaug", true);
-        return;
-      }
-
-      if (id === "compass") {
-        const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
-          ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
-          ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
-        ].filter(
-          (item) =>
-            !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id),
-        );
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        if (pick) {
-          handleSelect(pick.sel);
-          showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
-        }
-      }
-    },
-    [handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
-  );
 
   const handleToggleLens = useCallback(
     (target: Exclude<MapLens, "parchment">) => {
@@ -2008,6 +2085,8 @@ export function App() {
           activeEagleFlight={activeEagleFlight}
           selectedRingId={selectedRing?.id ?? null}
           wraithKnockbackSignal={wraithKnockbackSignal}
+          mapTremor={searchTremor}
+          searchReactionPulse={searchReactionPulse}
           shouldIgnoreClick={shouldIgnoreClick}
           onSelect={handleSelect}
           onSelectPalantir={handleSelectPalantir}
@@ -2107,6 +2186,7 @@ export function App() {
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
           onOpenTimeline={handleToggleTimeline}
+          onReplaySearchMeme={runSearchMemeReaction}
           onClose={() => setCodexOpen(false)}
         />
 

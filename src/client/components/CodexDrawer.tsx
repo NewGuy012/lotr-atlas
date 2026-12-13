@@ -3,6 +3,7 @@ import { getEntityIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type { CodexTab, Faction, Selection, TimelineEraId } from "../data/types.ts";
 import { searchCodexEntries } from "../lib/codexSearch.ts";
+import { type SearchMemeMatch, matchSearchMeme } from "../lib/mapCombos.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import {
   AgesHourglassIcon,
@@ -50,6 +51,7 @@ interface CodexDrawerProps {
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
+  onReplaySearchMeme?: (meme: SearchMemeMatch) => void;
   onClose: () => void;
 }
 
@@ -101,6 +103,7 @@ export function CodexDrawer({
   onFactionFilterChange,
   onSelect,
   onOpenTimeline,
+  onReplaySearchMeme,
   onClose,
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -277,6 +280,7 @@ export function CodexDrawer({
       : activeTab === "ages"
         ? filteredAges.length === 0
         : (activeGroup?.cards.length ?? 0) === 0;
+  const matchedMeme = isEmpty && q ? matchSearchMeme(q) : null;
 
   return (
     <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
@@ -454,11 +458,30 @@ export function CodexDrawer({
 
         {isEmpty && (
           <div className="codex-empty-wrap">
-            <p className="empty-state">
-              {activeTab === "all"
-                ? "No chronicles across Middle-earth match your search."
-                : "No chronicles match your search in this chapter."}
-            </p>
+            {matchedMeme ? (
+              <article className={`codex-scribe-note tone-${matchedMeme.tone}`} aria-label={matchedMeme.title}>
+                <p className="codex-scribe-eyebrow">
+                  {matchedMeme.eyebrow ?? "Middle-earth Lore Echo"}
+                </p>
+                <h3 className="codex-scribe-title">{matchedMeme.title}</h3>
+                <p className="codex-scribe-msg">{matchedMeme.message}</p>
+                {onReplaySearchMeme && (
+                  <button
+                    type="button"
+                    className="btn-secondary codex-scribe-btn"
+                    onClick={() => onReplaySearchMeme(matchedMeme)}
+                  >
+                    {matchedMeme.actionLabel} →
+                  </button>
+                )}
+              </article>
+            ) : (
+              <p className="empty-state">
+                {activeTab === "all"
+                  ? "No chronicles across Middle-earth match your search."
+                  : "No chronicles match your search in this chapter."}
+              </p>
+            )}
             {otherMatches.length > 0 && (
               <div className="codex-empty-suggestions">
                 <span className="codex-empty-hint">Matches in other chapters:</span>

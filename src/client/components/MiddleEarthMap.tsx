@@ -554,6 +554,8 @@ interface MiddleEarthMapProps {
   activeEagleFlight?: { arc: EagleFlightArcSpec; nonce: number; blocked: boolean } | null;
   selectedRingId?: string | null;
   wraithKnockbackSignal?: WraithKnockbackSignal | null;
+  mapTremor?: boolean;
+  searchReactionPulse?: { x: number; y: number; color: string; r?: number } | null;
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
   onSelectPalantir?: (id: PalantirId) => void;
@@ -619,6 +621,8 @@ export function MiddleEarthMap({
   activeEagleFlight = null,
   selectedRingId = null,
   wraithKnockbackSignal = null,
+  mapTremor = false,
+  searchReactionPulse = null,
   shouldIgnoreClick,
   onSelect,
   onSelectPalantir,
@@ -1141,6 +1145,16 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
+    if (searchReactionPulse) {
+      pulses.push({
+        x: searchReactionPulse.x,
+        y: searchReactionPulse.y,
+        r: searchReactionPulse.r ?? 18,
+        color: searchReactionPulse.color,
+        strokeWidth: 1.8,
+        scale: pinScale,
+      });
+    }
 
     return {
       ambientFx,
@@ -1186,6 +1200,7 @@ export function MiddleEarthMap({
     isRing,
     isWraithClose,
     eyeTarget,
+    searchReactionPulse,
   ]);
 
   return (
@@ -1198,7 +1213,7 @@ export function MiddleEarthMap({
         isPhial ? "is-phial-lens" : "",
         isWards ? "is-wards-lens" : "",
         isMeasuring ? "is-measuring" : "",
-        activeEggs.volcano ? "is-tremor" : "",
+        activeEggs.volcano || mapTremor ? "is-tremor" : "",
       ]
         .filter(Boolean)
         .join(" ")}

@@ -1344,6 +1344,76 @@ body.is-resizing-drawer .atlas-toast {
   color: var(--ink-sepia);
 }
 
+.codex-scribe-note {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(182, 134, 39, 0.56);
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0.92) 0%, rgba(244, 228, 190, 0.72) 100%);
+  text-align: left;
+  box-shadow: 0 3px 10px rgba(46, 28, 12, 0.08);
+}
+
+.codex-scribe-note.tone-crimson {
+  border-color: rgba(143, 36, 29, 0.58);
+  background: linear-gradient(180deg, rgba(252, 240, 236, 0.94) 0%, rgba(238, 214, 206, 0.76) 100%);
+}
+
+.codex-scribe-note.tone-moon {
+  border-color: rgba(74, 122, 178, 0.62);
+  background: linear-gradient(160deg, #1b2840 0%, #121c2e 100%);
+  color: #e4f0ff;
+}
+
+.codex-scribe-eyebrow {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rubric-crimson);
+}
+
+.codex-scribe-note.tone-moon .codex-scribe-eyebrow {
+  color: #9ecbff;
+}
+
+.codex-scribe-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  line-height: 1.25;
+}
+
+.codex-scribe-msg {
+  margin: 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.38;
+  color: var(--ink-sepia);
+}
+
+.codex-scribe-note.tone-moon .codex-scribe-msg {
+  color: #cddff8;
+}
+
+.codex-scribe-btn {
+  margin-top: 2px;
+  font-size: 0.74rem;
+  padding: 5px 10px;
+}
+
+.codex-scribe-note.tone-moon .codex-scribe-btn {
+  background: rgba(164, 206, 255, 0.14);
+  border-color: rgba(154, 198, 250, 0.52);
+  color: #eaf3ff;
+}
+
 .codex-group,
 .codex-group-cards,
 .timeline-section {
