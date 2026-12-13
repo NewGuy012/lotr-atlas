@@ -867,8 +867,10 @@ export function MiddleEarthMap({
     lastPointerClientRef.current = null;
   };
 
+  const isMeasuring = dividersActive || eagleCustomMode;
+
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    if ((!dividersActive && !eagleCustomMode) || !onMapCanvasClick) return;
+    if (!isMeasuring || !onMapCanvasClick) return;
     if (shouldIgnoreClick()) return;
     const pt = clientToMapPoint(e.clientX, e.clientY, liveCameraRef?.current ?? camera);
     if (pt) onMapCanvasClick(pt);
@@ -883,7 +885,6 @@ export function MiddleEarthMap({
 
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
-  const isMeasuring = dividersActive || eagleCustomMode;
   const glyphAlpha = isRing ? 0.48 : 1;
   const renderCam = liveCameraRef?.current ?? camera;
 
@@ -1561,7 +1562,7 @@ export function MiddleEarthMap({
           )}
 
           {(ambientFx || effectiveLitBeacons > 0) && (
-            <g>
+            <g pointerEvents={isMeasuring ? "none" : undefined}>
               <polyline
                 points={BEACON_STATIONS.map((p) => `${p.x},${p.y}`).join(" ")}
                 fill="none"
@@ -1633,6 +1634,7 @@ export function MiddleEarthMap({
             mountDoomCoords={MOUNT_DOOM_COORDS}
             activeEggs={activeEggs}
             solvedRiddles={solvedSet}
+            suppressTriggers={isMeasuring}
             shouldIgnoreClick={shouldIgnoreClick}
             onTriggerEgg={onTriggerEgg}
             onOpenRiddle={onOpenRiddle}
@@ -1660,7 +1662,7 @@ export function MiddleEarthMap({
           )}
 
           {timelineSnapshot && (
-            <g className="timeline-overlay-layer">
+            <g className="timeline-overlay-layer" pointerEvents={isMeasuring ? "none" : undefined}>
               {timelineSnapshot.parties.map((party) => (
                 <path
                   key={`trail-${party.id}`}
@@ -1753,7 +1755,7 @@ export function MiddleEarthMap({
           )}
 
           {questOverlay && (
-            <g className="quest-map-layer">
+            <g className="quest-map-layer" pointerEvents={isMeasuring ? "none" : undefined}>
               {questTrailD && (
                 <path
                   d={questTrailD}
@@ -1836,7 +1838,7 @@ export function MiddleEarthMap({
                   onMouseEnter={() => setHoveredPinId(loc.id)}
                   onMouseLeave={() => setHoveredPinId((prev) => (prev === loc.id ? null : prev))}
                   {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
-                    if ((dividersActive || eagleCustomMode) && onMapCanvasClick) {
+                    if (isMeasuring && onMapCanvasClick) {
                       onMapCanvasClick(loc.coords, loc.name);
                       return;
                     }
@@ -1886,9 +1888,13 @@ export function MiddleEarthMap({
                     onMouseLeave={() =>
                       setHoveredPinId((prev) => (prev === battle.id ? null : prev))
                     }
-                    {...svgTriggerProps(`${battle.name} (${battle.date})`, () =>
-                      onSelect({ kind: "battle", id: battle.id }),
-                    )}
+                    {...svgTriggerProps(`${battle.name} (${battle.date})`, () => {
+                      if (isMeasuring && onMapCanvasClick) {
+                        onMapCanvasClick(battle.coords, battle.name);
+                        return;
+                      }
+                      onSelect({ kind: "battle", id: battle.id });
+                    })}
                   >
                     <path
                       d="M0 -10 L9 0 L0 10 L-9 0 Z"
@@ -2008,7 +2014,7 @@ export function MiddleEarthMap({
               selectedRingId={selectedRingId}
               forgeLabel={labelLayout.forgeLabel}
               ringLabels={labelLayout.ringLabels}
-              suppressTriggers={dividersActive || eagleCustomMode}
+              suppressTriggers={isMeasuring}
               shouldIgnoreClick={shouldIgnoreClick}
               onSelectRing={onSelectRing}
             />
@@ -2017,7 +2023,7 @@ export function MiddleEarthMap({
           {showPalantiri && (
             <g
               className="palantir-network-layer"
-              pointerEvents={dividersActive || eagleCustomMode ? "none" : undefined}
+              pointerEvents={isMeasuring ? "none" : undefined}
             >
               {PALANTIR_LEY_EDGES.map((edge) => (
                 <g key={edge.key} pointerEvents="none">
@@ -2121,7 +2127,7 @@ export function MiddleEarthMap({
             dividersActive={dividersActive}
             dividerWaypoints={dividerWaypoints}
             dividerMeasurement={computedDividerMeasurement}
-            suppressTriggers={dividersActive || eagleCustomMode}
+            suppressTriggers={isMeasuring}
             oathLabels={labelLayout.oathLabels}
             bannerLabel={labelLayout.bannerLabel}
             hornLabels={labelLayout.hornLabels}
@@ -2137,10 +2143,14 @@ export function MiddleEarthMap({
             x={152}
             y={910}
             spinning={Boolean(activeEggs.compass)}
-            onActivate={() => {
-              if (shouldIgnoreClick()) return;
-              onTriggerEgg("compass");
-            }}
+            onActivate={
+              isMeasuring
+                ? undefined
+                : () => {
+                    if (shouldIgnoreClick()) return;
+                    onTriggerEgg("compass");
+                  }
+            }
           />
           <g transform="translate(275 918)" pointerEvents="none">
             <rect
@@ -2178,6 +2188,7 @@ export function MiddleEarthMap({
           <g
             transform="translate(267 1012)"
             className="scale-bar-trigger"
+            pointerEvents={isMeasuring ? "none" : undefined}
             {...svgTriggerProps("Inspect Third Age distance scale (click for Tolkien travel comparisons)", () =>
               onTriggerEgg("scaleBar"),
             )}

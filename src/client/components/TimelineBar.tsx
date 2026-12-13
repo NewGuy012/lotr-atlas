@@ -365,7 +365,7 @@ export function TimelineBar({
             aria-label={era.scope === "journey" ? `${era.title} stops` : `Key ${era.title} dates`}
           >
             {era.milestones.map((m) => {
-              const active = Math.abs(snapshot.day - m.day) <= era.milestoneWindow;
+              const active = milestone === m;
               const passed = snapshot.day >= m.day;
               return (
                 <button

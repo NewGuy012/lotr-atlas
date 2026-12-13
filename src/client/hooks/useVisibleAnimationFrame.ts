@@ -6,12 +6,27 @@ export function useVisibleAnimationFrame(onFrame: (dt: number, elapsedSec: numbe
   onFrameRef.current = onFrame;
 
   useEffect(() => {
+    const mq =
+      typeof window !== "undefined"
+        ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
+        : undefined;
+    let reducedMotion = Boolean(mq?.matches);
     let elapsedSec = 0;
     let lastTime = performance.now();
     let frameId = 0;
 
+    const shouldRun = () =>
+      !reducedMotion && (typeof document === "undefined" || !document.hidden);
+
+    const stopLoop = () => {
+      if (frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
     const tick = (now: number) => {
-      if (typeof document !== "undefined" && document.hidden) {
+      if (!shouldRun()) {
         frameId = 0;
         return;
       }
@@ -22,30 +37,32 @@ export function useVisibleAnimationFrame(onFrame: (dt: number, elapsedSec: numbe
       frameId = requestAnimationFrame(tick);
     };
 
-    const schedule = () => {
-      if (frameId === 0 && (typeof document === "undefined" || !document.hidden)) {
+    const syncLoop = () => {
+      if (!shouldRun()) {
+        stopLoop();
+        return;
+      }
+      if (frameId === 0) {
         lastTime = performance.now();
         frameId = requestAnimationFrame(tick);
       }
     };
 
-    const onVisibilityChange = () => {
-      if (document.hidden && frameId !== 0) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-      } else if (!document.hidden) {
-        schedule();
-      }
+    const onReducedMotionChange = () => {
+      reducedMotion = Boolean(mq?.matches);
+      syncLoop();
     };
 
-    schedule();
+    syncLoop();
+    mq?.addEventListener?.("change", onReducedMotionChange);
     if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", onVisibilityChange);
+      document.addEventListener("visibilitychange", syncLoop);
     }
     return () => {
-      if (frameId !== 0) cancelAnimationFrame(frameId);
+      stopLoop();
+      mq?.removeEventListener?.("change", onReducedMotionChange);
       if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", onVisibilityChange);
+        document.removeEventListener("visibilitychange", syncLoop);
       }
     };
   }, []);

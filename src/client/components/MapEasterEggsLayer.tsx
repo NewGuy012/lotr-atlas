@@ -9,6 +9,7 @@ interface MapEasterEggsLayerProps {
   mountDoomCoords: Point;
   activeEggs: Partial<Record<EasterEggId, boolean>>;
   solvedRiddles: ReadonlySet<RiddlePuzzleId>;
+  suppressTriggers?: boolean;
   shouldIgnoreClick: () => boolean;
   onTriggerEgg: (id: EasterEggId) => void;
   onOpenRiddle: (id: RiddlePuzzleId) => void;
@@ -21,6 +22,7 @@ export function MapEasterEggsLayer({
   mountDoomCoords,
   activeEggs,
   solvedRiddles,
+  suppressTriggers = false,
   shouldIgnoreClick,
   onTriggerEgg,
   onOpenRiddle,
@@ -34,7 +36,7 @@ export function MapEasterEggsLayer({
   const watchersSolved = solvedRiddles.has("cirith-ungol-watchers");
 
   return (
-    <g className="easter-eggs-layer">
+    <g className="easter-eggs-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
       <defs>
         <linearGradient id="aurora-forochel-grad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#4bf2b5" stopOpacity="0" />

@@ -678,6 +678,7 @@ export function CompassRose({
     <g
       transform={`translate(${x} ${y})`}
       className={`compass-rose ${onActivate ? "is-interactive" : ""} ${spinning ? "is-spinning" : ""}`}
+      pointerEvents={onActivate ? undefined : "none"}
       {...(onActivate
         ? staticSvgTrigger("Spin Compass Rose for an Unexpected Journey", onActivate)
         : {})}

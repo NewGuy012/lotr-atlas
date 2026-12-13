@@ -253,6 +253,7 @@ export function App() {
   const scaleBenchmarkIdxRef = useRef(0);
   const lastMemeIdRef = useRef<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const pendingFocusFrameRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
   const soundRef = useRef<AtlasSoundEngine | null>(null);
 
@@ -498,8 +499,20 @@ export function App() {
       oathbreakersControllerRef.current?.dispose();
       if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (pendingFocusFrameRef.current !== null) cancelAnimationFrame(pendingFocusFrameRef.current);
       soundRef.current?.dispose();
     };
+  }, []);
+
+  const scheduleFocusFrame = useCallback((fn: () => void) => {
+    if (typeof requestAnimationFrame !== "function") return;
+    if (pendingFocusFrameRef.current !== null) {
+      cancelAnimationFrame(pendingFocusFrameRef.current);
+    }
+    pendingFocusFrameRef.current = requestAnimationFrame(() => {
+      pendingFocusFrameRef.current = null;
+      fn();
+    });
   }, []);
 
   const {
@@ -825,11 +838,11 @@ export function App() {
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
       setTimelinePlaying(false);
-      requestAnimationFrame(() => {
+      scheduleFocusFrame(() => {
         if (!flyToTimelineTarget(nextDay, initialFocus, eraId, 560)) resetView();
       });
     },
-    [closeModes, recordJournalId, flyToTimelineTarget, resetView],
+    [closeModes, recordJournalId, flyToTimelineTarget, resetView, scheduleFocusFrame],
   );
 
   const handleToggleTimeline = useCallback(
@@ -854,7 +867,7 @@ export function App() {
     }
     closeModes("quest");
     setQuestOpen(true);
-    requestAnimationFrame(() => {
+    scheduleFocusFrame(() => {
       const node = getQuestNode(activeCampaignProgress.nodeId, activeCampaignId);
       focusWithRightDrawer(node.coords, 1.48);
     });
@@ -864,6 +877,7 @@ export function App() {
     activeCampaignProgress.nodeId,
     activeCampaignId,
     focusWithRightDrawer,
+    scheduleFocusFrame,
   ]);
 
   const handleSearchChange = useCallback(

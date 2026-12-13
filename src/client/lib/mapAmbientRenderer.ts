@@ -704,6 +704,13 @@ function drawEasterEggAmbient(
     { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },
     { id: "erebor-keyhole", x: SECRET_PUZZLE_COORDS.ereborKeyhole.x, y: SECRET_PUZZLE_COORDS.ereborKeyhole.y, color: "#cfe8ff", delay: -3.2 },
     { id: "dimholt-door", x: SECRET_PUZZLE_COORDS.dimholtDoor.x, y: SECRET_PUZZLE_COORDS.dimholtDoor.y, color: "#9effe6", delay: -4.8 },
+    {
+      id: "cirith-ungol-watchers",
+      x: SECRET_PUZZLE_COORDS.cirithUngolWatchers.x,
+      y: SECRET_PUZZLE_COORDS.cirithUngolWatchers.y,
+      color: scene.lens === "phial" ? "#bfe4ff" : "#e3725b",
+      delay: -2.4,
+    },
   ];
   for (const rune of runes) {
     if (scene.solvedRiddles.has(rune.id) || !inView(rune.x, rune.y)) continue;

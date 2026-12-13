@@ -842,6 +842,13 @@ describe("UI render integrity", () => {
       "Smaller Timeline", "Jan 15, 3019", "Lothlórien", "Inspect Site", "Journey Stops", "Previous stop", "Next stop", "timeline-party-grid is-single",
     );
     expect(smallerTimelineHtml).not.toContain("All Middle-earth");
+    for (const [eraId, day] of [["war-of-the-ring", 165.5], ["frodo-sam", 5]] as const) {
+      const midpointHtml = expectCleanMarkup(
+        createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(day, eraId), activeEraId: eraId, ...timelineBase }),
+        "milestone-chip is-active",
+      );
+      expect(midpointHtml.match(/milestone-chip is-active/g)?.length).toBe(1);
+    }
 
     const questNode = ALL_QUEST_NODE_BY_ID.get(QUEST_START_NODE_ID)!;
     const questBase = {
@@ -993,6 +1000,7 @@ describe("UI render integrity", () => {
       "Palantíri Network",
       "Seat of Seeing",
       "Great Eagles",
+      'role="menuitem" class="tools-menu-clear-btn"',
       "Clear All Active Wonders",
     );
     expectCleanMarkup(
@@ -1147,11 +1155,15 @@ describe("UI render integrity", () => {
       expect(fullMapHtml.indexOf(overlayClass)).toBeGreaterThan(lastPinEnd);
     }
     expect(fullMapHtml).toContain('class="great-horns-layer" pointer-events="none"');
+    expect(fullMapHtml).toContain('class="easter-eggs-layer" pointer-events="none"');
+    expect(fullMapHtml).toContain('class="scale-bar-trigger" pointer-events="none"');
+    expect(fullMapHtml).toMatch(/class="compass-rose\s+is-spinning" pointer-events="none"/);
     const hornsInteractiveHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapBaseProps, showHorns: true }),
       'class="great-horns-layer"',
     );
     expect(hornsInteractiveHtml).not.toContain('class="great-horns-layer" pointer-events="none"');
+    expect(hornsInteractiveHtml).not.toContain('class="easter-eggs-layer" pointer-events="none"');
     for (const [lens, snippet] of [
       ["moon", "moon-letters-layer"],
       ["ring", "wraith-world-layer"],
@@ -1272,7 +1284,9 @@ describe("UI render integrity", () => {
 
     let clearCount = 0;
     let drawCount = 0;
+    const strokeColors: string[] = [];
     const noop = () => {};
+    let currentStroke = "";
     const mockCtx = {
       setTransform: noop,
       clearRect: () => {
@@ -1291,11 +1305,18 @@ describe("UI render integrity", () => {
       arc: noop,
       ellipse: noop,
       setLineDash: noop,
+      set strokeStyle(val: string) {
+        currentStroke = val;
+      },
+      get strokeStyle() {
+        return currentStroke;
+      },
       fill: () => {
         drawCount++;
       },
       stroke: () => {
         drawCount++;
+        if (currentStroke) strokeColors.push(currentStroke);
       },
       createRadialGradient: () => ({ addColorStop: noop }),
     } as unknown as CanvasRenderingContext2D;
@@ -1336,6 +1357,27 @@ describe("UI render integrity", () => {
       true,
     );
     expect(drawCount).toBeGreaterThan(beforeReduced);
+
+    strokeColors.length = 0;
+    renderMapAmbientFrame(
+      mockCtx,
+      1440,
+      900,
+      2,
+      { x: 720 - SECRET_PUZZLE_COORDS.cirithUngolWatchers.x * 2, y: 450 - SECRET_PUZZLE_COORDS.cirithUngolWatchers.y * 2, scale: 2 },
+      {
+        ...emptyScene,
+        ambientFx: true,
+        solvedRiddles: new Set<RiddlePuzzleId>([
+          "doors-of-durin",
+          "riddles-in-the-dark",
+          "erebor-keyhole",
+          "dimholt-door",
+        ]),
+      },
+      3.1,
+    );
+    expect(strokeColors).toContain("#e3725b");
   });
 
   test("stylesheet keeps zero idle SVG animations inside map-camera-layer", async () => {

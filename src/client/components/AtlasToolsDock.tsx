@@ -411,6 +411,7 @@ export function AtlasToolsDock({
             {activeWonders.length >= 2 && onClearWonders && (
               <button
                 type="button"
+                role="menuitem"
                 className="tools-menu-clear-btn"
                 onClick={() => {
                   setOpenGroup(null);

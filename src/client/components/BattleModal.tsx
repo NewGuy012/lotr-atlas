@@ -219,7 +219,10 @@ export function BattleModal({
   commandSideRef.current = commandSide;
   const [initialSim] = useState(() => createBattleState(scenario, defaultCommandSide));
   const simRef = useRef<BattleState>(initialSim);
-  const initializedKeyRef = useRef<string | null>(`${scenario.id}:${defaultCommandSide}`);
+  const initializedRef = useRef<{ scenarioId: string; defaultCommandSide: BattleSide } | null>({
+    scenarioId: scenario.id,
+    defaultCommandSide,
+  });
   const reportedResultRef = useRef(false);
   const onBattleCompleteRef = useRef(onBattleComplete);
   onBattleCompleteRef.current = onBattleComplete;
@@ -321,17 +324,21 @@ export function BattleModal({
 
   useEffect(() => {
     if (!open) {
-      initializedKeyRef.current = null;
+      initializedRef.current = null;
       setMaximized(defaultMaximized);
       return;
     }
-    const nextKey = `${scenario.id}:${defaultCommandSide}`;
-    if (initializedKeyRef.current === nextKey) {
+    const prev = initializedRef.current;
+    if (prev && prev.scenarioId === scenario.id && prev.defaultCommandSide === defaultCommandSide) {
       drawFrame();
       return;
     }
-    initializedKeyRef.current = nextKey;
-    resetBattle(false, defaultCommandSide);
+    const nextSide =
+      prev && prev.defaultCommandSide === defaultCommandSide
+        ? commandSideRef.current
+        : defaultCommandSide;
+    initializedRef.current = { scenarioId: scenario.id, defaultCommandSide };
+    resetBattle(false, nextSide);
   }, [open, scenario.id, defaultCommandSide, resetBattle, drawFrame, defaultMaximized]);
 
   // Auto-pause if user switches browser tabs during active combat
