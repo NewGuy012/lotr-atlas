@@ -35,6 +35,7 @@ export function useDropdownEffects(
   focusFirstOnOpenRef: RefObject<boolean>,
   onOutsideDismiss: () => void,
   onEscapeDismiss: () => void,
+  focusKey: unknown = active,
 ): void {
   useModalEscape(active, onEscapeDismiss);
   useOutsidePointerDismiss(active, containerRef, onOutsideDismiss);
@@ -43,7 +44,7 @@ export function useDropdownEffects(
     if (!active || !focusFirstOnOpenRef.current) return;
     focusFirstOnOpenRef.current = false;
     menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
-  }, [active, menuRef, focusFirstOnOpenRef]);
+  }, [active, focusKey, menuRef, focusFirstOnOpenRef]);
 }
 
 /** Roving ArrowUp/ArrowDown/Home/End focus navigation across `[role^="menuitem"]` children. */

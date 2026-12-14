@@ -202,7 +202,11 @@ export function PalantirModal({
           </div>
 
           <div className="palantir-actions-row">
-            <button type="button" className="btn-primary palantir-gaze-btn" onClick={onGazeDeeper}>
+            <button
+              type="button"
+              className="btn-primary palantir-gaze-btn"
+              onClick={vision.isEyeEncounter && isRingMode ? onClose : onGazeDeeper}
+            >
               {vision.isEyeEncounter ? "Wrench Gaze Away" : "Gaze Deeper"}
             </button>
             <span className="palantir-hint-note">

@@ -138,14 +138,15 @@ export function buildBriefingRoster(
 }
 
 function formatBriefingObjective(scenario: BattleScenario, side: BattleSide): string {
+  const maxHp = scenario.objective.maxHp ?? 300;
   if (canSideAttackObjective(scenario, side)) {
-    return `Assault ${scenario.objective.label} (${scenario.objective.maxHp} HP)`;
+    return `Assault ${scenario.objective.label} (${maxHp} HP)`;
   }
   if (scenario.objective.mode === "survive") {
     const duration = formatClock(scenario.objective.surviveSec ?? 45);
     return side === "free" ? `Survive ${duration}` : `Break defenders in ${duration}`;
   }
-  return `Defend ${scenario.objective.label} (${scenario.objective.maxHp} HP)`;
+  return `Defend ${scenario.objective.label} (${maxHp} HP)`;
 }
 
 interface DragGesture {
@@ -217,8 +218,8 @@ export function BattleModal({
   const [commandSide, setCommandSide] = useState<BattleSide>(defaultCommandSide);
   const commandSideRef = useRef<BattleSide>(defaultCommandSide);
   commandSideRef.current = commandSide;
-  const [initialSim] = useState(() => createBattleState(scenario, defaultCommandSide));
-  const simRef = useRef<BattleState>(initialSim);
+  const simRef = useRef<BattleState | null>(null);
+  const initialSim = (simRef.current ??= createBattleState(scenario, defaultCommandSide));
   const initializedRef = useRef<{ scenarioId: string; defaultCommandSide: BattleSide } | null>({
     scenarioId: scenario.id,
     defaultCommandSide,
@@ -249,6 +250,8 @@ export function BattleModal({
   );
 
   const drawFrame = useCallback(() => {
+    const state = simRef.current;
+    if (!state) return;
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
     const ctx = prepareCanvasContext(
       canvasRef.current,
@@ -257,7 +260,7 @@ export function BattleModal({
       dpr,
     );
     if (ctx) {
-      renderBattleCanvas(ctx, simRef.current, scenario, interactionRef.current);
+      renderBattleCanvas(ctx, state, scenario, interactionRef.current);
     }
 
     const mctx = prepareCanvasContext(
@@ -267,7 +270,7 @@ export function BattleModal({
       dpr,
     );
     if (mctx) {
-      renderBattleMinimap(mctx, simRef.current, scenario, PALANTIR_MINIMAP_SIZE);
+      renderBattleMinimap(mctx, state, scenario, PALANTIR_MINIMAP_SIZE);
     }
   }, [scenario]);
 
@@ -275,6 +278,20 @@ export function BattleModal({
     aimingPowerRef.current = null;
     interactionRef.current.aimingPower = null;
     setAimingPower(null);
+  }, []);
+
+  const clearTransientUi = useCallback(() => {
+    interactionRef.current = {
+      hoveredCompanyId: null,
+      marqueeRect: null,
+      aimingPower: null,
+      hoverWorldPoint: null,
+    };
+    dragRef.current = null;
+    aimingPowerRef.current = null;
+    setAimingPower(null);
+    setHoveredCompanyId(null);
+    setInspectedOpen(false);
   }, []);
 
   const reportIfComplete = useCallback(
@@ -292,9 +309,11 @@ export function BattleModal({
   );
 
   const syncHudAndDraw = useCallback(() => {
-    setHud(extractBattleHud(simRef.current, scenario));
+    const state = simRef.current;
+    if (!state) return;
+    setHud(extractBattleHud(state, scenario));
     drawFrame();
-    reportIfComplete(simRef.current);
+    reportIfComplete(state);
   }, [drawFrame, reportIfComplete, scenario]);
 
   const resetBattle = useCallback(
@@ -306,20 +325,10 @@ export function BattleModal({
       if (autoStart) startBattle(fresh);
       simRef.current = fresh;
       reportedResultRef.current = false;
-      interactionRef.current = {
-        hoveredCompanyId: null,
-        marqueeRect: null,
-        aimingPower: null,
-        hoverWorldPoint: null,
-      };
-      dragRef.current = null;
-      aimingPowerRef.current = null;
-      setAimingPower(null);
-      setHoveredCompanyId(null);
-      setInspectedOpen(false);
+      clearTransientUi();
       syncHudAndDraw();
     },
-    [scenario, syncHudAndDraw],
+    [clearTransientUi, scenario, syncHudAndDraw],
   );
 
   const handleModalEscape = useCallback(() => {
@@ -356,12 +365,23 @@ export function BattleModal({
     resetBattle(false, nextSide);
   }, [open, scenario.id, defaultCommandSide, resetBattle, drawFrame, defaultMaximized]);
 
+  useEffect(() => {
+    if (open && !footerCollapsed) drawFrame();
+  }, [open, footerCollapsed, drawFrame]);
+
+  useEffect(() => {
+    if (!hud.primarySelectedCompany || hud.phase !== "playing") {
+      setInspectedOpen(false);
+    }
+  }, [hud.primarySelectedCompany, hud.phase]);
+
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
     const onVisibilityChange = () => {
-      if (document.hidden && simRef.current.phase === "playing" && !simRef.current.paused) {
-        togglePause(simRef.current);
+      const state = simRef.current;
+      if (document.hidden && state && state.phase === "playing" && !state.paused) {
+        togglePause(state);
         syncHudAndDraw();
       }
     };
@@ -381,10 +401,14 @@ export function BattleModal({
       lastTime = now;
 
       const state = simRef.current;
+      if (!state) return;
       const prevPhase = state.phase;
       const prevPhase2 = state.phase2Triggered;
 
       stepBattleState(state, rawDt * BATTLE_PLAYBACK_PACE, scenario);
+      if (state.phase !== "playing" && prevPhase === "playing") {
+        clearTransientUi();
+      }
       drawFrame();
 
       const phaseChanged =
@@ -403,12 +427,12 @@ export function BattleModal({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, hud.phase, hud.paused, scenario, drawFrame, reportIfComplete]);
+  }, [open, hud.phase, hud.paused, scenario, clearTransientUi, drawFrame, reportIfComplete]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
       const state = simRef.current;
-      if (state.phase !== "playing") return;
+      if (!state || state.phase !== "playing") return;
       const power = state.powers[powerId];
       if (!power || power.cooldownRemainingSec > 0) return;
 
@@ -430,7 +454,7 @@ export function BattleModal({
 
   const handleSetStance = useCallback(
     (stance: BattleStance) => {
-      if (setSelectedStance(simRef.current, stance)) {
+      if (simRef.current && setSelectedStance(simRef.current, stance)) {
         syncHudAndDraw();
       }
     },
@@ -454,7 +478,9 @@ export function BattleModal({
       }
 
       const state = simRef.current;
-      if (e.metaKey || e.ctrlKey || e.altKey || state.phase !== "playing") return;
+      if (!state || e.repeat || e.metaKey || e.ctrlKey || e.altKey || state.phase !== "playing") {
+        return;
+      }
 
       let handled = true;
       switch (e.key.toLowerCase()) {
@@ -463,12 +489,10 @@ export function BattleModal({
           syncHudAndDraw();
           break;
         case "1":
-          activateBattleAbility(state, "horn");
-          syncHudAndDraw();
+          if (activateBattleAbility(state, "horn")) syncHudAndDraw();
           break;
         case "2":
-          activateBattleAbility(state, "shield-wall");
-          syncHudAndDraw();
+          if (activateBattleAbility(state, "shield-wall")) syncHudAndDraw();
           break;
         case "3":
           handleTriggerPower("heal-ring");
@@ -507,7 +531,7 @@ export function BattleModal({
 
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const state = simRef.current;
-    if (state.phase !== "playing") return;
+    if (!state || state.phase !== "playing") return;
     const pt = toWorldPoint(e.clientX, e.clientY);
     if (!pt) return;
 
@@ -554,6 +578,7 @@ export function BattleModal({
 
   const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const state = simRef.current;
+    if (!state) return;
     const pt = toWorldPoint(e.clientX, e.clientY);
     if (!pt) return;
 
@@ -596,7 +621,7 @@ export function BattleModal({
       interactionRef.current.hoveredCompanyId = null;
       setHoveredCompanyId(null);
     }
-    if (simRef.current.phase === "playing" && simRef.current.paused && (hadAim || hadHover)) {
+    if (simRef.current?.phase === "playing" && simRef.current.paused && (hadAim || hadHover)) {
       drawFrame();
     }
   };
@@ -611,7 +636,7 @@ export function BattleModal({
     const marquee = interactionRef.current.marqueeRect;
     interactionRef.current.marqueeRect = null;
 
-    if (state.phase !== "playing" || !pt) {
+    if (!state || state.phase !== "playing" || !pt) {
       drawFrame();
       return;
     }
@@ -658,34 +683,44 @@ export function BattleModal({
   };
 
   const handleTogglePause = () => {
+    if (!simRef.current) return;
     togglePause(simRef.current);
     syncHudAndDraw();
   };
 
   const handleSetBattleSpeed = (next: BattleSpeed) => {
+    if (!simRef.current) return;
     setBattleSpeed(simRef.current, next);
     syncHudAndDraw();
   };
 
   const handleAbility = (id: BattleAbilityId) => {
-    activateBattleAbility(simRef.current, id);
-    syncHudAndDraw();
+    if (simRef.current && activateBattleAbility(simRef.current, id)) {
+      syncHudAndDraw();
+    }
   };
 
   const handleSelectSquadPill = (companyId: string, shiftKey: boolean) => {
+    if (!simRef.current) return;
     selectCompanyById(simRef.current, companyId, shiftKey);
     syncHudAndDraw();
   };
 
   const handleSelectAll = () => {
+    if (!simRef.current) return;
     selectAllPlayerCompanies(simRef.current);
     syncHudAndDraw();
   };
 
-  const handleMinimapOrder = (worldPoint: Point) => {
+  const handleMinimapOrder = (worldPoint: Point, button = 0) => {
     const state = simRef.current;
-    if (state.phase !== "playing") return;
+    if (!state || state.phase !== "playing") return;
     if (aimingPowerRef.current) {
+      if (button === 2) {
+        clearAimingMode();
+        drawFrame();
+        return;
+      }
       castBattlePower(state, aimingPowerRef.current, worldPoint, scenario);
       clearAimingMode();
       syncHudAndDraw();
@@ -699,6 +734,8 @@ export function BattleModal({
   };
 
   const handleBeginBattle = () => {
+    if (!simRef.current) return;
+    setInspectedOpen(false);
     startBattle(simRef.current);
     syncHudAndDraw();
   };
@@ -743,7 +780,7 @@ export function BattleModal({
   const aimingPowerSpec = aimingPower ? hud.powers.find((p) => p.id === aimingPower) ?? null : null;
 
   const hoveredCompany =
-    hud.phase === "playing" && !aimingPower
+    hud.phase === "playing" && !aimingPower && simRef.current
       ? extractCompanySnapshot(simRef.current, hoveredCompanyId)
       : null;
 

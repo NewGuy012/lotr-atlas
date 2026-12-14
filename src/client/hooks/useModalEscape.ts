@@ -30,17 +30,24 @@ export function useModalEscape(
   active: boolean,
   onEscape: () => void,
   focusRef?: RefObject<HTMLElement | null>,
+  focusOnActivate = true,
 ): void {
   const onEscapeRef = useRef(onEscape);
   onEscapeRef.current = onEscape;
+  const focusOnActivateRef = useRef(focusOnActivate);
+  focusOnActivateRef.current = focusOnActivate;
 
   useEffect(() => {
     if (!active || typeof window === "undefined") return;
+    const shouldFocus = focusOnActivateRef.current;
     const prevFocus =
-      focusRef && typeof document !== "undefined" && document.activeElement instanceof HTMLElement
+      shouldFocus &&
+      focusRef &&
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    focusRef?.current?.focus();
+    if (shouldFocus) focusRef?.current?.focus();
 
     const unregister = registerModalEscape(() => onEscapeRef.current());
     return () => {

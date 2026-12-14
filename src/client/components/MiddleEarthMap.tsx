@@ -1200,6 +1200,26 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
+    if (activeEggs.rauros) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.raurosBoat.x,
+        y: EASTER_EGG_COORDS.raurosBoat.y,
+        r: 15,
+        color: "#9ee2ff",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
+    if (activeEggs.watcher) {
+      pulses.push({
+        x: EASTER_EGG_COORDS.moriaWatcher.x,
+        y: EASTER_EGG_COORDS.moriaWatcher.y,
+        r: 16,
+        color: "#6ec4a4",
+        strokeWidth: 1.5,
+        scale: pinScale,
+      });
+    }
     if (searchReactionPulse) {
       pulses.push({
         x: searchReactionPulse.x,

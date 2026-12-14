@@ -60,21 +60,53 @@ export function NumenorModal({
   const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(() =>
     open ? resolveLandmarkPlate(initialPlateId) : null,
   );
+  const prevWasOpenRef = useRef(open);
+  const prevInitialPlateRef = useRef(initialPlateId);
+  const prevLightboxOpenRef = useRef(lightboxPlate !== null);
 
   useEffect(() => {
+    const wasOpen = prevWasOpenRef.current;
+    const prevPlate = prevInitialPlateRef.current;
+    prevWasOpenRef.current = open;
+    prevInitialPlateRef.current = initialPlateId;
+
     if (!open) {
       setLightboxPlate(null);
       return;
     }
-    const preset = resolveLandmarkPlate(initialPlateId);
-    if (preset) setLightboxPlate(preset);
+    if (!wasOpen || initialPlateId !== prevPlate) {
+      const preset = resolveLandmarkPlate(initialPlateId);
+      if (preset) setLightboxPlate(preset);
+    }
   }, [open, initialPlateId]);
+
+  useEffect(() => {
+    const wasLightboxOpen = prevLightboxOpenRef.current;
+    prevLightboxOpenRef.current = lightboxPlate !== null;
+    if (open && wasLightboxOpen && !lightboxPlate && typeof document !== "undefined") {
+      const dialogRoot = bodyRef.current?.closest(".modal-dialog");
+      if (!dialogRoot?.contains(document.activeElement)) {
+        closeBtnRef.current?.focus();
+      }
+    }
+  }, [open, lightboxPlate]);
 
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [activeTab, open]);
 
-  useModalEscape(open, onClose, closeBtnRef);
+  useModalEscape(
+    open,
+    () => {
+      if (lightboxPlate) {
+        setLightboxPlate(null);
+        return;
+      }
+      onClose();
+    },
+    closeBtnRef,
+    lightboxPlate === null,
+  );
 
   if (!open) return null;
 

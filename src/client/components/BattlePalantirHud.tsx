@@ -38,7 +38,7 @@ interface BattlePalantirHudProps {
   maximized?: boolean;
   defaultHoverTarget?: HudHoverTarget;
   onToggleCollapse: () => void;
-  onMinimapOrder: (worldPoint: Point) => void;
+  onMinimapOrder: (worldPoint: Point, button?: number) => void;
   onSelectCompany: (companyId: string, shiftKey: boolean) => void;
   onSelectAll: () => void;
   onSetStance: (stance: BattleStance) => void;
@@ -158,7 +158,7 @@ export function BattlePalantirHud({
     if (!isPlaying || (e.button !== 0 && e.button !== 2)) return;
     e.preventDefault();
     const worldPoint = clientToBattleWorldPoint(minimapCanvasRef.current, e.clientX, e.clientY, true);
-    if (worldPoint) onMinimapOrder(worldPoint);
+    if (worldPoint) onMinimapOrder(worldPoint, e.button);
   };
 
   const hudActions = [
@@ -216,11 +216,25 @@ export function BattlePalantirHud({
     }),
   ];
 
-  const hoveredStance = hoverTarget?.kind === "stance" ? hoverTarget.stance : null;
+  useEffect(() => {
+    if (!isPlaying || collapsed) setHoverTarget(null);
+  }, [isPlaying, collapsed]);
+
+  const visibleHoverTarget =
+    isPlaying &&
+    !collapsed &&
+    !(hoverTarget?.kind === "stance" && hud.selectedCount === 0)
+      ? hoverTarget
+      : null;
+  const hoveredStance =
+    visibleHoverTarget?.kind === "stance" ? visibleHoverTarget.stance : null;
+  const hoveredStanceSpec = hoveredStance ? STANCE_MODIFIERS[hoveredStance] : null;
   const hoveredAction =
-    hoverTarget && hoverTarget.kind !== "stance"
-      ? hudActions.find((item) => item.kind === hoverTarget.kind && item.id === hoverTarget.id) ??
-        null
+    visibleHoverTarget && visibleHoverTarget.kind !== "stance"
+      ? hudActions.find(
+          (item) =>
+            item.kind === visibleHoverTarget.kind && item.id === visibleHoverTarget.id,
+        ) ?? null
       : null;
   const isSingleColRoster = hud.playerCompanies.length <= 3;
 
@@ -244,16 +258,15 @@ export function BattlePalantirHud({
           onResetHeight={handleResetOrToggleHeight}
         />
       )}
-      {hoveredStance && (
+      {hoveredStance && hoveredStanceSpec && (
         <aside
           className={`battle-hud-popover is-left is-stance is-${hoveredStance}`}
           role="tooltip"
-          aria-label={`${STANCE_MODIFIERS[hoveredStance].label} stance details`}
+          aria-label={`${hoveredStanceSpec.label} stance details`}
         >
           <div className="hud-popover-head">
             <strong>
-              [{STANCE_MODIFIERS[hoveredStance].hotkey}] {STANCE_MODIFIERS[hoveredStance].label}{" "}
-              Stance
+              [{hoveredStanceSpec.hotkey}] {hoveredStanceSpec.label} Stance
             </strong>
             <span className="hud-popover-badge">
               {hoveredStance === "aggressive"
@@ -264,13 +277,11 @@ export function BattlePalantirHud({
             </span>
           </div>
           <div className="hud-popover-stats">
-            <span>Attack: {formatPctDelta(STANCE_MODIFIERS[hoveredStance].attackMult)}</span>
-            <span>Speed: {formatPctDelta(STANCE_MODIFIERS[hoveredStance].speedMult)}</span>
-            <span>
-              Dmg Taken: {formatPctDelta(STANCE_MODIFIERS[hoveredStance].damageTakenMult)}
-            </span>
+            <span>Attack: {formatPctDelta(hoveredStanceSpec.attackMult)}</span>
+            <span>Speed: {formatPctDelta(hoveredStanceSpec.speedMult)}</span>
+            <span>Dmg Taken: {formatPctDelta(hoveredStanceSpec.damageTakenMult)}</span>
           </div>
-          <p className="hud-popover-desc">{STANCE_MODIFIERS[hoveredStance].pursuitSummary}</p>
+          <p className="hud-popover-desc">{hoveredStanceSpec.pursuitSummary}</p>
         </aside>
       )}
 
@@ -381,7 +392,11 @@ export function BattlePalantirHud({
                   <button
                     type="button"
                     className={`palantir-portrait-medallion ${primary ? `is-${primary.faction}` : "is-empty"} ${inspectedOpen ? "is-inspected" : ""}`}
-                    disabled={!primary}
+                    disabled={!primary || !isPlaying}
+                    aria-pressed={inspectedOpen}
+                    aria-label={
+                      primary ? `Inspect ${primary.name} details` : "Select a battalion to inspect"
+                    }
                     onClick={onToggleInspect}
                     title={
                       primary
@@ -553,7 +568,10 @@ export function BattlePalantirHud({
                     disabled={!isPlaying || !act.ready}
                     aria-pressed={act.ariaPressed}
                     className={`battle-ability-btn ${act.kind === "power" ? "is-power" : ""} ${act.isActive ? (act.kind === "power" ? "is-aiming" : "is-active") : ""} ${act.onCd ? "is-cooldown" : ""}`}
-                    onClick={act.onClick}
+                    onClick={(e) => {
+                      if (e.detail === 0) setHoverTarget(null);
+                      act.onClick();
+                    }}
                     {...focusHandlers(act.target)}
                   >
                     <span className="ability-btn-head">

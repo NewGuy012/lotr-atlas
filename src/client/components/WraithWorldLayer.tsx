@@ -55,7 +55,7 @@ export function WraithWorldLayer({
   unitsRef.current = nazgulUnits;
   const lastIsCloseRef = useRef(false);
   const lastSanctuaryRef = useRef<string | null>(null);
-  const lastKnockbackIdRef = useRef<number>(0);
+  const lastKnockbackIdRef = useRef<number>(knockbackSignal?.id ?? 0);
 
   useEffect(() => {
     if (!knockbackSignal || knockbackSignal.id === lastKnockbackIdRef.current) return;

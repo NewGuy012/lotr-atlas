@@ -110,8 +110,12 @@ export function PanelResizeHandle(props: PanelResizeHandleProps) {
     }
     setIsDragging(false);
 
-    if (commitChanges && drag.moved && drag.latestValue !== drag.startValue) {
-      latestCfgRef.current.onCommit(drag.latestValue);
+    if (drag.moved && drag.latestValue !== drag.startValue) {
+      if (commitChanges) {
+        latestCfgRef.current.onCommit(drag.latestValue);
+      } else {
+        latestCfgRef.current.onPreview(drag.startValue);
+      }
     }
   }, []);
 
@@ -148,7 +152,7 @@ export function PanelResizeHandle(props: PanelResizeHandleProps) {
         activeCfg.min,
         activeCfg.max,
       );
-      if (next !== active.latestValue) {
+      if (active.moved && next !== active.latestValue) {
         active.latestValue = next;
         handleRef.current?.setAttribute("aria-valuenow", String(next));
         activeCfg.onPreview(next);

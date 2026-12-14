@@ -125,6 +125,7 @@ export function AtlasToolsDock({
       setOpenGroup(null);
       if (group) triggerRefs.current[group]?.focus();
     },
+    openGroup,
   );
 
   const lensItems: LensItem[] = [

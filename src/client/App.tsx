@@ -229,6 +229,7 @@ function usePersistedIdSet<T extends string>(storageKey: string, validIds: Reado
 
   const add = useCallback(
     (id: T): boolean => {
+      if (ref.current.has(id)) return true;
       const hadAny = ref.current.size > 0;
       const next = new Set(ref.current);
       next.add(id);
@@ -1428,6 +1429,7 @@ export function App() {
       const next: MapLens = mapLens === target ? "parchment" : target;
       setMapLens(next);
       if (next !== "wards") setSelectedRing(null);
+      if (next !== "ring") setWraithKnockbackSignal(null);
       if (next === "parchment") return;
       recordJournalId("usedLenses", next, false);
       if (next === "ring") {

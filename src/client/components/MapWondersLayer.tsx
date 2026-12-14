@@ -93,25 +93,29 @@ export function MapWondersLayer({
   onLaunchEagleArc,
   onTriggerOathbreakers,
 }: MapWondersLayerProps) {
-  const [eagleProgress, setEagleProgress] = useState(0);
+  const [eagleAnim, setEagleAnim] = useState<{ nonce: number; progress: number }>({
+    nonce: -1,
+    progress: 0,
+  });
 
   useEffect(() => {
-    if (!activeEagleFlight) {
-      setEagleProgress(0);
+    if (!activeEagleFlight) return;
+    const { nonce, blocked } = activeEagleFlight;
+    const maxProgress = blocked ? 0.56 : 1;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setEagleAnim({ nonce, progress: maxProgress });
       return;
     }
-    const maxProgress = activeEagleFlight.blocked ? 0.56 : 1;
-    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setEagleProgress(maxProgress);
-      return;
-    }
-    const durationMs = activeEagleFlight.blocked ? 1850 : 2800;
+    const durationMs = blocked ? 1850 : 2800;
     const start = performance.now();
     let frameId = 0;
 
     const tick = (now: number) => {
-      const ratio = Math.min(1, (now - start) / durationMs);
-      setEagleProgress(ratio * maxProgress);
+      const ratio = Math.min(1, Math.max(0, (now - start) / durationMs));
+      setEagleAnim({ nonce, progress: ratio * maxProgress });
       if (ratio < 1) {
         frameId = requestAnimationFrame(tick);
       }
@@ -120,6 +124,9 @@ export function MapWondersLayer({
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
   }, [activeEagleFlight]);
+
+  const eagleProgress =
+    activeEagleFlight && eagleAnim.nonce === activeEagleFlight.nonce ? eagleAnim.progress : 0;
 
   const seatState = showSeatOfSeeing ? providedSeatState : null;
   const dividerPolyline =
@@ -396,16 +403,18 @@ export function MapWondersLayer({
             </g>
           )}
 
-          {activeEagleFlight && (
-            <path
-              d={activeEagleFlight.arc.d}
-              fill="none"
-              stroke={activeEagleFlight.blocked ? "#ff683b" : "#ffe89e"}
-              strokeWidth={2.5 * pinScale}
-              strokeDasharray={`${6 * pinScale} ${3.5 * pinScale}`}
-              pointerEvents="none"
-            />
-          )}
+          {activeEagleFlight &&
+            (activeEagleFlight.blocked ||
+              !HISTORIC_EAGLE_ARCS.some((arc) => arc.id === activeEagleFlight.arc.id)) && (
+              <path
+                d={activeEagleFlight.arc.d}
+                fill="none"
+                stroke={activeEagleFlight.blocked ? "#ff683b" : "#ffe89e"}
+                strokeWidth={2.5 * pinScale}
+                strokeDasharray={`${6 * pinScale} ${3.5 * pinScale}`}
+                pointerEvents="none"
+              />
+            )}
 
           {activeBirdFormation && (
             <g pointerEvents="none">
