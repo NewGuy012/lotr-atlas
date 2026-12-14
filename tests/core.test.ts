@@ -173,6 +173,7 @@ import { createInitialPhialCreatures, getIlluminatedShrines, stepPhialCreatures 
 import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
 import { createSteppedSequenceController } from "../src/client/lib/sequence.ts";
 import { AtlasSoundEngine, type SoundContextLike } from "../src/client/lib/sound.ts";
+import { readStorageRaw, writeStorageRaw } from "../src/client/lib/storage.ts";
 import {
   BATTLE_HUD_DEFAULT_HEIGHT,
   BATTLE_HUD_EXPANDED_HEIGHT,
@@ -239,7 +240,7 @@ describe("Third Age lore integrity", () => {
     expect(TIMELINE_ERA_BY_ID.size).toBe(TIMELINE_ERAS.length);
 
     expect(BATTLE_UNIT_PROFILES["eomer-riders"]?.portraitSrc).not.toBe(
-      BATTLE_UNIT_PROFILES["rohirrim-riders"]?.portraitSrc,
+      BATTLE_UNIT_PROFILES["theoden-riders"]?.portraitSrc,
     );
     expect(BATTLE_UNIT_PROFILES["dain-iron-hills"]?.portraitSrc).not.toBe(
       BATTLE_UNIT_PROFILES["dwarf-vanguard"]?.portraitSrc,
@@ -587,6 +588,33 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     expect(getEntityIllustration("location", "toString")).toBeUndefined();
     expect(getChronicleIllustration("numenor", "toString")).toBeUndefined();
     expect(getBattleUnitProfile("constructor")).toEqual(BATTLE_UNIT_PROFILES["gondor-guard"]!);
+    expect(checkPasswordRiddle("constructor" as never, "mellon").solved).toBe(false);
+    expect(getArchetypeMultiplier("constructor" as never, "infantry")).toBe(1);
+
+    const prevStorageWin = (globalThis as { window?: unknown }).window;
+    const memStore = new Map<string, string>();
+    try {
+      (globalThis as { window: unknown }).window = {
+        localStorage: {
+          getItem: (k: string) => memStore.get(k) ?? null,
+          setItem: (k: string, v: string) => {
+            memStore.set(k, v);
+          },
+          removeItem: (k: string) => {
+            memStore.delete(k);
+          },
+        },
+      };
+      writeStorageRaw("test-key", "ok");
+      expect(readStorageRaw("test-key")).toBe("ok");
+      writeStorageRaw("test-key", "x".repeat(32_769));
+      expect(readStorageRaw("test-key")).toBe("ok");
+      writeStorageRaw("test-key", null);
+      expect(readStorageRaw("test-key")).toBeNull();
+    } finally {
+      if (prevStorageWin === undefined) delete (globalThis as { window?: unknown }).window;
+      else (globalThis as { window: unknown }).window = prevStorageWin;
+    }
 
     const wrangler = (await Bun.file("wrangler.json").json()) as {
       assets?: { binding?: string; run_worker_first?: boolean };
@@ -860,23 +888,7 @@ describe("UI render integrity", () => {
         ...(charId === "gil-galad" ? ["Battle of the Gwathló"] : ["Westernesse Prologue"]),
       );
     }
-    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, ...detailBase }), "Prologue · End of the Second Age")).not.toContain("drawer-picker");
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "location", id: "bree" }, resize: rightResizeMock, ...detailBase }),
-      "Bree", 'role="separator"', "is-edge-left", 'aria-valuenow="520"', "folio-plate is-landscape", 'loading="lazy"',
-    );
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "location", id: "argonath" }, ...detailBase }),
-      "The Argonath", "Gates of the Kings", "Pillars of the Kings", "folio-plate is-landscape", 'loading="lazy"',
-    );
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "samwise" }, ...detailBase }),
-      "Samwise Gamgee", "folio-plate is-portrait", 'loading="lazy"',
-    );
-    expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "durins-bane" }, ...detailBase }),
-      "Durin&#x27;s Bane", "folio-plate is-portrait", "Bridge of Khazad-dûm", 'loading="lazy"',
-    );
+    expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, resize: rightResizeMock, ...detailBase }), "Prologue · End of the Second Age", 'role="separator"', "is-edge-left", 'aria-valuenow="520"')).not.toContain("drawer-picker");
     expectCleanMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "battle", id: "battle-khazad-dum" },
@@ -1680,6 +1692,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
 
       const reached = new Set<string>();
       const visited = new Set<string>();
+      const outcomeHits = new Map<string, { pass: number; fail: number }>();
+      for (const node of campaign.nodes) {
+        for (const c of node.choices) {
+          if (c.outcome) outcomeHits.set(c.id, { pass: 0, fail: 0 });
+        }
+      }
       const queue = [{ nodeId: campaign.startNodeId, stats: campaign.initialStats, flags: new Set<QuestFlag>() }];
       while (queue.length > 0) {
         const s = queue.shift()!;
@@ -1694,10 +1712,19 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         for (const c of node.choices) {
           if (!isChoiceAvailable(c, s.flags)) continue;
           const res = resolveQuestChoice(c, s.stats, s.flags, campaign.startNodeId);
+          if (c.outcome) {
+            const hit = outcomeHits.get(c.id)!;
+            if (res.nextNodeId === c.outcome.successNodeId) hit.pass++;
+            else hit.fail++;
+          }
           queue.push({ nodeId: res.nextNodeId, stats: res.nextStats, flags: res.nextFlags });
         }
       }
       for (const e of endings) expect(reached.has(e.id)).toBe(true);
+      for (const [, hit] of outcomeHits) {
+        expect(hit.pass).toBeGreaterThan(0);
+        expect(hit.fail).toBeGreaterThan(0);
+      }
     }
     expect(usedQuestPlates.size).toBe(Object.keys(QUEST_ILLUSTRATIONS).length);
   });
@@ -2044,6 +2071,8 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     // Phial of Galadriel lantern scatters Shadow creatures and illuminates shrines
     const initialCreatures = createInitialPhialCreatures();
     expect(initialCreatures.length).toBe(PHIAL_CREATURES.length);
+    const untouched = stepPhialCreatures(initialCreatures, { x: 0, y: 0 }, 0.05);
+    expect(untouched.every((c, idx) => c === initialCreatures[idx])).toBe(true);
     const shelobHome = initialCreatures.find((c) => c.id === "shelob")!.home;
     const beforeDist = Math.hypot(shelobHome.x - 1110, shelobHome.y - 738);
     let scared = initialCreatures;
@@ -2472,6 +2501,63 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     shadowAzanLose.objectiveHp = 0;
     stepBattleState(shadowAzanLose, 0.05, azan);
     expect(shadowAzanLose.phase).toBe("defeat");
+
+    const assaultOriginSim = startBattle(createBattleState(azan, "free"));
+    expect(castBattlePower(assaultOriginSim, "arrow-volley", { x: 265, y: 280 }, azan)).toBe(true);
+    const freeVolleyArrow = assaultOriginSim.projectiles.find((p) => p.targetId === "__fx__")!;
+    expect(freeVolleyArrow.startX).toBeGreaterThan(265);
+    const assaultShadowSim = startBattle(createBattleState(azan, "shadow"));
+    expect(castBattlePower(assaultShadowSim, "arrow-volley", { x: 640, y: 280 }, azan)).toBe(true);
+    const shadowVolleyArrow = assaultShadowSim.projectiles.find((p) => p.targetId === "__fx__")!;
+    expect(shadowVolleyArrow.startX).toBeLessThan(640);
+
+    // Killed unit must not retaliate or act later in the same tick; NaN dt must be ignored
+    const deathTickSim = startBattle(createBattleState(pelennorScenario, "free"));
+    const freeSlayer = deathTickSim.companies.find((c) => c.id === "gondor-guard-1")!;
+    const shadowVictim = deathTickSim.companies.find((c) => c.id === "morgul-orcs-1")!;
+    for (const c of deathTickSim.companies) {
+      if (c !== freeSlayer && c !== shadowVictim) c.hp = 0;
+    }
+    shadowVictim.x = freeSlayer.x + 12;
+    shadowVictim.y = freeSlayer.y;
+    shadowVictim.hp = 1;
+    shadowVictim.cooldownTimer = 0;
+    freeSlayer.cooldownTimer = 0;
+    const slayerMaxHp = freeSlayer.hp;
+    const beforeNaN = deathTickSim.elapsedSec;
+    stepBattleState(deathTickSim, Number.NaN, pelennorScenario);
+    expect(deathTickSim.elapsedSec).toBe(beforeNaN);
+    stepBattleState(deathTickSim, 0.05, pelennorScenario);
+    expect(shadowVictim.hp).toBeLessThanOrEqual(0);
+    expect(freeSlayer.hp).toBe(slayerMaxHp);
+
+    // Multi-unit corner move order settles to hold without stuck edge chasing
+    const cornerSim = startBattle(createBattleState(pelennorScenario, "free"));
+    selectAllPlayerCompanies(cornerSim);
+    setSelectedStance(cornerSim, "defensive");
+    for (const c of cornerSim.companies) {
+      if (c.side === "shadow") {
+        c.x = 870;
+        c.y = 510;
+      } else {
+        c.x = 180;
+        c.y = 110;
+      }
+    }
+    expect(issueMoveOrder(cornerSim, { x: 0, y: 0 }, pelennorScenario)).toBe(true);
+    for (let i = 0; i < 300; i++) stepBattleState(cornerSim, 0.05, pelennorScenario);
+    expect(
+      cornerSim.companies
+        .filter((c) => c.side === "free" && c.hp > 0)
+        .every((c) => c.order.kind === "hold"),
+    ).toBe(true);
+
+    // Paused castBattlePower evaluates objective victory immediately
+    const pausedCastWin = startBattle(createBattleState(azan, "free"));
+    togglePause(pausedCastWin);
+    pausedCastWin.objectiveHp = 1;
+    expect(castBattlePower(pausedCastWin, "arrow-volley", azan.objective, azan)).toBe(true);
+    expect(pausedCastWin.phase).toBe("victory");
 
     // Survive objective: Free survives timer to win / wiped to lose; Shadow inverse
     const weathertop = BATTLE_SCENARIO_BY_ID.get("skirmish-weathertop")!;

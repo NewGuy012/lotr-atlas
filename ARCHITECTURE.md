@@ -164,7 +164,7 @@ sequenceDiagram
 - Party trajectories use Catmull-Rom-derived cubic Bézier splines (`segmentControlPoints`, `evalCubic`, `sliceCubicTo`), adaptive narrative speed curves (`playbackBands`), battle flare windows, and era-wide shadow/dawn lighting waves.
 
 ### 2. Tactical RTS War-Table (`BattleModal.tsx`, `battleSim.ts`, `battleRenderer.ts`)
-- All **11 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` arena with 4 unit archetypes (`infantry`, `archers`, `cavalry`, `heavy`), counter multipliers, 3 unit stances, timed abilities, targeted powers, Phase II reinforcements, and `defend` / `assault` / `survive` objectives.
+- All **12 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` arena with 4 unit archetypes (`infantry`, `archers`, `cavalry`, `heavy`), counter multipliers, 3 unit stances, timed abilities, targeted powers, Phase II reinforcements, and `defend` / `assault` / `survive` objectives.
 - **Decoupled simulation loop**: Mutable `BattleState` lives in `simRef` inside `BattleModal.tsx`. Each `requestAnimationFrame` steps `stepBattleState()` and draws both the main arena canvas (`renderBattleCanvas`) and the interactive minimap (`renderBattleMinimap` in `BattlePalantirHud.tsx`), while React HUD snapshots (`extractBattleHud`) sync on user commands, phase transitions, or every ~100 ms during active play.
 
 ### 3. Branching Quests (`src/client/data/quest.ts`, `data/quests/*.ts`)
@@ -173,7 +173,7 @@ sequenceDiagram
 
 ### 4. Lenses, Wonders, Combos & Red Book (`mapWonders.ts`, `mapCombos.ts`, `riddles.ts`, `journal.ts`)
 - **4 special lenses** (*Moon-Letters*, *One Ring* Wraith-World with Nazgûl pursuit, *Phial of Galadriel* lantern sweep, *Rings & Realm-Wards*) plus default *Parchment*.
-- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **31 Easter eggs**, and **14 cross-feature combos**.
+- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **32 Easter eggs**, and **14 cross-feature combos**.
 - Progress feeds into `RedBookProgress` and `evaluateRedBookStamps()` to award **12 Westmarch seals** and progression ranks.
 
 ---
