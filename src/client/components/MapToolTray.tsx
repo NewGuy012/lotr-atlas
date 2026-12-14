@@ -151,6 +151,7 @@ export function MapToolTray({
               <button
                 type="button"
                 className={`tool-tray-btn ${eagleCustomMode ? "is-primary" : ""}`}
+                aria-pressed={eagleCustomMode}
                 onClick={onToggleEagleCustomMode}
               >
                 {eagleCustomMode

@@ -57,6 +57,8 @@ export function NumenorModal({
 }: NumenorModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const historyTabRef = useRef<HTMLButtonElement | null>(null);
+  const lineageTabRef = useRef<HTMLButtonElement | null>(null);
   const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(() =>
     open ? resolveLandmarkPlate(initialPlateId) : null,
   );
@@ -255,30 +257,42 @@ export function NumenorModal({
 
         <div className="numenor-tablist" role="tablist" aria-label="Númenor Chronicle sections">
           <button
+            ref={historyTabRef}
             type="button"
             role="tab"
             id="numenor-tab-history"
+            tabIndex={activeTab === "history" ? 0 : -1}
             aria-selected={activeTab === "history"}
             aria-controls="numenor-panel-history"
             className={`numenor-tab-btn ${activeTab === "history" ? "is-active" : ""}`}
             onClick={() => onSelectTab("history")}
             onKeyDown={(e) => {
-              if (e.key === "ArrowRight") onSelectTab("lineage");
+              if (e.key === "ArrowRight" || e.key === "End") {
+                e.preventDefault();
+                onSelectTab("lineage");
+                lineageTabRef.current?.focus();
+              }
             }}
           >
             <span className="numenor-tab-title">Rise &amp; Fall of Númenor</span>
             <span className="numenor-tab-meta">Star-Isle Map · {NUMENOR_CHAPTERS.length} Chapters</span>
           </button>
           <button
+            ref={lineageTabRef}
             type="button"
             role="tab"
             id="numenor-tab-lineage"
+            tabIndex={activeTab === "lineage" ? 0 : -1}
             aria-selected={activeTab === "lineage"}
             aria-controls="numenor-panel-lineage"
             className={`numenor-tab-btn ${activeTab === "lineage" ? "is-active" : ""}`}
             onClick={() => onSelectTab("lineage")}
             onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") onSelectTab("history");
+              if (e.key === "ArrowLeft" || e.key === "Home") {
+                e.preventDefault();
+                onSelectTab("history");
+                historyTabRef.current?.focus();
+              }
             }}
           >
             <span className="numenor-tab-title">Lineage of Kings</span>

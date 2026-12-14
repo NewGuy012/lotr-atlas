@@ -96,6 +96,7 @@ export function TopBar({
 
   return (
     <header className="top-bar">
+      <h1 className="sr-only">Middle-earth</h1>
       <button
         type="button"
         className="brand-cluster"
@@ -107,9 +108,7 @@ export function TopBar({
           <FactionCrest faction="free-peoples" size={20} />
         </span>
         <span className="brand-titles">
-          <span className="brand-title" role="heading" aria-level={1}>
-            Middle-earth
-          </span>
+          <span className="brand-title">Middle-earth</span>
           <span className="brand-subtitle">Red Book Atlas · Third Age</span>
         </span>
       </button>

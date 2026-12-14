@@ -28,12 +28,11 @@ export function PalantirModal({
 }: PalantirModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  useModalEscape(open && Boolean(stoneId), onClose, closeBtnRef);
+  const stone = open && stoneId ? PALANTIR_BY_ID.get(stoneId) : undefined;
 
-  if (!open || !stoneId) return null;
+  useModalEscape(open && Boolean(stone), onClose, closeBtnRef);
 
-  const stone = PALANTIR_BY_ID.get(stoneId);
-  if (!stone) return null;
+  if (!open || !stone) return null;
 
   const vision = getPalantirVision(stone.id, visionIndex, isRingMode);
 

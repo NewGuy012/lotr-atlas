@@ -335,6 +335,7 @@ export function AtlasToolsDock({
                   onClick={() => {
                     setOpenGroup(null);
                     onToggleLens(item.id);
+                    triggerRefs.current.lenses?.focus();
                   }}
                 >
                   <span className="tools-menu-item-main">
@@ -397,6 +398,7 @@ export function AtlasToolsDock({
                 onClick={() => {
                   setOpenGroup(null);
                   item.onSelect();
+                  triggerRefs.current.wonders?.focus();
                 }}
               >
                 <span className="tools-menu-item-main">
@@ -417,6 +419,7 @@ export function AtlasToolsDock({
                 onClick={() => {
                   setOpenGroup(null);
                   onClearWonders();
+                  triggerRefs.current.wonders?.focus();
                 }}
               >
                 Clear All Active Wonders
@@ -489,6 +492,7 @@ export function AtlasToolsDock({
                 className={`tools-menu-item ${riddle.solved ? "is-solved" : ""}`}
                 onClick={() => {
                   setOpenGroup(null);
+                  triggerRefs.current.riddles?.focus();
                   onOpenRiddle(riddle.id);
                 }}
               >

@@ -490,7 +490,9 @@ export function RiddleModal({
           {(gollumSolved || answeredCount === GOLLUM_RIDDLES.length) && (
             <div className="riddle-secret-card">
               <p className="drawer-eyebrow">
-                Score: {correctCount} / {GOLLUM_RIDDLES.length}
+                {gollumSolved && answeredCount === 0
+                  ? "Previously Solved"
+                  : `Score: ${correctCount} / ${GOLLUM_RIDDLES.length}`}
               </p>
               <h3>
                 {gollumSolved || correctCount >= 3

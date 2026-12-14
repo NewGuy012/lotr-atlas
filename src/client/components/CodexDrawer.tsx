@@ -380,6 +380,7 @@ export function CodexDrawer({
               key={faction}
               type="button"
               className={`chip-btn ${factionFilter === faction ? "is-active" : ""}`}
+              aria-pressed={factionFilter === faction}
               onClick={() => onFactionFilterChange(faction)}
             >
               {faction === "all" ? "All Realms" : FACTION_META[faction].label}

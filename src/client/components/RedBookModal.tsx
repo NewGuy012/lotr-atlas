@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getEntityIllustration } from "../data/illustrations.ts";
 import { RED_BOOK_CHAPTERS } from "../data/journal.ts";
 import { BATTLES, LOCATIONS } from "../data/lore.ts";
@@ -29,6 +29,10 @@ export function RedBookModal({
 }: RedBookModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
+
+  useEffect(() => {
+    if (!open) setConfirmingReset(false);
+  }, [open]);
 
   useModalEscape(open, onClose, closeBtnRef);
 

@@ -498,6 +498,7 @@ input {
 }
 
 .map-pin,
+.battle-pin,
 .beacon-hit,
 .easter-egg-btn,
 .secret-rune-pin,
@@ -512,6 +513,23 @@ input {
 .map-pin:focus-visible circle {
   stroke: #9e2a22;
   stroke-width: 2.8;
+}
+
+.battle-pin:focus-visible,
+.beacon-hit:focus-visible,
+.easter-egg-btn:focus-visible,
+.secret-rune-pin:focus-visible,
+.compass-rose.is-interactive:focus-visible,
+.timeline-party-token:focus-visible,
+.quest-choice-pin:focus-visible,
+.great-horn-pin:focus-visible,
+.ward-ring-pin:focus-visible,
+.delving-node-pin:focus-visible,
+.oathbreakers-station:focus-visible,
+.eagle-arc-trigger:focus-visible,
+.scale-bar-trigger:focus-visible {
+  outline: 2px solid #d4973c;
+  outline-offset: 2px;
 }
 
 .map-pin-label {

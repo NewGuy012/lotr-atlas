@@ -118,8 +118,8 @@ export function ModesLauncher({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label="Atlas modes — Timeline, Quest & Battle"
-        title={open ? undefined : "Explore Timeline, Quest & Battle modes"}
+        aria-label="Atlas modes — Timeline, Quest, Battle & Red Book"
+        title={open ? undefined : "Explore Timeline, Quest, Battle & Red Book modes"}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >
@@ -130,7 +130,6 @@ export function ModesLauncher({
 
       {open && (
         <div
-          id={menuId}
           ref={menuRef}
           className="modes-menu parchment-panel"
           role="region"
@@ -157,7 +156,7 @@ export function ModesLauncher({
             </div>
           </div>
 
-          <div className="codex-list modes-menu-list" role="menu" aria-label="Atlas modes">
+          <div id={menuId} className="codex-list modes-menu-list" role="menu" aria-label="Atlas modes">
             {modeItems.map((item) => (
               <button
                 key={item.id}

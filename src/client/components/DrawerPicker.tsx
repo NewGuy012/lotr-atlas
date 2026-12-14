@@ -101,6 +101,7 @@ export function DrawerPicker<T extends string>({
                   onClick={() => {
                     setOpen(false);
                     onSelect(opt.id);
+                    triggerRef.current?.focus();
                   }}
                 >
                   <span className="drawer-picker-option-main">
