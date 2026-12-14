@@ -41,7 +41,7 @@ import {
   BATTLE_WORLD_WIDTH,
   getArchetypeMultiplier,
 } from "../src/client/data/battleScenarios.ts";
-import { BATTLE_TACTICS, BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
+import { BATTLE_TACTICS_BY_ID, getManeuverAnchor } from "../src/client/data/battleTactics.ts";
 import { BATTLE_UNIT_PROFILES, getBattleUnitProfile } from "../src/client/data/battleUnits.ts";
 import {
   ARGONATH_COORDS,
@@ -78,7 +78,6 @@ import {
   QUEST_ILLUSTRATIONS,
   getChronicleIllustration,
   getEntityIllustration,
-  getQuestIllustration,
 } from "../src/client/data/illustrations.ts";
 import {
   BATTLE_BY_ID,
@@ -1638,9 +1637,9 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       expect(plate.src.length).toBeGreaterThan(0);
       expect(plate.alt.length).toBeGreaterThan(10);
       expect(plate.caption.length).toBeGreaterThan(10);
-      expect(getQuestIllustration("quest", id)).toEqual(plate);
+      expect(getChronicleIllustration("quest", id)).toEqual(plate);
     }
-    expect(getQuestIllustration("quest", "toString")).toBeUndefined();
+    expect(getChronicleIllustration("quest", "toString")).toBeUndefined();
 
     for (const campaign of QUEST_CAMPAIGN_LIST) {
       const nodeById = new Map(campaign.nodes.map((n) => [n.id, n]));
@@ -1658,7 +1657,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         expectInBounds(node.coords);
         if (node.locationId) expect(LOCATION_BY_ID.has(node.locationId)).toBe(true);
         if (node.illustrationKind && node.illustrationId) {
-          expect(getQuestIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
+          expect(getChronicleIllustration(node.illustrationKind, node.illustrationId)).toBeDefined();
           if (node.illustrationKind === "quest") usedQuestPlates.add(node.illustrationId);
         }
         for (const c of node.choices) {
@@ -1783,7 +1782,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(laDagorlad.battleFlares.some((f) => f.battleId === "battle-last-alliance")).toBe(true);
     expect(evaluateTimelineSnapshot(20, "kings-peace").dawnRadiance).toBeGreaterThan(0.4);
 
-    expect(BATTLE_TACTICS.length).toBe(BATTLES.length);
+    expect(BATTLE_TACTICS_BY_ID.size).toBe(BATTLES.length);
     for (const b of BATTLES) {
       const tactic = BATTLE_TACTICS_BY_ID.get(b.id)!;
       expect(tactic.phases.length).toBeGreaterThanOrEqual(3);

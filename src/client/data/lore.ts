@@ -437,7 +437,7 @@ export const LOCATIONS: Location[] = [
     secondAgeOrigin:
       "Carved by Númenórean stonemasons of Gondor under the White Mountains as Aglarond, guarding the western marches centuries before Eorl the Young was granted Calenardhon.",
     thirdAgeSignificance:
-      "Withstood the night-long siege of Saruman's ten-thousand-strong Uruk-hai host until Gandalf and Éomer charged down the east ridge with the dawn.",
+      "Withstood the night-long siege of Saruman's ten-thousand-strong Uruk-hai host until Gandalf and Erkenbrand charged down the east ridge with the dawn.",
     aftermath:
       "After the war, Gimli became Lord of the Glittering Caves of Aglarond, bringing Dwarves from Erebor to guard its crystal caverns and work fine stone and steel for Rohan and Gondor in peacetime.",
     quote: "Look to my coming on the first light of the fifth day. At dawn, look to the east.",
@@ -1726,7 +1726,7 @@ export const BATTLES: Battle[] = [
       "Through pouring rain, Isengard blasted the Deeping Wall with blasting-fire until Théoden rode out at dawn and Gandalf arrived with Erkenbrand's men.",
     significance:
       "Broke Saruman's military might in a single night, freeing Rohan to ride to Gondor's aid.",
-    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "theoden", "eowyn", "saruman"],
+    characterIds: ["aragorn", "gandalf", "legolas", "gimli", "theoden", "eomer", "saruman"],
   },
   {
     id: "destruction-isengard",

@@ -86,7 +86,7 @@ interface AgePartyEntry {
   realm: string;
   leaders: string;
   role: string;
-  side?: "free" | "shadow";
+  side?: "shadow";
 }
 
 export interface AgeChronicle {
@@ -129,7 +129,7 @@ export interface NumenorHeirloom {
   link?: NonNullable<Selection>;
 }
 
-export type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
+type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
 
 export interface LineageMilestone {
   id: string;
@@ -353,8 +353,6 @@ export type QuestFlag =
   | "northernFront"
   | "orodruinGuard";
 
-export type QuestIllustrationKind = EntityKind | "quest";
-
 export interface QuestCampaignMeta {
   id: QuestCampaignId;
   title: string;
@@ -411,7 +409,7 @@ export interface QuestNode {
   title: string;
   locationId?: string;
   coords: Point;
-  illustrationKind?: QuestIllustrationKind;
+  illustrationKind?: EntityKind | "quest";
   illustrationId?: string;
   prose: string;
   quote?: string;
@@ -491,6 +489,7 @@ export type BattleUnitVisualKind =
   | "gondor-archer"
   | "ranger-archer"
   | "rohan-infantry"
+  | "rohan-archer"
   | "rohan-cavalry"
   | "gandalf-foot"
   | "gandalf-mounted"
@@ -613,7 +612,6 @@ export interface BattleAbilityState {
 
 interface BattleTextOverride {
   label: string;
-  effectSummary?: string;
   description: string;
   banner: string;
 }
@@ -668,7 +666,7 @@ interface BattleTerrainLabel {
   x: number;
   y: number;
   rotate?: number;
-  tone?: "ink" | "water";
+  tone?: "water";
 }
 
 interface BattleTerrainSpec {

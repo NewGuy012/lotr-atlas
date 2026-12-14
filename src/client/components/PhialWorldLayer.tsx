@@ -229,7 +229,7 @@ export function PhialWorldLayer({
           <g
             key={unit.id}
             transform={`translate(${unit.x.toFixed(2)} ${unit.y.toFixed(2)}) scale(${pinScale})`}
-            className={`phial-creature ${unit.fleeIntensity > 0.15 ? "is-fleeing" : ""}`}
+            className="phial-creature"
           >
             <circle
               r="9.5"

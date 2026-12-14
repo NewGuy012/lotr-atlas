@@ -13,41 +13,9 @@ import type {
   QuestStats,
 } from "./types.ts";
 
-const QUEST_START_NODE_ID = "council-rivendell";
-const HOBBIT_QUEST_START_NODE_ID = "hobbit-bag-end";
-const THREE_HUNTERS_START_NODE_ID = "hunters-amon-hen";
-const LAST_ALLIANCE_START_NODE_ID = "alliance-grey-havens";
-const EYE_OF_BARAD_DUR_START_NODE_ID = "shadow-minas-morgul";
-
-const INITIAL_QUEST_STATS: QuestStats = {
-  hope: 65,
-  stealth: 60,
-  shadow: 15,
-};
-
-const INITIAL_HOBBIT_QUEST_STATS: QuestStats = {
-  hope: 55,
-  stealth: 60,
-  shadow: 10,
-};
-
-const INITIAL_THREE_HUNTERS_STATS: QuestStats = {
-  hope: 60,
-  stealth: 65,
-  shadow: 20,
-};
-
-const INITIAL_LAST_ALLIANCE_STATS: QuestStats = {
-  hope: 60,
-  stealth: 60,
-  shadow: 25,
-};
-
-const INITIAL_EYE_OF_BARAD_DUR_STATS: QuestStats = {
-  hope: 65,
-  stealth: 60,
-  shadow: 20,
-};
+export function collectQuestEndings(nodes: readonly QuestNode[]) {
+  return nodes.flatMap((n) => (n.ending ? [n.ending] : []));
+}
 
 export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
   hasPhial: "Phial of Galadriel",
@@ -96,7 +64,7 @@ export function resolveQuestChoice(
   choice: QuestChoice,
   currentStats: QuestStats,
   currentFlags: ReadonlySet<QuestFlag>,
-  fallbackStartNodeId = QUEST_START_NODE_ID,
+  fallbackStartNodeId = "council-rivendell",
 ): { nextNodeId: string; nextStats: QuestStats; nextFlags: Set<QuestFlag> } {
   const nextStats = clampQuestStats({
     hope: currentStats.hope + (choice.delta.hope ?? 0),
@@ -128,8 +96,8 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     title: "The Ring Goes South",
     subtitle: "T.A. 3018",
     crestFaction: "free-peoples",
-    startNodeId: QUEST_START_NODE_ID,
-    initialStats: INITIAL_QUEST_STATS,
+    startNodeId: "council-rivendell",
+    initialStats: { hope: 65, stealth: 60, shadow: 15 },
     meterLabels: {
       hope: "Hope",
       stealth: "Stealth",
@@ -142,8 +110,8 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     title: "The Three Hunters",
     subtitle: "T.A. 3019",
     crestFaction: "rohan",
-    startNodeId: THREE_HUNTERS_START_NODE_ID,
-    initialStats: INITIAL_THREE_HUNTERS_STATS,
+    startNodeId: "hunters-amon-hen",
+    initialStats: { hope: 60, stealth: 65, shadow: 20 },
     meterLabels: {
       hope: "Valor",
       stealth: "Swiftness",
@@ -156,8 +124,8 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     title: "There & Back Again",
     subtitle: "T.A. 2941",
     crestFaction: "shire",
-    startNodeId: HOBBIT_QUEST_START_NODE_ID,
-    initialStats: INITIAL_HOBBIT_QUEST_STATS,
+    startNodeId: "hobbit-bag-end",
+    initialStats: { hope: 55, stealth: 60, shadow: 10 },
     meterLabels: {
       hope: "Courage",
       stealth: "Burglary",
@@ -170,8 +138,8 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     title: "The Last Alliance",
     subtitle: "S.A. 3434",
     crestFaction: "elves",
-    startNodeId: LAST_ALLIANCE_START_NODE_ID,
-    initialStats: INITIAL_LAST_ALLIANCE_STATS,
+    startNodeId: "alliance-grey-havens",
+    initialStats: { hope: 60, stealth: 60, shadow: 25 },
     meterLabels: {
       hope: "Unity",
       stealth: "Strategy",
@@ -184,8 +152,8 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     title: "Eye of Barad-dûr",
     subtitle: "T.A. 3018",
     crestFaction: "shadow",
-    startNodeId: EYE_OF_BARAD_DUR_START_NODE_ID,
-    initialStats: INITIAL_EYE_OF_BARAD_DUR_STATS,
+    startNodeId: "shadow-minas-morgul",
+    initialStats: { hope: 65, stealth: 60, shadow: 20 },
     meterLabels: {
       hope: "Dominion",
       stealth: "Subtlety",
@@ -205,6 +173,4 @@ export const QUEST_CAMPAIGN_LIST: QuestCampaignMeta[] = [
 
 const ALL_QUEST_NODES: QuestNode[] = QUEST_CAMPAIGN_LIST.flatMap((c) => c.nodes);
 export const ALL_QUEST_NODE_BY_ID = new Map(ALL_QUEST_NODES.map((n) => [n.id, n]));
-export const ALL_QUEST_ENDINGS = ALL_QUEST_NODES.filter((n) => Boolean(n.ending)).map(
-  (n) => n.ending!,
-);
+export const ALL_QUEST_ENDINGS = collectQuestEndings(ALL_QUEST_NODES);

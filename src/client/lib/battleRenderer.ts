@@ -39,6 +39,7 @@ const SHIELD_VISUALS = new Set<BattleUnitVisualKind>([
 ]);
 const BOW_VISUALS = new Set<BattleUnitVisualKind>([
   "gondor-archer",
+  "rohan-archer",
   "ranger-archer",
   "elf-archer",
   "orc-archer",

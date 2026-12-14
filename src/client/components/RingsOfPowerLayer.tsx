@@ -4,7 +4,7 @@ import { buildCurvedArcPath } from "../lib/camera.ts";
 import type { LabelOffset } from "../lib/mapLabels.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
-const RING_STYLE_BY_KIND: Record<
+export const RING_STYLE_BY_KIND: Record<
   RingOfPowerNode["kind"],
   { strand: string; fill: string; rim: string }
 > = {
@@ -14,8 +14,11 @@ const RING_STYLE_BY_KIND: Record<
   one: { strand: "#ffd35c", fill: "#4a3208", rim: "#ffe778" },
 };
 
-const DEFAULT_FORGE_LABEL: LabelOffset = { x: 0, y: -13, anchor: "middle" };
-const DEFAULT_RING_LABEL: LabelOffset = { x: 0, y: -12.5, anchor: "middle" };
+const FORGE_STRANDS = RINGS_OF_POWER.map((ring) => ({
+  id: ring.id,
+  path: buildCurvedArcPath(EREGION_FORGE_COORDS, ring.coords, 0.16, 46),
+  stroke: RING_STYLE_BY_KIND[ring.kind].strand,
+}));
 
 interface RingsOfPowerLayerProps {
   pinScale: number;
@@ -37,7 +40,6 @@ export function RingsOfPowerLayer({
   onSelectRing,
 }: RingsOfPowerLayerProps) {
   const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
-  const resolvedForgeLabel = forgeLabel === undefined ? DEFAULT_FORGE_LABEL : forgeLabel;
 
   return (
     <g className="rings-wards-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
@@ -72,12 +74,12 @@ export function RingsOfPowerLayer({
         );
       })}
 
-      {RINGS_OF_POWER.map((ring) => (
+      {FORGE_STRANDS.map((strand) => (
         <path
-          key={`forge-${ring.id}`}
-          d={buildCurvedArcPath(EREGION_FORGE_COORDS, ring.coords, 0.16, 46)}
+          key={`forge-${strand.id}`}
+          d={strand.path}
           fill="none"
-          stroke={RING_STYLE_BY_KIND[ring.kind].strand}
+          stroke={strand.stroke}
           strokeOpacity="0.62"
           strokeWidth={1.6 * pinScale}
           strokeDasharray={`${5 * pinScale} ${4 * pinScale}`}
@@ -94,11 +96,11 @@ export function RingsOfPowerLayer({
         <text y="3" textAnchor="middle" className="ward-forge-glyph">
           ⚒
         </text>
-        {resolvedForgeLabel && (
+        {forgeLabel && (
           <text
-            x={resolvedForgeLabel.x}
-            y={resolvedForgeLabel.y}
-            textAnchor={resolvedForgeLabel.anchor}
+            x={forgeLabel.x}
+            y={forgeLabel.y}
+            textAnchor={forgeLabel.anchor}
             className="ward-pin-label"
           >
             Eregion Forges
@@ -109,7 +111,7 @@ export function RingsOfPowerLayer({
       {RINGS_OF_POWER.map((ring) => {
         const selected = selectedRingId === ring.id;
         const { fill, rim } = RING_STYLE_BY_KIND[ring.kind];
-        const ringLabel = ringLabels ? ringLabels.get(ring.id) : DEFAULT_RING_LABEL;
+        const ringLabel = ringLabels?.get(ring.id);
 
         return (
           <g

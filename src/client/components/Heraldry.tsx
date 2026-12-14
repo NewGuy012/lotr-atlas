@@ -18,13 +18,7 @@ export function FactionCrest({
   size?: number;
 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
+    <Icon size={size} viewBox="0 0 24 24">
       {faction === "gondor" && (
         <>
           <path
@@ -91,7 +85,7 @@ export function FactionCrest({
           <ellipse cx="12" cy="12" rx="1.6" ry="4" fill="currentColor" />
         </>
       )}
-    </svg>
+    </Icon>
   );
 }
 
@@ -478,15 +472,9 @@ export function ChevronDownIcon({
   );
 }
 
-export function CloseIcon({
-  size = 12,
-  className,
-}: {
-  size?: number;
-  className?: string;
-}) {
+export function CloseIcon({ size = 12 }: { size?: number }) {
   return (
-    <Icon size={size} viewBox="0 0 16 16" className={className}>
+    <Icon size={size} viewBox="0 0 16 16">
       <path
         d="M4 4l8 8M12 4l-8 8"
         stroke="currentColor"
@@ -721,7 +709,7 @@ export function CompassRose({
           fill="#8b6914"
           fillOpacity="0.75"
         />
-        <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" className="compass-ruby" />
+        <circle r="4" fill="#8b261d" stroke="#4a3220" strokeWidth="1" />
       </g>
       <text y="-58" textAnchor="middle" className="compass-cardinal">
         N

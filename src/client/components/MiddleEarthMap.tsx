@@ -82,27 +82,33 @@ import {
 } from "./Heraldry.tsx";
 import { MapAmbientCanvas } from "./MapAmbientCanvas.tsx";
 import { MapEasterEggsLayer } from "./MapEasterEggsLayer.tsx";
-import { MapWondersLayer } from "./MapWondersLayer.tsx";
+import { HORN_ACCENT, MapWondersLayer } from "./MapWondersLayer.tsx";
 import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
-import { RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
+import { RING_STYLE_BY_KIND, RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
 import { type WraithKnockbackSignal, WraithWorldLayer } from "./WraithWorldLayer.tsx";
 
 const BARAD_DUR_COORDS = LOCATION_BY_ID.get("barad-dur")!.coords;
 const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
 const EYE_ORIGIN: Point = { x: BARAD_DUR_COORDS.x, y: BARAD_DUR_COORDS.y - 20 };
 
-const HORN_PULSE_COLORS: Record<GreatHornSpec["tone"], string> = {
-  gold: "#f2c45e",
-  silver: "#cde8ff",
-  shire: "#9de07c",
-};
-
-const RING_PULSE_COLORS: Record<RingOfPowerNode["kind"], string> = {
-  three: "#b4e0ff",
-  seven: "#f5be6b",
-  nine: "#ff7a61",
-  one: "#ffe778",
-};
+const EGG_PULSE_SPECS: ReadonlyArray<{
+  key: EasterEggId;
+  coord: Point;
+  r: number;
+  strokeWidth: number;
+  color: string;
+  moonColor?: string;
+}> = [
+  { key: "woses", coord: EASTER_EGG_COORDS.wosesDrums, r: 16, strokeWidth: 1.8, color: "#ff9b54" },
+  { key: "mirrormere", coord: EASTER_EGG_COORDS.mirrormereStars, r: 14, strokeWidth: 1.5, color: "#cde8ff" },
+  { key: "gladden", coord: EASTER_EGG_COORDS.gladdenGlint, r: 14, strokeWidth: 1.5, color: "#ffd86e" },
+  { key: "numenor", coord: EASTER_EGG_COORDS.sunkenNumenor, r: 18, strokeWidth: 1.5, color: "#bdeaff" },
+  { key: "romennaBay", coord: EASTER_EGG_COORDS.romennaBay, r: 14, strokeWidth: 1.4, color: "#f2d282" },
+  { key: "stoneTrolls", coord: EASTER_EGG_COORDS.stoneTrolls, r: 15, strokeWidth: 1.5, color: "#ffe28a", moonColor: "#ffa84c" },
+  { key: "fangornEnts", coord: EASTER_EGG_COORDS.fangornEnts, r: 16, strokeWidth: 1.6, color: "#8cd668" },
+  { key: "rauros", coord: EASTER_EGG_COORDS.raurosBoat, r: 15, strokeWidth: 1.5, color: "#9ee2ff" },
+  { key: "watcher", coord: EASTER_EGG_COORDS.moriaWatcher, r: 16, strokeWidth: 1.5, color: "#6ec4a4" },
+];
 
 interface PartyTokenPlacement {
   x: number;
@@ -595,7 +601,7 @@ interface MiddleEarthMapProps {
   selectedRingId?: string | null;
   wraithKnockbackSignal?: WraithKnockbackSignal | null;
   mapTremor?: boolean;
-  searchReactionPulse?: { x: number; y: number; color: string; r?: number } | null;
+  searchReactionPulse?: { x: number; y: number; color: string } | null;
   shouldIgnoreClick: () => boolean;
   onSelect: (selection: Selection) => void;
   onSelectPalantir?: (id: PalantirId) => void;
@@ -1053,7 +1059,7 @@ export function MiddleEarthMap({
           x: horn.coords.x,
           y: horn.coords.y,
           r: 13.5,
-          color: HORN_PULSE_COLORS[horn.tone],
+          color: HORN_ACCENT[horn.tone].rim,
           strokeWidth: 1.5,
           scale: pinScale,
         });
@@ -1102,7 +1108,7 @@ export function MiddleEarthMap({
           x: ring.coords.x,
           y: ring.coords.y,
           r: 14,
-          color: RING_PULSE_COLORS[ring.kind],
+          color: RING_STYLE_BY_KIND[ring.kind].rim,
           strokeWidth: 1.6,
           scale: pinScale,
         });
@@ -1130,101 +1136,23 @@ export function MiddleEarthMap({
         scale: pinScale,
       });
     }
-    if (activeEggs.woses) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.wosesDrums.x,
-        y: EASTER_EGG_COORDS.wosesDrums.y,
-        r: 16,
-        color: "#ff9b54",
-        strokeWidth: 1.8,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.mirrormere) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.mirrormereStars.x,
-        y: EASTER_EGG_COORDS.mirrormereStars.y,
-        r: 14,
-        color: "#cde8ff",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.gladden) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.gladdenGlint.x,
-        y: EASTER_EGG_COORDS.gladdenGlint.y,
-        r: 14,
-        color: "#ffd86e",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.numenor) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.sunkenNumenor.x,
-        y: EASTER_EGG_COORDS.sunkenNumenor.y,
-        r: 18,
-        color: "#bdeaff",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.romennaBay) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.romennaBay.x,
-        y: EASTER_EGG_COORDS.romennaBay.y,
-        r: 14,
-        color: "#f2d282",
-        strokeWidth: 1.4,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.stoneTrolls) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.stoneTrolls.x,
-        y: EASTER_EGG_COORDS.stoneTrolls.y,
-        r: 15,
-        color: isMoon ? "#ffa84c" : "#ffe28a",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.fangornEnts) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.fangornEnts.x,
-        y: EASTER_EGG_COORDS.fangornEnts.y,
-        r: 16,
-        color: "#8cd668",
-        strokeWidth: 1.6,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.rauros) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.raurosBoat.x,
-        y: EASTER_EGG_COORDS.raurosBoat.y,
-        r: 15,
-        color: "#9ee2ff",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
-    }
-    if (activeEggs.watcher) {
-      pulses.push({
-        x: EASTER_EGG_COORDS.moriaWatcher.x,
-        y: EASTER_EGG_COORDS.moriaWatcher.y,
-        r: 16,
-        color: "#6ec4a4",
-        strokeWidth: 1.5,
-        scale: pinScale,
-      });
+    for (const spec of EGG_PULSE_SPECS) {
+      if (activeEggs[spec.key]) {
+        pulses.push({
+          x: spec.coord.x,
+          y: spec.coord.y,
+          r: spec.r,
+          color: isMoon && spec.moonColor ? spec.moonColor : spec.color,
+          strokeWidth: spec.strokeWidth,
+          scale: pinScale,
+        });
+      }
     }
     if (searchReactionPulse) {
       pulses.push({
         x: searchReactionPulse.x,
         y: searchReactionPulse.y,
-        r: searchReactionPulse.r ?? 18,
+        r: 18,
         color: searchReactionPulse.color,
         strokeWidth: 1.8,
         scale: pinScale,
@@ -1285,8 +1213,6 @@ export function MiddleEarthMap({
         ambientFx ? "has-ambient-fx" : "",
         isMoon ? "is-moon-lens" : "",
         isRing ? "is-ring-lens" : "",
-        isPhial ? "is-phial-lens" : "",
-        isWards ? "is-wards-lens" : "",
         isMeasuring ? "is-measuring" : "",
         activeEggs.volcano || mapTremor ? "is-tremor" : "",
       ]
@@ -1625,7 +1551,6 @@ export function MiddleEarthMap({
                     stroke="#a8d5ff"
                     strokeWidth="2.2"
                     strokeDasharray="5 4"
-                    className="moon-secret-path"
                   />
                   {labelLayout.visibleMoonPathIds.has(pass.id) && (
                     <text
@@ -1842,7 +1767,6 @@ export function MiddleEarthMap({
                   x: party.point.x,
                   y: party.point.y,
                 };
-                const isFocused = focusParty === party.id;
                 const fillColor =
                   party.id === "gandalf" && party.status === "fallen" ? "#415268" : party.color;
 
@@ -1852,7 +1776,7 @@ export function MiddleEarthMap({
                     key={`party-${party.id}`}
                     data-marker-kind={party.kind}
                     transform={`translate(${placement.x.toFixed(1)} ${placement.y.toFixed(1)}) scale(${pinScale})`}
-                    className={`timeline-party-token ${isFocused ? "is-focused" : ""}`}
+                    className="timeline-party-token"
                     {...svgTriggerProps(
                       `Follow ${party.name} (${party.kindLabel})`,
                       () => onSelectTimelineParty(party.id),
@@ -2100,7 +2024,7 @@ export function MiddleEarthMap({
                         markerEnd={
                           maneuver.kind === "hold" ? undefined : `url(#tactic-arrow-${maneuver.side})`
                         }
-                        className={maneuver.kind === "hold" ? "tactic-hold-bar" : "tactic-arrow-flow"}
+                        className={maneuver.kind === "hold" ? undefined : "tactic-arrow-flow"}
                       />
                       <g transform={`translate(${anchor.x} ${anchor.y}) scale(${pinScale})`}>
                         {maneuver.kind === "hold" && (
@@ -2170,10 +2094,6 @@ export function MiddleEarthMap({
 
               {PALANTIRI.map((stone) => {
                 const isActive = activePalantirId === stone.id;
-                const isLinkedToActive = Boolean(
-                  activePalantirId &&
-                    PALANTIR_BY_ID.get(activePalantirId)?.linkedIds.includes(stone.id),
-                );
                 const haloFill = stone.perilous
                   ? "url(#palantir-peril-glow)"
                   : "url(#palantir-node-glow)";
@@ -2190,7 +2110,7 @@ export function MiddleEarthMap({
                   <g
                     key={stone.id}
                     transform={`translate(${stone.coords.x} ${stone.coords.y}) scale(${pinScale})`}
-                    className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""} ${isLinkedToActive ? "is-linked" : ""}`}
+                    className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""}`}
                     {...svgTriggerProps(`Peer into ${stone.name} (${stone.locationLabel})`, () =>
                       onSelectPalantir?.(stone.id),
                     )}
@@ -2254,10 +2174,10 @@ export function MiddleEarthMap({
             hornLabels={labelLayout.hornLabels}
             delvingLabels={labelLayout.delvingLabels}
             shouldIgnoreClick={shouldIgnoreClick}
-            onSoundHorn={(horn) => onSoundHorn?.(horn)}
-            onSelectDelving={(delving) => onSelectDelving?.(delving)}
-            onLaunchEagleArc={(arc) => onLaunchEagleArc?.(arc)}
-            onTriggerOathbreakers={() => onTriggerOathbreakers?.()}
+            onSoundHorn={onSoundHorn}
+            onSelectDelving={onSelectDelving}
+            onLaunchEagleArc={onLaunchEagleArc}
+            onTriggerOathbreakers={onTriggerOathbreakers}
           />
 
           <CompassRose

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { getQuestIllustration } from "../data/illustrations.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import {
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
   QUEST_FLAG_LABELS,
+  collectQuestEndings,
   isChoiceAvailable,
 } from "../data/quest.ts";
 import type {
@@ -101,12 +102,12 @@ export function QuestDrawer({
 
   const illustration =
     node.illustrationKind && node.illustrationId
-      ? getQuestIllustration(node.illustrationKind, node.illustrationId)
+      ? getChronicleIllustration(node.illustrationKind, node.illustrationId)
       : undefined;
 
   const availableChoices = node.choices.filter((c) => isChoiceAvailable(c, flags));
   const activeFlags = Array.from(flags);
-  const campaignEndings = campaign.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+  const campaignEndings = collectQuestEndings(campaign.nodes);
   const campaignUnlockedCount = campaignEndings.filter((e) => unlockedEndings.has(e.id)).length;
   const endingFaction: Faction | undefined = node.ending
     ? node.ending.tone === "shadow"

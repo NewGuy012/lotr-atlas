@@ -305,11 +305,7 @@ export function CodexDrawer({
       : [];
 
   const isEmpty =
-    activeTab === "all"
-      ? visibleGroups.length === 0
-      : activeTab === "ages"
-        ? filteredAges.length === 0
-        : (activeGroup?.cards.length ?? 0) === 0;
+    activeTab === "all" ? visibleGroups.length === 0 : (activeGroup?.cards.length ?? 0) === 0;
   const matchedMeme = isEmpty && q ? matchSearchMeme(q) : null;
 
   const isGroupExpanded = (groupId: CategoryTab): boolean =>

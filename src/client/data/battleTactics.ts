@@ -1,6 +1,6 @@
 import type { BattleTactic } from "./types.ts";
 
-export const BATTLE_TACTICS: BattleTactic[] = [
+const BATTLE_TACTICS: BattleTactic[] = [
   {
     battleId: "battle-gwathlo",
     focusCoords: { x: 495, y: 535 },

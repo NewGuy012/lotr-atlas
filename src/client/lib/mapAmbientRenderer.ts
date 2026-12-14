@@ -28,6 +28,75 @@ const LAKE_RIPPLE_DELAYS = [0, -2.8, -5.4] as const;
 const RIVER_DURATIONS = [7.4, 8.6, 6.9, 9.2] as const;
 const RIVER_DELAYS = [0, -1.9, -3.7, -5.6] as const;
 
+const DOOM_EMBER_DURS = [4.8, 5.4, 5.9, 5.1] as const;
+const DOOM_EMBER_DELS = [0, -1.3, -2.7, -3.9] as const;
+const ORTHANC_DELS = [0, -2.1, -4.2, -1.0] as const;
+const LORIEN_DURS = [5.8, 6.6, 7.4, 6.2] as const;
+const LORIEN_DELS = [0, -1.5, -3.2, -4.6] as const;
+const RIVENDELL_DURS = [6.7, 7.3, 6.7, 6.1] as const;
+const RIVENDELL_DELS = [0, -2.1, 0, -4.4] as const;
+const FROST_DURS = [10.6, 10.6, 12.2, 9.8] as const;
+const FROST_DELS = [0, 0, -4.1, -7.2] as const;
+const GLINT_DURS = [11.4, 12.8, 10.3, 13.7] as const;
+const GLINT_DELS = [0, -3.2, -6.4, -9.1] as const;
+
+const SMOKE_RINGS = [
+  { cx: 0, cy: -2, r: 2.2, color: "#9eb3be", delay: 0 },
+  { cx: 3, cy: -8, r: 3, color: "#b3c7d1", delay: -1.8 },
+  { cx: -1, cy: -14, r: 3.6, color: "#c7d8e0", delay: -3.6 },
+] as const;
+
+const STEW_WISPS = [
+  { cx: -1, cy: -3.5, r: 1.2, delay: 0 },
+  { cx: 1.5, cy: -5.2, r: 1.4, delay: -2.3 },
+] as const;
+
+const MARSH_CANDLES = [
+  { cx: -4, cy: -2, r: 1.8, color: "#8fffcb", dur: 3.7, delay: 0 },
+  { cx: 4, cy: 2, r: 1.7, color: "#7ce2ff", dur: 4.3, delay: -1.4 },
+  { cx: 1, cy: -5, r: 1.5, color: "#b4ffdb", dur: 3.3, delay: -2.6 },
+] as const;
+
+const FEAST_LANTERNS = [
+  { cx: -4, cy: 1, r: 1.9, dur: 3.1, delay: 0 },
+  { cx: 0.5, cy: -2.5, r: 2.1, dur: 3.7, delay: -1.1 },
+  { cx: 4.5, cy: 1.5, r: 1.8, dur: 2.9, delay: -2.0 },
+] as const;
+
+const EGG_SPARK_SPECS: ReadonlyArray<{
+  eggKey: EasterEggId;
+  x: number;
+  y: number;
+  yOffsetPs: number;
+  r: number;
+  scaleWithPin: boolean;
+  color: string;
+  dur: number;
+  delay: number;
+  star: boolean;
+}> = [
+  { eggKey: "gladden", x: EASTER_EGG_COORDS.gladdenGlint.x, y: EASTER_EGG_COORDS.gladdenGlint.y, yOffsetPs: 0, r: 5.2, scaleWithPin: true, color: "#fff2b2", dur: 11.5, delay: 0, star: true },
+  { eggKey: "mirrormere", x: EASTER_EGG_COORDS.mirrormereStars.x, y: EASTER_EGG_COORDS.mirrormereStars.y, yOffsetPs: -0.4, r: 3.5, scaleWithPin: true, color: "#e8f5ff", dur: 10.8, delay: -5.1, star: true },
+  { eggKey: "whiteTree", x: EASTER_EGG_COORDS.whiteTree.x, y: EASTER_EGG_COORDS.whiteTree.y, yOffsetPs: -2.2, r: 3.2, scaleWithPin: true, color: "#fff9d6", dur: 11.2, delay: -2.7, star: false },
+  { eggKey: "dragon", x: EASTER_EGG_COORDS.ereborSmoke.x, y: EASTER_EGG_COORDS.ereborSmoke.y, yOffsetPs: -0.5, r: 2.6, scaleWithPin: true, color: "#ff9f45", dur: 13.7, delay: -4.2, star: false },
+  { eggKey: "compass", x: COMPASS_RUBY_GLINT_COORD.x, y: COMPASS_RUBY_GLINT_COORD.y, yOffsetPs: 0, r: 1.5, scaleWithPin: false, color: "#fff0ba", dur: 14.8, delay: -3.5, star: false },
+];
+
+const RUNE_RING_SPECS: ReadonlyArray<{
+  id: RiddlePuzzleId;
+  x: number;
+  y: number;
+  color: string;
+  phialColor?: string;
+  delay: number;
+}> = [
+  { id: "doors-of-durin", x: SECRET_PUZZLE_COORDS.doorsOfDurin.x, y: SECRET_PUZZLE_COORDS.doorsOfDurin.y, color: "#cde8ff", delay: 0 },
+  { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },
+  { id: "erebor-keyhole", x: SECRET_PUZZLE_COORDS.ereborKeyhole.x, y: SECRET_PUZZLE_COORDS.ereborKeyhole.y, color: "#cfe8ff", delay: -3.2 },
+  { id: "dimholt-door", x: SECRET_PUZZLE_COORDS.dimholtDoor.x, y: SECRET_PUZZLE_COORDS.dimholtDoor.y, color: "#9effe6", delay: -4.8 },
+  { id: "cirith-ungol-watchers", x: SECRET_PUZZLE_COORDS.cirithUngolWatchers.x, y: SECRET_PUZZLE_COORDS.cirithUngolWatchers.y, color: "#e3725b", phialColor: "#bfe4ff", delay: -2.4 },
+];
+
 export interface MapPulseRing {
   x: number;
   y: number;
@@ -291,23 +360,6 @@ function drawDriftsAndEmber(
         alpha = 0.11 + 0.11 * w;
         break;
       }
-      case "mountain-wisp": {
-        fill = isMoon ? "#a4c8ec" : "#f6efe0";
-        const dur = drift.phase === 1 ? 23 : 19;
-        const del = drift.phase === 1 ? -7.5 : 0;
-        const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
-        dx = -12 + 26 * w;
-        alpha = 0.08 + 0.11 * w;
-        break;
-      }
-      case "mirkwood-haze": {
-        fill = isMoon ? "#1b2f3d" : "#2d3c29";
-        const w = reducedMotion ? 0.5 : wave01(nowSec, 21, -4.2);
-        dx = -8 + 18 * w;
-        dy = 3 - 6 * w;
-        alpha = 0.1 + 0.09 * w;
-        break;
-      }
       case "rauros-spray": {
         fill = "#e6f3f2";
         const w = reducedMotion ? 0.5 : wave01(nowSec, 3.8);
@@ -315,31 +367,48 @@ function drawDriftsAndEmber(
         alpha = 0.24 + 0.28 * w;
         break;
       }
-      case "shadow-wisp": {
-        fill = "#322436";
-        const w = reducedMotion ? 0.5 : wave01(nowSec, 17, -3.1);
-        dx = -8 + 18 * w;
-        dy = 3 - 6 * w;
-        alpha = 0.1 + 0.09 * w;
-        break;
-      }
-      case "barrow-fog": {
-        fill = "#cdd6cc";
-        const w = reducedMotion ? 0.5 : wave01(nowSec, 18, -5.4);
-        dx = -12 + 26 * w;
-        alpha = 0.08 + 0.11 * w;
-        break;
-      }
+      case "mountain-wisp":
+      case "barrow-fog":
       case "frost-drift": {
-        fill = "#e8f1f8";
-        const w = reducedMotion ? 0.5 : wave01(nowSec, 21, -2.8);
+        let dur: number;
+        let del: number;
+        if (drift.kind === "mountain-wisp") {
+          fill = isMoon ? "#a4c8ec" : "#f6efe0";
+          dur = drift.phase === 1 ? 23 : 19;
+          del = drift.phase === 1 ? -7.5 : 0;
+        } else if (drift.kind === "barrow-fog") {
+          fill = "#cdd6cc";
+          dur = 18;
+          del = -5.4;
+        } else {
+          fill = "#e8f1f8";
+          dur = 21;
+          del = -2.8;
+        }
+        const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
         dx = -12 + 26 * w;
         alpha = 0.08 + 0.11 * w;
         break;
       }
+      case "mirkwood-haze":
+      case "shadow-wisp":
       case "desert-haze": {
-        fill = "#f0cf84";
-        const w = reducedMotion ? 0.5 : wave01(nowSec, 22, -6.2);
+        let dur: number;
+        let del: number;
+        if (drift.kind === "mirkwood-haze") {
+          fill = isMoon ? "#1b2f3d" : "#2d3c29";
+          dur = 21;
+          del = -4.2;
+        } else if (drift.kind === "shadow-wisp") {
+          fill = "#322436";
+          dur = 17;
+          del = -3.1;
+        } else {
+          fill = "#f0cf84";
+          dur = 22;
+          del = -6.2;
+        }
+        const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
         dx = -8 + 18 * w;
         dy = 3 - 6 * w;
         alpha = 0.1 + 0.09 * w;
@@ -391,22 +460,19 @@ function drawRegionalMotesAndGlints(
     let alpha: number;
 
     switch (mote.kind) {
-      case "doom-ember": {
-        fill = mote.phase === 1 || mote.phase === 3 ? "#ffd166" : "#ff7c36";
-        const durs = [4.8, 5.4, 5.9, 5.1];
-        const dels = [0, -1.3, -2.7, -3.9];
-        const t = cycle01(nowSec, durs[mote.phase] ?? 4.8, dels[mote.phase] ?? 0);
-        const rise = 1 - (1 - t) * (1 - t);
-        dx = 3 * rise;
-        dy = 2 - 17 * rise;
-        scale = 0.75 + 0.3 * rise;
-        alpha = emberRiseAlpha(t, 0.85, 0.55, 0.25, 0.8);
-        break;
-      }
+      case "doom-ember":
       case "barad-ember": {
-        fill = "#ff5124";
-        const dur = mote.phase === 2 ? 6.1 : 5.3;
-        const del = mote.phase === 2 ? -2.4 : 0;
+        let dur: number;
+        let del: number;
+        if (mote.kind === "doom-ember") {
+          fill = mote.phase === 1 || mote.phase === 3 ? "#ffd166" : "#ff7c36";
+          dur = DOOM_EMBER_DURS[mote.phase] ?? 4.8;
+          del = DOOM_EMBER_DELS[mote.phase] ?? 0;
+        } else {
+          fill = "#ff5124";
+          dur = mote.phase === 2 ? 6.1 : 5.3;
+          del = mote.phase === 2 ? -2.4 : 0;
+        }
         const t = cycle01(nowSec, dur, del);
         const rise = 1 - (1 - t) * (1 - t);
         dx = 3 * rise;
@@ -417,8 +483,7 @@ function drawRegionalMotesAndGlints(
       }
       case "orthanc-smoke": {
         fill = isMoon ? "#6a7d96" : "#4f443d";
-        const dels = [0, -2.1, -4.2, -1.0];
-        const t = cycle01(nowSec, 6.4, dels[mote.phase] ?? 0);
+        const t = cycle01(nowSec, 6.4, ORTHANC_DELS[mote.phase] ?? 0);
         const rise = 1 - (1 - t) * (1 - t);
         dx = 6 * rise;
         dy = 2 - 20 * rise;
@@ -426,22 +491,15 @@ function drawRegionalMotesAndGlints(
         alpha = emberRiseAlpha(t, 0.42, 0.28, 0.24, 0.75);
         break;
       }
-      case "lorien-mote": {
-        fill = "#f5d367";
-        const durs = [5.8, 6.6, 7.4, 6.2];
-        const dels = [0, -1.5, -3.2, -4.6];
-        const w = wave01(nowSec, durs[mote.phase] ?? 5.8, dels[mote.phase] ?? 0);
-        dx = 2.5 * w;
-        dy = 2 - 7 * w;
-        scale = 0.82 + 0.36 * w;
-        alpha = 0.14 + 0.58 * w;
-        break;
-      }
+      case "lorien-mote":
       case "rivendell-mist": {
-        fill = "#d6ecff";
-        const durs = [6.7, 7.3, 6.7, 6.1];
-        const dels = [0, -2.1, 0, -4.4];
-        const w = wave01(nowSec, durs[mote.phase] ?? 6.7, dels[mote.phase] ?? 0);
+        const isLorien = mote.kind === "lorien-mote";
+        fill = isLorien ? "#f5d367" : "#d6ecff";
+        const w = wave01(
+          nowSec,
+          (isLorien ? LORIEN_DURS : RIVENDELL_DURS)[mote.phase] ?? (isLorien ? 5.8 : 6.7),
+          (isLorien ? LORIEN_DELS : RIVENDELL_DELS)[mote.phase] ?? 0,
+        );
         dx = 2.5 * w;
         dy = 2 - 7 * w;
         scale = 0.82 + 0.36 * w;
@@ -450,10 +508,8 @@ function drawRegionalMotesAndGlints(
       }
       case "frost-glint": {
         fill = "#f2f9ff";
-        const durs = [10.6, 10.6, 12.2, 9.8];
-        const dels = [0, 0, -4.1, -7.2];
         const env = rareSparkEnvelope(
-          cycle01(nowSec, durs[mote.phase] ?? 10.6, dels[mote.phase] ?? 0),
+          cycle01(nowSec, FROST_DURS[mote.phase] ?? 10.6, FROST_DELS[mote.phase] ?? 0),
         );
         scale = env.scale;
         alpha = env.alpha;
@@ -478,15 +534,13 @@ function drawRegionalMotesAndGlints(
     ctx.restore();
   }
 
-  const glintDurs = [11.4, 12.8, 10.3, 13.7];
-  const glintDels = [0, -3.2, -6.4, -9.1];
   ctx.save();
   ctx.strokeStyle = "#eef6f2";
   ctx.lineWidth = 1;
   ctx.lineCap = "round";
   for (const glint of AMBIENT_SEA_GLINTS) {
     if (!inView(glint.x, glint.y)) continue;
-    const t = cycle01(nowSec, glintDurs[glint.phase] ?? 11.4, glintDels[glint.phase] ?? 0);
+    const t = cycle01(nowSec, GLINT_DURS[glint.phase] ?? 11.4, GLINT_DELS[glint.phase] ?? 0);
     if (t < 0.66) continue;
     let alpha: number;
     let dx: number;
@@ -527,14 +581,9 @@ function drawEasterEggAmbient(
   if (!scene.activeEggs.smoke && inView(EASTER_EGG_COORDS.bagEndSmoke.x, EASTER_EGG_COORDS.bagEndSmoke.y)) {
     const bx = EASTER_EGG_COORDS.bagEndSmoke.x;
     const by = EASTER_EGG_COORDS.bagEndSmoke.y;
-    const rings = [
-      { cx: 0, cy: -2, r: 2.2, color: "#9eb3be", delay: 0 },
-      { cx: 3, cy: -8, r: 3, color: "#b3c7d1", delay: -1.8 },
-      { cx: -1, cy: -14, r: 3.6, color: "#c7d8e0", delay: -3.6 },
-    ];
     ctx.save();
     ctx.lineWidth = 1 * ps;
-    for (const ring of rings) {
+    for (const ring of SMOKE_RINGS) {
       const t = cycle01(nowSec, 5.4, ring.delay);
       const dy = t < 0.45 ? 1.5 - (t / 0.45) * 5.5 : -4 - ((t - 0.45) / 0.55) * 5;
       const sc = t < 0.45 ? 0.84 + (t / 0.45) * 0.22 : 1.06 + ((t - 0.45) / 0.55) * 0.19;
@@ -566,10 +615,7 @@ function drawEasterEggAmbient(
     const sy = EASTER_EGG_COORDS.ithilienStew.y;
     ctx.save();
     ctx.fillStyle = "#efe6d6";
-    for (const wisp of [
-      { cx: -1, cy: -3.5, r: 1.2, delay: 0 },
-      { cx: 1.5, cy: -5.2, r: 1.4, delay: -2.3 },
-    ]) {
+    for (const wisp of STEW_WISPS) {
       const t = cycle01(nowSec, 4.6, wisp.delay);
       const dy = 1 - 6.5 * t;
       const sc = 0.75 + 0.5 * t;
@@ -585,11 +631,7 @@ function drawEasterEggAmbient(
     const mx = EASTER_EGG_COORDS.deadMarshesLights.x;
     const my = EASTER_EGG_COORDS.deadMarshesLights.y;
     ctx.save();
-    for (const c of [
-      { cx: -4, cy: -2, r: 1.8, color: "#8fffcb", dur: 3.7, delay: 0 },
-      { cx: 4, cy: 2, r: 1.7, color: "#7ce2ff", dur: 4.3, delay: -1.4 },
-      { cx: 1, cy: -5, r: 1.5, color: "#b4ffdb", dur: 3.3, delay: -2.6 },
-    ]) {
+    for (const c of MARSH_CANDLES) {
       const w = wave01(nowSec, c.dur, c.delay);
       ctx.globalAlpha = 0.25 + 0.55 * w;
       ctx.fillStyle = c.color;
@@ -600,69 +642,20 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  for (const g of [
-    {
-      active: !scene.activeEggs.gladden,
-      x: EASTER_EGG_COORDS.gladdenGlint.x,
-      y: EASTER_EGG_COORDS.gladdenGlint.y,
-      r: 5.2 * ps,
-      color: "#fff2b2",
-      dur: 11.5,
-      delay: 0,
-      star: true,
-    },
-    {
-      active: !scene.activeEggs.mirrormere,
-      x: EASTER_EGG_COORDS.mirrormereStars.x,
-      y: EASTER_EGG_COORDS.mirrormereStars.y - 0.4 * ps,
-      r: 3.5 * ps,
-      color: "#e8f5ff",
-      dur: 10.8,
-      delay: -5.1,
-      star: true,
-    },
-    {
-      active: !scene.activeEggs.whiteTree,
-      x: EASTER_EGG_COORDS.whiteTree.x,
-      y: EASTER_EGG_COORDS.whiteTree.y - 2.2 * ps,
-      r: 3.2 * ps,
-      color: "#fff9d6",
-      dur: 11.2,
-      delay: -2.7,
-      star: false,
-    },
-    {
-      active: !scene.activeEggs.dragon,
-      x: EASTER_EGG_COORDS.ereborSmoke.x,
-      y: EASTER_EGG_COORDS.ereborSmoke.y - 0.5 * ps,
-      r: 2.6 * ps,
-      color: "#ff9f45",
-      dur: 13.7,
-      delay: -4.2,
-      star: false,
-    },
-    {
-      active: !scene.activeEggs.compass,
-      x: COMPASS_RUBY_GLINT_COORD.x,
-      y: COMPASS_RUBY_GLINT_COORD.y,
-      r: 1.5,
-      color: "#fff0ba",
-      dur: 14.8,
-      delay: -3.5,
-      star: false,
-    },
-  ]) {
-    if (!g.active || !inView(g.x, g.y)) continue;
+  for (const g of EGG_SPARK_SPECS) {
+    const gy = g.y + g.yOffsetPs * ps;
+    if (scene.activeEggs[g.eggKey] || !inView(g.x, gy)) continue;
     const env = rareSparkEnvelope(cycle01(nowSec, g.dur, g.delay));
     if (env.alpha <= 0.005) continue;
+    const radius = g.r * (g.scaleWithPin ? ps : 1) * env.scale;
     ctx.save();
     ctx.globalAlpha = env.alpha;
     ctx.fillStyle = g.color;
     if (g.star) {
-      drawFourPointStar(ctx, g.x, g.y, g.r * env.scale, g.r * 0.22 * env.scale, 0.35 * (1 - env.alpha));
+      drawFourPointStar(ctx, g.x, gy, radius, radius * 0.22, 0.35 * (1 - env.alpha));
     } else {
       ctx.beginPath();
-      ctx.arc(g.x, g.y, g.r * env.scale, 0, Math.PI * 2);
+      ctx.arc(g.x, gy, radius, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -769,11 +762,7 @@ function drawEasterEggAmbient(
     const fx = EASTER_EGG_COORDS.mirkwoodFeast.x;
     const fy = EASTER_EGG_COORDS.mirkwoodFeast.y;
     ctx.save();
-    for (const lantern of [
-      { cx: -4, cy: 1, r: 1.9, dur: 3.1, delay: 0 },
-      { cx: 0.5, cy: -2.5, r: 2.1, dur: 3.7, delay: -1.1 },
-      { cx: 4.5, cy: 1.5, r: 1.8, dur: 2.9, delay: -2.0 },
-    ]) {
+    for (const lantern of FEAST_LANTERNS) {
       const w = wave01(nowSec, lantern.dur, lantern.delay);
       ctx.globalAlpha = 0.4 + 0.52 * w;
       ctx.fillStyle = "#ffe27d";
@@ -784,25 +773,12 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  const runes: Array<{ id: RiddlePuzzleId; x: number; y: number; color: string; delay: number }> = [
-    { id: "doors-of-durin", x: SECRET_PUZZLE_COORDS.doorsOfDurin.x, y: SECRET_PUZZLE_COORDS.doorsOfDurin.y, color: "#cde8ff", delay: 0 },
-    { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },
-    { id: "erebor-keyhole", x: SECRET_PUZZLE_COORDS.ereborKeyhole.x, y: SECRET_PUZZLE_COORDS.ereborKeyhole.y, color: "#cfe8ff", delay: -3.2 },
-    { id: "dimholt-door", x: SECRET_PUZZLE_COORDS.dimholtDoor.x, y: SECRET_PUZZLE_COORDS.dimholtDoor.y, color: "#9effe6", delay: -4.8 },
-    {
-      id: "cirith-ungol-watchers",
-      x: SECRET_PUZZLE_COORDS.cirithUngolWatchers.x,
-      y: SECRET_PUZZLE_COORDS.cirithUngolWatchers.y,
-      color: scene.lens === "phial" ? "#bfe4ff" : "#e3725b",
-      delay: -2.4,
-    },
-  ];
-  for (const rune of runes) {
+  for (const rune of RUNE_RING_SPECS) {
     if (scene.solvedRiddles.has(rune.id) || !inView(rune.x, rune.y)) continue;
     const w = wave01(nowSec, 6.4, rune.delay);
     ctx.save();
     ctx.globalAlpha = 0.18 + 0.28 * w;
-    ctx.strokeStyle = rune.color;
+    ctx.strokeStyle = scene.lens === "phial" && rune.phialColor ? rune.phialColor : rune.color;
     ctx.lineWidth = 1.4 * ps;
     ctx.beginPath();
     ctx.arc(rune.x, rune.y, (8.5 + 1.5 * w) * ps, 0, Math.PI * 2);

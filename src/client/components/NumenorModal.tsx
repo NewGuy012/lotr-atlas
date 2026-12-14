@@ -379,7 +379,9 @@ export function NumenorModal({
                               >
                                 <span className="numenor-landmark-head">
                                   <strong>{lm.name}</strong>
-                                  <span className="numenor-landmark-cta">Inspect East Bay →</span>
+                                  <span className="numenor-landmark-cta">
+                                    {lm.ctaLabel ?? `Inspect ${lm.name} →`}
+                                  </span>
                                 </span>
                                 <span>{lm.note}</span>
                               </button>

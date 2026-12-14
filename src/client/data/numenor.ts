@@ -6,7 +6,7 @@ import type {
   Selection,
 } from "./types.ts";
 
-export interface NumenorMapLandmark {
+interface NumenorMapLandmark {
   name: string;
   note: string;
   illustrationId?: string;
@@ -14,9 +14,10 @@ export interface NumenorMapLandmark {
   title?: string;
   markerClass?: string;
   markerLabel?: string;
+  ctaLabel?: string;
 }
 
-export interface NumenorMapPlate {
+interface NumenorMapPlate {
   illustrationId: string;
   title: string;
   subtitle: string;
@@ -39,6 +40,7 @@ export const NUMENOR_MAP_PLATE: NumenorMapPlate = {
       title: "Rómenna & the East Bay of Númenor",
       markerClass: "is-romenna",
       markerLabel: "Rómenna · East Bay",
+      ctaLabel: "Inspect East Bay →",
     },
     { name: "Eldalondë", note: "Haven where Elven ships sailed from Tol Eressëa" },
   ],
@@ -375,7 +377,7 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
   },
 ];
 
-export interface NumenorDetailLinkSpec {
+interface NumenorDetailLinkSpec {
   tab: NumenorTabId;
   label: string;
   hint: string;

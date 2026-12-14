@@ -110,8 +110,8 @@ const DEFAULT_ABILITIES: Record<
     id: "shield-wall",
     label: "Shield Wall",
     hotkey: "2",
-    effectSummary: "-45% Infantry, -25% Ally Dmg Taken · 6s",
-    description: "Braces Free Peoples lines (-45% dmg taken on Infantry, -25% on others) for 6s.",
+    effectSummary: "-45% Infantry, -25% Ally Dmg · -25% Spd · 6s",
+    description: "Braces Free Peoples lines (-45% dmg taken on Infantry, -25% on others, -25% speed) for 6s.",
     banner: "Shield Wall! Stand fast and hold the line!",
     durationSec: 6,
     cooldownSec: 18,
@@ -136,8 +136,8 @@ const DEFAULT_SHADOW_ABILITIES: Record<
     id: "shield-wall",
     label: "Iron Phalanx",
     hotkey: "2",
-    effectSummary: "-45% Infantry, -25% Ally Dmg Taken · 6s",
-    description: "Braces Shadow lines (-45% dmg taken on Infantry, -25% on others) for 6s.",
+    effectSummary: "-45% Infantry, -25% Ally Dmg · -25% Spd · 6s",
+    description: "Braces Shadow lines (-45% dmg taken on Infantry, -25% on others, -25% speed) for 6s.",
     banner: "Iron Phalanx! Lock shields and press the line!",
     durationSec: 6,
     cooldownSec: 18,
@@ -231,90 +231,6 @@ export function createInitialPowers(
     { cooldownRemainingSec: 0 },
   );
 }
-
-const PELENNOR_SCENARIO: BattleScenario = {
-  id: "battle-pelennor",
-  title: "Battle of the Pelennor Fields",
-  dateLabel: "March 15, T.A. 3019",
-  theater: "Before the Great Gate of Minas Tirith",
-  briefing:
-    "The Dawnless Day lies heavy over the Pelennor. Hold the Great Gate of Minas Tirith with the Tower Guard and Citadel Archers against the Morgul vanguard until the Horns of Rohan sound from the north.",
-  shadowBriefing:
-    "Lead the Witch-king's Morgul legions across the Pelennor Fields under the Dawnless Day. Batter down the Great Gate of Minas Tirith and crush the Tower Guard before Théoden's Rohirrim break your flank.",
-  victoryTitle: "Dawn Breaks Over the Pelennor",
-  victoryEpilogue:
-    "Théoden's riders and Gondor's shield-wall shattered the hosts of Mordor upon the green fields. Though hard-bought, the White City stands unbroken.",
-  defeatTitle: "The Great Gate Falls",
-  defeatEpilogue:
-    "The legions of Minas Morgul breached the shattered gate and swept across the lower circle. Rally your companies and hold the Pelennor anew.",
-  shadowVictoryTitle: "The Great Gate Shattered",
-  shadowVictoryEpilogue:
-    "Beneath Grond's iron blows and Morgul steel, the Great Gate fell and the White City lay open to Barad-dûr's host.",
-  shadowDefeatTitle: "Morgul Broken on the Pelennor",
-  shadowDefeatEpilogue:
-    "The Horns of Rohan and Gondor's sortie shattered your vanguard before the Great Gate. Reform your siege lines and strike harder at the gate.",
-  bounds: { minX: 108, maxX: 882, minY: 34, maxY: 526 },
-  objective: { mode: "defend", label: "Great Gate", x: 86, y: 280, radius: 30, maxHp: 300 },
-  phase2TriggerSec: 22,
-  phase2EarlyKillSec: 12,
-  phase2Banner:
-    "Horns of Rohan! Éoreds ride from the north as Mordor's Troll reserve crosses the Anduin!",
-  powerOverrides: {
-    "arrow-volley": {
-      label: "Citadel Volley",
-      description: "Citadel archers rain a concentrated volley upon the targeted field.",
-      banner: "Citadel Volley! White-fletched shafts darken the Pelennor!",
-    },
-  },
-  shadowAbilityOverrides: {
-    horn: { label: "Grond's Advance", description: "+35% speed & attack damage for all Mordor hosts for 6s.", banner: "Grond! The Great Gate shall tremble!" },
-  },
-  shadowPowerOverrides: {
-    "arrow-volley": {
-      label: "Morgul Siege Rain",
-      description: "Haradrim and Morgul bowmen loose a dark hail across the defenders.",
-      banner: "Morgul Volley! Shadow shafts darken the White City's wall!",
-    },
-  },
-  startingCompanies: [
-    { id: "gondor-guard-1", name: "Gondor Guard I", shortName: "Guard I", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 205, facing: 0 },
-    { id: "gondor-guard-2", name: "Gondor Guard II", shortName: "Guard II", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 355, facing: 0 },
-    { id: "citadel-archers", name: "Citadel Archers", shortName: "Archers", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "citadel-archers", x: 158, y: 280, facing: 0 },
-    { id: "morgul-orcs-1", name: "Morgul Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 645, y: 195, facing: Math.PI, hpScale: 0.92 },
-    { id: "morgul-orcs-2", name: "Morgul Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 655, y: 365, facing: Math.PI, hpScale: 0.92 },
-    { id: "morgul-archers", name: "Morgul Archers", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 745, y: 280, facing: Math.PI, hpScale: 0.95 },
-  ],
-  phase2Companies: [
-    { id: "rohirrim-theoden", name: "Éored of Théoden", shortName: "Théoden", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "theoden-riders", isHero: true, x: 345, y: 48, facing: Math.PI / 2.6, initialTarget: { x: 470, y: 215 } },
-    { id: "rohirrim-eomer", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "eomer-riders", isHero: true, x: 470, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 590, y: 245 } },
-    { id: "olog-hai-troll", name: "Olog-hai Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
-    { id: "morgul-orcs-3", name: "Morgul Reserve", shortName: "Orc Res.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
-    { id: "haradrim-bowmen", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "haradrim-bowmen", x: 848, y: 392, facing: Math.PI, hpScale: 0.9 },
-  ],
-  terrain: {
-    theme: "meadow",
-    waterPolys: [
-      [{ x: 960, y: 0 }, { x: 912, y: 0 }, { x: 894, y: 120 }, { x: 904, y: 248 }, { x: 892, y: 380 }, { x: 916, y: 560 }, { x: 960, y: 560 }],
-    ],
-    wallArcs: [
-      { fill: "west", points: [{ x: 34, y: 20 }, { x: 66, y: 112 }, { x: 86, y: 242 }, { x: 86, y: 318 }, { x: 66, y: 448 }, { x: 34, y: 540 }] },
-      { dashed: true, points: [{ x: 540, y: 36 }, { x: 585, y: 155 }, { x: 602, y: 278 }, { x: 584, y: 405 }, { x: 542, y: 525 }] },
-    ],
-    roads: [[{ x: 86, y: 280 }, { x: 265, y: 280 }, { x: 465, y: 274 }, { x: 690, y: 282 }, { x: 896, y: 280 }]],
-    contours: [
-      [{ x: 280, y: 88 }, { x: 340, y: 72 }, { x: 410, y: 84 }, { x: 458, y: 108 }],
-      [{ x: 315, y: 468 }, { x: 382, y: 446 }, { x: 448, y: 454 }, { x: 492, y: 478 }],
-      [{ x: 685, y: 112 }, { x: 742, y: 96 }, { x: 798, y: 118 }],
-    ],
-    labels: [
-      { text: "MINAS TIRITH", x: 42, y: 68 },
-      { text: "PELENNOR FIELDS", x: 460, y: 44 },
-      { text: "RAMMAS ECHOR", x: 588, y: 520 },
-      { text: "OSGILIATH FORD", x: 834, y: 256 },
-      { text: "RIVER ANDUIN", x: 932, y: 165, rotate: Math.PI / 2, tone: "water" },
-    ],
-  },
-};
 
 export const BATTLE_SCENARIOS: BattleScenario[] = [
   {
@@ -879,7 +795,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     dateLabel: "March 3–4, T.A. 3019",
     theater: "Helm's Deep & the Deeping Wall",
     briefing:
-      "Through driving storm-rain, ten thousand Uruk-hai storm the Deeping Wall. Hold the breach with Rohirrim defenders and Lórien bowmen until Gandalf and Erkenbrand ride down the coomb at first light.",
+      "Through driving storm-rain, ten thousand Uruk-hai storm the Deeping Wall. Hold the breach with Rohirrim defenders and Westfold bowmen until Gandalf and Erkenbrand ride down the coomb at first light.",
     shadowBriefing:
       "March Saruman's Uruk-hai host up the Deeping Coomb under storm-dark skies. Shatter the Deeping Wall and break the Rohirrim garrison before Gandalf charges down from the east ridge at dawn.",
     victoryTitle: "First Light on the East",
@@ -901,19 +817,19 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     phase2Banner: "Look to the East! Gandalf & Erkenbrand charge at dawn while Huorns close the coomb!",
     abilityOverrides: {
       horn: { label: "Horn of Helm", description: "+35% speed & attack damage for all defenders for 6s.", banner: "The Horn of Helm Hammerhand sounds in the Deep!" },
-      "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg taken on Infantry, -25% on others) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
+      "shield-wall": { label: "Deeping Brace", description: "Braces wall defenders (-45% dmg taken on Infantry, -25% on others, -25% speed) for 6s.", banner: "Hold the Deeping Wall! Dawn is near!" },
     },
     powerOverrides: {
       "arrow-volley": {
         label: "Wall Volley",
-        description: "Galadhrim bowmen loose a storm-lit volley across the Deeping Coomb.",
-        banner: "Galadhrim Volley! Elven-arrows break the Uruk assault!",
+        description: "Hornburg bowmen loose a storm-lit volley across the Deeping Coomb.",
+        banner: "Hornburg Volley! Rohirrim shafts break the Uruk assault!",
       },
     },
     startingCompanies: [
       { id: "rohirrim-wall-1", name: "Rohirrim Wall Guard I", shortName: "Wall I", side: "free", faction: "rohan", archetype: "infantry", unitProfileId: "rohan-wall-guard", x: 235, y: 195, facing: 0 },
       { id: "rohirrim-wall-2", name: "Rohirrim Wall Guard II", shortName: "Wall II", side: "free", faction: "rohan", archetype: "infantry", unitProfileId: "rohan-wall-guard", x: 235, y: 365, facing: 0 },
-      { id: "hornburg-bowmen", name: "Hornburg Bowmen", shortName: "Elven Bows", side: "free", faction: "elves", archetype: "archers", unitProfileId: "woodland-elves", x: 158, y: 280, facing: 0 },
+      { id: "hornburg-bowmen", name: "Hornburg Bowmen", shortName: "Westfold Bows", side: "free", faction: "rohan", archetype: "archers", unitProfileId: "rohan-bowmen", x: 158, y: 280, facing: 0 },
       { id: "uruk-pikemen-1", name: "Uruk-hai Pikemen I", shortName: "Uruks I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 655, y: 195, facing: Math.PI, hpScale: 0.92 },
       { id: "uruk-pikemen-2", name: "Uruk-hai Pikemen II", shortName: "Uruks II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "uruk-pikemen", x: 660, y: 365, facing: Math.PI, hpScale: 0.92 },
       { id: "uruk-crossbows", name: "Isengard Crossbows", shortName: "Crossbows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "uruk-crossbows", x: 750, y: 280, facing: Math.PI, hpScale: 0.9 },
@@ -1070,7 +986,89 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       ],
     },
   },
-  PELENNOR_SCENARIO,
+  {
+    id: "battle-pelennor",
+    title: "Battle of the Pelennor Fields",
+    dateLabel: "March 15, T.A. 3019",
+    theater: "Before the Great Gate of Minas Tirith",
+    briefing:
+      "The Dawnless Day lies heavy over the Pelennor. Hold the Great Gate of Minas Tirith with the Tower Guard and Citadel Archers against the Morgul vanguard until the Horns of Rohan sound from the north.",
+    shadowBriefing:
+      "Lead the Witch-king's Morgul legions across the Pelennor Fields under the Dawnless Day. Batter down the Great Gate of Minas Tirith and crush the Tower Guard before Théoden's Rohirrim break your flank.",
+    victoryTitle: "Dawn Breaks Over the Pelennor",
+    victoryEpilogue:
+      "Théoden's riders and Gondor's shield-wall shattered the hosts of Mordor upon the green fields. Though hard-bought, the White City stands unbroken.",
+    defeatTitle: "The Great Gate Falls",
+    defeatEpilogue:
+      "The legions of Minas Morgul breached the shattered gate and swept across the lower circle. Rally your companies and hold the Pelennor anew.",
+    shadowVictoryTitle: "The Great Gate Shattered",
+    shadowVictoryEpilogue:
+      "Beneath Grond's iron blows and Morgul steel, the Great Gate fell and the White City lay open to Barad-dûr's host.",
+    shadowDefeatTitle: "Morgul Broken on the Pelennor",
+    shadowDefeatEpilogue:
+      "The Horns of Rohan and Gondor's sortie shattered your vanguard before the Great Gate. Reform your siege lines and strike harder at the gate.",
+    bounds: { minX: 108, maxX: 882, minY: 34, maxY: 526 },
+    objective: { mode: "defend", label: "Great Gate", x: 86, y: 280, radius: 30, maxHp: 300 },
+    phase2TriggerSec: 22,
+    phase2EarlyKillSec: 12,
+    phase2Banner:
+      "Horns of Rohan! Éoreds ride from the north as Mordor's Troll reserve crosses the Anduin!",
+    powerOverrides: {
+      "arrow-volley": {
+        label: "Citadel Volley",
+        description: "Citadel archers rain a concentrated volley upon the targeted field.",
+        banner: "Citadel Volley! White-fletched shafts darken the Pelennor!",
+      },
+    },
+    shadowAbilityOverrides: {
+      horn: { label: "Grond's Advance", description: "+35% speed & attack damage for all Mordor hosts for 6s.", banner: "Grond! The Great Gate shall tremble!" },
+    },
+    shadowPowerOverrides: {
+      "arrow-volley": {
+        label: "Morgul Siege Rain",
+        description: "Haradrim and Morgul bowmen loose a dark hail across the defenders.",
+        banner: "Morgul Volley! Shadow shafts darken the White City's wall!",
+      },
+    },
+    startingCompanies: [
+      { id: "gondor-guard-1", name: "Gondor Guard I", shortName: "Guard I", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 205, facing: 0 },
+      { id: "gondor-guard-2", name: "Gondor Guard II", shortName: "Guard II", side: "free", faction: "gondor", archetype: "infantry", unitProfileId: "gondor-guard", x: 230, y: 355, facing: 0 },
+      { id: "citadel-archers", name: "Citadel Archers", shortName: "Archers", side: "free", faction: "gondor", archetype: "archers", unitProfileId: "citadel-archers", x: 158, y: 280, facing: 0 },
+      { id: "morgul-orcs-1", name: "Morgul Orcs I", shortName: "Orcs I", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 645, y: 195, facing: Math.PI, hpScale: 0.92 },
+      { id: "morgul-orcs-2", name: "Morgul Orcs II", shortName: "Orcs II", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 655, y: 365, facing: Math.PI, hpScale: 0.92 },
+      { id: "morgul-archers", name: "Morgul Archers", shortName: "Orc Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "orc-archers", x: 745, y: 280, facing: Math.PI, hpScale: 0.95 },
+    ],
+    phase2Companies: [
+      { id: "rohirrim-theoden", name: "Éored of Théoden", shortName: "Théoden", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "theoden-riders", isHero: true, x: 345, y: 48, facing: Math.PI / 2.6, initialTarget: { x: 470, y: 215 } },
+      { id: "rohirrim-eomer", name: "Riders of Éomer", shortName: "Éomer", side: "free", faction: "rohan", archetype: "cavalry", unitProfileId: "eomer-riders", isHero: true, x: 470, y: 48, facing: Math.PI / 2.2, initialTarget: { x: 590, y: 245 } },
+      { id: "olog-hai-troll", name: "Olog-hai Siege Troll", shortName: "Troll", side: "shadow", faction: "shadow", archetype: "heavy", unitProfileId: "olog-hai-troll", x: 845, y: 278, facing: Math.PI, hpScale: 0.95 },
+      { id: "morgul-orcs-3", name: "Morgul Reserve", shortName: "Orc Res.", side: "shadow", faction: "shadow", archetype: "infantry", unitProfileId: "mordor-orcs", x: 848, y: 175, facing: Math.PI, hpScale: 0.85 },
+      { id: "haradrim-bowmen", name: "Haradrim Bowmen", shortName: "Harad Bows", side: "shadow", faction: "shadow", archetype: "archers", unitProfileId: "haradrim-bowmen", x: 848, y: 392, facing: Math.PI, hpScale: 0.9 },
+    ],
+    terrain: {
+      theme: "meadow",
+      waterPolys: [
+        [{ x: 960, y: 0 }, { x: 912, y: 0 }, { x: 894, y: 120 }, { x: 904, y: 248 }, { x: 892, y: 380 }, { x: 916, y: 560 }, { x: 960, y: 560 }],
+      ],
+      wallArcs: [
+        { fill: "west", points: [{ x: 34, y: 20 }, { x: 66, y: 112 }, { x: 86, y: 242 }, { x: 86, y: 318 }, { x: 66, y: 448 }, { x: 34, y: 540 }] },
+        { dashed: true, points: [{ x: 540, y: 36 }, { x: 585, y: 155 }, { x: 602, y: 278 }, { x: 584, y: 405 }, { x: 542, y: 525 }] },
+      ],
+      roads: [[{ x: 86, y: 280 }, { x: 265, y: 280 }, { x: 465, y: 274 }, { x: 690, y: 282 }, { x: 896, y: 280 }]],
+      contours: [
+        [{ x: 280, y: 88 }, { x: 340, y: 72 }, { x: 410, y: 84 }, { x: 458, y: 108 }],
+        [{ x: 315, y: 468 }, { x: 382, y: 446 }, { x: 448, y: 454 }, { x: 492, y: 478 }],
+        [{ x: 685, y: 112 }, { x: 742, y: 96 }, { x: 798, y: 118 }],
+      ],
+      labels: [
+        { text: "MINAS TIRITH", x: 42, y: 68 },
+        { text: "PELENNOR FIELDS", x: 460, y: 44 },
+        { text: "RAMMAS ECHOR", x: 588, y: 520 },
+        { text: "OSGILIATH FORD", x: 834, y: 256 },
+        { text: "RIVER ANDUIN", x: 932, y: 165, rotate: Math.PI / 2, tone: "water" },
+      ],
+    },
+  },
   {
     id: "battle-morannon",
     title: "Battle of the Morannon",

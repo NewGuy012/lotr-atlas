@@ -109,7 +109,6 @@ import type {
   ChronicleIllustrationKind,
   EntityIllustration,
   EntityKind,
-  QuestIllustrationKind,
 } from "./types.ts";
 
 export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
@@ -793,11 +792,4 @@ export function getChronicleIllustration(
     return Object.hasOwn(NUMENOR_ILLUSTRATIONS, id) ? NUMENOR_ILLUSTRATIONS[id] : undefined;
   }
   return getEntityIllustration(kind, id);
-}
-
-export function getQuestIllustration(
-  kind: QuestIllustrationKind,
-  id: string,
-): EntityIllustration | undefined {
-  return getChronicleIllustration(kind, id);
 }

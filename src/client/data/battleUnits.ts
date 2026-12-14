@@ -186,6 +186,15 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     wargear: "Broad Spear · Linden Sun Shield · Scale Hauberk",
     specialTrait: "Stalwart defenders on Hornburg & wall choke-points",
   },
+  "rohan-bowmen": {
+    factionLabel: "Rohan · Westfold",
+    visual: "rohan-archer",
+    portraitSrc: rohanWallGuardImg,
+    portraitAlt:
+      "Ink-and-watercolor portrait of Rohirrim defenders holding the stone battlements of the Hornburg in driving rain",
+    wargear: "Ash Longbow · Spangenhelm · Leather Bracers",
+    specialTrait: "Rampart bowmen loosing rain-darkened volleys from the Hornburg",
+  },
   "gandalf-grey": {
     factionLabel: "Fellowship · Istari",
     visual: "gandalf-foot",
@@ -233,7 +242,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Aragorn and Gimli fighting side by side in the autumn woods of Amon Hen",
     wargear: "Andúril · Bearded Dwarven Broad-Axe · Mail",
-    specialTrait: "Unbreakable frontline duo holding the landing",
+    specialTrait: "Unbreakable blade-and-axe duo holding the vanguard",
     isHero: true,
   },
   "legolas-greenleaf": {
@@ -242,8 +251,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitSrc: legolasImg,
     portraitAlt:
       "Ink-and-watercolor portrait of Legolas Greenleaf in forest tunic with golden-fletched bow amid sunlit trees",
-    wargear: "Bow of Galadriel · Twin Long-Knives · Quiver",
-    specialTrait: "Rapid Elven archery downs armored Uruk captains",
+    wargear: "Elven Longbow · Twin Long-Knives · Quiver",
+    specialTrait: "Rapid Elven archery piercing armored foes",
     isHero: true,
   },
   "woodland-elves": {
@@ -252,7 +261,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitSrc: woodlandElvesImg,
     portraitAlt:
       "Ink-and-watercolor portrait of Elven archers in emerald-and-gold mail loosing arrows under golden boughs",
-    wargear: "Galadhrim Longbow · Leaf-Filigree Mail · Elven Blade",
+    wargear: "Elven Longbow · Leaf-Filigree Mail · Elven Blade",
     specialTrait: "Superior precision against Trolls and Uruk shock",
   },
   "dwarf-vanguard": {
@@ -319,7 +328,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of four brave Hobbits holding Barrow-blades inside the night ruins of Weathertop",
     wargear: "Westernesse Barrow-Blades · Travel Cloaks",
-    specialTrait: "Nimble defenders holding the center stone ring",
+    specialTrait: "Nimble defenders standing firm around the Fellowship",
   },
   "firebrand-torches": {
     factionLabel: "Weathertop Watch",
@@ -392,7 +401,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of snarling Mordor Orcs with jagged iron helms, spiked shields, and curved scimitars",
     wargear: "Notched Scimitar · Spiked Iron Shield · Black Hide",
-    specialTrait: "Swarms gates and overwhelms isolated companies",
+    specialTrait: "Relentless orc hordes overwhelming isolated companies",
   },
   "goblin-horde": {
     factionLabel: "Mount Gundabad",
@@ -460,7 +469,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     isHero: true,
   },
   "warg-riders": {
-    factionLabel: "Gundabad · Isengard",
+    factionLabel: "Shadow Packs",
     visual: "warg-rider",
     portraitSrc: wargRidersImg,
     portraitAlt:
@@ -469,13 +478,13 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     specialTrait: "Fast flanking beasts; intercept with spearmen",
   },
   "olog-hai-troll": {
-    factionLabel: "Mordor",
+    factionLabel: "Shadow Vanguard",
     visual: "troll",
     portraitSrc: ologHaiTrollImg,
     portraitAlt:
       "Ink-and-watercolor portrait of a colossal armored Olog-hai Siege Troll swinging a huge war-hammer",
     wargear: "Colossal War-Hammer · Blackened Spiked Plate",
-    specialTrait: "Shatters gates & infantry; bring down with archers",
+    specialTrait: "Shatters shield-walls & gates; bring down with archers",
   },
   "haradrim-bowmen": {
     factionLabel: "Harad",
@@ -493,7 +502,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Easterling archers in flared gilded bronze helms and crimson cloaks drawing recurve bows",
     wargear: "Lacquered Recurve Bow · Flared Bronze Helm · Scale Mail",
-    specialTrait: "Disciplined archers guarding the Black Gate flanks",
+    specialTrait: "Disciplined archers holding the outer flanks",
   },
   "dunland-guard": {
     factionLabel: "Dunland",
@@ -502,7 +511,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of wild Dunlending hillmen warriors in wolf-pelts raising broad iron axes",
     wargear: "Broad Hill-Axe · Wolf-Pelt Cloak · Studded Shield",
-    specialTrait: "Fierce hillmen auxiliaries defending Orthanc's ring",
+    specialTrait: "Fierce hillmen axemen striking swiftly from wild borders",
   },
   "nazgul-foot": {
     factionLabel: "Morgul · Ringwraiths",

@@ -114,7 +114,6 @@ export function TopBar({
       </button>
 
       <label className="search-field">
-        <span className="sr-only">Search codex</span>
         <svg
           className="search-icon"
           viewBox="0 0 16 16"

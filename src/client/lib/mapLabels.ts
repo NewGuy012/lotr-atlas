@@ -246,8 +246,6 @@ function createLabelBox(
   height: number,
   anchor: TextAnchor,
   rotateDeg = 0,
-  pivotX = anchorX,
-  pivotY = baselineY,
 ): LabelBox {
   const left =
     anchor === "middle" ? anchorX - width / 2 : anchor === "start" ? anchorX : anchorX - width;
@@ -259,8 +257,8 @@ function createLabelBox(
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
   const rot = (px: number, py: number): Point => ({
-    x: pivotX + (px - pivotX) * cos - (py - pivotY) * sin,
-    y: pivotY + (px - pivotX) * sin + (py - pivotY) * cos,
+    x: anchorX + (px - anchorX) * cos - (py - baselineY) * sin,
+    y: baselineY + (px - anchorX) * sin + (py - baselineY) * cos,
   });
   const c0 = rot(left, top);
   const c1 = rot(left + width, top);

@@ -21,7 +21,6 @@ import type {
   BattleSpeed,
   BattleStance,
   BattleState,
-  BattleUnitVisualKind,
   Point,
 } from "../data/types.ts";
 import { clamp } from "./camera.ts";
@@ -98,7 +97,6 @@ export interface BattleHudCompanySnapshot {
   faction: BattleCompany["faction"];
   archetype: BattleArchetype;
   unitProfileId: string;
-  visual: BattleUnitVisualKind;
   isHero: boolean;
   stance: BattleStance;
   hp: number;
@@ -1192,7 +1190,6 @@ function toCompanySnapshot(c: BattleCompany, playerSide: BattleSide): BattleHudC
     faction: c.faction,
     archetype: c.archetype,
     unitProfileId: c.unitProfileId,
-    visual: c.visual,
     isHero: c.isHero,
     stance: c.stance,
     hp: Math.round(c.hp),

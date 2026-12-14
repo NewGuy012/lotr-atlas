@@ -21,10 +21,7 @@ import type { LabelOffset } from "../lib/mapLabels.ts";
 import type { SeatOfSeeingResult } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
-const DEFAULT_WONDER_LABEL: LabelOffset = { x: 0, y: -12, anchor: "middle" };
-const DEFAULT_BANNER_LABEL: LabelOffset = { x: 0, y: -15, anchor: "middle" };
-
-const HORN_ACCENT: Record<GreatHornSpec["tone"], { rim: string; gleam: string }> = {
+export const HORN_ACCENT: Record<GreatHornSpec["tone"], { rim: string; gleam: string }> = {
   gold: { rim: "#f2c45e", gleam: "#ffe39a" },
   silver: { rim: "#cde8ff", gleam: "#eef7ff" },
   shire: { rim: "#9de07c", gleam: "#d4f7b8" },
@@ -52,10 +49,10 @@ interface MapWondersLayerProps {
   hornLabels?: ReadonlyMap<string, LabelOffset>;
   delvingLabels?: ReadonlyMap<string, LabelOffset>;
   shouldIgnoreClick: () => boolean;
-  onSoundHorn: (horn: GreatHornSpec) => void;
-  onSelectDelving: (delving: DwarvenDelving) => void;
-  onLaunchEagleArc: (arc: EagleFlightArcSpec) => void;
-  onTriggerOathbreakers: () => void;
+  onSoundHorn?: (horn: GreatHornSpec) => void;
+  onSelectDelving?: (delving: DwarvenDelving) => void;
+  onLaunchEagleArc?: (arc: EagleFlightArcSpec) => void;
+  onTriggerOathbreakers?: () => void;
 }
 
 const DELVING_EDGES = buildUndirectedArcEdges(
@@ -202,13 +199,15 @@ export function MapWondersLayer({
 
           {OATHBREAKERS_STATIONS.map((station, idx) => {
             const reached = idx < oathbreakersStage;
-            const lbl = oathLabels ? oathLabels.get(station.id) : DEFAULT_WONDER_LABEL;
+            const lbl = oathLabels?.get(station.id);
             return (
               <g
                 key={station.id}
                 transform={`translate(${station.coords.x} ${station.coords.y}) scale(${pinScale})`}
                 className="oathbreakers-station"
-                {...triggerProps(`Oathbreakers station: ${station.name}`, onTriggerOathbreakers)}
+                {...triggerProps(`Oathbreakers station: ${station.name}`, () =>
+                  onTriggerOathbreakers?.(),
+                )}
               >
                 <circle r="10" fill="transparent" />
                 {reached && (
@@ -230,34 +229,31 @@ export function MapWondersLayer({
             );
           })}
 
-          {oathbreakersStage >= 5 && (() => {
-            const resolvedBanner = bannerLabel === undefined ? DEFAULT_BANNER_LABEL : bannerLabel;
-            return (
-              <g
-                transform={`translate(${CORSAIR_FLEET_COORDS.x} ${CORSAIR_FLEET_COORDS.y}) scale(${pinScale})`}
-                pointerEvents="none"
-                className="corsair-king-fleet"
-              >
-                <path d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z" fill="#242b33" stroke="#9beee0" strokeWidth="1" />
-                <path
-                  d="M 0 -1 L 0 -12 L 8 -7 L 0 -3 Z"
-                  fill={oathbreakersStage >= 6 ? "#141d2e" : "#1c1212"}
-                  stroke={oathbreakersStage >= 6 ? "#f7e3a6" : "#a8362a"}
-                  strokeWidth="1"
-                />
-                {oathbreakersStage >= 6 && resolvedBanner && (
-                  <text
-                    x={resolvedBanner.x}
-                    y={resolvedBanner.y}
-                    textAnchor={resolvedBanner.anchor}
-                    className="oath-station-label"
-                  >
-                    Banner of Elendil
-                  </text>
-                )}
-              </g>
-            );
-          })()}
+          {oathbreakersStage >= 5 && (
+            <g
+              transform={`translate(${CORSAIR_FLEET_COORDS.x} ${CORSAIR_FLEET_COORDS.y}) scale(${pinScale})`}
+              pointerEvents="none"
+              className="corsair-king-fleet"
+            >
+              <path d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z" fill="#242b33" stroke="#9beee0" strokeWidth="1" />
+              <path
+                d="M 0 -1 L 0 -12 L 8 -7 L 0 -3 Z"
+                fill={oathbreakersStage >= 6 ? "#141d2e" : "#1c1212"}
+                stroke={oathbreakersStage >= 6 ? "#f7e3a6" : "#a8362a"}
+                strokeWidth="1"
+              />
+              {oathbreakersStage >= 6 && bannerLabel && (
+                <text
+                  x={bannerLabel.x}
+                  y={bannerLabel.y}
+                  textAnchor={bannerLabel.anchor}
+                  className="oath-station-label"
+                >
+                  Banner of Elendil
+                </text>
+              )}
+            </g>
+          )}
         </g>
       )}
 
@@ -265,14 +261,14 @@ export function MapWondersLayer({
         <g className="great-horns-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
           {GREAT_HORNS.map((horn) => {
             const bursting = activeHornBurst?.id === horn.id;
-            const lbl = hornLabels ? hornLabels.get(horn.id) : DEFAULT_WONDER_LABEL;
+            const lbl = hornLabels?.get(horn.id);
             const accent = HORN_ACCENT[horn.tone];
             return (
               <g
                 key={horn.id}
                 transform={`translate(${horn.coords.x} ${horn.coords.y}) scale(${pinScale})`}
                 className={`great-horn-pin tone-${horn.tone}`}
-                {...triggerProps(`Sound ${horn.name} (${horn.holder})`, () => onSoundHorn(horn))}
+                {...triggerProps(`Sound ${horn.name} (${horn.holder})`, () => onSoundHorn?.(horn))}
               >
                 <circle r="12" fill="transparent" />
                 {bursting && (
@@ -336,14 +332,14 @@ export function MapWondersLayer({
 
           {DWARVEN_DELVINGS.map((delving) => {
             const selected = selectedDelvingId === delving.id;
-            const lbl = delvingLabels ? delvingLabels.get(delving.id) : DEFAULT_WONDER_LABEL;
+            const lbl = delvingLabels?.get(delving.id);
             return (
               <g
                 key={delving.id}
                 transform={`translate(${delving.coords.x} ${delving.coords.y}) scale(${pinScale})`}
                 className={`delving-node-pin ${selected ? "is-selected" : ""}`}
                 {...triggerProps(`Inspect Dwarven delving ${delving.name}`, () =>
-                  onSelectDelving(delving),
+                  onSelectDelving?.(delving),
                 )}
               >
                 <polygon
@@ -384,7 +380,7 @@ export function MapWondersLayer({
                   transform={`translate(${arc.from.x} ${arc.from.y}) scale(${pinScale})`}
                   className="eagle-arc-trigger"
                   {...triggerProps(`Dispatch Great Eagles: ${arc.label}`, () =>
-                    onLaunchEagleArc(arc),
+                    onLaunchEagleArc?.(arc),
                   )}
                 >
                   <circle r="8" fill="#2e2418" stroke="#f0d38c" strokeWidth="1.3" />
