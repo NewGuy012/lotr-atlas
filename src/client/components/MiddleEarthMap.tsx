@@ -917,7 +917,12 @@ export function MiddleEarthMap({
     if (!isMeasuring || !onMapCanvasClick) return;
     if (shouldIgnoreClick()) return;
     const pt = clientToMapPoint(e.clientX, e.clientY, liveCameraRef?.current ?? camera);
-    if (pt) onMapCanvasClick(pt);
+    if (pt) {
+      onMapCanvasClick({
+        x: clamp(pt.x, 0, MAP_WIDTH),
+        y: clamp(pt.y, 0, MAP_HEIGHT),
+      });
+    }
   };
 
   const handleSvgDoubleClick = (e: React.MouseEvent<SVGSVGElement>) => {

@@ -41,7 +41,15 @@ import urukPikemenImg from "../assets/illustrations/units/uruk-pikemen.jpg";
 import wargRidersImg from "../assets/illustrations/units/warg-riders.jpg";
 import witchKingImg from "../assets/illustrations/units/witch-king.jpg";
 import woodlandElvesImg from "../assets/illustrations/units/woodland-elves.jpg";
-import type { BattleUnitProfile } from "./types.ts";
+import type { BattleUnitProfile, BattleUnitVisualKind } from "./types.ts";
+
+export const MOUNTED_VISUALS: ReadonlySet<BattleUnitVisualKind> = new Set([
+  "rohan-cavalry",
+  "gandalf-mounted",
+  "dwarf-cavalry",
+  "nazgul-mounted",
+  "warg-rider",
+]);
 
 export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "ciryatur-mariners": {
@@ -74,7 +82,7 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   },
   "gil-galad-host": {
     factionLabel: "Lindon & Imladris",
-    visual: "gondor-infantry",
+    visual: "elf-infantry",
     portraitSrc: gilGaladHostImg,
     portraitAlt:
       "Ink-and-watercolor portrait of High King Gil-galad's Noldor spearmen in crested helms beneath eagle banners",

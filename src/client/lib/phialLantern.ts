@@ -77,7 +77,9 @@ export function stepPhialCreatures(
     const ny = unit.y + (hdy / homeDist) * returnStep;
     // Do not walk back straight into the lantern edge.
     if (Math.hypot(nx - lanternTarget.x, ny - lanternTarget.y) < scatterRange * 0.96) {
-      return { ...unit, fleeIntensity: Math.max(0, unit.fleeIntensity - safeDt * 1.8) };
+      return unit.fleeIntensity === 0
+        ? unit
+        : { ...unit, fleeIntensity: Math.max(0, unit.fleeIntensity - safeDt * 1.8) };
     }
 
     return {

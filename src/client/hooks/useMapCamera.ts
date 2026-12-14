@@ -568,7 +568,9 @@ export function useMapCamera(
       setInteractingAttr(true);
       optionsRef.current?.onUserZoom?.();
       const rect = el.getBoundingClientRect();
-      const factor = Math.exp(-e.deltaY * 0.0018);
+      const deltaScale =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(240, rect.height) : 1;
+      const factor = Math.exp(-e.deltaY * deltaScale * 0.0018);
       const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
       const existing = pendingWheelRef.current;
       pendingWheelRef.current = {

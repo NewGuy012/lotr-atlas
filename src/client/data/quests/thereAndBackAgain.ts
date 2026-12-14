@@ -365,13 +365,13 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       {
         id: "hobbit-spot-weakness-arkenstone",
         label: "Parley in Riddles, Mark His Bare Hollow & Claim the Arkenstone",
-        hint: "Burglary check (≥65) · Carries Smaug's flaw to the thrush & Bard",
+        hint: "Burglary check (≥75) · Carries Smaug's flaw to the thrush & Bard",
         targetCoords: { x: 1188, y: 228 },
         targetLabel: "Dale & Erebor",
         delta: { hope: 10, stealth: 10, shadow: 15 },
         setFlags: ["smaugWeakness", "hasArkenstone"],
         outcome: {
-          minStealth: 65,
+          minStealth: 75,
           successNodeId: "hobbit-battle-five-armies",
           fallbackNodeId: "hobbit-ending-smaug-scourge",
         },

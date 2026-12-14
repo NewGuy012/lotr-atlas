@@ -12,19 +12,15 @@ import type {
   Point,
 } from "../data/types.ts";
 import type { BattleRect } from "./battleSim.ts";
+import { MOUNTED_VISUALS } from "../data/battleUnits.ts";
 import { clamp } from "./camera.ts";
 
 const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "balrog", "ent", "ent-hurler"]);
-const MOUNTED_VISUALS = new Set<BattleUnitVisualKind>([
-  "rohan-cavalry",
-  "gandalf-mounted",
-  "dwarf-cavalry",
-  "nazgul-mounted",
-  "warg-rider",
-]);
 const SHORT_VISUALS = new Set<BattleUnitVisualKind>(["hobbit-watch", "goblin-infantry"]);
 const TALL_VISUALS = new Set<BattleUnitVisualKind>([
   "gandalf-foot",
+  "elf-infantry",
+  "hero-ranger",
   "uruk-pike",
   "uruk-berserker",
   "witch-king",
@@ -32,6 +28,7 @@ const TALL_VISUALS = new Set<BattleUnitVisualKind>([
 ]);
 const SHIELD_VISUALS = new Set<BattleUnitVisualKind>([
   "gondor-infantry",
+  "elf-infantry",
   "rohan-infantry",
   "dwarf-infantry",
   "dale-infantry",
@@ -51,6 +48,7 @@ const BOW_VISUALS = new Set<BattleUnitVisualKind>([
 const PIKE_VISUALS = new Set<BattleUnitVisualKind>([
   "uruk-pike",
   "gondor-infantry",
+  "elf-infantry",
   "rohan-infantry",
   "dale-infantry",
 ]);
@@ -295,8 +293,8 @@ function drawArchetypeGlyph(
     ctx.moveTo(-3.5, -4);
     ctx.lineTo(3.5, -4);
     ctx.lineTo(3.5, 0.5);
-    ctx.quadraticCurveTo(0, 4.5, 0, 4.5);
-    ctx.quadraticCurveTo(0, 4.5, -3.5, 0.5);
+    ctx.quadraticCurveTo(3.2, 3.0, 0, 4.5);
+    ctx.quadraticCurveTo(-3.2, 3.0, -3.5, 0.5);
     ctx.closePath();
     ctx.stroke();
   } else if (archetype === "archers") {
@@ -530,10 +528,10 @@ function drawTerrain(
     if (pts.length < 2) continue;
     ctx.save();
     if (wall.fill) {
-      ctx.beginPath();
       if (wall.fill === "closed") {
         tracePolyline(ctx, pts, true);
       } else {
+        ctx.beginPath();
         const edgeX = wall.fill === "west" ? 0 : BATTLE_WORLD_WIDTH;
         ctx.moveTo(edgeX, 0);
         ctx.lineTo(pts[0]!.x, 0);
@@ -996,7 +994,7 @@ function drawSoldierMiniature(
   ctx.translate(wx, wy);
 
   ctx.fillStyle = "rgba(25, 16, 10, 0.24)";
-  const shadowRx = GIANT_VISUALS.has(visual) ? 9 : company.archetype === "cavalry" ? 7.5 : 4.5;
+  const shadowRx = GIANT_VISUALS.has(visual) ? 9 : MOUNTED_VISUALS.has(visual) ? 7.5 : 4.5;
   ctx.beginPath();
   ctx.ellipse(0, 2.5, shadowRx, shadowRx * 0.48, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -1214,6 +1212,20 @@ function drawSoldierMiniature(
     const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
     const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
 
+    if (visual === "hero-ranger") {
+      ctx.fillStyle = "#2b4230";
+      ctx.strokeStyle = "#16241a";
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-dir * 3.8, -bodyH + 1);
+      ctx.lineTo(-dir * 5.2, 0.5);
+      ctx.lineTo(dir * 2.2, 0.5);
+      ctx.lineTo(dir * 2.8, -bodyH + 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
     ctx.fillStyle =
       visual === "witch-king" ? "#1d1b22" : visual === "gandalf-foot" ? "#636a73" : palette.fill;
     ctx.strokeStyle =
@@ -1262,7 +1274,9 @@ function drawSoldierMiniature(
           ? "#18161a"
           : visual === "hobbit-watch"
             ? "#8c613e"
-            : palette.trim;
+            : visual === "hero-ranger"
+              ? "#344e3a"
+              : palette.trim;
       circlePath(ctx, 0, headY, isShort ? 2.0 : 2.3);
       ctx.fill();
       ctx.stroke();
@@ -1275,6 +1289,13 @@ function drawSoldierMiniature(
         ctx.moveTo(1.2, headY - 1.5);
         ctx.lineTo(2.2, headY - 4.2);
         ctx.stroke();
+      } else if (visual === "elf-infantry") {
+        ctx.strokeStyle = "#e8c870";
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(0, headY - 1.6);
+        ctx.lineTo(-dir * 0.6, headY - 5.2);
+        ctx.stroke();
       }
     }
 
@@ -1282,9 +1303,11 @@ function drawSoldierMiniature(
       ctx.fillStyle =
         visual === "gondor-infantry"
           ? "#1c2836"
-          : visual === "orc-infantry" || visual === "uruk-pike"
-            ? "#2d1d1c"
-            : palette.trim;
+          : visual === "elf-infantry"
+            ? "#1e4d66"
+            : visual === "orc-infantry" || visual === "uruk-pike"
+              ? "#2d1d1c"
+              : palette.trim;
       ctx.strokeStyle = palette.stroke;
       ctx.lineWidth = 0.85;
       ctx.beginPath();
@@ -1491,11 +1514,11 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
     if (fx.kind === "heal-ring") {
       const targetR = fx.radius ?? 95;
       const r = targetR * (0.35 + p * 0.65);
-      const isShadow = fx.color === "#e56e52";
+      const isShadow = state.playerSide === "shadow";
       circlePath(ctx, fx.x, fx.y, r);
       ctx.fillStyle = isShadow ? "rgba(229, 110, 82, 0.16)" : "rgba(126, 217, 87, 0.16)";
       ctx.fill();
-      ctx.strokeStyle = isShadow ? fx.color! : "#92ea6b";
+      ctx.strokeStyle = fx.color ?? (isShadow ? "#e56e52" : "#92ea6b");
       ctx.lineWidth = 2.6 * (1 - p * 0.45);
       ctx.stroke();
       circlePath(ctx, fx.x, fx.y, r * 0.62);
@@ -1504,9 +1527,9 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.stroke();
     } else if (fx.kind === "volley-rain") {
       const targetR = fx.radius ?? 88;
-      const isShadow = fx.color === "#cf4032";
+      const isShadow = state.playerSide === "shadow";
       circlePath(ctx, fx.x, fx.y, targetR * (0.85 + p * 0.15));
-      ctx.strokeStyle = isShadow ? fx.color! : "#d95b43";
+      ctx.strokeStyle = fx.color ?? (isShadow ? "#cf4032" : "#d95b43");
       ctx.lineWidth = 2.2 * (1 - p * 0.5);
       ctx.stroke();
       for (let k = 0; k < 5; k++) {
@@ -1669,11 +1692,12 @@ export function renderBattleMinimap(
     if (fx.kind !== "heal-ring" && fx.kind !== "volley-rain" && fx.kind !== "horn-wave") continue;
     const p = clamp(fx.ageSec / fx.durationSec, 0, 1);
     ctx.strokeStyle =
-      fx.kind === "heal-ring"
+      fx.color ??
+      (fx.kind === "heal-ring"
         ? "rgba(130, 224, 92, 0.75)"
         : fx.kind === "volley-rain"
           ? "rgba(227, 96, 68, 0.75)"
-          : "rgba(240, 196, 77, 0.75)";
+          : "rgba(240, 196, 77, 0.75)");
     ctx.lineWidth = 1.2;
     ctx.globalAlpha = 1 - p;
     circlePath(ctx, fx.x * sx, fx.y * sy, (fx.radius ?? 60) * sx * (0.4 + 0.6 * p));

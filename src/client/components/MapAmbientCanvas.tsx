@@ -58,8 +58,12 @@ export function MapAmbientCanvas({
 
     const syncCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const width = Math.max(1, Math.round(rect.width));
-      const height = Math.max(1, Math.round(rect.height));
+      if (rect.width <= 0 || rect.height <= 0) {
+        sizeRef.current = { width: 0, height: 0, dpr: sizeRef.current.dpr };
+        return;
+      }
+      const width = Math.round(rect.width);
+      const height = Math.round(rect.height);
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       sizeRef.current = { width, height, dpr };
       const targetW = Math.round(width * dpr);
@@ -143,7 +147,7 @@ export function MapAmbientCanvas({
 
   useEffect(() => {
     drawFrame();
-  }, [scene, drawFrame]);
+  }, [scene, camera, drawFrame]);
 
   return <canvas ref={canvasRef} className="map-ambient-canvas" aria-hidden="true" />;
 }

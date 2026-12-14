@@ -277,10 +277,25 @@ export function BattleModal({
     setAimingPower(null);
   }, []);
 
+  const reportIfComplete = useCallback(
+    (state: BattleState) => {
+      if ((state.phase === "victory" || state.phase === "defeat") && !reportedResultRef.current) {
+        reportedResultRef.current = true;
+        onBattleCompleteRef.current?.({
+          battleId: scenario.id,
+          side: state.playerSide,
+          outcome: state.phase,
+        });
+      }
+    },
+    [scenario.id],
+  );
+
   const syncHudAndDraw = useCallback(() => {
     setHud(extractBattleHud(simRef.current, scenario));
     drawFrame();
-  }, [drawFrame, scenario]);
+    reportIfComplete(simRef.current);
+  }, [drawFrame, reportIfComplete, scenario]);
 
   const resetBattle = useCallback(
     (autoStart = false, sideOverride?: BattleSide) => {
@@ -379,17 +394,7 @@ export function BattleModal({
         setHud(extractBattleHud(state, scenario));
       }
 
-      if (
-        (state.phase === "victory" || state.phase === "defeat") &&
-        !reportedResultRef.current
-      ) {
-        reportedResultRef.current = true;
-        onBattleCompleteRef.current?.({
-          battleId: scenario.id,
-          side: state.playerSide,
-          outcome: state.phase,
-        });
-      }
+      reportIfComplete(state);
 
       if (state.phase === "playing") {
         frameId = requestAnimationFrame(tick);
@@ -398,7 +403,7 @@ export function BattleModal({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, hud.phase, hud.paused, scenario, drawFrame]);
+  }, [open, hud.phase, hud.paused, scenario, drawFrame, reportIfComplete]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {

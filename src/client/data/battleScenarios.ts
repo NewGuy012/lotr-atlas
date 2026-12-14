@@ -86,7 +86,10 @@ export function getArchetypeMultiplier(
   attacker: BattleArchetype,
   defender: BattleArchetype,
 ): number {
-  return ARCHETYPE_COUNTER_TABLE[attacker]?.[defender] ?? 1;
+  const row = Object.hasOwn(ARCHETYPE_COUNTER_TABLE, attacker)
+    ? ARCHETYPE_COUNTER_TABLE[attacker]
+    : undefined;
+  return row && Object.hasOwn(row, defender) ? (row[defender] ?? 1) : 1;
 }
 
 const DEFAULT_ABILITIES: Record<

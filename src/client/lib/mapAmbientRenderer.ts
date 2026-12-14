@@ -868,6 +868,7 @@ export function renderMapAmbientFrame(
   nowSec: number,
   reducedMotion = false,
 ): void {
+  if (width <= 0 || height <= 0 || !Number.isFinite(cam.scale) || cam.scale <= 0) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 

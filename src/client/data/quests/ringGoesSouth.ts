@@ -173,12 +173,12 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
       {
         id: "stand-together-vs-balrog",
         label: "Stand Shoulder-to-Shoulder Beside Mithrandir",
-        hint: "High Hope test (≥60) · Fight together or perish in flame",
+        hint: "High Hope test (≥50) · Fight together or perish in flame",
         targetCoords: { x: 842, y: 446 },
         targetLabel: "East Gate",
         delta: { hope: -15, shadow: 20 },
         outcome: {
-          minHope: 55,
+          minHope: 50,
           successNodeId: "lothlorien-haven",
           fallbackNodeId: "ending-shadow",
         },
@@ -487,12 +487,12 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
       {
         id: "ring-sneak-morannon",
         label: "Put On the Ring and Dash Through the Opening Gate",
-        hint: "Shadow check (≤45) · Extreme peril under Sauron's own porch",
+        hint: "Shadow check (≤75) · Extreme peril under Sauron's own porch",
         targetCoords: { x: 1124, y: 742 },
         targetLabel: "Udûn",
         delta: { stealth: 10, shadow: 35 },
         outcome: {
-          maxShadow: 45,
+          maxShadow: 75,
           successNodeId: "cirith-ungol",
           fallbackNodeId: "ending-shadow",
         },

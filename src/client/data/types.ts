@@ -494,6 +494,7 @@ export type BattleUnitVisualKind =
   | "rohan-cavalry"
   | "gandalf-foot"
   | "gandalf-mounted"
+  | "elf-infantry"
   | "elf-archer"
   | "dwarf-infantry"
   | "dwarf-heavy"

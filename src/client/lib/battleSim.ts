@@ -6,7 +6,7 @@ import {
   createInitialPowers,
   getArchetypeMultiplier,
 } from "../data/battleScenarios.ts";
-import { getBattleUnitProfile } from "../data/battleUnits.ts";
+import { MOUNTED_VISUALS, getBattleUnitProfile } from "../data/battleUnits.ts";
 import type {
   BattleAbilityId,
   BattleAbilityState,
@@ -193,8 +193,7 @@ function maybeEmitGallopDust(
 ): void {
   if (
     emitGallopDust &&
-    company.archetype === "cavalry" &&
-    company.visual !== "eagle" &&
+    MOUNTED_VISUALS.has(company.visual) &&
     company.chargeDistance > 24
   ) {
     pushFx(
@@ -469,15 +468,42 @@ export function issueMoveOrder(
     const angle = Math.atan2(clampedTarget.y - cy, clampedTarget.x - cx);
     const perpX = -Math.sin(angle);
     const perpY = Math.cos(angle);
-
-    selected.forEach((company, idx) => {
+    const slots = selected.map((_, idx) => {
       const offset = (idx - (selected.length - 1) / 2) * 54;
-      const slot = clampToBounds(
+      return clampToBounds(
         { x: clampedTarget.x + perpX * offset, y: clampedTarget.y + perpY * offset },
         scenario.bounds,
-        14,
+        16,
       );
-      company.order = { kind: "move", target: slot };
+    });
+
+    // Separate slots clipped onto the same wall or corner so companies do not deadlock on boids.
+    const minSlotDist = 44;
+    for (let iter = 0; iter < 6; iter++) {
+      let adjusted = false;
+      for (let i = 0; i < slots.length; i++) {
+        for (let j = i + 1; j < slots.length; j++) {
+          const a = slots[i]!;
+          const b = slots[j]!;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minSlotDist) {
+            const fallbackAng = (i + j + 1) * 2.39996;
+            const nx = dist > 0.01 ? dx / dist : Math.cos(fallbackAng);
+            const ny = dist > 0.01 ? dy / dist : Math.sin(fallbackAng);
+            const push = (minSlotDist - dist) * 0.52;
+            slots[i] = clampToBounds({ x: a.x - nx * push, y: a.y - ny * push }, scenario.bounds, 16);
+            slots[j] = clampToBounds({ x: b.x + nx * push, y: b.y + ny * push }, scenario.bounds, 16);
+            adjusted = true;
+          }
+        }
+      }
+      if (!adjusted) break;
+    }
+
+    selected.forEach((company, idx) => {
+      company.order = { kind: "move", target: slots[idx]! };
     });
   }
 
@@ -634,8 +660,8 @@ export function castBattlePower(
       power.radius,
     );
 
-    const originOnLeft =
-      state.playerSide === "free" ? scenario.objective.x <= 480 : scenario.objective.x > 480;
+    const objOnLeft = scenario.objective.x <= 480;
+    const originOnLeft = canSideAttackObjective(scenario, state.playerSide) ? !objOnLeft : objOnLeft;
     const originX = originOnLeft ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
@@ -678,6 +704,7 @@ export function castBattlePower(
     ) {
       applyDamageToObjective(state, scenario, 40);
     }
+    evaluateBattleOutcome(state, scenario);
   }
 
   return true;
@@ -890,6 +917,29 @@ function advanceTowards(
   return dist;
 }
 
+function evaluateBattleOutcome(state: BattleState, scenario: BattleScenario): void {
+  const playerAlive = state.companies.some((c) => c.side === state.playerSide && c.hp > 0);
+  const enemyAlive = state.companies.some((c) => c.side !== state.playerSide && c.hp > 0);
+  const playerAttacksObj = canSideAttackObjective(scenario, state.playerSide);
+  const enemyAttacksObj = canSideAttackObjective(scenario, getEnemySide(state.playerSide));
+  const surviveExpired = scenario.objective.mode === "survive" && state.objectiveHp <= 0;
+  const playerLost =
+    !playerAlive ||
+    (enemyAttacksObj && state.objectiveHp <= 0) ||
+    (state.playerSide === "shadow" && surviveExpired);
+  const playerWon =
+    (playerAttacksObj && state.objectiveHp <= 0) ||
+    (state.playerSide === "free" && surviveExpired) ||
+    ((state.phase2Triggered || (state.playerSide === "shadow" && scenario.objective.mode === "survive")) &&
+      !enemyAlive);
+
+  if (playerLost || playerWon) {
+    state.phase = playerLost ? "defeat" : "victory";
+    state.paused = false;
+    state.bannerText = null;
+  }
+}
+
 export function stepBattleState(
   state: BattleState,
   rawDt: number,
@@ -898,7 +948,7 @@ export function stepBattleState(
   if (state.phase !== "playing" || state.paused) return state;
 
   const dt = clamp(rawDt, 0, 0.05) * state.speed;
-  if (dt <= 0) return state;
+  if (!(dt > 0)) return state;
 
   const prevDustTick = Math.floor(state.elapsedSec * 4);
   state.elapsedSec += dt;
@@ -948,6 +998,7 @@ export function stepBattleState(
   const living = state.companies.filter((c) => c.hp > 0);
 
   for (const company of living) {
+    if (company.hp <= 0) continue;
     company.cooldownTimer = Math.max(0, company.cooldownTimer - dt);
     company.hitFlashTimer = Math.max(0, company.hitFlashTimer - dt);
 
@@ -967,10 +1018,23 @@ export function stepBattleState(
 
     if (company.side === state.playerSide) {
       if (company.order.kind === "move") {
-        if (Math.hypot(company.order.target.x - company.x, company.order.target.y - company.y) <= 7) {
+        const orderTarget = company.order.target;
+        const distToMoveTarget = Math.hypot(orderTarget.x - company.x, orderTarget.y - company.y);
+        const blockedBySettledAlly =
+          distToMoveTarget <= company.radius * 3.0 &&
+          living.some(
+            (other) =>
+              other !== company &&
+              other.hp > 0 &&
+              other.side === company.side &&
+              other.order.kind !== "move" &&
+              Math.hypot(other.x - orderTarget.x, other.y - orderTarget.y) + 8 < distToMoveTarget &&
+              Math.hypot(other.x - company.x, other.y - company.y) <= (company.radius + other.radius) * 1.05,
+          );
+        if (distToMoveTarget <= 7 || blockedBySettledAlly) {
           company.order = { kind: "hold" };
         } else {
-          moveTarget = company.order.target;
+          moveTarget = orderTarget;
         }
       } else if (company.order.kind === "attack") {
         const ordered = companyById.get(company.order.targetId);
@@ -1080,9 +1144,11 @@ export function stepBattleState(
 
   // Soft boids separation so squads never stack onto the same pixel
   for (let i = 0; i < living.length; i++) {
+    const a = living[i]!;
+    if (a.hp <= 0) continue;
     for (let j = i + 1; j < living.length; j++) {
-      const a = living[i]!;
       const b = living[j]!;
+      if (b.hp <= 0) continue;
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dist = Math.hypot(dx, dy);
@@ -1100,6 +1166,7 @@ export function stepBattleState(
   }
 
   for (const company of living) {
+    if (company.hp <= 0) continue;
     const clamped = clampToBounds({ x: company.x, y: company.y }, scenario.bounds, 4);
     company.x = clamped.x;
     company.y = clamped.y;
@@ -1109,26 +1176,7 @@ export function stepBattleState(
     state.objectiveHp = Math.max(0, (obj.surviveSec ?? state.objectiveMaxHp) - state.elapsedSec);
   }
 
-  const playerAlive = state.companies.some((c) => c.side === state.playerSide && c.hp > 0);
-  const enemyAlive = state.companies.some((c) => c.side !== state.playerSide && c.hp > 0);
-  const playerAttacksObj = canSideAttackObjective(scenario, state.playerSide);
-  const enemyAttacksObj = canSideAttackObjective(scenario, getEnemySide(state.playerSide));
-  const surviveExpired = obj.mode === "survive" && state.objectiveHp <= 0;
-  const playerLost =
-    !playerAlive ||
-    (enemyAttacksObj && state.objectiveHp <= 0) ||
-    (state.playerSide === "shadow" && surviveExpired);
-  const playerWon =
-    (playerAttacksObj && state.objectiveHp <= 0) ||
-    (state.playerSide === "free" && surviveExpired) ||
-    ((state.phase2Triggered || (state.playerSide === "shadow" && obj.mode === "survive")) &&
-      !enemyAlive);
-
-  if (playerLost || playerWon) {
-    state.phase = playerLost ? "defeat" : "victory";
-    state.paused = false;
-    state.bannerText = null;
-  }
+  evaluateBattleOutcome(state, scenario);
 
   return state;
 }

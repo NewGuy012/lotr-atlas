@@ -228,7 +228,8 @@ export function checkPasswordRiddle(
   id: PasswordPuzzleId,
   raw: string,
 ): { solved: boolean; reply: string } {
-  const spec = PASSWORD_RIDDLE_SPECS[id];
+  const spec = Object.hasOwn(PASSWORD_RIDDLE_SPECS, id) ? PASSWORD_RIDDLE_SPECS[id] : undefined;
+  if (!spec) return { solved: false, reply: "" };
   const ans = normalizeAnswer(raw);
   if (!ans) return { solved: false, reply: spec.emptyReply };
   if (spec.acceptedAnswers.includes(ans)) return { solved: true, reply: spec.solvedReply };

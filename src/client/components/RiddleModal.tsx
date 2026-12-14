@@ -254,7 +254,10 @@ export function RiddleModal({
           ? "is-watchers"
           : "is-ithildin";
 
-  const passwordSpec = puzzleId === "riddles-in-the-dark" ? null : PASSWORD_RIDDLE_SPECS[puzzleId];
+  const passwordSpec =
+    puzzleId !== "riddles-in-the-dark" && Object.hasOwn(PASSWORD_RIDDLE_SPECS, puzzleId)
+      ? PASSWORD_RIDDLE_SPECS[puzzleId]
+      : null;
   const passwordSolved = passwordSpec ? solvedPuzzles.has(passwordSpec.id) : false;
 
   return (
