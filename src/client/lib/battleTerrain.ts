@@ -1,0 +1,284 @@
+import type {
+  BattleBarrier,
+  BattleCompany,
+  BattleScenario,
+  BattleState,
+  BattleTerrainZone,
+  Point,
+} from "../data/types.ts";
+
+export interface TerrainCombatModifiers {
+  speedMult: number;
+  attackMult: number;
+  rangedDamageTakenMult: number;
+  meleeDamageTakenMult: number;
+  rangeBonus: number;
+  inFirelight: boolean;
+  inCover: boolean;
+  inHighGround: boolean;
+  inMire: boolean;
+}
+
+export function isBarrierOpen(
+  barrier: BattleBarrier,
+  activeBreaches: readonly string[],
+): boolean {
+  return Boolean(barrier.breachId && activeBreaches.includes(barrier.breachId));
+}
+
+export function canCompanyTraverseBarrier(
+  company: Pick<BattleCompany, "traits">,
+  barrier: BattleBarrier,
+  activeBreaches: readonly string[],
+): boolean {
+  if (isBarrierOpen(barrier, activeBreaches)) return true;
+  if (company.traits.includes("flying")) return true;
+  if (company.traits.includes("raft") && barrier.kind === "river") return true;
+  return false;
+}
+
+export function isZoneActive(zone: BattleTerrainZone, state: BattleState): boolean {
+  if (zone.active === false) return false;
+  if (zone.expiresAtSec !== undefined && state.elapsedSec >= zone.expiresAtSec) return false;
+  if (zone.linkedStructureId) {
+    const struct = state.structures.find((s) => s.id === zone.linkedStructureId);
+    if (struct && struct.destroyed) return false;
+  }
+  return true;
+}
+
+export function pointInZone(pt: Point, zone: BattleTerrainZone): boolean {
+  const dx = pt.x - zone.x;
+  const dy = pt.y - zone.y;
+  const rx = Math.max(1, zone.rx);
+  const ry = Math.max(1, zone.ry);
+  return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
+}
+
+export function getTerrainModifiersAt(
+  company: Pick<BattleCompany, "x" | "y" | "side" | "traits">,
+  state: BattleState,
+  scenario: BattleScenario,
+): TerrainCombatModifiers {
+  const isFlying = company.traits.includes("flying");
+  const isRaft = company.traits.includes("raft");
+  const mods: TerrainCombatModifiers = {
+    speedMult: 1,
+    attackMult: 1,
+    rangedDamageTakenMult: 1,
+    meleeDamageTakenMult: 1,
+    rangeBonus: 0,
+    inFirelight: false,
+    inCover: false,
+    inHighGround: false,
+    inMire: false,
+  };
+
+  for (const zone of scenario.terrain.zones ?? []) {
+    if (!isZoneActive(zone, state)) continue;
+    if (!pointInZone(company, zone)) continue;
+
+    if (zone.kind === "high-ground") {
+      mods.inHighGround = true;
+      mods.attackMult *= 1.15;
+      mods.rangedDamageTakenMult *= 0.88;
+      mods.rangeBonus += 28;
+    } else if (zone.kind === "cover" && !isFlying) {
+      mods.inCover = true;
+      mods.speedMult *= 0.9;
+      mods.rangedDamageTakenMult *= 0.7;
+    } else if (zone.kind === "mire" && !isFlying && !isRaft) {
+      mods.inMire = true;
+      mods.speedMult *= 0.66;
+      mods.meleeDamageTakenMult *= 1.15;
+    } else if (zone.kind === "firelight") {
+      mods.inFirelight = true;
+      if (company.side === "free") {
+        mods.attackMult *= 1.12;
+        mods.meleeDamageTakenMult *= 0.85;
+      } else {
+        mods.meleeDamageTakenMult *= 1.28;
+        mods.rangedDamageTakenMult *= 1.22;
+      }
+    } else if (zone.kind === "hazard" && !isFlying) {
+      if (!zone.affectsSide || zone.affectsSide === "both" || zone.affectsSide === company.side) {
+        mods.speedMult *= 0.88;
+      }
+    }
+  }
+
+  return mods;
+}
+
+function segmentIntersectsRect(
+  a: Point,
+  b: Point,
+  rx: number,
+  ry: number,
+  rw: number,
+  rh: number,
+  pad = 0,
+): boolean {
+  const minX = rx - pad;
+  const maxX = rx + rw + pad;
+  const minY = ry - pad;
+  const maxY = ry + rh + pad;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+
+  let t0 = 0;
+  let t1 = 1;
+  const checks: ReadonlyArray<readonly [number, number]> = [
+    [-dx, a.x - minX],
+    [dx, maxX - a.x],
+    [-dy, a.y - minY],
+    [dy, maxY - a.y],
+  ];
+
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-8) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return t0 <= t1;
+}
+
+/**
+ * Routes ground units cleanly through bridge/ford/gate crossings when a straight
+ * line to `to` intersects an active impassable terrain barrier.
+ */
+export function resolveWaypointAroundBarriers(
+  from: Point,
+  to: Point,
+  company: Pick<BattleCompany, "traits">,
+  barriers: readonly BattleBarrier[] | undefined,
+  activeBreaches: readonly string[],
+): Point {
+  if (!barriers || barriers.length === 0) return to;
+
+  const blocking = barriers.filter(
+    (b) =>
+      !canCompanyTraverseBarrier(company, b, activeBreaches) &&
+      segmentIntersectsRect(from, to, b.x, b.y, b.w, b.h, 6),
+  );
+  if (blocking.length === 0) return to;
+
+  // Gather open crossings from the blocking barriers and any breached gaps nearby
+  const candidates: Point[] = [];
+  for (const b of blocking) {
+    for (const c of b.crossings) candidates.push(c);
+  }
+  for (const b of barriers) {
+    if (isBarrierOpen(b, activeBreaches)) {
+      candidates.push({ x: b.x + b.w * 0.5, y: b.y + b.h * 0.5 });
+    }
+  }
+  if (candidates.length === 0) return to;
+
+  let best: Point | null = null;
+  let bestScore = Infinity;
+
+  for (const cand of candidates) {
+    const blockedFirstLeg = barriers.some(
+      (b) =>
+        !canCompanyTraverseBarrier(company, b, activeBreaches) &&
+        segmentIntersectsRect(from, cand, b.x, b.y, b.w, b.h, 2),
+    );
+    if (blockedFirstLeg) continue;
+    const score = Math.hypot(cand.x - from.x, cand.y - from.y) + Math.hypot(to.x - cand.x, to.y - cand.y);
+    if (score < bestScore) {
+      bestScore = score;
+      best = cand;
+    }
+  }
+
+  if (best && Math.hypot(best.x - from.x, best.y - from.y) > 12) {
+    return best;
+  }
+
+  // Fallback: pick nearest candidate even if multi-hop
+  for (const cand of candidates) {
+    const score = Math.hypot(cand.x - from.x, cand.y - from.y) + Math.hypot(to.x - cand.x, to.y - cand.y);
+    if (score < bestScore) {
+      bestScore = score;
+      best = cand;
+    }
+  }
+  return best ?? to;
+}
+
+/** Keeps ground companies strictly outside solid chasms, deep rivers, cliffs, and unbroken walls. */
+export function pushOutOfBarriers(
+  pt: Point,
+  radius: number,
+  company: Pick<BattleCompany, "traits">,
+  barriers: readonly BattleBarrier[] | undefined,
+  activeBreaches: readonly string[],
+): Point {
+  if (!barriers || barriers.length === 0) return pt;
+  let x = pt.x;
+  let y = pt.y;
+  const pad = radius * 0.55;
+
+  for (const b of barriers) {
+    if (canCompanyTraverseBarrier(company, b, activeBreaches)) continue;
+    const minX = b.x - pad;
+    const maxX = b.x + b.w + pad;
+    const minY = b.y - pad;
+    const maxY = b.y + b.h + pad;
+
+    if (x > minX && x < maxX && y > minY && y < maxY) {
+      const dLeft = x - minX;
+      const dRight = maxX - x;
+      const dTop = y - minY;
+      const dBottom = maxY - y;
+      const minD = Math.min(dLeft, dRight, dTop, dBottom);
+      if (minD === dLeft) x = minX;
+      else if (minD === dRight) x = maxX;
+      else if (minD === dTop) y = minY;
+      else y = maxY;
+    }
+  }
+
+  return { x, y };
+}
+
+export function normalizeAngleDelta(a: number, b: number): number {
+  let d = a - b;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return Math.abs(d);
+}
+
+/** Computes directional flanking bonus relative to the defender's facing direction. */
+export function computeFlankBonus(
+  attackerPos: Point,
+  defender: Pick<BattleCompany, "x" | "y" | "facing" | "traits">,
+  isRanged: boolean,
+): { mult: number; label: "REAR FLANK!" | "FLANK!" | null } {
+  if (defender.traits.includes("siege-engine")) {
+    return { mult: 1, label: null };
+  }
+  const dist = Math.hypot(attackerPos.x - defender.x, attackerPos.y - defender.y);
+  if (dist < 4) return { mult: 1, label: null };
+
+  const attackAngle = Math.atan2(attackerPos.y - defender.y, attackerPos.x - defender.x);
+  const delta = normalizeAngleDelta(attackAngle, defender.facing);
+
+  if (delta >= 2.25) {
+    return { mult: isRanged ? 1.22 : 1.42, label: "REAR FLANK!" };
+  }
+  if (delta >= 1.32) {
+    return { mult: isRanged ? 1.12 : 1.24, label: "FLANK!" };
+  }
+  return { mult: 1, label: null };
+}

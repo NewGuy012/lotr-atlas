@@ -2518,7 +2518,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     expect(shielded.phase2Triggered).toBe(true);
     expect(sawPhase2Banner).toBe(true);
     expect(shielded.companies.length).toBe(
-      pelennorScenario.startingCompanies.length + pelennorScenario.phase2Companies.length,
+      pelennorScenario.startingCompanies.length + pelennorScenario.phase2Companies.length + 1,
     );
 
     const baseStance = startBattle(createBattleState(pelennorScenario));
@@ -2665,7 +2665,10 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
       ["shadow", "timeout", "defeat"],
     ] as const) {
       const sim = startBattle(createBattleState(weathertop, side));
-      if (mode === "timeout") sim.elapsedSec = surviveDuration;
+      if (mode === "timeout") {
+        sim.objectiveHp = 0.02;
+        sim.elapsedSec = surviveDuration;
+      }
       else for (const c of sim.companies) if (c.side === "free") c.hp = 0;
       stepBattleState(sim, 0.05, weathertop);
       expect(sim.phase).toBe(expectedPhase);

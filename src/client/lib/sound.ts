@@ -1,3 +1,5 @@
+import type { BattleSoundCue } from "../data/types.ts";
+
 export type WonderSoundCue =
   | "confirm"
   | "beacon-finish"
@@ -15,7 +17,8 @@ export type WonderSoundCue =
   | "stone-crack"
   | "ent-rumble"
   | "mirkwood-wink"
-  | "drums-deep";
+  | "drums-deep"
+  | BattleSoundCue;
 
 interface SoundParamLike {
   value: number;
@@ -229,6 +232,64 @@ const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; n
       [65.41, 0.58, "sine", 0.16, 0.52, 43.65],
     ],
     noise: [160, 1.4, 0.24, 0.1, 0.52, 90],
+  },
+  "battle-horn": {
+    tones: [
+      [146.83, 0.35, "triangle", 0.11, 0],
+      [220.0, 0.72, "triangle", 0.13, 0.1],
+      [220.0, 0.72, "sawtooth", 0.045, 0.1],
+    ],
+  },
+  "battle-shield": {
+    tones: [
+      [196.0, 0.14, "square", 0.05, 0, 146.83],
+      [293.66, 0.28, "triangle", 0.08, 0.04, 220.0],
+    ],
+    noise: [1200, 1.8, 0.12, 0.08, 0, 620],
+  },
+  "battle-volley": {
+    tones: [[523.25, 0.24, "sine", 0.04, 0.02, 261.63]],
+    noise: [1480, 1.2, 0.34, 0.09, 0, 540],
+  },
+  "battle-heal": {
+    tones: [
+      [440.0, 0.55, "sine", 0.08, 0],
+      [554.37, 0.65, "sine", 0.065, 0.08],
+      [659.25, 0.8, "triangle", 0.06, 0.16],
+    ],
+  },
+  "battle-dread": {
+    tones: [
+      [87.31, 0.75, "sawtooth", 0.06, 0, 69.3],
+      [92.5, 0.75, "triangle", 0.09, 0.05, 73.42],
+    ],
+    noise: [240, 1.2, 0.52, 0.09, 0, 140],
+  },
+  "battle-breach": {
+    tones: [
+      [98.0, 0.55, "sawtooth", 0.09, 0, 49.0],
+      [65.41, 0.78, "sine", 0.15, 0.04, 41.2],
+    ],
+    noise: [320, 0.9, 0.65, 0.14, 0, 110],
+  },
+  "battle-flood": {
+    tones: [[110.0, 0.9, "sine", 0.08, 0.05, 73.42]],
+    noise: [740, 0.85, 0.95, 0.12, 0, 260],
+  },
+  "battle-victory": {
+    tones: [
+      [293.66, 0.35, "triangle", 0.1, 0],
+      [369.99, 0.35, "triangle", 0.1, 0.12],
+      [440.0, 0.45, "triangle", 0.11, 0.24],
+      [587.33, 0.95, "triangle", 0.12, 0.38],
+    ],
+  },
+  "battle-defeat": {
+    tones: [
+      [220.0, 0.55, "triangle", 0.09, 0],
+      [196.0, 0.55, "triangle", 0.08, 0.22],
+      [164.81, 0.9, "sine", 0.09, 0.44, 146.83],
+    ],
   },
 };
 

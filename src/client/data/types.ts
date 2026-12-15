@@ -522,7 +522,22 @@ export type BattleUnitVisualKind =
   | "balrog"
   | "nazgul-foot"
   | "nazgul-mounted"
-  | "witch-king";
+  | "witch-king"
+  | "grond"
+  | "sapper"
+  | "raft";
+
+export type BattleUnitTrait =
+  | "flying"
+  | "cleave"
+  | "siege-breaker"
+  | "armor-pierce"
+  | "fire-bane"
+  | "anti-cavalry"
+  | "dread-aura"
+  | "siege-engine"
+  | "sapper"
+  | "raft";
 
 export interface BattleUnitProfile {
   factionLabel: string;
@@ -532,13 +547,19 @@ export interface BattleUnitProfile {
   wargear: string;
   specialTrait: string;
   isHero?: boolean;
+  traits?: readonly BattleUnitTrait[];
+  attackScale?: number;
+  speedScale?: number;
+  rangeScale?: number;
+  cooldownScale?: number;
 }
 
 type BattleOrder =
   | { kind: "hold" }
   | { kind: "move"; target: Point }
   | { kind: "attack"; targetId: string }
-  | { kind: "attack-objective" };
+  | { kind: "attack-objective" }
+  | { kind: "attack-structure"; structureId: string };
 
 export interface BattleCompany {
   id: string;
@@ -550,6 +571,12 @@ export interface BattleCompany {
   unitProfileId: string;
   visual: BattleUnitVisualKind;
   isHero: boolean;
+  isBoss?: boolean;
+  traits: BattleUnitTrait[];
+  attackScale: number;
+  speedScale: number;
+  rangeScale: number;
+  cooldownScale: number;
   stance: BattleStance;
   x: number;
   y: number;
@@ -564,7 +591,13 @@ export interface BattleCompany {
   cooldownTimer: number;
   hitFlashTimer: number;
   chargeDistance: number;
+  dreadTimerSec: number;
+  inspiredTimerSec: number;
+  blindedTimerSec: number;
+  slowTimerSec: number;
+  ambushReady: boolean;
   soldierOffsets: Point[];
+  disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 interface BattleProjectile {
@@ -578,6 +611,10 @@ interface BattleProjectile {
   durationSec: number;
   damage: number;
   attackerArchetype: BattleArchetype;
+  armorPierce?: boolean;
+  siegeBreaker?: boolean;
+  fireBane?: boolean;
+  fromPos?: Point;
 }
 
 interface BattleVisualFx {
@@ -589,7 +626,13 @@ interface BattleVisualFx {
     | "spawn"
     | "heal-ring"
     | "volley-rain"
-    | "charge-dust";
+    | "charge-dust"
+    | "shockwave"
+    | "fire-zone"
+    | "flood-wave"
+    | "dread-pulse"
+    | "breach-blast"
+    | "eagle-dive";
   x: number;
   y: number;
   ageSec: number;
@@ -598,10 +641,41 @@ interface BattleVisualFx {
   color?: string;
 }
 
+export type BattleAbilityEffectKind =
+  | "surge"
+  | "fortify"
+  | "fire-aura"
+  | "shockwave"
+  | "dread-howl"
+  | "frenzy"
+  | "stealth-ambush";
+
+export type BattlePowerEffectKind =
+  | "heal-ring"
+  | "dark-rally"
+  | "arrow-volley"
+  | "siege-boulders"
+  | "fire-zone"
+  | "eagle-swoop"
+  | "dread-miasma"
+  | "pierce-barrage";
+
+export type BattleSoundCue =
+  | "battle-horn"
+  | "battle-shield"
+  | "battle-volley"
+  | "battle-heal"
+  | "battle-dread"
+  | "battle-breach"
+  | "battle-flood"
+  | "battle-victory"
+  | "battle-defeat";
+
 export interface BattleAbilityState {
   id: BattleAbilityId;
   label: string;
   hotkey: "1" | "2";
+  effectKind: BattleAbilityEffectKind;
   effectSummary: string;
   description: string;
   banner: string;
@@ -611,22 +685,39 @@ export interface BattleAbilityState {
   cooldownRemainingSec: number;
 }
 
-interface BattleTextOverride {
+export interface BattleAbilityOverride {
   label: string;
   description: string;
   banner: string;
+  effectKind?: BattleAbilityEffectKind;
+  effectSummary?: string;
+  durationSec?: number;
+  cooldownSec?: number;
 }
 
 export interface BattlePowerState {
   id: BattlePowerId;
   label: string;
   hotkey: "3" | "4";
+  effectKind: BattlePowerEffectKind;
   effectSummary: string;
   description: string;
   banner: string;
   radius: number;
+  damage: number;
   cooldownSec: number;
   cooldownRemainingSec: number;
+}
+
+export interface BattlePowerOverride {
+  label: string;
+  description: string;
+  banner: string;
+  effectKind?: BattlePowerEffectKind;
+  effectSummary?: string;
+  radius?: number;
+  damage?: number;
+  cooldownSec?: number;
 }
 
 export interface BattleCompanySpawn {
@@ -638,12 +729,19 @@ export interface BattleCompanySpawn {
   archetype: BattleArchetype;
   unitProfileId: string;
   isHero?: boolean;
+  isBoss?: boolean;
+  traits?: readonly BattleUnitTrait[];
+  attackScale?: number;
+  speedScale?: number;
+  rangeScale?: number;
+  cooldownScale?: number;
   x: number;
   y: number;
   facing: number;
   hpScale?: number;
   soldiers?: number;
   initialTarget?: Point;
+  disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 interface BattleObjective {
@@ -654,6 +752,7 @@ interface BattleObjective {
   radius: number;
   maxHp?: number;
   surviveSec?: number;
+  holdZone?: boolean;
 }
 
 interface BattleWallArc {
@@ -670,6 +769,33 @@ interface BattleTerrainLabel {
   tone?: "water";
 }
 
+export type BattleTerrainZoneKind = "high-ground" | "cover" | "mire" | "firelight" | "hazard";
+
+export interface BattleTerrainZone {
+  id: string;
+  kind: BattleTerrainZoneKind;
+  label: string;
+  x: number;
+  y: number;
+  rx: number;
+  ry: number;
+  linkedStructureId?: string;
+  active?: boolean;
+  affectsSide?: BattleSide | "both";
+  expiresAtSec?: number;
+}
+
+export interface BattleBarrier {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: "chasm" | "river" | "wall" | "cliff";
+  crossings: Point[];
+  breachId?: string;
+}
+
 interface BattleTerrainSpec {
   theme: BattleTerrainTheme;
   waterPolys?: Point[][];
@@ -677,6 +803,94 @@ interface BattleTerrainSpec {
   roads?: Point[][];
   contours?: Point[][];
   labels?: BattleTerrainLabel[];
+  barriers?: BattleBarrier[];
+  zones?: BattleTerrainZone[];
+}
+
+export interface BattleStructureSpec {
+  id: string;
+  label: string;
+  kind: "dam" | "brazier" | "bridge-keystone";
+  side: BattleSide;
+  x: number;
+  y: number;
+  radius: number;
+  maxHp: number;
+}
+
+export interface BattleStructureState extends BattleStructureSpec {
+  hp: number;
+  destroyed: boolean;
+  hitFlashTimer: number;
+}
+
+export interface BattleControlPointSpec {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  radius: number;
+  initialOwner: BattleSide | "neutral";
+}
+
+export interface BattleControlPointState extends BattleControlPointSpec {
+  owner: BattleSide | "neutral";
+  progress: number;
+}
+
+export type BattleAiDoctrine =
+  | "siege-escort"
+  | "flank-ambush"
+  | "chokepoint-press"
+  | "encircle"
+  | "skirmish-kite";
+
+export type BattleSetPieceKind =
+  | "gwathlo-pincer"
+  | "last-alliance-dread"
+  | "azanulbizar-duel"
+  | "five-armies-spurs"
+  | "weathertop-firelight"
+  | "khazad-dum-bridge"
+  | "amon-hen-ambush"
+  | "helms-deep-breach"
+  | "isengard-dam"
+  | "osgiliath-rafts"
+  | "pelennor-grond"
+  | "morannon-gaze";
+
+export interface BattleEnemyAbilitySpec {
+  id: string;
+  label: string;
+  banner: string;
+  effectKind: BattlePowerEffectKind | "dread-howl" | "sauron-gaze";
+  radius: number;
+  damage: number;
+  windupSec: number;
+  cooldownSec: number;
+  soundCue?: BattleSoundCue;
+}
+
+export interface BattleTelegraph {
+  id: string;
+  label: string;
+  side: BattleSide;
+  effectKind: BattlePowerEffectKind | "dread-howl" | "sauron-gaze";
+  x: number;
+  y: number;
+  radius: number;
+  damage: number;
+  elapsedSec: number;
+  durationSec: number;
+}
+
+export interface BattleCallout {
+  text: string;
+  x: number;
+  y: number;
+  ageSec: number;
+  durationSec: number;
+  color: string;
 }
 
 export interface BattleScenario {
@@ -699,10 +913,17 @@ export interface BattleScenario {
   phase2TriggerSec: number;
   phase2EarlyKillSec: number;
   phase2Banner: string;
-  abilityOverrides?: Partial<Record<BattleAbilityId, BattleTextOverride>>;
-  powerOverrides?: Partial<Record<BattlePowerId, BattleTextOverride>>;
-  shadowAbilityOverrides?: Partial<Record<BattleAbilityId, BattleTextOverride>>;
-  shadowPowerOverrides?: Partial<Record<BattlePowerId, BattleTextOverride>>;
+  setPiece: BattleSetPieceKind;
+  twistSummary: string;
+  shadowTwistSummary: string;
+  aiDoctrine: Record<BattleSide, BattleAiDoctrine>;
+  enemyAbilitySpecs?: Record<BattleSide, BattleEnemyAbilitySpec>;
+  structures?: BattleStructureSpec[];
+  controlPoints?: BattleControlPointSpec[];
+  abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
+  powerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
+  shadowAbilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
+  shadowPowerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
   terrain: BattleTerrainSpec;
@@ -713,6 +934,20 @@ interface BattleStatsSummary {
   shadowKilledSoldiers: number;
   freeCompaniesLost: number;
   shadowCompaniesRouted: number;
+  flankHits: number;
+  chargeHits: number;
+  powersUsed: number;
+}
+
+export interface BattleActiveHazard {
+  id: string;
+  kind: "fire" | "miasma";
+  affectsSide: BattleSide;
+  x: number;
+  y: number;
+  radius: number;
+  dps: number;
+  remainingSec: number;
 }
 
 export interface BattleState {
@@ -729,6 +964,16 @@ export interface BattleState {
   companies: BattleCompany[];
   projectiles: BattleProjectile[];
   effects: BattleVisualFx[];
+  structures: BattleStructureState[];
+  controlPoints: BattleControlPointState[];
+  activeBreaches: string[];
+  dynamicHazards: BattleActiveHazard[];
+  telegraphs: BattleTelegraph[];
+  callouts: BattleCallout[];
+  soundQueue: BattleSoundCue[];
+  setPieceFlags: Record<string, boolean>;
+  setPieceTimers: Record<string, number>;
+  enemyAbilityCooldownSec: number;
   abilities: Record<BattleAbilityId, BattleAbilityState>;
   powers: Record<BattlePowerId, BattlePowerState>;
   stats: BattleStatsSummary;
