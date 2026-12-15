@@ -1,5 +1,5 @@
 import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
-import { getBattleUnitProfile } from "../data/battleUnits.ts";
+import { BATTLE_TRAIT_META, getBattleUnitProfile } from "../data/battleUnits.ts";
 import type {
   BattleArchetype,
   BattleCompanySpawn,
@@ -7,6 +7,7 @@ import type {
   BattleSide,
   BattleStance,
   BattleUnitProfile,
+  BattleUnitTrait,
 } from "../data/types.ts";
 import {
   type BattleHudCompanySnapshot,
@@ -22,6 +23,7 @@ export interface BattleUnitCardData {
   side: BattleSide;
   archetype: BattleArchetype;
   isHero?: boolean;
+  traits: BattleUnitTrait[];
   hp: number;
   maxHp: number;
   soldiers: number;
@@ -30,6 +32,9 @@ export interface BattleUnitCardData {
   speed: number;
   attackRange: number;
   stance?: BattleStance;
+  inspired?: boolean;
+  dreaded?: boolean;
+  blinded?: boolean;
   waveLabel?: string;
   profile: BattleUnitProfile;
 }
@@ -38,7 +43,8 @@ export function buildUnitCardDataFromSpawn(
   spawn: BattleCompanySpawn,
   waveLabel?: string,
 ): BattleUnitCardData {
-  const { stats, profile, maxHp, maxSoldiers, isHero } = resolveSpawnStats(spawn);
+  const { stats, profile, traits, attackScale, speedScale, rangeScale, maxHp, maxSoldiers, isHero } =
+    resolveSpawnStats(spawn);
 
   return {
     name: spawn.name,
@@ -47,13 +53,14 @@ export function buildUnitCardDataFromSpawn(
     side: spawn.side,
     archetype: spawn.archetype,
     isHero,
+    traits,
     hp: maxHp,
     maxHp,
     soldiers: maxSoldiers,
     maxSoldiers,
-    attackDamage: stats.attackDamage,
-    speed: stats.speed,
-    attackRange: stats.attackRange,
+    attackDamage: Math.round(stats.attackDamage * attackScale),
+    speed: Math.round(stats.speed * speedScale),
+    attackRange: Math.round(stats.attackRange * rangeScale),
     waveLabel,
     profile,
   };
@@ -71,6 +78,7 @@ export function buildUnitCardDataFromHud(
     side: company.side,
     archetype: company.archetype,
     isHero: company.isHero,
+    traits: company.traits,
     hp: company.hp,
     maxHp: company.maxHp,
     soldiers: company.soldiers,
@@ -79,6 +87,9 @@ export function buildUnitCardDataFromHud(
     speed: company.speed,
     attackRange: company.attackRange,
     stance: company.side === playerSide ? company.stance : undefined,
+    inspired: company.inspired,
+    dreaded: company.dreaded,
+    blinded: company.blinded,
     profile,
   };
 }
@@ -137,6 +148,18 @@ export function BattleUnitCard({
           <p className="bfme-tooltip-meta">
             <span>{data.profile.wargear}</span> · <strong>{data.profile.specialTrait}</strong>
           </p>
+          {(data.traits.length > 0 || data.inspired || data.dreaded || data.blinded) && (
+            <div className="battle-trait-chips">
+              {data.traits.map((trait) => (
+                <span key={trait} className="battle-trait-chip" title={BATTLE_TRAIT_META[trait].hint}>
+                  {BATTLE_TRAIT_META[trait].label}
+                </span>
+              ))}
+              {data.inspired && <span className="battle-status-chip is-inspired">Inspired</span>}
+              {data.dreaded && <span className="battle-status-chip is-dreaded">Dreaded</span>}
+              {data.blinded && <span className="battle-status-chip is-blinded">Blinded</span>}
+            </div>
+          )}
         </div>
       </aside>
     );
@@ -215,6 +238,15 @@ export function BattleUnitCard({
         <p>
           <strong>Role:</strong> {data.profile.specialTrait}
         </p>
+        {data.traits.length > 0 && (
+          <div className="battle-trait-chips" aria-label="Tactical unit traits">
+            {data.traits.map((trait) => (
+              <span key={trait} className="battle-trait-chip" title={BATTLE_TRAIT_META[trait].hint}>
+                {BATTLE_TRAIT_META[trait].label}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );

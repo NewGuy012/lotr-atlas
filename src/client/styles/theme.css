@@ -5563,6 +5563,27 @@ body.is-resizing-drawer .atlas-toast {
   flex-shrink: 0;
 }
 
+.battle-twist-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 134, 39, 0.55);
+  background: rgba(228, 186, 89, 0.16);
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.battle-dialog.is-shadow-command .battle-twist-pill {
+  border-color: rgba(156, 40, 32, 0.52);
+  background: rgba(156, 40, 32, 0.14);
+  color: #6b140d;
+}
+
 .battle-header-actions {
   display: flex;
   align-items: center;
@@ -5905,6 +5926,45 @@ body.is-resizing-drawer .atlas-toast {
   background: rgba(143, 36, 29, 0.09);
 }
 
+.battle-briefing-twist {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  flex-shrink: 0;
+  padding: clamp(5px, 0.75vh, 8px) clamp(10px, 1.1vw, 14px);
+  border-radius: 5px;
+  border: 1px solid rgba(182, 134, 39, 0.42);
+  border-left: 3px solid #b68627;
+  background: rgba(228, 186, 89, 0.13);
+  font-size: clamp(0.73rem, 0.82vw, 0.84rem);
+  line-height: 1.3;
+  color: var(--ink-dark);
+}
+
+.battle-briefing-twist.is-shadow {
+  border-color: rgba(164, 48, 38, 0.42);
+  border-left-color: #9c2820;
+  background: rgba(156, 40, 32, 0.11);
+}
+
+.battle-twist-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #8c6314;
+  color: #fff6dc;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.battle-briefing-twist.is-shadow .battle-twist-tag {
+  background: #8f241d;
+}
+
 .battle-briefing-units {
   --briefing-units-cols: 4;
   --briefing-units-gap: clamp(8px, 1.1vw, 14px);
@@ -5991,6 +6051,28 @@ body.is-resizing-drawer .atlas-toast {
   font-size: 1.12rem;
   line-height: 1.2;
   color: var(--ink-dark);
+}
+
+.battle-outcome-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.battle-commendation-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(182, 134, 39, 0.65);
+  background: linear-gradient(180deg, rgba(247, 226, 168, 0.92) 0%, rgba(224, 184, 92, 0.85) 100%);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #3a2606;
+  white-space: nowrap;
 }
 
 .battle-overlay-prose {
@@ -7592,6 +7674,56 @@ body.is-resizing-drawer .atlas-toast {
 
 .unit-card-traits p {
   margin: 0;
+}
+
+.battle-trait-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.battle-trait-chip,
+.battle-status-chip {
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.battle-trait-chip {
+  border: 1px solid rgba(138, 100, 24, 0.42);
+  background: rgba(228, 186, 89, 0.16);
+  color: #5c3d0c;
+}
+
+.battle-bfme-tooltip .battle-trait-chip {
+  border-color: rgba(228, 186, 89, 0.48);
+  background: rgba(228, 186, 89, 0.15);
+  color: #f6df9b;
+}
+
+.battle-status-chip.is-inspired {
+  border: 1px solid rgba(235, 198, 88, 0.65);
+  background: rgba(228, 186, 89, 0.25);
+  color: #ffe89e;
+}
+
+.battle-status-chip.is-dreaded {
+  border: 1px solid rgba(212, 74, 62, 0.65);
+  background: rgba(182, 42, 34, 0.35);
+  color: #ffd0c8;
+}
+
+.battle-status-chip.is-blinded {
+  border: 1px solid rgba(246, 224, 152, 0.65);
+  background: rgba(255, 242, 190, 0.22);
+  color: #fff3c8;
 }
 
 /* ─── Red Book of Westmarch Collector's Stamp Journal ───────────────────────── */

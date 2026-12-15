@@ -2462,6 +2462,7 @@ export function App() {
             }
           }}
           onBattleComplete={handleBattleComplete}
+          onPlayCue={(cue) => soundRef.current?.play(cue)}
           onOpenJournal={() => setJournalOpen(true)}
           onClose={() => setActiveBattleId(null)}
         />

@@ -12,10 +12,11 @@ import type {
   Point,
 } from "../data/types.ts";
 import type { BattleRect } from "./battleSim.ts";
+import { isBarrierOpen, isZoneActive } from "./battleTerrain.ts";
 import { MOUNTED_VISUALS } from "../data/battleUnits.ts";
 import { clamp } from "./camera.ts";
 
-const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "balrog", "ent", "ent-hurler"]);
+const GIANT_VISUALS = new Set<BattleUnitVisualKind>(["troll", "balrog", "ent", "ent-hurler", "grond"]);
 const SHORT_VISUALS = new Set<BattleUnitVisualKind>(["hobbit-watch", "goblin-infantry"]);
 const TALL_VISUALS = new Set<BattleUnitVisualKind>([
   "gandalf-foot",
@@ -60,6 +61,8 @@ const NO_STANDARD_VISUALS = new Set<BattleUnitVisualKind>([
   "huorn",
   "troll",
   "balrog",
+  "grond",
+  "raft",
 ]);
 
 export interface BattleRenderInteraction {
@@ -524,6 +527,72 @@ function drawTerrain(
     ctx.restore();
   }
 
+  // Tactical terrain zones (high ground, cover, mire, firelight, hazards)
+  for (const zone of terrain.zones ?? []) {
+    if (!isZoneActive(zone, state)) continue;
+    ctx.save();
+    ctx.translate(zone.x, zone.y);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
+    if (zone.kind === "high-ground") {
+      ctx.fillStyle = "rgba(182, 134, 39, 0.11)";
+      ctx.fill();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(138, 92, 24, 0.48)";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (zone.kind === "cover") {
+      ctx.fillStyle = "rgba(62, 102, 54, 0.16)";
+      ctx.fill();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(48, 84, 42, 0.52)";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (zone.kind === "mire") {
+      ctx.fillStyle = "rgba(74, 96, 86, 0.2)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(54, 74, 68, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    } else if (zone.kind === "firelight") {
+      const pulse = 0.92 + Math.sin(state.elapsedSec * 9) * 0.08;
+      ctx.fillStyle = "rgba(255, 178, 72, 0.14)";
+      ctx.fill();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = `rgba(236, 140, 42, ${(0.55 * pulse).toFixed(2)})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (zone.kind === "hazard") {
+      const pulse = 0.8 + Math.sin(state.elapsedSec * 12) * 0.2;
+      ctx.fillStyle = `rgba(198, 56, 32, ${(0.2 * pulse).toFixed(2)})`;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(220, 74, 38, 0.72)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.font = '700 7.5px "Cinzel", Georgia, serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle =
+      zone.kind === "hazard"
+        ? "rgba(145, 28, 18, 0.88)"
+        : zone.kind === "firelight"
+          ? "rgba(155, 76, 12, 0.85)"
+          : "rgba(56, 40, 22, 0.65)";
+    const tag =
+      zone.kind === "high-ground"
+        ? `${zone.label.toUpperCase()} (+RNG)`
+        : zone.kind === "cover"
+          ? `${zone.label.toUpperCase()} (COVER)`
+          : zone.kind === "mire"
+            ? `${zone.label.toUpperCase()} (SLOW)`
+            : zone.label.toUpperCase();
+    ctx.fillText(tag, 0, zone.ry - 6);
+    ctx.restore();
+  }
+
   for (const wall of terrain.wallArcs ?? []) {
     const pts = wall.points;
     if (pts.length < 2) continue;
@@ -548,6 +617,66 @@ function drawTerrain(
     ctx.strokeStyle = wall.dashed ? "rgba(84, 59, 36, 0.45)" : pal.wallStroke;
     ctx.lineWidth = wall.dashed ? 2.1 : 3.0;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // Physical barriers (chasms, cliffs, unbroken walls, deep rivers)
+  for (const b of terrain.barriers ?? []) {
+    const open = isBarrierOpen(b, state.activeBreaches);
+    ctx.save();
+    if (open) {
+      ctx.strokeStyle = "rgba(164, 72, 34, 0.65)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
+      ctx.setLineDash([]);
+      ctx.font = '700 8px "Cinzel", Georgia, serif';
+      ctx.fillStyle = "rgba(138, 42, 22, 0.85)";
+      ctx.textAlign = "center";
+      ctx.fillText("BREACH", b.x + b.w * 0.5, b.y + b.h * 0.5);
+    } else if (b.kind === "cliff") {
+      ctx.fillStyle = "rgba(74, 62, 50, 0.65)";
+      ctx.strokeStyle = "#35281c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      roundRectPath(ctx, b.x, b.y, b.w, b.h, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '700 8px "Cinzel", Georgia, serif';
+      ctx.fillStyle = "rgba(38, 26, 16, 0.8)";
+      ctx.textAlign = "center";
+      ctx.fillText("RIDGE", b.x + b.w * 0.5, b.y + b.h * 0.5 + 3);
+    } else if (b.kind === "wall") {
+      ctx.fillStyle = b.breachId === "deeping-culvert" ? "rgba(92, 68, 52, 0.48)" : "rgba(96, 86, 72, 0.34)";
+      ctx.strokeStyle = b.breachId === "deeping-culvert" ? "#9c3e24" : pal.wallStroke;
+      ctx.lineWidth = b.breachId === "deeping-culvert" ? 1.8 : 1.2;
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      if (b.breachId === "deeping-culvert") {
+        ctx.font = '700 7.5px "Cinzel", Georgia, serif';
+        ctx.fillStyle = "#8f241d";
+        ctx.textAlign = "center";
+        ctx.fillText("CULVERT", b.x + b.w * 0.5, b.y + b.h * 0.5);
+      }
+    } else if (b.kind === "river") {
+      ctx.strokeStyle = "rgba(38, 68, 82, 0.35)";
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([6, 6]);
+      ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
+      ctx.setLineDash([]);
+    } else if (b.kind === "chasm") {
+      ctx.strokeStyle = "rgba(212, 102, 42, 0.52)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(b.x + 2, b.y + 2, b.w - 4, b.h - 4);
+    }
+    ctx.restore();
+  }
+
+  // Dawn wash when Helm's Deep Phase II triggers
+  if (state.setPieceFlags.dawnBroken) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 224, 146, 0.14)";
+    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     ctx.restore();
   }
 
@@ -881,6 +1010,21 @@ function drawOrders(
         "rgba(186, 46, 36, 0.9)",
         scenario.objective.radius + 5,
       );
+    } else if (company.order.kind === "attack-structure") {
+      const struct = state.structures.find(
+        (s) => s.id === (company.order as { kind: "attack-structure"; structureId: string }).structureId,
+      );
+      if (struct && !struct.destroyed) {
+        drawOrderLine(
+          ctx,
+          company.x,
+          company.y,
+          struct.x,
+          struct.y,
+          "rgba(208, 92, 34, 0.92)",
+          struct.radius + 5,
+        );
+      }
     }
   }
 }
@@ -1015,7 +1159,68 @@ function drawSoldierMiniature(
     drawFactionStandard(ctx, dir, elapsedSec, palette);
   }
 
-  if (visual === "eagle") {
+  if (visual === "grond") {
+    ctx.fillStyle = "#1d1a1c";
+    ctx.strokeStyle = "#7a2c24";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    roundRectPath(ctx, -15, -13, 28, 13, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Wolf ram head facing dir
+    ctx.fillStyle = "#2b2528";
+    ctx.beginPath();
+    ctx.moveTo(dir * 11, -13);
+    ctx.lineTo(dir * 20, -9);
+    ctx.lineTo(dir * 18, -2);
+    ctx.lineTo(dir * 10, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#ff6828";
+    circlePath(ctx, dir * 15, -9, 1.8);
+    ctx.fill();
+    // Heavy iron wheels
+    ctx.fillStyle = "#3a2d24";
+    circlePath(ctx, -9, 1, 4);
+    ctx.fill();
+    circlePath(ctx, 8, 1, 4);
+    ctx.fill();
+  } else if (visual === "sapper") {
+    ctx.fillStyle = palette.fill;
+    ctx.strokeStyle = "#2a120e";
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    roundRectPath(ctx, -2.5, -9, 5, 9.5, 1.5);
+    ctx.fill();
+    ctx.stroke();
+    circlePath(ctx, 0, -11, 2.3);
+    ctx.fillStyle = "#352624";
+    ctx.fill();
+    const flare = 3.2 + Math.sin(elapsedSec * 20 + index) * 0.9;
+    ctx.fillStyle = "#ff6a22";
+    circlePath(ctx, dir * 3, -14, flare);
+    ctx.fill();
+    ctx.fillStyle = "#ffe57f";
+    circlePath(ctx, dir * 3, -14, flare * 0.52);
+    ctx.fill();
+  } else if (visual === "raft") {
+    const stroke = Math.sin(elapsedSec * 6 + index) * 2.2;
+    ctx.fillStyle = "#4b3322";
+    ctx.strokeStyle = "#1d120a";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    roundRectPath(ctx, -10, -4, 20, 6, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#7a5838";
+    ctx.lineWidth = 1.0;
+    drawLine(ctx, -3, -2, -5 + stroke, 5);
+    drawLine(ctx, 3, -2, 1 + stroke, 5);
+    ctx.fillStyle = "#1f1514";
+    circlePath(ctx, 0, -7, 2.2);
+    ctx.fill();
+  } else if (visual === "eagle") {
     const flap = Math.sin(elapsedSec * 9.5 + index * 1.1) * 5.2;
     ctx.translate(0, -9);
     ctx.fillStyle = "#6c4b2c";
@@ -1398,6 +1603,17 @@ function drawCompany(
   ctx.fillStyle = "rgba(37, 25, 16, 0.11)";
   ctx.fill();
 
+  if (company.isHero) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    circlePath(ctx, 0, 0, company.selected || hovered ? 128 : company.radius + 14);
+    ctx.strokeStyle =
+      company.side === "free" ? "rgba(228, 186, 89, 0.28)" : "rgba(196, 52, 41, 0.28)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (hornActive) {
     circlePath(ctx, 0, 0, company.radius + 8);
     ctx.strokeStyle =
@@ -1410,6 +1626,12 @@ function drawCompany(
     ctx.strokeStyle =
       state.playerSide === "shadow" ? "rgba(162, 174, 190, 0.85)" : "rgba(74, 134, 184, 0.88)";
     ctx.lineWidth = 2.1;
+    ctx.stroke();
+  }
+  if (company.blindedTimerSec > 0) {
+    circlePath(ctx, 0, 0, company.radius + 4);
+    ctx.strokeStyle = "rgba(255, 240, 164, 0.85)";
+    ctx.lineWidth = 1.6;
     ctx.stroke();
   }
 
@@ -1475,6 +1697,16 @@ function drawCompany(
     ctx.fill();
   }
 
+  if (company.inspiredTimerSec > 0) {
+    ctx.fillStyle = "#f2c84b";
+    circlePath(ctx, -badgeW / 2 - 5, badgeY, 2.6);
+    ctx.fill();
+  } else if (company.dreadTimerSec > 0) {
+    ctx.fillStyle = "#b8322a";
+    circlePath(ctx, -badgeW / 2 - 5, badgeY, 2.6);
+    ctx.fill();
+  }
+
   const hpY = badgeY + badgeH / 2 + 2;
   ctx.fillStyle = "rgba(29, 20, 14, 0.85)";
   ctx.fillRect(-badgeW / 2, hpY, badgeW, 3.5);
@@ -1505,6 +1737,161 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): voi
     ctx.fill();
     ctx.restore();
   }
+}
+
+function drawControlPoints(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  for (const cp of state.controlPoints) {
+    const color =
+      cp.owner === "free" ? "#3b74b0" : cp.owner === "shadow" ? "#b5332a" : "#9c752b";
+    ctx.save();
+    ctx.translate(cp.x, cp.y);
+    circlePath(ctx, 0, 0, cp.radius);
+    ctx.fillStyle =
+      cp.owner === "free"
+        ? "rgba(59, 116, 176, 0.14)"
+        : cp.owner === "shadow"
+          ? "rgba(181, 51, 42, 0.15)"
+          : "rgba(156, 117, 43, 0.12)";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Small flag pole in center
+    ctx.strokeStyle = "#291b0e";
+    ctx.lineWidth = 1.3;
+    drawLine(ctx, 0, 4, 0, -16);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -16);
+    ctx.lineTo(12, -12);
+    ctx.lineTo(0, -8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = '700 8px "Cinzel", Georgia, serif';
+    ctx.fillStyle = "#24170d";
+    ctx.textAlign = "center";
+    ctx.fillText(cp.label.toUpperCase(), 0, cp.radius + 11);
+    ctx.restore();
+  }
+}
+
+function drawStructures(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  for (const struct of state.structures) {
+    ctx.save();
+    ctx.translate(struct.x, struct.y);
+    const ratio = Math.max(0, struct.hp / Math.max(1, struct.maxHp));
+
+    if (struct.kind === "dam") {
+      if (struct.destroyed) {
+        ctx.strokeStyle = "rgba(88, 166, 208, 0.72)";
+        ctx.lineWidth = 2;
+        drawLine(ctx, -20, -6, -8, 6);
+        drawLine(ctx, 8, -6, 20, 6);
+      } else {
+        ctx.fillStyle = struct.hitFlashTimer > 0 ? "#8a5a3c" : "#5c432d";
+        ctx.strokeStyle = "#24160b";
+        ctx.lineWidth = 1.4;
+        fillStrokeRect(ctx, -22, -9, 44, 18);
+        ctx.strokeStyle = "#8a6d4b";
+        ctx.lineWidth = 1;
+        drawLine(ctx, -18, -3, 18, -3);
+        drawLine(ctx, -18, 3, 18, 3);
+      }
+    } else if (struct.kind === "brazier") {
+      ctx.fillStyle = "#4d4338";
+      ctx.strokeStyle = "#1f1812";
+      ctx.lineWidth = 1.2;
+      circlePath(ctx, 0, 2, 11);
+      ctx.fill();
+      ctx.stroke();
+      if (!struct.destroyed) {
+        const flicker = 1 + Math.sin(state.elapsedSec * 15) * 0.18;
+        ctx.fillStyle = "#ff7822";
+        circlePath(ctx, 0, -1, 6.2 * flicker);
+        ctx.fill();
+        ctx.fillStyle = "#ffe078";
+        circlePath(ctx, 0, -2, 3.2 * flicker);
+        ctx.fill();
+      }
+    }
+
+    if (!struct.destroyed) {
+      const barW = 44;
+      ctx.fillStyle = "rgba(25, 16, 10, 0.85)";
+      ctx.fillRect(-barW / 2, -struct.radius - 11, barW, 4);
+      ctx.fillStyle = struct.side === "free" ? "#5a8c45" : "#c6392d";
+      ctx.fillRect(-barW / 2 + 0.5, -struct.radius - 10.5, Math.max(0, (barW - 1) * ratio), 3);
+      ctx.font = '700 7.5px "Cinzel", Georgia, serif';
+      ctx.fillStyle = "#24170d";
+      ctx.textAlign = "center";
+      ctx.fillText(struct.label.toUpperCase(), 0, -struct.radius - 15);
+    }
+    ctx.restore();
+  }
+}
+
+function drawDynamicHazards(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  for (const haz of state.dynamicHazards) {
+    const fade = clamp(haz.remainingSec / 1.5, 0.25, 1);
+    const pulse = 0.9 + Math.sin(state.elapsedSec * 11) * 0.1;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    circlePath(ctx, haz.x, haz.y, haz.radius * pulse);
+    ctx.fillStyle =
+      haz.kind === "fire" ? "rgba(235, 98, 28, 0.19)" : "rgba(138, 32, 48, 0.2)";
+    ctx.fill();
+    ctx.strokeStyle = haz.kind === "fire" ? "#f28530" : "#9c3048";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawTelegraphs(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  for (const tel of state.telegraphs) {
+    const p = clamp(tel.elapsedSec / Math.max(0.1, tel.durationSec), 0, 1);
+    ctx.save();
+    ctx.translate(tel.x, tel.y);
+    circlePath(ctx, 0, 0, tel.radius);
+    ctx.fillStyle = "rgba(196, 42, 32, 0.12)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(218, 48, 36, 0.92)";
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    circlePath(ctx, 0, 0, tel.radius * p);
+    ctx.fillStyle = "rgba(220, 56, 36, 0.22)";
+    ctx.fill();
+
+    ctx.font = '700 8.5px "Cinzel", Georgia, serif';
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7a140e";
+    ctx.fillText(`! ${tel.label.toUpperCase()}`, 0, -tel.radius - 6);
+    ctx.restore();
+  }
+}
+
+function drawCallouts(ctx: CanvasRenderingContext2D, state: BattleState): void {
+  ctx.save();
+  ctx.font = '700 9.5px "Cinzel", Georgia, serif';
+  ctx.textAlign = "center";
+  for (const c of state.callouts) {
+    const p = clamp(c.ageSec / Math.max(0.1, c.durationSec), 0, 1);
+    ctx.globalAlpha = 1 - p * p;
+    const y = c.y - p * 18;
+    ctx.fillStyle = "rgba(24, 15, 9, 0.85)";
+    ctx.fillText(c.text, c.x + 1, y + 1);
+    ctx.fillStyle = c.color;
+    ctx.fillText(c.text, c.x, y);
+  }
+  ctx.restore();
 }
 
 function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
@@ -1541,6 +1928,28 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         ctx.lineWidth = 1.8;
         drawLine(ctx, fx.x + dx - 8, fx.y + dy - 18 * (1 - p), fx.x + dx, fx.y + dy);
       }
+    } else if (fx.kind === "fire-zone" || fx.kind === "breach-blast") {
+      const targetR = fx.radius ?? 86;
+      circlePath(ctx, fx.x, fx.y, targetR * (0.3 + p * 0.7));
+      ctx.fillStyle = "rgba(255, 112, 34, 0.24)";
+      ctx.fill();
+      ctx.strokeStyle = fx.color ?? "#ff7828";
+      ctx.lineWidth = 3 * (1 - p * 0.4);
+      ctx.stroke();
+    } else if (fx.kind === "flood-wave") {
+      const targetR = fx.radius ?? 280;
+      circlePath(ctx, fx.x, fx.y, targetR * p);
+      ctx.fillStyle = "rgba(104, 186, 224, 0.22)";
+      ctx.fill();
+      ctx.strokeStyle = "#5aaed6";
+      ctx.lineWidth = 4.5 * (1 - p * 0.5);
+      ctx.stroke();
+    } else if (fx.kind === "shockwave" || fx.kind === "dread-pulse" || fx.kind === "eagle-dive") {
+      const targetR = fx.radius ?? 140;
+      circlePath(ctx, fx.x, fx.y, 16 + p * targetR);
+      ctx.strokeStyle = fx.color ?? "#ffe39c";
+      ctx.lineWidth = 3.0 * (1 - p * 0.5);
+      ctx.stroke();
     } else if (fx.kind === "charge-dust") {
       ctx.fillStyle = "rgba(214, 191, 148, 0.55)";
       ctx.beginPath();
@@ -1627,7 +2036,11 @@ export function renderBattleCanvas(
   interaction: BattleRenderInteraction,
 ): void {
   drawTerrain(ctx, state, scenario);
+  drawControlPoints(ctx, state);
+  drawDynamicHazards(ctx, state);
+  drawStructures(ctx, state);
   drawObjective(ctx, state, scenario);
+  drawTelegraphs(ctx, state);
   drawOrders(ctx, state, scenario);
 
   const sorted = state.companies.filter((c) => c.hp > 0).sort((a, b) => a.y - b.y);
@@ -1637,6 +2050,7 @@ export function renderBattleCanvas(
 
   drawProjectiles(ctx, state);
   drawEffects(ctx, state);
+  drawCallouts(ctx, state);
   drawAimReticle(ctx, state, interaction);
   drawMarquee(ctx, interaction.marqueeRect);
 }
@@ -1706,11 +2120,31 @@ export function renderBattleMinimap(
     ctx.globalAlpha = 1;
   }
 
+  for (const cp of state.controlPoints) {
+    circlePath(ctx, cp.x * sx, cp.y * sy, 3.6);
+    ctx.strokeStyle = cp.owner === "free" ? "#6ec0f5" : cp.owner === "shadow" ? "#db4b3e" : "#d8b45c";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  for (const struct of state.structures) {
+    if (struct.destroyed) continue;
+    ctx.fillStyle = struct.side === "free" ? "#ffbe55" : "#e56b38";
+    ctx.fillRect(struct.x * sx - 2, struct.y * sy - 2, 4, 4);
+  }
+
+  for (const tel of state.telegraphs) {
+    circlePath(ctx, tel.x * sx, tel.y * sy, tel.radius * sx);
+    ctx.strokeStyle = "rgba(235, 62, 44, 0.85)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+
   for (const c of state.companies) {
     if (c.hp <= 0) continue;
     const cx = c.x * sx;
     const cy = c.y * sy;
-    const r = c.isHero ? 3.8 : 2.9;
+    const r = c.isHero || c.isBoss ? 3.8 : 2.9;
     circlePath(ctx, cx, cy, r);
     ctx.fillStyle = c.side === "free" ? "#6ec0f5" : "#db4b3e";
     ctx.fill();

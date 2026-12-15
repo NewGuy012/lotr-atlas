@@ -13,6 +13,7 @@ import type {
   BattlePowerId,
   BattleScenario,
   BattleSide,
+  BattleSoundCue,
   BattleSpeed,
   BattleStance,
   BattleState,
@@ -35,14 +36,17 @@ import {
   clearSelection,
   clientToBattleWorldPoint,
   createBattleState,
+  drainBattleSounds,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
   findCompanyAtPoint,
+  findStructureAtPoint,
   getEnemySide,
   hasSelectedPlayerCompanies,
   issueAttackObjectiveOrder,
   issueAttackOrder,
+  issueAttackStructureOrder,
   issueMoveOrder,
   selectAllPlayerCompanies,
   selectCompaniesAtPoint,
@@ -76,6 +80,7 @@ interface BattleModalProps {
     side: BattleSide;
     outcome: "victory" | "defeat";
   }) => void;
+  onPlayCue?: (cue: BattleSoundCue) => void;
   onOpenJournal?: () => void;
   onClose: () => void;
 }
@@ -191,6 +196,8 @@ function tryAttackAtPoint(
 ): boolean {
   const enemy = findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), enemyPad);
   if (enemy) return issueAttackOrder(state, enemy.id);
+  const struct = findStructureAtPoint(state, pt, getEnemySide(state.playerSide), enemyPad);
+  if (struct) return issueAttackStructureOrder(state, struct.id);
   const hitObjective =
     canSideAttackObjective(scenario, state.playerSide) &&
     Math.hypot(pt.x - scenario.objective.x, pt.y - scenario.objective.y) <=
@@ -205,6 +212,7 @@ export function BattleModal({
   defaultMaximized = false,
   onSelectBattle,
   onBattleComplete,
+  onPlayCue,
   onOpenJournal,
   onClose,
 }: BattleModalProps) {
@@ -227,6 +235,8 @@ export function BattleModal({
   const reportedResultRef = useRef(false);
   const onBattleCompleteRef = useRef(onBattleComplete);
   onBattleCompleteRef.current = onBattleComplete;
+  const onPlayCueRef = useRef(onPlayCue);
+  onPlayCueRef.current = onPlayCue;
   const interactionRef = useRef<BattleRenderInteraction>({
     hoveredCompanyId: null,
     marqueeRect: null,
@@ -308,13 +318,19 @@ export function BattleModal({
     [scenario.id],
   );
 
+  const flushBattleSounds = useCallback((state: BattleState) => {
+    const cues = drainBattleSounds(state);
+    for (const cue of cues) onPlayCueRef.current?.(cue);
+  }, []);
+
   const syncHudAndDraw = useCallback(() => {
     const state = simRef.current;
     if (!state) return;
+    flushBattleSounds(state);
     setHud(extractBattleHud(state, scenario));
     drawFrame();
     reportIfComplete(state);
-  }, [drawFrame, reportIfComplete, scenario]);
+  }, [drawFrame, flushBattleSounds, reportIfComplete, scenario]);
 
   const resetBattle = useCallback(
     (autoStart = false, sideOverride?: BattleSide) => {
@@ -406,6 +422,7 @@ export function BattleModal({
       const prevPhase2 = state.phase2Triggered;
 
       stepBattleState(state, rawDt * BATTLE_PLAYBACK_PACE, scenario);
+      flushBattleSounds(state);
       if (state.phase !== "playing" && prevPhase === "playing") {
         clearTransientUi();
       }
@@ -427,7 +444,7 @@ export function BattleModal({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, hud.phase, hud.paused, scenario, clearTransientUi, drawFrame, reportIfComplete]);
+  }, [open, hud.phase, hud.paused, scenario, clearTransientUi, drawFrame, flushBattleSounds, reportIfComplete]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
@@ -489,10 +506,10 @@ export function BattleModal({
           syncHudAndDraw();
           break;
         case "1":
-          if (activateBattleAbility(state, "horn")) syncHudAndDraw();
+          if (activateBattleAbility(state, "horn", scenario)) syncHudAndDraw();
           break;
         case "2":
-          if (activateBattleAbility(state, "shield-wall")) syncHudAndDraw();
+          if (activateBattleAbility(state, "shield-wall", scenario)) syncHudAndDraw();
           break;
         case "3":
           handleTriggerPower("heal-ring");
@@ -524,7 +541,7 @@ export function BattleModal({
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, syncHudAndDraw, handleTriggerPower, handleSetStance]);
+  }, [open, scenario, syncHudAndDraw, handleTriggerPower, handleSetStance]);
 
   const toWorldPoint = (clientX: number, clientY: number): Point | null =>
     clientToBattleWorldPoint(canvasRef.current, clientX, clientY);
@@ -695,7 +712,7 @@ export function BattleModal({
   };
 
   const handleAbility = (id: BattleAbilityId) => {
-    if (simRef.current && activateBattleAbility(simRef.current, id)) {
+    if (simRef.current && activateBattleAbility(simRef.current, id, scenario)) {
       syncHudAndDraw();
     }
   };
@@ -887,6 +904,11 @@ export function BattleModal({
                 <span className="battle-clock" aria-label="Battle elapsed time">
                   {formatClock(hud.elapsedSec)}
                 </span>
+                {hud.twistStatus && (
+                  <span className="battle-twist-pill" title="Active battlefield mechanic">
+                    {hud.twistStatus}
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -1060,6 +1082,16 @@ export function BattleModal({
                   </div>
 
                   <div
+                    className={`battle-briefing-twist ${commandSide === "shadow" ? "is-shadow" : ""}`}
+                    aria-label="Battlefield signature mechanic"
+                  >
+                    <span className="battle-twist-tag">Battle Twist</span>
+                    <span>
+                      {commandSide === "shadow" ? scenario.shadowTwistSummary : scenario.twistSummary}
+                    </span>
+                  </div>
+
+                  <div
                     className="battle-briefing-units"
                     aria-label={commandSide === "shadow" ? "Shadow forces" : "Free Peoples forces"}
                   >
@@ -1161,7 +1193,12 @@ export function BattleModal({
                 aria-label="Battle outcome chronicle"
               >
                 <p className="drawer-eyebrow">{outcome.eyebrow}</p>
-                <h3 className="battle-overlay-title">{outcome.title}</h3>
+                <div className="battle-outcome-head">
+                  <h3 className="battle-overlay-title">{outcome.title}</h3>
+                  {hud.commendation && (
+                    <span className="battle-commendation-badge">{hud.commendation}</span>
+                  )}
+                </div>
                 <p className="battle-overlay-prose">{outcome.prose}</p>
 
                 <dl className="battle-summary-grid">
@@ -1184,9 +1221,10 @@ export function BattleModal({
                     </dd>
                   </div>
                   <div>
-                    <dt>Free Peoples Lost</dt>
+                    <dt>Tactical Execution</dt>
                     <dd>
-                      {hud.stats.freeCompaniesLost} companies ({hud.stats.freeKilledSoldiers} fallen)
+                      {hud.stats.flankHits} flanks · {hud.stats.chargeHits} charges ·{" "}
+                      {hud.stats.freeKilledSoldiers} fallen
                     </dd>
                   </div>
                 </dl>
