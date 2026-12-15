@@ -11,7 +11,7 @@ The project uses a thin edge wrapper in front of a prebuilt Single-Page Applicat
 ```mermaid
 flowchart LR
   subgraph Build["Build & Local Dev (Bun)"]
-    SRC["src/client/ (React 19 + TS + CSS + 142 JPGs)"]
+    SRC["src/client/ (React 19 + TS + CSS + 172 JPGs)"]
     DEV["src/dev.ts (Bun.serve HMR on 127.0.0.1:3000)"]
     DIST["dist/client/ (Production static bundle)"]
     SRC --> DEV
@@ -58,7 +58,7 @@ The codebase separates **static world data**, **pure logic/simulation**, **React
 | `src/dev.ts` | Local Bun development server (`127.0.0.1:3000`) with HMR. |
 | `src/client/main.tsx` | Client entrypoint mounting `<ErrorBoundary><App /></ErrorBoundary>`. |
 | `src/client/App.tsx` | Central state coordinator, keyboard shortcut router, URL hash deep-link loading, and shell layout. |
-| `src/client/data/` | Strongly typed static datasets (`types.ts` + lore, geography, topography, timelines, quests, battles, riddles, palantíri, journal, illustrations). |
+| `src/client/data/` | Strongly typed static datasets (`types.ts` + lore, geography, topography, timelines, quests, battles, riddles, palantíri, journal, storybook, illustrations). |
 | `src/client/lib/` | Pure logic, math, search, label collision layout, timeline splines, RTS battle simulation & Canvas renderer, ambient Canvas renderer, sound synthesizer, and safe storage helpers. |
 | `src/client/hooks/` | Stateful browser hooks: camera pan/zoom (`useMapCamera`), resizable panels (`useDrawerWidths`), modal Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
 | `src/client/components/` | React presentation: top bar, tool docks, map SVG/Canvas layers, drawers, modals, resize handles, and hand-authored SVG heraldry (`Heraldry.tsx`). |
@@ -94,6 +94,7 @@ flowchart TD
   MODALS --> RIDDLE["RiddleModal (5 Doors & Riddles)"]
   MODALS --> REDBOOK["RedBookModal (Stamp Journal)"]
   MODALS --> NUMENOR["NumenorModal (Westernesse & Lineage of Kings)"]
+  MODALS --> STORYBOOK["StorybookModal (Elder Days Illuminated Anthology)"]
 ```
 
 ### Layout & Interaction Rules

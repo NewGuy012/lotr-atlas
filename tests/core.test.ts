@@ -24,6 +24,7 @@ import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.ts
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
 import { RedBookModal } from "../src/client/components/RedBookModal.tsx";
 import { RiddleModal } from "../src/client/components/RiddleModal.tsx";
+import { StorybookModal } from "../src/client/components/StorybookModal.tsx";
 import { TimelineBar } from "../src/client/components/TimelineBar.tsx";
 import { TopBar } from "../src/client/components/TopBar.tsx";
 import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
@@ -76,6 +77,7 @@ import {
   LOCATION_ILLUSTRATIONS,
   NUMENOR_ILLUSTRATIONS,
   QUEST_ILLUSTRATIONS,
+  STORYBOOK_ILLUSTRATIONS,
   getChronicleIllustration,
   getEntityIllustration,
 } from "../src/client/data/illustrations.ts";
@@ -96,6 +98,12 @@ import {
   getNumenorDetailLink,
 } from "../src/client/data/numenor.ts";
 import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data/palantiri.ts";
+import {
+  STORYBOOK_VOLUMES,
+  STORYBOOK_VOLUME_BY_ID,
+  STORYBOOK_VOLUME_IDS,
+  getStorybookDetailLink,
+} from "../src/client/data/storybook.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
@@ -174,6 +182,14 @@ import { evaluateSeatOfSeeing } from "../src/client/lib/seatOfSeeing.ts";
 import { createSteppedSequenceController } from "../src/client/lib/sequence.ts";
 import { AtlasSoundEngine, type SoundContextLike } from "../src/client/lib/sound.ts";
 import { readStorageRaw, writeStorageRaw } from "../src/client/lib/storage.ts";
+import {
+  createEmptyStorybookProgress,
+  getInitialSpreadIndex,
+  loadStorybookProgress,
+  recordStorybookSpreadVisit,
+  sanitizeStorybookProgress,
+  saveStorybookProgress,
+} from "../src/client/lib/storybook.ts";
 import {
   BATTLE_HUD_DEFAULT_HEIGHT,
   BATTLE_HUD_EXPANDED_HEIGHT,
@@ -261,7 +277,7 @@ describe("Third Age lore integrity", () => {
       for (const bid of char.battleIds) expect(BATTLE_BY_ID.has(bid)).toBe(true);
       if (char.timelineId) expect(TIMELINE_ERA_BY_ID.has(char.timelineId)).toBe(true);
     }
-    expect(AGES_CHRONICLE.length).toBe(4);
+    expect(AGES_CHRONICLE.length).toBe(5);
     for (const age of AGES_CHRONICLE) {
       for (const lid of age.highlightLocationIds) expect(LOCATION_BY_ID.has(lid)).toBe(true);
       expect(getChronicleIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
@@ -385,6 +401,15 @@ describe("Third Age lore integrity", () => {
     expect(Object.keys(NUMENOR_ILLUSTRATIONS).length).toBe(7);
     for (const [id, plate] of Object.entries(NUMENOR_ILLUSTRATIONS)) {
       expect(getChronicleIllustration("numenor", id)).toEqual(plate);
+      expect(plate.src.length).toBeGreaterThan(0);
+      expect(plate.alt.length).toBeGreaterThan(10);
+      expect(plate.caption.length).toBeGreaterThan(10);
+      expect(plate.framing).toBe("landscape");
+    }
+
+    expect(Object.keys(STORYBOOK_ILLUSTRATIONS).length).toBe(30);
+    for (const [id, plate] of Object.entries(STORYBOOK_ILLUSTRATIONS)) {
+      expect(getChronicleIllustration("storybook", id)).toEqual(plate);
       expect(plate.src.length).toBeGreaterThan(0);
       expect(plate.alt.length).toBeGreaterThan(10);
       expect(plate.caption.length).toBeGreaterThan(10);
@@ -716,8 +741,22 @@ describe("UI render integrity", () => {
     };
     expect(expectCleanMarkup(createElement(ModesLauncher, modesBase), "Modes", 'aria-expanded="false"')).not.toContain("modes-menu");
     expectCleanMarkup(
-      createElement(ModesLauncher, { ...modesBase, questOpen: true, journalEarnedCount: 4, journalTotalCount: 12, defaultOpen: true }),
-      'aria-expanded="true"', "Atlas Modes", "Red Book", "4/12", "Active",
+      createElement(ModesLauncher, {
+        ...modesBase,
+        questOpen: true,
+        storybookReadCount: 2,
+        storybookTotalCount: 6,
+        journalEarnedCount: 4,
+        journalTotalCount: 12,
+        defaultOpen: true,
+      }),
+      'aria-expanded="true"',
+      "Atlas Modes",
+      "Storybook",
+      "2/6",
+      "Red Book",
+      "4/12",
+      "Active",
     );
 
     const codexBase = {
@@ -776,8 +815,9 @@ describe("UI render integrity", () => {
       "Era &amp; Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company — There and Back Again", "Active", "Smaller",
     );
     expectCleanMarkup(
-      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenNumenor: noop }),
-      "Second to Fourth Age",
+      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenNumenor: noop, onOpenStorybook: noop }),
+      "Elder Days to Fourth Age",
+      "Open Storybook",
       "Read Númenor Chronicle",
       "Lineage of Kings",
       "Open Last Alliance Timeline",
@@ -845,6 +885,9 @@ describe("UI render integrity", () => {
     for (const numenorQuery of ["numenor", "akallabeth", "elros", "arvedui", "umbar"]) {
       expect(searchCodexEntries(numenorQuery).ages.entries[0]?.item.id).toBe("numenor");
     }
+    for (const elderQuery of ["beren", "gondolin", "earendil", "silmarils", "storybook"]) {
+      expect(searchCodexEntries(elderQuery).ages.entries[0]?.item.id).toBe("elder-days");
+    }
     expect(searchCodexEntries("gwathlo").battles.entries[0]?.item.id).toBe("battle-gwathlo");
 
     const detailBase = { onSelect: noop, onFocusPoint: noop, onOpenTimeline: noop, onClose: noop };
@@ -870,8 +913,19 @@ describe("UI render integrity", () => {
       "Timelines Passing Through", "Aragorn, Legolas &amp; Gimli",
     );
     expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "aragorn" }, onOpenNumenor: noop, ...detailBase }),
-      "Open Timeline", "Smaller Timeline", "Timelines", "Westernesse Prologue", "Trace Lineage from Númenor",
+      createElement(DetailDrawer, {
+        selection: { kind: "character", id: "aragorn" },
+        onOpenNumenor: noop,
+        onOpenStorybook: noop,
+        ...detailBase,
+      }),
+      "Open Timeline",
+      "Smaller Timeline",
+      "Timelines",
+      "Westernesse Prologue",
+      "Trace Lineage from Númenor",
+      "Elder Days Storybook",
+      "Tale of Beren &amp; Lúthien",
     );
     for (const [charId, charName] of [
       ["gil-galad", "Gil-galad"],
@@ -1195,6 +1249,45 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(RedBookModal, { open: true, evaluation: emptyJournalEval, onPerformAction: noop, onResetProgress: noop, onClose: noop }),
       'role="dialog"', "Shire Chronicler", "0 / 12 Seals Stamped", "Reset Journal",
+    );
+
+    const storybookBase = {
+      progress: {
+        bookmarks: { "fall-of-gondolin": 2 },
+        completed: ["two-trees-silmarils"] as const,
+      } as ReturnType<typeof createEmptyStorybookProgress>,
+      onVisitSpread: noop,
+      onPlayCue: noop,
+      onSelectEntity: noop,
+      onOpenNumenor: noop,
+      onClose: noop,
+    };
+    expect(expectCleanMarkup(createElement(StorybookModal, { open: false, ...storybookBase }))).toBe("");
+    const shelfHtml = expectCleanMarkup(
+      createElement(StorybookModal, { open: true, ...storybookBase }),
+      'role="dialog"',
+      "Illuminated Storybook",
+      "1 / 6 Volumes Read",
+      "Read ✓",
+      "Spread III / VI",
+    );
+    for (const volume of STORYBOOK_VOLUMES) {
+      expect(shelfHtml).toContain(volume.title.replaceAll("&", "&amp;"));
+    }
+    expectCleanMarkup(
+      createElement(StorybookModal, {
+        open: true,
+        initialVolumeId: "beren-luthien",
+        initialSpreadIndex: 0,
+        ...storybookBase,
+      }),
+      'role="dialog"',
+      "Beren &amp; Lúthien",
+      "Meeting Beneath the Hemlock Blossoms",
+      "Echoes in the Third Age",
+      "Arwen Undómiel →",
+      "Turn Page →",
+      "Inspect Watercolor",
     );
 
     const battleModalHtml = expectCleanMarkup(
@@ -2272,6 +2365,9 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "eagle-blocked",
       "barad-dur-gaze",
       "numenor-chime",
+      "book-open",
+      "page-turn",
+      "storybook-finish",
       "tavern-bell",
       "bear-rumble",
       "stone-crack",
@@ -2576,3 +2672,104 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     }
   });
 });
+
+describe("Storybook Mode anthology, spread progression, and storage persistence", () => {
+  test("validates all 6 Storybook volumes, 36 illustrated spreads, cross-links, and bookmark persistence", () => {
+    expect(STORYBOOK_VOLUMES.length).toBe(6);
+    expect(STORYBOOK_VOLUME_BY_ID.size).toBe(6);
+    expect(STORYBOOK_VOLUME_IDS.length).toBe(6);
+
+    const seenVolumeIds = new Set<string>();
+    const seenSpreadIds = new Set<string>();
+    for (const volume of STORYBOOK_VOLUMES) {
+      expect(seenVolumeIds.has(volume.id)).toBe(false);
+      seenVolumeIds.add(volume.id);
+      expect(volume.spreads.length).toBe(6);
+      expect(getChronicleIllustration(volume.coverIllustrationKind, volume.coverIllustrationId)).toBeDefined();
+
+      for (const spread of volume.spreads) {
+        expect(seenSpreadIds.has(spread.id)).toBe(false);
+        seenSpreadIds.add(spread.id);
+        expect(getChronicleIllustration(spread.illustrationKind, spread.illustrationId)).toBeDefined();
+        expect(spread.paragraphs.length).toBe(2);
+        expect(spread.paragraphs[0].length).toBeGreaterThan(40);
+        expect(spread.paragraphs[1].length).toBeGreaterThan(40);
+        expect(spread.quote.length).toBeGreaterThan(10);
+
+        for (const echo of spread.echoLinks ?? []) {
+          expect(Boolean(echo.selection || echo.openNumenorTab)).toBe(true);
+          if (echo.selection) {
+            const sel = echo.selection;
+            expect(
+              sel.kind === "battle"
+                ? BATTLE_BY_ID.has(sel.id)
+                : sel.kind === "location"
+                  ? LOCATION_BY_ID.has(sel.id)
+                  : CHARACTER_BY_ID.has(sel.id),
+            ).toBe(true);
+          }
+        }
+      }
+    }
+
+    expect(getStorybookDetailLink({ kind: "character", id: "aragorn" })?.volumeId).toBe("beren-luthien");
+    expect(getStorybookDetailLink({ kind: "character", id: "elrond" })?.volumeId).toBe("voyage-of-earendil");
+    expect(getStorybookDetailLink({ kind: "character", id: "gandalf" })?.volumeId).toBe("fall-of-gondolin");
+    expect(getStorybookDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
+    expect(getStorybookDetailLink(null)).toBeNull();
+
+    expect(sanitizeStorybookProgress([])).toEqual(createEmptyStorybookProgress());
+    expect(
+      sanitizeStorybookProgress(JSON.parse('{"__proto__":{"completed":["beren-luthien"]}}')).completed,
+    ).toEqual([]);
+    const sanitized = sanitizeStorybookProgress({
+      bookmarks: {
+        "beren-luthien": 3,
+        "fall-of-gondolin": 99,
+        "bogus-volume": 2,
+        "voyage-of-earendil": -1,
+      },
+      completed: ["beren-luthien", "beren-luthien", "invalid-volume"],
+    });
+    expect(sanitized).toEqual({
+      bookmarks: { "beren-luthien": 3 },
+      completed: ["beren-luthien"],
+    });
+
+    const progress = createEmptyStorybookProgress();
+    const mid = recordStorybookSpreadVisit(progress, "beren-luthien", 2);
+    expect(mid.newlyCompleted).toBe(false);
+    expect(getInitialSpreadIndex(mid.next, "beren-luthien")).toBe(2);
+
+    const same = recordStorybookSpreadVisit(mid.next, "beren-luthien", 2);
+    expect(same.next).toBe(mid.next);
+    expect(same.newlyCompleted).toBe(false);
+
+    const done = recordStorybookSpreadVisit(mid.next, "beren-luthien", 5);
+    expect(done.newlyCompleted).toBe(true);
+    expect(done.next.completed).toEqual(["beren-luthien"]);
+    // Completed books restart cleanly at spread 0 on re-open
+    expect(getInitialSpreadIndex(done.next, "beren-luthien")).toBe(0);
+
+    const revisitFinal = recordStorybookSpreadVisit(done.next, "beren-luthien", 5);
+    expect(revisitFinal.newlyCompleted).toBe(false);
+
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    try {
+      const store = new Map<string, string>();
+      (globalThis as { window: unknown }).window = {
+        localStorage: {
+          getItem: (k: string) => store.get(k) ?? null,
+          setItem: (k: string, v: string) => store.set(k, v),
+          removeItem: (k: string) => store.delete(k),
+        },
+      };
+      saveStorybookProgress(done.next);
+      expect(loadStorybookProgress()).toEqual(done.next);
+    } finally {
+      if (prevWindow === undefined) delete (globalThis as { window?: unknown }).window;
+      else (globalThis as { window: unknown }).window = prevWindow;
+    }
+  });
+});
+
