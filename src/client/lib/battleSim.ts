@@ -14,10 +14,12 @@ import type {
   BattleArchetype,
   BattleCompany,
   BattleCompanySpawn,
+  BattleDecalKind,
   BattleObjectiveMode,
   BattlePowerEffectKind,
   BattlePowerId,
   BattlePowerState,
+  BattleProjectileStyle,
   BattleScenario,
   BattleSide,
   BattleSoundCue,
@@ -126,6 +128,7 @@ export interface BattleHudCompanySnapshot {
   inspired: boolean;
   dreaded: boolean;
   blinded: boolean;
+  underAttack: boolean;
 }
 
 export interface BattleHudSnapshot {
@@ -321,6 +324,8 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
         : { kind: "hold" },
     cooldownTimer: 0.2,
     hitFlashTimer: 0,
+    attackLungeTimer: 0,
+    underAttackTimer: 0,
     chargeDistance: 0,
     dreadTimerSec: 0,
     inspiredTimerSec: 0,
@@ -333,6 +338,7 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
 }
 
 const MAX_BATTLE_FX = 128;
+export const MAX_BATTLE_DECALS = 50;
 const MAX_CALLOUTS = 24;
 const MAX_SOUND_QUEUE = 16;
 
@@ -344,6 +350,7 @@ function pushFx(
   durationSec: number,
   color?: string,
   radius?: number,
+  extra?: { angle?: number; originX?: number; originY?: number },
 ): void {
   if (state.effects.length >= MAX_BATTLE_FX) {
     state.effects.splice(0, state.effects.length - MAX_BATTLE_FX + 1);
@@ -356,7 +363,49 @@ function pushFx(
     durationSec,
     color,
     radius,
+    ...(extra ?? {}),
   });
+}
+
+function pushDecal(
+  state: BattleState,
+  kind: BattleDecalKind,
+  x: number,
+  y: number,
+  radius: number,
+  angle = 0,
+  color?: string,
+): void {
+  if (state.decals.length >= MAX_BATTLE_DECALS) {
+    state.decals.splice(0, state.decals.length - MAX_BATTLE_DECALS + 1);
+  }
+  const seed = Math.abs(Math.round(x * 13 + y * 31 + state.elapsedSec * 97 + state.decals.length * 7));
+  state.decals.push({
+    kind,
+    x,
+    y,
+    radius,
+    angle,
+    createdAtSec: state.elapsedSec,
+    color,
+    seed,
+  });
+}
+
+function resolveProjectileStyle(
+  company: Pick<BattleCompany, "visual" | "side" | "traits">,
+  fireAuraActive: boolean,
+): BattleProjectileStyle {
+  if (company.visual === "ent-hurler") return "boulder";
+  if (company.visual === "firebrand" || fireAuraActive) return "firebrand";
+  if (company.visual === "uruk-crossbow") return "bolt";
+  if (
+    company.visual === "elf-archer" ||
+    (company.side === "free" && company.traits.includes("armor-pierce"))
+  ) {
+    return "elven-arrow";
+  }
+  return "arrow";
 }
 
 function pushCallout(
@@ -413,6 +462,7 @@ export function createBattleState(
     companies,
     projectiles: [],
     effects: [],
+    decals: [],
     structures: (scenario.structures ?? []).map((spec) => ({
       ...spec,
       hp: spec.maxHp,
@@ -876,6 +926,12 @@ function executeAreaPowerEffect(
     pushFx(state, "dread-pulse", pt.x, pt.y, 1.05, "#8f2c2c", radius);
     pushSound(state, "battle-dread");
   } else if (isFire) {
+    if (effectKind === "sauron-gaze") {
+      pushFx(state, "gaze-beam", pt.x, pt.y, 0.9, "#ff4d2e", radius, { originX: 890, originY: 280 });
+      pushDecal(state, "scorch", pt.x, pt.y, radius * 0.85, 0, "#3b1c14");
+    } else {
+      pushDecal(state, "scorch", pt.x, pt.y, radius * 0.8, 0);
+    }
     pushFx(state, "fire-zone", pt.x, pt.y, 1.05, "#ff7828", radius);
     pushSound(state, "battle-breach");
   } else {
@@ -888,18 +944,29 @@ function executeAreaPowerEffect(
       castingSide === "shadow" ? "#cf4032" : "#e4ba59",
       radius,
     );
+    pushDecal(state, isBoulders ? "crater" : "arrows", pt.x, pt.y, radius * 0.72, 0);
     pushSound(state, isBoulders ? "battle-breach" : "battle-volley");
   }
 
-  // Spawn visual projectile arcs for volleys, pierce barrages & boulders
+  // Spawn visual projectile arcs for volleys, pierce barrages, boulders & firebrands
   if (
     effectKind === "arrow-volley" ||
     effectKind === "pierce-barrage" ||
-    effectKind === "siege-boulders"
+    effectKind === "siege-boulders" ||
+    effectKind === "fire-zone"
   ) {
     const objOnLeft = scenario.objective.x <= 480;
     const originOnLeft = canSideAttackObjective(scenario, castingSide) ? !objOnLeft : objOnLeft;
     const originX = originOnLeft ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
+    const projStyle: BattleProjectileStyle = isBoulders
+      ? "boulder"
+      : effectKind === "fire-zone"
+        ? "firebrand"
+        : isPierce
+          ? castingSide === "free"
+            ? "elven-arrow"
+            : "bolt"
+          : "arrow";
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
       const spread = (i % 2 === 0 ? 0.35 : 0.62) * radius;
@@ -914,6 +981,7 @@ function executeAreaPowerEffect(
         durationSec: 0.38 + (i % 3) * 0.08,
         damage: 0,
         attackerArchetype: isBoulders ? "heavy" : "archers",
+        style: projStyle,
       });
     }
   }
@@ -1195,6 +1263,7 @@ function applyDamageToCompany(
   const prevSoldiers = target.soldiers;
   target.hp = Math.max(0, target.hp - finalDmg);
   target.hitFlashTimer = 0.16;
+  target.underAttackTimer = 1.1;
 
   const nextSoldiers = syncSoldiersFromHp(target);
 
@@ -1205,6 +1274,19 @@ function applyDamageToCompany(
   }
   if (target.hp <= 0) {
     target.selected = false;
+    const bannerColor =
+      target.faction === "shadow"
+        ? "#8f241d"
+        : target.faction === "gondor"
+          ? "#25496a"
+          : target.faction === "rohan"
+            ? "#3a692f"
+            : target.faction === "elves"
+              ? "#266865"
+              : target.faction === "dwarves"
+                ? "#825227"
+                : "#805e1a";
+    pushDecal(state, "fallen-banner", target.x, target.y, 18, target.facing, bannerColor);
     if (target.side === "shadow") state.stats.shadowCompaniesRouted += 1;
     else state.stats.freeCompaniesLost += 1;
   }
@@ -1249,6 +1331,9 @@ function onStructureDestroyed(
     state.bannerTimerSec = 5.2;
     pushSound(state, "battle-flood");
     pushFx(state, "flood-wave", 560, 280, 1.5, "#6ebae0", 360);
+    pushDecal(state, "flood-wash", 540, 190, 68, 0.3);
+    pushDecal(state, "flood-wash", 610, 280, 76, 0.15);
+    pushDecal(state, "flood-wash", 655, 365, 64, -0.2);
     pushCallout(state, "FLOOD UNLEASHED!", struct.x, struct.y + 26, "#8de0ff", 1.6);
 
     for (const enemy of state.companies) {
@@ -1379,6 +1464,8 @@ function stepScenarioSetPiece(
         sapper.selected = false;
         applyDamageToObjective(state, scenario, 55);
         pushFx(state, "breach-blast", 300, 374, 1.25, "#ff7a2e", 96);
+        pushDecal(state, "crater", 300, 374, 54, 0);
+        pushDecal(state, "scorch", 300, 374, 48, 0.4);
         pushCallout(state, "CULVERT BREACHED!", 300, 344, "#ff8b4a", 1.7);
         pushSound(state, "battle-breach");
         state.bannerText = "Blasting-fire shatters the Deeping Culvert — the wall is breached!";
@@ -1743,6 +1830,8 @@ function fireOrStrike(
   const stats = ARCHETYPE_STATS[attacker.archetype];
   attacker.cooldownTimer = stats.attackCooldownSec * attacker.cooldownScale;
   attacker.facing = Math.atan2(targetY - attacker.y, targetX - attacker.x);
+  attacker.attackLungeTimer = 0.22;
+  const fireAuraActive = getSideAbilityActive(state, attacker.side, "fire-aura");
 
   if (stats.isRanged) {
     const dist = Math.hypot(targetX - attacker.x, targetY - attacker.y);
@@ -1758,11 +1847,10 @@ function fireOrStrike(
       durationSec: clamp(dist / 360, 0.25, 0.65),
       damage,
       attackerArchetype: attacker.archetype,
+      style: resolveProjectileStyle(attacker, fireAuraActive),
       armorPierce: attacker.traits.includes("armor-pierce"),
       siegeBreaker: attacker.traits.includes("siege-breaker"),
-      fireBane:
-        attacker.traits.includes("fire-bane") ||
-        getSideAbilityActive(state, attacker.side, "fire-aura"),
+      fireBane: attacker.traits.includes("fire-bane") || fireAuraActive,
       fromPos: { x: attacker.x, y: attacker.y },
     });
   } else {
@@ -2105,6 +2193,13 @@ export function stepBattleState(
             },
             scenario,
           );
+          if (proj.style === "boulder") {
+            pushFx(state, "impact-dust", target.x, target.y, 0.35, "#b5a389", 18);
+          } else if (proj.style === "firebrand") {
+            pushFx(state, "impact-ember", target.x, target.y, 0.32, "#ff8c32", 15);
+          } else if (proj.style === "elven-arrow" || proj.armorPierce) {
+            pushFx(state, "impact-spark", target.x, target.y, 0.24, "#f4dfa0", 12);
+          }
         }
       }
       state.projectiles.splice(i, 1);
@@ -2157,6 +2252,8 @@ export function stepBattleState(
     if (company.hp <= 0) continue;
     company.cooldownTimer = Math.max(0, company.cooldownTimer - dt);
     company.hitFlashTimer = Math.max(0, company.hitFlashTimer - dt);
+    company.attackLungeTimer = Math.max(0, company.attackLungeTimer - dt);
+    company.underAttackTimer = Math.max(0, company.underAttackTimer - dt);
 
     const stats = ARCHETYPE_STATS[company.archetype];
     const tMods = getTerrainModifiersAt(company, state, scenario);
@@ -2333,14 +2430,18 @@ export function stepBattleState(
                 }
               }
             }
-            pushFx(
-              state,
-              "clash",
-              (company.x + defender.x) / 2,
-              (company.y + defender.y) / 2,
-              0.24,
-              company.side === "free" ? "#e4ba59" : "#c43429",
-            );
+            const cx = (company.x + defender.x) / 2;
+            const cy = (company.y + defender.y) / 2;
+            const strikeColor = company.side === "free" ? "#f2d06b" : "#d94e3f";
+            if (company.traits.includes("cleave")) {
+              pushFx(state, "cleave-arc", company.x, company.y, 0.28, strikeColor, 44, {
+                angle: company.facing,
+              });
+            } else {
+              pushFx(state, "slash", cx, cy, 0.24, strikeColor, 18, {
+                angle: company.facing,
+              });
+            }
           });
         } else if (attackStructure && !attackStructure.destroyed) {
           const structTarget = attackStructure;
@@ -2480,6 +2581,7 @@ function toCompanySnapshot(c: BattleCompany, playerSide: BattleSide): BattleHudC
     inspired: c.inspiredTimerSec > 0,
     dreaded: c.dreadTimerSec > 0,
     blinded: c.blindedTimerSec > 0,
+    underAttack: c.underAttackTimer > 0,
   };
 }
 

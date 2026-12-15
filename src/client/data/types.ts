@@ -590,6 +590,8 @@ export interface BattleCompany {
   order: BattleOrder;
   cooldownTimer: number;
   hitFlashTimer: number;
+  attackLungeTimer: number;
+  underAttackTimer: number;
   chargeDistance: number;
   dreadTimerSec: number;
   inspiredTimerSec: number;
@@ -599,6 +601,8 @@ export interface BattleCompany {
   soldierOffsets: Point[];
   disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
+
+export type BattleProjectileStyle = "arrow" | "elven-arrow" | "bolt" | "boulder" | "firebrand";
 
 interface BattleProjectile {
   side: BattleSide;
@@ -611,6 +615,7 @@ interface BattleProjectile {
   durationSec: number;
   damage: number;
   attackerArchetype: BattleArchetype;
+  style?: BattleProjectileStyle;
   armorPierce?: boolean;
   siegeBreaker?: boolean;
   fireBane?: boolean;
@@ -621,6 +626,12 @@ interface BattleVisualFx {
   kind:
     | "ripple"
     | "clash"
+    | "slash"
+    | "cleave-arc"
+    | "gaze-beam"
+    | "impact-dust"
+    | "impact-ember"
+    | "impact-spark"
     | "horn-wave"
     | "gate-hit"
     | "spawn"
@@ -639,6 +650,22 @@ interface BattleVisualFx {
   durationSec: number;
   radius?: number;
   color?: string;
+  angle?: number;
+  originX?: number;
+  originY?: number;
+}
+
+export type BattleDecalKind = "scorch" | "crater" | "arrows" | "fallen-banner" | "flood-wash";
+
+export interface BattleGroundDecal {
+  kind: BattleDecalKind;
+  x: number;
+  y: number;
+  radius: number;
+  angle: number;
+  createdAtSec: number;
+  color?: string;
+  seed: number;
 }
 
 export type BattleAbilityEffectKind =
@@ -964,6 +991,7 @@ export interface BattleState {
   companies: BattleCompany[];
   projectiles: BattleProjectile[];
   effects: BattleVisualFx[];
+  decals: BattleGroundDecal[];
   structures: BattleStructureState[];
   controlPoints: BattleControlPointState[];
   activeBreaches: string[];
