@@ -133,6 +133,7 @@ import {
 import type { EasterEggId, Point, QuestFlag, RiddlePuzzleId } from "../src/client/data/types.ts";
 import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battleRenderer.ts";
 import {
+  MAX_BATTLE_DECALS,
   activateBattleAbility,
   castBattlePower,
   createBattleState,
@@ -1317,9 +1318,42 @@ describe("UI render integrity", () => {
       createElement(BattleModal, { open: true, battleId: "battle-five-armies", defaultCommandSide: "shadow", defaultMaximized: true, onSelectBattle: noop, onClose: noop }),
       'aria-label="Restore battle window size"', "is-shadow-command", "Bolg&#x27;s Bodyguard",
     );
-    expectCleanMarkup(
-      createElement(BattleModal, { open: true, battleId: "battle-khazad-dum", defaultCommandSide: "shadow", onSelectBattle: noop, onClose: noop }),
+    const briefingModalHtml = expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-khazad-dum",
+        defaultCommandSide: "shadow",
+        soundEnabled: false,
+        onToggleSound: noop,
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
       "Bridge of Khazad-dûm", "is-shadow-command", "Durin&#x27;s Bane (Balrog)", "Shadow &amp; Flame",
+    );
+    expect(briefingModalHtml).not.toContain('aria-label="Enable battle sound effects"');
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-pelennor",
+        defaultAutoStart: true,
+        soundEnabled: false,
+        onToggleSound: noop,
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      'aria-label="Enable battle sound effects"', 'aria-pressed="false"',
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-pelennor",
+        defaultAutoStart: true,
+        soundEnabled: true,
+        onToggleSound: noop,
+        onSelectBattle: noop,
+        onClose: noop,
+      }),
+      'aria-label="Mute battle sound effects"', 'aria-pressed="true"',
     );
     expectCleanMarkup(createElement(BattleModal, { open: true, battleId: null, onSelectBattle: noop, onClose: noop }), BATTLE_SCENARIOS[0]!.title);
 
@@ -1374,6 +1408,21 @@ describe("UI render integrity", () => {
       createElement(BattlePalantirHud, { ...hudBaseProps, hud: shadowHud, collapsed: false }),
       "is-shadow-command", "Shadow Host", "Grond&#x27;s Advance",
     );
+    const underAttackHud = {
+      ...freeHud,
+      playerCompanies: freeHud.playerCompanies.map((c, idx) => (idx === 0 ? { ...c, alive: true, underAttack: true } : c)),
+    };
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: underAttackHud, collapsed: false }),
+      "is-under-attack",
+    );
+    const fallenUnderAttackHud = {
+      ...freeHud,
+      playerCompanies: freeHud.playerCompanies.map((c, idx) => (idx === 0 ? { ...c, alive: false, underAttack: true } : c)),
+    };
+    expect(
+      expectCleanMarkup(createElement(BattlePalantirHud, { ...hudBaseProps, hud: fallenUnderAttackHud, collapsed: false }), "Gondor Guard I"),
+    ).not.toContain("is-under-attack");
 
     const mapBaseProps = {
       svgRef: { current: null }, camera: { x: 0, y: 0, scale: 1 }, selection: null, lens: "parchment" as const,
@@ -2915,6 +2964,191 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
         hoverWorldPoint: { x: 400, y: 280 },
       });
       renderBattleMinimap(renderStub, sim, scen, 112);
+    }
+  });
+
+  test("battlefield atmosphere, 2.5D terrain & weather, combat animations/VFX, decals, and tactical overlays", () => {
+    const createTrackingCtx = () => {
+      const ops: string[] = [];
+      const target: Record<string, unknown> = {
+        createRadialGradient: () => ({ addColorStop: () => {} }),
+        measureText: (txt: string) => ({ width: txt.length * 5.5 }),
+      };
+      const ctx = new Proxy(target, {
+        get(obj, prop) {
+          if (prop in obj) return obj[prop as string];
+          return (..._args: unknown[]) => { ops.push(String(prop)); };
+        },
+        set: () => true,
+      }) as unknown as CanvasRenderingContext2D;
+      return { ctx, ops };
+    };
+
+    // 1. Distinct projectile styles, combat lunge/underAttack timers, directional melee/impact FX across clashes
+    const seenStyles = new Set<string>();
+    const seenFxKinds = new Set<string>();
+    let observedAttackLunge = false;
+    let observedUnderAttackHud = false;
+    let observedMeleeAngle = false;
+
+    for (const scen of BATTLE_SCENARIOS) {
+      for (const side of ["free", "shadow"] as const) {
+        const sim = startBattle(createBattleState(scen, side));
+        selectAllPlayerCompanies(sim);
+        const frontEnemy = sim.companies.find((c) => c.side !== side && c.hp > 0);
+        if (frontEnemy) issueMoveOrder(sim, { x: frontEnemy.x, y: frontEnemy.y }, scen);
+        for (let i = 0; i < 240 && sim.phase === "playing"; i++) {
+          stepBattleState(sim, 0.05, scen);
+          for (const p of sim.projectiles) if (p.style) seenStyles.add(p.style);
+          for (const fx of sim.effects) {
+            seenFxKinds.add(fx.kind);
+            if ((fx.kind === "slash" || fx.kind === "cleave-arc") && typeof fx.angle === "number") {
+              observedMeleeAngle = true;
+            }
+          }
+          if (sim.companies.some((c) => c.attackLungeTimer > 0)) observedAttackLunge = true;
+          if (extractBattleHud(sim, scen).playerCompanies.some((c) => c.underAttack)) {
+            observedUnderAttackHud = true;
+          }
+        }
+      }
+    }
+
+    expect(seenStyles.has("arrow")).toBe(true);
+    expect(seenStyles.has("elven-arrow")).toBe(true);
+    expect(seenStyles.has("bolt")).toBe(true);
+    expect(seenStyles.has("boulder")).toBe(true);
+    expect(seenStyles.has("firebrand")).toBe(true);
+    expect(seenFxKinds.has("slash")).toBe(true);
+    expect(seenFxKinds.has("cleave-arc")).toBe(true);
+    expect(seenFxKinds.has("impact-dust")).toBe(true);
+    expect(seenFxKinds.has("impact-spark")).toBe(true);
+    expect(observedMeleeAngle).toBe(true);
+    expect(observedAttackLunge).toBe(true);
+    expect(observedUnderAttackHud).toBe(true);
+
+    // 2. Morannon Sauron's Gaze emits directional gaze-beam from Barad-dûr (890, 280) + scorch decal
+    const mor = BATTLE_SCENARIO_BY_ID.get("battle-morannon")!;
+    const morSim = startBattle(createBattleState(mor, "free"));
+    let sawGazeBeam = false;
+    for (let i = 0; i < 340; i++) {
+      stepBattleState(morSim, 0.05, mor);
+      if (morSim.effects.some((fx) => fx.kind === "gaze-beam" && fx.originX === 890 && fx.originY === 280)) {
+        sawGazeBeam = true;
+        break;
+      }
+    }
+    expect(sawGazeBeam).toBe(true);
+    expect(morSim.decals.some((d) => d.kind === "scorch")).toBe(true);
+
+    // 3. Fallen company drops quiet fallen-banner decal with zero rout burst FX; FIFO caps decals at MAX_BATTLE_DECALS
+    const pel = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
+    const pelSim = startBattle(createBattleState(pel, "free"));
+    const slayer = pelSim.companies.find((c) => c.id === "gondor-guard-1")!;
+    const doomed = pelSim.companies.find((c) => c.id === "morgul-orcs-1")!;
+    for (const c of pelSim.companies) {
+      if (c !== slayer && c !== doomed) c.hp = 0;
+    }
+    doomed.x = slayer.x + 12;
+    doomed.y = slayer.y;
+    doomed.hp = 1;
+    doomed.cooldownTimer = 99;
+    slayer.cooldownTimer = 0;
+    pelSim.effects = [];
+    pelSim.decals = [];
+    stepBattleState(pelSim, 0.05, pel);
+    expect(doomed.hp).toBeLessThanOrEqual(0);
+    expect(pelSim.decals.some((d) => d.kind === "fallen-banner" && Math.hypot(d.x - doomed.x, d.y - doomed.y) < 4)).toBe(true);
+    expect(pelSim.effects.every((fx) => fx.kind === "slash" || fx.kind === "cleave-arc")).toBe(true);
+
+    const fifoSim = startBattle(createBattleState(pel, "free"));
+    fifoSim.phase2Triggered = true;
+    const anchorFree = fifoSim.companies.find((c) => c.side === "free" && c.hp > 0)!;
+    const anchorEnemy = fifoSim.companies.find((c) => c.side === "shadow" && c.hp > 0)!;
+    for (const c of fifoSim.companies) {
+      if (c === anchorFree) {
+        c.x = 120;
+        c.y = 40;
+        c.maxHp = 999999;
+        c.hp = 999999;
+      } else if (c === anchorEnemy) {
+        c.x = 915;
+        c.y = 40;
+        c.maxHp = 999999;
+        c.hp = 999999;
+      } else {
+        c.hp = 0;
+      }
+    }
+    fifoSim.decals = [];
+    let resolvedVolleys = 0;
+    let firstDecalRef: (typeof fifoSim.decals)[number] | undefined;
+    for (let tick = 0; tick < 40000 && resolvedVolleys < MAX_BATTLE_DECALS + 6; tick++) {
+      fifoSim.objectiveHp = fifoSim.objectiveMaxHp;
+      anchorEnemy.x = 915;
+      anchorEnemy.y = 40;
+      anchorEnemy.cooldownTimer = 99;
+      anchorFree.x = 120;
+      anchorFree.y = 40;
+      anchorFree.cooldownTimer = 99;
+      if (castBattlePower(fifoSim, "arrow-volley", { x: 260 + (resolvedVolleys % 6) * 60, y: 260 + (resolvedVolleys % 3) * 40 }, pel)) {
+        resolvedVolleys++;
+      }
+      stepBattleState(fifoSim, 0.05, pel);
+      if (!firstDecalRef && fifoSim.decals.length > 0) firstDecalRef = fifoSim.decals[0];
+    }
+    expect(resolvedVolleys).toBeGreaterThanOrEqual(MAX_BATTLE_DECALS + 4);
+    expect(fifoSim.decals.length).toBe(MAX_BATTLE_DECALS);
+    expect(firstDecalRef).toBeDefined();
+    expect(fifoSim.decals[0]).not.toBe(firstDecalRef);
+
+    // 4. All 12 scenarios render cleanly across briefing, playing (ambientFx true vs false, Phase II warning, overlays), and victory
+    for (const scen of BATTLE_SCENARIOS) {
+      const briefingSim = createBattleState(scen, "free");
+      const { ctx: briefCtx, ops: briefOps } = createTrackingCtx();
+      renderBattleCanvas(briefCtx, briefingSim, scen, { hoveredCompanyId: null, marqueeRect: null, ambientFx: true, dpr: 1 });
+      expect(briefOps.length).toBeGreaterThan(20);
+
+      const activeSim = startBattle(createBattleState(scen, "free"));
+      activeSim.elapsedSec = Math.max(0.5, scen.phase2TriggerSec - 3.5);
+      activeSim.phase2Triggered = false;
+      const pComp = activeSim.companies.find((c) => c.side === "free" && c.hp > 0)!;
+      const eComp = activeSim.companies.find((c) => c.side === "shadow" && c.hp > 0)!;
+      selectAllPlayerCompanies(activeSim);
+      issueMoveOrder(activeSim, { x: pComp.x + 80, y: pComp.y }, scen);
+      stepBattleState(activeSim, 0.1, scen);
+      pComp.attackLungeTimer = 0.25;
+      pComp.underAttackTimer = 0.4;
+      eComp.dreadTimerSec = 2;
+      eComp.slowTimerSec = 2;
+      if (activeSim.structures[0]) {
+        activeSim.structures[0].hp = activeSim.structures[0].maxHp * 0.35;
+      }
+
+      const { ctx: fxCtx, ops: fxOps } = createTrackingCtx();
+      renderBattleCanvas(fxCtx, activeSim, scen, {
+        hoveredCompanyId: eComp.id,
+        marqueeRect: null,
+        aimingPower: "arrow-volley",
+        hoverWorldPoint: { x: eComp.x, y: eComp.y },
+        ambientFx: true,
+        dpr: 2,
+      });
+      const { ctx: reducedCtx, ops: reducedOps } = createTrackingCtx();
+      renderBattleCanvas(reducedCtx, activeSim, scen, {
+        hoveredCompanyId: eComp.id,
+        marqueeRect: null,
+        aimingPower: "arrow-volley",
+        hoverWorldPoint: { x: eComp.x, y: eComp.y },
+        ambientFx: false,
+        dpr: 1,
+      });
+      expect(fxOps.length).toBeGreaterThan(reducedOps.length);
+
+      activeSim.phase = "victory";
+      const { ctx: vicCtx, ops: vicOps } = createTrackingCtx();
+      renderBattleCanvas(vicCtx, activeSim, scen, { hoveredCompanyId: null, marqueeRect: null, ambientFx: true });
+      expect(vicOps.length).toBeGreaterThan(20);
     }
   });
 });
