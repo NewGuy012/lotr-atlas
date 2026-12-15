@@ -9053,7 +9053,6 @@ body.is-resizing-drawer .atlas-toast {
     linear-gradient(180deg, #2b1d14 0%, #170f0a 100%);
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .storybook-open-book {
@@ -9217,8 +9216,16 @@ body.is-resizing-drawer .atlas-toast {
     inset 0 0 0 1px rgba(255, 250, 238, 0.72);
 }
 
-.storybook-plate-img {
+.storybook-plate-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
   border-radius: 3px;
+  border: 1px solid rgba(74, 50, 32, 0.28);
+  background: var(--walnut-mid);
+}
+
+.storybook-plate-img {
   aspect-ratio: 16 / 9;
 }
 
@@ -9862,7 +9869,9 @@ body.is-resizing-drawer .atlas-toast {
   }
 
   .folio-plate-trigger:hover .folio-plate-img,
-  .folio-plate-trigger:focus-visible .folio-plate-img {
+  .folio-plate-trigger:focus-visible .folio-plate-img,
+  .storybook-cover-card:hover .storybook-cover-img,
+  .storybook-cover-card:focus-visible .storybook-cover-img {
     transform: none;
   }
 }

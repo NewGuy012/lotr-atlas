@@ -359,14 +359,16 @@ export function StorybookModal({
                           }
                           aria-label={`Inspect watercolor illustration: ${activeSpread.title}`}
                         >
-                          <img
-                            src={activePlate.src}
-                            alt={activePlate.alt}
-                            className="folio-plate-img storybook-plate-img"
-                            decoding="async"
-                          />
-                          <span className="folio-plate-zoom-hint" aria-hidden="true">
-                            Inspect Watercolor
+                          <span className="storybook-plate-frame">
+                            <img
+                              src={activePlate.src}
+                              alt={activePlate.alt}
+                              className="folio-plate-img storybook-plate-img"
+                              decoding="async"
+                            />
+                            <span className="folio-plate-zoom-hint" aria-hidden="true">
+                              Inspect Watercolor
+                            </span>
                           </span>
                         </button>
                         <figcaption className="storybook-plate-caption">
