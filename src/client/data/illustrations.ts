@@ -105,6 +105,36 @@ import isildurSammathNaurImg from "../assets/illustrations/quests/isildur-sammat
 import pathsOfTheDeadImg from "../assets/illustrations/quests/paths-of-the-dead.jpg";
 import pelargirCorsairsImg from "../assets/illustrations/quests/pelargir-corsairs.jpg";
 import witchKingNineImg from "../assets/illustrations/quests/witch-king-nine.jpg";
+import belegAmonRudhImg from "../assets/illustrations/storybook/beleg-amon-rudh.jpg";
+import berenNeldorethImg from "../assets/illustrations/storybook/beren-neldoreth.jpg";
+import crossingHelcaraxeImg from "../assets/illustrations/storybook/crossing-helcaraxe.jpg";
+import darkeningValinorImg from "../assets/illustrations/storybook/darkening-valinor.jpg";
+import earendilValinorImg from "../assets/illustrations/storybook/earendil-valinor.jpg";
+import ecthelionFountainImg from "../assets/illustrations/storybook/ecthelion-fountain.jpg";
+import elwingWhiteBirdImg from "../assets/illustrations/storybook/elwing-white-bird.jpg";
+import feanorSilmarilsImg from "../assets/illustrations/storybook/feanor-silmarils.jpg";
+import gatesOfAngbandImg from "../assets/illustrations/storybook/gates-of-angband.jpg";
+import gilEstelStarImg from "../assets/illustrations/storybook/gil-estel-star.jpg";
+import glaurungCabedEnArasImg from "../assets/illustrations/storybook/glaurung-cabed-en-aras.jpg";
+import glorfindelEagleCleftImg from "../assets/illustrations/storybook/glorfindel-eagle-cleft.jpg";
+import gondolinAssaultImg from "../assets/illustrations/storybook/gondolin-assault.jpg";
+import gondolinTumladenImg from "../assets/illustrations/storybook/gondolin-tumladen.jpg";
+import hurinSerechImg from "../assets/illustrations/storybook/hurin-serech.jpg";
+import mandosTolGalenImg from "../assets/illustrations/storybook/mandos-tol-galen.jpg";
+import nargothrondBridgeImg from "../assets/illustrations/storybook/nargothrond-bridge.jpg";
+import oathBurningShipsImg from "../assets/illustrations/storybook/oath-burning-ships.jpg";
+import shadowySeasImg from "../assets/illustrations/storybook/shadowy-seas.jpg";
+import silmarilIronCrownImg from "../assets/illustrations/storybook/silmaril-iron-crown.jpg";
+import sirionRefugeImg from "../assets/illustrations/storybook/sirion-refuge.jpg";
+import stoneOfTheHaplessImg from "../assets/illustrations/storybook/stone-of-the-hapless.jpg";
+import sunMoonRisingImg from "../assets/illustrations/storybook/sun-moon-rising.jpg";
+import thingolMenegrothImg from "../assets/illustrations/storybook/thingol-menegroth.jpg";
+import tolInGaurhothImg from "../assets/illustrations/storybook/tol-in-gaurhoth.jpg";
+import tuorVinyamarImg from "../assets/illustrations/storybook/tuor-vinyamar.jpg";
+import turinDoriathImg from "../assets/illustrations/storybook/turin-doriath.jpg";
+import valinorTwoTreesImg from "../assets/illustrations/storybook/valinor-two-trees.jpg";
+import vingilotShipyardImg from "../assets/illustrations/storybook/vingilot-shipyard.jpg";
+import warOfWrathAncalagonImg from "../assets/illustrations/storybook/war-of-wrath-ancalagon.jpg";
 import type {
   ChronicleIllustrationKind,
   EntityIllustration,
@@ -768,6 +798,189 @@ export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
+export const STORYBOOK_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+  "valinor-two-trees": {
+    src: valinorTwoTreesImg,
+    alt: "Pen-and-watercolor illustration of silver-leaved Telperion and gold-leaved Laurelin standing side by side on green Ezellohar before white-domed Valmar and the distant peaks of Aman",
+    caption: "Telperion of silver dew and Laurelin of golden light shedding mingled radiance beside Valmar.",
+    framing: "landscape",
+  },
+  "feanor-silmarils": {
+    src: feanorSilmarilsImg,
+    alt: "Pen-and-watercolor illustration of Fëanor in crimson-and-silver robes lifting three luminous diamond Silmarils in a vaulted Elven forge chamber in Tirion",
+    caption: "Fëanor captures the unmarred light of the Two Trees inside three jewels of Silima.",
+    framing: "landscape",
+  },
+  "darkening-valinor": {
+    src: darkeningValinorImg,
+    alt: "Pen-and-watercolor illustration of dark armored Morgoth piercing the Two Trees with a black spear beside colossal spider Ungoliant drinking their sap under purple-black clouds",
+    caption: "Morgoth and Ungoliant slay the Two Trees and plunge Aman into the Darkening of Valinor.",
+    framing: "landscape",
+  },
+  "oath-burning-ships": {
+    src: oathBurningShipsImg,
+    alt: "Pen-and-watercolor illustration of Noldor warriors lifting drawn swords in a solemn oath along dark shores while white swan-prowed ships burn in orange flames under starry skies",
+    caption: "The Oath of Fëanor sworn under stars as white swan-ships burn across the bay at Losgar.",
+    framing: "landscape",
+  },
+  "crossing-helcaraxe": {
+    src: crossingHelcaraxeImg,
+    alt: "Pen-and-watercolor illustration of cloaked High Elves led by Fingolfin and Galadriel trudging across jagged blue-white icebergs and freezing chasms of the Helcaraxë beneath northern aurora skies",
+    caption: "Fingolfin's host crosses the grinding blue ice-cliffs of the Helcaraxë without ships.",
+    framing: "landscape",
+  },
+  "sun-moon-rising": {
+    src: sunMoonRisingImg,
+    alt: "Pen-and-watercolor illustration of luminous winged vessels of Moon-silver and Sun-gold ascending above the Pelóri peaks to shed first dawn over Middle-earth",
+    caption: "Isil and Anar rise above the Pelóri to awaken the First Age of the Sun.",
+    framing: "landscape",
+  },
+  "beren-neldoreth": {
+    src: berenNeldorethImg,
+    alt: "Pen-and-watercolor illustration of Lúthien dancing in a star-spangled midnight-blue gown amid white hemlock blossoms as mortal Beren watches from mossy beech trees in Neldoreth",
+    caption: "Lúthien Tinúviel dances among white hemlock flowers beneath the sunlit beeches of Neldoreth.",
+    framing: "landscape",
+  },
+  "thingol-menegroth": {
+    src: thingolMenegrothImg,
+    alt: "Pen-and-watercolor illustration of the vaulted tree-pillared hall of Menegroth lit by silver hanging lanterns where King Thingol and Queen Melian look down upon Beren and Lúthien",
+    caption: "In the Thousand Caves of Menegroth, King Thingol names a Silmaril as Lúthien's bride-price.",
+    framing: "landscape",
+  },
+  "tol-in-gaurhoth": {
+    src: tolInGaurhothImg,
+    alt: "Pen-and-watercolor illustration of the dark island-tower of Tol-in-Gaurhoth beneath silver moonlight where Lúthien and giant wolfhound Huan stand at the broken bridge as spectral wolves flee",
+    caption: "Lúthien and Huan break Sauron's watchtower upon the Isle of Werewolves.",
+    framing: "landscape",
+  },
+  "gates-of-angband": {
+    src: gatesOfAngbandImg,
+    alt: "Pen-and-watercolor illustration of monstrous wolf Carcharoth rearing before Lúthien's raised starlit cloak outside the iron-spiked gates and smoking peaks of Thangorodrim",
+    caption: "Before Thangorodrim's iron doors, Lúthien lulls Carcharoth with enchanted shadow.",
+    framing: "landscape",
+  },
+  "silmaril-iron-crown": {
+    src: silmarilIronCrownImg,
+    alt: "Pen-and-watercolor illustration of Beren prying one blazing white Silmaril from sleeping Morgoth's Iron Crown with Angrist inside Angband's red-lit throne cavern beside Lúthien",
+    caption: "While Lúthien's song holds Angband in sleep, Beren frees one Silmaril from the Iron Crown.",
+    framing: "landscape",
+  },
+  "mandos-tol-galen": {
+    src: mandosTolGalenImg,
+    alt: "Pen-and-watercolor illustration of Beren and Lúthien resting in an emerald meadow beside waterfalls and white lilies on Tol Galen with the Silmaril-set Nauglamír glowing upon her breast",
+    caption: "Restored from Mandos, Beren and Lúthien dwell together beside the green waters of Tol Galen.",
+    framing: "landscape",
+  },
+  "hurin-serech": {
+    src: hurinSerechImg,
+    alt: "Pen-and-watercolor illustration of armored Húrin wielding a great two-handed battle-axe alone atop fallen Orcs and Trolls beside the bloody reeds of the Fen of Serech under crimson twilight",
+    caption: "Húrin Thalion holds the crossings of Serech alone as Turgon's host retreats to safety.",
+    framing: "landscape",
+  },
+  "turin-doriath": {
+    src: turinDoriathImg,
+    alt: "Pen-and-watercolor illustration of young Túrin wearing the dragon-crested silver Dragon-helm of Dor-lómin speaking with Elven archer Beleg Strongbow under golden autumn oaks above Menegroth's stone bridge",
+    caption: "Fostered in Doriath, young Túrin dons the Dragon-helm beside Beleg Strongbow.",
+    framing: "landscape",
+  },
+  "beleg-amon-rudh": {
+    src: belegAmonRudhImg,
+    alt: "Pen-and-watercolor illustration of outlaw captain Túrin in grey cloak beside Beleg Strongbow at the hidden stone stair on the misty heather-and-rock crown of Amon Rûdh",
+    caption: "Atop misty Amon Rûdh, Beleg rejoins exiled Túrin beside the secret stair of the Two Captains.",
+    framing: "landscape",
+  },
+  "nargothrond-bridge": {
+    src: nargothrondBridgeImg,
+    alt: "Pen-and-watercolor illustration of black-armored Túrin wielding Gurthang upon the high stone bridge over the River Narog facing wingless fire-dragon Glaurung issuing flame from Nargothrond's cliff-gates",
+    caption: "Upon the high stone bridge of Nargothrond, Túrin faces Glaurung in flame and ruin.",
+    framing: "landscape",
+  },
+  "glaurung-cabed-en-aras": {
+    src: glaurungCabedEnArasImg,
+    alt: "Pen-and-watercolor illustration of slain golden-scaled dragon Glaurung sprawling across limestone cliffs of Cabed-en-Aras above a roaring white gorge torrent with the black blade Gurthang thrust upward",
+    caption: "At Cabed-en-Aras above the roaring Teiglin, Gurthang strikes home beneath Glaurung.",
+    framing: "landscape",
+  },
+  "stone-of-the-hapless": {
+    src: stoneOfTheHaplessImg,
+    alt: "Pen-and-watercolor illustration of a tall weathered standing stone monolith atop a grassy knoll overlooking the silver gorge of the Teiglin and pine hills of Brethil at sunset",
+    caption: "Beside the roaring Teiglin, the Stone of the Hapless keeps watch over Túrin and Nienor.",
+    framing: "landscape",
+  },
+  "tuor-vinyamar": {
+    src: tuorVinyamarImg,
+    alt: "Pen-and-watercolor illustration of Tuor on storm-lashed western cliffs before the ruined marble halls of Vinyamar raising a silver swan-wing shield toward Ulmo rising from crashing waves",
+    caption: "Beneath storm surf at Vinyamar, Ulmo sends Tuor inland with the Swan-wing shield to warn Gondolin.",
+    framing: "landscape",
+  },
+  "gondolin-tumladen": {
+    src: gondolinTumladenImg,
+    alt: "Pen-and-watercolor illustration emerging from a stone mountain tunnel onto the green bowl of Tumladen ringed by snowy peaks with white-spired Gondolin and its golden-and-silver trees atop Amon Gwareth",
+    caption: "Beyond the Seven Gates, white Gondolin shines atop Amon Gwareth in the hidden vale of Tumladen.",
+    framing: "landscape",
+  },
+  "gondolin-assault": {
+    src: gondolinAssaultImg,
+    alt: "Pen-and-watercolor illustration of the night siege of Gondolin with fire-drakes, flame-wreathed Balrogs, and iron siege engines descending the snowy northern pass toward burning white battlements",
+    caption: "Betrayed over the northern crags, Gondolin burns beneath dragon-fire and Balrogs on Summer's Gate.",
+    framing: "landscape",
+  },
+  "ecthelion-fountain": {
+    src: ecthelionFountainImg,
+    alt: "Pen-and-watercolor illustration of silver-helmed Ecthelion dueling fiery-axed Balrog lord Gothmog beside the silver-spouting Fountain of the King beneath Gondolin's crumbling White Tower",
+    caption: "Ecthelion of the Fountain confronts Gothmog in King's Square beneath the falling White Tower.",
+    framing: "landscape",
+  },
+  "glorfindel-eagle-cleft": {
+    src: glorfindelEagleCleftImg,
+    alt: "Pen-and-watercolor illustration of golden-haired Glorfindel battling a winged Balrog on the dizzy mountain ledge of Cirith Thoronath while Great Eagles swoop above fleeing Gondolin survivors",
+    caption: "On the narrow precipice of Cirith Thoronath, Glorfindel falls with a Balrog while Eagles guard the refugees.",
+    framing: "landscape",
+  },
+  "sirion-refuge": {
+    src: sirionRefugeImg,
+    alt: "Pen-and-watercolor illustration of dawn over the willow marshes and reed beds of the Havens of Sirion with wooden river-boats, swan-ships, and lantern piers facing the western sea",
+    caption: "At the Mouths of Sirion, the remnant of Gondolin and Doriath builds white keels by the western sea.",
+    framing: "landscape",
+  },
+  "vingilot-shipyard": {
+    src: vingilotShipyardImg,
+    alt: "Pen-and-watercolor illustration of the white swan-prowed ship Vingilot with gold-and-silver oars moored in calm golden-dusk waters beside Círdan's timber shipyard cranes at Sirion",
+    caption: "With Círdan's craft at Arvernien, Eärendil launches the white swan-ship Vingilot onto Belegaer.",
+    framing: "landscape",
+  },
+  "elwing-white-bird": {
+    src: elwingWhiteBirdImg,
+    alt: "Pen-and-watercolor illustration of Elwing transformed into a radiant white seabird bearing the blazing Silmaril across moonlit waves from burning shores toward Vingilot and Eärendil",
+    caption: "Clothed by Ulmo in white wings, Elwing bears the Silmaril across foaming seas to Vingilot.",
+    framing: "landscape",
+  },
+  "shadowy-seas": {
+    src: shadowySeasImg,
+    alt: "Pen-and-watercolor illustration of white swan-ship Vingilot shining with Silmaril beacon-light through towering indigo fog banks and phantom sea-stacks of the Shadowy Seas",
+    caption: "With the Silmaril bound upon Eärendil's brow, Vingilot cleaves the enchanted Shadowy Seas.",
+    framing: "landscape",
+  },
+  "earendil-valinor": {
+    src: earendilValinorImg,
+    alt: "Pen-and-watercolor illustration of Eärendil in silver mail kneeling on the pearl strand of Eldamar with the star-bright Silmaril blazing as white-cloaked heralds look down from Calacirya",
+    caption: "Upon the strand of Eldamar, Eärendil kneels beneath Calacirya to plead for Elves and Men.",
+    framing: "landscape",
+  },
+  "war-of-wrath-ancalagon": {
+    src: warOfWrathAncalagonImg,
+    alt: "Pen-and-watercolor illustration of the flying sky-ship Vingilot and Great Eagles battling giant winged black dragon Ancalagon amid lightning above Thangorodrim's smoking peaks",
+    caption: "Beside Thorondor's Eagles above Thangorodrim, Eärendil casts Ancalagon the Black from the storm.",
+    framing: "landscape",
+  },
+  "gil-estel-star": {
+    src: gilEstelStarImg,
+    alt: "Pen-and-watercolor illustration looking across misty western waters and white swan-ships toward the brilliant silver Evening Star Gil-Estel shining in a deep cobalt dusk sky",
+    caption: "Gil-Estel, the Star of High Hope, shines over Middle-earth as Vingilot sails the firmament.",
+    framing: "landscape",
+  },
+};
+
 export function getEntityIllustration(
   kind: EntityKind,
   id: string,
@@ -790,6 +1003,9 @@ export function getChronicleIllustration(
   }
   if (kind === "numenor") {
     return Object.hasOwn(NUMENOR_ILLUSTRATIONS, id) ? NUMENOR_ILLUSTRATIONS[id] : undefined;
+  }
+  if (kind === "storybook") {
+    return Object.hasOwn(STORYBOOK_ILLUSTRATIONS, id) ? STORYBOOK_ILLUSTRATIONS[id] : undefined;
   }
   return getEntityIllustration(kind, id);
 }

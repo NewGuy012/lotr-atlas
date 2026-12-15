@@ -77,10 +77,10 @@ export interface Battle {
 
 export type EntityKind = "location" | "character" | "battle";
 export type NumenorTabId = "history" | "lineage";
-export type ChronicleIllustrationKind = EntityKind | "quest" | "numenor";
+export type ChronicleIllustrationKind = EntityKind | "quest" | "numenor" | "storybook";
 export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages";
 
-type AgeId = "numenor" | "second-age" | "third-age" | "fourth-age";
+type AgeId = "elder-days" | "numenor" | "second-age" | "third-age" | "fourth-age";
 
 interface AgePartyEntry {
   realm: string;
@@ -100,6 +100,7 @@ export interface AgeChronicle {
   parties?: AgePartyEntry[];
   timelineEraId?: TimelineEraId;
   opensNumenorTab?: NumenorTabId;
+  opensStorybook?: boolean;
   actionLabel: string;
   secondaryActionLabel?: string;
   searchKeywords?: string[];
@@ -894,4 +895,57 @@ export interface RedBookProgress {
   triggeredEggs: EasterEggId[];
   discoveredCombos: MapComboId[];
   litBeacons: boolean;
+}
+
+export type StorybookVolumeId =
+  | "two-trees-silmarils"
+  | "beren-luthien"
+  | "children-of-hurin"
+  | "fall-of-gondolin"
+  | "voyage-of-earendil"
+  | "akallabeth-numenor";
+
+export type StorybookPalette =
+  | "valinor-gold"
+  | "doriath-emerald"
+  | "hurin-crimson"
+  | "gondolin-ivory"
+  | "earendil-starlight"
+  | "numenor-sea";
+
+export interface StorybookEchoLink {
+  label: string;
+  selection?: NonNullable<Selection>;
+  openNumenorTab?: NumenorTabId;
+}
+
+export interface StorybookSpread {
+  id: string;
+  roman: string;
+  eyebrow: string;
+  title: string;
+  locationLine: string;
+  illustrationKind: ChronicleIllustrationKind;
+  illustrationId: string;
+  paragraphs: readonly [string, string];
+  quote: string;
+  echoLinks?: StorybookEchoLink[];
+}
+
+export interface StorybookVolume {
+  id: StorybookVolumeId;
+  roman: string;
+  title: string;
+  subtitle: string;
+  eraLabel: string;
+  palette: StorybookPalette;
+  coverIllustrationKind: ChronicleIllustrationKind;
+  coverIllustrationId: string;
+  epigraph: string;
+  spreads: StorybookSpread[];
+}
+
+export interface StorybookProgress {
+  bookmarks: Partial<Record<StorybookVolumeId, number>>;
+  completed: StorybookVolumeId[];
 }

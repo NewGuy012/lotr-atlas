@@ -7,6 +7,9 @@ export type WonderSoundCue =
   | "eagle-blocked"
   | "barad-dur-gaze"
   | "numenor-chime"
+  | "book-open"
+  | "page-turn"
+  | "storybook-finish"
   | "tavern-bell"
   | "bear-rumble"
   | "stone-crack"
@@ -163,6 +166,26 @@ const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; n
       [523.25, 0.95, "sine", 0.08, 0],
       [659.25, 0.9, "sine", 0.06, 0.11],
       [783.99, 1.15, "triangle", 0.055, 0.24],
+    ],
+  },
+  "book-open": {
+    tones: [
+      [293.66, 0.55, "triangle", 0.075, 0],
+      [440.0, 0.65, "sine", 0.07, 0.08],
+      [587.33, 0.85, "sine", 0.055, 0.16],
+    ],
+    noise: [980, 1.4, 0.16, 0.035, 0, 520],
+  },
+  "page-turn": {
+    tones: [[392.0, 0.18, "sine", 0.028, 0.02, 440.0]],
+    noise: [1550, 1.6, 0.16, 0.055, 0, 680],
+  },
+  "storybook-finish": {
+    tones: [
+      [392.0, 0.7, "sine", 0.07, 0],
+      [493.88, 0.85, "sine", 0.065, 0.09],
+      [587.33, 1.0, "triangle", 0.06, 0.18],
+      [783.99, 1.25, "sine", 0.055, 0.28],
     ],
   },
   "tavern-bell": {
