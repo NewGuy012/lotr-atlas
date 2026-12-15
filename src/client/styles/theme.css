@@ -93,10 +93,10 @@ input {
 .top-bar {
   position: relative;
   z-index: 35;
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 12px;
   padding: 7px 16px;
   background: linear-gradient(180deg, #2b1d14 0%, #1d140e 100%);
   border-bottom: 1.5px solid rgba(228, 186, 89, 0.36);
@@ -105,8 +105,6 @@ input {
 }
 
 .brand-cluster {
-  grid-column: 1;
-  justify-self: start;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -151,6 +149,7 @@ input {
 .brand-seal {
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -188,12 +187,12 @@ input {
 
 .search-field {
   position: relative;
-  grid-column: 2;
-  justify-self: center;
   display: flex;
   align-items: center;
-  width: clamp(175px, 17.5vw, 300px);
-  min-width: 150px;
+  margin-left: auto;
+  width: clamp(160px, 19vw, 290px);
+  flex: 0 1 auto;
+  min-width: 110px;
 }
 
 .search-icon {
@@ -223,15 +222,6 @@ input {
 .search-field input:focus {
   border-color: var(--gold-bright);
   background: rgba(12, 8, 5, 0.78);
-}
-
-.top-bar-actions {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
 }
 
 .layer-settings {
@@ -5972,29 +5962,32 @@ body.is-resizing-drawer .atlas-toast {
     (100% - (var(--briefing-units-cols) - 1) * var(--briefing-units-gap) - 1px) /
       var(--briefing-units-cols)
   );
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--briefing-unit-card-width);
+  grid-template-rows: auto auto auto auto 1fr;
   justify-content: center;
-  align-items: stretch;
-  align-content: center;
-  gap: var(--briefing-units-gap);
+  column-gap: var(--briefing-units-gap);
+  row-gap: 0;
   flex: 1 0 auto;
   min-height: max-content;
 }
 
 .battle-briefing-units .unit-profile-card {
-  flex: 0 0 var(--briefing-unit-card-width);
-  width: var(--briefing-unit-card-width);
+  width: 100%;
   min-width: 0;
   height: auto;
   min-height: 0;
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
 .battle-briefing-units .unit-card-banner {
   min-height: 30px;
   padding: 5px 9px;
   line-height: 1.15;
-  flex-shrink: 0;
 }
 
 .battle-briefing-units .unit-card-faction {
@@ -6012,10 +6005,14 @@ body.is-resizing-drawer .atlas-toast {
 
 .battle-briefing-units .unit-profile-card .unit-card-arch,
 .battle-briefing-units .unit-profile-card.is-compact .unit-card-arch {
-  flex: 0 0 auto;
   aspect-ratio: 3 / 2;
   min-height: 0;
   max-height: none;
+}
+
+.battle-briefing-units .unit-card-portrait {
+  position: absolute;
+  inset: 0;
 }
 
 .battle-briefing-units .unit-card-title-row {
@@ -6023,18 +6020,12 @@ body.is-resizing-drawer .atlas-toast {
   padding: 5px 9px 3px;
   display: flex;
   align-items: center;
-  flex-shrink: 0;
-}
-
-.battle-briefing-units .unit-card-stats {
-  flex-shrink: 0;
 }
 
 .battle-briefing-units .unit-card-traits {
   padding: clamp(5px, 0.7vh, 8px) clamp(8px, 0.9vw, 11px) clamp(6px, 0.9vh, 10px);
   font-size: clamp(0.72rem, 0.8vw, 0.82rem);
   line-height: 1.28;
-  flex-shrink: 0;
 }
 
 .battle-overlay-card .drawer-eyebrow {
@@ -9570,41 +9561,6 @@ body.is-resizing-drawer .atlas-toast {
 
 /* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
 
-@media (max-width: 1239px) {
-  .top-bar {
-    gap: 8px 12px;
-    padding: 8px 12px;
-  }
-
-  .top-bar-actions {
-    display: contents;
-  }
-
-  .search-field {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    width: clamp(185px, 31vw, 320px);
-  }
-
-  .layer-settings {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  .atlas-tools-dock {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    justify-content: center;
-  }
-
-  .atlas-tools-dock .tools-dropdown-menu {
-    max-height: min(400px, calc(100dvh - 170px));
-  }
-}
-
 @media (max-width: 1140px) {
   .battle-header.is-briefing {
     flex-wrap: wrap;
@@ -9629,12 +9585,51 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 @media (max-width: 1120px) {
+  .top-bar {
+    gap: 10px;
+    padding: 7px 12px;
+  }
+
   .brand-subtitle {
     display: none;
   }
 }
 
 @media (max-width: 979px) {
+  .top-bar {
+    gap: 8px;
+    padding: 7px 10px;
+  }
+
+  .brand-seal {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-title {
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+  }
+
+  .atlas-tools-dock {
+    gap: 4px;
+  }
+
+  .tools-dock-trigger {
+    padding: 0 8px 0 7px;
+    font-size: 0.63rem;
+    gap: 4px;
+  }
+
+  .layer-settings-trigger {
+    padding: 0 8px;
+  }
+
+  .search-field {
+    width: clamp(120px, 22vw, 240px);
+    min-width: 100px;
+  }
+
   .codex-drawer,
   .detail-drawer,
   .quest-drawer,
@@ -9686,6 +9681,18 @@ body.is-resizing-drawer .atlas-toast {
 
   .battle-briefing-units {
     --briefing-units-cols: 2;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, var(--briefing-unit-card-width));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .battle-briefing-units .unit-profile-card {
+    grid-row: span 5;
+  }
+
+  .battle-briefing-units .unit-profile-card:nth-child(n + 3) {
+    margin-top: var(--briefing-units-gap);
   }
 
   .battle-briefing-tactics {
@@ -9797,13 +9804,27 @@ body.is-resizing-drawer .atlas-toast {
   }
 }
 
+@media (max-width: 859px) {
+  .brand-titles {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .battle-briefing-units {
     --briefing-units-cols: 1;
+    grid-template-columns: minmax(0, 380px);
+    row-gap: var(--briefing-units-gap);
   }
 
   .battle-briefing-units .unit-profile-card {
+    grid-row: auto;
+    grid-template-rows: auto auto auto auto 1fr;
     max-width: 380px;
+  }
+
+  .battle-briefing-units .unit-profile-card:nth-child(n + 3) {
+    margin-top: 0;
   }
 
   .battle-ability-briefing {
@@ -9811,54 +9832,95 @@ body.is-resizing-drawer .atlas-toast {
   }
 }
 
+@media (max-width: 719px) {
+  .tools-dock-trigger {
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 0.61rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tools-dock-trigger .tools-trigger-chevron,
+  .layer-settings-trigger .tools-trigger-chevron {
+    display: none;
+  }
+
+  .layer-settings-trigger {
+    height: 30px;
+    padding: 0 7px;
+  }
+}
+
 @media (max-width: 639px) {
-  .top-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .brand-cluster {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .layer-settings {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  .search-field {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: stretch;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-  }
-
   .codex-launcher,
   .modes-launcher-trigger {
     min-height: 30px;
   }
-
-  .atlas-tools-dock {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-self: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-  }
-
-  .tools-dock-trigger {
-    min-height: 30px;
-    padding: 0 8px 0 7px;
-    font-size: 0.62rem;
-    letter-spacing: 0.03em;
-    gap: 4px;
-  }
 }
 
 @media (max-width: 619px) {
+  .top-bar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .brand-seal {
+    width: 28px;
+    height: 28px;
+  }
+
+  .atlas-tools-dock,
+  .tools-group {
+    position: static;
+  }
+
+  .tools-dock-trigger {
+    min-height: 28px;
+    padding: 0 7px;
+    gap: 3px;
+  }
+
+  .tools-trigger-label {
+    display: none;
+  }
+
+  .tools-dock-trigger .dock-badge {
+    padding: 0 4px;
+    font-size: 0.54rem;
+  }
+
+  .atlas-tools-dock .tools-dropdown-menu,
+  .tools-group.is-align-left .tools-dropdown-menu,
+  .tools-group.is-align-right .tools-dropdown-menu {
+    left: 12px;
+    right: auto;
+    transform: none;
+    width: min(300px, calc(100vw - 24px));
+    max-height: min(400px, calc(100dvh - 110px));
+  }
+
+  .layer-settings-trigger {
+    height: 28px;
+    padding: 0 6px;
+  }
+
+  .search-field {
+    width: clamp(86px, 28vw, 180px);
+    flex: 0 1 180px;
+    min-width: 0;
+  }
+
+  .search-icon {
+    left: 9px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .search-field input {
+    padding: 5px 8px 5px 25px;
+    font-size: 0.78rem;
+  }
+
   .folio-lightbox-dialog.is-maximized .folio-lightbox-figure {
     padding: 10px 12px 12px;
   }
@@ -9913,63 +9975,10 @@ body.is-resizing-drawer .atlas-toast {
   }
 }
 
-@media (max-width: 480px) {
-  .tools-group {
-    position: static;
-  }
-
-  .atlas-tools-dock .tools-dropdown-menu,
-  .tools-group.is-align-left .tools-dropdown-menu,
-  .tools-group.is-align-right .tools-dropdown-menu {
-    left: 0;
-    right: auto;
-    transform: none;
-    width: min(300px, calc(100vw - 24px));
-    max-height: min(380px, calc(100dvh - 190px));
-  }
-}
-
-@media (max-width: 460px) {
-  .atlas-tools-dock {
-    gap: 3px;
-  }
-
-  .tools-dock-trigger {
-    min-height: 28px;
-    padding: 0 6px;
-    font-size: 0.56rem;
-    letter-spacing: 0.02em;
-    gap: 3px;
-  }
-
-  .tools-dock-trigger .tools-trigger-chevron {
-    display: none;
-  }
-
-  .tools-dock-trigger .dock-badge {
-    padding: 0 4px;
-    font-size: 0.54rem;
-  }
-}
-
 @media (max-width: 420px) {
   .battle-summary-grid,
   .highlight-list {
     grid-template-columns: 1fr;
-  }
-  .top-bar {
-    padding: 7px 10px;
-    gap: 6px 8px;
-  }
-
-  .brand-seal {
-    width: 28px;
-    height: 28px;
-  }
-
-  .brand-title {
-    font-size: 0.84rem;
-    letter-spacing: 0.06em;
   }
 
   .quest-meters-grid {
