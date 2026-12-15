@@ -2453,6 +2453,9 @@ export function App() {
           open
           battleId={activeBattleId}
           defaultCommandSide={battleLaunchSide}
+          ambientFx={ambientFx}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
           onSelectBattle={(nextId) => {
             if (!BATTLE_SCENARIO_BY_ID.has(nextId)) return;
             setSelectedBattleId(nextId);

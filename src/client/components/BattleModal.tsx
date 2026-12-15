@@ -66,7 +66,13 @@ import {
   buildUnitCardDataFromHud,
   buildUnitCardDataFromSpawn,
 } from "./BattleUnitCard.tsx";
-import { BattleSwordsIcon, CloseIcon, MaximizeIcon, RestartIcon } from "./Heraldry.tsx";
+import {
+  BattleSwordsIcon,
+  CloseIcon,
+  MaximizeIcon,
+  RestartIcon,
+  SoundIcon,
+} from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface BattleModalProps {
@@ -74,6 +80,10 @@ interface BattleModalProps {
   battleId: string | null;
   defaultCommandSide?: BattleSide;
   defaultMaximized?: boolean;
+  defaultAutoStart?: boolean;
+  ambientFx?: boolean;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
   onSelectBattle: (battleId: string) => void;
   onBattleComplete?: (result: {
     battleId: string;
@@ -210,6 +220,10 @@ export function BattleModal({
   battleId,
   defaultCommandSide = "free",
   defaultMaximized = false,
+  defaultAutoStart = false,
+  ambientFx = true,
+  soundEnabled = false,
+  onToggleSound,
   onSelectBattle,
   onBattleComplete,
   onPlayCue,
@@ -227,7 +241,9 @@ export function BattleModal({
   const commandSideRef = useRef<BattleSide>(defaultCommandSide);
   commandSideRef.current = commandSide;
   const simRef = useRef<BattleState | null>(null);
-  const initialSim = (simRef.current ??= createBattleState(scenario, defaultCommandSide));
+  const initialSim = (simRef.current ??= defaultAutoStart
+    ? startBattle(createBattleState(scenario, defaultCommandSide))
+    : createBattleState(scenario, defaultCommandSide));
   const initializedRef = useRef<{ scenarioId: string; defaultCommandSide: BattleSide } | null>({
     scenarioId: scenario.id,
     defaultCommandSide,
@@ -253,6 +269,22 @@ export function BattleModal({
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(defaultMaximized);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (!mq) return;
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener?.("change", sync);
+    return () => mq.removeEventListener?.("change", sync);
+  }, []);
+
+  const effectiveAmbientFx = ambientFx && !prefersReducedMotion;
 
   const activeBriefing = useMemo(
     () => buildBriefingRoster(scenario, commandSide),
@@ -263,6 +295,8 @@ export function BattleModal({
     const state = simRef.current;
     if (!state) return;
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    interactionRef.current.ambientFx = effectiveAmbientFx;
+    interactionRef.current.dpr = dpr;
     const ctx = prepareCanvasContext(
       canvasRef.current,
       BATTLE_WORLD_WIDTH,
@@ -282,7 +316,7 @@ export function BattleModal({
     if (mctx) {
       renderBattleMinimap(mctx, state, scenario, PALANTIR_MINIMAP_SIZE);
     }
-  }, [scenario]);
+  }, [scenario, effectiveAmbientFx]);
 
   const clearAimingMode = useCallback(() => {
     aimingPowerRef.current = null;
@@ -960,15 +994,33 @@ export function BattleModal({
               )}
 
               {hud.phase !== "briefing" && (
-                <button
-                  type="button"
-                  className="battle-ctrl-btn battle-icon-btn"
-                  onClick={() => resetBattle(true)}
-                  title="Restart the battle"
-                  aria-label="Restart battle"
-                >
-                  <RestartIcon size={14} />
-                </button>
+                <>
+                  {onToggleSound && (
+                    <button
+                      type="button"
+                      className={`battle-ctrl-btn battle-icon-btn ${soundEnabled ? "is-active" : ""}`}
+                      onClick={onToggleSound}
+                      aria-pressed={soundEnabled}
+                      title={
+                        soundEnabled ? "Mute battle sound effects" : "Enable battle sound effects"
+                      }
+                      aria-label={
+                        soundEnabled ? "Mute battle sound effects" : "Enable battle sound effects"
+                      }
+                    >
+                      <SoundIcon size={14} enabled={soundEnabled} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="battle-ctrl-btn battle-icon-btn"
+                    onClick={() => resetBattle(true)}
+                    title="Restart the battle"
+                    aria-label="Restart battle"
+                  >
+                    <RestartIcon size={14} />
+                  </button>
+                </>
               )}
 
               <button

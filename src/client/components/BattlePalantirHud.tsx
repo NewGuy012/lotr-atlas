@@ -506,7 +506,7 @@ export function BattlePalantirHud({
                     key={company.id}
                     type="button"
                     disabled={!company.alive || !isPlaying}
-                    className={`battle-roster-medallion is-${company.faction} ${company.selected ? "is-selected" : ""} ${!company.alive ? "is-fallen" : ""}`}
+                    className={`battle-roster-medallion is-${company.faction} ${company.selected ? "is-selected" : ""} ${company.alive && company.underAttack ? "is-under-attack" : ""} ${!company.alive ? "is-fallen" : ""}`}
                     onClick={(e) => onSelectCompany(company.id, e.shiftKey)}
                     title={`${company.name} · ${ARCHETYPE_STATS[company.archetype].label} (${company.soldiers}/${company.maxSoldiers}) · ${STANCE_MODIFIERS[company.stance].label}`}
                   >

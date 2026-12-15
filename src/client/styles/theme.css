@@ -7113,6 +7113,21 @@ body.is-resizing-drawer .atlas-toast {
   box-shadow: 0 0 0 1.5px #f0c85c, 0 4px 10px rgba(228, 186, 89, 0.25);
 }
 
+.battle-roster-medallion.is-under-attack {
+  border-color: #e05344;
+  box-shadow: 0 0 0 1.5px rgba(224, 83, 68, 0.72), 0 0 10px rgba(198, 57, 45, 0.45);
+  animation: battleUnderAttackPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes battleUnderAttackPulse {
+  from {
+    box-shadow: 0 0 0 1px rgba(224, 83, 68, 0.45), 0 0 6px rgba(198, 57, 45, 0.28);
+  }
+  to {
+    box-shadow: 0 0 0 2px rgba(242, 108, 86, 0.9), 0 0 12px rgba(224, 72, 54, 0.65);
+  }
+}
+
 .battle-roster-medallion.is-fallen {
   opacity: 0.42;
   cursor: not-allowed;
