@@ -1327,6 +1327,15 @@ describe("UI render integrity", () => {
     const pelennorCardData = buildUnitCardDataFromSpawn(pelennorScenario.startingCompanies[0]!);
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I", "battle-trait-chip", "Spear Brace");
     expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "HP 220/220", "Spear Brace");
+    expectCleanMarkup(
+      createElement(BattleUnitCard, {
+        data: { ...pelennorCardData, inspired: true, dreaded: true, blinded: true },
+        variant: "tooltip",
+      }),
+      "Inspired",
+      "Dreaded",
+      "Blinded",
+    );
 
     const freeState = startBattle(createBattleState(pelennorScenario, "free"));
     const freeHud = extractBattleHud(freeState, pelennorScenario);
@@ -2881,6 +2890,32 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     const beforeStall = morSim.objectiveHp;
     stepBattleState(morSim, 0.05, mor);
     expect(beforeStall - morSim.objectiveHp).toBeLessThan(0.02);
+
+    // 10. Render passes cleanly over active set-piece states (breaches, floods, Grond, telegraphs)
+    const noopTarget: Record<string, unknown> = {
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+      measureText: (txt: string) => ({ width: txt.length * 5.5 }),
+    };
+    const renderStub = new Proxy(noopTarget, {
+      get: (target, prop) => (prop in target ? target[prop as string] : () => {}),
+      set: () => true,
+    }) as unknown as CanvasRenderingContext2D;
+    for (const [sim, scen] of [
+      [hdSim, hd],
+      [isenSim, isen],
+      [pelSim, pel],
+      [osgSim, osg],
+      [wtSim, wt],
+      [morSim, mor],
+    ] as const) {
+      renderBattleCanvas(renderStub, sim, scen, {
+        hoveredCompanyId: sim.companies[0]?.id ?? null,
+        marqueeRect: null,
+        aimingPower: "arrow-volley",
+        hoverWorldPoint: { x: 400, y: 280 },
+      });
+      renderBattleMinimap(renderStub, sim, scen, 112);
+    }
   });
 });
 
