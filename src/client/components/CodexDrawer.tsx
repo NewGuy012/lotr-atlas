@@ -1,7 +1,14 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
-import type { CodexTab, Faction, NumenorTabId, Selection, TimelineEraId } from "../data/types.ts";
+import type {
+  CodexTab,
+  Faction,
+  NumenorTabId,
+  Selection,
+  StorybookVolumeId,
+  TimelineEraId,
+} from "../data/types.ts";
 import { searchCodexEntries } from "../lib/codexSearch.ts";
 import { type SearchMemeMatch, matchSearchMeme } from "../lib/mapCombos.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
@@ -54,6 +61,7 @@ interface CodexDrawerProps {
   onSelect: (selection: Selection) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
   onOpenNumenor?: (tab?: NumenorTabId) => void;
+  onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
   onReplaySearchMeme?: (meme: SearchMemeMatch) => void;
   onClose: () => void;
 }
@@ -115,6 +123,7 @@ export function CodexDrawer({
   onSelect,
   onOpenTimeline,
   onOpenNumenor,
+  onOpenStorybook,
   onReplaySearchMeme,
   onClose,
 }: CodexDrawerProps) {
@@ -235,7 +244,7 @@ export function CodexDrawer({
     {
       id: "ages",
       label: "Ages",
-      title: "Second to Fourth Age",
+      title: "Elder Days to Fourth Age",
       icon: <AgesHourglassIcon size={15} />,
       bestScore: searchResults.ages.bestScore,
       cards: filteredAges.map(({ item: age }) => {
@@ -247,11 +256,19 @@ export function CodexDrawer({
           title: age.title,
           meta: `${age.eraSpan} · ${age.subtitle}`,
           badge: {
-            label: active ? "Active" : age.opensNumenorTab ? "Chronicle" : "Timeline",
+            label: active
+              ? "Active"
+              : age.opensStorybook
+                ? "Storybook"
+                : age.opensNumenorTab
+                  ? "Chronicle"
+                  : "Timeline",
             gold: true,
           },
           onClick: () => {
-            if (age.opensNumenorTab && onOpenNumenor) {
+            if (age.opensStorybook && onOpenStorybook) {
+              onOpenStorybook();
+            } else if (age.opensNumenorTab && onOpenNumenor) {
               onOpenNumenor(age.opensNumenorTab);
             } else if (age.timelineEraId && onOpenTimeline) {
               onOpenTimeline(age.timelineEraId);
@@ -490,7 +507,15 @@ export function CodexDrawer({
                   )}
 
                   <div className="age-card-actions">
-                    {age.opensNumenorTab ? (
+                    {age.opensStorybook ? (
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => onOpenStorybook?.()}
+                      >
+                        {age.actionLabel}
+                      </button>
+                    ) : age.opensNumenorTab ? (
                       <>
                         <button
                           type="button"

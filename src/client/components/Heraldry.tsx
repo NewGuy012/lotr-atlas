@@ -589,6 +589,30 @@ export function RedBookSealIcon({ size = 15 }: { size?: number }) {
   );
 }
 
+export function StorybookIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path
+        d="M10 7.2c-1.8-1-4.3-1.3-6.6-.6v9.2c2.3-.7 4.8-.4 6.6.7 1.8-1.1 4.3-1.4 6.6-.7V6.6c-2.3-.7-4.8-.4-6.6.6Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path d="M10 7.2v9.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path
+        d="M5.2 9.4h2.6M5.2 11.9h2.2M12.2 9.4h2.6"
+        stroke="currentColor"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M10 2.1l.65 1.45 1.45.65-1.45.65L10 6.3l-.65-1.45-1.45-.65 1.45-.65L10 2.1Z"
+        fill="currentColor"
+      />
+    </Icon>
+  );
+}
+
 export function StampSigilIcon({ stampId, size = 18 }: { stampId: RedBookStampId; size?: number }) {
   switch (stampId) {
     case "last-alliance":

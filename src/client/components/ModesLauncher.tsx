@@ -10,6 +10,7 @@ import {
   ModesIcon,
   QuestScrollIcon,
   RedBookSealIcon,
+  StorybookIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
 
@@ -17,6 +18,9 @@ interface ModesLauncherProps {
   timelineOpen: boolean;
   questOpen: boolean;
   battleOpen?: boolean;
+  storybookOpen?: boolean;
+  storybookReadCount?: number;
+  storybookTotalCount?: number;
   journalOpen?: boolean;
   journalEarnedCount?: number;
   journalTotalCount?: number;
@@ -24,6 +28,7 @@ interface ModesLauncherProps {
   onToggleTimeline: () => void;
   onToggleQuest: () => void;
   onToggleBattle: () => void;
+  onToggleStorybook?: () => void;
   onToggleJournal?: () => void;
 }
 
@@ -31,6 +36,9 @@ export function ModesLauncher({
   timelineOpen,
   questOpen,
   battleOpen = false,
+  storybookOpen = false,
+  storybookReadCount = 0,
+  storybookTotalCount = 6,
   journalOpen = false,
   journalEarnedCount = 0,
   journalTotalCount = 12,
@@ -38,6 +46,7 @@ export function ModesLauncher({
   onToggleTimeline,
   onToggleQuest,
   onToggleBattle,
+  onToggleStorybook,
   onToggleJournal,
 }: ModesLauncherProps) {
   const {
@@ -93,6 +102,21 @@ export function ModesLauncher({
       onSelect: onToggleBattle,
     },
     {
+      id: "storybook",
+      label: "Storybook",
+      subtitle: "Elder Days Tales (K)",
+      title: "Browse watercolored tales of Valinor, Beren & Lúthien, Húrin, Gondolin, Eärendil & Númenor (K)",
+      faction: "elves",
+      active: storybookOpen,
+      badgeLabel: storybookOpen
+        ? "Active"
+        : storybookReadCount > 0
+          ? `${storybookReadCount}/${storybookTotalCount}`
+          : `${storybookTotalCount} Tales`,
+      icon: <StorybookIcon size={17} />,
+      onSelect: () => onToggleStorybook?.(),
+    },
+    {
       id: "red-book",
       label: "Red Book",
       subtitle: "Stamp Journal (J)",
@@ -118,8 +142,8 @@ export function ModesLauncher({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label="Atlas modes — Timeline, Quest, Battle & Red Book"
-        title={open ? undefined : "Explore Timeline, Quest, Battle & Red Book modes"}
+        aria-label="Atlas modes — Timeline, Quest, Battle, Storybook & Red Book"
+        title={open ? undefined : "Explore Timeline, Quest, Battle, Storybook & Red Book modes"}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >

@@ -12,6 +12,7 @@ import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RedBookModal } from "./components/RedBookModal.tsx";
 import { RiddleModal } from "./components/RiddleModal.tsx";
+import { StorybookModal } from "./components/StorybookModal.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import type { WraithKnockbackSignal } from "./components/WraithWorldLayer.tsx";
@@ -34,6 +35,7 @@ import {
   parseHashSelection,
 } from "./data/lore.ts";
 import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
+import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "./data/storybook.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
@@ -65,6 +67,8 @@ import type {
   RiddlePuzzleId,
   RingOfPowerNode,
   Selection,
+  StorybookProgress,
+  StorybookVolumeId,
   TimelineEraId,
   TimelinePartyId,
   TimelineSpeed,
@@ -98,6 +102,11 @@ import {
 } from "./lib/sequence.ts";
 import type { SeatTrayState } from "./lib/seatOfSeeing.ts";
 import { AtlasSoundEngine, type WonderSoundCue } from "./lib/sound.ts";
+import {
+  loadStorybookProgress,
+  recordStorybookSpreadVisit,
+  saveStorybookProgress,
+} from "./lib/storybook.ts";
 import {
   evaluateTimelineFocusBounds,
   evaluateTimelinePartyPoint,
@@ -376,6 +385,11 @@ export function App() {
   const [numenorOpen, setNumenorOpen] = useState(false);
   const [numenorTab, setNumenorTab] = useState<NumenorTabId>("history");
   const [numenorPlateId, setNumenorPlateId] = useState<string | null>(null);
+  const [storybookOpen, setStorybookOpen] = useState(false);
+  const [storybookVolumeId, setStorybookVolumeId] = useState<StorybookVolumeId | null>(null);
+  const [storybookProgress, setStorybookProgress] = useState<StorybookProgress>(loadStorybookProgress);
+  const storybookProgressRef = useRef(storybookProgress);
+  storybookProgressRef.current = storybookProgress;
   const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
   const journalProgressRef = useRef(journalProgress);
   journalProgressRef.current = journalProgress;
@@ -535,12 +549,49 @@ export function App() {
       setActivePalantirId(null);
       setActiveRiddle(null);
       setJournalOpen(false);
+      setStorybookOpen(false);
       setNumenorTab(tab);
       setNumenorPlateId(plateId);
       setNumenorOpen(true);
       soundRef.current?.play("numenor-chime");
     },
     [],
+  );
+
+  const handleOpenStorybook = useCallback((volumeId?: StorybookVolumeId) => {
+    setActivePalantirId(null);
+    setActiveRiddle(null);
+    setJournalOpen(false);
+    setNumenorOpen(false);
+    setStorybookVolumeId(volumeId ?? null);
+    setStorybookOpen(true);
+    soundRef.current?.play("book-open");
+  }, []);
+
+  const handleVisitStorybookSpread = useCallback(
+    (volumeId: StorybookVolumeId, spreadIndex: number) => {
+      const { next, newlyCompleted } = recordStorybookSpreadVisit(
+        storybookProgressRef.current,
+        volumeId,
+        spreadIndex,
+      );
+      if (next === storybookProgressRef.current) return;
+      storybookProgressRef.current = next;
+      setStorybookProgress(next);
+      saveStorybookProgress(next);
+      if (newlyCompleted) {
+        soundRef.current?.play("storybook-finish");
+        const volume = STORYBOOK_VOLUME_BY_ID.get(volumeId);
+        if (volume) {
+          showToast(
+            "Storybook Volume Completed",
+            `Finished "${volume.title}" (${next.completed.length}/${STORYBOOK_VOLUMES.length} volumes read).`,
+            "gold",
+          );
+        }
+      }
+    },
+    [showToast],
   );
 
   useEffect(() => {
@@ -2007,9 +2058,10 @@ export function App() {
       return;
     }
 
-    if (activePalantirId || journalOpen) {
+    if (activePalantirId || journalOpen || storybookOpen) {
       if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
       if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
+      if (storybookOpen && e.key.toLowerCase() === "k") setStorybookOpen(false);
       return;
     }
 
@@ -2069,6 +2121,7 @@ export function App() {
         e: handleToggleEagles,
         v: handleToggleDividers,
         j: () => setJournalOpen(true),
+        k: () => handleOpenStorybook(),
       };
       const key = e.key.toLowerCase();
       if (Object.hasOwn(keyActions, key)) keyActions[key]!();
@@ -2250,12 +2303,18 @@ export function App() {
             timelineOpen={timelineOpen}
             questOpen={questOpen}
             battleOpen={selection?.kind === "battle" || Boolean(activeBattleId)}
+            storybookOpen={storybookOpen}
+            storybookReadCount={storybookProgress.completed.length}
+            storybookTotalCount={STORYBOOK_VOLUMES.length}
             journalOpen={journalOpen}
             journalEarnedCount={journalEvaluation.earnedCount}
             journalTotalCount={journalEvaluation.totalCount}
             onToggleTimeline={() => handleToggleTimeline()}
             onToggleQuest={handleToggleQuest}
             onToggleBattle={handleToggleBattle}
+            onToggleStorybook={() =>
+              storybookOpen ? setStorybookOpen(false) : handleOpenStorybook()
+            }
             onToggleJournal={() => setJournalOpen((v) => !v)}
           />
         )}
@@ -2296,6 +2355,7 @@ export function App() {
           onSelect={handleSelect}
           onOpenTimeline={handleToggleTimeline}
           onOpenNumenor={handleOpenNumenor}
+          onOpenStorybook={handleOpenStorybook}
           onReplaySearchMeme={runSearchMemeReaction}
           onClose={() => setCodexOpen(false)}
         />
@@ -2312,6 +2372,7 @@ export function App() {
             openTimelineEra(eraId, { restartFromZero: true, locationId })
           }
           onOpenNumenor={handleOpenNumenor}
+          onOpenStorybook={handleOpenStorybook}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}
@@ -2427,6 +2488,22 @@ export function App() {
           onClose={() => {
             setNumenorOpen(false);
             setNumenorPlateId(null);
+          }}
+        />
+      )}
+
+      {storybookOpen && (
+        <StorybookModal
+          open
+          initialVolumeId={storybookVolumeId}
+          progress={storybookProgress}
+          onVisitSpread={handleVisitStorybookSpread}
+          onPlayCue={(cue) => soundRef.current?.play(cue)}
+          onSelectEntity={handleSelect}
+          onOpenNumenor={(tab) => handleOpenNumenor(tab ?? "history")}
+          onClose={() => {
+            setStorybookOpen(false);
+            setStorybookVolumeId(null);
           }}
         />
       )}

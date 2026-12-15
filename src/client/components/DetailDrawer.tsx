@@ -13,6 +13,7 @@ import {
   getRelatedForLocation,
 } from "../data/lore.ts";
 import { getNumenorDetailLink } from "../data/numenor.ts";
+import { getStorybookDetailLink } from "../data/storybook.ts";
 import type {
   BattleSide,
   EntityIllustration,
@@ -20,6 +21,7 @@ import type {
   NumenorTabId,
   Point,
   Selection,
+  StorybookVolumeId,
   TimelineEraConfig,
   TimelineEraId,
 } from "../data/types.ts";
@@ -32,6 +34,7 @@ import {
   FactionCrest,
   NumenorStarIcon,
   SeatOfSeeingIcon,
+  StorybookIcon,
   TacticsArrowIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
@@ -57,6 +60,7 @@ interface DetailDrawerProps {
   onFocusPoint: (point: Point) => void;
   onOpenTimeline: (eraId: TimelineEraId, locationId?: string) => void;
   onOpenNumenor?: (tab?: NumenorTabId) => void;
+  onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
@@ -146,6 +150,7 @@ export function DetailDrawer({
   onFocusPoint,
   onOpenTimeline,
   onOpenNumenor,
+  onOpenStorybook,
   onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
@@ -218,6 +223,25 @@ export function DetailDrawer({
         }
       : null;
 
+  const storybookLink = getStorybookDetailLink(selection);
+  const storybookGroup: DetailActionGroup | null =
+    storybookLink && onOpenStorybook
+      ? {
+          key: "storybook",
+          title: "Elder Days Storybook",
+          items: [
+            {
+              key: "open-storybook",
+              label: storybookLink.label,
+              hint: storybookLink.hint,
+              tone: "secondary",
+              icon: <StorybookIcon size={14} />,
+              onClick: () => onOpenStorybook(storybookLink.volumeId),
+            },
+          ],
+        }
+      : null;
+
   let vm: DetailViewModel | null = null;
 
   if (selection.kind === "location") {
@@ -258,6 +282,7 @@ export function DetailDrawer({
             ],
           },
           ...(numenorGroup ? [numenorGroup] : []),
+          ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
           { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
@@ -310,6 +335,7 @@ export function DetailDrawer({
         actionGroups: [
           ...(mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : []),
           ...(numenorGroup ? [numenorGroup] : []),
+          ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
           { title: "Key Locations", chips: entityChips(rel.locations, "location") },
@@ -384,6 +410,7 @@ export function DetailDrawer({
             ]
           : []),
         ...(numenorGroup ? [numenorGroup] : []),
+        ...(storybookGroup ? [storybookGroup] : []),
       ];
       vm = {
         eyebrow: `${battle.date.startsWith("S.A.") ? "Second Age Battle" : "Third Age Battle"} · ${battle.date}`,
