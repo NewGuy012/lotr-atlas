@@ -136,11 +136,14 @@ import {
   activateBattleAbility,
   castBattlePower,
   createBattleState,
+  drainBattleSounds,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
+  findStructureAtPoint,
   issueAttackObjectiveOrder,
   issueAttackOrder,
+  issueAttackStructureOrder,
   issueMoveOrder,
   selectAllPlayerCompanies,
   selectCompanyById,
@@ -150,6 +153,13 @@ import {
   stepBattleState,
   togglePause,
 } from "../src/client/lib/battleSim.ts";
+import {
+  computeFlankBonus,
+  getTerrainModifiersAt,
+  isZoneActive,
+  pushOutOfBarriers,
+  resolveWaypointAroundBarriers,
+} from "../src/client/lib/battleTerrain.ts";
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -1292,7 +1302,7 @@ describe("UI render integrity", () => {
 
     const battleModalHtml = expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
-      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", "Begin Battle", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Heal Ring",
+      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", "Begin Battle", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Heal Ring", "Battle Twist", "battle-briefing-twist",
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
     const headerIdx = battleModalHtml.indexOf("battle-header is-briefing");
@@ -1315,8 +1325,8 @@ describe("UI render integrity", () => {
 
     const pelennorScenario = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
     const pelennorCardData = buildUnitCardDataFromSpawn(pelennorScenario.startingCompanies[0]!);
-    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I");
-    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "HP 220/220");
+    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "card" }), "Gondor Guard I", "battle-trait-chip", "Spear Brace");
+    expectCleanMarkup(createElement(BattleUnitCard, { data: pelennorCardData, variant: "tooltip" }), "HP 220/220", "Spear Brace");
 
     const freeState = startBattle(createBattleState(pelennorScenario, "free"));
     const freeHud = extractBattleHud(freeState, pelennorScenario);
@@ -2374,6 +2384,15 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "ent-rumble",
       "mirkwood-wink",
       "drums-deep",
+      "battle-horn",
+      "battle-shield",
+      "battle-volley",
+      "battle-heal",
+      "battle-dread",
+      "battle-breach",
+      "battle-flood",
+      "battle-victory",
+      "battle-defeat",
     ] as const) {
       sound.play(cue);
     }
@@ -2673,6 +2692,195 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
       stepBattleState(sim, 0.05, weathertop);
       expect(sim.phase).toBe(expectedPhase);
     }
+  });
+
+  test("terrain barriers, flanking, unit traits, distinct powers, telegraphs, and set-pieces work across battles", () => {
+    // 1. All 12 scenarios have distinct set-pieces, twists, doctrines & bounded terrain items
+    const setPieces = new Set(BATTLE_SCENARIOS.map((s) => s.setPiece));
+    expect(setPieces.size).toBe(12);
+    for (const s of BATTLE_SCENARIOS) {
+      expect(s.twistSummary.length).toBeGreaterThan(20);
+      expect(s.shadowTwistSummary.length).toBeGreaterThan(20);
+      expect(s.aiDoctrine.free).toBeDefined();
+      expect(s.aiDoctrine.shadow).toBeDefined();
+      expect(s.enemyAbilitySpecs?.free).toBeDefined();
+      expect(s.enemyAbilitySpecs?.shadow).toBeDefined();
+      for (const st of s.structures ?? []) expectInBounds(st, s.bounds);
+      for (const cp of s.controlPoints ?? []) expectInBounds(cp, s.bounds);
+    }
+
+    // 2. Khazad-dûm Abyss barrier routes ground units across Bridge while Flying bypasses
+    const kd = BATTLE_SCENARIO_BY_ID.get("battle-khazad-dum")!;
+    const groundUnit = { traits: [] as const };
+    const flyingUnit = { traits: ["flying"] as const };
+    const bridged = resolveWaypointAroundBarriers(
+      { x: 250, y: 100 },
+      { x: 750, y: 100 },
+      { traits: [...groundUnit.traits] },
+      kd.terrain.barriers,
+      [],
+    );
+    expect(bridged.x).toBe(545);
+    expect(bridged.y).toBe(280);
+    const directFly = resolveWaypointAroundBarriers(
+      { x: 250, y: 100 },
+      { x: 750, y: 100 },
+      { traits: [...flyingUnit.traits] },
+      kd.terrain.barriers,
+      [],
+    );
+    expect(directFly).toEqual({ x: 750, y: 100 });
+    const pushed = pushOutOfBarriers(
+      { x: 545, y: 120 },
+      23,
+      { traits: [...groundUnit.traits] },
+      kd.terrain.barriers,
+      [],
+    );
+    expect(pushed.x <= 492 - 23 * 0.55 || pushed.x >= 598 + 23 * 0.55).toBe(true);
+
+    // Khazad-dûm [2] You Cannot Pass! shockwave knocks back enemies and queues sound
+    const kdSim = startBattle(createBattleState(kd, "free"));
+    const goblin = kdSim.companies.find((c) => c.id === "moria-goblins-1")!;
+    goblin.x = 500;
+    goblin.y = 280;
+    const goblinHpBefore = goblin.hp;
+    expect(activateBattleAbility(kdSim, "shield-wall", kd)).toBe(true);
+    expect(goblin.x).toBeLessThan(480);
+    expect(goblin.hp).toBeLessThan(goblinHpBefore);
+    expect(drainBattleSounds(kdSim)).toContain("battle-breach");
+
+    // 3. Tactical zones, flanking & anti-cavalry brace
+    const gwathlo = BATTLE_SCENARIO_BY_ID.get("battle-gwathlo")!;
+    const gwSim = startBattle(createBattleState(gwathlo, "free"));
+    const mireMods = getTerrainModifiersAt({ x: 470, y: 125, side: "free", traits: [] }, gwSim, gwathlo);
+    expect(mireMods.inMire).toBe(true);
+    expect(mireMods.speedMult).toBeLessThan(0.8);
+    const coverMods = getTerrainModifiersAt({ x: 300, y: 125, side: "free", traits: [] }, gwSim, gwathlo);
+    expect(coverMods.inCover).toBe(true);
+    expect(coverMods.rangedDamageTakenMult).toBeLessThan(0.8);
+
+    const flank = computeFlankBonus(
+      { x: 100, y: 200 },
+      { x: 200, y: 200, facing: 0, traits: [] },
+      false,
+    );
+    expect(flank.label).toBe("REAR FLANK!");
+    expect(flank.mult).toBeGreaterThan(1.3);
+
+    // 4. Helm's Deep Sapper culvert breach + Dawn blindness
+    const hd = BATTLE_SCENARIO_BY_ID.get("battle-helms-deep")!;
+    const hdSim = startBattle(createBattleState(hd, "free"));
+    for (let i = 0; i < 240 && !hdSim.setPieceFlags.sapperSpawned; i++) {
+      stepBattleState(hdSim, 0.05, hd);
+    }
+    expect(hdSim.setPieceFlags.sapperSpawned).toBe(true);
+    const sapper = hdSim.companies.find((c) => c.id === "helms-deep-sapper")!;
+    expect(sapper).toBeDefined();
+    sapper.x = 315;
+    sapper.y = 374;
+    stepBattleState(hdSim, 0.05, hd);
+    expect(hdSim.setPieceFlags.culvertBreached).toBe(true);
+    expect(hdSim.activeBreaches).toContain("deeping-culvert");
+    for (let i = 0; i < 280 && !hdSim.phase2Triggered; i++) {
+      stepBattleState(hdSim, 0.05, hd);
+    }
+    expect(hdSim.setPieceFlags.dawnBroken).toBe(true);
+    expect(hdSim.companies.some((c) => c.side === "shadow" && c.hp > 0 && c.blindedTimerSec > 0)).toBe(true);
+
+    // 5. Isengard Northern Dam destruction -> Flood Wave + fire-pits extinguished
+    const isen = BATTLE_SCENARIO_BY_ID.get("destruction-isengard")!;
+    const isenSim = startBattle(createBattleState(isen, "free"));
+    const dam = findStructureAtPoint(isenSim, { x: 484, y: 92 }, "shadow", 12)!;
+    expect(dam).not.toBeNull();
+    expect(issueAttackStructureOrder(isenSim, dam.id)).toBe(true);
+    const firePitZone = isen.terrain.zones!.find((z) => z.id === "orthanc-fire-n")!;
+    expect(isZoneActive(firePitZone, isenSim)).toBe(true);
+    dam.hp = 10;
+    expect(castBattlePower(isenSim, "arrow-volley", { x: dam.x, y: dam.y }, isen)).toBe(true);
+    expect(dam.destroyed).toBe(true);
+    expect(isenSim.setPieceFlags.damBroken).toBe(true);
+    expect(isenSim.activeBreaches).toContain("isengard-flood-breach");
+    expect(isZoneActive(firePitZone, isenSim)).toBe(false);
+    expect(isenSim.objectiveHp).toBeLessThan(isenSim.objectiveMaxHp);
+
+    // 6. Pelennor Grond arrow resistance & Osgiliath Morgul Raft landing
+    const pel = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
+    const pelSim = startBattle(createBattleState(pel, "free"));
+    for (let i = 0; i < 220 && !pelSim.setPieceFlags.grondSpawned; i++) {
+      stepBattleState(pelSim, 0.05, pel);
+    }
+    const grond = pelSim.companies.find((c) => c.id === "pelennor-grond")!;
+    expect(grond).toBeDefined();
+    expect(grond.traits).toContain("siege-engine");
+    const grondHpBefore = grond.hp;
+    expect(castBattlePower(pelSim, "arrow-volley", { x: grond.x, y: grond.y }, pel)).toBe(true);
+    // Ranged power (76 dmg) is reduced by 55% vs Grond siege-engine
+    expect(grondHpBefore - grond.hp).toBeLessThan(50);
+
+    const osg = BATTLE_SCENARIO_BY_ID.get("fall-osgiliath")!;
+    const osgSim = startBattle(createBattleState(osg, "free"));
+    for (let i = 0; i < 220 && !osgSim.setPieceFlags.raftsWave1; i++) {
+      stepBattleState(osgSim, 0.05, osg);
+    }
+    const raft = osgSim.companies.find((c) => c.id === "morgul-raft-w1-n")!;
+    expect(raft).toBeDefined();
+    expect(raft.traits).toContain("raft");
+    raft.x = 490;
+    stepBattleState(osgSim, 0.05, osg);
+    expect(raft.traits).not.toContain("raft");
+    expect(raft.name).toBe("Morgul River Raiders");
+
+    // 7. Weathertop zone-hold pacing, Brazier snuff/rekindle & Firebrand Hail DoT
+    const wt = BATTLE_SCENARIO_BY_ID.get("skirmish-weathertop")!;
+    const wtSim = startBattle(createBattleState(wt, "free"));
+    // Abandoning Hold Dell stalls countdown
+    for (const c of wtSim.companies) {
+      if (c.side === "free") c.x = 120;
+    }
+    stepBattleState(wtSim, 0.05, wt);
+    expect(wtSim.objectiveHp).toBeGreaterThan(44.98);
+    expect(castBattlePower(wtSim, "arrow-volley", { x: 820, y: 180 }, wt)).toBe(true);
+    expect(wtSim.dynamicHazards.length).toBeGreaterThan(0);
+
+    const brazier = wtSim.structures.find((s) => s.id === "weathertop-brazier")!;
+    brazier.destroyed = true;
+    expect(isZoneActive(wt.terrain.zones![0]!, wtSim)).toBe(false);
+    expect(activateBattleAbility(wtSim, "horn", wt)).toBe(true);
+    expect(brazier.destroyed).toBe(false);
+    expect(isZoneActive(wt.terrain.zones![0]!, wtSim)).toBe(true);
+
+    // 8. Azanulbizar duel victory on Azog death
+    const azan = BATTLE_SCENARIO_BY_ID.get("battle-azanulbizar")!;
+    const azanSim = startBattle(createBattleState(azan, "free"));
+    for (let i = 0; i < 400 && !azanSim.phase2Triggered; i++) {
+      stepBattleState(azanSim, 0.05, azan);
+    }
+    const azog = azanSim.companies.find((c) => c.id === "azog-troll-guard")!;
+    azog.hp = 0;
+    stepBattleState(azanSim, 0.05, azan);
+    expect(azanSim.phase).toBe("victory");
+    expect(extractBattleHud(azanSim, azan).commendation).toBe("Slayer of Azog");
+
+    // 9. Morannon Twin Slag-Hills pace + Sauron's Gaze telegraph resolution
+    const mor = BATTLE_SCENARIO_BY_ID.get("battle-morannon")!;
+    const morSim = startBattle(createBattleState(mor, "free"));
+    for (let i = 0; i < 280 && morSim.telegraphs.length === 0; i++) {
+      stepBattleState(morSim, 0.05, mor);
+    }
+    expect(morSim.telegraphs.length).toBe(1);
+    for (let i = 0; i < 60 && morSim.telegraphs.length > 0; i++) {
+      stepBattleState(morSim, 0.05, mor);
+    }
+    expect(morSim.telegraphs.length).toBe(0);
+    // Losing both Slag-Hills stalls Mount Doom clock
+    for (const cp of morSim.controlPoints) {
+      cp.owner = "shadow";
+      cp.progress = -1;
+    }
+    const beforeStall = morSim.objectiveHp;
+    stepBattleState(morSim, 0.05, mor);
+    expect(beforeStall - morSim.objectiveHp).toBeLessThan(0.02);
   });
 });
 
