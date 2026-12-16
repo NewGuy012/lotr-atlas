@@ -5955,6 +5955,33 @@ body.is-resizing-drawer .atlas-toast {
   background: #8f241d;
 }
 
+.battle-style-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(130, 96, 30, 0.35);
+  background: rgba(255, 250, 232, 0.55);
+  color: #543b12;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.battle-briefing-twist.is-shadow .battle-style-tag {
+  border-color: rgba(164, 48, 38, 0.38);
+  color: #6b1a14;
+}
+
+.battle-ability-briefing-item.is-hero {
+  border-left: 2px solid #c99a32;
+}
+
+.battle-ability-kind-tag.is-hero {
+  background: rgba(201, 154, 50, 0.22);
+  color: #6e4e0d;
+}
+
 .battle-briefing-units {
   --briefing-units-cols: 4;
   --briefing-units-gap: clamp(8px, 1.1vw, 14px);
@@ -7026,6 +7053,85 @@ body.is-resizing-drawer .atlas-toast {
   opacity: 0.78;
   font-size: 0.48rem;
   line-height: 1.05;
+}
+
+.palantir-hero-skill-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.palantir-hero-skill-btn {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(228, 186, 89, 0.52);
+  background: rgba(178, 128, 32, 0.26);
+  color: #fff6dc;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.palantir-hero-skill-btn:hover:not(:disabled) {
+  border-color: #f4d272;
+  background: rgba(202, 146, 38, 0.42);
+}
+
+.palantir-hero-skill-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.palantir-hero-skill-btn.is-context-ready {
+  border-color: #ffe896;
+  background: rgba(226, 174, 52, 0.55);
+  box-shadow: 0 0 10px rgba(255, 224, 120, 0.45);
+}
+
+.battle-palantir-hud.is-shadow-command .palantir-hero-skill-btn {
+  border-color: rgba(206, 78, 62, 0.52);
+  background: rgba(138, 32, 26, 0.34);
+}
+
+.battle-palantir-hud.is-shadow-command .palantir-hero-skill-btn:hover:not(:disabled) {
+  border-color: #e8725e;
+  background: rgba(168, 40, 32, 0.52);
+}
+
+.hero-skill-head {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-skill-hotkey {
+  color: #ffe388;
+  font-weight: 700;
+}
+
+.hero-skill-status {
+  flex-shrink: 0;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(18, 14, 10, 0.38);
+  font-size: 0.52rem;
+}
+
+.battle-compact-ability.is-hero.is-context-ready {
+  border-color: #ffe896;
+  background: rgba(226, 174, 52, 0.45);
+  color: #fffbe8;
+}
+
+.battle-hud-popover.is-hero {
+  border-color: rgba(242, 198, 86, 0.72);
 }
 
 .stance-name {

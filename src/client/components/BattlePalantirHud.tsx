@@ -1,7 +1,13 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
-import type { BattleAbilityId, BattlePowerId, BattleStance, Point } from "../data/types.ts";
+import type {
+  BattleAbilityId,
+  BattleHeroSkillId,
+  BattlePowerId,
+  BattleStance,
+  Point,
+} from "../data/types.ts";
 import {
   type BattleHudSnapshot,
   STANCE_MODIFIERS,
@@ -26,6 +32,7 @@ type HudHoverTarget =
   | { kind: "stance"; stance: BattleStance }
   | { kind: "ability"; id: BattleAbilityId }
   | { kind: "power"; id: BattlePowerId }
+  | { kind: "hero"; id: BattleHeroSkillId }
   | null;
 
 interface BattlePalantirHudProps {
@@ -44,6 +51,7 @@ interface BattlePalantirHudProps {
   onSetStance: (stance: BattleStance) => void;
   onActivateAbility: (id: BattleAbilityId) => void;
   onTriggerPower: (id: BattlePowerId) => void;
+  onActivateHeroSkill?: () => void;
   onToggleInspect: () => void;
   onToggleTapMove: () => void;
 }
@@ -70,6 +78,7 @@ export function BattlePalantirHud({
   onSetStance,
   onActivateAbility,
   onTriggerPower,
+  onActivateHeroSkill,
   onToggleInspect,
   onToggleTapMove,
 }: BattlePalantirHudProps) {
@@ -229,13 +238,31 @@ export function BattlePalantirHud({
   const hoveredStance =
     visibleHoverTarget?.kind === "stance" ? visibleHoverTarget.stance : null;
   const hoveredStanceSpec = hoveredStance ? STANCE_MODIFIERS[hoveredStance] : null;
+  const heroSkill = hud.activeHeroSkill;
+  const heroActionMeta = heroSkill
+    ? {
+        kind: "hero" as const,
+        id: heroSkill.id,
+        hotkey: "Q" as const,
+        label: `${heroSkill.heroName}: ${heroSkill.label}`,
+        popoverBadge: heroSkill.contextualReady
+          ? "USE NOW!"
+          : heroSkill.ready
+            ? "Ready"
+            : `CD ${Math.ceil(heroSkill.cooldownRemainingSec)}s`,
+        metaLine: `Hero Active Skill · ${heroSkill.cooldownSec}s CD`,
+        descLine: `${heroSkill.effectSummary} — ${heroSkill.description}`,
+      }
+    : null;
   const hoveredAction =
-    visibleHoverTarget && visibleHoverTarget.kind !== "stance"
-      ? hudActions.find(
-          (item) =>
-            item.kind === visibleHoverTarget.kind && item.id === visibleHoverTarget.id,
-        ) ?? null
-      : null;
+    visibleHoverTarget && visibleHoverTarget.kind === "hero"
+      ? heroActionMeta
+      : visibleHoverTarget && visibleHoverTarget.kind !== "stance"
+        ? hudActions.find(
+            (item) =>
+              item.kind === visibleHoverTarget.kind && item.id === visibleHoverTarget.id,
+          ) ?? null
+        : null;
   const isSingleColRoster = hud.playerCompanies.length <= 3;
 
   return (
@@ -317,6 +344,22 @@ export function BattlePalantirHud({
             >
               All (A)
             </button>
+            {heroSkill && (
+              <span
+                className="hud-compact-slot"
+                {...hoverHandlers({ kind: "hero", id: heroSkill.id })}
+              >
+                <button
+                  type="button"
+                  disabled={!isPlaying || !heroSkill.ready}
+                  className={`battle-compact-ability is-hero ${heroSkill.contextualReady ? "is-context-ready" : ""} ${!heroSkill.ready ? "is-cooldown" : ""}`}
+                  onClick={() => onActivateHeroSkill?.()}
+                  {...focusHandlers({ kind: "hero", id: heroSkill.id })}
+                >
+                  [Q] {heroSkill.label}
+                </button>
+              </span>
+            )}
             {hudActions.map((act) => (
               <span key={act.id} className="hud-compact-slot" {...hoverHandlers(act.target)}>
                 <button
@@ -470,6 +513,38 @@ export function BattlePalantirHud({
                     );
                   })}
                 </div>
+
+                {heroSkill && (
+                  <div
+                    className="palantir-hero-skill-slot"
+                    {...hoverHandlers({ kind: "hero", id: heroSkill.id })}
+                  >
+                    <button
+                      type="button"
+                      disabled={!isPlaying || !heroSkill.ready}
+                      className={`palantir-hero-skill-btn ${heroSkill.contextualReady ? "is-context-ready" : ""} ${!heroSkill.ready ? "is-cooldown" : ""}`}
+                      onClick={(e) => {
+                        if (e.detail === 0) setHoverTarget(null);
+                        onActivateHeroSkill?.();
+                      }}
+                      {...focusHandlers({ kind: "hero", id: heroSkill.id })}
+                    >
+                      <span className="hero-skill-head">
+                        <span className="hero-skill-hotkey">[Q]</span>{" "}
+                        <span className="hero-skill-name">
+                          {heroSkill.heroName}: {heroSkill.label}
+                        </span>
+                      </span>
+                      <span className="hero-skill-status">
+                        {heroSkill.contextualReady
+                          ? "USE NOW!"
+                          : heroSkill.ready
+                            ? "Ready"
+                            : `CD ${Math.ceil(heroSkill.cooldownRemainingSec)}s`}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -561,7 +636,23 @@ export function BattlePalantirHud({
               role="group"
               aria-label="Battlefield abilities"
             >
-              {hudActions.map((act) => (
+              {heroSkill && (
+              <span
+                className="hud-compact-slot"
+                {...hoverHandlers({ kind: "hero", id: heroSkill.id })}
+              >
+                <button
+                  type="button"
+                  disabled={!isPlaying || !heroSkill.ready}
+                  className={`battle-compact-ability is-hero ${heroSkill.contextualReady ? "is-context-ready" : ""} ${!heroSkill.ready ? "is-cooldown" : ""}`}
+                  onClick={() => onActivateHeroSkill?.()}
+                  {...focusHandlers({ kind: "hero", id: heroSkill.id })}
+                >
+                  [Q] {heroSkill.label}
+                </button>
+              </span>
+            )}
+            {hudActions.map((act) => (
                 <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
                   <button
                     type="button"

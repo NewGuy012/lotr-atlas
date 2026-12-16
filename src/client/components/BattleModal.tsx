@@ -31,6 +31,7 @@ import {
   STANCE_MODIFIERS,
   STANCE_ORDER,
   activateBattleAbility,
+  activateHeroSkill,
   canSideAttackObjective,
   castBattlePower,
   clearSelection,
@@ -106,6 +107,7 @@ interface BriefingRosterSummary {
   startingCount: number;
   startingComposition: string;
   phase2Summary: string | null;
+  phase3Summary: string | null;
 }
 
 function summarizeArchetypes(spawns: BattleCompanySpawn[]): string {
@@ -124,12 +126,14 @@ export function buildBriefingRoster(
 ): BriefingRosterSummary {
   const starting = scenario.startingCompanies.filter((s) => s.side === side);
   const phase2 = scenario.phase2Companies.filter((s) => s.side === side);
+  const phase3 = (scenario.phase3Companies ?? []).filter((s) => s.side === side);
   const seen = new Set<string>();
   const allCards: BattleUnitCardData[] = [];
 
   for (const [spawns, wave] of [
     [starting, undefined],
     [phase2, "Phase II"],
+    [phase3, "Phase III"],
   ] as const) {
     for (const spawn of spawns) {
       const key = `${spawn.unitProfileId}:${Boolean(spawn.isHero)}`;
@@ -143,12 +147,17 @@ export function buildBriefingRoster(
     phase2.length > 0
       ? phase2.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
       : null;
+  const phase3Summary =
+    phase3.length > 0
+      ? phase3.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
+      : null;
 
   return {
     cards: allCards.slice(0, 4),
     startingCount: starting.length,
     startingComposition: summarizeArchetypes(starting),
     phase2Summary,
+    phase3Summary,
   };
 }
 
@@ -512,6 +521,14 @@ export function BattleModal({
     [syncHudAndDraw],
   );
 
+  const handleActivateHeroSkill = useCallback(() => {
+    const state = simRef.current;
+    if (state && activateHeroSkill(state, scenario)) {
+      clearAimingMode();
+      syncHudAndDraw();
+    }
+  }, [clearAimingMode, scenario, syncHudAndDraw]);
+
   // Modal keyboard controls (captured so atlas shortcuts behind the modal stay quiet)
   useEffect(() => {
     if (!open || typeof window === "undefined") return;
@@ -551,6 +568,9 @@ export function BattleModal({
         case "4":
           handleTriggerPower("arrow-volley");
           break;
+        case "q":
+          handleActivateHeroSkill();
+          break;
         case "z":
           handleSetStance("aggressive");
           break;
@@ -575,7 +595,7 @@ export function BattleModal({
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, scenario, syncHudAndDraw, handleTriggerPower, handleSetStance]);
+  }, [open, scenario, syncHudAndDraw, handleTriggerPower, handleSetStance, handleActivateHeroSkill]);
 
   const toWorldPoint = (clientX: number, clientY: number): Point | null =>
     clientToBattleWorldPoint(canvasRef.current, clientX, clientY);
@@ -1131,6 +1151,12 @@ export function BattleModal({
                         {activeBriefing.phase2Summary}
                       </span>
                     )}
+                    {activeBriefing.phase3Summary && scenario.phase3TriggerSec !== undefined && (
+                      <span>
+                        <strong>Phase III (~{scenario.phase3TriggerSec}s):</strong>{" "}
+                        {activeBriefing.phase3Summary}
+                      </span>
+                    )}
                   </div>
 
                   <div
@@ -1138,6 +1164,9 @@ export function BattleModal({
                     aria-label="Battlefield signature mechanic"
                   >
                     <span className="battle-twist-tag">Battle Twist</span>
+                    {scenario.battleStyleTag && (
+                      <span className="battle-style-tag">{scenario.battleStyleTag}</span>
+                    )}
                     <span>
                       {commandSide === "shadow" ? scenario.shadowTwistSummary : scenario.twistSummary}
                     </span>
@@ -1178,11 +1207,24 @@ export function BattleModal({
                           Abilities
                         </h4>
                         <span className="battle-briefing-section-hint">
-                          1–2 Global · 3–4 Aimed
+                          Q Hero · 1–2 Global · 3–4 Aimed
                         </span>
                       </div>
 
                       <div className="battle-ability-briefing" aria-label="Battlefield abilities">
+                        {hud.activeHeroSkill && (
+                          <div className="battle-ability-briefing-item is-hero">
+                            <div className="battle-ability-briefing-head">
+                              <strong>
+                                [Q] {hud.activeHeroSkill.heroName}: {hud.activeHeroSkill.label}
+                              </strong>
+                              <span className="battle-ability-kind-tag is-hero">
+                                Hero · {hud.activeHeroSkill.cooldownSec}s
+                              </span>
+                            </div>
+                            <span>{hud.activeHeroSkill.effectSummary}</span>
+                          </div>
+                        )}
                         {[
                           ...hud.abilities.map((a) => ({ ...a, isPower: false })),
                           ...hud.powers.map((p) => ({ ...p, isPower: true })),
@@ -1332,6 +1374,7 @@ export function BattleModal({
           onSetStance={handleSetStance}
           onActivateAbility={handleAbility}
           onTriggerPower={handleTriggerPower}
+          onActivateHeroSkill={handleActivateHeroSkill}
           onToggleInspect={() => setInspectedOpen((v) => !v)}
           onToggleTapMove={() => setTapMoveMode((v) => !v)}
         />
