@@ -3,7 +3,10 @@ import type { Point } from "../data/types.ts";
 import {
   type CameraState,
   type FocusInsets,
+  MAX_SCALE,
+  MIN_SCALE,
   type Viewport,
+  clamp,
   clampCamera,
   easeOutCubic,
   focusMapPoint,
@@ -44,7 +47,7 @@ export function useMapCamera(
   );
 
   const cameraRef = useRef(camera);
-  const committedScaleRef = useRef(camera.scale);
+  const committedCameraRef = useRef(camera);
   const viewportRef = useRef(viewport);
   viewportRef.current = viewport;
   const optionsRef = useRef(options);
@@ -98,29 +101,34 @@ export function useMapCamera(
     };
   }, []);
 
+  const syncCameraGroup = useCallback((next: CameraState) => {
+    const group = cameraGroupRef.current;
+    if (group) {
+      group.setAttribute(
+        "transform",
+        `translate(${next.x.toFixed(2)} ${next.y.toFixed(2)}) scale(${next.scale})`,
+      );
+    }
+  }, []);
+
   const applyCameraTransform = useCallback(
     (next: CameraState) => {
       cameraRef.current = next;
-      const group = cameraGroupRef.current;
-      if (group) {
-        group.setAttribute(
-          "transform",
-          `translate(${next.x.toFixed(2)} ${next.y.toFixed(2)}) scale(${next.scale})`,
-        );
-      }
+      syncCameraGroup(next);
       notifyCameraListeners(next);
     },
-    [notifyCameraListeners],
+    [notifyCameraListeners, syncCameraGroup],
   );
 
   const setCommittedCamera = useCallback(
     (next: CameraState) => {
       cameraRef.current = next;
-      committedScaleRef.current = next.scale;
+      committedCameraRef.current = next;
+      syncCameraGroup(next);
       setCamera(next);
       notifyCameraListeners(next);
     },
-    [notifyCameraListeners],
+    [notifyCameraListeners, syncCameraGroup],
   );
 
   const flushPendingPan = useCallback(() => {
@@ -174,7 +182,7 @@ export function useMapCamera(
     applyCameraTransform(next);
   }, [applyCameraTransform]);
 
-  const cancelAnimation = useCallback(() => {
+  const clearPendingFrames = useCallback(() => {
     if (animFrameRef.current !== null) {
       cancelAnimationFrame(animFrameRef.current);
       animFrameRef.current = null;
@@ -198,13 +206,32 @@ export function useMapCamera(
     setInteractingAttr(false);
   }, [clearWheelSettleTimer, setInteractingAttr]);
 
+  const commitIfDirty = useCallback(() => {
+    const cur = cameraRef.current;
+    const prev = committedCameraRef.current;
+    if (cur.x !== prev.x || cur.y !== prev.y || cur.scale !== prev.scale) {
+      setCommittedCamera(cur);
+    }
+  }, [setCommittedCamera]);
+
+  const cancelAnimation = useCallback(() => {
+    const hadUncommitted =
+      animFrameRef.current !== null || wheelSettleTimerRef.current !== null;
+    clearPendingFrames();
+    if (hadUncommitted) commitIfDirty();
+  }, [clearPendingFrames, commitIfDirty]);
+
   const releasePointerById = useCallback(
     (pointerId: number, requireTracked = false) => {
       if (requireTracked && !pointersRef.current.has(pointerId)) return;
-      const hadTwoPointers = pointersRef.current.size >= 2;
+      const hadMultiTouch = pointersRef.current.size >= 2;
       pointersRef.current.delete(pointerId);
 
-      if (hadTwoPointers && pointersRef.current.size === 1) {
+      if (hadMultiTouch && pointersRef.current.size === 2) {
+        flushPendingPinch();
+        pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
+      } else if (hadMultiTouch && pointersRef.current.size === 1) {
         flushPendingPinch();
         pinchDistanceRef.current = null;
         pinchPrevMidRef.current = null;
@@ -219,6 +246,13 @@ export function useMapCamera(
           camY: cameraRef.current.y,
           moved: true,
         };
+        setInteractingAttr(true);
+        optionsRef.current?.onUserPan?.();
+        try {
+          containerRef.current?.setPointerCapture(remId);
+        } catch {
+          // Ignore synthetic pointer events without active capture support.
+        }
       } else if (dragRef.current?.pointerId === pointerId) {
         const hadMoved = dragRef.current.moved;
         dragRef.current = null;
@@ -229,14 +263,6 @@ export function useMapCamera(
             setInteractingAttr(false);
             setCommittedCamera(cameraRef.current);
           }
-        }
-      } else if (hadTwoPointers && pointersRef.current.size === 0) {
-        flushPendingPinch();
-        pinchDistanceRef.current = null;
-        pinchPrevMidRef.current = null;
-        if (wheelSettleTimerRef.current === null) {
-          setInteractingAttr(false);
-          setCommittedCamera(cameraRef.current);
         }
       }
 
@@ -254,7 +280,14 @@ export function useMapCamera(
         }, 0);
       }
     },
-    [flushPendingPan, flushPendingPinch, flushPendingWheel, setCommittedCamera, setInteractingAttr],
+    [
+      containerRef,
+      flushPendingPan,
+      flushPendingPinch,
+      flushPendingWheel,
+      setCommittedCamera,
+      setInteractingAttr,
+    ],
   );
 
   useEffect(() => {
@@ -286,7 +319,7 @@ export function useMapCamera(
       pinchDistanceRef.current = null;
       pinchPrevMidRef.current = null;
       suppressClickRef.current = false;
-      cancelAnimation();
+      clearPendingFrames();
       if (hadActive) setCommittedCamera(cameraRef.current);
     };
 
@@ -301,11 +334,11 @@ export function useMapCamera(
       if (suppressClickTimerRef.current !== null) {
         window.clearTimeout(suppressClickTimerRef.current);
       }
-      clearWheelSettleTimer();
+      clearPendingFrames();
     };
   }, [
-    cancelAnimation,
-    clearWheelSettleTimer,
+    clearPendingFrames,
+    containerRef,
     flushPendingPan,
     flushPendingPinch,
     flushPendingWheel,
@@ -347,17 +380,13 @@ export function useMapCamera(
       if (box) updateSize(box.width, box.height);
     });
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      cancelAnimation();
-    };
-  }, [containerRef, cancelAnimation, setCommittedCamera]);
+    return () => observer.disconnect();
+  }, [containerRef, setCommittedCamera]);
 
   const animateTo = useCallback(
     (target: CameraState, durationMs = 520) => {
-      cancelAnimation();
+      clearPendingFrames();
       if (reducedMotionRef.current || durationMs <= 0) {
-        applyCameraTransform(target);
         setCommittedCamera(target);
         return;
       }
@@ -380,14 +409,13 @@ export function useMapCamera(
         } else {
           animFrameRef.current = null;
           setInteractingAttr(false);
-          applyCameraTransform(target);
           setCommittedCamera(target);
         }
       };
 
       animFrameRef.current = requestAnimationFrame(step);
     },
-    [applyCameraTransform, cancelAnimation, setCommittedCamera, setInteractingAttr],
+    [applyCameraTransform, clearPendingFrames, setCommittedCamera, setInteractingAttr],
   );
 
   const flyToPoint = useCallback(
@@ -401,7 +429,7 @@ export function useMapCamera(
 
   const followPoint = useCallback(
     (point: Point, insets: FocusInsets = {}, smoothing = 0.16, targetScale?: number) => {
-      cancelAnimation();
+      clearPendingFrames();
       const vp = getLiveViewport();
       const prev = cameraRef.current;
       const desiredScale = targetScale ?? prev.scale;
@@ -424,7 +452,7 @@ export function useMapCamera(
       );
       setCommittedCamera(next);
     },
-    [cancelAnimation, getLiveViewport, setCommittedCamera],
+    [clearPendingFrames, getLiveViewport, setCommittedCamera],
   );
 
   const resetView = useCallback(() => {
@@ -434,24 +462,23 @@ export function useMapCamera(
 
   const zoomBy = useCallback(
     (factor: number, center?: Point) => {
-      cancelAnimation();
+      clearPendingFrames();
       optionsRef.current?.onUserZoom?.();
       const vp = getLiveViewport();
       const anchor = center ?? { x: vp.width / 2, y: vp.height / 2 };
       setCommittedCamera(zoomAtPoint(cameraRef.current, factor, anchor, vp));
     },
-    [cancelAnimation, getLiveViewport, setCommittedCamera],
+    [clearPendingFrames, getLiveViewport, setCommittedCamera],
   );
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent<SVGSVGElement>) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (pendingWheelRef.current) flushPendingWheel();
-      const wheelScaleDirty =
-        wheelSettleTimerRef.current !== null &&
-        Math.abs(cameraRef.current.scale - committedScaleRef.current) > 1e-4;
-      cancelAnimation();
-      if (wheelScaleDirty) setCommittedCamera(cameraRef.current);
+      const hadUncommitted =
+        animFrameRef.current !== null || wheelSettleTimerRef.current !== null;
+      clearPendingFrames();
+      if (hadUncommitted) commitIfDirty();
       if (e.pointerType === "mouse") {
         pointersRef.current.clear();
       }
@@ -480,9 +507,13 @@ export function useMapCamera(
           x: (pts[0]!.x + pts[1]!.x) / 2 - rect.left,
           y: (pts[0]!.y + pts[1]!.y) / 2 - rect.top,
         };
+      } else if (pointersRef.current.size > 2) {
+        flushPendingPinch();
+        pinchDistanceRef.current = null;
+        pinchPrevMidRef.current = null;
       }
     },
-    [cancelAnimation, flushPendingPan, flushPendingWheel, setCommittedCamera],
+    [clearPendingFrames, commitIfDirty, flushPendingPan, flushPendingPinch, flushPendingWheel],
   );
 
   const onPointerMove = useCallback(
@@ -570,11 +601,11 @@ export function useMapCamera(
       const rect = el.getBoundingClientRect();
       const deltaScale =
         e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(240, rect.height) : 1;
-      const factor = Math.exp(-e.deltaY * deltaScale * 0.0018);
+      const factor = Math.exp(clamp(-e.deltaY * deltaScale * 0.0018, -4, 4));
       const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
       const existing = pendingWheelRef.current;
       pendingWheelRef.current = {
-        factor: existing ? existing.factor * factor : factor,
+        factor: clamp((existing ? existing.factor : 1) * factor, MIN_SCALE / MAX_SCALE, MAX_SCALE / MIN_SCALE),
         point,
       };
       if (wheelFrameRef.current === null) {

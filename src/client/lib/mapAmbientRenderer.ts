@@ -89,6 +89,37 @@ const EGG_SPARK_SPECS: ReadonlyArray<{
   { x: ARGONATH_COORDS.x, y: ARGONATH_COORDS.y - 4, yOffsetPs: 0, r: 3.2, scaleWithPin: false, color: "#eef6ff", dur: 14.2, delay: -7.1, star: true },
 ];
 
+const EGG_GLOW_SPECS: ReadonlyArray<{
+  eggKey?: EasterEggId;
+  alwaysOn?: boolean;
+  onlyLens?: MapLens;
+  boostLens?: MapLens;
+  boostFactor?: number;
+  x: number;
+  y: number;
+  dxPs?: number;
+  dyPs?: number;
+  dur: number;
+  rBase: number;
+  rMin: number;
+  rAmp: number;
+  aBase: number;
+  aAmp: number;
+  colors: readonly [string, string, string];
+  ringColors?: readonly [string, string, string];
+}> = [
+  { eggKey: "secondBreakfast", alwaysOn: true, x: EASTER_EGG_COORDS.weathertopCampfire.x, y: EASTER_EGG_COORDS.weathertopCampfire.y, dur: 2.3, rBase: 6.5, rMin: 0.9, rAmp: 0.22, aBase: 0.18, aAmp: 0.22, colors: ["rgba(255, 196, 92, 0.9)", "rgba(255, 140, 48, 0.5)", "rgba(255, 120, 32, 0)"] },
+  { eggKey: "morgul", x: EASTER_EGG_COORDS.morgulBeam.x, y: EASTER_EGG_COORDS.morgulBeam.y, dur: 4.5, rBase: 8, rMin: 0.94, rAmp: 0.13, aBase: 0.35, aAmp: 0.35, colors: ["rgba(122, 255, 176, 0.65)", "rgba(61, 212, 130, 0.25)", "rgba(31, 168, 92, 0)"] },
+  { eggKey: "numenor", boostLens: "moon", boostFactor: 1.85, x: EASTER_EGG_COORDS.sunkenNumenor.x, y: EASTER_EGG_COORDS.sunkenNumenor.y, dur: 7.2, rBase: 9, rMin: 0.9, rAmp: 0.16, aBase: 0.14, aAmp: 0.18, colors: ["rgba(224, 246, 255, 0.85)", "rgba(130, 206, 238, 0.32)", "rgba(96, 172, 214, 0)"] },
+  { eggKey: "romennaBay", boostLens: "moon", boostFactor: 1.65, x: EASTER_EGG_COORDS.romennaBay.x, y: EASTER_EGG_COORDS.romennaBay.y, dyPs: -2.4, dur: 4.9, rBase: 6.5, rMin: 0.9, rAmp: 0.15, aBase: 0.16, aAmp: 0.18, colors: ["rgba(255, 230, 153, 0.85)", "rgba(226, 178, 84, 0.3)", "rgba(180, 134, 48, 0)"] },
+  { eggKey: "prancingPony", x: EASTER_EGG_COORDS.prancingPony.x, y: EASTER_EGG_COORDS.prancingPony.y, dur: 3.6, rBase: 6, rMin: 0.92, rAmp: 0.14, aBase: 0.16, aAmp: 0.16, colors: ["rgba(255, 214, 128, 0.8)", "rgba(236, 152, 56, 0.3)", "rgba(200, 112, 32, 0)"] },
+  { eggKey: "stoneTrolls", onlyLens: "moon", x: EASTER_EGG_COORDS.stoneTrolls.x, y: EASTER_EGG_COORDS.stoneTrolls.y, dxPs: 0.6, dyPs: 4.2, dur: 2.1, rBase: 6.5, rMin: 0.9, rAmp: 0.18, aBase: 0.28, aAmp: 0.24, colors: ["rgba(255, 198, 96, 0.9)", "rgba(255, 134, 42, 0.4)", "rgba(220, 88, 22, 0)"] },
+  { eggKey: "blueWizards", boostLens: "moon", boostFactor: 1.55, x: EASTER_EGG_COORDS.blueWizards.x, y: EASTER_EGG_COORDS.blueWizards.y, dyPs: -4, dur: 5.4, rBase: 7, rMin: 0.9, rAmp: 0.14, aBase: 0.15, aAmp: 0.18, colors: ["rgba(153, 216, 255, 0.85)", "rgba(93, 168, 235, 0.34)", "rgba(54, 108, 178, 0)"] },
+  { eggKey: "carnDumCrown", boostLens: "ring", boostFactor: 1.5, x: EASTER_EGG_COORDS.carnDumCrown.x, y: EASTER_EGG_COORDS.carnDumCrown.y, dur: 4.8, rBase: 7, rMin: 0.9, rAmp: 0.15, aBase: 0.14, aAmp: 0.18, colors: ["rgba(182, 224, 255, 0.8)", "rgba(116, 170, 220, 0.3)", "rgba(70, 115, 165, 0)"], ringColors: ["rgba(255, 114, 72, 0.85)", "rgba(198, 46, 30, 0.35)", "rgba(140, 20, 12, 0)"] },
+  { eggKey: "tolMorwen", boostLens: "moon", boostFactor: 1.65, x: EASTER_EGG_COORDS.tolMorwen.x, y: EASTER_EGG_COORDS.tolMorwen.y, dur: 6.2, rBase: 7.5, rMin: 0.92, rAmp: 0.14, aBase: 0.12, aAmp: 0.15, colors: ["rgba(220, 242, 255, 0.8)", "rgba(130, 186, 218, 0.28)", "rgba(90, 146, 184, 0)"] },
+  { eggKey: "nurnenFields", x: EASTER_EGG_COORDS.nurnenFields.x, y: EASTER_EGG_COORDS.nurnenFields.y, dur: 5.8, rBase: 6.5, rMin: 0.9, rAmp: 0.12, aBase: 0.12, aAmp: 0.14, colors: ["rgba(218, 240, 138, 0.78)", "rgba(134, 178, 86, 0.26)", "rgba(96, 136, 56, 0)"] },
+];
+
 const RUNE_RING_SPECS: ReadonlyArray<{
   id: RiddlePuzzleId;
   x: number;
@@ -386,11 +417,11 @@ function drawDriftsAndEmber(
         } else if (drift.kind === "barrow-fog") {
           fill = "#cdd6cc";
           dur = 18;
-          del = -5.4;
+          del = -5.4 - drift.phase * 4.5;
         } else {
           fill = "#e8f1f8";
           dur = 21;
-          del = -2.8;
+          del = -2.8 - drift.phase * 4.5;
         }
         const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
         dx = -12 + 26 * w;
@@ -413,7 +444,7 @@ function drawDriftsAndEmber(
         } else {
           fill = "#f0cf84";
           dur = 22;
-          del = -6.2;
+          del = -6.2 - drift.phase * 4.5;
         }
         const w = reducedMotion ? 0.5 : wave01(nowSec, dur, del);
         dx = -8 + 18 * w;
@@ -637,20 +668,6 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  if (inView(EASTER_EGG_COORDS.weathertopCampfire.x, EASTER_EGG_COORDS.weathertopCampfire.y)) {
-    const gw = wave01(nowSec, 2.3);
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.weathertopCampfire.x,
-      EASTER_EGG_COORDS.weathertopCampfire.y,
-      6.5 * ps * (0.9 + 0.22 * gw),
-      0.18 + 0.22 * gw,
-      "rgba(255, 196, 92, 0.9)",
-      "rgba(255, 140, 48, 0.5)",
-      "rgba(255, 120, 32, 0)",
-    );
-  }
-
   if (!scene.activeEggs.potatoes && inView(EASTER_EGG_COORDS.ithilienStew.x, EASTER_EGG_COORDS.ithilienStew.y)) {
     const sx = EASTER_EGG_COORDS.ithilienStew.x;
     const sy = EASTER_EGG_COORDS.ithilienStew.y;
@@ -719,86 +736,6 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  if (!scene.activeEggs.morgul && inView(EASTER_EGG_COORDS.morgulBeam.x, EASTER_EGG_COORDS.morgulBeam.y)) {
-    const w = wave01(nowSec, 4.5);
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.morgulBeam.x,
-      EASTER_EGG_COORDS.morgulBeam.y,
-      8 * ps * (0.94 + 0.13 * w),
-      0.35 + 0.35 * w,
-      "rgba(122, 255, 176, 0.65)",
-      "rgba(61, 212, 130, 0.25)",
-      "rgba(31, 168, 92, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.numenor && inView(EASTER_EGG_COORDS.sunkenNumenor.x, EASTER_EGG_COORDS.sunkenNumenor.y)) {
-    const nx = EASTER_EGG_COORDS.sunkenNumenor.x;
-    const ny = EASTER_EGG_COORDS.sunkenNumenor.y;
-    const w = wave01(nowSec, 7.2);
-    const moonBoost = scene.lens === "moon" ? 1.85 : 1;
-    drawEmberGlow(
-      ctx,
-      nx,
-      ny,
-      9 * ps * (0.9 + 0.16 * w),
-      (0.14 + 0.18 * w) * moonBoost,
-      "rgba(224, 246, 255, 0.85)",
-      "rgba(130, 206, 238, 0.32)",
-      "rgba(96, 172, 214, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.romennaBay && inView(EASTER_EGG_COORDS.romennaBay.x, EASTER_EGG_COORDS.romennaBay.y)) {
-    const rx = EASTER_EGG_COORDS.romennaBay.x;
-    const ry = EASTER_EGG_COORDS.romennaBay.y;
-    const w = wave01(nowSec, 4.9);
-    const moonBoost = scene.lens === "moon" ? 1.65 : 1;
-    drawEmberGlow(
-      ctx,
-      rx,
-      ry - 2.4 * ps,
-      6.5 * ps * (0.9 + 0.15 * w),
-      (0.16 + 0.18 * w) * moonBoost,
-      "rgba(255, 230, 153, 0.85)",
-      "rgba(226, 178, 84, 0.3)",
-      "rgba(180, 134, 48, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.prancingPony && inView(EASTER_EGG_COORDS.prancingPony.x, EASTER_EGG_COORDS.prancingPony.y)) {
-    const w = wave01(nowSec, 3.6);
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.prancingPony.x,
-      EASTER_EGG_COORDS.prancingPony.y,
-      6 * ps * (0.92 + 0.14 * w),
-      0.16 + 0.16 * w,
-      "rgba(255, 214, 128, 0.8)",
-      "rgba(236, 152, 56, 0.3)",
-      "rgba(200, 112, 32, 0)",
-    );
-  }
-
-  if (
-    scene.lens === "moon" &&
-    !scene.activeEggs.stoneTrolls &&
-    inView(EASTER_EGG_COORDS.stoneTrolls.x, EASTER_EGG_COORDS.stoneTrolls.y)
-  ) {
-    const w = wave01(nowSec, 2.1);
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.stoneTrolls.x + 0.6 * ps,
-      EASTER_EGG_COORDS.stoneTrolls.y + 4.2 * ps,
-      6.5 * ps * (0.9 + 0.18 * w),
-      0.28 + 0.24 * w,
-      "rgba(255, 198, 96, 0.9)",
-      "rgba(255, 134, 42, 0.4)",
-      "rgba(220, 88, 22, 0)",
-    );
-  }
-
   if (!scene.activeEggs.mirkwoodFeast && inView(EASTER_EGG_COORDS.mirkwoodFeast.x, EASTER_EGG_COORDS.mirkwoodFeast.y)) {
     const fx = EASTER_EGG_COORDS.mirkwoodFeast.x;
     const fy = EASTER_EGG_COORDS.mirkwoodFeast.y;
@@ -814,62 +751,24 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  if (!scene.activeEggs.blueWizards && inView(EASTER_EGG_COORDS.blueWizards.x, EASTER_EGG_COORDS.blueWizards.y)) {
-    const w = wave01(nowSec, 5.4);
-    const moonBoost = scene.lens === "moon" ? 1.55 : 1;
+  for (const g of EGG_GLOW_SPECS) {
+    if (g.onlyLens && scene.lens !== g.onlyLens) continue;
+    if (!g.alwaysOn && g.eggKey && scene.activeEggs[g.eggKey]) continue;
+    const gx = g.x + (g.dxPs ?? 0) * ps;
+    const gy = g.y + (g.dyPs ?? 0) * ps;
+    if (!inView(gx, gy)) continue;
+    const w = wave01(nowSec, g.dur);
+    const boost = g.boostLens && scene.lens === g.boostLens ? (g.boostFactor ?? 1) : 1;
+    const colors = scene.lens === "ring" && g.ringColors ? g.ringColors : g.colors;
     drawEmberGlow(
       ctx,
-      EASTER_EGG_COORDS.blueWizards.x,
-      EASTER_EGG_COORDS.blueWizards.y - 4 * ps,
-      7 * ps * (0.9 + 0.14 * w),
-      (0.15 + 0.18 * w) * moonBoost,
-      "rgba(153, 216, 255, 0.85)",
-      "rgba(93, 168, 235, 0.34)",
-      "rgba(54, 108, 178, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.carnDumCrown && inView(EASTER_EGG_COORDS.carnDumCrown.x, EASTER_EGG_COORDS.carnDumCrown.y)) {
-    const w = wave01(nowSec, 4.8);
-    const isRing = scene.lens === "ring";
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.carnDumCrown.x,
-      EASTER_EGG_COORDS.carnDumCrown.y,
-      7 * ps * (0.9 + 0.15 * w),
-      (0.14 + 0.18 * w) * (isRing ? 1.5 : 1),
-      isRing ? "rgba(255, 114, 72, 0.85)" : "rgba(182, 224, 255, 0.8)",
-      isRing ? "rgba(198, 46, 30, 0.35)" : "rgba(116, 170, 220, 0.3)",
-      isRing ? "rgba(140, 20, 12, 0)" : "rgba(70, 115, 165, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.tolMorwen && inView(EASTER_EGG_COORDS.tolMorwen.x, EASTER_EGG_COORDS.tolMorwen.y)) {
-    const w = wave01(nowSec, 6.2);
-    const moonBoost = scene.lens === "moon" ? 1.65 : 1;
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.tolMorwen.x,
-      EASTER_EGG_COORDS.tolMorwen.y,
-      7.5 * ps * (0.92 + 0.14 * w),
-      (0.12 + 0.15 * w) * moonBoost,
-      "rgba(220, 242, 255, 0.8)",
-      "rgba(130, 186, 218, 0.28)",
-      "rgba(90, 146, 184, 0)",
-    );
-  }
-
-  if (!scene.activeEggs.nurnenFields && inView(EASTER_EGG_COORDS.nurnenFields.x, EASTER_EGG_COORDS.nurnenFields.y)) {
-    const w = wave01(nowSec, 5.8);
-    drawEmberGlow(
-      ctx,
-      EASTER_EGG_COORDS.nurnenFields.x,
-      EASTER_EGG_COORDS.nurnenFields.y,
-      6.5 * ps * (0.9 + 0.12 * w),
-      0.12 + 0.14 * w,
-      "rgba(218, 240, 138, 0.78)",
-      "rgba(134, 178, 86, 0.26)",
-      "rgba(96, 136, 56, 0)",
+      gx,
+      gy,
+      g.rBase * ps * (g.rMin + g.rAmp * w),
+      (g.aBase + g.aAmp * w) * boost,
+      colors[0],
+      colors[1],
+      colors[2],
     );
   }
 

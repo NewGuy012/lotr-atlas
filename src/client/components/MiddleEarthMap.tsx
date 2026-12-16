@@ -775,7 +775,8 @@ export function MiddleEarthMap({
   const isRing = lens === "ring";
   const isPhial = lens === "phial";
   const isWards = lens === "wards";
-  const trackCursor = isRing || isPhial || showSeatOfSeeing || dividersActive || eagleCustomMode;
+  const trackCursor =
+    isRing || isPhial || showSeatOfSeeing || (dividersActive && dividerWaypoints.length > 0);
 
   const labelLayout = useMemo(() => {
     const timelinePartyInputs = timelineSnapshot
@@ -852,7 +853,14 @@ export function MiddleEarthMap({
       const svg = svgRef.current;
       if (!svg) return null;
       const rect = svg.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return null;
+      if (
+        rect.width <= 0 ||
+        rect.height <= 0 ||
+        !Number.isFinite(cam.scale) ||
+        cam.scale <= 0
+      ) {
+        return null;
+      }
       return {
         x: (clientX - rect.left - cam.x) / cam.scale,
         y: (clientY - rect.top - cam.y) / cam.scale,
@@ -956,6 +964,8 @@ export function MiddleEarthMap({
 
   const eyeTarget = cursorMapPt ?? DEFAULT_RING_TARGET;
   const phialTarget = cursorMapPt ?? PHIAL_DEFAULT_TARGET;
+  const activePhialTarget = isPhial ? phialTarget : null;
+  const activeRingThreatTarget = isRing && isWraithClose ? eyeTarget : null;
   const glyphAlpha = isRing ? 0.48 : 1;
   const renderCam = liveCameraRef?.current ?? camera;
 
@@ -1130,8 +1140,8 @@ export function MiddleEarthMap({
         });
       }
     }
-    if (isPhial) {
-      for (const shrine of getIlluminatedShrines(phialTarget, PHIAL_LANTERN_RADIUS)) {
+    if (activePhialTarget) {
+      for (const shrine of getIlluminatedShrines(activePhialTarget, PHIAL_LANTERN_RADIUS)) {
         pulses.push({
           x: shrine.coords.x,
           y: shrine.coords.y,
@@ -1142,10 +1152,10 @@ export function MiddleEarthMap({
         });
       }
     }
-    if (isRing && isWraithClose) {
+    if (activeRingThreatTarget) {
       pulses.push({
-        x: eyeTarget.x,
-        y: eyeTarget.y,
+        x: activeRingThreatTarget.x,
+        y: activeRingThreatTarget.y,
         r: 22,
         color: "#ff5c38",
         strokeWidth: 1.5,
@@ -1219,11 +1229,9 @@ export function MiddleEarthMap({
     isWards,
     isMoon,
     selectedRingId,
-    isPhial,
-    phialTarget,
+    activePhialTarget,
     isRing,
-    isWraithClose,
-    eyeTarget,
+    activeRingThreatTarget,
     searchReactionPulse,
   ]);
 
@@ -1313,11 +1321,6 @@ export function MiddleEarthMap({
             <stop offset="55%" stopColor="#f3bd51" stopOpacity="0.24" />
             <stop offset="100%" stopColor="#f3bd51" stopOpacity="0" />
           </radialGradient>
-
-          <linearGradient id="gaze-beam" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#ff5f1f" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#ff5f1f" stopOpacity="0.02" />
-          </linearGradient>
 
           <clipPath id="landmass-clip">
             <path d={MAIN_LANDMASS_PATH} />
@@ -2176,7 +2179,7 @@ export function MiddleEarthMap({
 
           <MapWondersLayer
             pinScale={pinScale}
-            cursorMapPt={cursorMapPt}
+            cursorMapPt={dividersActive ? cursorMapPt : null}
             showSeatOfSeeing={showSeatOfSeeing}
             seatState={seatEval}
             oathbreakersStage={oathbreakersStage}

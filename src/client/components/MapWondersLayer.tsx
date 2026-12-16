@@ -96,31 +96,71 @@ export function MapWondersLayer({
   });
 
   useEffect(() => {
-    if (!activeEagleFlight) return;
+    if (!showEagles || !activeEagleFlight) return;
     const { nonce, blocked } = activeEagleFlight;
     const maxProgress = blocked ? 0.56 : 1;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const mq =
+      typeof window !== "undefined"
+        ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
+        : undefined;
+    if (mq?.matches) {
       setEagleAnim({ nonce, progress: maxProgress });
       return;
     }
+
     const durationMs = blocked ? 1850 : 2800;
-    const start = performance.now();
+    let activeElapsedMs = 0;
+    let lastNow = performance.now();
     let frameId = 0;
 
+    const stopLoop = () => {
+      if (frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+    };
+
     const tick = (now: number) => {
-      const ratio = Math.min(1, Math.max(0, (now - start) / durationMs));
+      frameId = 0;
+      if (typeof document !== "undefined" && document.hidden) return;
+      activeElapsedMs += Math.max(0, Math.min(100, now - lastNow));
+      lastNow = now;
+      const ratio = Math.min(1, activeElapsedMs / durationMs);
       setEagleAnim({ nonce, progress: ratio * maxProgress });
       if (ratio < 1) {
         frameId = requestAnimationFrame(tick);
       }
     };
 
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [activeEagleFlight]);
+    const syncLoop = () => {
+      if (mq?.matches) {
+        stopLoop();
+        setEagleAnim({ nonce, progress: maxProgress });
+        return;
+      }
+      if (typeof document !== "undefined" && document.hidden) {
+        stopLoop();
+        return;
+      }
+      if (frameId === 0 && activeElapsedMs < durationMs) {
+        lastNow = performance.now();
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    syncLoop();
+    mq?.addEventListener?.("change", syncLoop);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", syncLoop);
+    }
+    return () => {
+      stopLoop();
+      mq?.removeEventListener?.("change", syncLoop);
+      if (typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", syncLoop);
+      }
+    };
+  }, [showEagles, activeEagleFlight]);
 
   const eagleProgress =
     activeEagleFlight && eagleAnim.nonce === activeEagleFlight.nonce ? eagleAnim.progress : 0;
@@ -197,8 +237,7 @@ export function MapWondersLayer({
             pointerEvents="none"
           />
 
-          {OATHBREAKERS_STATIONS.map((station, idx) => {
-            const reached = idx < oathbreakersStage;
+          {OATHBREAKERS_STATIONS.slice(0, oathbreakersStage).map((station) => {
             const lbl = oathLabels?.get(station.id);
             return (
               <g
@@ -210,20 +249,16 @@ export function MapWondersLayer({
                 )}
               >
                 <circle r="10" fill="transparent" />
-                {reached && (
-                  <>
-                    <circle r="6.5" fill="#173b36" stroke="#85ffe3" strokeWidth="1.4" />
-                    {lbl && (
-                      <text
-                        x={lbl.x}
-                        y={lbl.y}
-                        textAnchor={lbl.anchor}
-                        className="oath-station-label"
-                      >
-                        {station.name}
-                      </text>
-                    )}
-                  </>
+                <circle r="6.5" fill="#173b36" stroke="#85ffe3" strokeWidth="1.4" />
+                {lbl && (
+                  <text
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor={lbl.anchor}
+                    className="oath-station-label"
+                  >
+                    {station.name}
+                  </text>
                 )}
               </g>
             );

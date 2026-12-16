@@ -13,6 +13,13 @@ interface MapAmbientCanvasProps {
   scene: MapAmbientScene;
 }
 
+function isReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+
 /** Viewport-sized 2D canvas synced to the camera transform for ambient FX and pin pulses. */
 export function MapAmbientCanvas({
   camera,
@@ -27,7 +34,11 @@ export function MapAmbientCanvas({
   cameraPropRef.current = camera;
 
   const sizeRef = useRef({ width: 0, height: 0, dpr: 1 });
-  const reducedMotionRef = useRef(false);
+  const reducedMotionRef = useRef(isReducedMotion());
+  const loopFrameIdRef = useRef(0);
+  const loopTickRef = useRef<((now: number) => void) | null>(null);
+  const loopRunningRef = useRef(false);
+  const mountedSceneEffectRef = useRef(false);
 
   const drawFrame = useCallback(
     (camOverride?: CameraState, nowMs = performance.now()) => {
@@ -57,6 +68,7 @@ export function MapAmbientCanvas({
     if (!canvas) return;
 
     const syncCanvasSize = () => {
+      reducedMotionRef.current = isReducedMotion();
       const rect = canvas.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) {
         sizeRef.current = { width: 0, height: 0, dpr: sizeRef.current.dpr };
@@ -85,6 +97,10 @@ export function MapAmbientCanvas({
     if (!subscribeCamera) return;
     return subscribeCamera((nextCam) => {
       drawFrame(nextCam);
+      if (loopRunningRef.current && loopTickRef.current) {
+        if (loopFrameIdRef.current !== 0) cancelAnimationFrame(loopFrameIdRef.current);
+        loopFrameIdRef.current = requestAnimationFrame(loopTickRef.current);
+      }
     });
   }, [subscribeCamera, drawFrame]);
 
@@ -94,43 +110,54 @@ export function MapAmbientCanvas({
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     reducedMotionRef.current = Boolean(mq?.matches);
 
-    let frameId = 0;
-
     const stopLoop = () => {
-      if (frameId !== 0) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
+      loopRunningRef.current = false;
+      if (loopFrameIdRef.current !== 0) {
+        cancelAnimationFrame(loopFrameIdRef.current);
+        loopFrameIdRef.current = 0;
       }
     };
 
     const tick = (now: number) => {
-      frameId = 0;
-      if (typeof document !== "undefined" && document.hidden) return;
+      loopFrameIdRef.current = 0;
+      if (typeof document !== "undefined" && document.hidden) {
+        loopRunningRef.current = false;
+        return;
+      }
       drawFrame(undefined, now);
       if (needsLoop && !reducedMotionRef.current) {
-        frameId = requestAnimationFrame(tick);
+        loopRunningRef.current = true;
+        loopFrameIdRef.current = requestAnimationFrame(tick);
+      } else {
+        loopRunningRef.current = false;
       }
     };
+    loopTickRef.current = tick;
 
-    const startOrRender = () => {
+    const syncLoop = (redraw: boolean) => {
       stopLoop();
-      drawFrame();
-      if (needsLoop && !reducedMotionRef.current && (typeof document === "undefined" || !document.hidden)) {
-        frameId = requestAnimationFrame(tick);
+      if (redraw) drawFrame();
+      if (
+        needsLoop &&
+        !reducedMotionRef.current &&
+        (typeof document === "undefined" || !document.hidden)
+      ) {
+        loopRunningRef.current = true;
+        loopFrameIdRef.current = requestAnimationFrame(tick);
       }
     };
 
     const onReducedMotionChange = () => {
       reducedMotionRef.current = Boolean(mq?.matches);
-      startOrRender();
+      syncLoop(true);
     };
 
     const onVisibilityChange = () => {
       if (document.hidden) stopLoop();
-      else startOrRender();
+      else syncLoop(true);
     };
 
-    startOrRender();
+    syncLoop(false);
     mq?.addEventListener?.("change", onReducedMotionChange);
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", onVisibilityChange);
@@ -138,6 +165,7 @@ export function MapAmbientCanvas({
 
     return () => {
       stopLoop();
+      loopTickRef.current = null;
       mq?.removeEventListener?.("change", onReducedMotionChange);
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -146,8 +174,14 @@ export function MapAmbientCanvas({
   }, [needsLoop, drawFrame]);
 
   useEffect(() => {
-    drawFrame();
-  }, [scene, camera, drawFrame]);
+    if (!mountedSceneEffectRef.current) {
+      mountedSceneEffectRef.current = true;
+      return;
+    }
+    if (!needsLoop || reducedMotionRef.current) {
+      drawFrame();
+    }
+  }, [scene, camera, needsLoop, drawFrame]);
 
   return <canvas ref={canvasRef} className="map-ambient-canvas" aria-hidden="true" />;
 }

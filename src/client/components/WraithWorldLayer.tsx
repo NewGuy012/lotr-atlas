@@ -141,6 +141,20 @@ export function WraithWorldLayer({
 
   return (
     <g className="wraith-world-layer" pointerEvents="none">
+      <defs>
+        <linearGradient
+          id="gaze-beam"
+          gradientUnits="userSpaceOnUse"
+          x1={eyeOrigin.x}
+          y1={eyeOrigin.y}
+          x2={beamEndX}
+          y2={beamEndY}
+        >
+          <stop offset="0%" stopColor="#ff5f1f" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#ff5f1f" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+
       {RING_SANCTUARIES.map((s) => (
         <circle
           key={s.id}
