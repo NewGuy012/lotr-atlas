@@ -31,7 +31,9 @@ import { AGES_CHRONICLE } from "../src/client/data/ages.ts";
 import {
   AMBIENT_DRIFT_LAYERS,
   AMBIENT_REGIONAL_MOTES,
+  AMBIENT_SEABIRDS,
   AMBIENT_SEA_GLINTS,
+  AMBIENT_WIND_STREAKS,
   ATMOSPHERE_MOTES,
   ATMOSPHERE_PRESETS,
 } from "../src/client/data/atmosphere.ts";
@@ -58,6 +60,7 @@ import {
 } from "../src/client/data/geography.ts";
 import {
   AMON_HEN_COORDS,
+  CARTOUCHE_COLOPHONS,
   DELVING_BY_ID,
   DWARVEN_DELVINGS,
   EASTER_EGG_SPECS,
@@ -1495,6 +1498,15 @@ describe("UI render integrity", () => {
       "prancing-pony",
       "beorn-tracks",
       "mirkwood-feast",
+      "blue-wizards",
+      "harad-oliphaunts",
+      "tol-morwen",
+      "shadowfax-rohan",
+      "cartouche-wax-seal",
+      "Ithryn Luin",
+      "Oliphaunt!",
+      "Elendilmir",
+      "Mearas!",
     );
     const lastPinEnd = Math.max(
       fullMapHtml.lastIndexOf('data-map-pin="location"'),
@@ -1513,6 +1525,7 @@ describe("UI render integrity", () => {
     expect(fullMapHtml).toContain('class="great-horns-layer" pointer-events="none"');
     expect(fullMapHtml).toContain('class="easter-eggs-layer" pointer-events="none"');
     expect(fullMapHtml).toContain('class="scale-bar-trigger" pointer-events="none"');
+    expect(fullMapHtml).toContain('class="title-cartouche-trigger is-sealed" pointer-events="none"');
     expect(fullMapHtml).toMatch(/class="compass-rose\s+is-spinning" pointer-events="none"/);
     const hornsInteractiveHtml = expectCleanMarkup(
       createElement(MiddleEarthMap, { ...mapBaseProps, showHorns: true }),
@@ -1559,6 +1572,9 @@ describe("UI render integrity", () => {
     for (const drift of AMBIENT_DRIFT_LAYERS) expectInBounds(drift);
     for (const mote of AMBIENT_REGIONAL_MOTES) expectInBounds(mote);
     for (const glint of AMBIENT_SEA_GLINTS) expectInBounds(glint);
+    for (const bird of AMBIENT_SEABIRDS) expectInBounds({ x: bird.cx, y: bird.cy });
+    for (const wind of AMBIENT_WIND_STREAKS) expectInBounds(wind);
+    expect(CARTOUCHE_COLOPHONS.length).toBeGreaterThan(0);
     for (const lake of INLAND_LAKES) expect(lake.ripplePath.length).toBeGreaterThan(0);
 
     const { ambientFx: _omitAmbient, ...mapDefaultAmbientProps } = mapBaseProps;
@@ -1728,6 +1744,19 @@ describe("UI render integrity", () => {
       return drawCount;
     };
     expect(countDrawsAtMirkwood({})).toBeGreaterThan(countDrawsAtMirkwood({ mirkwoodFeast: true }));
+
+    // Exercise full-map ambient wildlife, wind streaks, forge sparks, fireflies, and spider-eye blinks
+    const beforeWide = drawCount;
+    renderMapAmbientFrame(
+      mockCtx,
+      1600,
+      1100,
+      1,
+      { x: 0, y: 0, scale: 1 },
+      { ...emptyScene, ambientFx: true, lens: "parchment" },
+      9.4,
+    );
+    expect(drawCount).toBeGreaterThan(beforeWide + 20);
   });
 
   test("stylesheet keeps zero idle SVG animations inside map-camera-layer", async () => {
@@ -2320,12 +2349,18 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(checkPasswordRiddle("cirith-ungol-watchers", "Phial of Starlight").solved).toBe(true);
     expect(checkPasswordRiddle("cirith-ungol-watchers", "sword").solved).toBe(false);
 
-    expect(Object.keys(EASTER_EGG_SPECS).length).toBe(32);
-    expect(MAP_COMBOS.length).toBe(14);
+    expect(Object.keys(EASTER_EGG_SPECS).length).toBe(48);
+    expect(MAP_COMBOS.length).toBe(21);
     expect(matchSearchMeme("po-ta-toes")?.id).toBe("meme-potatoes");
     expect(matchSearchMeme("What about Second Breakfast?")?.id).toBe("meme-breakfast");
     expect(matchSearchMeme("one does not simply walk into mordor")?.id).toBe("meme-mordor");
     expect(matchSearchMeme("you shall not pass")?.id).toBe("meme-pass");
+    expect(matchSearchMeme("gondor calls for aid")?.triggerBeacons).toBe(true);
+    expect(matchSearchMeme("gondor calls for aid")?.id).toBe("meme-beacons");
+    expect(matchSearchMeme("shadowfax")?.triggerEgg).toBe("shadowfaxRohan");
+    expect(matchSearchMeme("still only counts as one")?.triggerEgg).toBe("haradOliphaunts");
+    expect(matchSearchMeme("nobody tosses a dwarf")?.tremor).toBe(true);
+    expect(matchSearchMeme("for frodo")?.id).toBe("meme-for-frodo");
     expect(matchSearchMeme("riv")).toBeNull();
     expect(matchSearchMeme("steward")).toBeNull();
     expect(matchSearchMeme("Stewardship of Gondor")).toBeNull();
@@ -2344,6 +2379,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       expectInBounds(m!.focusPoint);
       expect(m!.actionLabel.length).toBeGreaterThan(3);
     }
+    expect(matchSearchMeme("Alatar and Pallando")?.triggerEgg).toBe("blueWizards");
 
     // Opt-in Wonder sound synthesizer
     let ctxCreated = 0;
@@ -2461,6 +2497,12 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "ent-rumble",
       "mirkwood-wink",
       "drums-deep",
+      "sea-sail",
+      "oliphaunt-horn",
+      "frost-gale",
+      "bloom-chime",
+      "horse-gallop",
+      "blade-glint",
       "battle-horn",
       "battle-shield",
       "battle-volley",
