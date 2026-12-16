@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { EASTER_EGG_COORDS, SECRET_PUZZLE_COORDS } from "../data/geography.ts";
 import type { EasterEggId, Point, RiddlePuzzleId } from "../data/types.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
@@ -16,7 +17,7 @@ interface MapEasterEggsLayerProps {
   onOpenRiddle: (id: RiddlePuzzleId) => void;
 }
 
-export function MapEasterEggsLayer({
+export const MapEasterEggsLayer = memo(function MapEasterEggsLayer({
   pinScale,
   isMoon,
   isPhial,
@@ -211,7 +212,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.deadMarshesLights.x} ${EASTER_EGG_COORDS.deadMarshesLights.y}) scale(${pinScale})`}
-        className={`easter-egg-btn marshes-lights ${activeEggs.marshes ? "is-glowing" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className={`easter-egg-btn marshes-lights ${activeEggs.marshes ? "is-glowing" : ""}`.trim()}
         {...triggerProps("Stare into the Dead Marshes lights", () => onTriggerEgg("marshes"))}
       >
         <circle r="12" fill="transparent" />
@@ -222,7 +223,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.mirrormereStars.x} ${EASTER_EGG_COORDS.mirrormereStars.y}) scale(${pinScale})`}
-        className={`easter-egg-btn mirrormere-tarn ${isMoon ? "is-moon-bright" : ""}`}
+        className="easter-egg-btn mirrormere-tarn"
         {...triggerProps("Gaze into Kheled-zâram for Durin's Seven Stars", () => onTriggerEgg("mirrormere"))}
       >
         <circle r="10" fill="transparent" />
@@ -362,7 +363,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.weathertopCampfire.x} ${EASTER_EGG_COORDS.weathertopCampfire.y}) scale(${pinScale})`}
-        className="easter-egg-btn weathertop-campfire"
+        className={`easter-egg-btn weathertop-campfire ${activeEggs.secondBreakfast ? "is-lit" : ""}`.trim()}
         {...triggerProps("Light a Second Breakfast campfire below Weathertop", () => onTriggerEgg("secondBreakfast"))}
       >
         <circle r="9" fill="transparent" />
@@ -385,7 +386,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.sunkenNumenor.x} ${EASTER_EGG_COORDS.sunkenNumenor.y}) scale(${pinScale})`}
-        className={`easter-egg-btn sunken-numenor ${activeEggs.numenor ? "is-rising" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className="easter-egg-btn sunken-numenor"
         {...triggerProps("Gaze into Belegaer for the sunken Star-isle of Númenor", () => onTriggerEgg("numenor"))}
       >
         <circle r="9.5" fill="transparent" />
@@ -409,7 +410,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.romennaBay.x} ${EASTER_EGG_COORDS.romennaBay.y}) scale(${pinScale})`}
-        className={`easter-egg-btn sunken-romenna ${isMoon ? "is-moon-bright" : ""}`}
+        className="easter-egg-btn sunken-romenna"
         {...triggerProps("Inspect Rómenna & the East Bay of Númenor (off-map, on the Star-Isle)", () =>
           onTriggerEgg("romennaBay"),
         )}
@@ -488,7 +489,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.stoneTrolls.x} ${EASTER_EGG_COORDS.stoneTrolls.y}) scale(${pinScale})`}
-        className={`easter-egg-btn stone-trolls ${activeEggs.stoneTrolls ? "is-petrifying" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className={`easter-egg-btn stone-trolls ${activeEggs.stoneTrolls ? "is-petrifying" : ""}`.trim()}
         {...triggerProps("Spy on the Three Stone Trolls in the Trollshaws", () => onTriggerEgg("stoneTrolls"))}
       >
         <circle r="10" fill="transparent" />
@@ -553,7 +554,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.blueWizards.x} ${EASTER_EGG_COORDS.blueWizards.y}) scale(${pinScale})`}
-        className={`easter-egg-btn blue-wizards ${activeEggs.blueWizards ? "is-casting" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className={`easter-egg-btn blue-wizards ${activeEggs.blueWizards ? "is-casting" : ""}`.trim()}
         {...triggerProps("Seek the Blue Wizards beyond the Sea of Rhûn", () => onTriggerEgg("blueWizards"))}
       >
         <circle r="10.5" fill="transparent" />
@@ -657,7 +658,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.nurnenFields.x} ${EASTER_EGG_COORDS.nurnenFields.y}) scale(${pinScale})`}
-        className={`easter-egg-btn nurnen-fields ${activeEggs.nurnenFields ? "is-blooming" : ""}`}
+        className="easter-egg-btn nurnen-fields"
         {...triggerProps("Witness the Fourth Age harvest around the Sea of Núrnen", () =>
           onTriggerEgg("nurnenFields"),
         )}
@@ -681,7 +682,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.carnDumCrown.x} ${EASTER_EGG_COORDS.carnDumCrown.y}) scale(${pinScale})`}
-        className={`easter-egg-btn carn-dum-crown ${activeEggs.carnDumCrown ? "is-frosting" : ""}`}
+        className="easter-egg-btn carn-dum-crown"
         {...triggerProps("Stir the frozen Iron Crown of Carn Dûm in Angmar", () =>
           onTriggerEgg("carnDumCrown"),
         )}
@@ -718,7 +719,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.annuminasStar.x} ${EASTER_EGG_COORDS.annuminasStar.y}) scale(${pinScale})`}
-        className={`easter-egg-btn annuminas-star ${activeEggs.annuminasStar ? "is-shining" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className="easter-egg-btn annuminas-star"
         {...triggerProps("Behold the Elendilmir starlight over Annúminas and Lake Evendim", () =>
           onTriggerEgg("annuminasStar"),
         )}
@@ -742,7 +743,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.tharbadBridge.x} ${EASTER_EGG_COORDS.tharbadBridge.y}) scale(${pinScale})`}
-        className={`easter-egg-btn tharbad-bridge ${activeEggs.tharbadBridge ? "is-surging" : ""}`}
+        className="easter-egg-btn tharbad-bridge"
         {...triggerProps("Inspect the ruined Númenórean piers of Tharbad on the Greyflood", () =>
           onTriggerEgg("tharbadBridge"),
         )}
@@ -760,7 +761,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.tolMorwen.x} ${EASTER_EGG_COORDS.tolMorwen.y}) scale(${pinScale})`}
-        className={`easter-egg-btn tol-morwen ${activeEggs.tolMorwen ? "is-hallowing" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        className="easter-egg-btn tol-morwen"
         {...triggerProps("Visit Tol Morwen, the First Age remnant isle of Túrin's stone", () =>
           onTriggerEgg("tolMorwen"),
         )}
@@ -781,7 +782,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.entwivesGardens.x} ${EASTER_EGG_COORDS.entwivesGardens.y}) scale(${pinScale})`}
-        className={`easter-egg-btn entwives-gardens ${activeEggs.entwivesGardens ? "is-blooming" : ""}`}
+        className="easter-egg-btn entwives-gardens"
         {...triggerProps("Search the Brown Lands for the lost gardens of the Entwives", () =>
           onTriggerEgg("entwivesGardens"),
         )}
@@ -835,7 +836,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.caradhrasStorm.x} ${EASTER_EGG_COORDS.caradhrasStorm.y}) scale(${pinScale})`}
-        className={`easter-egg-btn caradhras-storm ${activeEggs.caradhrasStorm ? "is-squalling" : ""}`}
+        className="easter-egg-btn caradhras-storm"
         {...triggerProps("Brave the blizzard of Caradhras above the Redhorn Pass", () =>
           onTriggerEgg("caradhrasStorm"),
         )}
@@ -854,7 +855,7 @@ export function MapEasterEggsLayer({
 
       <g
         transform={`translate(${EASTER_EGG_COORDS.barrowDowns.x} ${EASTER_EGG_COORDS.barrowDowns.y}) scale(${pinScale})`}
-        className={`easter-egg-btn barrow-downs ${activeEggs.barrowDowns ? "is-unsheathing" : ""}`}
+        className="easter-egg-btn barrow-downs"
         {...triggerProps("Part the fog of the Barrow-downs to glimpse a Westernesse blade", () =>
           onTriggerEgg("barrowDowns"),
         )}
@@ -938,4 +939,4 @@ export function MapEasterEggsLayer({
       </g>
     </g>
   );
-}
+});

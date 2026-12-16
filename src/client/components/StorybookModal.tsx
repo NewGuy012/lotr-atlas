@@ -75,6 +75,7 @@ export function StorybookModal({
   const prevOpenRef = useRef(open);
   const prevInitialVolumeRef = useRef(initialVolumeId);
   const prevLightboxOpenRef = useRef(lightboxPlate !== null);
+  const prevActiveVolumeIdRef = useRef(activeVolumeId);
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const onVisitSpreadRef = useRef(onVisitSpread);
@@ -118,13 +119,27 @@ export function StorybookModal({
     prevLightboxOpenRef.current = lightboxPlate !== null;
     if (open && wasLightboxOpen && !lightboxPlate && typeof document !== "undefined") {
       const dialogRoot =
-        bookBodyRef.current?.closest(".modal-dialog") ??
-        shelfBodyRef.current?.closest(".modal-dialog");
+        bookBodyRef.current?.closest('[role="dialog"]') ??
+        shelfBodyRef.current?.closest('[role="dialog"]');
       if (!dialogRoot?.contains(document.activeElement)) {
         closeBtnRef.current?.focus();
       }
     }
   }, [open, lightboxPlate]);
+
+  useEffect(() => {
+    const prevVol = prevActiveVolumeIdRef.current;
+    prevActiveVolumeIdRef.current = activeVolumeId;
+    if (!open || lightboxPlate || prevVol === activeVolumeId || typeof document === "undefined") {
+      return;
+    }
+    const dialogRoot =
+      bookBodyRef.current?.closest('[role="dialog"]') ??
+      shelfBodyRef.current?.closest('[role="dialog"]');
+    if (!dialogRoot?.contains(document.activeElement)) {
+      closeBtnRef.current?.focus();
+    }
+  }, [open, activeVolumeId, lightboxPlate]);
 
   useEffect(() => {
     if (bookBodyRef.current) bookBodyRef.current.scrollTop = 0;
@@ -310,7 +325,7 @@ export function StorybookModal({
 
               <div className="storybook-bar-right">
                 <span className="storybook-progress-pill">
-                  Spread {activeSpread.roman} / VI
+                  Spread {activeSpread.roman} / {activeVolume.spreads[activeVolume.spreads.length - 1]?.roman ?? "VI"}
                 </span>
                 <button
                   ref={closeBtnRef}
@@ -530,13 +545,22 @@ export function StorybookModal({
                     volume.coverIllustrationId,
                   );
                   const isCompleted = progress.completed.includes(volume.id);
-                  const bookmarkIdx = progress.bookmarks[volume.id];
-                  const hasMidBookmark =
-                    !isCompleted && typeof bookmarkIdx === "number" && bookmarkIdx > 0;
+                  const bookmarkIdx = Object.hasOwn(progress.bookmarks, volume.id)
+                    ? progress.bookmarks[volume.id]
+                    : undefined;
+                  const bookmarkedSpread =
+                    !isCompleted &&
+                    typeof bookmarkIdx === "number" &&
+                    Number.isInteger(bookmarkIdx) &&
+                    bookmarkIdx > 0
+                      ? volume.spreads[bookmarkIdx]
+                      : undefined;
+                  const hasMidBookmark = Boolean(bookmarkedSpread);
+                  const totalRoman = volume.spreads[volume.spreads.length - 1]?.roman ?? "VI";
                   const statusLabel = isCompleted
                     ? "Read ✓"
-                    : hasMidBookmark
-                      ? `Spread ${volume.spreads[bookmarkIdx]!.roman} / VI`
+                    : bookmarkedSpread
+                      ? `Spread ${bookmarkedSpread.roman} / ${totalRoman}`
                       : "Begin Tale";
 
                   return (

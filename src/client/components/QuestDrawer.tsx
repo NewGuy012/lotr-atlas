@@ -166,7 +166,7 @@ export function QuestDrawer({
           defaultOpen={defaultMenuOpen}
           onSelect={(id) => onSwitchCampaign?.(id)}
           options={QUEST_CAMPAIGN_LIST.map((item) => {
-            const itemEndings = item.nodes.filter((n) => Boolean(n.ending)).map((n) => n.ending!);
+            const itemEndings = collectQuestEndings(item.nodes);
             const itemUnlocked = itemEndings.filter((e) => unlockedEndings.has(e.id)).length;
             return {
               id: item.id,

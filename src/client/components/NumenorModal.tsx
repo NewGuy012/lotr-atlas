@@ -86,7 +86,7 @@ export function NumenorModal({
     const wasLightboxOpen = prevLightboxOpenRef.current;
     prevLightboxOpenRef.current = lightboxPlate !== null;
     if (open && wasLightboxOpen && !lightboxPlate && typeof document !== "undefined") {
-      const dialogRoot = bodyRef.current?.closest(".modal-dialog");
+      const dialogRoot = bodyRef.current?.closest('[role="dialog"]');
       if (!dialogRoot?.contains(document.activeElement)) {
         closeBtnRef.current?.focus();
       }

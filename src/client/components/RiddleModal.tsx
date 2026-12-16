@@ -411,7 +411,7 @@ export function RiddleModal({
             </div>
           )}
 
-          <p className="riddle-feedback">
+          <p className="riddle-feedback" role="status" aria-live="polite">
             {replies[passwordSpec.id] ?? passwordSpec.initialReply}
           </p>
           {showHint && !passwordSolved && <p className="riddle-hint">{passwordSpec.hint}</p>}
@@ -426,13 +426,14 @@ export function RiddleModal({
               <circle cx="106" cy="21" r="2.2" fill="#172017" />
             </svg>
 
-            <div className="riddle-progress-pips" aria-label="Riddle progress">
+            <div className="riddle-progress-pips" role="group" aria-label="Riddle progress">
               {GOLLUM_RIDDLES.map((r, idx) => (
                 <button
                   key={r.id}
                   type="button"
                   className={`riddle-pip ${idx === riddleIdx ? "is-current" : ""} ${riddleResults[idx] ? `is-${riddleResults[idx]}` : ""}`}
                   onClick={() => setRiddleIdx(idx)}
+                  aria-current={idx === riddleIdx ? "step" : undefined}
                   aria-label={`Riddle ${idx + 1}`}
                 >
                   {idx + 1}
@@ -485,7 +486,9 @@ export function RiddleModal({
             </button>
           </form>
 
-          <p className="riddle-feedback">{riddleFeedback}</p>
+          <p className="riddle-feedback" role="status" aria-live="polite">
+            {riddleFeedback}
+          </p>
 
           {(gollumSolved || answeredCount === GOLLUM_RIDDLES.length) && (
             <div className="riddle-secret-card">

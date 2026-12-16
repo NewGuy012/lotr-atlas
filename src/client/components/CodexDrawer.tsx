@@ -27,7 +27,7 @@ import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.t
 interface CodexCardItem {
   key: string;
   active: boolean;
-  factionAttr?: Faction | "shadow";
+  factionAttr?: Faction;
   crest: ReactNode;
   title: string;
   meta: string;
@@ -137,7 +137,8 @@ export function CodexDrawer({
     ids: ReadonlySet<CategoryTab>;
   }>({ query: "", ids: new Set() });
   const q = searchQuery.trim();
-  const effectiveFaction = activeTab === "all" ? "all" : factionFilter;
+  const showFactionFilter = activeTab === "locations" || activeTab === "characters";
+  const effectiveFaction = showFactionFilter ? factionFilter : "all";
 
   useEffect(() => {
     if (listRef.current) {
@@ -305,7 +306,6 @@ export function CodexDrawer({
   ];
 
   const activeChapter = chapters.find((c) => c.id === activeTab) ?? chapters[0]!;
-  const showFactionFilter = activeTab === "locations" || activeTab === "characters";
   const activeGroup =
     activeTab === "all" ? null : groups.find((g) => g.id === activeTab) ?? groups[0]!;
 

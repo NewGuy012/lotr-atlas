@@ -191,6 +191,7 @@ export function ModesLauncher({
                 title={item.title}
                 onClick={() => {
                   setOpen(false);
+                  triggerRef.current?.focus();
                   item.onSelect();
                 }}
               >

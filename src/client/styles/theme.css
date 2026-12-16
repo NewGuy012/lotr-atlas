@@ -3011,7 +3011,7 @@ body.is-resizing-drawer .atlas-toast {
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 32;
+  z-index: 65;
   max-width: min(92vw, 440px);
   padding: 8px 14px;
   border-radius: 8px;
@@ -3698,8 +3698,7 @@ body.is-resizing-drawer .atlas-toast {
   100% { transform: scale(1.85); opacity: 0; }
 }
 
-.sunken-numenor.is-rising .numenor-wave,
-.sunken-romenna.is-beacon-lit .numenor-wave {
+.numenor-wave {
   transform-box: fill-box;
   transform-origin: center;
   animation: numenorRipple 2.4s ease-out infinite;

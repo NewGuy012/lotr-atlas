@@ -155,6 +155,13 @@ const PAIR_EGG_COMBOS: ReadonlyArray<readonly [EasterEggId, EasterEggId, MapComb
   ["barrowDowns", "bombadil", "barrow-bombadil"],
 ];
 
+const LENS_EGG_COMBOS: ReadonlyArray<readonly [EasterEggId, MapLens, MapComboId]> = [
+  ["stoneTrolls", "moon", "moon-stone-trolls"],
+  ["blueWizards", "moon", "moon-blue-wizards"],
+  ["carnDumCrown", "ring", "ring-carn-dum"],
+  ["secondBreakfast", "ring", "ring-second-breakfast"],
+];
+
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
 
@@ -436,8 +443,7 @@ export function App() {
     [journalProgress.shadowBattleWins],
   );
   const dividerMeasurement = useMemo(
-    () =>
-      dividersActive && dividerWaypoints.length > 0 ? measureDividerPath(dividerWaypoints) : null,
+    () => (dividersActive ? measureDividerPath(dividerWaypoints) : null),
     [dividersActive, dividerWaypoints],
   );
 
@@ -569,29 +575,37 @@ export function App() {
     [recordJournalId, showToast],
   );
 
+  const closeAllModals = useCallback(() => {
+    setActiveRiddle(null);
+    setActivePalantirId(null);
+    setActiveBattleId(null);
+    setJournalOpen(false);
+    setNumenorOpen(false);
+    setNumenorPlateId(null);
+    setStorybookOpen(false);
+    setStorybookVolumeId(null);
+  }, []);
+
   const handleOpenNumenor = useCallback(
     (tab: NumenorTabId = "history", plateId: string | null = null) => {
-      setActivePalantirId(null);
-      setActiveRiddle(null);
-      setJournalOpen(false);
-      setStorybookOpen(false);
+      closeAllModals();
       setNumenorTab(tab);
       setNumenorPlateId(plateId);
       setNumenorOpen(true);
       soundRef.current?.play("numenor-chime");
     },
-    [],
+    [closeAllModals],
   );
 
-  const handleOpenStorybook = useCallback((volumeId?: StorybookVolumeId) => {
-    setActivePalantirId(null);
-    setActiveRiddle(null);
-    setJournalOpen(false);
-    setNumenorOpen(false);
-    setStorybookVolumeId(volumeId ?? null);
-    setStorybookOpen(true);
-    soundRef.current?.play("book-open");
-  }, []);
+  const handleOpenStorybook = useCallback(
+    (volumeId?: StorybookVolumeId) => {
+      closeAllModals();
+      setStorybookVolumeId(volumeId ?? null);
+      setStorybookOpen(true);
+      soundRef.current?.play("book-open");
+    },
+    [closeAllModals],
+  );
 
   const handleVisitStorybookSpread = useCallback(
     (volumeId: StorybookVolumeId, spreadIndex: number) => {
@@ -824,21 +838,10 @@ export function App() {
   }, [flyToSelection, recordJournalId]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const parsed = parseHashSelection(window.location.hash);
-      syncSelection(parsed);
-      if (!parsed) return;
-      if (parsed.kind === "battle") {
-        setSelectedBattleId(parsed.id);
-      } else if (parsed.kind === "location") {
-        recordJournalId("visitedLocations", parsed.id);
-      }
-      closeModes("selection");
-      flyToSelection(parsed);
-    };
+    const onHashChange = () => handleSelect(parseHashSelection(window.location.hash));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [syncSelection, closeModes, flyToSelection, recordJournalId]);
+  }, [handleSelect]);
 
   const closeHorns = useCallback(() => {
     if (hornTimerRef.current !== null && typeof window !== "undefined") {
@@ -879,55 +882,39 @@ export function App() {
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
-      const needsNumenorMoonCombo =
-        id === "numenor" &&
-        mapLensRef.current === "moon" &&
-        !journalProgressRef.current.discoveredCombos.includes("moon-sunken-numenor");
-      if (
-        id === "numenor" &&
-        activeEggsRef.current.numenor &&
-        !options?.suppressToast &&
-        !needsNumenorMoonCombo
-      ) {
+      const modalEggs: Partial<
+        Record<EasterEggId, { moonCombo?: MapComboId; actionLabel: string; open: () => void }>
+      > = {
+        numenor: {
+          moonCombo: "moon-sunken-numenor",
+          actionLabel: "Open Númenor Chronicle →",
+          open: () => handleOpenNumenor("history"),
+        },
+        tolMorwen: {
+          moonCombo: "moon-tol-morwen",
+          actionLabel: "Read Children of Húrin →",
+          open: () => handleOpenStorybook("children-of-hurin"),
+        },
+        romennaBay: {
+          actionLabel: "Inspect Rómenna Plate →",
+          open: () => handleOpenNumenor("history", "romenna-east-bay"),
+        },
+      };
+      const modalEgg = Object.hasOwn(modalEggs, id) ? modalEggs[id] : undefined;
+      const needsMoonCombo = Boolean(
+        modalEgg?.moonCombo &&
+          mapLensRef.current === "moon" &&
+          !journalProgressRef.current.discoveredCombos.includes(modalEgg.moonCombo),
+      );
+      if (modalEgg && activeEggsRef.current[id] && !options?.suppressToast && !needsMoonCombo) {
         dismissToast();
-        handleOpenNumenor("history");
-        return;
-      }
-
-      const needsTolMorwenMoonCombo =
-        id === "tolMorwen" &&
-        mapLensRef.current === "moon" &&
-        !journalProgressRef.current.discoveredCombos.includes("moon-tol-morwen");
-      if (
-        id === "tolMorwen" &&
-        activeEggsRef.current.tolMorwen &&
-        !options?.suppressToast &&
-        !needsTolMorwenMoonCombo
-      ) {
-        dismissToast();
-        handleOpenStorybook("children-of-hurin");
-        return;
-      }
-
-      if (
-        id === "romennaBay" &&
-        activeEggsRef.current.romennaBay &&
-        !options?.suppressToast
-      ) {
-        dismissToast();
-        handleOpenNumenor("history", "romenna-east-bay");
+        modalEgg.open();
         return;
       }
 
       const spec = EASTER_EGG_SPECS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      if (
-        id !== "numenor" &&
-        id !== "romennaBay" &&
-        id !== "tolMorwen" &&
-        spec.toast &&
-        !options?.suppressToast
-      ) {
+      if (!modalEgg && spec.toast && !options?.suppressToast) {
         showToast(...spec.toast);
       }
       recordJournalId("triggeredEggs", id, false);
@@ -956,64 +943,27 @@ export function App() {
         return;
       }
 
-      if (id === "numenor") {
-        const numenorAction = {
-          actionLabel: "Open Númenor Chronicle →",
+      if (modalEgg) {
+        const action = {
+          actionLabel: modalEgg.actionLabel,
           onAction: () => {
             dismissToast();
-            handleOpenNumenor("history");
+            modalEgg.open();
           },
         };
-        if (mapLensRef.current === "moon") {
-          unlockCombo("moon-sunken-numenor", !options?.suppressToast, numenorAction);
+        if (modalEgg.moonCombo && mapLensRef.current === "moon") {
+          unlockCombo(modalEgg.moonCombo, !options?.suppressToast, action);
         } else if (spec.toast && !options?.suppressToast) {
-          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, numenorAction);
+          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, action);
         }
         return;
       }
 
-      if (id === "tolMorwen") {
-        const storyAction = {
-          actionLabel: "Read Children of Húrin →",
-          onAction: () => {
-            dismissToast();
-            handleOpenStorybook("children-of-hurin");
-          },
-        };
-        if (mapLensRef.current === "moon") {
-          unlockCombo("moon-tol-morwen", !options?.suppressToast, storyAction);
-        } else if (spec.toast && !options?.suppressToast) {
-          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, storyAction);
+      for (const [eggId, lens, comboId] of LENS_EGG_COMBOS) {
+        if (id === eggId && mapLensRef.current === lens) {
+          unlockCombo(comboId, !options?.suppressToast);
+          return;
         }
-        return;
-      }
-
-      if (id === "romennaBay") {
-        if (spec.toast && !options?.suppressToast) {
-          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, {
-            actionLabel: "Inspect Rómenna Plate →",
-            onAction: () => {
-              dismissToast();
-              handleOpenNumenor("history", "romenna-east-bay");
-            },
-          });
-        }
-        return;
-      }
-
-      if (id === "stoneTrolls" && mapLensRef.current === "moon") {
-        unlockCombo("moon-stone-trolls", !options?.suppressToast);
-        return;
-      }
-
-      if (id === "blueWizards" && mapLensRef.current === "moon") {
-        unlockCombo("moon-blue-wizards", !options?.suppressToast);
-        return;
-      }
-
-      if (id === "carnDumCrown" && mapLensRef.current === "ring") {
-        unlockCombo("ring-carn-dum", !options?.suppressToast);
-        return;
       }
 
       if (id === "caradhrasStorm" && atmosphereRef.current === "caradhras-snow") {
@@ -1044,11 +994,6 @@ export function App() {
           impulse: 135,
         });
         unlockCombo("ring-bruinen", !options?.suppressToast);
-        return;
-      }
-
-      if (id === "secondBreakfast" && mapLensRef.current === "ring") {
-        unlockCombo("ring-second-breakfast", !options?.suppressToast);
         return;
       }
 
@@ -1158,15 +1103,12 @@ export function App() {
     setDividerWaypoints([]);
     setSelectedRing(null);
     setWraithKnockbackSignal(null);
-    setActiveRiddle(null);
-    setJournalOpen(false);
-    setNumenorOpen(false);
-    setNumenorPlateId(null);
+    closeAllModals();
     if (typeof window !== "undefined" && window.location.hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     resetView();
-  }, [clearSearchReaction, closeDividers, closeModes, handleClearWonders, resetView]);
+  }, [clearSearchReaction, closeAllModals, closeDividers, closeModes, handleClearWonders, resetView]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -1952,15 +1894,16 @@ export function App() {
     });
   }, []);
 
-  const handleOpenBattle = useCallback((battleId = DEFAULT_BATTLE_ID, side: BattleSide = "free") => {
-    setTimelinePlaying(false);
-    setActiveRiddle(null);
-    setActivePalantirId(null);
-    setJournalOpen(false);
-    setBattleLaunchSide(side);
-    setSelectedBattleId(battleId);
-    setActiveBattleId(battleId);
-  }, []);
+  const handleOpenBattle = useCallback(
+    (battleId = DEFAULT_BATTLE_ID, side: BattleSide = "free") => {
+      setTimelinePlaying(false);
+      closeAllModals();
+      setBattleLaunchSide(side);
+      setSelectedBattleId(battleId);
+      setActiveBattleId(battleId);
+    },
+    [closeAllModals],
+  );
 
   const handleBattleComplete = useCallback(
     (result: { battleId: string; side: BattleSide; outcome: "victory" | "defeat" }) => {
@@ -2138,11 +2081,14 @@ export function App() {
   // Global keyboard shortcuts (registered once via ref; ignores typing & modal-captured keys).
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandlerRef.current = (e: KeyboardEvent) => {
+    const lightboxOpen =
+      typeof document !== "undefined" && Boolean(document.querySelector(".folio-lightbox-dialog"));
     if (
       e.defaultPrevented ||
       activeBattleId ||
       activeRiddle ||
       numenorOpen ||
+      lightboxOpen ||
       e.metaKey ||
       e.ctrlKey ||
       e.altKey
@@ -2164,7 +2110,10 @@ export function App() {
     if (activePalantirId || journalOpen || storybookOpen) {
       if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
       if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
-      if (storybookOpen && e.key.toLowerCase() === "k") setStorybookOpen(false);
+      if (storybookOpen && e.key.toLowerCase() === "k") {
+        setStorybookOpen(false);
+        setStorybookVolumeId(null);
+      }
       return;
     }
 
@@ -2194,7 +2143,11 @@ export function App() {
         beaconControllerRef.current?.stop(true);
       } else if (mapLens !== "parchment") setMapLens("parchment");
       else if (atmosphere !== "clear") setAtmosphere("clear");
-    } else if (e.key === " " && timelineOpen) {
+    } else if (
+      e.key === " " &&
+      timelineOpen &&
+      !target?.closest('button, a, [role="button"], [role^="menuitem"], [role="tab"], [role="separator"]')
+    ) {
       e.preventDefault();
       handleToggleTimelinePlay();
     } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && timelineOpen) {
@@ -2415,9 +2368,14 @@ export function App() {
             onToggleTimeline={() => handleToggleTimeline()}
             onToggleQuest={handleToggleQuest}
             onToggleBattle={handleToggleBattle}
-            onToggleStorybook={() =>
-              storybookOpen ? setStorybookOpen(false) : handleOpenStorybook()
-            }
+            onToggleStorybook={() => {
+              if (storybookOpen) {
+                setStorybookOpen(false);
+                setStorybookVolumeId(null);
+              } else {
+                handleOpenStorybook();
+              }
+            }}
             onToggleJournal={() => setJournalOpen((v) => !v)}
           />
         )}

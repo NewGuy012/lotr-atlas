@@ -602,6 +602,7 @@ export function DetailDrawer({
                     type="button"
                     className={`tactical-pip ${idx === clampedPhaseIdx ? "is-active" : ""} ${idx < clampedPhaseIdx ? "is-visited" : ""}`}
                     onClick={() => onStepBattleTactic?.(idx)}
+                    aria-current={idx === clampedPhaseIdx ? "step" : undefined}
                     aria-label={`Phase ${phase.step}: ${phase.title}`}
                   >
                     {phase.step}
