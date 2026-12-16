@@ -11,7 +11,7 @@ The project uses a thin edge wrapper in front of a prebuilt Single-Page Applicat
 ```mermaid
 flowchart LR
   subgraph Build["Build & Local Dev (Bun)"]
-    SRC["src/client/ (React 19 + TS + CSS + 172 JPGs)"]
+    SRC["src/client/ (React 19 + TS + CSS + 170 JPGs)"]
     DEV["src/dev.ts (Bun.serve HMR on 127.0.0.1:3000)"]
     DIST["dist/client/ (Production static bundle)"]
     SRC --> DEV
@@ -102,7 +102,7 @@ flowchart TD
 - **Drawer stacking (`src/client/lib/drawerLayout.ts`)**: On desktop viewports (`>= 980px`), `resolveModesToClose()` lets the left `CodexDrawer` stay open alongside one right-side mode (`DetailDrawer`, `QuestDrawer`, or `TimelineBar`), while switching between right-side modes closes the previous right drawer. On narrower screens, drawers are mutually exclusive bottom sheets.
 - **Camera inset compensation**: Opening or resizing drawers adjusts `FocusInsets` passed to `useMapCamera.flyToPoint()` so selected pins and active journeys center cleanly in the unobstructed map area.
 - **Modal Escape stack (`src/client/hooks/useModalEscape.ts`)**: Modals and open dropdowns register cleanup handlers on a global LIFO `escapeStack`. Pressing `Escape` dismisses the topmost overlay first; if none are open, `App.tsx` steps down active tools, drawers, wonders, lenses, and atmospheres in priority order.
-- **URL hash & storage safety**: Deep links (`#location/<id>`, `#character/<id>`, `#battle/<id>`) are parsed strictly by `parseHashSelection()` in `src/client/data/lore.ts` (cleared on browser page reload). Persistent state—Red Book progress, solved riddles, quest endings, and drawer/HUD dimensions—goes through `src/client/lib/storage.ts`, which caps payloads at 32 KB and validates IDs on load.
+- **URL hash & storage safety**: Deep links (`#location/<id>`, `#character/<id>`, `#battle/<id>`) are parsed strictly by `parseHashSelection()` in `src/client/data/lore.ts` (cleared on browser page reload). Persistent state—Red Book progress, Storybook progress, solved riddles, quest endings, and drawer/HUD dimensions—goes through `src/client/lib/storage.ts`, which caps payloads at 32 KB and validates IDs on load.
 
 ---
 
@@ -165,7 +165,7 @@ sequenceDiagram
 - Party trajectories use Catmull-Rom-derived cubic Bézier splines (`segmentControlPoints`, `evalCubic`, `sliceCubicTo`), adaptive narrative speed curves (`playbackBands`), battle flare windows, and era-wide shadow/dawn lighting waves.
 
 ### 2. Tactical RTS War-Table (`BattleModal.tsx`, `battleSim.ts`, `battleTerrain.ts`, `battleRenderer.ts`, `battleBiomeRenderer.ts`)
-- All **12 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` painterly 2.5D diorama arena (`battleBiomeRenderer.ts`) with bespoke battle lighting (`storm-dawn`, `night-firelight`, `cavern-magma`, `volcanic`, `dusk`, `dawnless`, `day`), architectural centerpiece landmarks, 4 unit archetypes (`infantry`, `archers`, `cavalry`, `heavy`), specialized traits (`flying`, `cleave`, `armor-pierce`, `siege-breaker`, `fire-bane`, `anti-cavalry`, `dread-aura`, `siege-engine`, `sapper`, `raft`, `ladder`, `spectral`, `trample`, `warship`), elevated rampart protection & collapsible stone bridges, directional flanking & Hero/Dread auras, per-hero `[Q]` active skills (plus contextual `Shatter Bridge!` on Khazad-dûm), bespoke `[1]`–`[4]` command kits, escort & multi-beat (Phase II / Beat III) escalations, subtle reduced-motion-safe structural micro-shake, and `defend` / `assault` / `survive` objectives.
+- All **12 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` painterly 2.5D diorama arena (`battleBiomeRenderer.ts`) with bespoke battle lighting (`storm-dawn`, `night-firelight`, `cavern-magma`, `volcanic`, `dusk`, `dawnless`, `day`), architectural centerpiece landmarks, 4 unit archetypes (`infantry`, `archers`, `cavalry`, `heavy`), specialized traits (`flying`, `cleave`, `armor-pierce`, `siege-breaker`, `fire-bane`, `anti-cavalry`, `dread-aura`, `siege-engine`, `sapper`, `raft`, `ladder`, `spectral`, `trample`, `warship`, `escort`), elevated rampart protection & collapsible stone bridges, directional flanking & Hero/Dread auras, per-hero `[Q]` active skills (plus contextual `Shatter Bridge!` on Khazad-dûm), bespoke `[1]`–`[4]` command kits, escort & multi-beat (Phase II / Beat III) escalations, subtle reduced-motion-safe structural micro-shake, and `defend` / `assault` / `survive` objectives.
 - **Decoupled simulation loop**: Mutable `BattleState` lives in `simRef` inside `BattleModal.tsx`. Each `requestAnimationFrame` steps `stepBattleState()` and draws both the main arena canvas (`renderBattleCanvas`) and the interactive minimap (`renderBattleMinimap` in `BattlePalantirHud.tsx`), while React HUD snapshots (`extractBattleHud`) sync on user commands, phase transitions, or every ~100 ms during active play.
 
 ### 3. Branching Quests (`src/client/data/quest.ts`, `data/quests/*.ts`)
@@ -174,7 +174,7 @@ sequenceDiagram
 
 ### 4. Lenses, Wonders, Combos & Red Book (`mapWonders.ts`, `mapCombos.ts`, `riddles.ts`, `journal.ts`)
 - **4 special lenses** (*Moon-Letters*, *One Ring* Wraith-World with Nazgûl pursuit, *Phial of Galadriel* lantern sweep, *Rings & Realm-Wards*) plus default *Parchment*.
-- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **32 Easter eggs**, and **14 cross-feature combos**.
+- **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **48 Easter eggs**, and **21 cross-feature combos**.
 - Progress feeds into `RedBookProgress` and `evaluateRedBookStamps()` to award **12 Westmarch seals** and progression ranks.
 
 ---
