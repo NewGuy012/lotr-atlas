@@ -6,7 +6,7 @@ import {
   createInitialPowers,
   getArchetypeMultiplier,
 } from "../data/battleScenarios.ts";
-import { MOUNTED_VISUALS, getBattleUnitProfile } from "../data/battleUnits.ts";
+import { MOUNTED_VISUALS, getBattleUnitProfile, getHeroSkillSpec } from "../data/battleUnits.ts";
 import type {
   BattleAbilityEffectKind,
   BattleAbilityId,
@@ -15,6 +15,7 @@ import type {
   BattleCompany,
   BattleCompanySpawn,
   BattleDecalKind,
+  BattleHeroSkillId,
   BattleObjectiveMode,
   BattlePowerEffectKind,
   BattlePowerId,
@@ -34,6 +35,7 @@ import {
   computeFlankBonus,
   getTerrainModifiersAt,
   isBarrierOpen,
+  isRampartMeleeProtected,
   isZoneActive,
   pointInZone,
   pushOutOfBarriers,
@@ -131,6 +133,21 @@ export interface BattleHudCompanySnapshot {
   underAttack: boolean;
 }
 
+export interface BattleHudHeroSkillSnapshot {
+  heroCompanyId: string;
+  heroName: string;
+  heroUnitProfileId: string;
+  id: BattleHeroSkillId;
+  label: string;
+  hotkey: "Q";
+  effectSummary: string;
+  description: string;
+  cooldownSec: number;
+  cooldownRemainingSec: number;
+  ready: boolean;
+  contextualReady: boolean;
+}
+
 export interface BattleHudSnapshot {
   playerSide: BattleSide;
   phase: BattleState["phase"];
@@ -143,6 +160,7 @@ export interface BattleHudSnapshot {
   objectiveMaxHp: number;
   objectiveHoldZone: boolean;
   phase2Triggered: boolean;
+  phase3Triggered: boolean;
   bannerText: string | null;
   twistStatus: string | null;
   commendation: string | null;
@@ -152,6 +170,7 @@ export interface BattleHudSnapshot {
   selectedCount: number;
   selectedStance: BattleStance | "mixed" | null;
   primarySelectedCompany: BattleHudCompanySnapshot | null;
+  activeHeroSkill: BattleHudHeroSkillSnapshot | null;
   playerCompanies: BattleHudCompanySnapshot[];
   abilities: BattleHudAbilitySnapshot[];
   powers: BattleHudPowerSnapshot[];
@@ -275,6 +294,7 @@ export function resolveSpawnStats(spawn: BattleCompanySpawn) {
     maxHp: Math.round(stats.maxHp * (spawn.hpScale ?? 1)),
     maxSoldiers: spawn.soldiers ?? stats.defaultSoldiers,
     isHero: Boolean(spawn.isHero ?? profile.isHero),
+    heroSkillId: spawn.heroSkillId ?? profile.heroSkillId,
   };
 }
 
@@ -290,6 +310,7 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
     maxHp,
     maxSoldiers,
     isHero,
+    heroSkillId,
   } = resolveSpawnStats(spawn);
 
   return {
@@ -303,6 +324,10 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
     visual: profile.visual,
     isHero,
     isBoss: spawn.isBoss,
+    heroSkillId,
+    heroSkillCooldownSec: 0,
+    tauntTimerSec: 0,
+    trampleCooldownSec: 0,
     traits,
     attackScale,
     speedScale,
@@ -339,8 +364,14 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
 
 const MAX_BATTLE_FX = 128;
 export const MAX_BATTLE_DECALS = 50;
+const MAX_FALLEN_ANIMS = 16;
 const MAX_CALLOUTS = 24;
 const MAX_SOUND_QUEUE = 16;
+
+function triggerMicroShake(state: BattleState, intensity: number, durationSec = 0.32): void {
+  state.cameraShakeIntensity = Math.max(state.cameraShakeIntensity, clamp(intensity, 0.8, 4.5));
+  state.cameraShakeTimerSec = Math.max(state.cameraShakeTimerSec, clamp(durationSec, 0.1, 0.55));
+}
 
 function pushFx(
   state: BattleState,
@@ -396,6 +427,7 @@ function resolveProjectileStyle(
   company: Pick<BattleCompany, "visual" | "side" | "traits">,
   fireAuraActive: boolean,
 ): BattleProjectileStyle {
+  if (company.traits.includes("warship")) return "ballista";
   if (company.visual === "ent-hurler") return "boulder";
   if (company.visual === "firebrand" || fireAuraActive) return "firebrand";
   if (company.visual === "uruk-crossbow") return "bolt";
@@ -457,12 +489,14 @@ export function createBattleState(
     objectiveHp: objectiveMaxHp,
     objectiveMaxHp,
     phase2Triggered: false,
+    phase3Triggered: false,
     bannerText: null,
     bannerTimerSec: 0,
     companies,
     projectiles: [],
     effects: [],
     decals: [],
+    fallenAnims: [],
     structures: (scenario.structures ?? []).map((spec) => ({
       ...spec,
       hp: spec.maxHp,
@@ -475,12 +509,15 @@ export function createBattleState(
       progress: spec.initialOwner === "free" ? 1 : spec.initialOwner === "shadow" ? -1 : 0,
     })),
     activeBreaches: [],
+    collapsedBridges: [],
     dynamicHazards: [],
     telegraphs: [],
     callouts: [],
     soundQueue: [],
     setPieceFlags: {},
     setPieceTimers: {},
+    cameraShakeTimerSec: 0,
+    cameraShakeIntensity: 0,
     enemyAbilityCooldownSec: 12,
     abilities: createInitialAbilities(scenario, playerSide),
     powers: createInitialPowers(scenario, playerSide),
@@ -642,6 +679,7 @@ export function issueMoveOrder(
       only,
       scenario.terrain.barriers,
       state.activeBreaches,
+      state.collapsedBridges,
     );
     only.order = { kind: "move", target: clampToBounds(safeTarget, scenario.bounds, 12) };
   } else {
@@ -691,6 +729,7 @@ export function issueMoveOrder(
         company,
         scenario.terrain.barriers,
         state.activeBreaches,
+        state.collapsedBridges,
       );
       company.order = { kind: "move", target: clampToBounds(safe, scenario.bounds, 14) };
     });
@@ -799,9 +838,17 @@ export function findBestPowerTarget(
   const radius = power?.radius ?? 90;
   const enemySide = getEnemySide(state.playerSide);
 
-  if (power?.effectKind === "heal-ring" || power?.effectKind === "dark-rally") {
+  if (
+    power?.effectKind === "heal-ring" ||
+    power?.effectKind === "dark-rally" ||
+    power?.effectKind === "cloak-sprint"
+  ) {
     const allies = state.companies.filter((c) => c.side === state.playerSide && c.hp > 0);
     if (allies.length === 0) return { x: scenario.objective.x, y: scenario.objective.y };
+    const escort = allies.find((c) => c.traits.includes("escort"));
+    if (power?.effectKind === "cloak-sprint" && escort) {
+      return { x: escort.x, y: escort.y };
+    }
     const wounded = allies.slice().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp);
     if (wounded[0] && wounded[0].hp < wounded[0].maxHp) {
       return { x: wounded[0].x, y: wounded[0].y };
@@ -810,6 +857,12 @@ export function findBestPowerTarget(
       x: allies.reduce((sum, c) => sum + c.x, 0) / allies.length,
       y: allies.reduce((sum, c) => sum + c.y, 0) / allies.length,
     };
+  }
+  if (
+    power?.effectKind === "bridge-collapse" &&
+    !state.collapsedBridges.includes("osgiliath-center-span")
+  ) {
+    return { x: 568, y: 280 };
   }
 
   const cluster = findDensestCompanyCluster(state.companies, enemySide, radius);
@@ -848,10 +901,40 @@ function applyKnockback(
     company,
     scenario.terrain.barriers,
     state.activeBreaches,
+    state.collapsedBridges,
   );
   company.x = safe.x;
   company.y = safe.y;
   company.chargeDistance = 0;
+}
+
+function healAndInspireAlliesInRadius(
+  state: BattleState,
+  side: BattleSide,
+  pt: Point,
+  radius: number,
+  healRatio: number,
+  inspireSec: number,
+  fxColor: string,
+  calloutLabel?: string,
+): void {
+  for (const company of state.companies) {
+    if (company.side !== side || company.hp <= 0) continue;
+    if (Math.hypot(company.x - pt.x, company.y - pt.y) <= radius + company.radius * 0.45) {
+      if (healRatio > 0) {
+        company.hp = Math.min(company.maxHp, company.hp + company.maxHp * healRatio);
+        syncSoldiersFromHp(company);
+      }
+      if (inspireSec > 0) {
+        company.inspiredTimerSec = Math.max(company.inspiredTimerSec, inspireSec);
+      }
+      company.dreadTimerSec = 0;
+      company.blindedTimerSec = 0;
+      company.slowTimerSec = 0;
+      if (calloutLabel) pushCallout(state, calloutLabel, company.x, company.y - 24, fxColor);
+      pushFx(state, "spawn", company.x, company.y, 0.7, fxColor);
+    }
+  }
 }
 
 function executeAreaPowerEffect(
@@ -862,37 +945,27 @@ function executeAreaPowerEffect(
   radius: number,
   damage: number,
   scenario: BattleScenario,
+  summonSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">,
 ): void {
   const enemySide = getEnemySide(castingSide);
 
-  if (effectKind === "heal-ring" || effectKind === "dark-rally") {
+  if (effectKind === "heal-ring" || effectKind === "dark-rally" || effectKind === "cloak-sprint") {
     const isDark = effectKind === "dark-rally";
-    const healRatio = isDark ? 0.34 : 0.42;
-    const fxColor = isDark ? "#e56e52" : "#78d958";
+    const isCloak = effectKind === "cloak-sprint";
+    const healRatio = isDark ? 0.34 : isCloak ? 0.26 : 0.42;
+    const fxColor = isDark ? "#e56e52" : isCloak ? "#8be6ba" : "#78d958";
     pushFx(state, "heal-ring", pt.x, pt.y, 1.15, fxColor, radius);
     pushSound(state, isDark ? "battle-dread" : "battle-heal");
-    for (const company of state.companies) {
-      if (company.side !== castingSide || company.hp <= 0) continue;
-      if (Math.hypot(company.x - pt.x, company.y - pt.y) <= radius + company.radius * 0.4) {
-        company.hp = Math.min(company.maxHp, company.hp + company.maxHp * healRatio);
-        syncSoldiersFromHp(company);
-        if (isDark) {
-          company.inspiredTimerSec = Math.max(company.inspiredTimerSec, 4.0);
-          pushCallout(state, "SURGE!", company.x, company.y - 24, "#ff9f72");
-        } else {
-          company.dreadTimerSec = 0;
-          company.blindedTimerSec = 0;
-        }
-        pushFx(
-          state,
-          "spawn",
-          company.x,
-          company.y,
-          0.7,
-          isDark ? "#e56e52" : "#8be66b",
-        );
-      }
-    }
+    healAndInspireAlliesInRadius(
+      state,
+      castingSide,
+      pt,
+      radius,
+      healRatio,
+      isDark ? 4.0 : isCloak ? 6.0 : 0,
+      fxColor,
+      isDark ? "SURGE!" : isCloak ? "CLOAK SLIP!" : undefined,
+    );
     return;
   }
 
@@ -904,7 +977,7 @@ function executeAreaPowerEffect(
       if (Math.hypot(enemy.x - pt.x, enemy.y - pt.y) <= radius + enemy.radius * 0.4) {
         if (!enemy.isHero) enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, 5.5);
         enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.5);
-        if (damage > 0) applyDamageToCompany(state, enemy, damage, "heavy", { armorPierce: true });
+        if (damage > 0) applyDamageToCompany(state, enemy, damage, "heavy", { armorPierce: true }, scenario);
         pushCallout(state, "DREAD!", enemy.x, enemy.y - 22, "#f27466");
       }
     }
@@ -912,70 +985,170 @@ function executeAreaPowerEffect(
     return;
   }
 
+  if (effectKind === "summon-reinforcement" && summonSpawn) {
+    const uid = `${summonSpawn.id}-${state.stats.powersUsed}-${state.companies.length}`;
+    const safePt = clampToBounds(pt, scenario.bounds, 18);
+    const spawned = spawnCompany(
+      {
+        ...summonSpawn,
+        id: uid,
+        x: safePt.x,
+        y: safePt.y,
+        facing: castingSide === "free" ? 0 : Math.PI,
+      },
+      state.playerSide,
+    );
+    const cleared = pushOutOfBarriers(
+      { x: spawned.x, y: spawned.y },
+      spawned.radius,
+      spawned,
+      scenario.terrain.barriers,
+      state.activeBreaches,
+      state.collapsedBridges,
+    );
+    spawned.x = cleared.x;
+    spawned.y = cleared.y;
+    if (spawned.archetype === "cavalry" || spawned.traits.includes("flying")) {
+      spawned.ambushReady = true;
+    }
+    state.companies.push(spawned);
+    pushFx(state, "spawn", spawned.x, spawned.y, 1.0, castingSide === "free" ? "#e4ba59" : "#d94f3d", radius * 0.7);
+    pushSound(state, castingSide === "free" ? "battle-horn" : "battle-dread");
+    pushCallout(state, `${spawned.shortName.toUpperCase()}!`, spawned.x, spawned.y - 24, "#ffe49a", 1.4);
+    if (damage > 0) {
+      for (const enemy of state.companies) {
+        if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+        if (Math.hypot(enemy.x - spawned.x, enemy.y - spawned.y) <= radius) {
+          applyDamageToCompany(state, enemy, damage, spawned.archetype, { armorPierce: true }, scenario);
+          applyKnockback(enemy, spawned.x, spawned.y, 26, scenario, state);
+        }
+      }
+    }
+    evaluateBattleOutcome(state, scenario);
+    return;
+  }
+
   // Offensive targeted powers
-  const isFire = effectKind === "fire-zone" || effectKind === "sauron-gaze";
-  const isMiasma = effectKind === "dread-miasma";
-  const isBoulders = effectKind === "siege-boulders";
+  const isFire =
+    effectKind === "fire-zone" ||
+    effectKind === "sauron-gaze" ||
+    effectKind === "boiling-oil" ||
+    effectKind === "stoke-fire";
+  const isMiasma = effectKind === "dread-miasma" || effectKind === "fell-swoop";
+  const isBoulders = effectKind === "siege-boulders" || effectKind === "naval-broadside";
   const isEagle = effectKind === "eagle-swoop";
   const isPierce = effectKind === "pierce-barrage";
+  const isOath = effectKind === "oathbreaker-sweep";
+  const isBridgeDrop = effectKind === "bridge-collapse";
+  const isBatBlind = effectKind === "bat-blind";
+  const isShieldCharge = effectKind === "shield-charge";
 
-  if (isEagle) {
-    pushFx(state, "eagle-dive", pt.x, pt.y, 0.95, "#f0c85c", radius);
+  let effectPt = pt;
+  if (isBridgeDrop && !state.collapsedBridges.includes("osgiliath-center-span")) {
+    state.collapsedBridges.push("osgiliath-center-span");
+    state.setPieceFlags.eastSpanCollapsed = true;
+    effectPt = { x: 568, y: 280 };
+    pushFx(state, "bridge-rubble", effectPt.x, effectPt.y, 1.25, "#9e8e74", 98);
+    pushDecal(state, "crater", effectPt.x, effectPt.y, 58, 0);
+    pushCallout(state, "EAST SPAN COLLAPSED!", effectPt.x, effectPt.y - 26, "#ffe49a", 1.7);
+    pushSound(state, "battle-bridge");
+    triggerMicroShake(state, 3.6, 0.36);
+  } else if (isBridgeDrop) {
+    pushFx(state, "bridge-rubble", effectPt.x, effectPt.y, 1.0, "#9e8e74", radius);
+    pushDecal(state, "crater", effectPt.x, effectPt.y, radius * 0.7, 0);
+    pushSound(state, "battle-breach");
+  } else if (isOath) {
+    pushFx(state, "ghost-tide", effectPt.x, effectPt.y, 1.15, "#6ef0b4", radius);
+    pushSound(state, "battle-ghost");
+    pushCallout(state, "OATHBREAKERS!", effectPt.x, effectPt.y - 24, "#9efad0", 1.5);
+  } else if (isBatBlind) {
+    pushFx(state, "bat-swirl", effectPt.x, effectPt.y, 1.05, "#422c4a", radius);
+    pushSound(state, "battle-dread");
+    pushCallout(state, "BAT CLOUD!", effectPt.x, effectPt.y - 24, "#dcb2f2", 1.3);
+  } else if (isShieldCharge) {
+    pushFx(state, "shockwave", effectPt.x, effectPt.y, 0.95, "#e4ba59", radius);
+    pushFx(state, "ground-cracks", effectPt.x, effectPt.y, 0.95, "#9e7328", radius * 0.75);
+    pushSound(state, "battle-breach");
+    healAndInspireAlliesInRadius(state, castingSide, effectPt, radius, 0.24, 5.0, "#ffe49a", "KHAZÂD!");
+  } else if (isEagle) {
+    pushFx(state, "eagle-dive", effectPt.x, effectPt.y, 0.95, "#f0c85c", radius);
     pushSound(state, "battle-horn");
   } else if (isMiasma) {
-    pushFx(state, "dread-pulse", pt.x, pt.y, 1.05, "#8f2c2c", radius);
-    pushSound(state, "battle-dread");
+    pushFx(state, "dread-pulse", effectPt.x, effectPt.y, 1.05, "#8f2c2c", radius);
+    pushSound(state, effectKind === "fell-swoop" ? "battle-roar" : "battle-dread");
   } else if (isFire) {
     if (effectKind === "sauron-gaze") {
-      pushFx(state, "gaze-beam", pt.x, pt.y, 0.9, "#ff4d2e", radius, { originX: 890, originY: 280 });
-      pushDecal(state, "scorch", pt.x, pt.y, radius * 0.85, 0, "#3b1c14");
+      pushFx(state, "gaze-beam", effectPt.x, effectPt.y, 0.9, "#ff4d2e", radius, { originX: 890, originY: 280 });
+      pushDecal(state, "scorch", effectPt.x, effectPt.y, radius * 0.85, 0, "#3b1c14");
+    } else if (effectKind === "boiling-oil") {
+      pushFx(state, "oil-splash", effectPt.x, effectPt.y, 1.0, "#ff8b28", radius);
+      pushDecal(state, "scorch", effectPt.x, effectPt.y, radius * 0.8, 0, "#241812");
     } else {
-      pushDecal(state, "scorch", pt.x, pt.y, radius * 0.8, 0);
+      pushDecal(state, "scorch", effectPt.x, effectPt.y, radius * 0.8, 0);
     }
-    pushFx(state, "fire-zone", pt.x, pt.y, 1.05, "#ff7828", radius);
+    if (effectKind === "stoke-fire") {
+      healAndInspireAlliesInRadius(state, castingSide, effectPt, radius, 0, 5.0, "#ff9f72", "STOKED!");
+    }
+    pushFx(state, "fire-zone", effectPt.x, effectPt.y, 1.05, "#ff7828", radius);
     pushSound(state, "battle-breach");
+  } else if (effectKind === "naval-broadside") {
+    pushFx(state, "oil-splash", effectPt.x, effectPt.y, 1.0, "#9ee6ff", radius);
+    pushFx(state, "shockwave", effectPt.x, effectPt.y, 0.95, "#e4ba59", radius);
+    pushDecal(state, "crater", effectPt.x, effectPt.y, radius * 0.74, 0);
+    pushSound(state, "battle-breach");
+    triggerMicroShake(state, 2.4, 0.25);
   } else {
     pushFx(
       state,
       isBoulders ? "shockwave" : "volley-rain",
-      pt.x,
-      pt.y,
+      effectPt.x,
+      effectPt.y,
       0.95,
       castingSide === "shadow" ? "#cf4032" : "#e4ba59",
       radius,
     );
-    pushDecal(state, isBoulders ? "crater" : "arrows", pt.x, pt.y, radius * 0.72, 0);
+    pushDecal(state, isBoulders ? "crater" : "arrows", effectPt.x, effectPt.y, radius * 0.72, 0);
     pushSound(state, isBoulders ? "battle-breach" : "battle-volley");
   }
 
-  // Spawn visual projectile arcs for volleys, pierce barrages, boulders & firebrands
+  // Spawn visual projectile arcs for volleys, pierce barrages, boulders, firebrands & ship broadsides
   if (
     effectKind === "arrow-volley" ||
     effectKind === "pierce-barrage" ||
     effectKind === "siege-boulders" ||
-    effectKind === "fire-zone"
+    effectKind === "fire-zone" ||
+    effectKind === "naval-broadside"
   ) {
     const objOnLeft = scenario.objective.x <= 480;
     const originOnLeft = canSideAttackObjective(scenario, castingSide) ? !objOnLeft : objOnLeft;
-    const originX = originOnLeft ? Math.max(20, pt.x - 220) : Math.min(940, pt.x + 220);
-    const projStyle: BattleProjectileStyle = isBoulders
-      ? "boulder"
-      : effectKind === "fire-zone"
-        ? "firebrand"
-        : isPierce
-          ? castingSide === "free"
-            ? "elven-arrow"
-            : "bolt"
-          : "arrow";
+    const originX =
+      effectKind === "naval-broadside"
+        ? 96
+        : originOnLeft
+          ? Math.max(20, effectPt.x - 220)
+          : Math.min(940, effectPt.x + 220);
+    const originYBase = effectKind === "naval-broadside" ? 388 : Math.max(24, effectPt.y - 110);
+    const projStyle: BattleProjectileStyle =
+      effectKind === "naval-broadside"
+        ? "ballista"
+        : isBoulders
+          ? "boulder"
+          : effectKind === "fire-zone"
+            ? "firebrand"
+            : isPierce
+              ? castingSide === "free"
+                ? "elven-arrow"
+                : "bolt"
+              : "arrow";
     for (let i = 0; i < 6; i++) {
       const ang = (i / 6) * Math.PI * 2;
       const spread = (i % 2 === 0 ? 0.35 : 0.62) * radius;
       state.projectiles.push({
         side: castingSide,
         startX: originX,
-        startY: Math.max(24, pt.y - 110 + (i - 2.5) * 18),
-        targetX: pt.x + Math.cos(ang) * spread,
-        targetY: pt.y + Math.sin(ang) * spread,
+        startY: originYBase + (i - 2.5) * 14,
+        targetX: effectPt.x + Math.cos(ang) * spread,
+        targetY: effectPt.y + Math.sin(ang) * spread,
         targetId: "__fx__",
         progress: 0,
         durationSec: 0.38 + (i % 3) * 0.08,
@@ -986,42 +1159,58 @@ function executeAreaPowerEffect(
     }
   }
 
-  // Spawn lingering ground hazard for fire-zone, sauron-gaze & dread-miasma
-  if (isFire || isMiasma) {
+  // Spawn lingering ground hazard for fire-zone, sauron-gaze, boiling-oil, stoke-fire & dread-miasma
+  if (isFire || effectKind === "dread-miasma") {
     state.dynamicHazards.push({
       id: `haz-${state.elapsedSec.toFixed(2)}-${state.dynamicHazards.length}`,
-      kind: isMiasma ? "miasma" : "fire",
+      kind: effectKind === "dread-miasma" ? "miasma" : "fire",
       affectsSide: enemySide,
-      x: pt.x,
-      y: pt.y,
+      x: effectPt.x,
+      y: effectPt.y,
       radius: radius * 0.85,
-      dps: isMiasma ? 11 : 14,
+      dps: effectKind === "dread-miasma" ? 11 : effectKind === "boiling-oil" ? 16 : 14,
       remainingSec: 6.5,
     });
   }
 
   for (const enemy of state.companies) {
     if (enemy.side !== enemySide || enemy.hp <= 0) continue;
-    const dist = Math.hypot(enemy.x - pt.x, enemy.y - pt.y);
+    const dist = Math.hypot(enemy.x - effectPt.x, enemy.y - effectPt.y);
     if (dist <= radius + enemy.radius * 0.45) {
-      const atkArch: BattleArchetype = isBoulders || isEagle ? "heavy" : "archers";
+      const atkArch: BattleArchetype =
+        isBoulders || isEagle || isOath || isBridgeDrop || isShieldCharge ? "heavy" : "archers";
       let dmg = damage;
       if (isBoulders && (enemy.archetype === "heavy" || enemy.traits.includes("siege-engine"))) {
         dmg *= 1.3;
       }
-      applyDamageToCompany(state, enemy, dmg, atkArch, {
-        armorPierce: isPierce || isBoulders || effectKind === "sauron-gaze",
-        siegeBreaker: isBoulders,
-        fireBane: isFire,
-      });
-      if (isEagle) {
-        applyKnockback(enemy, pt.x, pt.y, 52, scenario, state);
+      if (effectKind === "boiling-oil" && enemy.traits.includes("ladder")) {
+        dmg *= 1.6;
+      }
+      applyDamageToCompany(
+        state,
+        enemy,
+        dmg,
+        atkArch,
+        {
+          armorPierce:
+            isPierce || isBoulders || isOath || isBridgeDrop || isShieldCharge || effectKind === "sauron-gaze",
+          siegeBreaker: isBoulders || isBridgeDrop,
+          fireBane: isFire || isOath,
+        },
+        scenario,
+      );
+      if (isEagle || effectKind === "naval-broadside" || isBridgeDrop || isShieldCharge) {
+        applyKnockback(enemy, effectPt.x, effectPt.y, isEagle ? 52 : 38, scenario, state);
         enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 2.5);
-      } else if (isBoulders) {
-        applyKnockback(enemy, pt.x, pt.y, 26, scenario, state);
-      } else if (isMiasma) {
-        if (!enemy.isHero) enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, 4.5);
-        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.0);
+      } else if (isBoulders || effectKind === "fell-swoop") {
+        applyKnockback(enemy, effectPt.x, effectPt.y, 28, scenario, state);
+      }
+      if (isMiasma || isOath) {
+        if (!enemy.isHero) enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, 4.8);
+        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.2);
+      }
+      if (isBatBlind) {
+        enemy.blindedTimerSec = Math.max(enemy.blindedTimerSec, 6.0);
       }
       pushFx(
         state,
@@ -1029,7 +1218,7 @@ function executeAreaPowerEffect(
         enemy.x,
         enemy.y,
         0.3,
-        castingSide === "shadow" ? "#cf4032" : "#e4ba59",
+        isOath ? "#72f5be" : castingSide === "shadow" ? "#cf4032" : "#e4ba59",
       );
     }
   }
@@ -1037,7 +1226,7 @@ function executeAreaPowerEffect(
   // Damage enemy structures (e.g. Northern Isen Dam or Watch-Fire Brazier)
   for (const struct of state.structures) {
     if (struct.destroyed || struct.side !== enemySide) continue;
-    if (Math.hypot(struct.x - pt.x, struct.y - pt.y) <= radius + struct.radius) {
+    if (Math.hypot(struct.x - effectPt.x, struct.y - effectPt.y) <= radius + struct.radius) {
       const structDmg = isBoulders ? 78 : isFire || isPierce ? 44 : 32;
       applyDamageToStructure(state, scenario, struct, structDmg);
     }
@@ -1046,7 +1235,7 @@ function executeAreaPowerEffect(
   if (
     canSideAttackObjective(scenario, castingSide) &&
     state.objectiveHp > 0 &&
-    Math.hypot(scenario.objective.x - pt.x, scenario.objective.y - pt.y) <=
+    Math.hypot(scenario.objective.x - effectPt.x, scenario.objective.y - effectPt.y) <=
       radius + scenario.objective.radius
   ) {
     applyDamageToObjective(state, scenario, isBoulders ? 74 : 40);
@@ -1078,7 +1267,254 @@ export function castBattlePower(
     power.radius,
     power.damage,
     scenario,
+    power.summonSpawn,
   );
+  return true;
+}
+
+export function resolveActiveHeroForSkill(
+  state: BattleState,
+  scenario: BattleScenario,
+): {
+  company: BattleCompany;
+  skillId: BattleHeroSkillId;
+  cooldownRemainingSec: number;
+  contextualReady: boolean;
+} | null {
+  const playerHeroes = state.companies.filter(
+    (c) => c.side === state.playerSide && c.hp > 0 && c.heroSkillId,
+  );
+  if (playerHeroes.length === 0) return null;
+
+  const selectedHero = playerHeroes.find((c) => c.selected);
+  const company = selectedHero ?? playerHeroes[0]!;
+  let skillId = company.heroSkillId!;
+  let cooldownRemainingSec = company.heroSkillCooldownSec;
+  let contextualReady = false;
+
+  if (
+    scenario.setPiece === "khazad-dum-bridge" &&
+    company.id === "gandalf-bridge" &&
+    state.setPieceFlags.bridgeShatterReady &&
+    !state.setPieceFlags.bridgeShattered
+  ) {
+    skillId = "shatter-bridge";
+    cooldownRemainingSec = 0;
+    contextualReady = true;
+  }
+
+  return { company, skillId, cooldownRemainingSec, contextualReady };
+}
+
+function pointToSegmentDist(p: Point, a: Point, b: Point): number {
+  const abx = b.x - a.x;
+  const aby = b.y - a.y;
+  const lenSq = abx * abx + aby * aby;
+  if (lenSq < 1e-6) return Math.hypot(p.x - a.x, p.y - a.y);
+  const t = clamp(((p.x - a.x) * abx + (p.y - a.y) * aby) / lenSq, 0, 1);
+  return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+}
+
+export function activateHeroSkill(state: BattleState, scenario: BattleScenario): boolean {
+  if (state.phase !== "playing") return false;
+  const resolved = resolveActiveHeroForSkill(state, scenario);
+  if (!resolved || resolved.cooldownRemainingSec > 0) return false;
+
+  const { company: hero, skillId } = resolved;
+  const spec = getHeroSkillSpec(skillId);
+  const enemySide = getEnemySide(hero.side);
+  const fxColor = hero.side === "free" ? "#ffe388" : "#ff684a";
+
+  hero.heroSkillCooldownSec = spec.cooldownSec;
+  hero.attackLungeTimer = 0.28;
+  state.stats.powersUsed += 1;
+  state.bannerText = spec.banner;
+  state.bannerTimerSec = 3.6;
+  pushSound(state, spec.soundCue);
+
+  if (spec.effectKind === "shatter-bridge") {
+    state.setPieceFlags.bridgeShattered = true;
+    state.collapsedBridges.push("khazad-bridge");
+    pushFx(state, "hero-beam", 545, 280, 1.35, "#fff4c2", 145);
+    pushFx(state, "bridge-rubble", 545, 280, 1.4, "#8a7a64", 110);
+    pushCallout(state, "YOU CANNOT PASS!", 545, 240, "#fff2ad", 1.8);
+    triggerMicroShake(state, 4.0, 0.42);
+    const balrog = state.companies.find((c) => c.id === "durins-bane-boss");
+    if (balrog && balrog.hp > 0) {
+      balrog.hp = 0;
+      syncSoldiersFromHp(balrog);
+      state.stats.shadowCompaniesRouted += 1;
+    }
+    evaluateBattleOutcome(state, scenario);
+    return true;
+  }
+
+  const nearestEnemy = findNearestEnemy(state, hero, 360);
+  if (nearestEnemy) {
+    hero.facing = Math.atan2(nearestEnemy.y - hero.y, nearestEnemy.x - hero.x);
+  }
+
+  if (spec.rekindlesBrazier) {
+    const brazier = state.structures.find((s) => s.kind === "brazier" && s.side === hero.side);
+    if (brazier && brazier.destroyed) {
+      brazier.destroyed = false;
+      brazier.hp = Math.round(brazier.maxHp * 0.65);
+      state.setPieceFlags.brazierSnuffed = false;
+      pushCallout(state, "FIRE REKINDLED!", brazier.x, brazier.y - 24, "#ffb84d", 1.5);
+    }
+  }
+
+  if (spec.effectKind === "radial-slam") {
+    pushFx(
+      state,
+      skillId === "root-quake" || skillId === "mattock-slam" ? "ground-cracks" : "hero-beam",
+      hero.x,
+      hero.y,
+      0.95,
+      fxColor,
+      spec.radius,
+    );
+    if (skillId === "root-quake") triggerMicroShake(state, 2.5, 0.25);
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius + enemy.radius * 0.4) {
+        applyDamageToCompany(
+          state,
+          enemy,
+          spec.damage,
+          "heavy",
+          { armorPierce: spec.armorPierce, fireBane: spec.fireBane, siegeBreaker: true },
+          scenario,
+        );
+        applyKnockback(enemy, hero.x, hero.y, 48, scenario, state);
+        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.0);
+        if (skillId === "dawn-flash") enemy.blindedTimerSec = Math.max(enemy.blindedTimerSec, 6.5);
+      }
+    }
+    for (const struct of state.structures) {
+      if (struct.destroyed || struct.side !== enemySide) continue;
+      if (Math.hypot(struct.x - hero.x, struct.y - hero.y) <= spec.radius + struct.radius) {
+        applyDamageToStructure(state, scenario, struct, spec.damage);
+      }
+    }
+    if (
+      canSideAttackObjective(scenario, hero.side) &&
+      state.objectiveHp > 0 &&
+      Math.hypot(scenario.objective.x - hero.x, scenario.objective.y - hero.y) <=
+        spec.radius + scenario.objective.radius
+    ) {
+      applyDamageToObjective(state, scenario, spec.damage);
+    }
+  } else if (spec.effectKind === "arc-cleave") {
+    pushFx(state, "cleave-arc", hero.x, hero.y, 0.42, fxColor, spec.radius * 0.85, {
+      angle: hero.facing,
+    });
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius + enemy.radius * 0.4) {
+        applyDamageToCompany(
+          state,
+          enemy,
+          spec.damage,
+          "heavy",
+          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
+          scenario,
+        );
+        applyKnockback(enemy, hero.x, hero.y, 34, scenario, state);
+        if (spec.shattersSauronShield && enemy.id === "sauron-black-guard" && !state.setPieceFlags.sauronChallenged) {
+          state.setPieceFlags.sauronChallenged = true;
+          pushCallout(state, "DREAD SHIELD BROKEN!", enemy.x, enemy.y - 30, "#ffe49a", 1.8);
+        }
+      }
+    }
+  } else if (spec.effectKind === "line-pierce") {
+    const endPt = {
+      x: hero.x + Math.cos(hero.facing) * spec.radius,
+      y: hero.y + Math.sin(hero.facing) * spec.radius,
+    };
+    pushFx(state, "line-bolt", endPt.x, endPt.y, 0.45, fxColor, 24, {
+      originX: hero.x,
+      originY: hero.y,
+    });
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (pointToSegmentDist(enemy, hero, endPt) <= enemy.radius + 26) {
+        const dmg = enemy.traits.includes("raft") ? spec.damage * 1.9 : spec.damage;
+        applyDamageToCompany(state, enemy, dmg, "archers", { armorPierce: true }, scenario);
+        pushFx(state, "impact-spark", enemy.x, enemy.y, 0.28, fxColor, 14);
+      }
+    }
+  } else if (spec.effectKind === "dash-charge") {
+    const dashStep = 58;
+    const rawDash = clampToBounds(
+      {
+        x: hero.x + Math.cos(hero.facing) * dashStep,
+        y: hero.y + Math.sin(hero.facing) * dashStep,
+      },
+      scenario.bounds,
+      10,
+    );
+    const safeDash = pushOutOfBarriers(
+      rawDash,
+      hero.radius,
+      hero,
+      scenario.terrain.barriers,
+      state.activeBreaches,
+      state.collapsedBridges,
+    );
+    pushFx(state, "charge-dust", hero.x, hero.y, 0.45, fxColor);
+    hero.x = safeDash.x;
+    hero.y = safeDash.y;
+    hero.inspiredTimerSec = Math.max(hero.inspiredTimerSec, 4.5);
+    pushFx(state, "shockwave", hero.x, hero.y, 0.55, fxColor, spec.radius);
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius + enemy.radius * 0.4) {
+        const dmg = skillId === "hornburg-sally" && enemy.traits.includes("ladder") ? spec.damage * 1.65 : spec.damage;
+        applyDamageToCompany(
+          state,
+          enemy,
+          dmg,
+          hero.archetype,
+          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
+          scenario,
+        );
+        applyKnockback(enemy, hero.x, hero.y, 44, scenario, state);
+      }
+    }
+  } else if (spec.effectKind === "taunt-bulwark") {
+    hero.tauntTimerSec = 5.5;
+    hero.inspiredTimerSec = Math.max(hero.inspiredTimerSec, 5.5);
+    hero.hp = Math.min(hero.maxHp, hero.hp + hero.maxHp * 0.2);
+    syncSoldiersFromHp(hero);
+    pushFx(state, "horn-wave", hero.x, hero.y, 0.85, "#e4ba59", spec.radius);
+    pushCallout(state, "TAUNTING!", hero.x, hero.y - 26, "#ffe49a", 1.4);
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius) {
+        applyDamageToCompany(state, enemy, spec.damage, hero.archetype, {}, scenario);
+      }
+    }
+  } else if (spec.effectKind === "rally-aura") {
+    pushFx(state, "hero-beam", hero.x, hero.y, 1.0, fxColor, spec.radius);
+    pushFx(state, "heal-ring", hero.x, hero.y, 1.0, "#8be66b", spec.radius);
+    healAndInspireAlliesInRadius(state, hero.side, hero, spec.radius, 0.24, 5.5, "#ffe49a", "RALLIED!");
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius) {
+        applyDamageToCompany(
+          state,
+          enemy,
+          spec.damage,
+          "heavy",
+          { fireBane: spec.fireBane, armorPierce: true },
+          scenario,
+        );
+      }
+    }
+  }
+
+  evaluateBattleOutcome(state, scenario);
   return true;
 }
 
@@ -1239,6 +1675,20 @@ function applyDamageToCompany(
     multiplier *= 0.45;
   }
 
+  // Spectral Oathbreakers resist non-fire mundane blows
+  if (target.traits.includes("spectral") && !opts.fireBane) {
+    multiplier *= 0.55;
+  }
+
+  // Last Alliance Sauron dread shield resists damage until challenged by Gil-galad or Elendil
+  if (
+    scenario?.setPiece === "last-alliance-dread" &&
+    target.id === "sauron-black-guard" &&
+    !state.setPieceFlags.sauronChallenged
+  ) {
+    multiplier *= 0.4;
+  }
+
   // Fire-bane bonus vs Shadow dread creatures (Nazgul, Balrog, Sauron)
   if (opts.fireBane && target.traits.includes("dread-aura")) {
     multiplier *= 1.35;
@@ -1287,6 +1737,19 @@ function applyDamageToCompany(
                 ? "#825227"
                 : "#805e1a";
     pushDecal(state, "fallen-banner", target.x, target.y, 18, target.facing, bannerColor);
+    if (state.fallenAnims.length >= MAX_FALLEN_ANIMS) {
+      state.fallenAnims.splice(0, state.fallenAnims.length - MAX_FALLEN_ANIMS + 1);
+    }
+    state.fallenAnims.push({
+      x: target.x,
+      y: target.y,
+      visual: target.visual,
+      side: target.side,
+      faction: target.faction,
+      facing: target.facing,
+      ageSec: 0,
+      durationSec: 0.65,
+    });
     if (target.side === "shadow") state.stats.shadowCompaniesRouted += 1;
     else state.stats.freeCompaniesLost += 1;
   }
@@ -1300,6 +1763,9 @@ function applyDamageToObjective(
   if (state.objectiveHp <= 0) return;
   state.objectiveHp = Math.max(0, state.objectiveHp - damage);
   pushFx(state, "gate-hit", scenario.objective.x, scenario.objective.y, 0.35, "#c43429");
+  if (scenario.setPiece === "pelennor-grond" && damage >= 35) {
+    triggerMicroShake(state, 1.8, 0.2);
+  }
 }
 
 function applyDamageToStructure(
@@ -1330,6 +1796,7 @@ function onStructureDestroyed(
       "The Isen Dam shatters! Raging floodwaters drown Orthanc's fire-pits and blast the Ring!";
     state.bannerTimerSec = 5.2;
     pushSound(state, "battle-flood");
+    triggerMicroShake(state, 3.2, 0.36);
     pushFx(state, "flood-wave", 560, 280, 1.5, "#6ebae0", 360);
     pushDecal(state, "flood-wash", 540, 190, 68, 0.3);
     pushDecal(state, "flood-wash", 610, 280, 76, 0.15);
@@ -1358,12 +1825,17 @@ function findNearestEnemy(
   state: BattleState,
   from: BattleCompany,
   maxRange = Infinity,
+  scenario?: BattleScenario,
 ): BattleCompany | null {
+  const fromIsRanged = ARCHETYPE_STATS[from.archetype].isRanged;
   let nearest: BattleCompany | null = null;
   let nearestDist = Infinity;
 
   for (const other of state.companies) {
     if (other.side === from.side || other.hp <= 0) continue;
+    if (!fromIsRanged && scenario && isRampartMeleeProtected(from, other, state, scenario)) {
+      continue;
+    }
     const d = Math.hypot(other.x - from.x, other.y - from.y);
     if (d <= maxRange && d < nearestDist) {
       nearest = other;
@@ -1399,6 +1871,36 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
       company.side === "free" ? "#e4ba59" : "#8f241d",
     );
   }
+}
+
+function triggerPhase3IfReady(state: BattleState, scenario: BattleScenario): void {
+  if (
+    state.phase3Triggered ||
+    scenario.phase3TriggerSec === undefined ||
+    !scenario.phase3Companies ||
+    state.elapsedSec < scenario.phase3TriggerSec
+  ) {
+    return;
+  }
+
+  state.phase3Triggered = true;
+  state.bannerText = scenario.phase3Banner ?? scenario.phase2Banner;
+  state.bannerTimerSec = 5.0;
+  state.enemyAbilityCooldownSec = Math.max(state.enemyAbilityCooldownSec, 4.5);
+  pushSound(state, scenario.phase3SoundCue ?? "battle-horn");
+
+  for (const spawn of scenario.phase3Companies) {
+    const company = spawnCompany(spawn, state.playerSide);
+    state.companies.push(company);
+    pushFx(
+      state,
+      "spawn",
+      company.x,
+      company.y,
+      0.95,
+      company.side === "free" ? "#ffe388" : "#8f241d",
+    );
+  }
 
   if (scenario.setPiece === "helms-deep-breach" && !state.setPieceFlags.dawnBroken) {
     state.setPieceFlags.dawnBroken = true;
@@ -1407,7 +1909,13 @@ function triggerPhase2IfReady(state: BattleState, scenario: BattleScenario): voi
         c.blindedTimerSec = 9.0;
       }
     }
-    pushCallout(state, "DAWN BREAKS!", 480, 120, "#ffe896", 1.6);
+    pushCallout(state, "DAWN BREAKS!", 480, 120, "#ffe896", 1.8);
+  } else if (scenario.setPiece === "last-alliance-dread") {
+    state.setPieceFlags.sauronSpawned = true;
+    pushCallout(state, "SAURON COMES FORTH!", 830, 280, "#ff7652", 1.8);
+  } else if (scenario.setPiece === "pelennor-grond") {
+    state.setPieceFlags.harlondLanded = true;
+    pushCallout(state, "HARLOND FLEET LANDS!", 185, 472, "#9de6ff", 1.8);
   }
 }
 
@@ -1416,10 +1924,93 @@ function stepScenarioSetPiece(
   dt: number,
   scenario: BattleScenario,
 ): void {
+  if (scenario.escort) {
+    const escSpec = scenario.escort;
+    const escort = state.companies.find((c) => c.id === escSpec.companyId);
+    if (!escort || escort.hp <= 0) {
+      if (!state.setPieceFlags.escortLost && !state.setPieceFlags.escortArrived) {
+        state.setPieceFlags.escortLost = true;
+        pushCallout(state, "ESCORT LOST!", escort?.x ?? 480, escort?.y ?? 260, "#ff7864", 1.7);
+      }
+    } else if (!state.setPieceFlags.escortArrived) {
+      const route = [...escSpec.waypoints, escSpec.destination];
+      const wpIdx = Math.min(
+        route.length - 1,
+        Math.max(0, Math.floor(state.setPieceTimers.escortWpIdx ?? 0)),
+      );
+      const wp = route[wpIdx]!;
+      const guardRadius = escSpec.requireGuardianRadius ?? 210;
+      const hasGuardian = state.companies.some(
+        (c) =>
+          c.id !== escort.id &&
+          c.side === escort.side &&
+          c.hp > 0 &&
+          Math.hypot(c.x - escort.x, c.y - escort.y) <= guardRadius,
+      );
+      const enemyBlocking =
+        scenario.id === "breaking-fellowship" &&
+        state.companies.some(
+          (c) =>
+            c.side !== escort.side &&
+            c.hp > 0 &&
+            Math.hypot(c.x - escort.x, c.y - escort.y) <= 95,
+        );
+      if (
+        hasGuardian &&
+        !enemyBlocking &&
+        (escort.order.kind === "hold" || escort.side !== state.playerSide)
+      ) {
+        const escSpeed = Math.min(34, ARCHETYPE_STATS[escort.archetype].speed * escort.speedScale);
+        const dist = advanceTowards(
+          escort,
+          wp.x,
+          wp.y,
+          0,
+          escSpeed,
+          dt,
+          scenario,
+          state.activeBreaches,
+          state.collapsedBridges,
+        );
+        if (dist <= 22 && wpIdx < route.length - 1) {
+          state.setPieceTimers.escortWpIdx = wpIdx + 1;
+        }
+      }
+      if (
+        Math.hypot(escort.x - escSpec.destination.x, escort.y - escSpec.destination.y) <=
+        escSpec.destinationRadius
+      ) {
+        state.setPieceFlags.escortArrived = true;
+        escort.order = { kind: "hold" };
+        pushCallout(state, `${escSpec.label.toUpperCase()} SAFE!`, escort.x, escort.y - 24, "#9ef08a", 1.8);
+        pushSound(state, "battle-horn");
+      }
+    }
+  }
+
   const sp = scenario.setPiece;
   if (!sp) return;
 
-  if (sp === "helms-deep-breach") {
+  if (sp === "khazad-dum-bridge") {
+    if (
+      state.setPieceFlags.escortArrived &&
+      !state.setPieceFlags.bridgeShatterReady &&
+      !state.setPieceFlags.bridgeShattered
+    ) {
+      const balrog = state.companies.find((c) => c.id === "durins-bane-boss" && c.hp > 0);
+      const balrogNearSpan = balrog
+        ? Math.abs(balrog.x - 545) <= 145 && Math.abs(balrog.y - 280) <= 100
+        : false;
+      if (balrogNearSpan || state.elapsedSec >= 24) {
+        state.setPieceFlags.bridgeShatterReady = true;
+        pushCallout(state, "SHATTER BRIDGE [Q]!", 545, 224, "#fff2ad", 1.9);
+        pushSound(state, "battle-hero");
+        state.bannerText =
+          "The Hobbits are safe! Durin's Bane steps onto the Bridge — press [Q] to Shatter Bridge!";
+        state.bannerTimerSec = 5.2;
+      }
+    }
+  } else if (sp === "helms-deep-breach") {
     if (!state.setPieceFlags.sapperSpawned && state.elapsedSec >= 11) {
       state.setPieceFlags.sapperSpawned = true;
       const sapper = spawnCompany(
@@ -1468,6 +2059,7 @@ function stepScenarioSetPiece(
         pushDecal(state, "scorch", 300, 374, 48, 0.4);
         pushCallout(state, "CULVERT BREACHED!", 300, 344, "#ff8b4a", 1.7);
         pushSound(state, "battle-breach");
+        triggerMicroShake(state, 3.4, 0.35);
         state.bannerText = "Blasting-fire shatters the Deeping Culvert — the wall is breached!";
         state.bannerTimerSec = 4.8;
         for (const c of state.companies) {
@@ -1476,6 +2068,33 @@ function stepScenarioSetPiece(
             applyKnockback(c, 300, 374, 52, scenario, state);
           }
         }
+      }
+    }
+
+    for (const ladder of state.companies) {
+      if (ladder.hp > 0 && ladder.traits.includes("ladder") && ladder.x <= 344 && Math.abs(ladder.y - 280) > 38) {
+        const isNorth = ladder.y < 280;
+        const breachId = isNorth ? "deeping-ladder-n" : "deeping-ladder-s";
+        if (!state.activeBreaches.includes(breachId)) {
+          state.activeBreaches.push(breachId);
+        }
+        const idx = ladder.traits.indexOf("ladder");
+        if (idx >= 0) ladder.traits.splice(idx, 1);
+        ladder.unitProfileId = "uruk-berserkers";
+        ladder.visual = "uruk-berserker";
+        ladder.name = "Uruk Wall Climbers";
+        ladder.shortName = "Climbers";
+        ladder.speedScale = 1.05;
+        ladder.attackScale = 1.2;
+        ladder.x = 258;
+        ladder.order = { kind: "hold" };
+        pushFx(state, "spawn", ladder.x, ladder.y, 0.85, "#e05832");
+        pushCallout(state, "WALL SCALED!", ladder.x, ladder.y - 22, "#ff8b4a", 1.6);
+        pushSound(state, "battle-breach");
+        state.bannerText = isNorth
+          ? "Uruk siege ladders hook the northern Deeping Wall!"
+          : "Uruk siege ladders hook the southern Deeping Wall!";
+        state.bannerTimerSec = 4.2;
       }
     }
   } else if (sp === "pelennor-grond") {
@@ -1867,6 +2486,7 @@ function advanceTowards(
   dt: number,
   scenario: BattleScenario,
   activeBreaches: readonly string[],
+  collapsedBridges: readonly string[] = [],
 ): number {
   const directDist = Math.hypot(tx - company.x, ty - company.y);
   const waypoint = resolveWaypointAroundBarriers(
@@ -1875,6 +2495,7 @@ function advanceTowards(
     company,
     scenario.terrain.barriers,
     activeBreaches,
+    collapsedBridges,
   );
   const dx = waypoint.x - company.x;
   const dy = waypoint.y - company.y;
@@ -1909,14 +2530,23 @@ function evaluateBattleOutcome(state: BattleState, scenario: BattleScenario): vo
   const azogSlain = Boolean(
     scenario.setPiece === "azanulbizar-duel" && state.setPieceFlags.azogSlain,
   );
+  const bridgeWin = Boolean(
+    scenario.setPiece === "khazad-dum-bridge" && state.setPieceFlags.bridgeShattered,
+  );
+  const escortArrivedWin = Boolean(
+    scenario.setPiece === "amon-hen-ambush" && state.setPieceFlags.escortArrived,
+  );
+  const escortLost = Boolean(scenario.escort && state.setPieceFlags.escortLost);
 
   const playerLost =
     !playerAlive ||
     (enemyAttacksObj && state.objectiveHp <= 0) ||
-    (state.playerSide === "shadow" && (surviveExpired || azogSlain));
+    (state.playerSide === "free" && escortLost) ||
+    (state.playerSide === "shadow" && (surviveExpired || azogSlain || bridgeWin || escortArrivedWin));
   const playerWon =
     (playerAttacksObj && state.objectiveHp <= 0) ||
-    (state.playerSide === "free" && (surviveExpired || azogSlain)) ||
+    (state.playerSide === "free" && (surviveExpired || azogSlain || bridgeWin || escortArrivedWin)) ||
+    (state.playerSide === "shadow" && escortLost) ||
     ((state.phase2Triggered ||
       (state.playerSide === "shadow" && scenario.objective.mode === "survive")) &&
       !enemyAlive);
@@ -1929,6 +2559,7 @@ function evaluateBattleOutcome(state: BattleState, scenario: BattleScenario): vo
     if (prev === "playing") {
       if (state.phase === "victory" && scenario.setPiece === "morannon-gaze") {
         pushFx(state, "breach-blast", 865, 280, 1.5, "#ff7828", 140);
+        triggerMicroShake(state, 4.0, 0.42);
       }
       pushSound(state, state.phase === "victory" ? "battle-victory" : "battle-defeat");
     }
@@ -1952,9 +2583,20 @@ function pickAiDecision(
   const companyAttacksObjective = canSideAttackObjective(scenario, company.side);
 
   // Special set-piece unit behavior
+  if (scenario.escort && company.id === scenario.escort.companyId) {
+    return { moveTarget: null, attackTarget: null, attackObjective: false, attackStructure: null };
+  }
   if (company.traits.includes("sapper") && !state.setPieceFlags.culvertBreached) {
     return {
       moveTarget: { x: 310, y: 374 },
+      attackTarget: null,
+      attackObjective: false,
+      attackStructure: null,
+    };
+  }
+  if (company.traits.includes("ladder")) {
+    return {
+      moveTarget: { x: 318, y: company.y < 280 ? 155 : 405 },
       attackTarget: null,
       attackObjective: false,
       attackStructure: null,
@@ -1976,6 +2618,22 @@ function pickAiDecision(
       moveTarget: companyAttacksObjective ? { x: obj.x, y: obj.y } : null,
       attackTarget: null,
       attackObjective: companyAttacksObjective && state.objectiveHp > 0,
+      attackStructure: null,
+    };
+  }
+
+  // Hero Taunt draws nearby enemies to engage the taunting champion
+  const taunter = enemies.find(
+    (e) =>
+      e.tauntTimerSec > 0 &&
+      Math.hypot(e.x - company.x, e.y - company.y) <= 215 &&
+      (stats.isRanged || !isRampartMeleeProtected(company, e, state, scenario)),
+  );
+  if (taunter) {
+    return {
+      moveTarget: null,
+      attackTarget: taunter,
+      attackObjective: false,
       attackStructure: null,
     };
   }
@@ -2074,7 +2732,11 @@ function pickAiDecision(
   if (doctrine === "flank-ambush" && (company.archetype === "cavalry" || company.speedScale > 1.05)) {
     // Cavalry/fast flankers prioritize ranged archers
     const archerTarget = enemies
-      .filter((e) => ARCHETYPE_STATS[e.archetype].isRanged)
+      .filter(
+        (e) =>
+          ARCHETYPE_STATS[e.archetype].isRanged &&
+          (stats.isRanged || !isRampartMeleeProtected(company, e, state, scenario)),
+      )
       .sort(
         (a, b) =>
           Math.hypot(a.x - company.x, a.y - company.y) -
@@ -2083,7 +2745,22 @@ function pickAiDecision(
     if (archerTarget) chosenEnemy = archerTarget;
   }
 
-  chosenEnemy ??= findNearestEnemy(state, company, searchGlobal ? Infinity : stats.aggroRange);
+  chosenEnemy ??= findNearestEnemy(state, company, searchGlobal ? Infinity : stats.aggroRange, scenario);
+
+  if (
+    !chosenEnemy &&
+    !stats.isRanged &&
+    scenario.setPiece === "helms-deep-breach" &&
+    !getTerrainModifiersAt(company, state, scenario).inRampart &&
+    enemies.some((e) => isRampartMeleeProtected(company, e, state, scenario))
+  ) {
+    return {
+      moveTarget: { x: 252, y: 280 },
+      attackTarget: null,
+      attackObjective: false,
+      attackStructure: null,
+    };
+  }
 
   if (companyAttacksObjective) {
     if (stats.isRanged) {
@@ -2137,12 +2814,17 @@ export function stepBattleState(
     state.bannerTimerSec = Math.max(0, state.bannerTimerSec - dt);
     if (state.bannerTimerSec === 0) state.bannerText = null;
   }
+  if (state.cameraShakeTimerSec > 0) {
+    state.cameraShakeTimerSec = Math.max(0, state.cameraShakeTimerSec - dt);
+    if (state.cameraShakeTimerSec === 0) state.cameraShakeIntensity = 0;
+  }
 
   for (const struct of state.structures) {
     struct.hitFlashTimer = Math.max(0, struct.hitFlashTimer - dt);
   }
 
   triggerPhase2IfReady(state, scenario);
+  triggerPhase3IfReady(state, scenario);
   stepScenarioSetPiece(state, dt, scenario);
   stepControlPoints(state, dt);
 
@@ -2150,6 +2832,11 @@ export function stepBattleState(
     const fx = state.effects[i]!;
     fx.ageSec += dt;
     if (fx.ageSec >= fx.durationSec) state.effects.splice(i, 1);
+  }
+  for (let i = state.fallenAnims.length - 1; i >= 0; i--) {
+    const fallen = state.fallenAnims[i]!;
+    fallen.ageSec += dt;
+    if (fallen.ageSec >= fallen.durationSec) state.fallenAnims.splice(i, 1);
   }
   for (let i = state.callouts.length - 1; i >= 0; i--) {
     const c = state.callouts[i]!;
@@ -2254,6 +2941,9 @@ export function stepBattleState(
     company.hitFlashTimer = Math.max(0, company.hitFlashTimer - dt);
     company.attackLungeTimer = Math.max(0, company.attackLungeTimer - dt);
     company.underAttackTimer = Math.max(0, company.underAttackTimer - dt);
+    company.heroSkillCooldownSec = Math.max(0, company.heroSkillCooldownSec - dt);
+    company.tauntTimerSec = Math.max(0, company.tauntTimerSec - dt);
+    company.trampleCooldownSec = Math.max(0, company.trampleCooldownSec - dt);
 
     const stats = ARCHETYPE_STATS[company.archetype];
     const tMods = getTerrainModifiersAt(company, state, scenario);
@@ -2305,7 +2995,7 @@ export function stepBattleState(
         if (ordered && ordered.hp > 0) {
           attackTarget = ordered;
         } else {
-          const fallback = findNearestEnemy(state, company, 175);
+          const fallback = findNearestEnemy(state, company, 175, scenario);
           if (fallback) {
             company.order = { kind: "attack", targetId: fallback.id };
             attackTarget = fallback;
@@ -2330,7 +3020,7 @@ export function stepBattleState(
         const range = stats.isRanged
           ? effectiveRange + stanceMod.rangedExtraRange
           : stanceMod.meleeAutoRange;
-        attackTarget = findNearestEnemy(state, company, range);
+        attackTarget = findNearestEnemy(state, company, range, scenario);
         if (!attackTarget) {
           const nearStruct = state.structures.find(
             (s) =>
@@ -2379,11 +3069,17 @@ export function stepBattleState(
         dt,
         scenario,
         state.activeBreaches,
+        state.collapsedBridges,
       );
 
       maybeEmitGallopDust(state, company, emitGallopDust);
 
-      if (dist <= reach && company.cooldownTimer <= 0) {
+      const rampartBlocked =
+        Boolean(attackTarget) &&
+        !stats.isRanged &&
+        isRampartMeleeProtected(company, attackTarget!, state, scenario);
+
+      if (dist <= reach && company.cooldownTimer <= 0 && !rampartBlocked) {
         const damage = computeAttackDamage(state, company, attackTarget, scenario);
         if (attackTarget) {
           const defender = attackTarget;
@@ -2478,12 +3174,32 @@ export function stepBattleState(
         dt,
         scenario,
         state.activeBreaches,
+        state.collapsedBridges,
       );
       maybeEmitGallopDust(state, company, emitGallopDust);
     } else {
       company.chargeDistance = 0;
-      const nearest = findNearestEnemy(state, company, 400);
+      const nearest = findNearestEnemy(state, company, 400, scenario);
       if (nearest) company.facing = Math.atan2(nearest.y - company.y, nearest.x - company.x);
+    }
+
+    // Mûmakil Trample knockback when moving into lighter infantry/archers
+    if ((attackTarget || moveTarget) && company.traits.includes("trample") && company.trampleCooldownSec <= 0) {
+      const trampleTarget = living.find(
+        (other) =>
+          other.side !== company.side &&
+          other.hp > 0 &&
+          other.archetype !== "heavy" &&
+          !other.traits.includes("flying") &&
+          Math.hypot(other.x - company.x, other.y - company.y) <= company.radius + other.radius + 6,
+      );
+      if (trampleTarget) {
+        company.trampleCooldownSec = 2.2;
+        applyDamageToCompany(state, trampleTarget, 26, "heavy", { armorPierce: true }, scenario);
+        applyKnockback(trampleTarget, company.x, company.y, 32, scenario, state);
+        pushCallout(state, "TRAMPLE!", trampleTarget.x, trampleTarget.y - 22, "#ff8b66");
+        pushFx(state, "ground-cracks", trampleTarget.x, trampleTarget.y, 0.45, "#a66e46", 28);
+      }
     }
   }
 
@@ -2519,6 +3235,7 @@ export function stepBattleState(
       company,
       scenario.terrain.barriers,
       state.activeBreaches,
+      state.collapsedBridges,
     );
     const clamped = clampToBounds(clear, scenario.bounds, 4);
     company.x = clamped.x;
@@ -2599,16 +3316,39 @@ function computeTwistStatus(state: BattleState, scenario: BattleScenario): strin
   if (!sp) return null;
   if (sp === "helms-deep-breach") {
     if (state.setPieceFlags.culvertBreached) return "Culvert Breached!";
+    if (
+      state.activeBreaches.includes("deeping-ladder-n") ||
+      state.activeBreaches.includes("deeping-ladder-s")
+    ) {
+      return "Ladders Docked!";
+    }
     if (state.setPieceFlags.sapperStopped) return "Sapper Halted";
     if (state.setPieceFlags.sapperSpawned) return "Sapper Charging!";
-    return state.setPieceFlags.dawnBroken ? "Dawn Light Active" : "Wall Unbroken";
+    return state.setPieceFlags.dawnBroken ? "Dawn Light Active" : "Rampart Intact";
+  }
+  if (sp === "khazad-dum-bridge") {
+    if (state.setPieceFlags.bridgeShattered) return "Bridge Shattered!";
+    if (state.setPieceFlags.bridgeShatterReady) return "Shatter Bridge [Q] Ready!";
+    return state.setPieceFlags.escortArrived ? "Hobbits Crossed" : "Escort Hobbits East";
+  }
+  if (sp === "amon-hen-ambush") {
+    if (state.setPieceFlags.escortArrived) return "Frodo Escaped!";
+    return state.phase2Triggered ? "Lurtz Hunting!" : "Guard Frodo to Boats";
+  }
+  if (sp === "gwathlo-pincer") {
+    if (state.phase3Triggered) return "Sauron Rallies!";
+    return state.phase2Triggered ? "Elves Flanking" : "Pincer Forming";
   }
   if (sp === "isengard-dam") {
     return state.setPieceFlags.damBroken ? "Valley Flooded" : "Isen Dam Intact";
   }
   if (sp === "pelennor-grond") {
     if (state.setPieceFlags.grondDestroyed) return "Grond Shattered";
-    return state.setPieceFlags.grondSpawned ? "Grond Advancing!" : "Road Clear";
+    return state.phase3Triggered
+      ? "Harlond Landed"
+      : state.setPieceFlags.grondSpawned
+        ? "Grond Advancing!"
+        : "Road Clear";
   }
   if (sp === "weathertop-firelight") {
     return state.setPieceFlags.brazierSnuffed ? "Watch-Fire Snuffed" : "Watch-Fire Lit";
@@ -2622,6 +3362,7 @@ function computeTwistStatus(state: BattleState, scenario: BattleScenario): strin
     return `Slag-Hills: ${freeHills}/${state.controlPoints.length} (${freeHills >= 2 ? "1.25×" : freeHills === 1 ? "1.0×" : "Stalled"})`;
   }
   if (sp === "last-alliance-dread") {
+    if (!state.phase3Triggered) return "Mount Doom Assailed";
     return state.setPieceFlags.sauronChallenged ? "Sauron Challenged" : "Sauron's Dread Unbroken";
   }
   if (sp === "azanulbizar-duel") {
@@ -2632,6 +3373,7 @@ function computeTwistStatus(state: BattleState, scenario: BattleScenario): strin
         : "East Gate Assault";
   }
   if (sp === "osgiliath-rafts") {
+    if (state.setPieceFlags.eastSpanCollapsed) return "East Span Collapsed";
     const activeRafts = state.companies.filter((c) => c.hp > 0 && c.traits.includes("raft")).length;
     return activeRafts > 0 ? `${activeRafts} Rafts Crossing` : "Bridge & Banks Contested";
   }
@@ -2648,6 +3390,27 @@ function computeCommendation(state: BattleState, scenario: BattleScenario): stri
         ? "Held Through the Breach"
         : "Unbroken Deeping Wall"
       : "Breach of the Culvert";
+  }
+  if (sp === "khazad-dum-bridge") {
+    return isFree
+      ? state.setPieceFlags.bridgeShattered
+        ? "Shatterer of Khazad Bridge"
+        : "Guard of the Secret Fire"
+      : "Bane of Khazad-dûm";
+  }
+  if (sp === "amon-hen-ambush") {
+    return isFree && state.setPieceFlags.escortArrived
+      ? "Guardian of the Ring-Bearer"
+      : isFree
+        ? "Shield of Parth Galen"
+        : "Hunters of Saruman";
+  }
+  if (sp === "osgiliath-rafts") {
+    return isFree && state.setPieceFlags.eastSpanCollapsed
+      ? "Breaker of the East Span"
+      : isFree
+        ? "Warden of the Crossing"
+        : "Scourge of Osgiliath";
   }
   if (sp === "isengard-dam") {
     return isFree
@@ -2720,6 +3483,26 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     }
   }
 
+  const resolvedSkill = resolveActiveHeroForSkill(state, scenario);
+  let activeHeroSkill: BattleHudHeroSkillSnapshot | null = null;
+  if (resolvedSkill) {
+    const skillSpec = getHeroSkillSpec(resolvedSkill.skillId);
+    activeHeroSkill = {
+      heroCompanyId: resolvedSkill.company.id,
+      heroName: resolvedSkill.company.shortName,
+      heroUnitProfileId: resolvedSkill.company.unitProfileId,
+      id: resolvedSkill.skillId,
+      label: skillSpec.label,
+      hotkey: "Q",
+      effectSummary: skillSpec.effectSummary,
+      description: skillSpec.description,
+      cooldownSec: skillSpec.cooldownSec,
+      cooldownRemainingSec: resolvedSkill.cooldownRemainingSec,
+      ready: resolvedSkill.cooldownRemainingSec <= 0,
+      contextualReady: resolvedSkill.contextualReady,
+    };
+  }
+
   return {
     playerSide: state.playerSide,
     phase: state.phase,
@@ -2732,6 +3515,7 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     objectiveMaxHp: state.objectiveMaxHp,
     objectiveHoldZone: Boolean(scenario.objective.holdZone),
     phase2Triggered: state.phase2Triggered,
+    phase3Triggered: state.phase3Triggered,
     bannerText: state.bannerText,
     twistStatus: computeTwistStatus(state, scenario),
     commendation: computeCommendation(state, scenario),
@@ -2741,6 +3525,7 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     selectedCount,
     selectedStance,
     primarySelectedCompany,
+    activeHeroSkill,
     playerCompanies: playerSnapshots,
     abilities: Object.values(state.abilities).map((a) => ({
       ...a,

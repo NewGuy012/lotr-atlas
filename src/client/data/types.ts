@@ -525,7 +525,14 @@ export type BattleUnitVisualKind =
   | "witch-king"
   | "grond"
   | "sapper"
-  | "raft";
+  | "raft"
+  | "mumakil"
+  | "fell-beast"
+  | "siege-ladder"
+  | "beorn"
+  | "warship"
+  | "oathbreakers"
+  | "escort-hobbits";
 
 export type BattleUnitTrait =
   | "flying"
@@ -537,7 +544,74 @@ export type BattleUnitTrait =
   | "dread-aura"
   | "siege-engine"
   | "sapper"
-  | "raft";
+  | "raft"
+  | "trample"
+  | "escort"
+  | "ladder"
+  | "spectral"
+  | "warship";
+
+export type BattleHeroSkillId =
+  | "tide-breaker"
+  | "aiglos-sweep"
+  | "narsil-cleave"
+  | "sun-lance"
+  | "mattock-slam"
+  | "oakenshield-bulwark"
+  | "orcrist-charge"
+  | "bear-maul"
+  | "firebrand-sweep"
+  | "staff-anor"
+  | "shatter-bridge"
+  | "piercing-line"
+  | "anduril-cleave"
+  | "horn-taunt"
+  | "hornburg-sally"
+  | "dawn-flash"
+  | "root-quake"
+  | "ithilien-snipe"
+  | "rohirrim-charge"
+  | "kings-standard"
+  | "for-frodo"
+  | "white-radiance"
+  | "sauron-ring-pulse"
+  | "azog-cleave"
+  | "bolg-breaker"
+  | "morgul-lunge"
+  | "balrog-whip"
+  | "lurtz-snipe"
+  | "uruk-rampage"
+  | "orthanc-vent"
+  | "morgul-smash"
+  | "angmar-swoop"
+  | "lidless-terror";
+
+export type BattleHeroSkillEffectKind =
+  | "radial-slam"
+  | "line-pierce"
+  | "arc-cleave"
+  | "dash-charge"
+  | "taunt-bulwark"
+  | "rally-aura"
+  | "shatter-bridge";
+
+export interface BattleHeroSkillSpec {
+  id: BattleHeroSkillId;
+  label: string;
+  hotkey: "Q";
+  effectKind: BattleHeroSkillEffectKind;
+  effectSummary: string;
+  description: string;
+  banner: string;
+  radius: number;
+  damage: number;
+  cooldownSec: number;
+  soundCue: BattleSoundCue;
+  fireBane?: boolean;
+  armorPierce?: boolean;
+  rekindlesBrazier?: boolean;
+  shattersSauronShield?: boolean;
+}
 
 export interface BattleUnitProfile {
   factionLabel: string;
@@ -547,6 +621,7 @@ export interface BattleUnitProfile {
   wargear: string;
   specialTrait: string;
   isHero?: boolean;
+  heroSkillId?: BattleHeroSkillId;
   traits?: readonly BattleUnitTrait[];
   attackScale?: number;
   speedScale?: number;
@@ -572,6 +647,10 @@ export interface BattleCompany {
   visual: BattleUnitVisualKind;
   isHero: boolean;
   isBoss?: boolean;
+  heroSkillId?: BattleHeroSkillId;
+  heroSkillCooldownSec: number;
+  tauntTimerSec: number;
+  trampleCooldownSec: number;
   traits: BattleUnitTrait[];
   attackScale: number;
   speedScale: number;
@@ -602,7 +681,13 @@ export interface BattleCompany {
   disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
-export type BattleProjectileStyle = "arrow" | "elven-arrow" | "bolt" | "boulder" | "firebrand";
+export type BattleProjectileStyle =
+  | "arrow"
+  | "elven-arrow"
+  | "bolt"
+  | "boulder"
+  | "firebrand"
+  | "ballista";
 
 interface BattleProjectile {
   side: BattleSide;
@@ -643,7 +728,14 @@ interface BattleVisualFx {
     | "flood-wave"
     | "dread-pulse"
     | "breach-blast"
-    | "eagle-dive";
+    | "eagle-dive"
+    | "hero-beam"
+    | "line-bolt"
+    | "ground-cracks"
+    | "ghost-tide"
+    | "oil-splash"
+    | "bridge-rubble"
+    | "bat-swirl";
   x: number;
   y: number;
   ageSec: number;
@@ -653,6 +745,17 @@ interface BattleVisualFx {
   angle?: number;
   originX?: number;
   originY?: number;
+}
+
+export interface BattleFallenAnim {
+  x: number;
+  y: number;
+  visual: BattleUnitVisualKind;
+  side: BattleSide;
+  faction: BattleFactionTag;
+  facing: number;
+  ageSec: number;
+  durationSec: number;
 }
 
 export type BattleDecalKind = "scorch" | "crater" | "arrows" | "fallen-banner" | "flood-wash";
@@ -685,7 +788,17 @@ export type BattlePowerEffectKind =
   | "fire-zone"
   | "eagle-swoop"
   | "dread-miasma"
-  | "pierce-barrage";
+  | "pierce-barrage"
+  | "naval-broadside"
+  | "summon-reinforcement"
+  | "bridge-collapse"
+  | "bat-blind"
+  | "oathbreaker-sweep"
+  | "boiling-oil"
+  | "cloak-sprint"
+  | "fell-swoop"
+  | "stoke-fire"
+  | "shield-charge";
 
 export type BattleSoundCue =
   | "battle-horn"
@@ -696,7 +809,11 @@ export type BattleSoundCue =
   | "battle-breach"
   | "battle-flood"
   | "battle-victory"
-  | "battle-defeat";
+  | "battle-defeat"
+  | "battle-hero"
+  | "battle-roar"
+  | "battle-bridge"
+  | "battle-ghost";
 
 export interface BattleAbilityState {
   id: BattleAbilityId;
@@ -734,6 +851,7 @@ export interface BattlePowerState {
   damage: number;
   cooldownSec: number;
   cooldownRemainingSec: number;
+  summonSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 export interface BattlePowerOverride {
@@ -745,6 +863,7 @@ export interface BattlePowerOverride {
   radius?: number;
   damage?: number;
   cooldownSec?: number;
+  summonSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 export interface BattleCompanySpawn {
@@ -757,6 +876,7 @@ export interface BattleCompanySpawn {
   unitProfileId: string;
   isHero?: boolean;
   isBoss?: boolean;
+  heroSkillId?: BattleHeroSkillId;
   traits?: readonly BattleUnitTrait[];
   attackScale?: number;
   speedScale?: number;
@@ -796,7 +916,13 @@ interface BattleTerrainLabel {
   tone?: "water";
 }
 
-export type BattleTerrainZoneKind = "high-ground" | "cover" | "mire" | "firelight" | "hazard";
+export type BattleTerrainZoneKind =
+  | "high-ground"
+  | "cover"
+  | "mire"
+  | "firelight"
+  | "hazard"
+  | "rampart";
 
 export interface BattleTerrainZone {
   id: string;
@@ -810,6 +936,7 @@ export interface BattleTerrainZone {
   active?: boolean;
   affectsSide?: BattleSide | "both";
   expiresAtSec?: number;
+  breachUnlockIds?: string[];
 }
 
 export interface BattleBarrier {
@@ -821,6 +948,7 @@ export interface BattleBarrier {
   kind: "chasm" | "river" | "wall" | "cliff";
   crossings: Point[];
   breachId?: string;
+  collapseId?: string;
 }
 
 interface BattleTerrainSpec {
@@ -920,11 +1048,31 @@ export interface BattleCallout {
   color: string;
 }
 
+export type BattleLightingMode =
+  | "day"
+  | "dawnless"
+  | "dusk"
+  | "night-firelight"
+  | "cavern-magma"
+  | "storm-dawn"
+  | "volcanic";
+
+export interface BattleEscortSpec {
+  companyId: string;
+  label: string;
+  waypoints: Point[];
+  destination: Point;
+  destinationRadius: number;
+  requireGuardianRadius?: number;
+}
+
 export interface BattleScenario {
   id: string;
   title: string;
   dateLabel: string;
   theater: string;
+  battleStyleTag: string;
+  lighting?: BattleLightingMode;
   briefing: string;
   shadowBriefing?: string;
   victoryTitle: string;
@@ -937,9 +1085,13 @@ export interface BattleScenario {
   shadowDefeatEpilogue?: string;
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
   objective: BattleObjective;
+  escort?: BattleEscortSpec;
   phase2TriggerSec: number;
   phase2EarlyKillSec: number;
   phase2Banner: string;
+  phase3TriggerSec?: number;
+  phase3Banner?: string;
+  phase3SoundCue?: BattleSoundCue;
   setPiece: BattleSetPieceKind;
   twistSummary: string;
   shadowTwistSummary: string;
@@ -953,6 +1105,7 @@ export interface BattleScenario {
   shadowPowerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
+  phase3Companies?: BattleCompanySpawn[];
   terrain: BattleTerrainSpec;
 }
 
@@ -986,21 +1139,26 @@ export interface BattleState {
   objectiveHp: number;
   objectiveMaxHp: number;
   phase2Triggered: boolean;
+  phase3Triggered: boolean;
   bannerText: string | null;
   bannerTimerSec: number;
   companies: BattleCompany[];
   projectiles: BattleProjectile[];
   effects: BattleVisualFx[];
   decals: BattleGroundDecal[];
+  fallenAnims: BattleFallenAnim[];
   structures: BattleStructureState[];
   controlPoints: BattleControlPointState[];
   activeBreaches: string[];
+  collapsedBridges: string[];
   dynamicHazards: BattleActiveHazard[];
   telegraphs: BattleTelegraph[];
   callouts: BattleCallout[];
   soundQueue: BattleSoundCue[];
   setPieceFlags: Record<string, boolean>;
   setPieceTimers: Record<string, number>;
+  cameraShakeTimerSec: number;
+  cameraShakeIntensity: number;
   enemyAbilityCooldownSec: number;
   abilities: Record<BattleAbilityId, BattleAbilityState>;
   powers: Record<BattlePowerId, BattlePowerState>;

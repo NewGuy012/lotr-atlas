@@ -291,6 +291,34 @@ const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; n
       [164.81, 0.9, "sine", 0.09, 0.44, 146.83],
     ],
   },
+  "battle-hero": {
+    tones: [
+      [329.63, 0.24, "triangle", 0.09, 0],
+      [493.88, 0.46, "triangle", 0.1, 0.06],
+      [659.25, 0.52, "sine", 0.07, 0.12],
+    ],
+  },
+  "battle-roar": {
+    tones: [
+      [98.0, 0.58, "sawtooth", 0.07, 0, 58.27],
+      [73.42, 0.68, "triangle", 0.1, 0.04, 49.0],
+    ],
+    noise: [280, 1.1, 0.48, 0.1, 0, 120],
+  },
+  "battle-bridge": {
+    tones: [
+      [130.81, 0.35, "triangle", 0.1, 0, 65.41],
+      [73.42, 0.85, "sine", 0.14, 0.06, 41.2],
+    ],
+    noise: [680, 1.3, 0.72, 0.13, 0.02, 130],
+  },
+  "battle-ghost": {
+    tones: [
+      [293.66, 0.7, "sine", 0.07, 0, 349.23],
+      [440.0, 0.75, "sine", 0.06, 0.1, 415.3],
+    ],
+    noise: [560, 1.8, 0.58, 0.07, 0, 320],
+  },
 };
 
 function createBrowserAudioContext(): SoundContextLike | null {

@@ -17,12 +17,18 @@ export interface TerrainCombatModifiers {
   inCover: boolean;
   inHighGround: boolean;
   inMire: boolean;
+  inRampart: boolean;
+  rampartMeleeProtected: boolean;
 }
 
 export function isBarrierOpen(
   barrier: BattleBarrier,
   activeBreaches: readonly string[],
+  collapsedBridges: readonly string[] = [],
 ): boolean {
+  if (barrier.collapseId) {
+    return !collapsedBridges.includes(barrier.collapseId);
+  }
   return Boolean(barrier.breachId && activeBreaches.includes(barrier.breachId));
 }
 
@@ -30,8 +36,9 @@ export function canCompanyTraverseBarrier(
   company: Pick<BattleCompany, "traits">,
   barrier: BattleBarrier,
   activeBreaches: readonly string[],
+  collapsedBridges: readonly string[] = [],
 ): boolean {
-  if (isBarrierOpen(barrier, activeBreaches)) return true;
+  if (isBarrierOpen(barrier, activeBreaches, collapsedBridges)) return true;
   if (company.traits.includes("flying")) return true;
   if (company.traits.includes("raft") && barrier.kind === "river") return true;
   return false;
@@ -72,6 +79,8 @@ export function getTerrainModifiersAt(
     inCover: false,
     inHighGround: false,
     inMire: false,
+    inRampart: false,
+    rampartMeleeProtected: false,
   };
 
   for (const zone of scenario.terrain.zones ?? []) {
@@ -83,6 +92,15 @@ export function getTerrainModifiersAt(
       mods.attackMult *= 1.15;
       mods.rangedDamageTakenMult *= 0.88;
       mods.rangeBonus += 28;
+    } else if (zone.kind === "rampart") {
+      mods.inRampart = true;
+      mods.attackMult *= 1.12;
+      mods.rangedDamageTakenMult *= 0.62;
+      mods.rangeBonus += 60;
+      const unlocked = Boolean(
+        zone.breachUnlockIds?.some((id) => state.activeBreaches.includes(id)),
+      );
+      if (!unlocked) mods.rampartMeleeProtected = true;
     } else if (zone.kind === "cover" && !isFlying) {
       mods.inCover = true;
       mods.speedMult *= 0.9;
@@ -152,6 +170,24 @@ function segmentIntersectsRect(
   return t0 <= t1;
 }
 
+export function isRampartMeleeProtected(
+  attacker: Pick<BattleCompany, "x" | "y" | "side" | "traits">,
+  defender: Pick<BattleCompany, "x" | "y" | "side" | "traits">,
+  state: BattleState,
+  scenario: BattleScenario,
+): boolean {
+  if (
+    attacker.traits.includes("flying") ||
+    attacker.traits.includes("ladder") ||
+    attacker.traits.includes("sapper")
+  ) {
+    return false;
+  }
+  const defMods = getTerrainModifiersAt(defender, state, scenario);
+  if (!defMods.rampartMeleeProtected) return false;
+  return !getTerrainModifiersAt(attacker, state, scenario).inRampart;
+}
+
 /**
  * Routes ground units cleanly through bridge/ford/gate crossings when a straight
  * line to `to` intersects an active impassable terrain barrier.
@@ -162,12 +198,13 @@ export function resolveWaypointAroundBarriers(
   company: Pick<BattleCompany, "traits">,
   barriers: readonly BattleBarrier[] | undefined,
   activeBreaches: readonly string[],
+  collapsedBridges: readonly string[] = [],
 ): Point {
   if (!barriers || barriers.length === 0) return to;
 
   const blocking = barriers.filter(
     (b) =>
-      !canCompanyTraverseBarrier(company, b, activeBreaches) &&
+      !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges) &&
       segmentIntersectsRect(from, to, b.x, b.y, b.w, b.h, 6),
   );
   if (blocking.length === 0) return to;
@@ -178,7 +215,7 @@ export function resolveWaypointAroundBarriers(
     for (const c of b.crossings) candidates.push(c);
   }
   for (const b of barriers) {
-    if (isBarrierOpen(b, activeBreaches)) {
+    if (!b.collapseId && isBarrierOpen(b, activeBreaches, collapsedBridges)) {
       candidates.push({ x: b.x + b.w * 0.5, y: b.y + b.h * 0.5 });
     }
   }
@@ -190,7 +227,7 @@ export function resolveWaypointAroundBarriers(
   for (const cand of candidates) {
     const blockedFirstLeg = barriers.some(
       (b) =>
-        !canCompanyTraverseBarrier(company, b, activeBreaches) &&
+        !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges) &&
         segmentIntersectsRect(from, cand, b.x, b.y, b.w, b.h, 2),
     );
     if (blockedFirstLeg) continue;
@@ -223,6 +260,7 @@ export function pushOutOfBarriers(
   company: Pick<BattleCompany, "traits">,
   barriers: readonly BattleBarrier[] | undefined,
   activeBreaches: readonly string[],
+  collapsedBridges: readonly string[] = [],
 ): Point {
   if (!barriers || barriers.length === 0) return pt;
   let x = pt.x;
@@ -230,7 +268,7 @@ export function pushOutOfBarriers(
   const pad = radius * 0.55;
 
   for (const b of barriers) {
-    if (canCompanyTraverseBarrier(company, b, activeBreaches)) continue;
+    if (canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges)) continue;
     const minX = b.x - pad;
     const maxX = b.x + b.w + pad;
     const minY = b.y - pad;
