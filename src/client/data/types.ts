@@ -76,9 +76,8 @@ export interface Battle {
 }
 
 export type EntityKind = "location" | "character" | "battle";
-export type NumenorTabId = "history" | "lineage";
 export type ChronicleIllustrationKind = EntityKind | "quest" | "numenor" | "storybook";
-export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages";
+export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages" | "lineage";
 
 type AgeId = "elder-days" | "numenor" | "second-age" | "third-age" | "fourth-age";
 
@@ -99,8 +98,9 @@ export interface AgeChronicle {
   transitionNote: string;
   parties?: AgePartyEntry[];
   timelineEraId?: TimelineEraId;
-  opensNumenorTab?: NumenorTabId;
   opensStorybook?: boolean;
+  opensStorybookVolumeId?: StorybookVolumeId;
+  opensCodexTab?: CodexTab;
   actionLabel: string;
   secondaryActionLabel?: string;
   searchKeywords?: string[];
@@ -109,17 +109,15 @@ export interface AgeChronicle {
   illustrationId: string;
 }
 
-export interface NumenorChapter {
+export interface NumenorLandmark {
   id: string;
-  roman: string;
-  eraSpan: string;
+  name: string;
+  eyebrow: string;
   title: string;
-  subtitle: string;
-  summary: string;
-  bridgeNote: string;
+  note: string;
+  coords: Point;
   illustrationId: string;
-  quote?: string;
-  link?: { label: string; selection: NonNullable<Selection> };
+  eggId?: EasterEggId;
 }
 
 export interface NumenorHeirloom {
@@ -130,7 +128,7 @@ export interface NumenorHeirloom {
   link?: NonNullable<Selection>;
 }
 
-type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
+export type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
 
 export interface LineageMilestone {
   id: string;
@@ -171,6 +169,7 @@ export type MapAtmosphere =
 type TimelineScope = "era" | "journey";
 
 export type TimelineEraId =
+  | "westernesse"
   | "last-alliance"
   | "war-of-the-ring"
   | "kings-peace"
@@ -187,6 +186,11 @@ export type TimelineMarkerKind =
   | "wizard"
   | "shadow";
 export type TimelinePartyId =
+  | "aldarion-mariners"
+  | "tar-minastir-fleet"
+  | "ar-pharazon-armada"
+  | "elendil-four-ships"
+  | "isildur-anarion-ships"
   | "frodo-sam"
   | "three-hunters"
   | "gandalf"
@@ -318,7 +322,8 @@ export type QuestCampaignId =
   | "three-hunters"
   | "there-and-back-again"
   | "last-alliance"
-  | "eye-of-barad-dur";
+  | "eye-of-barad-dur"
+  | "the-nine-ships";
 
 export interface QuestStats {
   hope: number;
@@ -352,7 +357,11 @@ export type QuestFlag =
   | "morgulWound"
   | "palantirDeceit"
   | "northernFront"
-  | "orodruinGuard";
+  | "orodruinGuard"
+  | "nimlothFruit"
+  | "amandilBlessing"
+  | "palantiriSecured"
+  | "faithfulRallied";
 
 export interface QuestCampaignMeta {
   id: QuestCampaignId;
@@ -410,7 +419,7 @@ export interface QuestNode {
   title: string;
   locationId?: string;
   coords: Point;
-  illustrationKind?: EntityKind | "quest";
+  illustrationKind?: ChronicleIllustrationKind;
   illustrationId?: string;
   prose: string;
   quote?: string;
@@ -1354,7 +1363,7 @@ type StorybookPalette =
 export interface StorybookEchoLink {
   label: string;
   selection?: NonNullable<Selection>;
-  openNumenorTab?: NumenorTabId;
+  openCodexTab?: CodexTab;
 }
 
 interface StorybookSpread {

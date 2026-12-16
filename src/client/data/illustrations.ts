@@ -93,7 +93,10 @@ import rivendellImg from "../assets/illustrations/cities/rivendell.jpg";
 import weathertopImg from "../assets/illustrations/cities/weathertop.jpg";
 import woodlandRealmImg from "../assets/illustrations/cities/woodland-realm.jpg";
 import akallabethDownfallImg from "../assets/illustrations/numenor/akallabeth-downfall.jpg";
+import andunieHavenImg from "../assets/illustrations/numenor/andunie-haven.jpg";
 import armenelosMeneltarmaImg from "../assets/illustrations/numenor/armenelos-meneltarma.jpg";
+import eldalondeHavenImg from "../assets/illustrations/numenor/eldalonde-haven.jpg";
+import meneltarmaHallowImg from "../assets/illustrations/numenor/meneltarma-hallow.jpg";
 import nineShipsFaithfulImg from "../assets/illustrations/numenor/nine-ships-faithful.jpg";
 import romennaEastBayImg from "../assets/illustrations/numenor/romenna-east-bay.jpg";
 import shadowGreatArmamentImg from "../assets/illustrations/numenor/shadow-great-armament.jpg";
@@ -145,6 +148,12 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     src: greyHavensImg,
     alt: "Watercolor illustration of the Grey Havens of Mithlond with white swan-prowed Elven ships sailing past arched stone quays and tall spires toward a golden western sunset",
     caption: "Mithlond on the Gulf of Lune, where white ships sail along the Straight Road into the West.",
+    framing: "landscape",
+  },
+  "sunken-numenor": {
+    src: starIsleMapImg,
+    alt: "Hand-inked watercolor cartographic plate of the five-pointed Star-isle of Númenor in Belegaer, showing central Meneltarma, the walled eastern bay city, western port cliffs, compass rose, and ships sailing eastward",
+    caption: "Elenna-nórë, the five-pointed Star-isle raised in the Sundering Seas between Middle-earth and Valinor.",
     framing: "landscape",
   },
   hobbiton: {
@@ -753,10 +762,22 @@ export const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
 };
 
 export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
-  "star-isle-map": {
-    src: starIsleMapImg,
-    alt: "Hand-inked watercolor cartographic plate of the five-pointed Star-isle of Númenor in Belegaer, showing central Meneltarma, the walled eastern bay city, western port cliffs, compass rose, and ships sailing eastward",
-    caption: "Elenna-nórë, the five-pointed Star-isle raised in the Sundering Seas between Middle-earth and Valinor.",
+  "meneltarma-hallow": {
+    src: meneltarmaHallowImg,
+    alt: "Pen-and-watercolor illustration of flat-topped Meneltarma rising from green meadows beneath circling Eagles of Manwë and golden sunbeams breaking over distant Belegaer",
+    caption: "Meneltarma, the Pillar of Heaven, where no temple stood and the Three Prayers rose beneath open sky.",
+    framing: "landscape",
+  },
+  "andunie-haven": {
+    src: andunieHavenImg,
+    alt: "Pen-and-watercolor illustration of Andúnië's white-stone cliffside terraces, cypress groves, and starry-bannered ships anchored in a golden western bay looking out toward Aman",
+    caption: "Andúnië upon the sunset cliffs of Andustar, haven of Amandil and Elendil's Faithful.",
+    framing: "landscape",
+  },
+  "eldalonde-haven": {
+    src: eldalondeHavenImg,
+    alt: "Pen-and-watercolor illustration of Eldalondë the Green with white swan-prowed Elven ships arriving across turquoise waters beside Nísimaldar blossoms and mossy stone quays",
+    caption: "Eldalondë the Green on the Nunduinë estuary, where Elven ships of Tol Eressëa brought fragrant saplings.",
     framing: "landscape",
   },
   "romenna-east-bay": {

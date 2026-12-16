@@ -293,6 +293,213 @@ const TIMELINE_TRACKS: TimelineTrack[] = [
   },
 ];
 
+const WESTERNESSE_MAX_DAY = 120;
+
+const WESTERNESSE_MILESTONES: TimelineMilestone[] = [
+  {
+    day: 0,
+    label: "S.A. 600–883",
+    title: "Guild of Venturers at Rómenna",
+    shortTitle: "Rómenna",
+    locationId: "sunken-numenor",
+    note: "Tar-Aldarion charts Middle-earth's western coasts from Rómenna and founds Vinyalondë on the Gwathló.",
+  },
+  {
+    day: 20,
+    label: "S.A. 1200–1695",
+    title: "Harbors & Timber-Yards of Exile",
+    shortTitle: "Lond Daer",
+    locationId: "grey-havens",
+    note: "White sails bind Rómenna to Mithlond, Lond Daer, and Pelargir as Sauron's shadow gathers across Eriador.",
+  },
+  {
+    day: 36,
+    label: "S.A. 1700",
+    title: "Battle of the Gwathló",
+    shortTitle: "Gwathló",
+    battleId: "battle-gwathlo",
+    locationId: "grey-havens",
+    note: "Tar-Minastir's armada under Admiral Ciryatur breaks Sauron's Eriador army at Lond Daer and Tharbad.",
+  },
+  {
+    day: 58,
+    label: "S.A. 3261",
+    title: "Ar-Pharazôn's Armada at Umbar",
+    shortTitle: "Umbar",
+    locationId: "sunken-numenor",
+    note: "Silver-armored legions dazzle Umbar into bloodless surrender, yet bring Sauron captive to Armenelos.",
+  },
+  {
+    day: 78,
+    label: "S.A. 3265–3318",
+    title: "Shadow on Armenelos & Nimloth's Fruit",
+    shortTitle: "Armenelos",
+    locationId: "sunken-numenor",
+    note: "Sauron raises a smoking temple while Isildur rescues Nimloth's fruit and Amandil sails west in vain plea.",
+  },
+  {
+    day: 96,
+    label: "S.A. 3319",
+    title: "The Great Armament Sails West",
+    shortTitle: "Aman Approach",
+    locationId: "sunken-numenor",
+    note: "Ar-Pharazôn defies the Ban of the Valar as Elendil gathers nine ships of the Faithful in Rómenna.",
+  },
+  {
+    day: 104,
+    label: "S.A. 3319",
+    title: "Akallabêth · The Downfall",
+    shortTitle: "Akallabêth",
+    locationId: "sunken-numenor",
+    note: "Eru bends the world: the armada is swallowed, Westernesse sinks beneath Belegaer, and storm drives the Nine Ships east.",
+  },
+  {
+    day: 118,
+    label: "S.A. 3320",
+    title: "Founding of Arnor & Gondor",
+    shortTitle: "Realms in Exile",
+    locationId: "osgiliath",
+    note: "Elendil raises Annúminas and Amon Sûl in the North while Isildur and Anárion build Osgiliath and Minas Anor.",
+  },
+];
+
+const WESTERNESSE_BATTLE_PEAKS: TimelineBattlePeak[] = [
+  {
+    battleId: "battle-gwathlo",
+    name: "Battle of the Gwathló",
+    coords: { x: 470, y: 632 },
+    peakDay: 36,
+    windowDays: 5.5,
+  },
+];
+
+const WESTERNESSE_TRACKS: TimelineTrack[] = [
+  {
+    id: "aldarion-mariners",
+    name: "Aldarion's Guild of Venturers",
+    shortLabel: "Venturers",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#2b5b7a",
+    badge: "AV",
+    keyframes: [
+      { day: 0, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Tar-Aldarion launches swift white-sailed ships out of Rómenna's eastern bay." },
+      { day: 12, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "active", note: "Meeting Círdan and High King Gil-galad at Mithlond in friendship." },
+      { day: 24, coords: { x: 470, y: 632 }, status: "active", note: "Founding the great timber haven of Vinyalondë (Lond Daer) at the mouth of the Gwathló." },
+      { day: 46, coords: { x: 966, y: 814 }, status: "active", note: "Númenórean keels establish the ancient harbor of Pelargir above the Ethir Anduin." },
+      { day: 72, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Returning lore and warnings of eastern shadows back to Westernesse." },
+      { day: 104, coords: { x: 174, y: 706 }, locationId: "sunken-numenor", status: "fallen", statusTag: "Submerged", note: "The Star-isle sinks beneath Belegaer, yet its sea-lore endures in the Realms in Exile." },
+      { day: 120, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "triumph", note: "Círdan and Elendil preserve the ancient friendship of Lindon and Westernesse." },
+    ],
+  },
+  {
+    id: "tar-minastir-fleet",
+    name: "Tar-Minastir & Admiral Ciryatur",
+    shortLabel: "Gwathló Fleet",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#2c6d75",
+    badge: "TM",
+    keyframes: [
+      { day: 0, coords: { x: 208, y: 682 }, locationId: "sunken-numenor", status: "active", note: "Tar-Minastir musters a great relief armada beneath Meneltarma at Gil-galad's call." },
+      { day: 22, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "active", note: "A vanguard squadron breaks Sauron's siege along the River Lhûn." },
+      { day: 36, coords: { x: 470, y: 632 }, status: "triumph", note: "Ciryatur lands the main army at Lond Daer, striking Sauron's flank along the Gwathló." },
+      { day: 44, coords: { x: 554, y: 522 }, status: "triumph", statusTag: "Gwathló Won", note: "Sauron's host is shattered at Tharbad; Eriador rests in peace for a thousand years." },
+      { day: 68, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Victorious fleets return to Rómenna as later kings turn from friendship to pride." },
+      { day: 104, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "fallen", statusTag: "Sunken Isle", note: "The shipyards of Rómenna vanish beneath the Great Wave." },
+      { day: 120, coords: { x: 470, y: 632 }, status: "active", note: "Ruined quays of Lond Daer and Tharbad mark Arnor's southern riverways." },
+    ],
+  },
+  {
+    id: "ar-pharazon-armada",
+    name: "Ar-Pharazôn & Captive Sauron",
+    shortLabel: "Armada",
+    kind: "shadow",
+    kindLabel: "Shadow & Pride",
+    color: "#8f241d",
+    badge: "AP",
+    keyframes: [
+      { day: 0, coords: { x: 208, y: 682 }, locationId: "sunken-numenor", status: "active", note: "King's Men turn proud in Armenelos, envying the immortality of the Eldar." },
+      { day: 46, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Ar-Pharazôn's cobalt-and-gold warships muster in the East Bay to humble Sauron." },
+      { day: 58, coords: { x: 868, y: 1028 }, status: "active", note: "Landing at Umbar: Sauron feigns submission and is carried captive to Westernesse." },
+      { day: 78, coords: { x: 208, y: 682 }, locationId: "sunken-numenor", status: "active", statusTag: "Dark Temple", note: "Sauron poisons the court, fells Nimloth, and urges war upon Valinor." },
+      { day: 96, coords: { x: 48, y: 672 }, status: "active", statusTag: "Ban Broken", note: "The Great Armament crosses the Sea toward the Undying Shores in S.A. 3319." },
+      { day: 104, coords: { x: 48, y: 672 }, status: "fallen", statusTag: "Swallowed", note: "Eru opens the abyss: Ar-Pharazôn's armada vanishes and Sauron's fair shape perishes." },
+      { day: 120, coords: { x: 1236, y: 722 }, locationId: "barad-dur", status: "split", statusTag: "Dark Spirit", note: "Sauron's bodiless spirit flees east back to Mordor to forge war anew." },
+    ],
+  },
+  {
+    id: "elendil-four-ships",
+    name: "Elendil's Four Ships (Arnor)",
+    shortLabel: "Elendil (N.)",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#315382",
+    badge: "EL",
+    keyframes: [
+      { day: 0, coords: { x: 130, y: 689 }, locationId: "sunken-numenor", status: "active", note: "House of Andúnië guards Narsil, the Ring of Barahir, and the Seven Palantíri." },
+      { day: 78, coords: { x: 130, y: 689 }, locationId: "sunken-numenor", status: "active", note: "Amandil sails west in secret hope, charging Elendil to preserve the Faithful." },
+      { day: 96, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Elendil waits aboard four ships in Rómenna as storm clouds gather." },
+      { day: 104, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "split", statusTag: "Tempest", note: "Great east-driven winds lift the Nine Ships clear of the drowning Star-isle." },
+      { day: 112, coords: { x: 278, y: 342 }, locationId: "grey-havens", status: "active", note: "Cast ashore in Lindon, Elendil is welcomed by High King Gil-galad." },
+      { day: 116, coords: { x: 425, y: 278 }, status: "triumph", note: "Founding Annúminas beside Lake Evendim and raising Elostirion in the Tower Hills." },
+      { day: 120, coords: { x: 592, y: 332 }, locationId: "weathertop", status: "triumph", statusTag: "Arnor Founded", note: "Raising the watchtower of Amon Sûl to hold the North-kingdom under the Seven Stars." },
+    ],
+  },
+  {
+    id: "isildur-anarion-ships",
+    name: "Isildur & Anárion's Five Ships",
+    shortLabel: "Sons (Gondor)",
+    kind: "men",
+    kindLabel: "Men",
+    color: "#4d6b8a",
+    badge: "IA",
+    keyframes: [
+      { day: 0, coords: { x: 208, y: 682 }, locationId: "sunken-numenor", status: "active", note: "Young Isildur and Anárion walk beneath Nimloth's silver blossoms in Armenelos." },
+      { day: 78, coords: { x: 208, y: 682 }, locationId: "sunken-numenor", status: "active", note: "Isildur braves Sauron's guards to rescue one white fruit before Nimloth burns." },
+      { day: 96, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "active", note: "Bearing Nimloth's sapling and four seeing-stones aboard five ships at Rómenna." },
+      { day: 104, coords: { x: 202, y: 707 }, locationId: "sunken-numenor", status: "split", statusTag: "Tempest", note: "Separated from Elendil in the Downfall gale, the brothers steer south toward Anduin." },
+      { day: 112, coords: { x: 966, y: 814 }, status: "active", note: "Sailing up the Ethir Anduin past Pelargir into the white foothills of Ered Nimrais." },
+      { day: 116, coords: { x: 1048, y: 746 }, locationId: "osgiliath", status: "triumph", note: "Raising the bridged Dome of Stars at Osgiliath as twin kings of Gondor." },
+      { day: 120, coords: { x: 1018, y: 748 }, locationId: "minas-tirith", status: "triumph", statusTag: "Gondor Founded", note: "Planting Nimloth's sapling in Minas Anor while Isildur holds Minas Ithil." },
+    ],
+  },
+];
+
+const WESTERNESSE_PLAYBACK_BANDS: ReadonlyArray<readonly [number, number]> = [
+  [30, 2.4],
+  [52, 1.8],
+  [92, 2.0],
+  [109, 1.1],
+  [Infinity, 1.8],
+];
+
+const WESTERNESSE_HEADLINES: ReadonlyArray<readonly [number, string]> = [
+  [30, "Tar-Aldarion's Guild of Venturers charts Middle-earth's coasts from Rómenna to Pelargir."],
+  [52, "Tar-Minastir's armada breaks Sauron along the Gwathló and preserves Eriador for a thousand years."],
+  [74, "At Umbar, Ar-Pharazôn humbles Sauron's hosts—yet brings the Dark Lord captive back to Armenelos."],
+  [96, "Pride divides Númenor as Isildur saves Nimloth's sapling and Amandil sails west in vain."],
+  [108, "Akallabêth! The world bends round, the Star-isle founders, and nine ships flee the storm."],
+  [Infinity, "Elendil, Isildur, and Anárion raise Arnor and Gondor—keeping Westernesse alive in exile."],
+];
+
+const WESTERNESSE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
+  [18, "S.A. 600 – 883"],
+  [32, "S.A. 1200 – 1695"],
+  [50, "S.A. 1700"],
+  [72, "S.A. 3261"],
+  [92, "S.A. 3265 – 3318"],
+  [109, "S.A. 3319"],
+  [Infinity, "S.A. 3320"],
+];
+
+function formatWesternesseDate(day: number): string {
+  const clamped = clamp(day, 0, WESTERNESSE_MAX_DAY);
+  return (
+    WESTERNESSE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ?? "S.A. 3320"
+  );
+}
+
 const LAST_ALLIANCE_MAX_DAY = 120;
 
 const LAST_ALLIANCE_MILESTONES: TimelineMilestone[] = [
@@ -1390,6 +1597,53 @@ const SMALLER_TIMELINES: TimelineEraConfig[] = [
 
 export const TIMELINE_ERAS: TimelineEraConfig[] = [
   {
+    id: "westernesse",
+    scope: "era",
+    title: "Rise & Exile of Westernesse",
+    subtitle: "Star-Isle Voyages, Akallabêth & Nine Ships",
+    span: "S.A. 600–3320",
+    roleLabel: "Westernesse",
+    travelers: "Aldarion, Tar-Minastir, Ar-Pharazôn, Elendil, Isildur & Anárion",
+    summary:
+      "From Rómenna's shipyards and victory on the Gwathló to Ar-Pharazôn's pride at Umbar, the Downfall beneath Belegaer, and Elendil's Nine Ships founding Arnor and Gondor.",
+    characterIds: [
+      "elendil",
+      "isildur",
+      "anarion",
+      "gil-galad",
+      "elrond",
+      "sauron",
+      "aragorn",
+    ],
+    crestFaction: "gondor",
+    cartoucheLabel: "WESTERNESSE PROLOGUE · SA 600–3320",
+    maxDay: WESTERNESSE_MAX_DAY,
+    milestoneWindow: 4.5,
+    partySectionTitle: "Fleets & Voyagers",
+    overviewNote: "Belegaer & Exile Realms",
+    tracks: WESTERNESSE_TRACKS,
+    milestones: WESTERNESSE_MILESTONES,
+    battlePeaks: WESTERNESSE_BATTLE_PEAKS,
+    playbackBands: WESTERNESSE_PLAYBACK_BANDS,
+    headlineBands: WESTERNESSE_HEADLINES,
+    formatDate: formatWesternesseDate,
+    evaluateAtmosphere: (day) => {
+      let shadowSpread = 0;
+      if (day >= 72 && day < 104) {
+        shadowSpread = clamp((day - 72) / 18, 0.2, 0.65);
+      } else if (day >= 104 && day < 108) {
+        shadowSpread = clamp((1 - (day - 104) / 4) * 0.65, 0, 0.65);
+      }
+      const dawnRadiance = day >= 109 ? clamp((day - 109) / 10, 0, 0.55) : 0;
+      return {
+        shadowSpread,
+        dawnRadiance,
+        beaconWaveProgress: 0,
+        eagleFlightProgress: 0,
+      };
+    },
+  },
+  {
     id: "last-alliance",
     scope: "era",
     title: "The Last Alliance",
@@ -1553,5 +1807,5 @@ export const TIMELINE_ERA_BY_ID = new Map<TimelineEraId, TimelineEraConfig>(
 );
 
 export function getTimelineEra(eraId: TimelineEraId = "war-of-the-ring"): TimelineEraConfig {
-  return TIMELINE_ERA_BY_ID.get(eraId) ?? TIMELINE_ERAS[1]!;
+  return TIMELINE_ERA_BY_ID.get(eraId) ?? TIMELINE_ERA_BY_ID.get("war-of-the-ring")!;
 }

@@ -1,4 +1,4 @@
-import { ARGONATH_COORDS } from "./geography.ts";
+import { ARGONATH_COORDS, EASTER_EGG_COORDS } from "./geography.ts";
 import { TIMELINE_ERAS, TIMELINE_ERA_BY_ID } from "./timeline.ts";
 import type {
   Battle,
@@ -19,6 +19,28 @@ export const FACTION_META: Record<Faction, { label: string; color: string }> = {
 };
 
 export const LOCATIONS: Location[] = [
+  {
+    id: "sunken-numenor",
+    name: "Sunken Númenor",
+    sindarinName: "Elenna-nórë · Westernesse",
+    region: "Belegaer (The Sundering Seas)",
+    faction: "gondor",
+    kind: "ruin",
+    coords: EASTER_EGG_COORDS.sunkenNumenor,
+    ruler: "Elros Tar-Minyatur → Ar-Pharazôn",
+    founded: "S.A. 32 – 3319",
+    summary:
+      "Five-pointed Star-isle raised out of Belegaer for the Edain after the First Age, where kings ruled beneath Meneltarma and the White Tree Nimloth before pride sank the realm beneath the waves.",
+    secondAgeOrigin:
+      "From Rómenna and Andúnië, Númenórean mariners charted Middle-earth, broke Sauron at the Gwathló (S.A. 1700), and later humbled Umbar under Ar-Pharazôn. Ensnared by captive Sauron's counsel, the Great Armament sailed westward against Aman in S.A. 3319, provoking the Akallabêth as Eru bent the world and drowned the Star-isle.",
+    thirdAgeSignificance:
+      "Forewarned by Amandil, Elendil, Isildur, and Anárion escaped eastward in nine ships bearing Nimloth's sapling, the seven Palantíri, the Ring of Barahir, and Narsil—founding Arnor and Gondor and preserving Westernesse's bloodline through thirty-nine generations to King Elessar.",
+    aftermath:
+      "Even in the Fourth Age, only Meneltarma's highest peak—if any fragment at all—was rumored by mariners to linger beneath the quiet swells of Belegaer, while the Straight Road passed forever beyond mortal keels.",
+    quote:
+      "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
+    highlights: ["Meneltarma", "Armenelos", "Rómenna", "Andúnië", "Eldalondë"],
+  },
   {
     id: "grey-havens",
     name: "Grey Havens",
@@ -890,7 +912,7 @@ export const CHARACTERS: Character[] = [
     thirdAgeRole:
       "Though Elendil perished upon Mount Doom in S.A. 3441 as Narsil shattered beneath him, his bloodline endured across thirty-nine generations through Isildur and Anárion; the Star of Elendil, the Seeing-stones, and Narsil's shards remained the tokens by which Aragorn II Elessar reclaimed the Reunited Kingdom.",
     quote: "Out of the Great Sea to Middle-earth I am come. In this place will I abide, and my heirs, unto the ending of the world.",
-    locationIds: ["grey-havens", "weathertop", "rivendell", "osgiliath", "black-gate", "barad-dur", "mount-doom"],
+    locationIds: ["sunken-numenor", "grey-havens", "weathertop", "rivendell", "osgiliath", "black-gate", "barad-dur", "mount-doom"],
     battleIds: ["battle-last-alliance"],
     timelineId: "last-alliance",
   },
@@ -909,7 +931,7 @@ export const CHARACTERS: Character[] = [
     thirdAgeRole:
       "Having planted Nimloth's sapling in Minas Anor and instructed Anárion's son Meneldil, High King Isildur marched north toward Arnor in T.A. 2—only to be betrayed by the Ring in Orc-ambush at the Gladden Fields. Yet Ohtar carried Narsil's shards safely to Imladris, Valandil preserved the Northern Line to Aragorn, and the Oathbreakers of Erech awaited his Heir.",
     quote: "This I will have as weregild for my father, and my brother.",
-    locationIds: ["osgiliath", "minas-morgul", "minas-tirith", "argonath", "gladden-fields", "rivendell", "weathertop", "black-gate", "barad-dur", "mount-doom"],
+    locationIds: ["sunken-numenor", "osgiliath", "minas-morgul", "minas-tirith", "argonath", "gladden-fields", "rivendell", "weathertop", "black-gate", "barad-dur", "mount-doom"],
     battleIds: ["battle-last-alliance"],
     timelineId: "last-alliance",
   },
@@ -928,7 +950,7 @@ export const CHARACTERS: Character[] = [
     thirdAgeRole:
       "Anárion's son Meneldil ushered in Gondor's Southern Line of Kings, who carved the colossal Pillars of the Argonath honoring Isildur and Anárion above the Anduin and ruled from Minas Anor—renamed Minas Tirith—for two millennia until Eärnur vanished and the Ruling Stewards held the throne until Aragorn reunited both brothers' lines.",
     quote: "Long stood the Tower of the Sun beside the Anduin, unbroken while Anárion held the crossings.",
-    locationIds: ["minas-tirith", "osgiliath", "argonath", "black-gate", "barad-dur"],
+    locationIds: ["sunken-numenor", "minas-tirith", "osgiliath", "argonath", "black-gate", "barad-dur"],
     battleIds: ["battle-last-alliance"],
     timelineId: "last-alliance",
   },
@@ -997,7 +1019,7 @@ export const CHARACTERS: Character[] = [
     thirdAgeRole:
       "Operated first as the Necromancer of Dol Guldur before rebuilding Barad-dûr and launching the War of the Ring—undone when his blind hubris overlooked the Hobbits.",
     quote: "There is no life in the void. Only death.",
-    locationIds: ["dol-guldur", "barad-dur", "mount-doom", "black-gate", "minas-morgul"],
+    locationIds: ["sunken-numenor", "dol-guldur", "barad-dur", "mount-doom", "black-gate", "minas-morgul"],
     battleIds: ["battle-gwathlo", "battle-last-alliance", "fall-osgiliath", "battle-pelennor", "battle-morannon"],
   },
   {

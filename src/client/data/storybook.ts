@@ -174,7 +174,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
           "Little do Elves deem the price of mortal oaths: for a Silmaril from Morgoth's crown Beren laughed and took the road alone.",
         echoLinks: [
           { label: "Thranduil, Kin of Doriath", selection: { kind: "character", id: "thranduil" } },
-          { label: "Ring of Barahir (Lineage)", openNumenorTab: "lineage" },
+          { label: "Ring of Barahir (Lineage)", openCodexTab: "lineage" },
         ],
       },
       {
@@ -555,7 +555,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "I come for the two kindreds, and I ask for pity upon Middle-earth that lies dark beneath the Iron Crown.",
         echoLinks: [
-          { label: "Elros & Elrond (Lineage)", openNumenorTab: "lineage" },
+          { label: "Elros & Elrond (Lineage)", openCodexTab: "lineage" },
         ],
       },
       {
@@ -624,8 +624,8 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Beyond the western mist stood Meneltarma, Pillar of Heaven, and in Armenelos bloomed Nimloth beneath sunlit domes.",
         echoLinks: [
+          { label: "Inspect Sunken Númenor", selection: { kind: "location", id: "sunken-numenor" } },
           { label: "Minas Tirith & the White Tree", selection: { kind: "location", id: "minas-tirith" } },
-          { label: "Open Númenor Chronicle", openNumenorTab: "history" },
         ],
       },
       {
@@ -716,7 +716,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
           "Seven stars and seven stones and one white tree: out of sunken Westernesse came the kings who stood against the Shadow.",
         echoLinks: [
           { label: "High King Elendil", selection: { kind: "character", id: "elendil" } },
-          { label: "Trace Lineage to Aragorn", openNumenorTab: "lineage" },
+          { label: "Trace Lineage to Aragorn", openCodexTab: "lineage" },
         ],
       },
     ],
@@ -879,6 +879,14 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     },
   ],
   [
+    "location:sunken-numenor",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Read Akallabêth Tale",
+      hint: "Vol. VI · Westernesse",
+    },
+  ],
+  [
     "character:elendil",
     {
       volumeId: "akallabeth-numenor",
@@ -899,6 +907,38 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Armenelos & the White Tree",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:osgiliath",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Exile Capital & the Nine Ships",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:weathertop",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Elendil & the Northern Stones",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:isengard",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Númenórean Craft & Palantíri",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "battle:battle-gwathlo",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Númenor at Its Zenith",
       hint: "Vol. VI · Akallabêth",
     },
   ],

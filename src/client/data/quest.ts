@@ -2,6 +2,7 @@ import { clamp } from "../lib/camera.ts";
 import { EYE_OF_BARAD_DUR_NODES } from "./quests/eyeOfBaradDur.ts";
 import { LAST_ALLIANCE_NODES } from "./quests/lastAlliance.ts";
 import { RING_GOES_SOUTH_NODES } from "./quests/ringGoesSouth.ts";
+import { THE_NINE_SHIPS_NODES } from "./quests/theNineShips.ts";
 import { HOBBIT_QUEST_NODES } from "./quests/thereAndBackAgain.ts";
 import { THREE_HUNTERS_NODES } from "./quests/threeHunters.ts";
 import type {
@@ -44,6 +45,10 @@ export const QUEST_FLAG_LABELS: Record<QuestFlag, string> = {
   palantirDeceit: "Ithil-Stone Snare",
   northernFront: "Dol Guldur & Erebor",
   orodruinGuard: "Sammath Naur Watched",
+  nimlothFruit: "Nimloth's White Fruit",
+  amandilBlessing: "Amandil's Counsel",
+  palantiriSecured: "Seven Stones Secured",
+  faithfulRallied: "Faithful Rallied",
 };
 
 function clampQuestStats(stats: QuestStats): QuestStats {
@@ -133,6 +138,20 @@ export const QUEST_CAMPAIGNS: Record<QuestCampaignId, QuestCampaignMeta> = {
     },
     nodes: HOBBIT_QUEST_NODES,
   },
+  "the-nine-ships": {
+    id: "the-nine-ships",
+    title: "The Nine Ships",
+    subtitle: "S.A. 3319",
+    crestFaction: "gondor",
+    startNodeId: "ships-andunie",
+    initialStats: { hope: 60, stealth: 60, shadow: 25 },
+    meterLabels: {
+      hope: "Faith",
+      stealth: "Vigilance",
+      shadow: "Sauron's Grip",
+    },
+    nodes: THE_NINE_SHIPS_NODES,
+  },
   "last-alliance": {
     id: "last-alliance",
     title: "The Last Alliance",
@@ -167,6 +186,7 @@ export const QUEST_CAMPAIGN_LIST: QuestCampaignMeta[] = [
   QUEST_CAMPAIGNS["ring-goes-south"],
   QUEST_CAMPAIGNS["three-hunters"],
   QUEST_CAMPAIGNS["there-and-back-again"],
+  QUEST_CAMPAIGNS["the-nine-ships"],
   QUEST_CAMPAIGNS["last-alliance"],
   QUEST_CAMPAIGNS["eye-of-barad-dur"],
 ];

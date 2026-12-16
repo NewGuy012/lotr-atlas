@@ -1,129 +1,56 @@
 import type {
   LineageMilestone,
-  NumenorChapter,
   NumenorHeirloom,
-  NumenorTabId,
+  NumenorLandmark,
   Selection,
 } from "./types.ts";
 
-interface NumenorMapLandmark {
-  name: string;
-  note: string;
-  illustrationId?: string;
-  eyebrow?: string;
-  title?: string;
-  markerClass?: string;
-  markerLabel?: string;
-  ctaLabel?: string;
-}
-
-interface NumenorMapPlate {
-  illustrationId: string;
-  title: string;
-  subtitle: string;
-  landmarks: NumenorMapLandmark[];
-}
-
-export const NUMENOR_MAP_PLATE: NumenorMapPlate = {
-  illustrationId: "star-isle-map",
-  title: "Elenna-nórë · The Five-Pointed Star-Isle",
-  subtitle: "S.A. 32 – 3319 · Raised in Belegaer between Valinor and Middle-earth",
-  landmarks: [
-    { name: "Meneltarma", note: "Central Pillar of Heaven where the Three Prayers rose" },
-    { name: "Armenelos", note: "The Golden City & Court of the White Tree Nimloth" },
-    { name: "Andúnië", note: "Western haven of the Lords of Andúnië & the Faithful" },
-    {
-      name: "Rómenna",
-      note: "Great eastern shipyard & East Bay facing Middle-earth",
-      illustrationId: "romenna-east-bay",
-      eyebrow: "East Bay of Númenor · Star-Isle",
-      title: "Rómenna & the East Bay of Númenor",
-      markerClass: "is-romenna",
-      markerLabel: "Rómenna · East Bay",
-      ctaLabel: "Inspect East Bay →",
-    },
-    { name: "Eldalondë", note: "Haven where Elven ships sailed from Tol Eressëa" },
-  ],
-};
-
-export const NUMENOR_CHAPTERS: NumenorChapter[] = [
+export const NUMENOR_LANDMARKS: NumenorLandmark[] = [
   {
-    id: "gift-of-elenna",
-    roman: "I",
-    eraSpan: "S.A. 32 – 442",
-    title: "The Gift of Elenna & the Twin Choice",
-    subtitle: "Elros Tar-Minyatur · First King of Westernesse",
-    summary:
-      "After the First Age war against Morgoth, the Valar raised the Star-isle of Númenor out of Belegaer for the Three Houses of the Edain. At the parting of the Half-elven, Elrond chose the kindred of the Elves while his twin brother Elros chose mortal life—becoming Tar-Minyatur, first King of Númenor, gifted with a span of five hundred years and the White Tree Nimloth from Tol Eressëa.",
-    bridgeNote:
-      "Because Elros and Elrond stood at the root of the same house, Aragorn's marriage to Arwen in T.A. 3019 reunited the sundered Half-elven bloodline after six thousand years.",
+    id: "meneltarma",
+    name: "Meneltarma",
+    eyebrow: "Heart of Elenna · Pillar of Heaven",
+    title: "Meneltarma · The Open-Air Hallow",
+    note: "Sacred flat-topped mountain in Númenor's center where the Three Prayers rose beneath circling Eagles of Manwë.",
+    coords: { x: 174, y: 676 },
+    illustrationId: "meneltarma-hallow",
+  },
+  {
+    id: "armenelos",
+    name: "Armenelos",
+    eyebrow: "Capital of Westernesse · Arandor",
+    title: "Armenelos & the White Tree Nimloth",
+    note: "The Golden City beneath Meneltarma, famed for Nimloth's silver blossoms and later darkened by Sauron's smoking temple.",
+    coords: { x: 208, y: 682 },
     illustrationId: "armenelos-meneltarma",
-    quote:
-      "To the Fathers of Men was given a land apart, set in the midst of the Great Sea beyond the perils of Middle-earth.",
   },
   {
-    id: "umbar-zenith",
-    roman: "II",
-    eraSpan: "S.A. 600 – 3261",
-    title: "Height of Westernesse & Landing at Umbar",
-    subtitle: "Tar-Minastir on the Gwathló & Ar-Pharazôn's Armada at Umbar",
-    summary:
-      "At their uncorrupted zenith, Númenor's mariners raised Lond Daer, Pelargir, and Umbar, and Tar-Minastir's fleet under Admiral Ciryatur crushed Sauron at the Battle of the Gwathló (S.A. 1700). Later, in S.A. 3261, Ar-Pharazôn the Golden landed at Umbar with a host so vast—sea-blue and white star-sails choking the bay and steel-bow legions in silver scale armor marching behind brass horns—that Sauron's armies fled without striking a blow.",
-    bridgeNote:
-      "Númenor's harbors seeded Gondor's stonecraft and sea-lore, yet bringing Sauron back captive from Umbar planted the ruin of the Star-Isle.",
-    illustrationId: "umbar-landing",
-    quote:
-      "From the Gwathló to the bay of Umbar, no host in Middle-earth could endure the trumpets and steel bows of Westernesse.",
-    link: {
-      label: "Inspect Battle of the Gwathló →",
-      selection: { kind: "battle", id: "battle-gwathlo" },
-    },
+    id: "romenna",
+    name: "Rómenna",
+    eyebrow: "East Bay of Númenor · Star-Isle",
+    title: "Rómenna & the East Bay of Númenor",
+    note: "Great eastern shipyard of the Guild of Venturers where Elendil launched the Nine Ships through the tempest.",
+    coords: { x: 202, y: 707 },
+    illustrationId: "romenna-east-bay",
+    eggId: "romennaBay",
   },
   {
-    id: "shadow-and-armament",
-    roman: "III",
-    eraSpan: "S.A. 3262 – 3319",
-    title: "Sauron's Counsel & the Shadow of Pride",
-    subtitle: "King's Men, the Faithful & the Great Armament Westward",
-    summary:
-      "Ensnaring Ar-Pharazôn with fear of death and envy of Elven immortality, captive Sauron split the King's Men from Amandil's Faithful, raised a smoking Temple upon Armenelos's heights, burned Nimloth save for Isildur's rescued fruit, and drove the Great Armament westward against the Undying Lands.",
-    bridgeNote:
-      "Amandil's counsel saved the Faithful and Nimloth's heir, while Sauron's captivity forged the mortal enmity that climaxed in the Last Alliance.",
-    illustrationId: "shadow-great-armament",
-    quote:
-      "Though the Valar gave them long years and great wisdom, they hungered for the one gift forbidden to mortal Men.",
+    id: "andunie",
+    name: "Andúnië",
+    eyebrow: "Sunset Cliffs · Seat of the Faithful",
+    title: "Andúnië · Western Haven of the Faithful",
+    note: "Western port of Amandil and Elendil, keepers of the Ring of Barahir, Narsil, and the seven Palantíri.",
+    coords: { x: 130, y: 689 },
+    illustrationId: "andunie-haven",
   },
   {
-    id: "akallabeth",
-    roman: "IV",
-    eraSpan: "S.A. 3319",
-    title: "Akallabêth · The Downfall Beneath Belegaer",
-    subtitle: "The Bending of the World & the Sinking of the Star-Isle",
-    summary:
-      "When Ar-Pharazôn's proud host set foot upon Aman, the Valar laid down their guardianship and Eru Ilúvatar reshaped the earth. A yawning chasm opened in Belegaer, swallowing the Great Armament; a colossal wave crashed over Meneltarma and drowned Armenelos beneath the Sundering Seas. Aman was removed into the hidden West along the Straight Road, and Sauron's fair shape perished in the abyss, leaving only a dark spirit able to take terrifying form thereafter.",
-    bridgeNote:
-      "Only the westernmost peaks survived above the sea, while the Straight Road remained open solely to Elven ships sailing from the Grey Havens.",
-    illustrationId: "akallabeth-downfall",
-    quote:
-      "Out of the west rolled a wall of dark water higher than Meneltarma, and Westernesse vanished into memory beneath the waves.",
-  },
-  {
-    id: "nine-ships",
-    roman: "V",
-    eraSpan: "S.A. 3319 – 3320",
-    title: "The Nine Ships & the Realms in Exile",
-    subtitle: "Elendil, Isildur & Anárion Reach Middle-earth",
-    summary:
-      "Forewarned by his father Amandil, Elendil gathered the Faithful in Rómenna aboard nine tall ships laden with ancient heirlooms: the seven Palantíri, the Ring of Barahir, the Sceptre of Andúnië, and a stolen sapling of Nimloth rescued by Isildur. Driven eastward by tempest, Elendil landed in Lindon to found the North-kingdom of Arnor, while Isildur and Anárion sailed up the Anduin to raise Osgiliath, Minas Anor, and Minas Ithil as the South-kingdom of Gondor.",
-    bridgeNote:
-      "From those nine ships came every Third Age stronghold of the Dúnedain—Minas Tirith, Osgiliath, Weathertop, Orthanc, and the Seeing-stones—linking fallen Númenor straight to Aragorn.",
-    illustrationId: "nine-ships-faithful",
-    quote:
-      "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
-    link: {
-      label: "Inspect High King Elendil →",
-      selection: { kind: "character", id: "elendil" },
-    },
+    id: "eldalonde",
+    name: "Eldalondë",
+    eyebrow: "Bay of Eldanna · Nísimaldar",
+    title: "Eldalondë the Green · Haven of the Eldar",
+    note: "Fragrant western haven where white ships from Tol Eressëa brought Nimloth and the mallorn-seedlings.",
+    coords: { x: 147, y: 724 },
+    illustrationId: "eldalonde-haven",
   },
 ];
 
@@ -199,6 +126,7 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationId: "elendil",
     links: [
       { label: "High King Elendil", selection: { kind: "character", id: "elendil" } },
+      { label: "Sunken Númenor", selection: { kind: "location", id: "sunken-numenor" } },
       { label: "Weathertop (Amon Sûl)", selection: { kind: "location", id: "weathertop" } },
       { label: "Grey Havens", selection: { kind: "location", id: "grey-havens" } },
     ],
@@ -377,32 +305,26 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
   },
 ];
 
-interface NumenorDetailLinkSpec {
-  tab: NumenorTabId;
+interface LineageDetailLinkSpec {
   label: string;
   hint: string;
 }
 
-const NUMENOR_DETAIL_LINKS = new Map<string, NumenorDetailLinkSpec>([
-  ["character:aragorn", { tab: "lineage", label: "Trace Lineage from Númenor", hint: "Elros to Elessar" }],
-  ["character:elendil", { tab: "lineage", label: "Nine Ships & High Kingship", hint: "Lineage of Kings" }],
-  ["character:isildur", { tab: "lineage", label: "Northern Line & White Tree", hint: "Lineage of Kings" }],
-  ["character:anarion", { tab: "lineage", label: "Southern Line & Gondor", hint: "Lineage of Kings" }],
-  ["character:elrond", { tab: "lineage", label: "Twin Choice & Royal Line", hint: "Elros & Elrond" }],
-  ["character:arwen", { tab: "lineage", label: "Reunion of the Half-elven", hint: "Lineage of Kings" }],
-  ["character:denethor", { tab: "lineage", label: "Kings & Ruling Stewards", hint: "Lineage of Gondor" }],
-  ["character:faramir", { tab: "lineage", label: "Númenórean Blood & Stewards", hint: "Lineage of Gondor" }],
-  ["character:sauron", { tab: "history", label: "Downfall of Númenor", hint: "Akallabêth Prologue" }],
-  ["location:minas-tirith", { tab: "history", label: "Origins in Fallen Númenor", hint: "White Tree & Exiles" }],
-  ["location:osgiliath", { tab: "history", label: "Origins in Fallen Númenor", hint: "Exile Capital" }],
-  ["location:weathertop", { tab: "history", label: "Origins in Fallen Númenor", hint: "Elendil's Watchtower" }],
-  ["location:argonath", { tab: "lineage", label: "Heirs of Elendil & Anárion", hint: "Lineage of Kings" }],
-  ["location:isengard", { tab: "history", label: "Númenórean Tower & Palantír", hint: "Exile Stonework" }],
-  ["location:gladden-fields", { tab: "lineage", label: "Fall of Isildur & Northern Line", hint: "Lineage of Kings" }],
-  ["battle:battle-gwathlo", { tab: "history", label: "Númenor at Its Height", hint: "Tar-Minastir & Umbar" }],
+const LINEAGE_DETAIL_LINKS = new Map<string, LineageDetailLinkSpec>([
+  ["location:sunken-numenor", { label: "Trace Royal Lineage", hint: "Elros to Elessar" }],
+  ["character:aragorn", { label: "Trace Lineage from Númenor", hint: "Elros to Elessar" }],
+  ["character:elendil", { label: "Nine Ships & High Kingship", hint: "Lineage of Kings" }],
+  ["character:isildur", { label: "Northern Line & White Tree", hint: "Lineage of Kings" }],
+  ["character:anarion", { label: "Southern Line & Gondor", hint: "Lineage of Kings" }],
+  ["character:elrond", { label: "Twin Choice & Royal Line", hint: "Elros & Elrond" }],
+  ["character:arwen", { label: "Reunion of the Half-elven", hint: "Lineage of Kings" }],
+  ["character:denethor", { label: "Kings & Ruling Stewards", hint: "Lineage of Gondor" }],
+  ["character:faramir", { label: "Númenórean Blood & Stewards", hint: "Lineage of Gondor" }],
+  ["location:argonath", { label: "Heirs of Elendil & Anárion", hint: "Lineage of Kings" }],
+  ["location:gladden-fields", { label: "Fall of Isildur & Northern Line", hint: "Lineage of Kings" }],
 ]);
 
-export function getNumenorDetailLink(selection: Selection): NumenorDetailLinkSpec | null {
+export function getLineageDetailLink(selection: Selection): LineageDetailLinkSpec | null {
   if (!selection) return null;
-  return NUMENOR_DETAIL_LINKS.get(`${selection.kind}:${selection.id}`) ?? null;
+  return LINEAGE_DETAIL_LINKS.get(`${selection.kind}:${selection.id}`) ?? null;
 }

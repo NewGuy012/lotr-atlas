@@ -54,8 +54,10 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "Raised out of Belegaer for the Edain after the First Age, the five-pointed Star-isle of Númenor flourished beneath Elros and Nimloth. From victories at the Gwathló and Ar-Pharazôn's dazzling landing at Umbar, pride and fear of death split the King's Men from the Faithful until Sauron's counsel brought the Akallabêth beneath the Sundering Seas.",
     transitionNote:
       "Elendil and his sons Isildur and Anárion escaped eastward on nine ships bearing the seven Palantíri, the Ring of Barahir, and Nimloth's sapling—founding Arnor and Gondor and establishing the royal bloodline that endured thirty-nine generations to Aragorn II Elessar.",
-    opensNumenorTab: "history",
-    actionLabel: "Read Númenor Chronicle",
+    timelineEraId: "westernesse",
+    opensStorybookVolumeId: "akallabeth-numenor",
+    opensCodexTab: "lineage",
+    actionLabel: "Open Westernesse Timeline",
     secondaryActionLabel: "Lineage of Kings",
     searchKeywords: [
       "numenor",
@@ -85,9 +87,9 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "lineage of kings",
       "dunedain",
     ],
-    highlightLocationIds: ["minas-tirith", "osgiliath", "weathertop", "argonath"],
-    illustrationKind: "numenor",
-    illustrationId: "armenelos-meneltarma",
+    highlightLocationIds: ["sunken-numenor", "minas-tirith", "osgiliath", "weathertop", "argonath"],
+    illustrationKind: "location",
+    illustrationId: "sunken-numenor",
   },
   {
     id: "second-age",

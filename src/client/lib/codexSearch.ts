@@ -1,7 +1,17 @@
 import { AGES_CHRONICLE } from "../data/ages.ts";
 import { BATTLES, CHARACTERS, LOCATIONS } from "../data/lore.ts";
+import { NUMENOREAN_HEIRLOOMS, ROYAL_LINEAGE } from "../data/numenor.ts";
 import { TIMELINE_ERAS } from "../data/timeline.ts";
-import type { AgeChronicle, Battle, Character, Faction, Location, TimelineEraConfig } from "../data/types.ts";
+import type {
+  AgeChronicle,
+  Battle,
+  Character,
+  Faction,
+  LineageMilestone,
+  Location,
+  NumenorHeirloom,
+  TimelineEraConfig,
+} from "../data/types.ts";
 
 interface ScoredEntry<T> {
   item: T;
@@ -19,6 +29,8 @@ interface CodexSearchResults {
   battles: ScoredCategory<Battle>;
   timelines: ScoredCategory<TimelineEraConfig>;
   ages: ScoredCategory<AgeChronicle>;
+  lineage: ScoredCategory<LineageMilestone>;
+  heirlooms: ScoredCategory<NumenorHeirloom>;
   totalCount: number;
   usedFuzzyFallback: boolean;
 }
@@ -187,6 +199,18 @@ const INDEXED_AGES = buildSearchIndex(
   ],
 );
 
+const INDEXED_LINEAGE = buildSearchIndex(
+  ROYAL_LINEAGE,
+  (node) => [node.name, node.epithet, node.realm, node.dates],
+  (node) => [node.summary, node.bridgeNote, ...node.links.map((l) => l.label)],
+);
+
+const INDEXED_HEIRLOOMS = buildSearchIndex(
+  NUMENOREAN_HEIRLOOMS,
+  (item) => [item.name],
+  (item) => [item.origin, item.thirdAgeFate],
+);
+
 function scoreFieldGroup(fields: readonly IndexedField[], normQuery: string): number {
   let best = 0;
   for (const field of fields) {
@@ -284,13 +308,17 @@ export function searchCodexEntries(
     const battles = filterAndScore(INDEXED_BATTLES, normQuery, queryTokens, fuzzy);
     const timelines = filterAndScore(INDEXED_TIMELINES, normQuery, queryTokens, fuzzy);
     const ages = filterAndScore(INDEXED_AGES, normQuery, queryTokens, fuzzy);
+    const lineage = filterAndScore(INDEXED_LINEAGE, normQuery, queryTokens, fuzzy);
+    const heirlooms = filterAndScore(INDEXED_HEIRLOOMS, normQuery, queryTokens, fuzzy);
     const totalCount =
       locations.entries.length +
       characters.entries.length +
       battles.entries.length +
       timelines.entries.length +
-      ages.entries.length;
-    return { locations, characters, battles, timelines, ages, totalCount };
+      ages.entries.length +
+      lineage.entries.length +
+      heirlooms.entries.length;
+    return { locations, characters, battles, timelines, ages, lineage, heirlooms, totalCount };
   };
 
   const exact = runPass(false);
