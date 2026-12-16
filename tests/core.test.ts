@@ -18,7 +18,6 @@ import { ErrorBoundary } from "../src/client/components/ErrorBoundary.tsx";
 import { MapToolTray } from "../src/client/components/MapToolTray.tsx";
 import { MiddleEarthMap } from "../src/client/components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "../src/client/components/ModesLauncher.tsx";
-import { NumenorModal } from "../src/client/components/NumenorModal.tsx";
 import { PalantirModal } from "../src/client/components/PalantirModal.tsx";
 import { PanelResizeHandle } from "../src/client/components/PanelResizeHandle.tsx";
 import { QuestDrawer } from "../src/client/components/QuestDrawer.tsx";
@@ -94,10 +93,9 @@ import {
 } from "../src/client/data/lore.ts";
 import {
   NUMENOREAN_HEIRLOOMS,
-  NUMENOR_CHAPTERS,
-  NUMENOR_MAP_PLATE,
+  NUMENOR_LANDMARKS,
   ROYAL_LINEAGE,
-  getNumenorDetailLink,
+  getLineageDetailLink,
 } from "../src/client/data/numenor.ts";
 import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data/palantiri.ts";
 import {
@@ -316,7 +314,7 @@ function expectValidPlate(
 
 describe("Third Age lore integrity", () => {
   test("unique IDs and valid map bounds for all entities", () => {
-    expect(LOCATIONS.length).toBe(30);
+    expect(LOCATIONS.length).toBe(31);
     expect(CHARACTERS.length).toBe(52);
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
@@ -341,25 +339,10 @@ describe("Third Age lore integrity", () => {
       expect(getChronicleIllustration(age.illustrationKind, age.illustrationId)).toBeDefined();
     }
 
-    expect(getChronicleIllustration("numenor", NUMENOR_MAP_PLATE.illustrationId)).toBeDefined();
-    for (const lm of NUMENOR_MAP_PLATE.landmarks) {
-      if (lm.illustrationId) {
-        expect(getChronicleIllustration("numenor", lm.illustrationId)).toBeDefined();
-      }
-    }
-    expect(NUMENOR_CHAPTERS.length).toBe(5);
-    for (const ch of NUMENOR_CHAPTERS) {
-      expect(getChronicleIllustration("numenor", ch.illustrationId)).toBeDefined();
-      if (ch.link) {
-        const sel = ch.link.selection;
-        expect(
-          sel.kind === "battle"
-            ? BATTLE_BY_ID.has(sel.id)
-            : sel.kind === "location"
-              ? LOCATION_BY_ID.has(sel.id)
-              : CHARACTER_BY_ID.has(sel.id),
-        ).toBe(true);
-      }
+    expect(NUMENOR_LANDMARKS.length).toBe(5);
+    for (const lm of NUMENOR_LANDMARKS) {
+      expectInBounds(lm.coords);
+      expect(getChronicleIllustration("numenor", lm.illustrationId)).toBeDefined();
     }
     expect(NUMENOREAN_HEIRLOOMS.length).toBe(5);
     for (const heirloom of NUMENOREAN_HEIRLOOMS) {
@@ -384,14 +367,19 @@ describe("Third Age lore integrity", () => {
         ).toBe(true);
       }
     }
-    expect(getNumenorDetailLink({ kind: "character", id: "aragorn" })?.tab).toBe("lineage");
-    expect(getNumenorDetailLink({ kind: "character", id: "elendil" })?.tab).toBe("lineage");
-    expect(getNumenorDetailLink({ kind: "character", id: "isildur" })?.tab).toBe("lineage");
-    expect(getNumenorDetailLink({ kind: "character", id: "anarion" })?.tab).toBe("lineage");
-    expect(getNumenorDetailLink({ kind: "location", id: "minas-tirith" })?.tab).toBe("history");
-    expect(getNumenorDetailLink({ kind: "battle", id: "battle-gwathlo" })?.tab).toBe("history");
-    expect(getNumenorDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
-    expect(getNumenorDetailLink(null)).toBeNull();
+    expect(getLineageDetailLink({ kind: "location", id: "sunken-numenor" })?.label).toBe(
+      "Trace Royal Lineage",
+    );
+    expect(getLineageDetailLink({ kind: "character", id: "aragorn" })?.label).toBe(
+      "Trace Lineage from Númenor",
+    );
+    expect(getLineageDetailLink({ kind: "character", id: "elendil" })?.hint).toBe(
+      "Lineage of Kings",
+    );
+    expect(getLineageDetailLink({ kind: "character", id: "isildur" })).not.toBeNull();
+    expect(getLineageDetailLink({ kind: "character", id: "anarion" })).not.toBeNull();
+    expect(getLineageDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
+    expect(getLineageDetailLink(null)).toBeNull();
   });
 
   test("cartography, topography, easter eggs, and illustrations stay bounded and valid", async () => {
@@ -455,7 +443,7 @@ describe("Third Age lore integrity", () => {
     }
 
     for (const [kind, expectedCount, table] of [
-      ["numenor", 7, NUMENOR_ILLUSTRATIONS],
+      ["numenor", 9, NUMENOR_ILLUSTRATIONS],
       ["storybook", 30, STORYBOOK_ILLUSTRATIONS],
     ] as const) {
       expect(Object.keys(table).length).toBe(expectedCount);
@@ -478,7 +466,7 @@ describe("Third Age lore integrity", () => {
     const diskAssets = Array.from(
       new Bun.Glob("**/*.jpg").scanSync({ cwd: "src/client/assets/illustrations" }),
     );
-    expect(diskAssets.length).toBe(170);
+    expect(diskAssets.length).toBe(173);
     for (const relPath of diskAssets) {
       expect(importedAssets.has(relPath)).toBe(true);
     }
@@ -508,6 +496,7 @@ describe("Third Age lore integrity", () => {
       showBattles: true,
       isMoon: false,
       isWards: false,
+      showNumenorLandmarks: false,
       showPalantiri: false,
       effectiveLitBeacons: 0,
       oathbreakersStage: 0,
@@ -562,6 +551,16 @@ describe("Third Age lore integrity", () => {
     const delvingsLayout = resolveMapLabelLayout({ ...makeInput(1.0), showDelvings: true });
     assertNoLabelOverlaps(delvingsLayout);
     expect(delvingsLayout.delvingLabels.size).toBe(DWARVEN_DELVINGS.length);
+
+    for (const numenorScale of [0.75, 1.0, 1.5, 2.5]) {
+      const numenorLayout = resolveMapLabelLayout({
+        ...makeInput(numenorScale),
+        showNumenorLandmarks: true,
+        selection: { kind: "location", id: "sunken-numenor" },
+      });
+      assertNoLabelOverlaps(numenorLayout);
+      expect(numenorLayout.numenorLandmarkLabels.size).toBe(NUMENOR_LANDMARKS.length);
+    }
 
     const clusteredUnits = resolveDynamicUnitLabels(
       [
@@ -956,13 +955,30 @@ describe("UI render integrity", () => {
       "Era &amp; Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company — There and Back Again", "Active", "Smaller",
     );
     expectCleanMarkup(
-      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenNumenor: noop, onOpenStorybook: noop }),
+      createElement(CodexDrawer, { ...codexBase, activeTab: "ages", onOpenTimeline: noop, onOpenStorybook: noop }),
       "Elder Days to Fourth Age",
       "Open Storybook",
-      "Read Númenor Chronicle",
+      "Open Westernesse Timeline",
       "Lineage of Kings",
+      "Read Akallabêth",
       "Open Last Alliance Timeline",
       "Open King&#x27;s Peace Timeline",
+    );
+    expectCleanMarkup(
+      createElement(CodexDrawer, {
+        ...codexBase,
+        activeTab: "lineage",
+        onOpenTimeline: noop,
+        onOpenStorybook: noop,
+      }),
+      "Lineage of Kings &amp; Heirlooms",
+      "Heirlooms of Westernesse",
+      "Ring of Barahir",
+      "Elros Tar-Minyatur",
+      "Arnor (North)",
+      "Gondor (South)",
+      "Westernesse Timeline",
+      "Read Akallabêth Tale",
     );
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragorn" }), "All Categories", "Heroes &amp; Foes", "Aragorn II Elessar");
     expectCleanMarkup(createElement(CodexDrawer, { ...codexBase, activeTab: "all", searchQuery: "aragon" }), "Showing closest matches", "Aragorn II Elessar");
@@ -1013,6 +1029,10 @@ describe("UI render integrity", () => {
       expect(searchCodexEntries(query).characters.entries[0]?.item.id).toBe(expectedId);
     }
     expect(searchCodexEntries("numenor").ages.entries[0]?.item.id).toBe("numenor");
+    expect(searchCodexEntries("elros").lineage.entries[0]?.item.id).toBe("elros-elrond");
+    expect(searchCodexEntries("ring of barahir").heirlooms.entries[0]?.item.id).toBe(
+      "ring-of-barahir",
+    );
     expect(searchCodexEntries("gondolin").ages.entries[0]?.item.id).toBe("elder-days");
     expect(searchCodexEntries("gwathlo").battles.entries[0]?.item.id).toBe("battle-gwathlo");
     const shadowFrodo = searchCodexEntries("frodo", "shadow");
@@ -1046,26 +1066,48 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(DetailDrawer, {
         selection: { kind: "character", id: "aragorn" },
-        onOpenNumenor: noop,
+        onOpenLineage: noop,
         onOpenStorybook: noop,
         ...detailBase,
       }),
       "Open Timeline",
       "Smaller Timeline",
       "Timelines",
-      "Westernesse Prologue",
+      "Lineage of Kings",
       "Trace Lineage from Númenor",
       "Elder Days Storybook",
       "Tale of Beren &amp; Lúthien",
     );
     expectCleanMarkup(
-      createElement(DetailDrawer, { selection: { kind: "character", id: "elendil" }, onOpenNumenor: noop, ...detailBase }),
+      createElement(DetailDrawer, { selection: { kind: "character", id: "elendil" }, onOpenLineage: noop, ...detailBase }),
       "Elendil",
       "folio-plate is-portrait",
       "Prologue · End of the Second Age",
       "The Last Alliance",
-      "Westernesse Prologue",
+      "Lineage of Kings",
     );
+    const numenorDetailHtml = expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "location", id: "sunken-numenor" },
+        onOpenLineage: noop,
+        onOpenQuest: noop,
+        onOpenStorybook: noop,
+        ...detailBase,
+      }),
+      "Sunken Númenor",
+      "Westernesse Timeline",
+      "Play The Nine Ships",
+      "Trace Royal Lineage",
+      "Read Akallabêth Tale",
+      "Star-Isle Landmarks &amp; Plates",
+      "Meneltarma",
+      "Armenelos",
+      "Rómenna",
+      "Andúnië",
+      "Eldalondë",
+    );
+    expect(numenorDetailHtml.match(/aria-label="Elder Days Storybook"/g)?.length).toBe(1);
+    expect(numenorDetailHtml.match(/aria-label="Lineage of Kings"/g)?.length).toBe(1);
     expect(expectCleanMarkup(createElement(DetailDrawer, { selection: { kind: "location", id: "rivendell" }, resize: rightResizeMock, ...detailBase }), "Prologue · End of the Second Age", 'role="separator"', "is-edge-left", 'aria-valuenow="520"')).not.toContain("drawer-picker");
     expectCleanMarkup(
       createElement(DetailDrawer, {
@@ -1106,9 +1148,9 @@ describe("UI render integrity", () => {
         selection: { kind: "battle", id: BATTLES[0]!.id },
         freeWonBattleIds: new Set(["battle-pelennor"]),
         shadowWonBattleIds: new Set(["battle-helms-deep"]),
-        defaultBattleMenuOpen: true, onLaunchBattle: noop, onToggleBattleTactics: noop, onOpenNumenor: noop, ...detailBase,
+        defaultBattleMenuOpen: true, onLaunchBattle: noop, onToggleBattleTactics: noop, onOpenLineage: noop, onOpenStorybook: noop, ...detailBase,
       }),
-      "Second Age Battle", "1/12", "drawer-picker-menu", "War Table", "Command Battle", "Atlas Map", "Center Battlefield", "Replay Battle Plan", "Númenor at Its Height", "Free ✓", "Shadow ✓",
+      "Second Age Battle", "1/12", "drawer-picker-menu", "War Table", "Command Battle", "Atlas Map", "Center Battlefield", "Replay Battle Plan", "Númenor at Its Zenith", "Free ✓", "Shadow ✓",
     );
     expect(battleDetailHtml).not.toContain("Command Shadow");
 
@@ -1118,10 +1160,15 @@ describe("UI render integrity", () => {
     };
     expect(
       expectCleanMarkup(
-        createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(0, TIMELINE_ERAS[0]!.id), activeEraId: TIMELINE_ERAS[0]!.id, ...timelineBase }),
+        createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(0, "last-alliance"), activeEraId: "last-alliance", ...timelineBase }),
         'aria-expanded="false"', "Last Alliance", "0.5×", "Choose a timeline above and press Play to begin.",
       ),
     ).not.toContain("drawer-picker-menu");
+    const westernesseEra = getTimelineEra("westernesse");
+    expectCleanMarkup(
+      createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(westernesseEra.maxDay, "westernesse"), activeEraId: "westernesse", ...timelineBase }),
+      "Rise &amp; Exile of Westernesse", "S.A. 600–3320", "Continue to The Last Alliance →",
+    );
     expectCleanMarkup(
       createElement(TimelineBar, { snapshot: evaluateTimelineSnapshot(70, "last-alliance"), activeEraId: "last-alliance", defaultMenuOpen: true, ...timelineBase }),
       'aria-expanded="true"', "drawer-picker-menu", "Era Timelines", "Smaller Timelines", "Bilbo &amp; Thorin&#x27;s Company", "S.A. 3434", "Inspect Battle",
@@ -1171,7 +1218,16 @@ describe("UI render integrity", () => {
         stats: hobbitCampaign.initialStats, flags: new Set<QuestFlag>(["hasMoonLetters"]), historyLength: 0,
         unlockedEndings: new Set(["hobbit-ending-canon"]), defaultMenuOpen: true, onSwitchCampaign: noop,
       }),
-      'aria-expanded="true"', "There &amp; Back Again", "The Three Hunters", "The Last Alliance", "Eye of Barad-dûr",
+      'aria-expanded="true"', "There &amp; Back Again", "The Nine Ships", "The Three Hunters", "The Last Alliance", "Eye of Barad-dûr",
+    );
+    const nineShipsCampaign = QUEST_CAMPAIGNS["the-nine-ships"];
+    expectCleanMarkup(
+      createElement(QuestDrawer, {
+        ...questBase, campaign: nineShipsCampaign, node: ALL_QUEST_NODE_BY_ID.get(nineShipsCampaign.startNodeId)!,
+        stats: nineShipsCampaign.initialStats, flags: new Set<QuestFlag>(["palantiriSecured"]), historyLength: 0,
+        unlockedEndings: new Set<string>(),
+      }),
+      "The Nine Ships", "Andúnië", "Seven Stones Secured",
     );
     const allianceCampaign = QUEST_CAMPAIGNS["last-alliance"];
     expectCleanMarkup(
@@ -1321,48 +1377,9 @@ describe("UI render integrity", () => {
       "1/5",
     );
 
-    const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onOpenNumenor: noop, onClose: noop };
-    expect(expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "minas-anor", isRingMode: false }), "The Anor-Stone", "Seven Stones rescued from sunken Númenor")).not.toContain("The Lidless Eye Answers!");
+    const palantirBase = { open: true, visionIndex: 0, onGazeDeeper: noop, onSelectStone: noop, onSelectSunkenNumenor: noop, onClose: noop };
+    expect(expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "minas-anor", isRingMode: false }), "The Anor-Stone", "Seven Stones rescued from sunken Númenor", "Inspect Star-Isle")).not.toContain("The Lidless Eye Answers!");
     expectCleanMarkup(createElement(PalantirModal, { ...palantirBase, stoneId: "orthanc", isRingMode: true }), "The Lidless Eye Answers!");
-
-    const numenorBase = { onSelectTab: noop, onSelectEntity: noop, onOpenTimeline: noop, onClose: noop };
-    expect(expectCleanMarkup(createElement(NumenorModal, { open: false, activeTab: "history", ...numenorBase }))).toBe("");
-    expectCleanMarkup(
-      createElement(NumenorModal, { open: true, activeTab: "history", ...numenorBase }),
-      'role="dialog"',
-      "Númenor &amp; the Lineage of Kings",
-      "Elenna-nórë",
-      "numenor-star-marker is-romenna",
-      "Rómenna · East Bay",
-      "Inspect East Bay →",
-      "The Gift of Elenna",
-      "Landing at Umbar",
-      "Inspect Battle of the Gwathló →",
-      "Akallabêth",
-      "The Nine Ships",
-      "Inspect Map Plate",
-      "Trace the Lineage to Aragorn →",
-    );
-    expectCleanMarkup(
-      createElement(NumenorModal, {
-        open: true,
-        activeTab: "history",
-        initialPlateId: "romenna-east-bay",
-        ...numenorBase,
-      }),
-      "folio-lightbox-dialog",
-      "Rómenna &amp; the East Bay of Númenor",
-    );
-    expectCleanMarkup(
-      createElement(NumenorModal, { open: true, activeTab: "lineage", ...numenorBase }),
-      'role="dialog"',
-      "Heirlooms Carried Out of Westernesse",
-      "Elros Tar-Minyatur",
-      "Kings of Arnor &amp; Dúnedain Rangers",
-      "Kings of Gondor &amp; Ruling Stewards",
-      "King Aragorn II Elessar &amp; Queen Arwen Undómiel",
-      "Open King&#x27;s Peace Timeline",
-    );
 
     const emptyJournalEval = evaluateRedBookStamps(createEmptyJournalProgress(), {
       solvedRiddles: new Set<RiddlePuzzleId>(),
@@ -1381,7 +1398,7 @@ describe("UI render integrity", () => {
       onVisitSpread: noop,
       onPlayCue: noop,
       onSelectEntity: noop,
-      onOpenNumenor: noop,
+      onOpenCodexTab: noop,
       onClose: noop,
     };
     expect(expectCleanMarkup(createElement(StorybookModal, { open: false, ...storybookBase }))).toBe("");
@@ -1410,6 +1427,18 @@ describe("UI render integrity", () => {
       "Arwen Undómiel →",
       "Turn Page →",
       "Inspect Watercolor",
+    );
+    expectCleanMarkup(
+      createElement(StorybookModal, {
+        open: true,
+        initialVolumeId: "akallabeth-numenor",
+        initialSpreadIndex: 5,
+        ...storybookBase,
+      }),
+      'role="dialog"',
+      "Akallabêth · Downfall of Númenor",
+      "Echoes in the Third Age",
+      "Trace Lineage to Aragorn →",
     );
 
     const battleModalHtml = expectCleanMarkup(
@@ -1598,8 +1627,7 @@ describe("UI render integrity", () => {
       "PO-TA-TOES!",
       "Hoom, hom!",
       "Dawn!",
-      "sunken-numenor",
-      "sunken-romenna",
+      "sunken-numenor-outline",
       "prancing-pony",
       "beorn-tracks",
       "mirkwood-feast",
@@ -1612,6 +1640,24 @@ describe("UI render integrity", () => {
       "Oliphaunt!",
       "Elendilmir",
       "Mearas!",
+      "is-sunken-realm",
+    );
+    expectCleanMarkup(
+      createElement(MiddleEarthMap, {
+        ...mapBaseProps,
+        activeEggs: allEggs,
+        selection: { kind: "location", id: "sunken-numenor" },
+        onInspectNumenorLandmark: noop,
+      }),
+      "is-sunken-realm",
+      "numenor-landmarks-layer",
+      "numenor-landmark-pin is-romenna",
+      "numenor-wave",
+      "Meneltarma",
+      "Armenelos",
+      "Rómenna",
+      "Andúnië",
+      "Eldalondë",
     );
     const lastPinEnd = Math.max(
       fullMapHtml.lastIndexOf('data-map-pin="location"'),
@@ -1651,6 +1697,16 @@ describe("UI render integrity", () => {
         );
       }
     }
+
+    const westernesseMapHtml = expectCleanMarkup(
+      createElement(MiddleEarthMap, { ...mapBaseProps, timelineSnapshot: evaluateTimelineSnapshot(36, "westernesse") }),
+      "WESTERNESSE PROLOGUE · SA 600–3320",
+      "numenor-landmarks-layer",
+      'data-marker-kind="men"',
+    );
+    expect(
+      Array.from(westernesseMapHtml.matchAll(/data-marker-kind="[^"]+" transform="translate\(([^)]+)\)/g)).length,
+    ).toBe(5);
 
     for (const [eraId, day, cartouche, expectedKinds] of [
       ["last-alliance", 70, "SECOND AGE PROLOGUE · SA 3430–3441", ["elves", "men", "dwarves", "shadow"]],
@@ -1950,9 +2006,9 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(checkGollumRiddleAnswer(99, "time")).toEqual({ correct: false, reaction: "" });
   });
 
-  test("Choose Your Path quest graph reaches all 30 endings across all 5 campaigns", () => {
-    expect(QUEST_CAMPAIGN_LIST.length).toBe(5);
-    expect(ALL_QUEST_ENDINGS.length).toBe(30);
+  test("Choose Your Path quest graph reaches all 36 endings across all 6 campaigns", () => {
+    expect(QUEST_CAMPAIGN_LIST.length).toBe(6);
+    expect(ALL_QUEST_ENDINGS.length).toBe(36);
     expect(Object.keys(QUEST_ILLUSTRATIONS).length).toBe(6);
     const seenNodeIds = new Set<string>();
     const seenEndingIds = new Set<string>();
@@ -2068,6 +2124,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(total1xSec).toBeLessThan(180);
 
     expect(TIMELINE_ERAS.map((e) => e.id)).toEqual([
+      "westernesse",
       "last-alliance",
       "war-of-the-ring",
       "kings-peace",
@@ -2077,6 +2134,9 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
       "gandalf",
       "merry-pippin",
     ]);
+    const westernEra = getTimelineEra("westernesse");
+    expect(westernEra.formatDate(0)).toBe("S.A. 600 – 883");
+    expect(evaluateTimelineSnapshot(36, "westernesse").battleFlares.some((f) => f.battleId === "battle-gwathlo")).toBe(true);
     for (const era of TIMELINE_ERAS) {
       expect(era.tracks.length).toBeGreaterThanOrEqual(era.scope === "era" ? 4 : 1);
       expect(era.milestones.length).toBeGreaterThanOrEqual(era.scope === "era" ? 7 : 6);
@@ -3463,7 +3523,7 @@ describe("Storybook Mode anthology, spread progression, and storage persistence"
         expect(spread.quote.length).toBeGreaterThan(10);
 
         for (const echo of spread.echoLinks ?? []) {
-          expect(Boolean(echo.selection || echo.openNumenorTab)).toBe(true);
+          expect(Boolean(echo.selection || echo.openCodexTab)).toBe(true);
           if (echo.selection) {
             const sel = echo.selection;
             expect(
@@ -3481,6 +3541,9 @@ describe("Storybook Mode anthology, spread progression, and storage persistence"
     expect(getStorybookDetailLink({ kind: "character", id: "aragorn" })?.volumeId).toBe("beren-luthien");
     expect(getStorybookDetailLink({ kind: "character", id: "elrond" })?.volumeId).toBe("voyage-of-earendil");
     expect(getStorybookDetailLink({ kind: "character", id: "gandalf" })?.volumeId).toBe("fall-of-gondolin");
+    expect(getStorybookDetailLink({ kind: "location", id: "sunken-numenor" })?.volumeId).toBe(
+      "akallabeth-numenor",
+    );
     expect(getStorybookDetailLink({ kind: "location", id: "hobbiton" })).toBeNull();
     expect(getStorybookDetailLink(null)).toBeNull();
 
