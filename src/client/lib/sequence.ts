@@ -44,10 +44,12 @@ export function createSteppedSequenceController(
   const timers = options.timers ?? DEFAULT_TIMERS;
 
   let step = 0;
+  let gen = 0;
   let intervalId: number | null = null;
   let resetTimeoutId: number | null = null;
 
   const clearTimers = () => {
+    gen += 1;
     if (intervalId !== null) {
       timers.clearIntervalFn(intervalId);
       intervalId = null;
@@ -70,13 +72,15 @@ export function createSteppedSequenceController(
     return wasActive;
   };
 
-  const finishSequence = (cb: SteppedSequenceCallbacks) => {
+  const finishSequence = (cb: SteppedSequenceCallbacks, myGen: number) => {
     if (intervalId !== null) {
       timers.clearIntervalFn(intervalId);
       intervalId = null;
     }
     cb.onComplete?.();
+    if (gen !== myGen) return;
     resetTimeoutId = timers.setTimeoutFn(() => {
+      if (gen !== myGen) return;
       resetTimeoutId = null;
       step = 0;
       getCallbacks().setStep(0);
@@ -86,23 +90,30 @@ export function createSteppedSequenceController(
   const trigger = (): boolean => {
     if (total < 1) return false;
     clearTimers();
+    const myGen = gen;
     step = 1;
     const cb = getCallbacks();
     cb.setStep(1);
+    if (gen !== myGen) return false;
     cb.onStart?.();
+    if (gen !== myGen) return false;
 
     if (total === 1) {
       cb.onStep?.(1, 1);
-      finishSequence(cb);
+      if (gen !== myGen) return false;
+      finishSequence(cb, myGen);
       return true;
     }
 
     intervalId = timers.setIntervalFn(() => {
+      if (gen !== myGen) return;
       step += 1;
       const stepCb = getCallbacks();
       stepCb.setStep(step);
+      if (gen !== myGen) return;
       stepCb.onStep?.(step, total);
-      if (step >= total) finishSequence(stepCb);
+      if (gen !== myGen) return;
+      if (step >= total) finishSequence(stepCb, myGen);
     }, stepMs);
 
     return true;

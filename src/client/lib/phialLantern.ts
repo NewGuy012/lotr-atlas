@@ -38,7 +38,7 @@ export function stepPhialCreatures(
   dt: number,
   lanternRadius = PHIAL_LANTERN_RADIUS,
 ): PhialCreatureUnit[] {
-  const safeDt = clamp(dt, 0, 0.1);
+  const safeDt = Number.isFinite(dt) ? clamp(dt, 0, 0.1) : 0;
   const scatterRange = lanternRadius * 1.42;
 
   return units.map((unit) => {
@@ -47,9 +47,8 @@ export function stepPhialCreatures(
     const dist = Math.hypot(dx, dy);
 
     if (dist < scatterRange) {
-      const safeDist = Math.max(1, dist);
-      const ux = dist > 1e-3 ? dx / safeDist : 1;
-      const uy = dist > 1e-3 ? dy / safeDist : 0;
+      const ux = dist > 1e-3 ? dx / dist : 1;
+      const uy = dist > 1e-3 ? dy / dist : 0;
       const strength = clamp(1 - dist / scatterRange, 0.08, 1);
       const fleeSpeed = 120 + strength * 190;
       const step = fleeSpeed * safeDt;

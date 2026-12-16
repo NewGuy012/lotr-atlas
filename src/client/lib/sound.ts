@@ -40,6 +40,7 @@ export interface SoundContextLike<TNode = AudioNode, TBuffer = AudioBuffer> {
   readonly sampleRate: number;
   readonly destination: TNode;
   resume(): Promise<void>;
+  suspend?(): Promise<void>;
   close(): Promise<void>;
   createGain(): TNode & { gain: SoundParamLike; connect(dest: TNode): unknown };
   createBiquadFilter(): TNode & {
@@ -376,7 +377,12 @@ function createBrowserAudioContext(): SoundContextLike | null {
   if (typeof window === "undefined") return null;
   const win = window as Window & { webkitAudioContext?: typeof AudioContext };
   const AudioCtor = window.AudioContext ?? win.webkitAudioContext;
-  return AudioCtor ? new AudioCtor() : null;
+  if (!AudioCtor) return null;
+  try {
+    return new AudioCtor();
+  } catch {
+    return null;
+  }
 }
 
 /** Opt-in Web Audio API synthesizer for Middle-earth Wonder sound effects. */
@@ -387,6 +393,7 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
   private bus: TNode | null = null;
   private noiseBuffer: TBuffer | null = null;
   private enabled = false;
+  private suspendTimerId: ReturnType<typeof setTimeout> | null = null;
 
   public constructor(createContext?: () => SoundContextLike<TNode, TBuffer> | null) {
     this.createContext =
@@ -397,18 +404,35 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
     return this.enabled;
   }
 
+  private clearSuspendTimer(): void {
+    if (this.suspendTimerId !== null) {
+      clearTimeout(this.suspendTimerId);
+      this.suspendTimerId = null;
+    }
+  }
+
   public setEnabled(next: boolean): void {
+    this.clearSuspendTimer();
     this.enabled = next;
     if (!next) {
-      if (this.ctx && this.masterGain) {
-        const now = this.ctx.currentTime;
+      const ctx = this.ctx;
+      if (ctx && this.masterGain) {
+        const now = ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setTargetAtTime(0, now, 0.04);
+        if (typeof ctx.suspend === "function" && ctx.state === "running") {
+          this.suspendTimerId = setTimeout(() => {
+            this.suspendTimerId = null;
+            if (!this.enabled && this.ctx === ctx && ctx.state === "running") {
+              void ctx.suspend?.().catch(() => {});
+            }
+          }, 180);
+        }
       }
       return;
     }
 
-    const ctx = this.ensureActive();
+    const ctx = this.ensureActive(0);
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
@@ -416,6 +440,7 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
   }
 
   public play(cue: WonderSoundCue): void {
+    if (!Object.hasOwn(CUE_SPECS, cue)) return;
     if (!this.ensureActive()) return;
     const spec = CUE_SPECS[cue];
     if (spec.noise) this.scheduleNoise(...spec.noise);
@@ -424,7 +449,8 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
 
   public playBeacon(index: number): void {
     if (!this.ensureActive()) return;
-    const clamped = Math.max(0, Math.min(BEACON_SCALE.length - 1, Math.trunc(index)));
+    const safeIndex = Number.isFinite(index) ? Math.trunc(index) : 0;
+    const clamped = Math.max(0, Math.min(BEACON_SCALE.length - 1, safeIndex));
     const freq = BEACON_SCALE[clamped] ?? 440;
     this.scheduleNoise(880 + clamped * 90, 1.1, 0.22, 0.085);
     this.scheduleTone(freq, 0.72, "triangle", 0.13);
@@ -438,6 +464,7 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
   }
 
   public dispose(): void {
+    this.clearSuspendTimer();
     this.enabled = false;
     if (this.ctx) {
       void this.ctx.close().catch(() => {});
@@ -448,38 +475,54 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
     }
   }
 
-  private ensureActive(): SoundContextLike<TNode, TBuffer> | null {
+  private ensureActive(initialGain = MASTER_GAIN_LEVEL): SoundContextLike<TNode, TBuffer> | null {
     if (!this.enabled) return null;
     if (this.ctx) {
-      if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
-      return this.ctx;
+      if (this.ctx.state !== "closed") {
+        if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      this.ctx = null;
+      this.masterGain = null;
+      this.bus = null;
+      this.noiseBuffer = null;
     }
 
-    const ctx = this.createContext();
+    let ctx: SoundContextLike<TNode, TBuffer> | null;
+    try {
+      ctx = this.createContext();
+    } catch {
+      return null;
+    }
     if (!ctx) return null;
-    this.ctx = ctx;
 
-    const master = ctx.createGain();
-    master.gain.value = 0;
-    master.connect(ctx.destination);
-    this.masterGain = master;
+    try {
+      const master = ctx.createGain();
+      master.gain.value = initialGain;
+      master.connect(ctx.destination);
 
-    const warmFilter = ctx.createBiquadFilter();
-    warmFilter.type = "lowpass";
-    warmFilter.frequency.value = 2800;
-    warmFilter.Q.value = 0.7;
-    warmFilter.connect(master);
-    this.bus = warmFilter;
+      const warmFilter = ctx.createBiquadFilter();
+      warmFilter.type = "lowpass";
+      warmFilter.frequency.value = 2800;
+      warmFilter.Q.value = 0.7;
+      warmFilter.connect(master);
 
-    const buffer = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate * 1.2)), ctx.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) {
-      samples[i] = Math.random() * 2 - 1;
+      const buffer = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate * 1.2)), ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] = Math.random() * 2 - 1;
+      }
+
+      this.ctx = ctx;
+      this.masterGain = master;
+      this.bus = warmFilter;
+      this.noiseBuffer = buffer;
+      if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      return ctx;
+    } catch {
+      void ctx.close().catch(() => {});
+      return null;
     }
-    this.noiseBuffer = buffer;
-    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
-
-    return ctx;
   }
 
   private scheduleTone(

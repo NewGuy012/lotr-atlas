@@ -23,9 +23,14 @@ interface DrawerWidthSpec {
   defaultWidth: number;
 }
 
+function normalizeViewportSize(value: number, fallback: number): number {
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
 export function getDefaultDrawerWidth(viewportWidth: number): number {
+  const safeViewport = normalizeViewportSize(viewportWidth, 1280);
   return clamp(
-    Math.round(viewportWidth * DRAWER_DEFAULT_RATIO),
+    Math.round(safeViewport * DRAWER_DEFAULT_RATIO),
     DRAWER_DEFAULT_BASE,
     DRAWER_DEFAULT_CAP,
   );
@@ -34,9 +39,10 @@ export function getDefaultDrawerWidth(viewportWidth: number): number {
 export function getDrawerWidthBounds(
   viewportWidth: number,
 ): { minWidth: number; maxWidth: number } {
+  const safeViewport = normalizeViewportSize(viewportWidth, 1280);
   const minWidth = DRAWER_MIN_WIDTH;
-  const maxByRatio = Math.floor(viewportWidth * 0.58);
-  const maxByMapSpace = Math.floor(viewportWidth - 320);
+  const maxByRatio = Math.floor(safeViewport * 0.58);
+  const maxByMapSpace = Math.floor(safeViewport - 320);
   const maxWidth = Math.max(minWidth, Math.min(DRAWER_MAX_CAP, maxByRatio, maxByMapSpace));
   return { minWidth, maxWidth };
 }
@@ -72,7 +78,9 @@ export function loadStoredDrawerWidth(key: string): number | null {
 }
 
 export function saveStoredDrawerWidth(key: string, width: number | null): void {
-  writeStorageRaw(key, width === null ? null : String(Math.round(width)));
+  const valid =
+    width !== null && Number.isFinite(width) && width > 0 ? String(Math.round(width)) : null;
+  writeStorageRaw(key, valid);
 }
 
 export const BATTLE_HUD_STORAGE_KEY = "lotr-atlas-battle-hud-height";
@@ -95,7 +103,7 @@ export function getBattleHudHeightBounds(
   viewportHeight: number,
   maximized: boolean,
 ): { minHeight: number; maxHeight: number } {
-  const safeViewport = Number.isFinite(viewportHeight) && viewportHeight > 0 ? viewportHeight : 900;
+  const safeViewport = normalizeViewportSize(viewportHeight, 900);
   const dialogHeight = maximized
     ? safeViewport
     : Math.min(Math.round(safeViewport * 0.92), 890);

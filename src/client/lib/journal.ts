@@ -6,7 +6,12 @@ import { PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { RIDDLE_PUZZLE_LIST } from "../data/riddles.ts";
 import { TIMELINE_ERA_BY_ID } from "../data/timeline.ts";
 import { MAP_COMBO_IDS } from "./mapCombos.ts";
-import { readStorageJson, writeStorageJson } from "./storage.ts";
+import {
+  MAX_STORED_ITEMS,
+  readStorageJson,
+  sanitizeIdList,
+  writeStorageJson,
+} from "./storage.ts";
 import type {
   EasterEggId,
   MapAtmosphere,
@@ -20,7 +25,6 @@ import type {
 } from "../data/types.ts";
 
 const RED_BOOK_STORAGE_KEY = "lotr-atlas-red-book-v1";
-const MAX_STORED_ITEMS = 128;
 
 const LEGACY_ROUTE_TO_TIMELINE_ID: Record<string, TimelineEraId> = {
   "route-last-alliance": "last-alliance",
@@ -39,14 +43,6 @@ export const EASTER_EGG_IDS = Object.keys(EASTER_EGG_SPECS) as readonly EasterEg
 const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
 
-export function loadStoredSet<T extends string>(key: string, validIds: ReadonlySet<string>): Set<T> {
-  return new Set(sanitizeIdList(readStorageJson(key), (value): value is T => validIds.has(value)));
-}
-
-export function saveStoredSet(key: string, values: ReadonlySet<string>): void {
-  writeStorageJson(key, Array.from(values));
-}
-
 export function createEmptyJournalProgress(): RedBookProgress {
   return {
     visitedLocations: [],
@@ -60,20 +56,6 @@ export function createEmptyJournalProgress(): RedBookProgress {
     discoveredCombos: [],
     litBeacons: false,
   };
-}
-
-function sanitizeIdList<T extends string>(
-  raw: unknown,
-  isValid: (value: string) => value is T,
-): T[] {
-  if (!Array.isArray(raw)) return [];
-  const seen = new Set<T>();
-  const limit = Math.min(raw.length, MAX_STORED_ITEMS);
-  for (let i = 0; i < limit; i++) {
-    const item: unknown = raw[i];
-    if (typeof item === "string" && isValid(item)) seen.add(item);
-  }
-  return Array.from(seen);
 }
 
 function sanitizeTimelineIds(raw: unknown): TimelineEraId[] {

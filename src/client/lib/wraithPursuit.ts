@@ -92,7 +92,7 @@ export function stepNazgulPursuit(
   elapsedSec: number,
   pinScale = 1,
 ): NazgulPursuitUnit[] {
-  const safeDt = clamp(dt, 0, 0.1);
+  const safeDt = Number.isFinite(dt) ? clamp(dt, 0, 0.1) : 0;
   const radiusScale = clamp(pinScale, 0.55, 1.25);
   const encircleRadius = Math.max(14, 26 - elapsedSec * 1.1) * radiusScale;
   const blendBand = 44 * radiusScale;
@@ -185,8 +185,11 @@ export function applyWraithKnockback(
     knockedCount += 1;
     const ux = dist > 1e-3 ? dx / dist : 1;
     const uy = dist > 1e-3 ? dy / dist : 0;
-    const nx = clamp(unit.x + ux * impulse, 40, MAP_WIDTH - 40);
-    const ny = clamp(unit.y + uy * impulse, 40, MAP_HEIGHT - 40);
+    const rawX = clamp(unit.x + ux * impulse, 40, MAP_WIDTH - 40);
+    const rawY = clamp(unit.y + uy * impulse, 40, MAP_HEIGHT - 40);
+    const repelled = pushOutsideSanctuaries(rawX, rawY);
+    const nx = clamp(repelled.x, 40, MAP_WIDTH - 40);
+    const ny = clamp(repelled.y, 40, MAP_HEIGHT - 40);
     const nextDist = Math.hypot(target.x - nx, target.y - ny);
     return {
       ...unit,

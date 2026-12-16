@@ -86,17 +86,22 @@ export function getFitCamera(viewport: Viewport): CameraState {
 }
 
 export function clampCamera(cam: CameraState, viewport: Viewport): CameraState {
-  const scale = clamp(cam.scale, MIN_SCALE, MAX_SCALE);
+  const scale =
+    Number.isFinite(cam.scale) && cam.scale > 0
+      ? clamp(cam.scale, MIN_SCALE, MAX_SCALE)
+      : MIN_SCALE;
   const marginX = Math.min(viewport.width * 0.28, 220);
   const marginY = Math.min(viewport.height * 0.28, 180);
   const minX = marginX - MAP_WIDTH * scale;
   const maxX = viewport.width - marginX;
   const minY = marginY - MAP_HEIGHT * scale;
   const maxY = viewport.height - marginY;
+  const rawX = Number.isFinite(cam.x) ? cam.x : (viewport.width - MAP_WIDTH * scale) / 2;
+  const rawY = Number.isFinite(cam.y) ? cam.y : (viewport.height - MAP_HEIGHT * scale) / 2;
 
   return {
-    x: clamp(cam.x, Math.min(minX, maxX), Math.max(minX, maxX)),
-    y: clamp(cam.y, Math.min(minY, maxY), Math.max(minY, maxY)),
+    x: clamp(rawX, Math.min(minX, maxX), Math.max(minX, maxX)),
+    y: clamp(rawY, Math.min(minY, maxY), Math.max(minY, maxY)),
     scale,
   };
 }
@@ -108,9 +113,20 @@ export function zoomAtPoint(
   screenPoint: Point,
   viewport: Viewport,
 ): CameraState {
-  const nextScale = clamp(cam.scale * factor, MIN_SCALE, MAX_SCALE);
-  const mapX = (screenPoint.x - cam.x) / cam.scale;
-  const mapY = (screenPoint.y - cam.y) / cam.scale;
+  if (
+    !Number.isFinite(factor) ||
+    factor <= 0 ||
+    !Number.isFinite(screenPoint.x) ||
+    !Number.isFinite(screenPoint.y)
+  ) {
+    return clampCamera(cam, viewport);
+  }
+  const safeScale = Number.isFinite(cam.scale) && cam.scale > 0 ? cam.scale : MIN_SCALE;
+  const safeX = Number.isFinite(cam.x) ? cam.x : 0;
+  const safeY = Number.isFinite(cam.y) ? cam.y : 0;
+  const nextScale = clamp(safeScale * factor, MIN_SCALE, MAX_SCALE);
+  const mapX = (screenPoint.x - safeX) / safeScale;
+  const mapY = (screenPoint.y - safeY) / safeScale;
   return clampCamera(
     {
       x: screenPoint.x - mapX * nextScale,

@@ -91,10 +91,9 @@ import {
   evaluateRedBookStamps,
   getNewlyEarnedStamps,
   loadJournalProgress,
-  loadStoredSet,
   saveJournalProgress,
-  saveStoredSet,
 } from "./lib/journal.ts";
+import { loadStoredSet, saveStoredSet } from "./lib/storage.ts";
 import { MAP_COMBO_BY_ID, type SearchMemeMatch, matchSearchMeme } from "./lib/mapCombos.ts";
 import {
   type SteppedSequenceCallbacks,
