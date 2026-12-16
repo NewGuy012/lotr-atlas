@@ -350,6 +350,13 @@ export const SCALE_BAR_BENCHMARKS: readonly string[] = [
   "Erebor to Mirkwood: ~200 miles from the Lonely Mountain down the River Running.",
 ];
 
+export const CARTOUCHE_COLOPHONS: readonly string[] = [
+  "Here ends the Red Book of Westmarch, copied by Findegil, King's Writer of Minas Tirith (F.A. 172).",
+  "Bilbo's translations from the Elvish, kept in three red-leather volumes inside the Hall of Fire.",
+  "The Downfall of the Lord of the Rings and the Return of the King — Frodo Baggins, Shire-reckoning 1419.",
+  "Last pages left for Samwise Gamgee and Master Elanor at Bag End, Underhill, Westfarthing.",
+];
+
 interface EasterEggSpec {
   durationMs: number;
   toast?: [title: string, message: string, tone?: AtlasToast["tone"]];
@@ -588,4 +595,125 @@ export const EASTER_EGG_SPECS: Record<EasterEggId, EasterEggSpec> = {
       "moon",
     ],
   },
+  blueWizards: {
+    durationMs: 3200,
+    toast: [
+      "Ithryn Luin · The Blue Wizards",
+      "Alatar and Pallando walk the distant East beyond Rhûn—two sea-blue staves glimmering beyond Westmarch lore.",
+      "moon",
+    ],
+  },
+  dorwinionBarge: {
+    durationMs: 3400,
+    toast: [
+      "Wine-Barge of Dorwinion",
+      "A golden-sailed merchant barge glides across the inland Sea of Rhûn laden with vintage for Thranduil's cellars.",
+      "gold",
+    ],
+  },
+  haradOliphaunts: {
+    durationMs: 3400,
+    toast: [
+      "Oliphaunts of Haradwaith",
+      "Grey as a mouse, big as a house—tall Mûmakil with crimson battle-towers tramp north up the Harad Road.",
+      "crimson",
+    ],
+  },
+  corsairsUmbar: {
+    durationMs: 3200,
+    toast: [
+      "Corsair Fleet of Umbar",
+      "Black-sailed dromonds sweep past Tolfalas and the Bay of Belfalas toward the mouths of Anduin.",
+      "crimson",
+    ],
+  },
+  dolAmrothSwan: {
+    durationMs: 3400,
+    toast: [
+      "Swan-Knights of Dol Amroth",
+      "A silver-prowed swan-ship puts out from Belfalas's white haven beneath the banner of Prince Imrahil.",
+      "moon",
+    ],
+  },
+  nurnenFields: {
+    durationMs: 3200,
+    toast: [
+      "Waters & Fields of Núrnen",
+      "Shadow lifts over Mordor's bitter inland sea as freed hands sow green wheat across the Fourth Age plains.",
+      "gold",
+    ],
+  },
+  carnDumCrown: {
+    durationMs: 3000,
+    toast: [
+      "Iron Crown of Carn Dûm",
+      "A freezing wind howls across Angmar's shattered citadel where the Witch-king broke the North-kingdom.",
+      "crimson",
+    ],
+  },
+  witheredHeathDrake: {
+    durationMs: 3200,
+    toast: [
+      "Cold-Drake of the Withered Heath",
+      "Pale frost-wings wheel above the dragon-haunted wastes beyond Ered Mithrin, where four Dwarf-rings perished.",
+      "moon",
+    ],
+  },
+  annuminasStar: {
+    durationMs: 3000,
+    toast: [
+      "Elendilmir · Lake Evendim",
+      "Pure white starlight crowns the ruined terraces of Annúminas above the quiet waters of Nenuial.",
+      "moon",
+    ],
+  },
+  tharbadBridge: {
+    durationMs: 3000,
+    toast: [
+      "Broken Bridge of Tharbad",
+      "White rapids churn past Númenórean stone piers along the Greenway where Boromir once lost his steed.",
+      "moon",
+    ],
+  },
+  tolMorwen: {
+    durationMs: 3400,
+    toast: [
+      "Tol Morwen · Stone of the Hapless",
+      "Wave-worn above Beleriand's drowned shores, the lonely standing stone marks Túrin and Níniel beside Morwen's grave.",
+      "moon",
+    ],
+  },
+  entwivesGardens: {
+    durationMs: 3200,
+    toast: [
+      "Lost Gardens of the Entwives",
+      "Across the parched Brown Lands, forgotten furrows stir briefly with orchard blossoms and faint song.",
+      "gold",
+    ],
+  },
+  shadowfaxRohan: {
+    durationMs: 2800,
+    toast: [
+      "Shadowfax · Lord of the Mearas",
+      "Silver coat flying like mist over the Eastemnet—Gandalf's steed knows the meaning of haste.",
+      "gold",
+    ],
+  },
+  caradhrasStorm: {
+    durationMs: 3000,
+    toast: [
+      "Caradhras the Cruel!",
+      "Fierce snow-squalls and falling stones sweep the Redhorn Pass—the mountain has no love for the Fellowship.",
+      "moon",
+    ],
+  },
+  barrowDowns: {
+    durationMs: 3000,
+    toast: [
+      "Barrow-downs · Blades of Westernesse",
+      "Pale mist parts around an ancient standing stone, flashing a rune-wound dagger forged against Angmar.",
+      "moon",
+    ],
+  },
+  titleCartouche: { durationMs: 1800 },
 };

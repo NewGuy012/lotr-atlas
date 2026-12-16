@@ -1206,7 +1206,23 @@ export type EasterEggId =
   | "beornTracks"
   | "stoneTrolls"
   | "fangornEnts"
-  | "mirkwoodFeast";
+  | "mirkwoodFeast"
+  | "blueWizards"
+  | "dorwinionBarge"
+  | "haradOliphaunts"
+  | "corsairsUmbar"
+  | "dolAmrothSwan"
+  | "nurnenFields"
+  | "carnDumCrown"
+  | "witheredHeathDrake"
+  | "annuminasStar"
+  | "tharbadBridge"
+  | "tolMorwen"
+  | "entwivesGardens"
+  | "shadowfaxRohan"
+  | "caradhrasStorm"
+  | "barrowDowns"
+  | "titleCartouche";
 
 export type MapComboId =
   | "ring-bombadil"
@@ -1222,7 +1238,14 @@ export type MapComboId =
   | "phial-cirith-ungol"
   | "dimholt-oathbreakers"
   | "eagles-mordor-meme"
-  | "beacons-dark-sky";
+  | "beacons-dark-sky"
+  | "moon-blue-wizards"
+  | "moon-tol-morwen"
+  | "ring-carn-dum"
+  | "entwives-song"
+  | "swan-meets-corsairs"
+  | "caradhras-blizzard"
+  | "barrow-bombadil";
 
 export interface RingOfPowerNode {
   id: string;

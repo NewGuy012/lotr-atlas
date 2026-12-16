@@ -98,6 +98,48 @@ export const MAP_COMBOS: readonly MapComboSpec[] = [
     toastMessage: "The seven Beacons of Gondor pierce right through the dark skies of Middle-earth!",
     tone: "gold",
   },
+  {
+    id: "moon-blue-wizards",
+    toastTitle: "Secret Lore of the East · Ithryn Luin",
+    toastMessage: "Under silver Moon-Letters, forgotten sigils of Alatar and Pallando shimmer across the furthest steppes of Rhûn.",
+    tone: "moon",
+  },
+  {
+    id: "moon-tol-morwen",
+    toastTitle: "The Stone of the Hapless Above the Tide",
+    toastMessage: "Moonlight over Belegaer illuminates First Age runes carved upon Tol Morwen for Túrin, Níniel, and Morwen.",
+    tone: "moon",
+  },
+  {
+    id: "ring-carn-dum",
+    toastTitle: "Cold Shadow of the Witch-king!",
+    toastMessage: "Wearing the Ring awakens Angmar's ancient malice—a freezing crimson glare answers from ruined Carn Dûm!",
+    tone: "crimson",
+  },
+  {
+    id: "entwives-song",
+    toastTitle: "In the Willow-meads of Tasarinan!",
+    toastMessage: "Ents of Fangorn and the lost gardens of the Brown Lands answer across the Anduin—remembering spring together.",
+    tone: "gold",
+  },
+  {
+    id: "swan-meets-corsairs",
+    toastTitle: "White Swan Against the Black Fleet!",
+    toastMessage: "Dol Amroth's silver swan-prows ride into the Bay of Belfalas to contest the Corsairs of Umbar!",
+    tone: "gold",
+  },
+  {
+    id: "caradhras-blizzard",
+    toastTitle: "Redhorn Gate Choked in Snow!",
+    toastMessage: "Caradhras unleashes its full winter wrath amid the falling mountain snows—none shall cross the high pass tonight!",
+    tone: "moon",
+  },
+  {
+    id: "barrow-bombadil",
+    toastTitle: "Get Out, You Old Wight! Vanish in the Sunlight!",
+    toastMessage: "Tom Bombadil's merry song reaches the Barrow-downs—chill barrow-fog scatters and Westernesse steel gleams clear!",
+    tone: "gold",
+  },
 ];
 
 export const MAP_COMBO_IDS = new Set<string>(MAP_COMBOS.map((c) => c.id));
@@ -113,6 +155,7 @@ export interface SearchMemeMatch {
   focusPoint: Point;
   focusScale?: number;
   triggerEgg?: EasterEggId;
+  triggerBeacons?: boolean;
   pulseColor?: string;
   tremor?: boolean;
   soundCue?: WonderSoundCue;
@@ -291,9 +334,10 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       title: "Ithryn Luin · The Blue Wizards",
       message: "Alatar and Pallando passed far into the East beyond Rhûn; what lore they wrought there never reached Westmarch.",
       tone: "moon",
-      actionLabel: "Gaze East Toward Rhûn",
-      focusPoint: { x: 1412, y: 488 },
-      focusScale: 1.32,
+      actionLabel: "Seek Staves Beyond Rhûn",
+      focusPoint: EASTER_EGG_COORDS.blueWizards,
+      focusScale: 1.38,
+      triggerEgg: "blueWizards",
       pulseColor: "#7bbcff",
       soundCue: "numenor-chime",
     },
@@ -361,6 +405,78 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
       pulseColor: "#ff5c38",
       tremor: true,
       soundCue: "barad-dur-gaze",
+    },
+  },
+  {
+    patterns: ["gondor calls for aid", "the beacons are lit", "beacons are lit", "beacons of gondor"],
+    match: {
+      id: "meme-beacons",
+      title: "Gondor Calls for Aid!",
+      message: "And Rohan will answer! Flame leaps peak-to-peak along the White Mountains from Amon Dîn to Halifirien.",
+      tone: "gold",
+      actionLabel: "Light the Beacons",
+      focusPoint: { x: 1002, y: 738 },
+      focusScale: 1.62,
+      triggerBeacons: true,
+    },
+  },
+  {
+    patterns: ["shadowfax", "meaning of haste"],
+    match: {
+      id: "meme-shadowfax",
+      title: "Show Us the Meaning of Haste!",
+      message: "Lord of all horses, Shadowfax streaks like silver lightning across the green plains of Rohan.",
+      tone: "gold",
+      actionLabel: "Ride Across Rohan",
+      focusPoint: EASTER_EGG_COORDS.shadowfaxRohan,
+      focusScale: 1.5,
+      triggerEgg: "shadowfaxRohan",
+      pulseColor: "#eef6ff",
+      soundCue: "horse-gallop",
+    },
+  },
+  {
+    patterns: ["oliphaunt", "still only counts as one", "counts as one"],
+    match: {
+      id: "meme-oliphaunt",
+      title: "That Still Only Counts as One!",
+      message: "Grey as a mouse, big as a house—a towering Haradrim Mûmakil lumbers north along the sun-baked Harad Road.",
+      tone: "crimson",
+      actionLabel: "Spot Harad Oliphaunts",
+      focusPoint: EASTER_EGG_COORDS.haradOliphaunts,
+      focusScale: 1.46,
+      triggerEgg: "haradOliphaunts",
+      pulseColor: "#ff8c52",
+      soundCue: "oliphaunt-horn",
+    },
+  },
+  {
+    patterns: ["nobody tosses a dwarf", "toss me"],
+    match: {
+      id: "meme-dwarf-toss",
+      title: "Nobody Tosses a Dwarf!",
+      message: "Don't tell the Elf—Gimli leaps from the postern stair beside Aragorn to hold the causeway of Helm's Deep!",
+      tone: "gold",
+      actionLabel: "Stand at Hornburg",
+      focusPoint: LOCATION_BY_ID.get("helms-deep")!.coords,
+      focusScale: 1.55,
+      pulseColor: "#ffd878",
+      tremor: true,
+      soundCue: "stone-crack",
+    },
+  },
+  {
+    patterns: ["for frodo"],
+    match: {
+      id: "meme-for-frodo",
+      title: "For Frodo.",
+      message: "Aragorn turns back toward his outnumbered captains before the Black Gate and charges into Sauron's host.",
+      tone: "gold",
+      actionLabel: "Charge the Black Gate",
+      focusPoint: LOCATION_BY_ID.get("black-gate")!.coords,
+      focusScale: 1.55,
+      pulseColor: "#ffd878",
+      soundCue: "battle-horn",
     },
   },
 ];

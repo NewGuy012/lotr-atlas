@@ -708,6 +708,21 @@ export const EASTER_EGG_COORDS = {
   stoneTrolls: { x: 656, y: 318 },
   fangornEnts: { x: 806, y: 554 },
   mirkwoodFeast: { x: 1024, y: 316 },
+  blueWizards: { x: 1482, y: 454 },
+  dorwinionBarge: { x: 1368, y: 534 },
+  haradOliphaunts: { x: 1126, y: 984 },
+  corsairsUmbar: { x: 856, y: 952 },
+  dolAmrothSwan: { x: 716, y: 856 },
+  nurnenFields: { x: 1304, y: 834 },
+  carnDumCrown: { x: 668, y: 122 },
+  witheredHeathDrake: { x: 1218, y: 126 },
+  annuminasStar: { x: 425, y: 260 },
+  tharbadBridge: { x: 554, y: 522 },
+  tolMorwen: { x: 202, y: 504 },
+  entwivesGardens: { x: 1036, y: 520 },
+  shadowfaxRohan: { x: 868, y: 626 },
+  caradhrasStorm: { x: 778, y: 382 },
+  barrowDowns: { x: 538, y: 392 },
 } as const;
 
 interface MapRegionLabel {

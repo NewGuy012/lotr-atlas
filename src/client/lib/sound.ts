@@ -18,6 +18,12 @@ export type WonderSoundCue =
   | "ent-rumble"
   | "mirkwood-wink"
   | "drums-deep"
+  | "sea-sail"
+  | "oliphaunt-horn"
+  | "frost-gale"
+  | "bloom-chime"
+  | "horse-gallop"
+  | "blade-glint"
   | BattleSoundCue;
 
 interface SoundParamLike {
@@ -318,6 +324,51 @@ const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; n
       [440.0, 0.75, "sine", 0.06, 0.1, 415.3],
     ],
     noise: [560, 1.8, 0.58, 0.07, 0, 320],
+  },
+  "sea-sail": {
+    tones: [
+      [392.0, 0.55, "sine", 0.06, 0.04],
+      [587.33, 0.72, "triangle", 0.045, 0.12],
+    ],
+    noise: [620, 0.9, 0.72, 0.075, 0, 310],
+  },
+  "oliphaunt-horn": {
+    tones: [
+      [73.42, 0.85, "sawtooth", 0.085, 0, 61.74],
+      [110.0, 0.65, "triangle", 0.12, 0.04, 130.81],
+      [146.83, 0.72, "sawtooth", 0.06, 0.14, 110.0],
+    ],
+    noise: [170, 1.3, 0.52, 0.11, 0, 95],
+  },
+  "frost-gale": {
+    tones: [
+      [783.99, 0.45, "sine", 0.045, 0.05, 987.77],
+      [1174.66, 0.55, "sine", 0.035, 0.14],
+    ],
+    noise: [1650, 1.2, 0.82, 0.085, 0, 620],
+  },
+  "bloom-chime": {
+    tones: [
+      [392.0, 0.45, "sine", 0.07, 0],
+      [493.88, 0.52, "triangle", 0.065, 0.08],
+      [587.33, 0.68, "sine", 0.06, 0.16],
+      [783.99, 0.85, "sine", 0.045, 0.25],
+    ],
+  },
+  "horse-gallop": {
+    tones: [
+      [196.0, 0.12, "triangle", 0.08, 0, 146.83],
+      [220.0, 0.12, "triangle", 0.085, 0.12, 164.81],
+      [293.66, 0.22, "triangle", 0.095, 0.24, 220.0],
+    ],
+    noise: [920, 1.1, 0.42, 0.075, 0, 480],
+  },
+  "blade-glint": {
+    tones: [
+      [1046.5, 0.42, "sine", 0.07, 0],
+      [1567.98, 0.58, "triangle", 0.045, 0.04],
+    ],
+    noise: [2100, 2.4, 0.14, 0.06, 0, 1400],
   },
 };
 
