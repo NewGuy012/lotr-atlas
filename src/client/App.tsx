@@ -4,10 +4,10 @@ import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
 import { CompendiumBookIcon } from "./components/Heraldry.tsx";
+import { IllustrationLightbox } from "./components/IllustrationLightbox.tsx";
 import { MapToolTray } from "./components/MapToolTray.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
-import { NumenorModal } from "./components/NumenorModal.tsx";
 import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
 import { RedBookModal } from "./components/RedBookModal.tsx";
@@ -20,6 +20,7 @@ import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { BATTLE_SCENARIO_BY_ID } from "./data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS, EASTER_EGG_COORDS } from "./data/geography.ts";
+import { getChronicleIllustration } from "./data/illustrations.ts";
 import {
   AMON_HEN_COORDS,
   CARTOUCHE_COLOPHONS,
@@ -36,6 +37,7 @@ import {
   parseHashSelection,
 } from "./data/lore.ts";
 import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
+import { NUMENOR_LANDMARKS } from "./data/numenor.ts";
 import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "./data/storybook.ts";
 import {
   ALL_QUEST_ENDINGS,
@@ -44,19 +46,20 @@ import {
   QUEST_CAMPAIGNS,
   resolveQuestChoice,
 } from "./data/quest.ts";
-import { TIMELINE_ERAS, getTimelineEra } from "./data/timeline.ts";
+import { getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
   BattleSide,
   CodexTab,
   DwarvenDelving,
   EasterEggId,
+  EntityIllustration,
   Faction,
   GreatHornSpec,
   MapAtmosphere,
   MapComboId,
   MapLens,
-  NumenorTabId,
+  NumenorLandmark,
   PalantirId,
   Point,
   QuestCampaignId,
@@ -118,7 +121,7 @@ import {
 
 const DEFAULT_CODEX_TAB: CodexTab = "all";
 const DEFAULT_BATTLE_ID = BATTLES[0]!.id;
-const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = TIMELINE_ERAS[0]!.id;
+const DEFAULT_TIMELINE_ERA_ID: TimelineEraId = "last-alliance";
 const QUEST_ENDINGS_STORAGE_KEY = "lotr-atlas-quest-endings";
 const RIDDLES_STORAGE_KEY = "lotr-atlas-riddles-solved";
 const DIVIDERS_TOAST_TITLE = "Cartographer's Brass Dividers";
@@ -414,9 +417,11 @@ export function App() {
   const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(null);
 
   const [journalOpen, setJournalOpen] = useState(false);
-  const [numenorOpen, setNumenorOpen] = useState(false);
-  const [numenorTab, setNumenorTab] = useState<NumenorTabId>("history");
-  const [numenorPlateId, setNumenorPlateId] = useState<string | null>(null);
+  const [mapLightboxPlate, setMapLightboxPlate] = useState<{
+    eyebrow: string;
+    title: string;
+    illustration: EntityIllustration;
+  } | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [storybookVolumeId, setStorybookVolumeId] = useState<StorybookVolumeId | null>(null);
   const [storybookProgress, setStorybookProgress] = useState<StorybookProgress>(loadStorybookProgress);
@@ -580,21 +585,27 @@ export function App() {
     setActivePalantirId(null);
     setActiveBattleId(null);
     setJournalOpen(false);
-    setNumenorOpen(false);
-    setNumenorPlateId(null);
+    setMapLightboxPlate(null);
     setStorybookOpen(false);
     setStorybookVolumeId(null);
   }, []);
 
-  const handleOpenNumenor = useCallback(
-    (tab: NumenorTabId = "history", plateId: string | null = null) => {
+  const handleInspectNumenorLandmark = useCallback(
+    (landmark: NumenorLandmark) => {
+      const plate = getChronicleIllustration("numenor", landmark.illustrationId);
+      if (!plate) return;
       closeAllModals();
-      setNumenorTab(tab);
-      setNumenorPlateId(plateId);
-      setNumenorOpen(true);
+      setMapLightboxPlate({
+        eyebrow: landmark.eyebrow,
+        title: landmark.title,
+        illustration: plate,
+      });
       soundRef.current?.play("numenor-chime");
+      if (landmark.eggId) {
+        recordJournalId("triggeredEggs", landmark.eggId, false);
+      }
     },
-    [closeAllModals],
+    [closeAllModals, recordJournalId],
   );
 
   const handleOpenStorybook = useCallback(
@@ -812,12 +823,19 @@ export function App() {
         setSelectedBattleId(next.id);
       } else if (next.kind === "location") {
         recordJournalId("visitedLocations", next.id);
+        if (next.id === "sunken-numenor") {
+          recordJournalId("triggeredEggs", "numenor", false);
+          soundRef.current?.play("numenor-chime");
+          if (mapLensRef.current === "moon") {
+            unlockCombo("moon-sunken-numenor", false);
+          }
+        }
       }
 
       closeModes("selection");
       flyToSelection(next);
     },
-    [syncSelection, closeModes, flyToSelection, recordJournalId],
+    [syncSelection, closeModes, flyToSelection, recordJournalId, unlockCombo],
   );
 
   // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
@@ -887,8 +905,8 @@ export function App() {
       > = {
         numenor: {
           moonCombo: "moon-sunken-numenor",
-          actionLabel: "Open Númenor Chronicle →",
-          open: () => handleOpenNumenor("history"),
+          actionLabel: "Inspect Sunken Númenor →",
+          open: () => handleSelect({ kind: "location", id: "sunken-numenor" }),
         },
         tolMorwen: {
           moonCombo: "moon-tol-morwen",
@@ -897,7 +915,10 @@ export function App() {
         },
         romennaBay: {
           actionLabel: "Inspect Rómenna Plate →",
-          open: () => handleOpenNumenor("history", "romenna-east-bay"),
+          open: () => {
+            const romenna = NUMENOR_LANDMARKS.find((lm) => lm.id === "romenna");
+            if (romenna) handleInspectNumenorLandmark(romenna);
+          },
         },
       };
       const modalEgg = Object.hasOwn(modalEggs, id) ? modalEggs[id] : undefined;
@@ -1025,7 +1046,7 @@ export function App() {
         }
       }
     },
-    [dismissToast, handleOpenNumenor, handleOpenStorybook, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
+    [dismissToast, handleInspectNumenorLandmark, handleOpenStorybook, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
   );
 
   const getBeaconController = useCallback(() => {
@@ -1122,6 +1143,10 @@ export function App() {
     },
     [codexOpen, handleOpenCodex],
   );
+
+  const handleOpenLineage = useCallback(() => {
+    handleSelectTab("lineage");
+  }, [handleSelectTab]);
 
   const getTimelineFocusTarget = useCallback(
     (
@@ -1344,6 +1369,21 @@ export function App() {
       focusWithRightDrawer(node.coords, 1.48);
     },
     [focusWithRightDrawer],
+  );
+
+  const handleOpenQuestCampaign = useCallback(
+    (campaignId: QuestCampaignId) => {
+      closeModes("quest");
+      activeCampaignIdRef.current = campaignId;
+      setHoveredChoiceId(null);
+      setActiveCampaignId(campaignId);
+      setQuestOpen(true);
+      scheduleFocusFrame(() => {
+        const node = getQuestNode(questProgressRef.current[campaignId].nodeId, campaignId);
+        focusWithRightDrawer(node.coords, 1.48);
+      });
+    },
+    [closeModes, focusWithRightDrawer, scheduleFocusFrame],
   );
 
   const handleQuestChoice = useCallback(
@@ -2087,7 +2127,6 @@ export function App() {
       e.defaultPrevented ||
       activeBattleId ||
       activeRiddle ||
-      numenorOpen ||
       lightboxOpen ||
       e.metaKey ||
       e.ctrlKey ||
@@ -2313,6 +2352,7 @@ export function App() {
           onLaunchEagleArc={handleLaunchEagleArc}
           onTriggerOathbreakers={handleTriggerOathbreakers}
           onSelectRing={handleSelectRing}
+          onInspectNumenorLandmark={handleInspectNumenorLandmark}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={handleManualResetView}
@@ -2415,7 +2455,6 @@ export function App() {
           onFactionFilterChange={setFactionFilter}
           onSelect={handleSelect}
           onOpenTimeline={handleToggleTimeline}
-          onOpenNumenor={handleOpenNumenor}
           onOpenStorybook={handleOpenStorybook}
           onReplaySearchMeme={runSearchMemeReaction}
           onClose={() => setCodexOpen(false)}
@@ -2432,7 +2471,8 @@ export function App() {
           onOpenTimeline={(eraId, locationId) =>
             openTimelineEra(eraId, { restartFromZero: true, locationId })
           }
-          onOpenNumenor={handleOpenNumenor}
+          onOpenLineage={handleOpenLineage}
+          onOpenQuest={handleOpenQuestCampaign}
           onOpenStorybook={handleOpenStorybook}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
@@ -2504,7 +2544,7 @@ export function App() {
           isRingMode={mapLens === "ring"}
           onGazeDeeper={handleGazeDeeper}
           onSelectStone={handleSelectPalantir}
-          onOpenNumenor={handleOpenNumenor}
+          onSelectSunkenNumenor={() => handleSelect({ kind: "location", id: "sunken-numenor" })}
           onClose={() => setActivePalantirId(null)}
         />
       )}
@@ -2542,21 +2582,6 @@ export function App() {
         />
       )}
 
-      {numenorOpen && (
-        <NumenorModal
-          open
-          activeTab={numenorTab}
-          initialPlateId={numenorPlateId}
-          onSelectTab={setNumenorTab}
-          onSelectEntity={handleSelect}
-          onOpenTimeline={(eraId) => openTimelineEra(eraId, { restartFromZero: true })}
-          onClose={() => {
-            setNumenorOpen(false);
-            setNumenorPlateId(null);
-          }}
-        />
-      )}
-
       {storybookOpen && (
         <StorybookModal
           open
@@ -2565,11 +2590,24 @@ export function App() {
           onVisitSpread={handleVisitStorybookSpread}
           onPlayCue={(cue) => soundRef.current?.play(cue)}
           onSelectEntity={handleSelect}
-          onOpenNumenor={(tab) => handleOpenNumenor(tab ?? "history")}
+          onOpenCodexTab={(tab) => {
+            closeAllModals();
+            handleSelectTab(tab);
+          }}
           onClose={() => {
             setStorybookOpen(false);
             setStorybookVolumeId(null);
           }}
+        />
+      )}
+
+      {mapLightboxPlate && (
+        <IllustrationLightbox
+          open
+          eyebrow={mapLightboxPlate.eyebrow}
+          title={mapLightboxPlate.title}
+          illustration={mapLightboxPlate.illustration}
+          onClose={() => setMapLightboxPlate(null)}
         />
       )}
     </div>

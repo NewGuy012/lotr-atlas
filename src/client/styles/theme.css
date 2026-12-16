@@ -505,6 +505,22 @@ input {
   stroke-width: 2.8;
 }
 
+.map-pin.is-sunken-realm:focus-visible circle {
+  stroke: #d4f1ff;
+  stroke-width: 2.2;
+}
+
+.numenor-landmark-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.numenor-landmark-pin:focus-visible circle:nth-of-type(2),
+.numenor-landmark-pin:hover circle:nth-of-type(2) {
+  stroke: #ffe699;
+  stroke-width: 1.7;
+}
+
 .battle-pin:focus-visible,
 .beacon-hit:focus-visible,
 .easter-egg-btn:focus-visible,
@@ -544,6 +560,19 @@ input {
 .battle-label {
   fill: #8a231c;
   font-size: 9.8px;
+}
+
+.numenor-landmark-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: #eef8ff;
+  paint-order: stroke;
+  stroke: #102030;
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 .map-bottom-dock {
@@ -1957,7 +1986,6 @@ body.is-resizing-drawer .atlas-toast {
 .palantir-dialog,
 .battle-dialog,
 .red-book-dialog,
-.numenor-dialog,
 .storybook-dialog {
   max-height: 92vh;
   display: flex;
@@ -2484,6 +2512,85 @@ body.is-resizing-drawer .atlas-toast {
   padding-left: 14px;
   font-size: 0.83rem;
   line-height: 1.24;
+}
+
+.detail-landmarks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.detail-landmark-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(43, 77, 107, 0.34);
+  background: rgba(255, 250, 238, 0.78);
+  color: var(--ink-dark);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease;
+}
+
+.detail-landmark-btn:hover,
+.detail-landmark-btn:focus-visible {
+  border-color: #2b4d6b;
+  background: rgba(255, 252, 245, 0.98);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.detail-landmark-btn:focus-visible {
+  outline: 2px solid var(--gold-burnished);
+  outline-offset: 1px;
+}
+
+.detail-landmark-thumb {
+  width: 72px;
+  height: 44px;
+  border-radius: 4px;
+  border: 1px solid rgba(74, 50, 32, 0.35);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.detail-landmark-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.detail-landmark-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail-landmark-name {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1f3d57;
+}
+
+.detail-landmark-hint {
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: #7a5210;
+  white-space: nowrap;
+}
+
+.detail-landmark-note {
+  font-size: 0.78rem;
+  line-height: 1.28;
+  color: var(--ink-sepia);
 }
 
 .crosslink-row {
@@ -8040,7 +8147,6 @@ body.is-resizing-drawer .atlas-toast {
 /* ─── Red Book of Westmarch Collector's Stamp Journal ───────────────────────── */
 
 .red-book-header,
-.numenor-header,
 .storybook-header {
   display: flex;
   align-items: flex-start;
@@ -8051,7 +8157,6 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .red-book-title-row,
-.numenor-title-row,
 .storybook-title-row {
   display: flex;
   align-items: center;
@@ -8060,7 +8165,6 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .red-book-crest,
-.numenor-crest,
 .storybook-crest {
   width: 38px;
   height: 38px;
@@ -8071,13 +8175,11 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .red-book-title-stack,
-.numenor-title-stack,
 .storybook-title-stack {
   min-width: 0;
 }
 
 .red-book-title,
-.numenor-title,
 .storybook-title {
   margin: 0;
   font-family: var(--font-display);
@@ -8087,7 +8189,6 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .red-book-subtitle,
-.numenor-subtitle,
 .storybook-subtitle {
   margin: 2px 0 0;
   font-size: 0.88rem;
@@ -8463,551 +8564,87 @@ body.is-resizing-drawer .atlas-toast {
   color: var(--rubric-crimson);
 }
 
-/* ─── Númenor & Lineage of Kings Chronicle Modal ─────────────────────────────── */
+/* ─── Codex Lineage of Kings & Heirlooms Chapter ────────────────────────────── */
 
-.numenor-dialog {
-  width: min(94vw, 980px);
-  border-radius: 8px;
-  border: 2px solid #2b4d6b;
-  box-shadow:
-    0 24px 64px rgba(8, 12, 22, 0.78),
-    inset 0 0 0 1px rgba(228, 186, 89, 0.38);
-}
-
-.numenor-header {
-  background: linear-gradient(180deg, rgba(43, 77, 107, 0.14) 0%, rgba(182, 134, 39, 0.08) 100%);
-  flex-shrink: 0;
-}
-
-.numenor-crest {
-  color: #f4f8ff;
-  background: linear-gradient(180deg, #2b4d6b 0%, #192d42 100%);
-  border: 1.5px solid rgba(228, 186, 89, 0.75);
-  box-shadow: 0 3px 10px rgba(20, 38, 56, 0.32);
-}
-
-.numenor-tablist {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 9px 16px;
-  border-bottom: 1px solid var(--border-ink);
-  background: rgba(255, 250, 238, 0.55);
-  flex-shrink: 0;
-}
-
-.numenor-tab-btn {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  padding: 7px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(74, 50, 32, 0.32);
-  background: rgba(255, 251, 240, 0.72);
-  color: var(--ink-sepia);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-
-.numenor-tab-btn:hover {
-  border-color: rgba(43, 77, 107, 0.58);
-  background: rgba(255, 252, 244, 0.95);
-}
-
-.numenor-tab-btn.is-active {
-  border-color: #2b4d6b;
-  background: linear-gradient(180deg, rgba(43, 77, 107, 0.14) 0%, rgba(228, 186, 89, 0.16) 100%);
-  color: var(--ink-dark);
-  box-shadow: inset 0 0 0 1px rgba(43, 77, 107, 0.2);
-}
-
-.numenor-tab-title {
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.numenor-tab-meta {
-  font-size: 0.76rem;
-  font-style: italic;
-  color: var(--ink-muted);
-}
-
-.numenor-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 15px 16px 18px;
-}
-
-.numenor-panel-stack {
+.codex-lineage-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.numenor-map-feature {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 14px;
-  padding: 11px;
-  border-radius: 7px;
-  border: 1px solid rgba(43, 77, 107, 0.36);
-  background: linear-gradient(180deg, rgba(255, 251, 240, 0.85) 0%, rgba(235, 223, 198, 0.55) 100%);
-}
-
-.numenor-map-plate .folio-plate-img {
-  aspect-ratio: 16 / 9;
-}
-
-.numenor-map-stage {
-  position: relative;
-  container-type: inline-size;
-}
-
-.numenor-star-marker {
-  position: absolute;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-}
-
-.numenor-star-marker.is-romenna {
-  left: 63.5%;
-  top: 56.5%;
-}
-
-.numenor-star-marker::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  width: 1.5px;
-  height: calc(50% + clamp(8px, 2.8cqi, 16px));
-  background: rgba(242, 210, 130, 0.95);
-  box-shadow: 0 0 2px rgba(15, 22, 34, 0.72);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.numenor-star-marker-dot {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(242, 210, 130, 0.96);
-  background: #182230;
-  box-shadow:
-    0 0 0 2px rgba(242, 210, 130, 0.34),
-    0 2px 6px rgba(15, 22, 34, 0.45);
-  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.numenor-star-marker-label {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + clamp(8px, 2.8cqi, 16px));
-  z-index: 2;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 210, 130, 0.88);
-  background: rgba(24, 34, 48, 0.92);
-  color: #f9edd2;
-  font-family: var(--font-display);
-  font-size: clamp(0.5rem, 1.55cqi, 0.58rem);
-  letter-spacing: 0.05em;
-  line-height: 1.35;
-  white-space: nowrap;
-  transform: translateX(-36%);
-  box-shadow: 0 2px 8px rgba(15, 22, 34, 0.38);
-  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.numenor-star-marker:hover .numenor-star-marker-dot,
-.numenor-star-marker:focus-visible .numenor-star-marker-dot {
-  background: var(--gold-bright);
-  border-color: #182230;
-  transform: scale(1.18);
-}
-
-.numenor-star-marker:hover .numenor-star-marker-label,
-.numenor-star-marker:focus-visible .numenor-star-marker-label {
-  background: #1f3d57;
-  border-color: var(--gold-bright);
-  transform: translateX(-36%) translateY(-1px);
-}
-
-.numenor-star-marker:focus-visible {
-  outline: none;
-}
-
-.numenor-star-marker:focus-visible .numenor-star-marker-label {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 2px;
-}
-
-.numenor-map-aside {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  justify-content: center;
-}
-
-.numenor-map-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  line-height: 1.22;
-  color: var(--ink-dark);
-}
-
-.numenor-map-subtitle {
-  margin: 0;
-  font-size: 0.84rem;
-  font-style: italic;
-  color: var(--ink-sepia);
-}
-
-.numenor-landmarks-list {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.numenor-landmark-item {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 5px 8px;
-  border-radius: 4px;
-  border-left: 2.5px solid #2b4d6b;
-  background: rgba(255, 251, 242, 0.72);
-  font-size: 0.8rem;
-  line-height: 1.26;
-}
-
-.numenor-landmark-item strong {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: #1f3d57;
-}
-
-.numenor-landmark-item span {
-  color: var(--ink-sepia);
-}
-
-.numenor-landmark-item.has-plate {
-  padding: 0;
-  border-left-color: #b68627;
-}
-
-.numenor-landmark-btn {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.16s ease;
-}
-
-.numenor-landmark-btn:hover,
-.numenor-landmark-btn:focus-visible {
-  background: rgba(182, 134, 39, 0.14);
-}
-
-.numenor-landmark-btn:focus-visible {
-  outline: 2px solid var(--gold-burnished);
-  outline-offset: -2px;
-}
-
-.numenor-landmark-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.numenor-landmark-item .numenor-landmark-cta {
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  color: #7a5210;
-}
-
-.numenor-chapters-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
-.numenor-chapter-card {
+.codex-lineage-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 10px;
-  border-radius: 7px;
-  border: 1px solid rgba(74, 50, 32, 0.34);
-  background: rgba(255, 250, 238, 0.78);
-  box-shadow: 0 2px 8px rgba(29, 20, 14, 0.08);
+  gap: 9px;
 }
 
-.numenor-chapter-card .folio-plate-img {
-  aspect-ratio: 16 / 9;
-}
-
-.numenor-chapter-body {
+.codex-lineage-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.numenor-chapter-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.numenor-chapter-roman,
-.numenor-chapter-span,
-.lineage-dates-pill,
-.lineage-realm-pill {
-  padding: 2px 7px;
-  border-radius: 999px;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.numenor-chapter-roman {
-  background: #2b4d6b;
-  color: #f4f8ff;
-}
-
-.numenor-chapter-span {
-  border: 1px solid rgba(182, 134, 39, 0.45);
-  background: rgba(228, 186, 89, 0.16);
-  color: var(--ink-sepia);
-}
-
-.numenor-chapter-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  line-height: 1.24;
-  color: var(--ink-dark);
-}
-
-.numenor-chapter-subtitle {
-  margin: 0;
-  font-size: 0.82rem;
-  font-style: italic;
-  color: var(--ink-muted);
-}
-
-.numenor-chapter-prose {
-  margin: 0;
-  font-size: 0.87rem;
-  line-height: 1.42;
-  color: var(--ink-dark);
-}
-
-.numenor-bridge-callout {
-  margin: 0;
-  padding: 6px 9px;
-  border-radius: 4px;
-  border-left: 2.5px solid var(--gold-burnished);
-  background: rgba(182, 134, 39, 0.1);
-  font-size: 0.81rem;
-  line-height: 1.34;
-  color: var(--ink-sepia);
-}
-
-.numenor-chapter-body .folio-quote {
-  margin: 2px 0 0;
-  padding: 5px 9px;
-  font-size: 0.82rem;
-}
-
-.numenor-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 2px;
   padding-bottom: 5px;
   border-bottom: 1px solid var(--border-ink);
 }
 
-.numenor-section-head h3 {
+.codex-lineage-head h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink-dark);
 }
 
-.numenor-section-head span {
-  font-size: 0.8rem;
+.codex-lineage-head span {
+  font-size: 0.78rem;
   font-style: italic;
   color: var(--ink-muted);
 }
 
-.numenor-heirlooms-section,
-.numenor-lineage-flow {
+.codex-heirlooms-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
-.numenor-heirlooms-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
-  gap: 8px;
-}
-
-.numenor-heirloom-card {
+.codex-heirloom-card {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 8px 9px;
+  padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid rgba(182, 134, 39, 0.42);
   background: rgba(255, 251, 240, 0.8);
 }
 
-.numenor-heirloom-card h4 {
+.codex-heirloom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.codex-heirloom-card h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--ink-dark);
 }
 
-.numenor-heirloom-origin,
-.numenor-heirloom-fate {
+.codex-heirloom-origin,
+.codex-heirloom-fate {
   margin: 0;
-  font-size: 0.77rem;
-  line-height: 1.3;
+  font-size: 0.78rem;
+  line-height: 1.32;
   color: var(--ink-sepia);
 }
 
-.numenor-heirloom-fate {
+.codex-heirloom-fate {
   color: var(--ink-muted);
   font-style: italic;
 }
 
-.numenor-heirloom-card .crosslink-chip {
-  margin-top: auto;
-  align-self: flex-start;
-}
-
-.lineage-band-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.lineage-stem {
-  width: 2px;
-  height: 14px;
-  margin: -4px auto;
-  background: rgba(43, 77, 107, 0.45);
-}
-
-.lineage-fork-bar,
-.lineage-converge-bar {
-  position: relative;
-  height: 16px;
-  margin: -2px auto;
-  width: 56%;
-  border-left: 2px solid rgba(43, 77, 107, 0.42);
-  border-right: 2px solid rgba(143, 36, 29, 0.36);
-}
-
-.lineage-fork-bar {
-  border-top: 2px solid rgba(74, 50, 32, 0.36);
-  border-radius: 6px 6px 0 0;
-}
-
-.lineage-converge-bar {
-  border-bottom: 2px solid rgba(182, 134, 39, 0.65);
-  border-radius: 0 0 6px 6px;
-}
-
-.lineage-split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: start;
-}
-
-.lineage-column {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-
-.lineage-column-banner {
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-ink);
-  background: rgba(255, 250, 238, 0.8);
-}
-
-.lineage-column.is-arnor .lineage-column-banner {
-  border-color: rgba(43, 77, 107, 0.45);
-  border-left: 4px solid #2b4d6b;
-}
-
-.lineage-column.is-gondor .lineage-column-banner {
-  border-color: rgba(143, 36, 29, 0.38);
-  border-left: 4px solid #8f241d;
-}
-
-.lineage-column-eyebrow {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 0.61rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.lineage-column-banner h4 {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: 0.86rem;
-  color: var(--ink-dark);
-}
-
-.lineage-column-cards {
+.codex-lineage-cards {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -9042,6 +8679,16 @@ body.is-resizing-drawer .atlas-toast {
   gap: 6px;
 }
 
+.lineage-dates-pill,
+.lineage-realm-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
 .lineage-dates-pill {
   background: rgba(74, 50, 32, 0.12);
   color: var(--ink-dark);
@@ -9056,26 +8703,16 @@ body.is-resizing-drawer .atlas-toast {
 .lineage-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.24;
   color: var(--ink-dark);
 }
 
 .lineage-card-epithet {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-style: italic;
   color: var(--ink-muted);
-}
-
-.lineage-plate-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-}
-
-.lineage-plate-row.is-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .lineage-plate-btn {
@@ -9093,7 +8730,7 @@ body.is-resizing-drawer .atlas-toast {
 .lineage-plate-img {
   display: block;
   width: 100%;
-  height: 146px;
+  height: 132px;
   object-fit: cover;
 }
 
@@ -9103,55 +8740,31 @@ body.is-resizing-drawer .atlas-toast {
 
 .lineage-card-summary {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   line-height: 1.38;
   color: var(--ink-dark);
 }
 
-.numenor-footer-cta {
+.codex-bridge-callout {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 4px;
+  border-left: 2.5px solid var(--gold-burnished);
+  background: rgba(182, 134, 39, 0.1);
+  font-size: 0.79rem;
+  line-height: 1.34;
+  color: var(--ink-sepia);
+}
+
+.codex-lineage-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 4px;
+  gap: 7px;
+  padding-top: 2px;
 }
 
-.numenor-footer-cta > button {
-  flex: 1 1 220px;
-}
-
-.numenor-timeline-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-
-@media (min-width: 781px) {
-  .numenor-chapter-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 14px;
-  }
-}
-
-@media (max-width: 780px) {
-  .numenor-map-feature,
-  .numenor-chapters-grid,
-  .lineage-split,
-  .numenor-tablist {
-    grid-template-columns: 1fr;
-  }
-
-  .lineage-fork-bar,
-  .lineage-converge-bar {
-    display: none;
-  }
-
-  .lineage-plate-row.is-pair {
-    grid-template-columns: 1fr;
-  }
+.codex-lineage-actions > button {
+  flex: 1 1 140px;
 }
 
 /* ─── Illuminated Storybook Mode ────────────────────────────────────────────── */

@@ -12,14 +12,14 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
-import { getNumenorDetailLink } from "../data/numenor.ts";
+import { NUMENOR_LANDMARKS, getLineageDetailLink } from "../data/numenor.ts";
 import { getStorybookDetailLink } from "../data/storybook.ts";
 import type {
   BattleSide,
   EntityIllustration,
   Faction,
-  NumenorTabId,
   Point,
+  QuestCampaignId,
   Selection,
   StorybookVolumeId,
   TimelineEraConfig,
@@ -33,6 +33,7 @@ import {
   CloseIcon,
   FactionCrest,
   NumenorStarIcon,
+  QuestScrollIcon,
   SeatOfSeeingIcon,
   StorybookIcon,
   TacticsArrowIcon,
@@ -59,7 +60,8 @@ interface DetailDrawerProps {
   onSelect: (selection: Selection) => void;
   onFocusPoint: (point: Point) => void;
   onOpenTimeline: (eraId: TimelineEraId, locationId?: string) => void;
-  onOpenNumenor?: (tab?: NumenorTabId) => void;
+  onOpenLineage?: () => void;
+  onOpenQuest?: (campaignId: QuestCampaignId) => void;
   onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
@@ -149,7 +151,8 @@ export function DetailDrawer({
   onSelect,
   onFocusPoint,
   onOpenTimeline,
-  onOpenNumenor,
+  onOpenLineage,
+  onOpenQuest,
   onOpenStorybook,
   onLaunchBattle,
   onToggleBattleTactics,
@@ -158,6 +161,11 @@ export function DetailDrawer({
   onClose,
 }: DetailDrawerProps) {
   const [lightboxOpen, setLightboxOpen] = useState(defaultLightboxOpen);
+  const [lightboxPlateOverride, setLightboxPlateOverride] = useState<{
+    eyebrow: string;
+    title: string;
+    illustration: EntityIllustration;
+  } | null>(null);
   const detailBodyRef = useRef<HTMLDivElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
   const prevSelectionKeyRef = useRef(selectionKey);
@@ -166,6 +174,7 @@ export function DetailDrawer({
     if (prevSelectionKeyRef.current !== selectionKey) {
       prevSelectionKeyRef.current = selectionKey;
       setLightboxOpen(false);
+      setLightboxPlateOverride(null);
     }
   }, [selectionKey]);
 
@@ -204,20 +213,20 @@ export function DetailDrawer({
   const tacticsActive = Boolean(
     battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
   );
-  const numenorLink = getNumenorDetailLink(selection);
-  const numenorGroup: DetailActionGroup | null =
-    numenorLink && onOpenNumenor
+  const lineageLink = getLineageDetailLink(selection);
+  const lineageGroup: DetailActionGroup | null =
+    lineageLink && onOpenLineage
       ? {
-          key: "westernesse",
-          title: "Westernesse Prologue",
+          key: "lineage",
+          title: "Lineage of Kings",
           items: [
             {
-              key: "open-numenor",
-              label: numenorLink.label,
-              hint: numenorLink.hint,
+              key: "open-lineage",
+              label: lineageLink.label,
+              hint: lineageLink.hint,
               tone: "secondary",
               icon: <NumenorStarIcon size={14} />,
-              onClick: () => onOpenNumenor(numenorLink.tab),
+              onClick: onOpenLineage,
             },
           ],
         }
@@ -279,9 +288,33 @@ export function DetailDrawer({
                 icon: <SeatOfSeeingIcon size={14} />,
                 onClick: () => onFocusPoint(loc.coords),
               },
+              ...(loc.id === "sunken-numenor"
+                ? [
+                    {
+                      key: "westernesse-timeline",
+                      label: "Westernesse Timeline",
+                      hint: "S.A. 600–3320",
+                      tone: "secondary" as const,
+                      icon: <TimelineClockIcon size={14} />,
+                      onClick: () => onOpenTimeline("westernesse", loc.id),
+                    },
+                    ...(onOpenQuest
+                      ? [
+                          {
+                            key: "nine-ships-quest",
+                            label: "Play The Nine Ships",
+                            hint: "Choose-Your-Path",
+                            tone: "secondary" as const,
+                            icon: <QuestScrollIcon size={14} />,
+                            onClick: () => onOpenQuest("the-nine-ships"),
+                          },
+                        ]
+                      : []),
+                  ]
+                : []),
             ],
           },
-          ...(numenorGroup ? [numenorGroup] : []),
+          ...(lineageGroup ? [lineageGroup] : []),
           ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
@@ -334,7 +367,7 @@ export function DetailDrawer({
         quote: char.quote,
         actionGroups: [
           ...(mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : []),
-          ...(numenorGroup ? [numenorGroup] : []),
+          ...(lineageGroup ? [lineageGroup] : []),
           ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
@@ -409,7 +442,7 @@ export function DetailDrawer({
               },
             ]
           : []),
-        ...(numenorGroup ? [numenorGroup] : []),
+        ...(lineageGroup ? [lineageGroup] : []),
         ...(storybookGroup ? [storybookGroup] : []),
       ];
       vm = {
@@ -527,7 +560,10 @@ export function DetailDrawer({
               <button
                 type="button"
                 className="folio-plate-trigger"
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => {
+                  setLightboxPlateOverride(null);
+                  setLightboxOpen(true);
+                }}
                 aria-label={`Expand illustration: ${vm.title}`}
               >
                 <img
@@ -680,15 +716,60 @@ export function DetailDrawer({
 
         {vm.quote && <blockquote className="folio-quote">“{vm.quote}”</blockquote>}
 
-        {vm.tags && vm.tags.length > 0 && (
+        {selection.kind === "location" && selection.id === "sunken-numenor" ? (
           <section className="folio-section">
-            <h3>{vm.tagsTitle}</h3>
-            <ul className="highlight-list">
-              {vm.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
-              ))}
-            </ul>
+            <h3>Star-Isle Landmarks &amp; Plates</h3>
+            <div className="detail-landmarks-list">
+              {NUMENOR_LANDMARKS.map((landmark) => {
+                const plate = getChronicleIllustration("numenor", landmark.illustrationId);
+                return (
+                  <button
+                    key={landmark.id}
+                    type="button"
+                    className="detail-landmark-btn"
+                    onClick={() => {
+                      if (!plate) return;
+                      setLightboxPlateOverride({
+                        eyebrow: landmark.eyebrow,
+                        title: landmark.title,
+                        illustration: plate,
+                      });
+                      setLightboxOpen(true);
+                    }}
+                  >
+                    {plate && (
+                      <img
+                        src={plate.src}
+                        alt=""
+                        className="detail-landmark-thumb"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <span className="detail-landmark-copy">
+                      <span className="detail-landmark-head">
+                        <span className="detail-landmark-name">{landmark.name}</span>
+                        <span className="detail-landmark-hint">Inspect Plate →</span>
+                      </span>
+                      <span className="detail-landmark-note">{landmark.note}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </section>
+        ) : (
+          vm.tags &&
+          vm.tags.length > 0 && (
+            <section className="folio-section">
+              <h3>{vm.tagsTitle}</h3>
+              <ul className="highlight-list">
+                {vm.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            </section>
+          )
         )}
 
         {vm.groups.map(
@@ -715,12 +796,15 @@ export function DetailDrawer({
       </aside>
 
       <IllustrationLightbox
-        open={lightboxOpen}
-        eyebrow={vm.eyebrow}
-        title={vm.title}
-        illustration={vm.illustration}
+        open={lightboxOpen && Boolean(lightboxPlateOverride?.illustration ?? vm.illustration)}
+        eyebrow={lightboxPlateOverride?.eyebrow ?? vm.eyebrow}
+        title={lightboxPlateOverride?.title ?? vm.title}
+        illustration={lightboxPlateOverride?.illustration ?? vm.illustration}
         defaultMaximized={defaultLightboxMaximized}
-        onClose={() => setLightboxOpen(false)}
+        onClose={() => {
+          setLightboxOpen(false);
+          setLightboxPlateOverride(null);
+        }}
       />
     </>
   );

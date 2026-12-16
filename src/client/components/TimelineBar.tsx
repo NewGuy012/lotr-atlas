@@ -260,6 +260,16 @@ export function TimelineBar({
             </p>
           )}
 
+          {onSelectEra && era.id === "westernesse" && snapshot.day >= era.maxDay - 3 && (
+            <button
+              type="button"
+              className="btn-secondary timeline-next-era-btn"
+              onClick={() => onSelectEra("last-alliance")}
+            >
+              Continue to The Last Alliance →
+            </button>
+          )}
+
           {onSelectEra && era.id === "last-alliance" && snapshot.day >= era.maxDay - 3 && (
             <button
               type="button"

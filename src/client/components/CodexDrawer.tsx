@@ -3,8 +3,10 @@ import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type {
   CodexTab,
+  EntityIllustration,
   Faction,
-  NumenorTabId,
+  LineageBranch,
+  LineageMilestone,
   Selection,
   StorybookVolumeId,
   TimelineEraId,
@@ -19,9 +21,11 @@ import {
   CloseIcon,
   CompendiumBookIcon,
   FactionCrest,
+  NumenorStarIcon,
   TimelineClockIcon,
   TimelineMarkerIcon,
 } from "./Heraldry.tsx";
+import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
 import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
 interface CodexCardItem {
@@ -46,6 +50,16 @@ interface CodexGroup {
   cards: CodexCardItem[];
 }
 
+type LineageFilter = "all" | "arnor" | "gondor" | "heirlooms";
+
+const LINEAGE_BRANCH_LABELS: Record<LineageBranch, string> = {
+  root: "Half-elven Root",
+  trunk: "High Kings in Exile",
+  arnor: "Line of Isildur · Arnor",
+  gondor: "Line of Anárion · Gondor",
+  reunited: "Reunited Crown",
+};
+
 interface CodexDrawerProps {
   open: boolean;
   activeTab: CodexTab;
@@ -60,7 +74,6 @@ interface CodexDrawerProps {
   onFactionFilterChange: (faction: Faction | "all") => void;
   onSelect: (selection: Selection) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
-  onOpenNumenor?: (tab?: NumenorTabId) => void;
   onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
   onReplaySearchMeme?: (meme: SearchMemeMatch) => void;
   onClose: () => void;
@@ -122,7 +135,6 @@ export function CodexDrawer({
   onFactionFilterChange,
   onSelect,
   onOpenTimeline,
-  onOpenNumenor,
   onOpenStorybook,
   onReplaySearchMeme,
   onClose,
@@ -132,19 +144,26 @@ export function CodexDrawer({
   const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<CategoryTab>>(
     () => new Set(defaultExpandedGroups),
   );
+  const [lineageFilter, setLineageFilter] = useState<LineageFilter>("all");
+  const [lightboxPlate, setLightboxPlate] = useState<{
+    eyebrow: string;
+    title: string;
+    illustration: EntityIllustration;
+  } | null>(null);
   const [searchCollapsed, setSearchCollapsed] = useState<{
     query: string;
     ids: ReadonlySet<CategoryTab>;
   }>({ query: "", ids: new Set() });
   const q = searchQuery.trim();
   const showFactionFilter = activeTab === "locations" || activeTab === "characters";
+  const showLineageFilter = activeTab === "lineage";
   const effectiveFaction = showFactionFilter ? factionFilter : "all";
 
   useEffect(() => {
     if (listRef.current) {
       listRef.current.scrollTop = 0;
     }
-  }, [activeTab, factionFilter, q]);
+  }, [activeTab, factionFilter, lineageFilter, q]);
 
   const searchResults = useMemo(
     () => searchCodexEntries(q, effectiveFaction),
@@ -158,6 +177,8 @@ export function CodexDrawer({
   const filteredBattles = searchResults.battles.entries;
   const filteredTimelines = searchResults.timelines.entries;
   const filteredAges = searchResults.ages.entries;
+  const filteredLineage = searchResults.lineage.entries;
+  const filteredHeirlooms = searchResults.heirlooms.entries;
 
   const groups: CodexGroup[] = [
     {
@@ -261,16 +282,12 @@ export function CodexDrawer({
               ? "Active"
               : age.opensStorybook
                 ? "Storybook"
-                : age.opensNumenorTab
-                  ? "Chronicle"
-                  : "Timeline",
+                : "Timeline",
             gold: true,
           },
           onClick: () => {
             if (age.opensStorybook && onOpenStorybook) {
               onOpenStorybook();
-            } else if (age.opensNumenorTab && onOpenNumenor) {
-              onOpenNumenor(age.opensNumenorTab);
             } else if (age.timelineEraId && onOpenTimeline) {
               onOpenTimeline(age.timelineEraId);
             } else {
@@ -279,6 +296,47 @@ export function CodexDrawer({
           },
         };
       }),
+    },
+    {
+      id: "lineage",
+      label: "Lineage",
+      title: "Lineage of Kings & Heirlooms",
+      icon: <NumenorStarIcon size={15} />,
+      bestScore: Math.max(searchResults.lineage.bestScore, searchResults.heirlooms.bestScore),
+      cards: [
+        ...filteredLineage.map(({ item: node }): CodexCardItem => ({
+          key: `lineage-${node.id}`,
+          active: node.links.some(
+            (l) => selection?.kind === l.selection.kind && selection.id === l.selection.id,
+          ),
+          factionAttr: "gondor",
+          crest: <NumenorStarIcon size={18} />,
+          title: node.name,
+          meta: `${node.dates} · ${node.realm}`,
+          badge: { label: node.branch === "reunited" ? "Crown" : node.branch, gold: node.branch === "reunited" },
+          onClick: () => {
+            if (node.links[0]) onSelect(node.links[0].selection);
+            else onSelectTab("lineage");
+          },
+        })),
+        ...filteredHeirlooms.map(({ item: heirloom }): CodexCardItem => ({
+          key: `heirloom-${heirloom.id}`,
+          active: Boolean(
+            heirloom.link &&
+              selection?.kind === heirloom.link.kind &&
+              selection.id === heirloom.link.id,
+          ),
+          factionAttr: "free-peoples",
+          crest: <NumenorStarIcon size={18} />,
+          title: heirloom.name,
+          meta: heirloom.origin,
+          badge: { label: "Heirloom", gold: true },
+          onClick: () => {
+            if (heirloom.link) onSelect(heirloom.link);
+            else onSelectTab("lineage");
+          },
+        })),
+      ],
     },
   ];
 
@@ -321,8 +379,29 @@ export function CodexDrawer({
       ? groups.filter((g) => g.id !== activeTab && g.cards.length > 0)
       : [];
 
+  const visibleLineageMilestones =
+    activeTab === "lineage"
+      ? filteredLineage
+          .map((e) => e.item)
+          .filter((node) =>
+            lineageFilter === "all"
+              ? true
+              : lineageFilter === "heirlooms"
+                ? false
+                : node.branch === lineageFilter,
+          )
+      : [];
+  const visibleHeirlooms =
+    activeTab === "lineage" && (lineageFilter === "all" || lineageFilter === "heirlooms")
+      ? filteredHeirlooms.map((e) => e.item)
+      : [];
+
   const isEmpty =
-    activeTab === "all" ? visibleGroups.length === 0 : (activeGroup?.cards.length ?? 0) === 0;
+    activeTab === "all"
+      ? visibleGroups.length === 0
+      : activeTab === "lineage"
+        ? visibleLineageMilestones.length === 0 && visibleHeirlooms.length === 0
+        : (activeGroup?.cards.length ?? 0) === 0;
   const matchedMeme = isEmpty && q ? matchSearchMeme(q) : null;
 
   const isGroupExpanded = (groupId: CategoryTab): boolean =>
@@ -397,6 +476,29 @@ export function CodexDrawer({
               onClick={() => onFactionFilterChange(faction)}
             >
               {faction === "all" ? "All Realms" : FACTION_META[faction].label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showLineageFilter && (
+        <div className="faction-chips" role="group" aria-label="Filter lineage branch">
+          {(
+            [
+              ["all", "All"],
+              ["arnor", "Arnor (North)"],
+              ["gondor", "Gondor (South)"],
+              ["heirlooms", "Heirlooms"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`chip-btn ${lineageFilter === id ? "is-active" : ""}`}
+              aria-pressed={lineageFilter === id}
+              onClick={() => setLineageFilter(id)}
+            >
+              {label}
             </button>
           ))}
         </div>
@@ -515,33 +617,36 @@ export function CodexDrawer({
                       >
                         {age.actionLabel}
                       </button>
-                    ) : age.opensNumenorTab ? (
+                    ) : (
                       <>
-                        <button
-                          type="button"
-                          className="btn-primary"
-                          onClick={() => onOpenNumenor?.(age.opensNumenorTab)}
-                        >
-                          {age.actionLabel}
-                        </button>
-                        {age.secondaryActionLabel && (
+                        {age.timelineEraId && (
+                          <button
+                            type="button"
+                            className={eraActive ? "btn-secondary" : "btn-primary"}
+                            onClick={() => onOpenTimeline?.(age.timelineEraId)}
+                          >
+                            {eraActive ? "Replay Timeline" : age.actionLabel}
+                          </button>
+                        )}
+                        {age.opensCodexTab && (
                           <button
                             type="button"
                             className="btn-secondary"
-                            onClick={() => onOpenNumenor?.("lineage")}
+                            onClick={() => onSelectTab(age.opensCodexTab!)}
                           >
-                            {age.secondaryActionLabel}
+                            {age.secondaryActionLabel ?? "Lineage of Kings"}
+                          </button>
+                        )}
+                        {age.opensStorybookVolumeId && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => onOpenStorybook?.(age.opensStorybookVolumeId)}
+                          >
+                            Read Akallabêth
                           </button>
                         )}
                       </>
-                    ) : (
-                      <button
-                        type="button"
-                        className={eraActive ? "btn-secondary" : "btn-primary"}
-                        onClick={() => age.timelineEraId && onOpenTimeline?.(age.timelineEraId)}
-                      >
-                        {eraActive ? "Replay Timeline" : age.actionLabel}
-                      </button>
                     )}
                   </div>
 
@@ -565,6 +670,145 @@ export function CodexDrawer({
               </article>
             );
           })
+        ) : activeTab === "lineage" ? (
+          <div className="codex-lineage-stack">
+            {visibleHeirlooms.length > 0 && (
+              <section className="codex-lineage-section" aria-label="Heirlooms of Westernesse">
+                <div className="codex-lineage-head">
+                  <h3>Heirlooms of Westernesse</h3>
+                  <span>Five tokens carried from sunken Númenor</span>
+                </div>
+                <div className="codex-heirlooms-list">
+                  {visibleHeirlooms.map((item) => (
+                    <article key={item.id} className="codex-heirloom-card">
+                      <div className="codex-heirloom-head">
+                        <h4>{item.name}</h4>
+                        {item.link && (
+                          <button
+                            type="button"
+                            className="crosslink-chip"
+                            onClick={() => onSelect(item.link!)}
+                          >
+                            Inspect →
+                          </button>
+                        )}
+                      </div>
+                      <p className="codex-heirloom-origin">{item.origin}</p>
+                      <p className="codex-heirloom-fate">{item.thirdAgeFate}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {visibleLineageMilestones.length > 0 && (
+              <section
+                className="codex-lineage-section"
+                aria-label="Lineage of Kings from Elros to Aragorn"
+              >
+                <div className="codex-lineage-head">
+                  <h3>The Sundered Crown Reunited</h3>
+                  <span>From Elros &amp; Elendil across Arnor and Gondor to King Elessar</span>
+                </div>
+                <div className="codex-lineage-cards">
+                  {visibleLineageMilestones.map((node: LineageMilestone) => {
+                    const plate =
+                      node.illustrationKind && node.illustrationId
+                        ? getChronicleIllustration(node.illustrationKind, node.illustrationId)
+                        : undefined;
+                    return (
+                      <article key={node.id} className={`lineage-card is-${node.branch}`}>
+                        <div className="lineage-card-top">
+                          <span className="lineage-dates-pill">{node.dates}</span>
+                          <span className="lineage-realm-pill">
+                            {LINEAGE_BRANCH_LABELS[node.branch]}
+                          </span>
+                        </div>
+                        <h4 className="lineage-card-title">{node.name}</h4>
+                        <p className="lineage-card-epithet">{node.epithet}</p>
+
+                        {plate && (
+                          <button
+                            type="button"
+                            className={`lineage-plate-btn is-${plate.framing}`}
+                            onClick={() =>
+                              setLightboxPlate({
+                                eyebrow: `${node.dates} · ${node.realm}`,
+                                title: node.name,
+                                illustration: plate,
+                              })
+                            }
+                            aria-label={`Inspect illustration for ${node.name}`}
+                          >
+                            <img
+                              src={plate.src}
+                              alt={plate.alt}
+                              className="lineage-plate-img"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <span className="folio-plate-zoom-hint" aria-hidden="true">
+                              Inspect
+                            </span>
+                          </button>
+                        )}
+
+                        <p className="lineage-card-summary">{node.summary}</p>
+                        <p className="codex-bridge-callout">
+                          <strong>Bridge to Third Age:</strong> {node.bridgeNote}
+                        </p>
+
+                        {node.links.length > 0 && (
+                          <div className="crosslink-row">
+                            {node.links.map((link) => (
+                              <button
+                                key={`${node.id}-${link.selection.kind}-${link.selection.id}`}
+                                type="button"
+                                className="crosslink-chip"
+                                onClick={() => onSelect(link.selection)}
+                              >
+                                {link.label} →
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            <div className="codex-lineage-actions">
+              {onOpenTimeline && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => onOpenTimeline("westernesse")}
+                  >
+                    Westernesse Timeline
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => onOpenTimeline("kings-peace")}
+                  >
+                    King&apos;s Peace Timeline
+                  </button>
+                </>
+              )}
+              {onOpenStorybook && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => onOpenStorybook("akallabeth-numenor")}
+                >
+                  Read Akallabêth Tale
+                </button>
+              )}
+            </div>
+          </div>
         ) : (
           activeGroup?.cards.map((card) => renderCodexCard(card))
         )}
@@ -622,6 +866,14 @@ export function CodexDrawer({
           </div>
         )}
       </div>
+
+      <IllustrationLightbox
+        open={Boolean(lightboxPlate)}
+        eyebrow={lightboxPlate?.eyebrow ?? ""}
+        title={lightboxPlate?.title ?? ""}
+        illustration={lightboxPlate?.illustration}
+        onClose={() => setLightboxPlate(null)}
+      />
     </aside>
   );
 }

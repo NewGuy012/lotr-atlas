@@ -7,6 +7,7 @@ import {
   REGION_LABELS,
 } from "../data/geography.ts";
 import { BATTLES, LOCATIONS } from "../data/lore.ts";
+import { NUMENOR_LANDMARKS } from "../data/numenor.ts";
 import {
   CORSAIR_FLEET_COORDS,
   DWARVEN_DELVINGS,
@@ -67,6 +68,7 @@ export const ALWAYS_LABELED_LOCATION_IDS: ReadonlySet<string> = new Set([
 ]);
 
 const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
+  "sunken-numenor": "bottom",
   "grey-havens": "top",
   hobbiton: "bottom",
   "old-forest": "bottom-left",
@@ -164,6 +166,14 @@ const DELVING_PREFERRED_SIDE: Record<string, LabelSide> = {
   erebor: "bottom-left",
   "iron-hills": "bottom",
   aglarond: "top",
+};
+
+const NUMENOR_LANDMARK_SIDE: Record<string, LabelSide> = {
+  meneltarma: "top",
+  armenelos: "top-right",
+  romenna: "right",
+  andunie: "top-left",
+  eldalonde: "left",
 };
 
 export function getBattlePinOffset(battleId: string): Point {
@@ -503,6 +513,7 @@ interface MapLabelLayoutInput {
   showBattles: boolean;
   isMoon: boolean;
   isWards: boolean;
+  showNumenorLandmarks?: boolean;
   showPalantiri: boolean;
   effectiveLitBeacons: number;
   oathbreakersStage: number;
@@ -531,6 +542,7 @@ interface MapLabelLayout {
   bannerLabel: LabelOffset | null;
   hornLabels: ReadonlyMap<string, LabelOffset>;
   delvingLabels: ReadonlyMap<string, LabelOffset>;
+  numenorLandmarkLabels: ReadonlyMap<string, LabelOffset>;
   timelinePartyLabels: ReadonlyMap<string, LabelOffset>;
   timelineFlareLabels: ReadonlyMap<string, LabelOffset>;
   questChoiceLabels: ReadonlyMap<string, LabelOffset>;
@@ -589,6 +601,7 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
     showBattles,
     isMoon,
     isWards,
+    showNumenorLandmarks = false,
     showPalantiri,
     effectiveLitBeacons,
     oathbreakersStage,
@@ -642,6 +655,7 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   const oathLabels = new Map<string, LabelOffset>();
   const hornLabels = new Map<string, LabelOffset>();
   const delvingLabels = new Map<string, LabelOffset>();
+  const numenorLandmarkLabels = new Map<string, LabelOffset>();
   const timelinePartyLabels = new Map<string, LabelOffset>();
   const timelineFlareLabels = new Map<string, LabelOffset>();
   const questChoiceLabels = new Map<string, LabelOffset>();
@@ -682,6 +696,13 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
     }
   }
 
+  if (showNumenorLandmarks) {
+    for (const lm of NUMENOR_LANDMARKS) {
+      const r = 5.5 * pinScale;
+      placer.addObstacle(createObstacleBox(`numenor-lm-pin:${lm.id}`, lm.coords.x, lm.coords.y, r, r));
+    }
+  }
+
   // Place selected/hovered locations first, then remaining visible locations
   const orderedLocations = [
     ...LOCATIONS.filter((l) => isSelectedLocation(l.id) || hoveredPinId === l.id),
@@ -704,11 +725,26 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       strokePad: 2.0,
       baseRadius: loc.kind === "capital" ? 15 : 13,
       preferredSide: getPreferredSide(LOCATION_LABEL_SIDE, loc.id, "bottom"),
-      extraRadii: prioritized ? [0, 8, 16] : [0, 8],
+      extraRadii: prioritized ? [0, 8, 16, 26] : [0, 8],
       ignoreObstacleIds: new Set([`pin:${loc.id}`]),
       allowFallback: prioritized,
     });
     if (placed) locationLabels.set(loc.id, placed);
+  }
+
+  if (showNumenorLandmarks) {
+    placePinSeries(placer, NUMENOR_LANDMARKS, numenorLandmarkLabels, {
+      getKey: (lm) => lm.id,
+      idPrefix: "numenor-lm",
+      getText: (lm) => lm.name,
+      getPoint: (lm) => lm.coords,
+      pinScale: pinScale * 0.86,
+      fontSize: 8.2,
+      strokePad: 1.4,
+      baseRadius: 9,
+      getPreferredSide: (lm) => getPreferredSide(NUMENOR_LANDMARK_SIDE, lm.id, "top"),
+      extraRadii: [0, 6, 12],
+    });
   }
 
   // 4. Active Overlay Labels
@@ -948,6 +984,7 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
     bannerLabel,
     hornLabels,
     delvingLabels,
+    numenorLandmarkLabels,
     timelinePartyLabels,
     timelineFlareLabels,
     questChoiceLabels,

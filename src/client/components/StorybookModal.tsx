@@ -2,8 +2,8 @@ import { type TouchEvent, useCallback, useEffect, useRef, useState } from "react
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "../data/storybook.ts";
 import type {
+  CodexTab,
   EntityIllustration,
-  NumenorTabId,
   Selection,
   StorybookEchoLink,
   StorybookProgress,
@@ -24,7 +24,7 @@ interface StorybookModalProps {
   onVisitSpread: (volumeId: StorybookVolumeId, spreadIndex: number) => void;
   onPlayCue?: (cue: "book-open" | "page-turn") => void;
   onSelectEntity: (selection: NonNullable<Selection>) => void;
-  onOpenNumenor: (tab?: NumenorTabId) => void;
+  onOpenCodexTab?: (tab: CodexTab) => void;
   onClose: () => void;
 }
 
@@ -47,7 +47,7 @@ export function StorybookModal({
   onVisitSpread,
   onPlayCue,
   onSelectEntity,
-  onOpenNumenor,
+  onOpenCodexTab,
   onClose,
 }: StorybookModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -246,8 +246,8 @@ export function StorybookModal({
 
   const handleEchoJump = (link: StorybookEchoLink) => {
     onClose();
-    if (link.openNumenorTab) {
-      onOpenNumenor(link.openNumenorTab);
+    if (link.openCodexTab && onOpenCodexTab) {
+      onOpenCodexTab(link.openCodexTab);
     } else if (link.selection) {
       onSelectEntity(link.selection);
     }
