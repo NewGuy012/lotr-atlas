@@ -22,6 +22,7 @@ import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS, EASTER_EGG_COORDS } from "./data/geography.ts";
 import {
   AMON_HEN_COORDS,
+  CARTOUCHE_COLOPHONS,
   EASTER_EGG_SPECS,
   OATHBREAKERS_STATIONS,
   SCALE_BAR_BENCHMARKS,
@@ -131,7 +132,29 @@ const EGG_SOUND_CUES: Partial<Record<EasterEggId, WonderSoundCue>> = {
   stoneTrolls: "stone-crack",
   fangornEnts: "ent-rumble",
   mirkwoodFeast: "mirkwood-wink",
+  blueWizards: "numenor-chime",
+  dorwinionBarge: "sea-sail",
+  haradOliphaunts: "oliphaunt-horn",
+  corsairsUmbar: "sea-sail",
+  dolAmrothSwan: "sea-sail",
+  nurnenFields: "bloom-chime",
+  carnDumCrown: "frost-gale",
+  witheredHeathDrake: "frost-gale",
+  annuminasStar: "numenor-chime",
+  tharbadBridge: "sea-sail",
+  tolMorwen: "numenor-chime",
+  entwivesGardens: "bloom-chime",
+  shadowfaxRohan: "horse-gallop",
+  caradhrasStorm: "frost-gale",
+  barrowDowns: "blade-glint",
+  titleCartouche: "page-turn",
 };
+
+const PAIR_EGG_COMBOS: ReadonlyArray<readonly [EasterEggId, EasterEggId, MapComboId]> = [
+  ["entwivesGardens", "fangornEnts", "entwives-song"],
+  ["dolAmrothSwan", "corsairsUmbar", "swan-meets-corsairs"],
+  ["barrowDowns", "bombadil", "barrow-bombadil"],
+];
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
@@ -273,6 +296,7 @@ export function App() {
   const eagleFlightNonceRef = useRef(0);
   const knockbackIdRef = useRef(0);
   const scaleBenchmarkIdxRef = useRef(0);
+  const cartoucheColophonIdxRef = useRef(0);
   const lastMemeIdRef = useRef<string | null>(null);
   const searchMemeTimerRef = useRef<number | null>(null);
   const searchReactionTimerRef = useRef<number | null>(null);
@@ -357,6 +381,8 @@ export function App() {
   const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
   const [showSeatOfSeeing, setShowSeatOfSeeing] = useState(false);
   const [oathbreakersStage, setOathbreakersStage] = useState(0);
+  const oathbreakersStageRef = useRef(oathbreakersStage);
+  oathbreakersStageRef.current = oathbreakersStage;
   const [showHorns, setShowHorns] = useState(false);
   const [activeHornBurst, setActiveHornBurst] = useState<{ id: string; nonce: number } | null>(null);
   const [showDelvings, setShowDelvings] = useState(false);
@@ -854,7 +880,7 @@ export function App() {
 
   const triggerEasterEgg = useCallback(
     (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
-      const needsMoonCombo =
+      const needsNumenorMoonCombo =
         id === "numenor" &&
         mapLensRef.current === "moon" &&
         !journalProgressRef.current.discoveredCombos.includes("moon-sunken-numenor");
@@ -862,10 +888,25 @@ export function App() {
         id === "numenor" &&
         activeEggsRef.current.numenor &&
         !options?.suppressToast &&
-        !needsMoonCombo
+        !needsNumenorMoonCombo
       ) {
         dismissToast();
         handleOpenNumenor("history");
+        return;
+      }
+
+      const needsTolMorwenMoonCombo =
+        id === "tolMorwen" &&
+        mapLensRef.current === "moon" &&
+        !journalProgressRef.current.discoveredCombos.includes("moon-tol-morwen");
+      if (
+        id === "tolMorwen" &&
+        activeEggsRef.current.tolMorwen &&
+        !options?.suppressToast &&
+        !needsTolMorwenMoonCombo
+      ) {
+        dismissToast();
+        handleOpenStorybook("children-of-hurin");
         return;
       }
 
@@ -881,7 +922,13 @@ export function App() {
 
       const spec = EASTER_EGG_SPECS[id];
       setActiveEggs((prev) => ({ ...prev, [id]: true }));
-      if (id !== "numenor" && id !== "romennaBay" && spec.toast && !options?.suppressToast) {
+      if (
+        id !== "numenor" &&
+        id !== "romennaBay" &&
+        id !== "tolMorwen" &&
+        spec.toast &&
+        !options?.suppressToast
+      ) {
         showToast(...spec.toast);
       }
       recordJournalId("triggeredEggs", id, false);
@@ -903,6 +950,13 @@ export function App() {
         return;
       }
 
+      if (id === "titleCartouche") {
+        const idx = cartoucheColophonIdxRef.current % CARTOUCHE_COLOPHONS.length;
+        cartoucheColophonIdxRef.current = idx + 1;
+        showToast("Red Book Colophon", CARTOUCHE_COLOPHONS[idx]!, "gold", 4800);
+        return;
+      }
+
       if (id === "numenor") {
         const numenorAction = {
           actionLabel: "Open Númenor Chronicle →",
@@ -915,6 +969,22 @@ export function App() {
           unlockCombo("moon-sunken-numenor", !options?.suppressToast, numenorAction);
         } else if (spec.toast && !options?.suppressToast) {
           showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, numenorAction);
+        }
+        return;
+      }
+
+      if (id === "tolMorwen") {
+        const storyAction = {
+          actionLabel: "Read Children of Húrin →",
+          onAction: () => {
+            dismissToast();
+            handleOpenStorybook("children-of-hurin");
+          },
+        };
+        if (mapLensRef.current === "moon") {
+          unlockCombo("moon-tol-morwen", !options?.suppressToast, storyAction);
+        } else if (spec.toast && !options?.suppressToast) {
+          showToast(spec.toast[0], spec.toast[1], spec.toast[2], 5600, storyAction);
         }
         return;
       }
@@ -935,6 +1005,36 @@ export function App() {
       if (id === "stoneTrolls" && mapLensRef.current === "moon") {
         unlockCombo("moon-stone-trolls", !options?.suppressToast);
         return;
+      }
+
+      if (id === "blueWizards" && mapLensRef.current === "moon") {
+        unlockCombo("moon-blue-wizards", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "carnDumCrown" && mapLensRef.current === "ring") {
+        unlockCombo("ring-carn-dum", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "caradhrasStorm" && atmosphereRef.current === "caradhras-snow") {
+        unlockCombo("caradhras-blizzard", !options?.suppressToast);
+        return;
+      }
+
+      if (id === "corsairsUmbar" && oathbreakersStageRef.current > 0) {
+        unlockCombo("swan-meets-corsairs", !options?.suppressToast);
+        return;
+      }
+
+      for (const [eggA, eggB, comboId] of PAIR_EGG_COMBOS) {
+        if (
+          (id === eggA && activeEggsRef.current[eggB]) ||
+          (id === eggB && activeEggsRef.current[eggA])
+        ) {
+          unlockCombo(comboId, !options?.suppressToast);
+          return;
+        }
       }
 
       if (id === "bruinen" && mapLensRef.current === "ring") {
@@ -981,12 +1081,27 @@ export function App() {
         }
       }
     },
-    [dismissToast, handleOpenNumenor, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
+    [dismissToast, handleOpenNumenor, handleOpenStorybook, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
   );
+
+  const getBeaconController = useCallback(() => {
+    if (!beaconControllerRef.current) {
+      beaconControllerRef.current = createSteppedSequenceController(() => beaconCallbacksRef.current, {
+        total: BEACON_STATIONS.length,
+        stepMs: 360,
+        holdMs: 5200,
+      });
+    }
+    return beaconControllerRef.current;
+  }, []);
 
   const runSearchMemeReaction = useCallback(
     (meme: SearchMemeMatch) => {
       lastMemeIdRef.current = meme.id;
+      if (meme.triggerBeacons) {
+        getBeaconController().trigger();
+        return;
+      }
       showToast(meme.title, meme.message, meme.tone, 4400);
       flyToPoint(
         meme.focusPoint,
@@ -1022,7 +1137,7 @@ export function App() {
         }
       }
     },
-    [clearSearchReaction, flyToPoint, showToast, triggerEasterEgg],
+    [clearSearchReaction, flyToPoint, getBeaconController, showToast, triggerEasterEgg],
   );
 
   const handleGoHome = useCallback(() => {
@@ -1410,17 +1525,6 @@ export function App() {
       dismissToast("Minas Tirith Calls for Aid!", "The Beacons Are Lit!");
     },
   };
-
-  const getBeaconController = useCallback(() => {
-    if (!beaconControllerRef.current) {
-      beaconControllerRef.current = createSteppedSequenceController(() => beaconCallbacksRef.current, {
-        total: BEACON_STATIONS.length,
-        stepMs: 360,
-        holdMs: 5200,
-      });
-    }
-    return beaconControllerRef.current;
-  }, []);
 
   const handleTriggerBeacons = useCallback(() => {
     getBeaconController().toggle();

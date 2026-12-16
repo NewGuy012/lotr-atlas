@@ -6,6 +6,7 @@ interface MapEasterEggsLayerProps {
   pinScale: number;
   isMoon: boolean;
   isPhial: boolean;
+  isRing: boolean;
   mountDoomCoords: Point;
   activeEggs: Partial<Record<EasterEggId, boolean>>;
   solvedRiddles: ReadonlySet<RiddlePuzzleId>;
@@ -19,6 +20,7 @@ export function MapEasterEggsLayer({
   pinScale,
   isMoon,
   isPhial,
+  isRing,
   mountDoomCoords,
   activeEggs,
   solvedRiddles,
@@ -546,6 +548,324 @@ export function MapEasterEggsLayer({
           <text y="-8" textAnchor="middle" className="egg-float-note">
             Out!
           </text>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.blueWizards.x} ${EASTER_EGG_COORDS.blueWizards.y}) scale(${pinScale})`}
+        className={`easter-egg-btn blue-wizards ${activeEggs.blueWizards ? "is-casting" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Seek the Blue Wizards beyond the Sea of Rhûn", () => onTriggerEgg("blueWizards"))}
+      >
+        <circle r="10.5" fill="transparent" />
+        <g strokeLinecap="round">
+          <line x1="-2.6" y1="4.5" x2="-1.2" y2="-4.8" stroke="#2c3e54" strokeWidth="1.35" />
+          <line x1="2.6" y1="4.5" x2="1.2" y2="-4.8" stroke="#2c3e54" strokeWidth="1.35" />
+          <circle cx="-1.2" cy="-5.2" r="1.55" fill={isMoon || activeEggs.blueWizards ? "#99d8ff" : "#5da8eb"} stroke="#1d3557" strokeWidth="0.7" />
+          <circle cx="1.2" cy="-5.2" r="1.55" fill={isMoon || activeEggs.blueWizards ? "#99d8ff" : "#5da8eb"} stroke="#1d3557" strokeWidth="0.7" />
+        </g>
+        {(activeEggs.blueWizards || isMoon) && (
+          <path
+            d="M-5.5 -6.5 Q0 -11 5.5 -6.5"
+            fill="none"
+            stroke="#9ad8ff"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            className={activeEggs.blueWizards ? "wizard-sigil-arc" : undefined}
+            pointerEvents="none"
+          />
+        )}
+        {activeEggs.blueWizards && (
+          <text y="-12" textAnchor="middle" className="egg-float-note">
+            Ithryn Luin
+          </text>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.dorwinionBarge.x} ${EASTER_EGG_COORDS.dorwinionBarge.y}) scale(${pinScale})`}
+        className={`easter-egg-btn dorwinion-barge ${activeEggs.dorwinionBarge ? "is-gliding" : ""}`}
+        {...triggerProps("Sail a golden Dorwinion wine-barge across the Sea of Rhûn", () =>
+          onTriggerEgg("dorwinionBarge"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <g className="barge-hull">
+          <path d="M-6 1.8 C-3 4.4, 3 4.4, 6 1.8 L4.4 -0.8 L-4.4 -0.8 Z" fill="#754b27" stroke="#2f1c0c" strokeWidth="0.85" />
+          <path d="M-0.5 -0.8 L-0.5 -7.5 L4.6 -2.2 Z" fill="#f0c766" stroke="#614212" strokeWidth="0.8" />
+          <path d="M-6.5 4.5 Q0 6 6.5 4.5" fill="none" stroke="#9ac2cc" strokeWidth="0.85" />
+        </g>
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.haradOliphaunts.x} ${EASTER_EGG_COORDS.haradOliphaunts.y}) scale(${pinScale})`}
+        className={`easter-egg-btn harad-oliphaunts ${activeEggs.haradOliphaunts ? "is-striding" : ""}`}
+        {...triggerProps("Spot the War-Mûmakil striding north up the Harad Road", () =>
+          onTriggerEgg("haradOliphaunts"),
+        )}
+      >
+        <circle r="11" fill="transparent" />
+        <g className="oliphaunt-stride">
+          <path
+            d="M-5.2 3.5 V-1.2 C-5.2 -3.4, -2.5 -4.2, 1.8 -3.8 C4.2 -3.5, 5.4 -1.6, 5.4 0.5 L5.8 3.5 H3.6 V1.4 H-2.8 V3.5 Z"
+            fill="#6c625b"
+            stroke="#2a221c"
+            strokeWidth="0.9"
+          />
+          <path d="M4.8 -1.2 Q7.8 -1.8 7.5 -3.6" fill="none" stroke="#f2e6cc" strokeWidth="1.2" strokeLinecap="round" />
+          <rect x="-2.4" y="-6.8" width="4.4" height="3.2" rx="0.5" fill="#9c2b22" stroke="#3b110c" strokeWidth="0.75" />
+        </g>
+        {activeEggs.haradOliphaunts && (
+          <g pointerEvents="none">
+            <circle cx="-5" cy="4.2" r="2.1" fill="#d9ba84" className="oliphaunt-dust" />
+            <circle cx="1" cy="4.8" r="1.8" fill="#d9ba84" className="oliphaunt-dust dust-2" />
+            <text y="-10" textAnchor="middle" className="egg-float-note">
+              Oliphaunt!
+            </text>
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.corsairsUmbar.x} ${EASTER_EGG_COORDS.corsairsUmbar.y}) scale(${pinScale})`}
+        className={`easter-egg-btn corsairs-umbar ${activeEggs.corsairsUmbar ? "is-raiding" : ""}`}
+        {...triggerProps("Sight the black-sailed Corsairs of Umbar off Tolfalas", () =>
+          onTriggerEgg("corsairsUmbar"),
+        )}
+      >
+        <circle r="10.5" fill="transparent" />
+        <g className="corsair-vessel">
+          <path d="M-6.5 2 C-3.2 4.8, 3.2 4.8, 6.5 2 L4.8 -0.8 L-4.8 -0.8 Z" fill="#24272d" stroke="#121417" strokeWidth="0.9" />
+          <path d="M0 -0.8 L0 -8.4 L5.4 -2.4 Z" fill="#1d1416" stroke="#b03a2e" strokeWidth="0.9" />
+          <path d="M-7.2 4.8 Q0 6.4 7.2 4.8" fill="none" stroke="#8ab0be" strokeWidth="0.85" />
+        </g>
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.dolAmrothSwan.x} ${EASTER_EGG_COORDS.dolAmrothSwan.y}) scale(${pinScale})`}
+        className={`easter-egg-btn dol-amroth-swan ${activeEggs.dolAmrothSwan ? "is-gliding" : ""}`}
+        {...triggerProps("Launch a silver swan-ship of Dol Amroth into the Bay of Belfalas", () =>
+          onTriggerEgg("dolAmrothSwan"),
+        )}
+      >
+        <circle r="10.5" fill="transparent" />
+        <g className="swan-vessel">
+          <path d="M-6.2 2 C-3 4.8, 3.4 4.8, 6.4 1.6 C6.8 -0.6, 5.4 -2.2, 4.4 -1.6 L4.6 -0.8 L-4.8 -0.8 Z" fill="#eef5fc" stroke="#365370" strokeWidth="0.9" />
+          <path d="M-0.4 -0.8 L-0.4 -8.2 L4.4 -2.2 Z" fill="#5e90bd" stroke="#2d4761" strokeWidth="0.8" />
+          <path d="M-7 4.8 Q0 6.5 7 4.8" fill="none" stroke="#b8e0f2" strokeWidth="0.9" />
+        </g>
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.nurnenFields.x} ${EASTER_EGG_COORDS.nurnenFields.y}) scale(${pinScale})`}
+        className={`easter-egg-btn nurnen-fields ${activeEggs.nurnenFields ? "is-blooming" : ""}`}
+        {...triggerProps("Witness the Fourth Age harvest around the Sea of Núrnen", () =>
+          onTriggerEgg("nurnenFields"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <g strokeLinecap="round">
+          <path d="M-3.4 3.5 Q-3.8 -0.5 -2.2 -3.4 M0 3.8 V-4.2 M3.4 3.5 Q3.8 -0.5 2.2 -3.4" fill="none" stroke={activeEggs.nurnenFields ? "#8ee067" : "#6f7744"} strokeWidth="1.25" />
+          <circle cx="-2.2" cy="-3.6" r="1.1" fill={activeEggs.nurnenFields ? "#ffe06e" : "#b59b52"} />
+          <circle cx="0" cy="-4.5" r="1.2" fill={activeEggs.nurnenFields ? "#ffe06e" : "#b59b52"} />
+          <circle cx="2.2" cy="-3.6" r="1.1" fill={activeEggs.nurnenFields ? "#ffe06e" : "#b59b52"} />
+        </g>
+        {activeEggs.nurnenFields && (
+          <g pointerEvents="none">
+            <circle r="11" fill="#8ee067" fillOpacity="0.2" stroke="#ffe06e" strokeWidth="1.2" className="nurnen-harvest-ring" />
+            <text y="-9" textAnchor="middle" className="egg-float-note">
+              Reclaimed!
+            </text>
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.carnDumCrown.x} ${EASTER_EGG_COORDS.carnDumCrown.y}) scale(${pinScale})`}
+        className={`easter-egg-btn carn-dum-crown ${activeEggs.carnDumCrown ? "is-frosting" : ""}`}
+        {...triggerProps("Stir the frozen Iron Crown of Carn Dûm in Angmar", () =>
+          onTriggerEgg("carnDumCrown"),
+        )}
+      >
+        <circle r="10.5" fill="transparent" />
+        <path
+          d="M-5.5 3.2 L-6.2 -2.6 L-2.6 0.2 L0 -4.8 L2.6 0.2 L6.2 -2.6 L5.5 3.2 Z"
+          fill={isRing ? "#421616" : "#3b4656"}
+          stroke={isRing ? "#ff683d" : "#18212d"}
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+        />
+        <circle cx="0" cy="-0.4" r="1.2" fill={isRing ? "#ff683d" : "#9bd4f5"} />
+        {activeEggs.carnDumCrown && (
+          <g pointerEvents="none" className="frost-gale-burst">
+            <path d="M-9 -2 Q-14 -7 -18 -3 M9 -2 Q14 -7 18 -3 M0 -7 L0 -15" fill="none" stroke={isRing ? "#ff7a52" : "#b8e6ff"} strokeWidth="1.4" strokeLinecap="round" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.witheredHeathDrake.x} ${EASTER_EGG_COORDS.witheredHeathDrake.y}) scale(${pinScale})`}
+        className={`easter-egg-btn withered-heath-drake ${activeEggs.witheredHeathDrake ? "is-swooping" : ""}`}
+        {...triggerProps("Rouse a cold-drake over the frost wastes of the Withered Heath", () =>
+          onTriggerEgg("witheredHeathDrake"),
+        )}
+      >
+        <circle r="10.5" fill="transparent" />
+        <g className="cold-drake-wings">
+          <path d="M-7 1 Q-3.5 -5 0 -1 Q3.5 -5 7 1 Q3.5 -1.5 0 2 Q-3.5 -1.5 -7 1 Z" fill="#88adc2" stroke="#243a4a" strokeWidth="0.85" strokeLinejoin="round" />
+          <path d="M0 1.5 L0 -4.2 L1.4 -2.8" fill="none" stroke="#243a4a" strokeWidth="0.9" strokeLinecap="round" />
+        </g>
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.annuminasStar.x} ${EASTER_EGG_COORDS.annuminasStar.y}) scale(${pinScale})`}
+        className={`easter-egg-btn annuminas-star ${activeEggs.annuminasStar ? "is-shining" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Behold the Elendilmir starlight over Annúminas and Lake Evendim", () =>
+          onTriggerEgg("annuminasStar"),
+        )}
+      >
+        <circle r="9.5" fill="transparent" />
+        <path
+          d="M0 -5.2 L1.2 -1.2 L5.2 0 L1.2 1.2 L0 5.2 L-1.2 1.2 L-5.2 0 L-1.2 -1.2 Z"
+          fill={isMoon || activeEggs.annuminasStar ? "#eef7ff" : "#bad8f5"}
+          stroke="#2f4d6b"
+          strokeWidth="0.8"
+        />
+        {(activeEggs.annuminasStar || isMoon) && (
+          <circle r="8.2" fill="none" stroke="#d4ecff" strokeWidth="1" className={activeEggs.annuminasStar ? "elendilmir-flare" : undefined} pointerEvents="none" />
+        )}
+        {activeEggs.annuminasStar && (
+          <text y="-9" textAnchor="middle" className="egg-float-note">
+            Elendilmir
+          </text>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.tharbadBridge.x} ${EASTER_EGG_COORDS.tharbadBridge.y}) scale(${pinScale})`}
+        className={`easter-egg-btn tharbad-bridge ${activeEggs.tharbadBridge ? "is-surging" : ""}`}
+        {...triggerProps("Inspect the ruined Númenórean piers of Tharbad on the Greyflood", () =>
+          onTriggerEgg("tharbadBridge"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <path d="M-6 2 V-2.5 H-2.2 V2 M2.2 2 V-2.5 H6 V2" fill="#705d49" stroke="#2d2218" strokeWidth="0.85" />
+        <path d="M-3.5 3.4 Q0 1.2 3.5 3.4" fill="none" stroke="#78b4c9" strokeWidth="1.25" strokeLinecap="round" />
+        {activeEggs.tharbadBridge && (
+          <g pointerEvents="none" className="tharbad-rapids">
+            <path d="M-8 1 Q-2 -4 4 0 T9 -1" fill="none" stroke="#eef9ff" strokeWidth="1.7" strokeLinecap="round" />
+            <circle cx="-4" cy="-3.2" r="1.4" fill="#ffe182" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.tolMorwen.x} ${EASTER_EGG_COORDS.tolMorwen.y}) scale(${pinScale})`}
+        className={`easter-egg-btn tol-morwen ${activeEggs.tolMorwen ? "is-hallowing" : ""} ${isMoon ? "is-moon-bright" : ""}`}
+        {...triggerProps("Visit Tol Morwen, the First Age remnant isle of Túrin's stone", () =>
+          onTriggerEgg("tolMorwen"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <path
+          d="M-2.4 4 L-1.6 -5 L0 -6.4 L1.6 -5 L2.4 4 Z"
+          fill={isMoon || activeEggs.tolMorwen ? "#c8dce8" : "#707b82"}
+          stroke="#25313a"
+          strokeWidth="0.85"
+          strokeLinejoin="round"
+        />
+        <line x1="0" y1="-3.4" x2="0" y2="1.2" stroke={isMoon || activeEggs.tolMorwen ? "#eef8ff" : "#d8e6ed"} strokeWidth="0.9" strokeLinecap="round" />
+        {(activeEggs.tolMorwen || isMoon) && (
+          <circle r="9.5" fill="none" stroke="#c8ecff" strokeWidth="1.15" className={activeEggs.tolMorwen ? "numenor-wave" : undefined} pointerEvents="none" />
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.entwivesGardens.x} ${EASTER_EGG_COORDS.entwivesGardens.y}) scale(${pinScale})`}
+        className={`easter-egg-btn entwives-gardens ${activeEggs.entwivesGardens ? "is-blooming" : ""}`}
+        {...triggerProps("Search the Brown Lands for the lost gardens of the Entwives", () =>
+          onTriggerEgg("entwivesGardens"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <path d="M-5.5 3 H5.5 M-4 0.5 H4" fill="none" stroke="#705d3f" strokeWidth="1" strokeLinecap="round" />
+        <circle cx="0" cy="-2" r="2.2" fill={activeEggs.entwivesGardens ? "#f5be6b" : "#8f9e59"} stroke="#42351b" strokeWidth="0.8" />
+        {activeEggs.entwivesGardens && (
+          <g pointerEvents="none">
+            <ellipse cx="-2" cy="-4" rx="2.3" ry="1.2" fill="#ffd98a" className="entwife-petal petal-1" />
+            <ellipse cx="3" cy="-6" rx="2.1" ry="1.1" fill="#a2df6b" className="entwife-petal petal-2" />
+            <ellipse cx="-5" cy="-7" rx="2.2" ry="1.2" fill="#f7a874" className="entwife-petal petal-3" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.shadowfaxRohan.x} ${EASTER_EGG_COORDS.shadowfaxRohan.y}) scale(${pinScale})`}
+        className={`easter-egg-btn shadowfax-rohan ${activeEggs.shadowfaxRohan ? "is-galloping" : ""}`}
+        {...triggerProps("Watch Shadowfax streak across the plains of Rohan", () =>
+          onTriggerEgg("shadowfaxRohan"),
+        )}
+      >
+        <circle r="10.5" fill="transparent" />
+        <g className="shadowfax-steed">
+          <path
+            d="M-6 2 L-2.5 0.5 L2.5 -0.8 L5 -4.2 L6.6 -3.2 L4.4 0 L5.8 3.2 M-2.5 0.5 L-4.5 3.6 M1.8 -0.4 L2.2 3.2"
+            fill="none"
+            stroke="#f5f9ff"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M-6 2 L-2.5 0.5 L2.5 -0.8 L5 -4.2 L6.6 -3.2"
+            fill="none"
+            stroke="#42382b"
+            strokeWidth="0.65"
+            strokeLinecap="round"
+          />
+        </g>
+        {activeEggs.shadowfaxRohan && (
+          <g pointerEvents="none">
+            <path d="M-12 1 H-3 M-10 -2.5 H-1" fill="none" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" className="shadowfax-wind" />
+            <text y="-9" textAnchor="middle" className="egg-float-note">
+              Mearas!
+            </text>
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.caradhrasStorm.x} ${EASTER_EGG_COORDS.caradhrasStorm.y}) scale(${pinScale})`}
+        className={`easter-egg-btn caradhras-storm ${activeEggs.caradhrasStorm ? "is-squalling" : ""}`}
+        {...triggerProps("Brave the blizzard of Caradhras above the Redhorn Pass", () =>
+          onTriggerEgg("caradhrasStorm"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <path d="M-5.5 3.5 L0 -4.8 L5.5 3.5 Z" fill="#cfdbe6" stroke="#364a5e" strokeWidth="0.9" strokeLinejoin="round" />
+        <path d="M-4 -2 Q0 -6 4 -2" fill="none" stroke="#ffffff" strokeWidth="1.25" strokeLinecap="round" />
+        {activeEggs.caradhrasStorm && (
+          <g pointerEvents="none" className="caradhras-squall">
+            <path d="M-11 -3 Q-3 -10 7 -4 M-8 3 Q2 -3 11 2" fill="none" stroke="#eef7ff" strokeWidth="1.4" strokeLinecap="round" />
+            <circle cx="-5" cy="-6" r="1.4" fill="#ffffff" />
+            <circle cx="5" cy="-5" r="1.3" fill="#ffffff" />
+          </g>
+        )}
+      </g>
+
+      <g
+        transform={`translate(${EASTER_EGG_COORDS.barrowDowns.x} ${EASTER_EGG_COORDS.barrowDowns.y}) scale(${pinScale})`}
+        className={`easter-egg-btn barrow-downs ${activeEggs.barrowDowns ? "is-unsheathing" : ""}`}
+        {...triggerProps("Part the fog of the Barrow-downs to glimpse a Westernesse blade", () =>
+          onTriggerEgg("barrowDowns"),
+        )}
+      >
+        <circle r="10" fill="transparent" />
+        <path d="M-4.5 3.8 C-4.2 0, -2.6 -3.6, 0 -4.2 C2.6 -3.6, 4.2 0, 4.5 3.8 Z" fill="#6f6e64" stroke="#2c2a24" strokeWidth="0.85" />
+        {activeEggs.barrowDowns && (
+          <g pointerEvents="none" className="barrow-blade-flash">
+            <path d="M0 -9.5 L0 0.5 M-2.2 -1.2 H2.2" fill="none" stroke="#e3f2ff" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="0" cy="-9.5" r="2.2" fill="#fff2ba" />
+          </g>
         )}
       </g>
 

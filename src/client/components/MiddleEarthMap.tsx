@@ -98,6 +98,7 @@ const EGG_PULSE_SPECS: ReadonlyArray<{
   strokeWidth: number;
   color: string;
   moonColor?: string;
+  ringColor?: string;
 }> = [
   { key: "woses", coord: EASTER_EGG_COORDS.wosesDrums, r: 16, strokeWidth: 1.8, color: "#ff9b54" },
   { key: "mirrormere", coord: EASTER_EGG_COORDS.mirrormereStars, r: 14, strokeWidth: 1.5, color: "#cde8ff" },
@@ -108,6 +109,21 @@ const EGG_PULSE_SPECS: ReadonlyArray<{
   { key: "fangornEnts", coord: EASTER_EGG_COORDS.fangornEnts, r: 16, strokeWidth: 1.6, color: "#8cd668" },
   { key: "rauros", coord: EASTER_EGG_COORDS.raurosBoat, r: 15, strokeWidth: 1.5, color: "#9ee2ff" },
   { key: "watcher", coord: EASTER_EGG_COORDS.moriaWatcher, r: 16, strokeWidth: 1.5, color: "#6ec4a4" },
+  { key: "blueWizards", coord: EASTER_EGG_COORDS.blueWizards, r: 16, strokeWidth: 1.5, color: "#7cc8ff" },
+  { key: "dorwinionBarge", coord: EASTER_EGG_COORDS.dorwinionBarge, r: 14, strokeWidth: 1.4, color: "#f2ca68" },
+  { key: "haradOliphaunts", coord: EASTER_EGG_COORDS.haradOliphaunts, r: 16, strokeWidth: 1.6, color: "#ff8c52" },
+  { key: "corsairsUmbar", coord: EASTER_EGG_COORDS.corsairsUmbar, r: 15, strokeWidth: 1.5, color: "#e05a47" },
+  { key: "dolAmrothSwan", coord: EASTER_EGG_COORDS.dolAmrothSwan, r: 15, strokeWidth: 1.5, color: "#b8e3ff" },
+  { key: "nurnenFields", coord: EASTER_EGG_COORDS.nurnenFields, r: 16, strokeWidth: 1.5, color: "#9de066" },
+  { key: "carnDumCrown", coord: EASTER_EGG_COORDS.carnDumCrown, r: 16, strokeWidth: 1.6, color: "#9cd6ff", ringColor: "#ff6640" },
+  { key: "witheredHeathDrake", coord: EASTER_EGG_COORDS.witheredHeathDrake, r: 15, strokeWidth: 1.5, color: "#a8d8f5" },
+  { key: "annuminasStar", coord: EASTER_EGG_COORDS.annuminasStar, r: 15, strokeWidth: 1.5, color: "#dceeff" },
+  { key: "tharbadBridge", coord: EASTER_EGG_COORDS.tharbadBridge, r: 14, strokeWidth: 1.4, color: "#8ad0e8" },
+  { key: "tolMorwen", coord: EASTER_EGG_COORDS.tolMorwen, r: 16, strokeWidth: 1.5, color: "#c4e8ff" },
+  { key: "entwivesGardens", coord: EASTER_EGG_COORDS.entwivesGardens, r: 16, strokeWidth: 1.5, color: "#ffd278" },
+  { key: "shadowfaxRohan", coord: EASTER_EGG_COORDS.shadowfaxRohan, r: 15, strokeWidth: 1.5, color: "#eef6ff" },
+  { key: "caradhrasStorm", coord: EASTER_EGG_COORDS.caradhrasStorm, r: 15, strokeWidth: 1.5, color: "#d6ecff" },
+  { key: "barrowDowns", coord: EASTER_EGG_COORDS.barrowDowns, r: 15, strokeWidth: 1.5, color: "#d9eeff" },
 ];
 
 interface PartyTokenPlacement {
@@ -1142,7 +1158,12 @@ export function MiddleEarthMap({
           x: spec.coord.x,
           y: spec.coord.y,
           r: spec.r,
-          color: isMoon && spec.moonColor ? spec.moonColor : spec.color,
+          color:
+            isRing && spec.ringColor
+              ? spec.ringColor
+              : isMoon && spec.moonColor
+                ? spec.moonColor
+                : spec.color,
           strokeWidth: spec.strokeWidth,
           scale: pinScale,
         });
@@ -1677,6 +1698,7 @@ export function MiddleEarthMap({
             pinScale={pinScale}
             isMoon={isMoon}
             isPhial={isPhial}
+            isRing={isRing}
             mountDoomCoords={MOUNT_DOOM_COORDS}
             activeEggs={activeEggs}
             solvedRiddles={solvedSet}
@@ -2193,7 +2215,14 @@ export function MiddleEarthMap({
                   }
             }
           />
-          <g transform="translate(275 918)" pointerEvents="none">
+          <g
+            transform="translate(275 918)"
+            className={`title-cartouche-trigger ${activeEggs.titleCartouche ? "is-sealed" : ""}`}
+            pointerEvents={isMeasuring ? "none" : undefined}
+            {...svgTriggerProps("Inspect the Red Book colophon of Middle-earth", () =>
+              onTriggerEgg("titleCartouche"),
+            )}
+          >
             <rect
               x="0"
               y="0"
@@ -2223,6 +2252,12 @@ export function MiddleEarthMap({
             <text x="128" y="61" textAnchor="middle" className="cartouche-meta">
               Westmarch Atlas &amp; Chronicles
             </text>
+            {activeEggs.titleCartouche && (
+              <g transform="translate(232 18)" pointerEvents="none" className="cartouche-wax-seal">
+                <circle r="7.5" fill="#9e2a22" stroke="#f5cf6e" strokeWidth="1.1" />
+                <path d="M0 -3.4 L1 -1 L3.4 0 L1 1 L0 3.4 L-1 1 L-3.4 0 L-1 -1 Z" fill="#ffe699" />
+              </g>
+            )}
           </g>
 
           {/* 100 miles ≈ 68 map units */}
