@@ -483,7 +483,7 @@ export type BattlePowerId = "heal-ring" | "arrow-volley";
 type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
 export type BattleSpeed = 0.5 | 1 | 2;
 export type BattleObjectiveMode = "defend" | "assault" | "survive";
-export type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
+type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
 
 export type BattleUnitVisualKind =
   | "gondor-infantry"
@@ -586,7 +586,7 @@ export type BattleHeroSkillId =
   | "angmar-swoop"
   | "lidless-terror";
 
-export type BattleHeroSkillEffectKind =
+type BattleHeroSkillEffectKind =
   | "radial-slam"
   | "line-pierce"
   | "arc-cleave"
@@ -596,9 +596,7 @@ export type BattleHeroSkillEffectKind =
   | "shatter-bridge";
 
 export interface BattleHeroSkillSpec {
-  id: BattleHeroSkillId;
   label: string;
-  hotkey: "Q";
   effectKind: BattleHeroSkillEffectKind;
   effectSummary: string;
   description: string;
@@ -678,7 +676,6 @@ export interface BattleCompany {
   slowTimerSec: number;
   ambushReady: boolean;
   soldierOffsets: Point[];
-  disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 export type BattleProjectileStyle =
@@ -747,11 +744,9 @@ interface BattleVisualFx {
   originY?: number;
 }
 
-export interface BattleFallenAnim {
+interface BattleFallenAnim {
   x: number;
   y: number;
-  visual: BattleUnitVisualKind;
-  side: BattleSide;
   faction: BattleFactionTag;
   facing: number;
   ageSec: number;
@@ -760,7 +755,7 @@ export interface BattleFallenAnim {
 
 export type BattleDecalKind = "scorch" | "crater" | "arrows" | "fallen-banner" | "flood-wash";
 
-export interface BattleGroundDecal {
+interface BattleGroundDecal {
   kind: BattleDecalKind;
   x: number;
   y: number;
@@ -768,6 +763,7 @@ export interface BattleGroundDecal {
   angle: number;
   createdAtSec: number;
   color?: string;
+  faction?: BattleFactionTag;
   seed: number;
 }
 
@@ -829,7 +825,7 @@ export interface BattleAbilityState {
   cooldownRemainingSec: number;
 }
 
-export interface BattleAbilityOverride {
+interface BattleAbilityOverride {
   label: string;
   description: string;
   banner: string;
@@ -854,7 +850,7 @@ export interface BattlePowerState {
   summonSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
-export interface BattlePowerOverride {
+interface BattlePowerOverride {
   label: string;
   description: string;
   banner: string;
@@ -876,19 +872,12 @@ export interface BattleCompanySpawn {
   unitProfileId: string;
   isHero?: boolean;
   isBoss?: boolean;
-  heroSkillId?: BattleHeroSkillId;
-  traits?: readonly BattleUnitTrait[];
-  attackScale?: number;
-  speedScale?: number;
-  rangeScale?: number;
-  cooldownScale?: number;
   x: number;
   y: number;
   facing: number;
   hpScale?: number;
   soldiers?: number;
   initialTarget?: Point;
-  disembarkSpawn?: Omit<BattleCompanySpawn, "x" | "y" | "facing">;
 }
 
 interface BattleObjective {
@@ -916,7 +905,7 @@ interface BattleTerrainLabel {
   tone?: "water";
 }
 
-export type BattleTerrainZoneKind =
+type BattleTerrainZoneKind =
   | "high-ground"
   | "cover"
   | "mire"
@@ -933,9 +922,7 @@ export interface BattleTerrainZone {
   rx: number;
   ry: number;
   linkedStructureId?: string;
-  active?: boolean;
   affectsSide?: BattleSide | "both";
-  expiresAtSec?: number;
   breachUnlockIds?: string[];
 }
 
@@ -962,10 +949,10 @@ interface BattleTerrainSpec {
   zones?: BattleTerrainZone[];
 }
 
-export interface BattleStructureSpec {
+interface BattleStructureSpec {
   id: string;
   label: string;
-  kind: "dam" | "brazier" | "bridge-keystone";
+  kind: "dam" | "brazier";
   side: BattleSide;
   x: number;
   y: number;
@@ -979,7 +966,7 @@ export interface BattleStructureState extends BattleStructureSpec {
   hitFlashTimer: number;
 }
 
-export interface BattleControlPointSpec {
+interface BattleControlPointSpec {
   id: string;
   label: string;
   x: number;
@@ -988,12 +975,12 @@ export interface BattleControlPointSpec {
   initialOwner: BattleSide | "neutral";
 }
 
-export interface BattleControlPointState extends BattleControlPointSpec {
+interface BattleControlPointState extends BattleControlPointSpec {
   owner: BattleSide | "neutral";
   progress: number;
 }
 
-export type BattleAiDoctrine =
+type BattleAiDoctrine =
   | "siege-escort"
   | "flank-ambush"
   | "chokepoint-press"
@@ -1014,8 +1001,7 @@ export type BattleSetPieceKind =
   | "pelennor-grond"
   | "morannon-gaze";
 
-export interface BattleEnemyAbilitySpec {
-  id: string;
+interface BattleEnemyAbilitySpec {
   label: string;
   banner: string;
   effectKind: BattlePowerEffectKind | "dread-howl" | "sauron-gaze";
@@ -1026,8 +1012,7 @@ export interface BattleEnemyAbilitySpec {
   soundCue?: BattleSoundCue;
 }
 
-export interface BattleTelegraph {
-  id: string;
+interface BattleTelegraph {
   label: string;
   side: BattleSide;
   effectKind: BattlePowerEffectKind | "dread-howl" | "sauron-gaze";
@@ -1039,7 +1024,7 @@ export interface BattleTelegraph {
   durationSec: number;
 }
 
-export interface BattleCallout {
+interface BattleCallout {
   text: string;
   x: number;
   y: number;
@@ -1057,7 +1042,7 @@ export type BattleLightingMode =
   | "storm-dawn"
   | "volcanic";
 
-export interface BattleEscortSpec {
+interface BattleEscortSpec {
   companyId: string;
   label: string;
   waypoints: Point[];
@@ -1119,8 +1104,7 @@ interface BattleStatsSummary {
   powersUsed: number;
 }
 
-export interface BattleActiveHazard {
-  id: string;
+interface BattleActiveHazard {
   kind: "fire" | "miasma";
   affectsSide: BattleSide;
   x: number;
@@ -1359,7 +1343,7 @@ export type StorybookVolumeId =
   | "voyage-of-earendil"
   | "akallabeth-numenor";
 
-export type StorybookPalette =
+type StorybookPalette =
   | "valinor-gold"
   | "doriath-emerald"
   | "hurin-crimson"
@@ -1373,7 +1357,7 @@ export interface StorybookEchoLink {
   openNumenorTab?: NumenorTabId;
 }
 
-export interface StorybookSpread {
+interface StorybookSpread {
   id: string;
   roman: string;
   eyebrow: string;

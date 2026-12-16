@@ -723,10 +723,6 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
 ];
 
-export const STORYBOOK_VOLUME_IDS: ReadonlyArray<StorybookVolumeId> = STORYBOOK_VOLUMES.map(
-  (volume) => volume.id,
-);
-
 export const STORYBOOK_VOLUME_BY_ID = new Map<StorybookVolumeId, StorybookVolume>(
   STORYBOOK_VOLUMES.map((volume) => [volume.id, volume]),
 );

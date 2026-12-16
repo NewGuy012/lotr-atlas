@@ -15,7 +15,6 @@ import type {
 
 export const EREGION_FORGE_COORDS: Point = { x: 710, y: 466 };
 export const AMON_HEN_COORDS: Point = { x: 955, y: 622 };
-export const OLD_FOREST_GLADE_COORDS: Point = { x: 484, y: 368 };
 
 export const REALM_WARD_FIELDS: RealmWardField[] = [
   { id: "ward-vilya", side: "elven", coords: { x: 725, y: 332 }, radius: 72 },

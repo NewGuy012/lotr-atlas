@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { BATTLE_SCENARIO_BY_ID } from "../data/battleScenarios.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
-import { getEntityIllustration } from "../data/illustrations.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import {
   BATTLE_BY_ID,
   BATTLES,
@@ -253,7 +253,7 @@ export function DetailDrawer({
         title: loc.name,
         subtitle: loc.sindarinName ? `${loc.sindarinName} · ${loc.region}` : loc.region,
         faction: loc.faction,
-        illustration: getEntityIllustration("location", loc.id),
+        illustration: getChronicleIllustration("location", loc.id),
         meta: [
           { label: "Ruler / Steward", value: loc.ruler },
           { label: "Founded", value: loc.founded },
@@ -321,7 +321,7 @@ export function DetailDrawer({
         title: char.name,
         subtitle: char.title,
         faction: char.faction,
-        illustration: getEntityIllustration("character", char.id),
+        illustration: getChronicleIllustration("character", char.id),
         meta: [
           { label: "Homeland", value: rel.home?.name ?? "Middle-earth" },
           { label: "Era Active", value: char.eraActive },
@@ -417,7 +417,7 @@ export function DetailDrawer({
         title: battle.name,
         subtitle: battle.theater,
         isBattle: true,
-        illustration: getEntityIllustration("battle", battle.id),
+        illustration: getChronicleIllustration("battle", battle.id),
         meta: [
           { label: "Free Peoples", value: battle.belligerents.freePeoples },
           { label: "Shadow Forces", value: battle.belligerents.shadow },

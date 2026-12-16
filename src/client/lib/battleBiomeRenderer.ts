@@ -14,11 +14,9 @@ export interface BiomePalette {
   waterFill: string;
   waterStroke: string;
   wallFill: string;
-  wallStroke: string;
   ink: string;
   foliage: string;
   rock: string;
-  stroke: string;
 }
 
 const BIOME_PALETTES: Record<string, BiomePalette> = {
@@ -29,9 +27,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#2f6b74",
     waterStroke: "#1c454d",
     wallFill: "#9e967d",
-    wallStroke: "#4d4638",
     ink: "#1c2a1a",
-    stroke: "#263822",
     foliage: "#2d5930",
     rock: "#6c7264",
   },
@@ -42,9 +38,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#2e4852",
     waterStroke: "#1a2930",
     wallFill: "#463430",
-    wallStroke: "#1f1412",
     ink: "#f2dec0",
-    stroke: "#241713",
     foliage: "#3c362c",
     rock: "#4e3c36",
   },
@@ -55,9 +49,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#3d6b80",
     waterStroke: "#234354",
     wallFill: "#7f868c",
-    wallStroke: "#383e45",
     ink: "#1c242e",
-    stroke: "#2b333d",
     foliage: "#2e4638",
     rock: "#616b74",
   },
@@ -68,9 +60,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#46768c",
     waterStroke: "#244757",
     wallFill: "#89949c",
-    wallStroke: "#3d464f",
     ink: "#18222c",
-    stroke: "#2d3740",
     foliage: "#274736",
     rock: "#6f7a82",
   },
@@ -81,9 +71,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#33546b",
     waterStroke: "#1b2e3d",
     wallFill: "#8d9299",
-    wallStroke: "#3e424a",
     ink: "#edf1f8",
-    stroke: "#272d38",
     foliage: "#293b2d",
     rock: "#68707c",
   },
@@ -94,9 +82,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#42241e",
     waterStroke: "#26120e",
     wallFill: "#5c5864",
-    wallStroke: "#28242e",
     ink: "#f2e4cc",
-    stroke: "#221d26",
     foliage: "#3a3842",
     rock: "#4c4654",
   },
@@ -107,9 +93,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#3d7a88",
     waterStroke: "#1f4b56",
     wallFill: "#9e9682",
-    wallStroke: "#4d4638",
     ink: "#261c0e",
-    stroke: "#362814",
     foliage: "#995c24",
     rock: "#736c5e",
   },
@@ -120,9 +104,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#355f73",
     waterStroke: "#1c3847",
     wallFill: "#b5b2a6",
-    wallStroke: "#48453e",
     ink: "#f3ead8",
-    stroke: "#262c34",
     foliage: "#264028",
     rock: "#646c75",
   },
@@ -133,9 +115,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#3b748a",
     waterStroke: "#1d4554",
     wallFill: "#555052",
-    wallStroke: "#231f21",
     ink: "#f2e6cf",
-    stroke: "#2a221c",
     foliage: "#30582c",
     rock: "#56504d",
   },
@@ -146,9 +126,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#305d72",
     waterStroke: "#183645",
     wallFill: "#b7b2a4",
-    wallStroke: "#4a463d",
     ink: "#eef2f6",
-    stroke: "#2a313a",
     foliage: "#304a32",
     rock: "#6e7680",
   },
@@ -159,9 +137,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#367385",
     waterStroke: "#1b4452",
     wallFill: "#dcd7ca",
-    wallStroke: "#635d50",
     ink: "#261b0e",
-    stroke: "#3b2c18",
     foliage: "#3b5e2e",
     rock: "#7a705f",
   },
@@ -172,9 +148,7 @@ const BIOME_PALETTES: Record<string, BiomePalette> = {
     waterFill: "#332a28",
     waterStroke: "#1c1412",
     wallFill: "#39302e",
-    wallStroke: "#1a1210",
     ink: "#f4dfca",
-    stroke: "#221917",
     foliage: "#3b2e26",
     rock: "#453835",
   },
@@ -187,7 +161,7 @@ export function getBiomePalette(scenario: BattleScenario): BiomePalette {
   return BIOME_PALETTES["battle-pelennor"]!;
 }
 
-function drawSafeLine(
+export function drawLine(
   ctx: CanvasRenderingContext2D,
   x1: number,
   y1: number,
@@ -198,6 +172,17 @@ function drawSafeLine(
   ctx.moveTo(x1, y1);
   ctx.lineTo(x2, y2);
   ctx.stroke();
+}
+
+export function fillStrokeRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
 }
 
 function drawRadialOrFill(
@@ -271,10 +256,10 @@ export function drawBiomeBackdropAndBrushwork(
       : "rgba(38, 28, 18, 0.08)";
   ctx.lineWidth = 0.85;
   for (let gx = 160; gx < BATTLE_WORLD_WIDTH; gx += 160) {
-    drawSafeLine(ctx, gx, 12, gx, BATTLE_WORLD_HEIGHT - 12);
+    drawLine(ctx, gx, 12, gx, BATTLE_WORLD_HEIGHT - 12);
   }
   for (let gy = 140; gy < BATTLE_WORLD_HEIGHT; gy += 140) {
-    drawSafeLine(ctx, 12, gy, BATTLE_WORLD_WIDTH - 12, gy);
+    drawLine(ctx, 12, gy, BATTLE_WORLD_WIDTH - 12, gy);
   }
 
   // Bespoke biome surface painting
@@ -284,14 +269,14 @@ export function drawBiomeBackdropAndBrushwork(
     ctx.strokeStyle = "rgba(182, 168, 198, 0.14)";
     ctx.lineWidth = 1;
     for (let x = 36; x <= 430; x += 48) {
-      drawSafeLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
+      drawLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
     }
     for (let x = 660; x <= 920; x += 48) {
-      drawSafeLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
+      drawLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
     }
     for (let y = 50; y <= BATTLE_WORLD_HEIGHT - 50; y += 52) {
-      drawSafeLine(ctx, 36, y, 430, y);
-      drawSafeLine(ctx, 660, y, 920, y);
+      drawLine(ctx, 36, y, 430, y);
+      drawLine(ctx, 660, y, 920, y);
     }
 
     // Glowing molten Chasm of Khazad-dûm (North & South of the narrow bridge)
@@ -310,8 +295,8 @@ export function drawBiomeBackdropAndBrushwork(
     // Jagged cavern chasm rim stones
     ctx.strokeStyle = "#4d3632";
     ctx.lineWidth = 2.4;
-    drawSafeLine(ctx, chasmX, 0, chasmX, BATTLE_WORLD_HEIGHT);
-    drawSafeLine(ctx, chasmX + chasmW, 0, chasmX + chasmW, BATTLE_WORLD_HEIGHT);
+    drawLine(ctx, chasmX, 0, chasmX, BATTLE_WORLD_HEIGHT);
+    drawLine(ctx, chasmX + chasmW, 0, chasmX + chasmW, BATTLE_WORLD_HEIGHT);
   } else if (id === "battle-pelennor" || id === "battle-helms-deep" || id === "fall-osgiliath") {
     // Flagstone / paved approaches + grass or ruined ashlar slabs
     const westX = id === "battle-helms-deep" ? 286 : id === "fall-osgiliath" ? 440 : 148;
@@ -323,10 +308,10 @@ export function drawBiomeBackdropAndBrushwork(
     ctx.strokeStyle = "rgba(42, 38, 34, 0.14)";
     ctx.lineWidth = 0.9;
     for (let x = 28; x < westX; x += 36) {
-      drawSafeLine(ctx, x, 16, x, BATTLE_WORLD_HEIGHT - 16);
+      drawLine(ctx, x, 16, x, BATTLE_WORLD_HEIGHT - 16);
     }
     for (let y = 32; y < BATTLE_WORLD_HEIGHT - 16; y += 36) {
-      drawSafeLine(ctx, 16, y, westX - 8, y);
+      drawLine(ctx, 16, y, westX - 8, y);
     }
 
     if (id === "fall-osgiliath") {
@@ -429,8 +414,7 @@ export function drawBiomeRampartZone(
   ctx.strokeStyle = "#3a322a";
   ctx.lineWidth = 1;
   for (let my = -zone.ry * 0.72; my <= zone.ry * 0.72; my += 22) {
-    ctx.fillRect(zone.rx * 0.72, my - 4, 6, 8);
-    ctx.strokeRect(zone.rx * 0.72, my - 4, 6, 8);
+    fillStrokeRect(ctx, zone.rx * 0.72, my - 4, 6, 8);
   }
 }
 
@@ -448,17 +432,14 @@ export function drawBridgeBarrier25D(
     ctx.fillStyle = isDarkShadow ? "#3d3436" : "#786d5f";
     ctx.strokeStyle = "#241d18";
     ctx.lineWidth = 1.3;
-    ctx.fillRect(b.x, b.y + 4, 10, b.h - 8);
-    ctx.strokeRect(b.x, b.y + 4, 10, b.h - 8);
-    ctx.fillRect(b.x + b.w - 10, b.y + 4, 10, b.h - 8);
-    ctx.strokeRect(b.x + b.w - 10, b.y + 4, 10, b.h - 8);
+    fillStrokeRect(ctx, b.x, b.y + 4, 10, b.h - 8);
+    fillStrokeRect(ctx, b.x + b.w - 10, b.y + 4, 10, b.h - 8);
 
     for (let i = 0; i < 4; i++) {
       const rx = b.x + 14 + ((i * 23) % Math.max(12, b.w - 28));
       const ry = b.y + 8 + ((i * 17) % Math.max(12, b.h - 18));
       ctx.fillStyle = i % 2 === 0 ? "#5a5046" : "#827768";
-      ctx.fillRect(rx, ry, 7, 5);
-      ctx.strokeRect(rx, ry, 7, 5);
+      fillStrokeRect(ctx, rx, ry, 7, 5);
     }
 
     ctx.font = '700 8px "Cinzel", Georgia, serif';
@@ -475,8 +456,7 @@ export function drawBridgeBarrier25D(
   ctx.fillStyle = isDarkShadow ? "#4e4954" : "#9c9484";
   ctx.strokeStyle = "#29231d";
   ctx.lineWidth = 1.4;
-  ctx.fillRect(b.x, b.y + 2, b.w, b.h - 4);
-  ctx.strokeRect(b.x, b.y + 2, b.w, b.h - 4);
+  fillStrokeRect(ctx, b.x, b.y + 2, b.w, b.h - 4);
 
   ctx.fillStyle = isDarkShadow ? "#6b6572" : "#cbc2ae";
   ctx.fillRect(b.x + 2, b.y + 6, b.w - 4, Math.max(8, b.h - 12));
@@ -500,13 +480,10 @@ export function drawBlackGateLandmark(
   ctx.fillStyle = "#221a1a";
   ctx.strokeStyle = "#963022";
   ctx.lineWidth = 1.4;
-  ctx.fillRect(-17, -20, 10, 34);
-  ctx.strokeRect(-17, -20, 10, 34);
-  ctx.fillRect(7, -20, 10, 34);
-  ctx.strokeRect(7, -20, 10, 34);
+  fillStrokeRect(ctx, -17, -20, 10, 34);
+  fillStrokeRect(ctx, 7, -20, 10, 34);
   ctx.fillStyle = "#362422";
-  ctx.fillRect(-7, -11, 14, 23);
-  ctx.strokeRect(-7, -11, 14, 23);
+  fillStrokeRect(ctx, -7, -11, 14, 23);
   if (ambientEnabled) {
     const pulse = 1 + Math.sin(state.elapsedSec * 4.5) * 0.14;
     ctx.fillStyle = "rgba(255, 88, 28, 0.28)";
@@ -541,13 +518,10 @@ export function drawScenarioLandmarkObjective(
     ctx.fillStyle = "#6e4e31";
     ctx.strokeStyle = "#2a1b0d";
     ctx.lineWidth = 1.3;
-    ctx.fillRect(-15, -14, 30, 26);
-    ctx.strokeRect(-15, -14, 30, 26);
+    fillStrokeRect(ctx, -15, -14, 30, 26);
     ctx.fillStyle = ratio > 0 ? "#b8aa8e" : "#403126";
-    ctx.fillRect(-13, -18, 10, 32);
-    ctx.strokeRect(-13, -18, 10, 32);
-    ctx.fillRect(3, -18, 10, 32);
-    ctx.strokeRect(3, -18, 10, 32);
+    fillStrokeRect(ctx, -13, -18, 10, 32);
+    fillStrokeRect(ctx, 3, -18, 10, 32);
     return true;
   }
 

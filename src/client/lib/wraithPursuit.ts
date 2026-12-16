@@ -1,6 +1,5 @@
-import { MAP_HEIGHT, MAP_WIDTH, NAZGUL_POINTS } from "../data/geography.ts";
+import { EASTER_EGG_COORDS, MAP_HEIGHT, MAP_WIDTH, NAZGUL_POINTS } from "../data/geography.ts";
 import { LOCATION_BY_ID } from "../data/lore.ts";
-import { OLD_FOREST_GLADE_COORDS } from "../data/mapWonders.ts";
 import type { Point } from "../data/types.ts";
 import { clamp, headingFromVec } from "./camera.ts";
 
@@ -34,7 +33,7 @@ interface RingSanctuary {
 }
 
 export const RING_SANCTUARIES: readonly RingSanctuary[] = [
-  { id: "old-forest", name: "Tom Bombadil's Glade", coords: OLD_FOREST_GLADE_COORDS, radius: 34 },
+  { id: "old-forest", name: "Tom Bombadil's Glade", coords: EASTER_EGG_COORDS.bombadilWillow, radius: 34 },
   { id: "rivendell", name: "Imladris (Vilya)", coords: LOCATION_BY_ID.get("rivendell")!.coords, radius: 42 },
   { id: "lothlorien", name: "Lothlórien (Nenya)", coords: LOCATION_BY_ID.get("lothlorien")!.coords, radius: 44 },
 ];

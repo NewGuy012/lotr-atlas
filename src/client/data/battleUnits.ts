@@ -86,11 +86,9 @@ export const BATTLE_TRAIT_META: Record<BattleUnitTrait, { label: string; hint: s
   warship: { label: "Swan-Ship", hint: "Númenórean vessel supporting the shoreline with fire" },
 };
 
-export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
+const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
   "tide-breaker": {
-    id: "tide-breaker",
     label: "Tide-Breaker",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Cone Sweep: 68 Dmg + Push Back",
     description: "Ciryatur sweeps his swan-hilted blade, cleaving and shoving foes backward.",
@@ -101,9 +99,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-hero",
   },
   "aiglos-sweep": {
-    id: "aiglos-sweep",
     label: "Aiglos Sweep",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Noldor Spear: 74 Piercing Dmg + Shatters Dread",
     description: "Gil-galad sweeps Aiglos in silver fire, piercing armor and breaking Sauron's Dread Shield.",
@@ -116,9 +112,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     shattersSauronShield: true,
   },
   "narsil-cleave": {
-    id: "narsil-cleave",
     label: "Narsil Cleave",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Flame of the West: 76 Dmg + Shatters Dread",
     description: "Elendil hews with Narsil in white starlight, cleaving foes and shattering Sauron's Dread Shield.",
@@ -131,9 +125,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     shattersSauronShield: true,
   },
   "sun-lance": {
-    id: "sun-lance",
     label: "Sun-Lance Charge",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Cavalry Surge: 68 Impact Dmg + Knockback",
     description: "Anárion's knights thunder forward, smashing through bowmen and flanks.",
@@ -144,9 +136,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-horn",
   },
   "mattock-slam": {
-    id: "mattock-slam",
     label: "Red-Iron Slam",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Shock Slam: 76 Dmg + Heavy Stun",
     description: "Dáin Ironfoot crashes his red-iron mattock into the stone steps, staggering nearby Orcs.",
@@ -158,9 +148,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "oakenshield-bulwark": {
-    id: "oakenshield-bulwark",
     label: "Oakenshield Stand",
-    hotkey: "Q",
     effectKind: "taunt-bulwark",
     effectSummary: "Taunt + Shield + +20% Rally Heal",
     description: "Thorin locks his oak-bough shield, drawing enemy blades and steadying nearby Dwarves.",
@@ -171,9 +159,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-shield",
   },
   "orcrist-charge": {
-    id: "orcrist-charge",
     label: "Orcrist Sally",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Foe-Hammer: 72 Charge Dmg vs Goblins",
     description: "Thorin charges forward with Orcrist gleaming blue, scattering Goblin & Warg packs.",
@@ -185,9 +171,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "bear-maul": {
-    id: "bear-maul",
     label: "Great Bear Maul",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Savage Roar: 92 Cleave + Knockback",
     description: "Beorn rears in giant bear form, hurling Goblin bodyguards aside in fury.",
@@ -199,9 +183,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "firebrand-sweep": {
-    id: "firebrand-sweep",
     label: "Firebrand Sweep",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Flame Arc: 66 Fire-Bane Dmg + Rekindles Fire",
     description: "Aragorn whirls blazing brands, searing Ringwraiths and rekindling the Watch-Fire Brazier.",
@@ -214,9 +196,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     rekindlesBrazier: true,
   },
   "staff-anor": {
-    id: "staff-anor",
     label: "Staff of Anor",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "White Fire: 68 Fire-Bane Dmg + Knockback",
     description: "Gandalf smites the stone with his staff, hurling Goblins back from the narrow span.",
@@ -228,9 +208,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     fireBane: true,
   },
   "shatter-bridge": {
-    id: "shatter-bridge",
     label: "Shatter Bridge!",
-    hotkey: "Q",
     effectKind: "shatter-bridge",
     effectSummary: "READY! Collapse Arch & Cast Balrog Into Abyss",
     description: "The Hobbits are safe! Strike the keystone to shatter the Bridge beneath Durin's Bane!",
@@ -243,9 +221,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "piercing-line": {
-    id: "piercing-line",
     label: "Piercing Line",
-    hotkey: "Q",
     effectKind: "line-pierce",
     effectSummary: "Elven Shot: 74 Piercing Dmg in Line",
     description: "Legolas looses a rapid golden-fletched line shot skewering heavy foes in its path.",
@@ -257,9 +233,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "anduril-cleave": {
-    id: "anduril-cleave",
     label: "Blade & Axe Cleave",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Fellowship Strike: 70 Cleave Dmg",
     description: "Aragorn and Gimli strike together in a wide steel-and-axe arc.",
@@ -270,9 +244,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-hero",
   },
   "horn-taunt": {
-    id: "horn-taunt",
     label: "Horn Taunt",
-    hotkey: "Q",
     effectKind: "taunt-bulwark",
     effectSummary: "Draws Uruks Onto Boromir + Shield",
     description: "Boromir sounds the Horn of Gondor, forcing nearby Uruks away from the Hobbits onto himself.",
@@ -283,9 +255,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-horn",
   },
   "hornburg-sally": {
-    id: "hornburg-sally",
     label: "Hornburg Sally",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Wall Sortie: 72 Dmg + Breaks Ladders",
     description: "Aragorn vaults from the parapet, smashing nearby ladders and berserkers.",
@@ -296,9 +266,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-hero",
   },
   "dawn-flash": {
-    id: "dawn-flash",
     label: "White Dawn Flash",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Blinding Light: 64 Dmg + Blinds Uruks",
     description: "Gandalf the White unleashes blinding sunlight, dazzling and scattering Isengard ranks.",
@@ -310,9 +278,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     fireBane: true,
   },
   "root-quake": {
-    id: "root-quake",
     label: "Root-Quake",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Ent Smash: 86 Siege Dmg + Scatter",
     description: "Treebeard stomps the flagstones of Nan Curunír, shattering structures and flinging Orcs.",
@@ -324,9 +290,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "ithilien-snipe": {
-    id: "ithilien-snipe",
     label: "Ithilien Snipe",
-    hotkey: "Q",
     effectKind: "line-pierce",
     effectSummary: "Piercing Bolt: 86 Dmg (2× vs Rafts)",
     description: "Faramir fires a precision armor-piercing arrow volley that sinks Morgul river rafts.",
@@ -338,9 +302,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "rohirrim-charge": {
-    id: "rohirrim-charge",
     label: "Ride for Ruin!",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Éored Surge: 82 Impact Dmg + Rally",
     description: "Théoden or Éomer leads a thundering lance surge that shatters evil infantry.",
@@ -351,9 +313,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-horn",
   },
   "kings-standard": {
-    id: "kings-standard",
     label: "King's Standard",
-    hotkey: "Q",
     effectKind: "rally-aura",
     effectSummary: "Heal +25% + Clear Dread + Inspire Allies",
     description: "Aragorn unfurls the White Tree standard, healing allies and breaking Nazgûl fear.",
@@ -364,9 +324,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-hero",
   },
   "for-frodo": {
-    id: "for-frodo",
     label: "For Frodo!",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Heroic Surge: 82 Dmg + Inspire Allies",
     description: "Aragorn charges straight into Mordor's host, rallying nearby Captains and cleaving foes.",
@@ -378,9 +336,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     fireBane: true,
   },
   "white-radiance": {
-    id: "white-radiance",
     label: "White Radiance",
-    hotkey: "Q",
     effectKind: "rally-aura",
     effectSummary: "Purify Dread + Heal +24% + Burn Shadow",
     description: "Gandalf lifts Narya's light, burning Shadow foes and restoring nearby defenders.",
@@ -392,9 +348,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     fireBane: true,
   },
   "sauron-ring-pulse": {
-    id: "sauron-ring-pulse",
     label: "One Ring Pulse",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Dark Shock: 88 Dmg + Dread Blast",
     description: "Sauron unleashes the terrible power of the One Ring, hurling Kings and guards aside.",
@@ -406,9 +360,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "azog-cleave": {
-    id: "azog-cleave",
     label: "Pale Warlord Cleave",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Brutal Hew: 82 Dmg + Knockback",
     description: "Azog swings his jagged iron mace-cleaver across the steps of Moria.",
@@ -420,9 +372,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "bolg-breaker": {
-    id: "bolg-breaker",
     label: "Iron-Breaker",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Spiked Smash: 78 Dmg + Slow",
     description: "Bolg crushes the ground with his spiked mace, staggering Elves, Men, and Dwarves.",
@@ -433,9 +383,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-roar",
   },
   "morgul-lunge": {
-    id: "morgul-lunge",
     label: "Morgul Lunge",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Pale Blade: 72 Dmg + Dread + Chills Fire",
     description: "The Witch-king lunges through the dark toward the Watch-Fire ring.",
@@ -447,9 +395,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "balrog-whip": {
-    id: "balrog-whip",
     label: "Whip of Thongs",
-    hotkey: "Q",
     effectKind: "arc-cleave",
     effectSummary: "Flame Lash: 84 Fire Dmg + Knockback",
     description: "Durin's Bane lashes his many-thonged whip of flame across the Bridge.",
@@ -461,9 +407,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "lurtz-snipe": {
-    id: "lurtz-snipe",
     label: "Black-Arrow Snipe",
-    hotkey: "Q",
     effectKind: "line-pierce",
     effectSummary: "Uruk Bow: 82 Piercing Dmg in Line",
     description: "Lurtz draws his heavy black yew bow, skewering Fellowship defenders from the woods.",
@@ -475,9 +419,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "uruk-rampage": {
-    id: "uruk-rampage",
     label: "Berserker Rampage",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "White Hand Fury: 76 Dmg + Siege Smash",
     description: "The Uruk Captain cleaves defenders and batters battlements in berserk fury.",
@@ -489,9 +431,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "orthanc-vent": {
-    id: "orthanc-vent",
     label: "Furnace Detonation",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Fire Blast: 76 Dmg vs Ents & Huorns",
     description: "Detonates subterranean Orthanc pitch beneath Treebeard's vanguard.",
@@ -503,9 +443,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     fireBane: true,
   },
   "morgul-smash": {
-    id: "morgul-smash",
     label: "Morgul Crush",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Siege Slam: 80 Dmg + Knockback",
     description: "Gothmog's champion slams through Osgiliath rubble, scattering Rangers.",
@@ -516,9 +454,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     soundCue: "battle-roar",
   },
   "angmar-swoop": {
-    id: "angmar-swoop",
     label: "Fell Beast Swoop",
-    hotkey: "Q",
     effectKind: "dash-charge",
     effectSummary: "Aerial Terror: 82 Dmg + Mass Dread",
     description: "The Witch-king stoops upon his winged Fell Beast, terrifying men and horses.",
@@ -530,9 +466,7 @@ export const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = 
     armorPierce: true,
   },
   "lidless-terror": {
-    id: "lidless-terror",
     label: "Lidless Terror",
-    hotkey: "Q",
     effectKind: "radial-slam",
     effectSummary: "Mordor Dread: 78 Dmg + Slows Hills",
     description: "The Mouth of Sauron's host unleashes paralyzing terror from the Black Gate.",

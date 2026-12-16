@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getEntityIllustration } from "../data/illustrations.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import { RED_BOOK_CHAPTERS } from "../data/journal.ts";
 import { BATTLES, LOCATIONS } from "../data/lore.ts";
 import { PALANTIRI } from "../data/palantiri.ts";
@@ -115,7 +115,7 @@ export function RedBookModal({
 
       <div className="red-book-body">
         {RED_BOOK_CHAPTERS.map((chapter) => {
-          const plate = getEntityIllustration(chapter.illustrationKind, chapter.illustrationId);
+          const plate = getChronicleIllustration(chapter.illustrationKind, chapter.illustrationId);
           const chapterStamps = stamps.filter((s) => s.spec.chapterId === chapter.id);
           const chapterEarned = chapterStamps.filter((s) => s.earned).length;
 

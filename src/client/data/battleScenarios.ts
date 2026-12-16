@@ -289,7 +289,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "flank-ambush", shadow: "chokepoint-press" },
     enemyAbilitySpecs: {
       free: {
-        id: "gwathlo-steelbow",
         label: "Swan-Ship Broadside",
         banner: "Ciryatur's moored Swan-Ships loose a thunderous coastal broadside!",
         effectKind: "naval-broadside",
@@ -300,7 +299,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-breach",
       },
       shadow: {
-        id: "gwathlo-orc-volley",
         label: "Mordor Barbed Volley",
         banner: "Sauron's bowmen loose black-fletched shafts toward the quays!",
         effectKind: "arrow-volley",
@@ -486,7 +484,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "skirmish-kite" },
     enemyAbilitySpecs: {
       free: {
-        id: "alliance-silvan-hail",
         label: "Silvan Arrow Hail",
         banner: "Archers of Lórien and Greenwood unleash an armor-piercing volley!",
         effectKind: "pierce-barrage",
@@ -497,7 +494,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "alliance-barad-miasma",
         label: "Shadow of Barad-dûr",
         banner: "A black miasma sweeps from Udûn across the plain of Dagorlad!",
         effectKind: "dread-miasma",
@@ -670,7 +666,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "skirmish-kite" },
     enemyAbilitySpecs: {
       free: {
-        id: "azanul-axe-barrage",
         label: "Khazâd Axe Barrage",
         banner: "Dwarven veterans hurl heavy broad-axes across the Dimrill steps!",
         effectKind: "siege-boulders",
@@ -681,7 +676,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-breach",
       },
       shadow: {
-        id: "azanul-crag-volley",
         label: "Gundabad Crag-Volley",
         banner: "Goblin bowmen loose jagged shafts down the Dimrill crags!",
         effectKind: "arrow-volley",
@@ -842,7 +836,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "encircle", shadow: "flank-ambush" },
     enemyAbilitySpecs: {
       free: {
-        id: "five-armies-mirkwood",
         label: "Mirkwood Arrow Rain",
         banner: "Thranduil's Woodland Elves loose a deadly sky-darkening volley!",
         effectKind: "pierce-barrage",
@@ -853,7 +846,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "five-armies-warg-howl",
         label: "Gundabad Warg Howl",
         banner: "Bolg's Warg packs howl down the mountain spurs!",
         effectKind: "dread-howl",
@@ -1025,7 +1017,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "encircle" },
     enemyAbilitySpecs: {
       free: {
-        id: "weathertop-brands",
         label: "Strider's Blazing Sweep",
         banner: "Aragorn hurls blazing pine brands into the encroaching shadow!",
         effectKind: "fire-zone",
@@ -1036,7 +1027,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-breach",
       },
       shadow: {
-        id: "weathertop-morgul-chill",
         label: "Morgul Terror Burst",
         banner: "The Witch-king's Black Breath chills the stone ring of Amon Sûl!",
         effectKind: "dread-miasma",
@@ -1199,7 +1189,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "chokepoint-press" },
     enemyAbilitySpecs: {
       free: {
-        id: "kd-glamdring-smite",
         label: "Glamdring Smite",
         banner: "Gandalf and Legolas unleash white fire across the narrow Bridge!",
         effectKind: "pierce-barrage",
@@ -1210,7 +1199,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "kd-balrog-whip",
         label: "Balrog's Whip of Fire",
         banner: "Durin's Bane lashes the stone bridge with a whip of white-hot flame!",
         effectKind: "fire-zone",
@@ -1390,7 +1378,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "skirmish-kite", shadow: "flank-ambush" },
     enemyAbilitySpecs: {
       free: {
-        id: "amon-hen-lorien",
         label: "Lórien Rapid Volley",
         banner: "Legolas's golden-fletched shafts sweep the Parth Galen glades!",
         effectKind: "pierce-barrage",
@@ -1401,7 +1388,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "amon-hen-uruk-bolts",
         label: "Uruk Ambush Volley",
         banner: "Black-bolt crossbows snap out from the western woods!",
         effectKind: "pierce-barrage",
@@ -1573,7 +1559,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "siege-escort" },
     enemyAbilitySpecs: {
       free: {
-        id: "hd-westfold-volley",
         label: "Westfold Rampart Volley",
         banner: "Rohirrim bowmen loose a storm-lit volley from the Deeping Wall!",
         effectKind: "arrow-volley",
@@ -1584,7 +1569,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "hd-orthanc-fire",
         label: "Orthanc Blasting-Fire",
         banner: "Isengard hurls Orthanc fire-pots against the Deeping Wall!",
         effectKind: "fire-zone",
@@ -1764,7 +1748,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "skirmish-kite" },
     enemyAbilitySpecs: {
       free: {
-        id: "isengard-boulder-throw",
         label: "Entish Boulder Throw",
         banner: "Fangorn stone-hurlers hoist Orthanc masonry at the garrison!",
         effectKind: "siege-boulders",
@@ -1775,7 +1758,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-breach",
       },
       shadow: {
-        id: "isengard-firepit-blast",
         label: "Orthanc Fire-Pit Blast",
         banner: "Saruman's vents erupt beneath the marching shepherds of Fangorn!",
         effectKind: "fire-zone",
@@ -1946,7 +1928,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "encircle" },
     enemyAbilitySpecs: {
       free: {
-        id: "osgiliath-faramir-ambush",
         label: "Faramir's Ambush Volley",
         banner: "Hidden Ithilien Rangers loose armor-piercing arrows from the ruined arches!",
         effectKind: "pierce-barrage",
@@ -1957,7 +1938,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "osgiliath-morgul-barrage",
         label: "Morgul River Barrage",
         banner: "Black-fletched shafts rain from the eastern bank of Osgiliath!",
         effectKind: "arrow-volley",
@@ -2121,7 +2101,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "flank-ambush", shadow: "siege-escort" },
     enemyAbilitySpecs: {
       free: {
-        id: "pelennor-citadel-volley",
         label: "Citadel Rain",
         banner: "Citadel Archers loose a storm of shafts from Minas Tirith's walls!",
         effectKind: "arrow-volley",
@@ -2132,7 +2111,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-volley",
       },
       shadow: {
-        id: "pelennor-black-breath",
         label: "Witch-king's Black Breath",
         banner: "Dread terror sweeps out from the Lord of the Nazgûl across the Pelennor!",
         effectKind: "dread-miasma",
@@ -2285,7 +2263,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     aiDoctrine: { free: "chokepoint-press", shadow: "encircle" },
     enemyAbilitySpecs: {
       free: {
-        id: "morannon-eagle-ai",
         label: "Gwaihir's Dive",
         banner: "The Great Eagles stoop out of the northern smoke!",
         effectKind: "eagle-swoop",
@@ -2296,7 +2273,6 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
         soundCue: "battle-horn",
       },
       shadow: {
-        id: "morannon-sauron-gaze",
         label: "Sauron's Lidless Gaze",
         banner: "The Lidless Eye fixes upon the Slag-hills — scatter before its beam!",
         effectKind: "sauron-gaze",

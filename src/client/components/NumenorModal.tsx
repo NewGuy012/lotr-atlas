@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getChronicleIllustration, getEntityIllustration } from "../data/illustrations.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import {
   NUMENOREAN_HEIRLOOMS,
   NUMENOR_CHAPTERS,
@@ -113,7 +113,7 @@ export function NumenorModal({
   if (!open) return null;
 
   const mapPlate = getChronicleIllustration("numenor", NUMENOR_MAP_PLATE.illustrationId);
-  const arwenPlate = getEntityIllustration("character", "arwen");
+  const arwenPlate = getChronicleIllustration("character", "arwen");
   const jumpToEntity = (selection: NonNullable<Selection>) => {
     onClose();
     onSelectEntity(selection);

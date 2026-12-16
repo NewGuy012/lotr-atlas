@@ -1,3 +1,4 @@
+import { ARGONATH_COORDS } from "./geography.ts";
 import { TIMELINE_ERAS, TIMELINE_ERA_BY_ID } from "./timeline.ts";
 import type {
   Battle,
@@ -389,7 +390,7 @@ export const LOCATIONS: Location[] = [
     region: "Nen Hithoel, River Anduin",
     faction: "gondor",
     kind: "landmark",
-    coords: { x: 943, y: 594 },
+    coords: ARGONATH_COORDS,
     ruler: "Ancient Ward of Gondor",
     founded: "T.A. 1340",
     summary:

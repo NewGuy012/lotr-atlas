@@ -7,7 +7,7 @@ import type {
   Point,
 } from "../data/types.ts";
 
-export interface TerrainCombatModifiers {
+interface TerrainCombatModifiers {
   speedMult: number;
   attackMult: number;
   rangedDamageTakenMult: number;
@@ -32,7 +32,7 @@ export function isBarrierOpen(
   return Boolean(barrier.breachId && activeBreaches.includes(barrier.breachId));
 }
 
-export function canCompanyTraverseBarrier(
+function canCompanyTraverseBarrier(
   company: Pick<BattleCompany, "traits">,
   barrier: BattleBarrier,
   activeBreaches: readonly string[],
@@ -45,8 +45,6 @@ export function canCompanyTraverseBarrier(
 }
 
 export function isZoneActive(zone: BattleTerrainZone, state: BattleState): boolean {
-  if (zone.active === false) return false;
-  if (zone.expiresAtSec !== undefined && state.elapsedSec >= zone.expiresAtSec) return false;
   if (zone.linkedStructureId) {
     const struct = state.structures.find((s) => s.id === zone.linkedStructureId);
     if (struct && struct.destroyed) return false;
@@ -321,7 +319,7 @@ export function pushOutOfBarriers(
   return { x, y };
 }
 
-export function normalizeAngleDelta(a: number, b: number): number {
+function normalizeAngleDelta(a: number, b: number): number {
   let d = a - b;
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;

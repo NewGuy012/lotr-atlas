@@ -138,7 +138,6 @@ import warOfWrathAncalagonImg from "../assets/illustrations/storybook/war-of-wra
 import type {
   ChronicleIllustrationKind,
   EntityIllustration,
-  EntityKind,
 } from "./types.ts";
 
 export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
@@ -981,31 +980,21 @@ export const STORYBOOK_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export function getEntityIllustration(
-  kind: EntityKind,
-  id: string,
-): EntityIllustration | undefined {
-  const table =
-    kind === "location"
-      ? LOCATION_ILLUSTRATIONS
-      : kind === "character"
-        ? CHARACTER_ILLUSTRATIONS
-        : BATTLE_ILLUSTRATIONS;
-  return Object.hasOwn(table, id) ? table[id] : undefined;
-}
+const ILLUSTRATION_TABLES: Record<ChronicleIllustrationKind, Record<string, EntityIllustration>> = {
+  location: LOCATION_ILLUSTRATIONS,
+  character: CHARACTER_ILLUSTRATIONS,
+  battle: BATTLE_ILLUSTRATIONS,
+  quest: QUEST_ILLUSTRATIONS,
+  numenor: NUMENOR_ILLUSTRATIONS,
+  storybook: STORYBOOK_ILLUSTRATIONS,
+};
 
 export function getChronicleIllustration(
   kind: ChronicleIllustrationKind,
   id: string,
 ): EntityIllustration | undefined {
-  if (kind === "quest") {
-    return Object.hasOwn(QUEST_ILLUSTRATIONS, id) ? QUEST_ILLUSTRATIONS[id] : undefined;
-  }
-  if (kind === "numenor") {
-    return Object.hasOwn(NUMENOR_ILLUSTRATIONS, id) ? NUMENOR_ILLUSTRATIONS[id] : undefined;
-  }
-  if (kind === "storybook") {
-    return Object.hasOwn(STORYBOOK_ILLUSTRATIONS, id) ? STORYBOOK_ILLUSTRATIONS[id] : undefined;
-  }
-  return getEntityIllustration(kind, id);
+  const table = Object.hasOwn(ILLUSTRATION_TABLES, kind)
+    ? ILLUSTRATION_TABLES[kind]
+    : undefined;
+  return table && Object.hasOwn(table, id) ? table[id] : undefined;
 }

@@ -15,6 +15,7 @@ import type {
   BattleCompany,
   BattleCompanySpawn,
   BattleDecalKind,
+  BattleFactionTag,
   BattleHeroSkillId,
   BattleObjectiveMode,
   BattlePowerEffectKind,
@@ -34,7 +35,6 @@ import type {
 import {
   computeFlankBonus,
   getTerrainModifiersAt,
-  isBarrierOpen,
   isRampartMeleeProtected,
   isZoneActive,
   pointInZone,
@@ -133,13 +133,10 @@ export interface BattleHudCompanySnapshot {
   underAttack: boolean;
 }
 
-export interface BattleHudHeroSkillSnapshot {
-  heroCompanyId: string;
+interface BattleHudHeroSkillSnapshot {
   heroName: string;
-  heroUnitProfileId: string;
   id: BattleHeroSkillId;
   label: string;
-  hotkey: "Q";
   effectSummary: string;
   description: string;
   cooldownSec: number;
@@ -158,7 +155,6 @@ export interface BattleHudSnapshot {
   objectiveLabel: string;
   objectiveHp: number;
   objectiveMaxHp: number;
-  objectiveHoldZone: boolean;
   phase2Triggered: boolean;
   phase3Triggered: boolean;
   bannerText: string | null;
@@ -278,11 +274,11 @@ function buildSoldierOffsets(archetype: BattleArchetype, count: number): Point[]
 export function resolveSpawnStats(spawn: BattleCompanySpawn) {
   const stats = ARCHETYPE_STATS[spawn.archetype];
   const profile = getBattleUnitProfile(spawn.unitProfileId);
-  const traits = [...(spawn.traits ?? profile.traits ?? [])];
-  const attackScale = spawn.attackScale ?? profile.attackScale ?? 1;
-  const speedScale = spawn.speedScale ?? profile.speedScale ?? 1;
-  const rangeScale = spawn.rangeScale ?? profile.rangeScale ?? 1;
-  const cooldownScale = spawn.cooldownScale ?? profile.cooldownScale ?? 1;
+  const traits = [...(profile.traits ?? [])];
+  const attackScale = profile.attackScale ?? 1;
+  const speedScale = profile.speedScale ?? 1;
+  const rangeScale = profile.rangeScale ?? 1;
+  const cooldownScale = profile.cooldownScale ?? 1;
   return {
     stats,
     profile,
@@ -294,7 +290,7 @@ export function resolveSpawnStats(spawn: BattleCompanySpawn) {
     maxHp: Math.round(stats.maxHp * (spawn.hpScale ?? 1)),
     maxSoldiers: spawn.soldiers ?? stats.defaultSoldiers,
     isHero: Boolean(spawn.isHero ?? profile.isHero),
-    heroSkillId: spawn.heroSkillId ?? profile.heroSkillId,
+    heroSkillId: profile.heroSkillId,
   };
 }
 
@@ -358,7 +354,6 @@ function spawnCompany(spawn: BattleCompanySpawn, playerSide: BattleSide): Battle
     slowTimerSec: 0,
     ambushReady: false,
     soldierOffsets: buildSoldierOffsets(spawn.archetype, maxSoldiers),
-    disembarkSpawn: spawn.disembarkSpawn,
   };
 }
 
@@ -406,6 +401,7 @@ function pushDecal(
   radius: number,
   angle = 0,
   color?: string,
+  faction?: BattleFactionTag,
 ): void {
   if (state.decals.length >= MAX_BATTLE_DECALS) {
     state.decals.splice(0, state.decals.length - MAX_BATTLE_DECALS + 1);
@@ -419,6 +415,7 @@ function pushDecal(
     angle,
     createdAtSec: state.elapsedSec,
     color,
+    faction,
     seed,
   });
 }
@@ -1168,7 +1165,6 @@ function executeAreaPowerEffect(
   // Spawn lingering ground hazard for fire-zone, sauron-gaze, boiling-oil, stoke-fire & dread-miasma
   if (isFire || effectKind === "dread-miasma") {
     state.dynamicHazards.push({
-      id: `haz-${state.elapsedSec.toFixed(2)}-${state.dynamicHazards.length}`,
       kind: effectKind === "dread-miasma" ? "miasma" : "fire",
       affectsSide: enemySide,
       x: effectPt.x,
@@ -1200,7 +1196,6 @@ function executeAreaPowerEffect(
         {
           armorPierce:
             isPierce || isBoulders || isOath || isBridgeDrop || isShieldCharge || effectKind === "sauron-gaze",
-          siegeBreaker: isBoulders || isBridgeDrop,
           fireBane: isFire || isOath,
         },
         scenario,
@@ -1278,7 +1273,7 @@ export function castBattlePower(
   return true;
 }
 
-export function resolveActiveHeroForSkill(
+function resolveActiveHeroForSkill(
   state: BattleState,
   scenario: BattleScenario,
 ): {
@@ -1393,7 +1388,7 @@ export function activateHeroSkill(state: BattleState, scenario: BattleScenario):
           enemy,
           spec.damage,
           "heavy",
-          { armorPierce: spec.armorPierce, fireBane: spec.fireBane, siegeBreaker: true },
+          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
           scenario,
         );
         applyKnockback(enemy, hero.x, hero.y, 48, scenario, state);
@@ -1655,11 +1650,9 @@ export function activateBattleAbility(
 
 interface DamageOptions {
   armorPierce?: boolean;
-  siegeBreaker?: boolean;
   fireBane?: boolean;
   flankMult?: number;
   flankLabel?: "REAR FLANK!" | "FLANK!" | null;
-  attackerPos?: Point;
 }
 
 function applyDamageToCompany(
@@ -1742,27 +1735,13 @@ function applyDamageToCompany(
   }
   if (target.hp <= 0) {
     target.selected = false;
-    const bannerColor =
-      target.faction === "shadow"
-        ? "#8f241d"
-        : target.faction === "gondor"
-          ? "#25496a"
-          : target.faction === "rohan"
-            ? "#3a692f"
-            : target.faction === "elves"
-              ? "#266865"
-              : target.faction === "dwarves"
-                ? "#825227"
-                : "#805e1a";
-    pushDecal(state, "fallen-banner", target.x, target.y, 18, target.facing, bannerColor);
+    pushDecal(state, "fallen-banner", target.x, target.y, 18, target.facing, undefined, target.faction);
     if (state.fallenAnims.length >= MAX_FALLEN_ANIMS) {
       state.fallenAnims.splice(0, state.fallenAnims.length - MAX_FALLEN_ANIMS + 1);
     }
     state.fallenAnims.push({
       x: target.x,
       y: target.y,
-      visual: target.visual,
-      side: target.side,
       faction: target.faction,
       facing: target.facing,
       ageSec: 0,
@@ -1929,10 +1908,8 @@ function triggerPhase3IfReady(state: BattleState, scenario: BattleScenario): voi
     }
     pushCallout(state, "DAWN BREAKS!", 480, 120, "#ffe896", 1.8);
   } else if (scenario.setPiece === "last-alliance-dread") {
-    state.setPieceFlags.sauronSpawned = true;
     pushCallout(state, "SAURON COMES FORTH!", 830, 280, "#ff7652", 1.8);
   } else if (scenario.setPiece === "pelennor-grond") {
-    state.setPieceFlags.harlondLanded = true;
     pushCallout(state, "HARLOND FLEET LANDS!", 785, 476, "#9de6ff", 1.8);
   }
 }
@@ -2324,7 +2301,6 @@ function stepTelegraphsAndHazards(
       const targetPt = findDensestCompanyCluster(state.companies, state.playerSide, spec.radius);
       if (targetPt) {
         state.telegraphs.push({
-          id: `${spec.id}-${state.elapsedSec.toFixed(1)}`,
           label: spec.label,
           side: enemySide,
           effectKind: spec.effectKind,
@@ -3293,9 +3269,6 @@ export function stepBattleState(
     state.objectiveHp = Math.max(0, state.objectiveHp - dt * pace);
   }
 
-  // Also ensure active breaches reflect open barriers cleanly
-  void isBarrierOpen;
-
   evaluateBattleOutcome(state, scenario);
 
   return state;
@@ -3522,12 +3495,9 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
   if (resolvedSkill) {
     const skillSpec = getHeroSkillSpec(resolvedSkill.skillId);
     activeHeroSkill = {
-      heroCompanyId: resolvedSkill.company.id,
       heroName: resolvedSkill.company.shortName,
-      heroUnitProfileId: resolvedSkill.company.unitProfileId,
       id: resolvedSkill.skillId,
       label: skillSpec.label,
-      hotkey: "Q",
       effectSummary: skillSpec.effectSummary,
       description: skillSpec.description,
       cooldownSec: skillSpec.cooldownSec,
@@ -3547,7 +3517,6 @@ export function extractBattleHud(state: BattleState, scenario: BattleScenario): 
     objectiveLabel: scenario.objective.label,
     objectiveHp: Math.ceil(state.objectiveHp),
     objectiveMaxHp: state.objectiveMaxHp,
-    objectiveHoldZone: Boolean(scenario.objective.holdZone),
     phase2Triggered: state.phase2Triggered,
     phase3Triggered: state.phase3Triggered,
     bannerText: state.bannerText,

@@ -25,7 +25,9 @@ import {
   drawBlackGateLandmark,
   drawBridgeBarrier25D,
   drawDynamicBattleLighting,
+  drawLine,
   drawScenarioLandmarkObjective,
+  fillStrokeRect,
   getBiomePalette,
 } from "./battleBiomeRenderer.ts";
 import {
@@ -275,33 +277,9 @@ function tracePolyline(
   if (close) ctx.closePath();
 }
 
-function drawLine(
-  ctx: CanvasRenderingContext2D,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-}
-
 function circlePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-}
-
-function fillStrokeRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-): void {
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeRect(x, y, w, h);
 }
 
 function drawArchetypeGlyph(
@@ -1427,7 +1405,7 @@ function drawDecals(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.strokeStyle = "#362214";
       ctx.lineWidth = 1.3;
       drawLine(ctx, -7, 2, 8, -4);
-      ctx.fillStyle = decal.color ?? "#7a5228";
+      ctx.fillStyle = decal.faction ? FACTION_PALETTE[decal.faction].fill : decal.color ?? "#7a5228";
       ctx.beginPath();
       ctx.moveTo(8, -4);
       ctx.lineTo(1, -11);
@@ -1530,38 +1508,6 @@ function drawObjectiveStructure(
         circlePath(ctx, 0, 0, 3.2 * flicker);
         ctx.fill();
       }
-    } else if (scenario.id === "battle-khazad-dum") {
-      const flicker = ambientEnabled ? 0.9 + Math.sin(state.elapsedSec * 10) * 0.14 : 0.96;
-      const abyssGrad = ctx.createRadialGradient(0, 2, 4, 0, 2, 34 * flicker);
-      abyssGrad.addColorStop(0, "rgba(255, 138, 42, 0.72)");
-      abyssGrad.addColorStop(0.55, "rgba(186, 46, 22, 0.45)");
-      abyssGrad.addColorStop(1, "rgba(26, 12, 8, 0)");
-      ctx.fillStyle = abyssGrad;
-      circlePath(ctx, 0, 2, 34);
-      ctx.fill();
-
-      ctx.fillStyle = "#2b201b";
-      ctx.strokeStyle = "#d46a2c";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-7, -34);
-      ctx.lineTo(5, -34);
-      ctx.lineTo(9, 34);
-      ctx.lineTo(-9, 34);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(12, 8, 6, 0.4)";
-      ctx.fillRect(-26, -3, 56, 14);
-      ctx.fillStyle = "#a3947d";
-      ctx.strokeStyle = "#2e2118";
-      ctx.lineWidth = 1.3;
-      fillStrokeRect(ctx, -28, -7, 56, 14);
-      ctx.strokeStyle = "#dfd2b8";
-      ctx.lineWidth = 0.9;
-      drawLine(ctx, -26, -4, 26, -4);
-      drawLine(ctx, -26, 4, 26, 4);
     } else if (scenario.id === "fall-osgiliath") {
       ctx.fillStyle = "rgba(20, 14, 10, 0.28)";
       ctx.fillRect(-13, -11, 9, 28);

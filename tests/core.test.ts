@@ -82,7 +82,6 @@ import {
   QUEST_ILLUSTRATIONS,
   STORYBOOK_ILLUSTRATIONS,
   getChronicleIllustration,
-  getEntityIllustration,
 } from "../src/client/data/illustrations.ts";
 import {
   BATTLE_BY_ID,
@@ -104,7 +103,6 @@ import { PALANTIRI, PALANTIR_BY_ID, getPalantirVision } from "../src/client/data
 import {
   STORYBOOK_VOLUMES,
   STORYBOOK_VOLUME_BY_ID,
-  STORYBOOK_VOLUME_IDS,
   getStorybookDetailLink,
 } from "../src/client/data/storybook.ts";
 import {
@@ -407,7 +405,7 @@ describe("Third Age lore integrity", () => {
     ] as const) {
       expect(Object.keys(table).length).toBe(items.length);
       for (const item of items) {
-        const plate = getEntityIllustration(kind, item.id);
+        const plate = getChronicleIllustration(kind, item.id);
         expect(plate).toEqual(table[item.id]);
         expect(plate?.src.length).toBeGreaterThan(0);
         expect(plate?.alt.length).toBeGreaterThan(10);
@@ -627,7 +625,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
       expect(SECURITY_HEADERS["Permissions-Policy"]).toContain(feature);
     }
 
-    expect(getEntityIllustration("location", "toString")).toBeUndefined();
+    expect(getChronicleIllustration("location", "toString")).toBeUndefined();
     expect(getChronicleIllustration("numenor", "toString")).toBeUndefined();
     expect(getBattleUnitProfile("constructor")).toEqual(BATTLE_UNIT_PROFILES["gondor-guard"]!);
     expect(checkPasswordRiddle("constructor" as never, "mellon").solved).toBe(false);
@@ -2043,7 +2041,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
     expect(RED_BOOK_CHAPTERS.length).toBe(4);
     expect(RED_BOOK_STAMPS.length).toBe(12);
     for (const ch of RED_BOOK_CHAPTERS) {
-      expect(getEntityIllustration(ch.illustrationKind, ch.illustrationId)).toBeDefined();
+      expect(getChronicleIllustration(ch.illustrationKind, ch.illustrationId)).toBeDefined();
     }
 
     expect(sanitizeJournalProgress([])).toEqual(createEmptyJournalProgress());
@@ -3279,7 +3277,6 @@ describe("Storybook Mode anthology, spread progression, and storage persistence"
   test("validates all 6 Storybook volumes, 36 illustrated spreads, cross-links, and bookmark persistence", () => {
     expect(STORYBOOK_VOLUMES.length).toBe(6);
     expect(STORYBOOK_VOLUME_BY_ID.size).toBe(6);
-    expect(STORYBOOK_VOLUME_IDS.length).toBe(6);
 
     const seenVolumeIds = new Set<string>();
     const seenSpreadIds = new Set<string>();

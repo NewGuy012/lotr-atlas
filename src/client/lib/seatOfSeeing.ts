@@ -1,7 +1,7 @@
 import { LOCATION_BY_ID } from "../data/lore.ts";
 import { AMON_HEN_COORDS, SEAT_OF_SEEING_SECTORS } from "../data/mapWonders.ts";
 import type { Point, SeatOfSeeingSector } from "../data/types.ts";
-import { clamp } from "./camera.ts";
+import { clamp, headingFromVec } from "./camera.ts";
 
 export interface SeatOfSeeingResult {
   sector: SeatOfSeeingSector;
@@ -16,7 +16,7 @@ const BARAD_DUR_POINT: Point = LOCATION_BY_ID.get("barad-dur")!.coords;
 const BARAD_DUR_BEARING_DEG = (() => {
   const dx = BARAD_DUR_POINT.x - AMON_HEN_COORDS.x;
   const dy = BARAD_DUR_POINT.y - AMON_HEN_COORDS.y;
-  return (((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
+  return (headingFromVec(dx, dy, 0) + 360) % 360;
 })();
 
 function angularDiffDeg(a: number, b: number): number {
@@ -29,8 +29,7 @@ export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfS
   const dx = target.x - AMON_HEN_COORDS.x;
   const dy = target.y - AMON_HEN_COORDS.y;
   const dist = Math.hypot(dx, dy);
-  const bearingDeg =
-    dist < 1e-3 ? 90 : (((Math.atan2(dx, -dy) * 180) / Math.PI) + 360) % 360;
+  const bearingDeg = (headingFromVec(dx, dy, 90) + 360) % 360;
 
   const octantIndex = Math.round(bearingDeg / 45) % 8;
   const sector = SEAT_OF_SEEING_SECTORS[octantIndex] ?? SEAT_OF_SEEING_SECTORS[0]!;
@@ -41,7 +40,7 @@ export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfS
   const px = -uy;
   const py = ux;
 
-  const beamLen = clamp(Math.max(dist, 240), 240, 680);
+  const beamLen = clamp(dist, 240, 680);
   const spread = beamLen * 0.28;
   const tipX = AMON_HEN_COORDS.x + ux * beamLen;
   const tipY = AMON_HEN_COORDS.y + uy * beamLen;

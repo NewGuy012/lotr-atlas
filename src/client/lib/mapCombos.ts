@@ -254,7 +254,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["taking the hobbits to isengard", "hobbits to isengard"],
+    patterns: ["hobbits to isengard"],
     match: {
       id: "meme-isengard",
       title: "They're Taking the Hobbits to Isengard!",
@@ -327,7 +327,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["blue wizards", "blue wizard", "alatar", "pallando", "ithryn luin"],
+    patterns: ["blue wizard", "alatar", "pallando", "ithryn luin"],
     match: {
       id: "lore-blue-wizards",
       eyebrow: "Red Book Scribe's Note",
@@ -359,7 +359,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["silmaril", "silmarils", "feanor"],
+    patterns: ["silmaril", "feanor"],
     match: {
       id: "lore-silmarils",
       eyebrow: "Red Book Scribe's Note",
@@ -408,7 +408,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["gondor calls for aid", "the beacons are lit", "beacons are lit", "beacons of gondor"],
+    patterns: ["gondor calls for aid", "beacons are lit", "beacons of gondor"],
     match: {
       id: "meme-beacons",
       title: "Gondor Calls for Aid!",
@@ -436,7 +436,7 @@ const SEARCH_MEME_RULES: ReadonlyArray<{
     },
   },
   {
-    patterns: ["oliphaunt", "still only counts as one", "counts as one"],
+    patterns: ["oliphaunt", "counts as one"],
     match: {
       id: "meme-oliphaunt",
       title: "That Still Only Counts as One!",
