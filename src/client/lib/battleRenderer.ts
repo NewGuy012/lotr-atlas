@@ -22,12 +22,18 @@ import {
   type BiomePalette,
   drawBiomeBackdropAndBrushwork,
   drawBiomeRampartZone,
+  drawBlackGateLandmark,
   drawBridgeBarrier25D,
   drawDynamicBattleLighting,
   drawScenarioLandmarkObjective,
   getBiomePalette,
 } from "./battleBiomeRenderer.ts";
-import type { BattleRect } from "./battleSim.ts";
+import {
+  type BattleRect,
+  canSideAttackObjective,
+  getSideAbilityActive,
+  isFriendlyPowerEffect,
+} from "./battleSim.ts";
 import {
   getTerrainModifiersAt,
   isBarrierOpen,
@@ -1163,14 +1169,6 @@ function drawStaticTerrain(
     ctx.restore();
   }
 
-  // Dawn warm wash when Helm's Deep Phase III / Pelennor Phase II triggers
-  if (state.setPieceFlags.dawnBroken) {
-    ctx.save();
-    ctx.fillStyle = "rgba(255, 224, 146, 0.14)";
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
-    ctx.restore();
-  }
-
   drawScenicTerrainProps(ctx, scenario, pal);
 
   // Crisp labels with contrast-aware halo so 2.5D relief stays legible on dark or bright biomes
@@ -1224,7 +1222,7 @@ function drawTerrainWithCache(
     .map((z) => (isZoneActive(z, state) ? "1" : "0"))
     .join("");
   const clampedDpr = clamp(dpr, 1, 2);
-  const cacheKey = `${scenario.id}|${clampedDpr}|${state.activeBreaches.join(",")}|${state.collapsedBridges.join(",")}|${Boolean(state.setPieceFlags.damBroken)}|${Boolean(state.setPieceFlags.dawnBroken)}|${state.phase2Triggered}|${state.phase3Triggered}|${zoneMask}`;
+  const cacheKey = `${scenario.id}|${clampedDpr}|${state.activeBreaches.join(",")}|${state.collapsedBridges.join(",")}|${Boolean(state.setPieceFlags.damBroken)}|${state.phase2Triggered}|${state.phase3Triggered}|${zoneMask}`;
 
   if (typeof document !== "undefined") {
     if (!staticTerrainCache) {
@@ -1501,7 +1499,9 @@ function drawObjectiveStructure(
   const isAssault = objective.mode === "assault";
 
   if (drawScenarioLandmarkObjective(ctx, state, scenario, ratio, ambientEnabled)) {
-    drawDamageCracksAndSmoke(ctx, state, ratio, objective.radius, ambientEnabled);
+    if (objective.mode !== "survive") {
+      drawDamageCracksAndSmoke(ctx, state, ratio, objective.radius, ambientEnabled);
+    }
     return;
   }
 
@@ -1673,6 +1673,13 @@ function drawObjective(
   const { objective } = scenario;
   const ratio = Math.max(0, state.objectiveHp / Math.max(1, state.objectiveMaxHp));
 
+  if (scenario.id === "battle-morannon") {
+    ctx.save();
+    ctx.translate(865, 280);
+    drawBlackGateLandmark(ctx, state, ambientEnabled);
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.translate(objective.x, objective.y);
 
@@ -1838,6 +1845,7 @@ function drawOrders(
       company,
       scenario.terrain.barriers,
       state.activeBreaches,
+      state.collapsedBridges,
     );
     drawOrderLine(ctx, company.x, company.y, dest.x, dest.y, stroke, ringRadius, wp);
   }
@@ -2896,8 +2904,11 @@ function drawCompany(
   const palette = FACTION_PALETTE[company.faction];
   const hpRatio = Math.max(0, company.hp / company.maxHp);
   const isPlayerUnit = company.side === state.playerSide;
-  const hornActive = isPlayerUnit && state.abilities.horn.activeRemainingSec > 0;
-  const shieldActive = isPlayerUnit && state.abilities["shield-wall"].activeRemainingSec > 0;
+  const hornActive =
+    getSideAbilityActive(state, company.side, "surge") ||
+    getSideAbilityActive(state, company.side, "frenzy") ||
+    getSideAbilityActive(state, company.side, "fire-aura");
+  const shieldActive = getSideAbilityActive(state, company.side, "fortify");
   const isBraced = (isPlayerUnit && company.stance === "defensive") || shieldActive;
   const isCharging = company.archetype === "cavalry" && company.chargeDistance >= 80;
   const strikeP =
@@ -3576,7 +3587,7 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.stroke();
     } else if (fx.kind === "volley-rain") {
       const targetR = fx.radius ?? 88;
-      const isShadow = state.playerSide === "shadow";
+      const isShadow = fx.color ? fx.color === "#cf4032" : state.playerSide === "shadow";
       circlePath(ctx, fx.x, fx.y, targetR * (0.85 + p * 0.15));
       ctx.strokeStyle = fx.color ?? (isShadow ? "#cf4032" : "#d95b43");
       ctx.lineWidth = 2.2 * (1 - p * 0.5);
@@ -3646,9 +3657,10 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
     } else if (fx.kind === "oil-splash") {
       const targetR = fx.radius ?? 86;
       circlePath(ctx, fx.x, fx.y, targetR * (0.25 + p * 0.75));
-      ctx.fillStyle = "rgba(44, 24, 14, 0.38)";
+      ctx.fillStyle =
+        fx.color === "#9ee6ff" ? "rgba(158, 230, 255, 0.28)" : "rgba(44, 24, 14, 0.38)";
       ctx.fill();
-      ctx.strokeStyle = "#ff7828";
+      ctx.strokeStyle = fx.color ?? "#ff7828";
       ctx.lineWidth = 3.2 * (1 - p * 0.45);
       ctx.stroke();
     } else if (fx.kind === "bridge-rubble") {
@@ -3701,9 +3713,9 @@ function drawAimReticle(
   const powerId = interaction.aimingPower;
   const pt = interaction.hoverWorldPoint;
   if (!powerId || !pt) return;
-  const power = state.powers[powerId];
+  const power = Object.hasOwn(state.powers, powerId) ? state.powers[powerId] : undefined;
   const r = power?.radius ?? 90;
-  const isHeal = powerId === "heal-ring";
+  const isFriendly = isFriendlyPowerEffect(power?.effectKind);
 
   let hitUnits = 0;
   let hitStruct = false;
@@ -3712,19 +3724,19 @@ function drawAimReticle(
   // Highlight eligible targets inside radius before casting
   for (const c of state.companies) {
     if (c.hp <= 0) continue;
-    const matchSide = isHeal ? c.side === state.playerSide : c.side !== state.playerSide;
+    const matchSide = isFriendly ? c.side === state.playerSide : c.side !== state.playerSide;
     if (!matchSide) continue;
-    const pad = isHeal ? c.radius * 0.4 : c.radius * 0.45;
+    const pad = c.radius * 0.45;
     if (Math.hypot(c.x - pt.x, c.y - pt.y) <= r + pad) {
       hitUnits += 1;
       circlePath(ctx, c.x, c.y, c.radius + 7);
-      ctx.strokeStyle = isHeal ? "#92f26b" : "#ff6b4a";
+      ctx.strokeStyle = isFriendly ? "#92f26b" : "#ff6b4a";
       ctx.lineWidth = 2.2;
       ctx.stroke();
     }
   }
 
-  if (!isHeal) {
+  if (!isFriendly) {
     for (const s of state.structures) {
       if (s.destroyed || s.side === state.playerSide) continue;
       if (Math.hypot(s.x - pt.x, s.y - pt.y) <= r + s.radius) {
@@ -3736,8 +3748,7 @@ function drawAimReticle(
       }
     }
     const canHitObj =
-      ((state.playerSide === "free" && scenario.objective.mode === "assault") ||
-        (state.playerSide === "shadow" && scenario.objective.mode === "defend")) &&
+      canSideAttackObjective(scenario, state.playerSide) &&
       state.objectiveHp > 0 &&
       Math.hypot(scenario.objective.x - pt.x, scenario.objective.y - pt.y) <=
         r + scenario.objective.radius;
@@ -3752,15 +3763,15 @@ function drawAimReticle(
 
   ctx.translate(pt.x, pt.y);
   circlePath(ctx, 0, 0, r);
-  ctx.fillStyle = isHeal ? "rgba(126, 217, 87, 0.16)" : "rgba(217, 74, 52, 0.16)";
+  ctx.fillStyle = isFriendly ? "rgba(126, 217, 87, 0.16)" : "rgba(217, 74, 52, 0.16)";
   ctx.fill();
-  ctx.strokeStyle = isHeal ? "#7ee259" : "#e36044";
+  ctx.strokeStyle = isFriendly ? "#7ee259" : "#e36044";
   ctx.lineWidth = 2.2;
   ctx.setLineDash([7, 4]);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.strokeStyle = isHeal ? "#e4ba59" : "#ffd27a";
+  ctx.strokeStyle = isFriendly ? "#e4ba59" : "#ffd27a";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(-10, 0);
@@ -3769,7 +3780,7 @@ function drawAimReticle(
   ctx.lineTo(0, 10);
   ctx.stroke();
 
-  const noun = isHeal ? (hitUnits === 1 ? "ALLY" : "ALLIES") : hitUnits === 1 ? "FOE" : "FOES";
+  const noun = isFriendly ? (hitUnits === 1 ? "ALLY" : "ALLIES") : hitUnits === 1 ? "FOE" : "FOES";
   const countLabel =
     hitUnits > 0
       ? `${hitUnits} ${noun}${hitStruct ? " + OBJ" : ""}`
@@ -3782,7 +3793,7 @@ function drawAimReticle(
   ctx.beginPath();
   roundRectPath(ctx, -38, -r - 18, 76, 14, 3);
   ctx.fill();
-  ctx.fillStyle = hitUnits > 0 || hitStruct ? (isHeal ? "#b6f598" : "#ffd08a") : "#c8b89a";
+  ctx.fillStyle = hitUnits > 0 || hitStruct ? (isFriendly ? "#b6f598" : "#ffd08a") : "#c8b89a";
   ctx.fillText(countLabel, 0, -r - 8);
   ctx.restore();
 }
@@ -3860,25 +3871,6 @@ function drawBattleWeather(
 
   ctx.save();
 
-  // Steady lighting / phase shifts (rendered even under reduced motion)
-  if (spec.dimNight && !isDawn) {
-    ctx.fillStyle = `rgba(18, 22, 34, ${spec.dimNight.toFixed(2)})`;
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
-  }
-  if (isDawn) {
-    const dawnGlow = ctx.createRadialGradient(
-      BATTLE_WORLD_WIDTH * 0.92,
-      80,
-      20,
-      BATTLE_WORLD_WIDTH * 0.72,
-      200,
-      620,
-    );
-    dawnGlow.addColorStop(0, "rgba(255, 224, 134, 0.24)");
-    dawnGlow.addColorStop(1, "rgba(255, 210, 110, 0)");
-    ctx.fillStyle = dawnGlow;
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
-  }
   if (spec.doomOnFreeVictory && state.phase === "victory" && state.playerSide === "free") {
     const doomGlow = ctx.createRadialGradient(890, 260, 20, 820, 280, 420);
     doomGlow.addColorStop(0, "rgba(255, 118, 42, 0.34)");

@@ -226,13 +226,13 @@ export function BattlePalantirHud({
   ];
 
   useEffect(() => {
-    if (!isPlaying || collapsed) setHoverTarget(null);
-  }, [isPlaying, collapsed]);
+    if (!isPlaying) setHoverTarget(null);
+    else if (collapsed && hoverTarget?.kind === "stance") setHoverTarget(null);
+  }, [isPlaying, collapsed, hoverTarget?.kind]);
 
   const visibleHoverTarget =
     isPlaying &&
-    !collapsed &&
-    !(hoverTarget?.kind === "stance" && hud.selectedCount === 0)
+    !(hoverTarget?.kind === "stance" && (collapsed || hud.selectedCount === 0))
       ? hoverTarget
       : null;
   const hoveredStance =
@@ -636,23 +636,7 @@ export function BattlePalantirHud({
               role="group"
               aria-label="Battlefield abilities"
             >
-              {heroSkill && (
-              <span
-                className="hud-compact-slot"
-                {...hoverHandlers({ kind: "hero", id: heroSkill.id })}
-              >
-                <button
-                  type="button"
-                  disabled={!isPlaying || !heroSkill.ready}
-                  className={`battle-compact-ability is-hero ${heroSkill.contextualReady ? "is-context-ready" : ""} ${!heroSkill.ready ? "is-cooldown" : ""}`}
-                  onClick={() => onActivateHeroSkill?.()}
-                  {...focusHandlers({ kind: "hero", id: heroSkill.id })}
-                >
-                  [Q] {heroSkill.label}
-                </button>
-              </span>
-            )}
-            {hudActions.map((act) => (
+              {hudActions.map((act) => (
                 <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
                   <button
                     type="button"

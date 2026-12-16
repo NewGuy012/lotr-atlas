@@ -489,6 +489,39 @@ export function drawBridgeBarrier25D(
   }
 }
 
+/** Draws the Black Gate twin towers and Lidless Eye sigil at the eastern Morannon wall. */
+export function drawBlackGateLandmark(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+  ambientEnabled: boolean,
+): void {
+  ctx.fillStyle = "rgba(14, 10, 10, 0.46)";
+  ctx.fillRect(-20, -14, 42, 30);
+  ctx.fillStyle = "#221a1a";
+  ctx.strokeStyle = "#963022";
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(-17, -20, 10, 34);
+  ctx.strokeRect(-17, -20, 10, 34);
+  ctx.fillRect(7, -20, 10, 34);
+  ctx.strokeRect(7, -20, 10, 34);
+  ctx.fillStyle = "#362422";
+  ctx.fillRect(-7, -11, 14, 23);
+  ctx.strokeRect(-7, -11, 14, 23);
+  if (ambientEnabled) {
+    const pulse = 1 + Math.sin(state.elapsedSec * 4.5) * 0.14;
+    ctx.fillStyle = "rgba(255, 88, 28, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, -24, 12 * pulse, 5.5 * pulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#ff7828";
+  ctx.beginPath();
+  ctx.ellipse(0, -24, 8, 3.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#160a08";
+  ctx.fillRect(-1.1, -27, 2.2, 6);
+}
+
 /**
  * Draws the scenario's distinctive architectural centerpiece at `objective` coordinates.
  * Returns `true` when a bespoke monument was drawn; `false` falls back to generic keep/gate.
@@ -498,7 +531,7 @@ export function drawScenarioLandmarkObjective(
   state: BattleState,
   scenario: BattleScenario,
   ratio: number,
-  ambientEnabled: boolean,
+  _ambientEnabled: boolean,
 ): boolean {
   const id = scenario.id;
   if (id === "battle-gwathlo") {
@@ -597,37 +630,6 @@ export function drawScenarioLandmarkObjective(
     return true;
   }
 
-  if (id === "battle-morannon") {
-    // Black Gate Twin Iron Towers & Lidless Eye Watch above
-    ctx.fillStyle = "rgba(14, 10, 10, 0.46)";
-    ctx.fillRect(-20, -14, 42, 30);
-    ctx.fillStyle = "#221a1a";
-    ctx.strokeStyle = "#963022";
-    ctx.lineWidth = 1.4;
-    ctx.fillRect(-17, -20, 10, 34);
-    ctx.strokeRect(-17, -20, 10, 34);
-    ctx.fillRect(7, -20, 10, 34);
-    ctx.strokeRect(7, -20, 10, 34);
-    ctx.fillStyle = "#362422";
-    ctx.fillRect(-7, -11, 14, 23);
-    ctx.strokeRect(-7, -11, 14, 23);
-    // Glowing Eye sigil above the Black Gate
-    if (ambientEnabled) {
-      const pulse = 1 + Math.sin(state.elapsedSec * 4.5) * 0.14;
-      ctx.fillStyle = "rgba(255, 88, 28, 0.28)";
-      ctx.beginPath();
-      ctx.ellipse(0, -24, 12 * pulse, 5.5 * pulse, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#ff7828";
-    ctx.beginPath();
-    ctx.ellipse(0, -24, 8, 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#160a08";
-    ctx.fillRect(-1.1, -27, 2.2, 6);
-    return true;
-  }
-
   return false;
 }
 
@@ -694,8 +696,14 @@ export function drawDynamicBattleLighting(
       );
       ctx.fillRect(gandalf.x - 105, gandalf.y - 105, 210, 210);
     }
-  } else if (lighting === "storm-dawn" || lighting === "dawnless") {
-    const dawnActive = Boolean(state.setPieceFlags.dawnBroken || state.phase3Triggered);
+  } else if (lighting === "dawnless") {
+    ctx.fillStyle = "rgba(26, 22, 28, 0.16)";
+    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+  } else if (lighting === "storm-dawn") {
+    const dawnActive =
+      scenario.setPiece === "helms-deep-breach"
+        ? Boolean(state.setPieceFlags.dawnBroken)
+        : Boolean(state.phase2Triggered || state.setPieceFlags.dawnBroken);
     if (dawnActive) {
       ctx.fillStyle = drawLinearOrFill(ctx, BATTLE_WORLD_WIDTH, 0, 240, 420, [
         [0, "rgba(255, 230, 146, 0.28)"],
@@ -704,7 +712,7 @@ export function drawDynamicBattleLighting(
       ]);
       ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     } else {
-      ctx.fillStyle = lighting === "dawnless" ? "rgba(26, 22, 28, 0.16)" : "rgba(18, 26, 42, 0.14)";
+      ctx.fillStyle = "rgba(18, 26, 42, 0.14)";
       ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     }
   } else if (lighting === "dusk") {

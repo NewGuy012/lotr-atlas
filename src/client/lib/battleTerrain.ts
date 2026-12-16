@@ -261,30 +261,61 @@ export function pushOutOfBarriers(
   barriers: readonly BattleBarrier[] | undefined,
   activeBreaches: readonly string[],
   collapsedBridges: readonly string[] = [],
+  bounds?: { minX: number; maxX: number; minY: number; maxY: number },
 ): Point {
   if (!barriers || barriers.length === 0) return pt;
+  const activeSolid = barriers.filter(
+    (b) => !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges),
+  );
+  if (activeSolid.length === 0) return pt;
+
   let x = pt.x;
   let y = pt.y;
   const pad = radius * 0.55;
+  const minBoundX = bounds ? bounds.minX + 4 : 4;
+  const maxBoundX = bounds ? bounds.maxX - 4 : 956;
+  const minBoundY = bounds ? bounds.minY + 4 : 4;
+  const maxBoundY = bounds ? bounds.maxY - 4 : 556;
 
-  for (const b of barriers) {
-    if (canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges)) continue;
-    const minX = b.x - pad;
-    const maxX = b.x + b.w + pad;
-    const minY = b.y - pad;
-    const maxY = b.y + b.h + pad;
+  const isInsideOther = (cx: number, cy: number, skip: BattleBarrier): boolean =>
+    activeSolid.some(
+      (other) =>
+        other !== skip &&
+        cx > other.x - pad &&
+        cx < other.x + other.w + pad &&
+        cy > other.y - pad &&
+        cy < other.y + other.h + pad,
+    );
 
-    if (x > minX && x < maxX && y > minY && y < maxY) {
-      const dLeft = x - minX;
-      const dRight = maxX - x;
-      const dTop = y - minY;
-      const dBottom = maxY - y;
-      const minD = Math.min(dLeft, dRight, dTop, dBottom);
-      if (minD === dLeft) x = minX;
-      else if (minD === dRight) x = maxX;
-      else if (minD === dTop) y = minY;
-      else y = maxY;
+  const inBounds = (cx: number, cy: number): boolean =>
+    cx >= minBoundX && cx <= maxBoundX && cy >= minBoundY && cy <= maxBoundY;
+
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
+    for (const b of activeSolid) {
+      const minX = b.x - pad;
+      const maxX = b.x + b.w + pad;
+      const minY = b.y - pad;
+      const maxY = b.y + b.h + pad;
+
+      if (x > minX && x < maxX && y > minY && y < maxY) {
+        const candidates = [
+          { x: minX, y, dist: x - minX },
+          { x: maxX, y, dist: maxX - x },
+          { x, y: minY, dist: y - minY },
+          { x, y: maxY, dist: maxY - y },
+        ].sort((a, c) => a.dist - c.dist);
+        const best =
+          candidates.find((c) => inBounds(c.x, c.y) && !isInsideOther(c.x, c.y, b)) ??
+          candidates.find((c) => !isInsideOther(c.x, c.y, b)) ??
+          candidates.find((c) => inBounds(c.x, c.y)) ??
+          candidates[0]!;
+        x = best.x;
+        y = best.y;
+        moved = true;
+      }
     }
+    if (!moved) break;
   }
 
   return { x, y };

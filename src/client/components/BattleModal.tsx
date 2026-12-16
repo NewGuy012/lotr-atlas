@@ -463,6 +463,7 @@ export function BattleModal({
       if (!state) return;
       const prevPhase = state.phase;
       const prevPhase2 = state.phase2Triggered;
+      const prevPhase3 = state.phase3Triggered;
 
       stepBattleState(state, rawDt * BATTLE_PLAYBACK_PACE, scenario);
       flushBattleSounds(state);
@@ -472,7 +473,9 @@ export function BattleModal({
       drawFrame();
 
       const phaseChanged =
-        state.phase !== prevPhase || state.phase2Triggered !== prevPhase2;
+        state.phase !== prevPhase ||
+        state.phase2Triggered !== prevPhase2 ||
+        state.phase3Triggered !== prevPhase3;
       if (phaseChanged || now - lastHudSync >= 100) {
         lastHudSync = now;
         setHud(extractBattleHud(state, scenario));
@@ -1309,16 +1312,18 @@ export function BattleModal({
                     </dd>
                   </div>
                   <div>
-                    <dt>Shadow Routed</dt>
+                    <dt>{isShadowPlayer ? "Free Peoples Routed" : "Shadow Routed"}</dt>
                     <dd>
-                      {hud.stats.shadowCompaniesRouted} companies ({hud.stats.shadowKilledSoldiers} slain)
+                      {isShadowPlayer
+                        ? `${hud.stats.freeCompaniesLost} companies (${hud.stats.freeKilledSoldiers} slain)`
+                        : `${hud.stats.shadowCompaniesRouted} companies (${hud.stats.shadowKilledSoldiers} slain)`}
                     </dd>
                   </div>
                   <div>
                     <dt>Tactical Execution</dt>
                     <dd>
                       {hud.stats.flankHits} flanks · {hud.stats.chargeHits} charges ·{" "}
-                      {hud.stats.freeKilledSoldiers} fallen
+                      {isShadowPlayer ? hud.stats.shadowKilledSoldiers : hud.stats.freeKilledSoldiers} fallen
                     </dd>
                   </div>
                 </dl>

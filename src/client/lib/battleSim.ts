@@ -829,6 +829,14 @@ function findDensestCompanyCluster(
   return { x: best.x, y: best.y };
 }
 
+export function isFriendlyPowerEffect(effectKind: BattlePowerEffectKind | undefined): boolean {
+  return (
+    effectKind === "heal-ring" ||
+    effectKind === "dark-rally" ||
+    effectKind === "cloak-sprint"
+  );
+}
+
 export function findBestPowerTarget(
   state: BattleState,
   powerId: BattlePowerId,
@@ -838,11 +846,7 @@ export function findBestPowerTarget(
   const radius = power?.radius ?? 90;
   const enemySide = getEnemySide(state.playerSide);
 
-  if (
-    power?.effectKind === "heal-ring" ||
-    power?.effectKind === "dark-rally" ||
-    power?.effectKind === "cloak-sprint"
-  ) {
+  if (isFriendlyPowerEffect(power?.effectKind)) {
     const allies = state.companies.filter((c) => c.side === state.playerSide && c.hp > 0);
     if (allies.length === 0) return { x: scenario.objective.x, y: scenario.objective.y };
     const escort = allies.find((c) => c.traits.includes("escort"));
@@ -902,6 +906,7 @@ function applyKnockback(
     scenario.terrain.barriers,
     state.activeBreaches,
     state.collapsedBridges,
+    scenario.bounds,
   );
   company.x = safe.x;
   company.y = safe.y;
@@ -1005,6 +1010,7 @@ function executeAreaPowerEffect(
       scenario.terrain.barriers,
       state.activeBreaches,
       state.collapsedBridges,
+      scenario.bounds,
     );
     spawned.x = cleared.x;
     spawned.y = cleared.y;
@@ -1286,18 +1292,21 @@ export function resolveActiveHeroForSkill(
   );
   if (playerHeroes.length === 0) return null;
 
+  const shatterReady =
+    scenario.setPiece === "khazad-dum-bridge" &&
+    state.playerSide === "free" &&
+    Boolean(state.setPieceFlags.bridgeShatterReady) &&
+    !state.setPieceFlags.bridgeShattered;
+  const gandalfBridge = shatterReady
+    ? playerHeroes.find((c) => c.id === "gandalf-bridge")
+    : undefined;
   const selectedHero = playerHeroes.find((c) => c.selected);
-  const company = selectedHero ?? playerHeroes[0]!;
+  const company = gandalfBridge ?? selectedHero ?? playerHeroes[0]!;
   let skillId = company.heroSkillId!;
   let cooldownRemainingSec = company.heroSkillCooldownSec;
   let contextualReady = false;
 
-  if (
-    scenario.setPiece === "khazad-dum-bridge" &&
-    company.id === "gandalf-bridge" &&
-    state.setPieceFlags.bridgeShatterReady &&
-    !state.setPieceFlags.bridgeShattered
-  ) {
+  if (gandalfBridge) {
     skillId = "shatter-bridge";
     cooldownRemainingSec = 0;
     contextualReady = true;
@@ -1360,6 +1369,7 @@ export function activateHeroSkill(state: BattleState, scenario: BattleScenario):
       brazier.destroyed = false;
       brazier.hp = Math.round(brazier.maxHp * 0.65);
       state.setPieceFlags.brazierSnuffed = false;
+      state.setPieceFlags.brazierRekindled = true;
       pushCallout(state, "FIRE REKINDLED!", brazier.x, brazier.y - 24, "#ffb84d", 1.5);
     }
   }
@@ -1518,7 +1528,7 @@ export function activateHeroSkill(state: BattleState, scenario: BattleScenario):
   return true;
 }
 
-function getSideAbilityActive(
+export function getSideAbilityActive(
   state: BattleState,
   side: BattleSide,
   effectKind: BattleAbilityEffectKind,
@@ -1578,6 +1588,7 @@ export function activateBattleAbility(
       brazier.destroyed = false;
       brazier.hp = Math.round(brazier.maxHp * 0.55);
       state.setPieceFlags.brazierSnuffed = false;
+      state.setPieceFlags.brazierRekindled = true;
       pushCallout(state, "FIRE REKINDLED!", brazier.x, brazier.y - 22, "#ffb84d", 1.5);
     }
   } else if (ability.effectKind === "shockwave") {
@@ -1588,7 +1599,14 @@ export function activateBattleAbility(
       if (enemy.side !== enemySide || enemy.hp <= 0) continue;
       if (Math.hypot(enemy.x - ax, enemy.y - ay) <= 165) {
         const dmg = enemy.traits.includes("dread-aura") || enemy.visual === "goblin-infantry" ? 54 : 40;
-        applyDamageToCompany(state, enemy, dmg, "heavy", { armorPierce: true, fireBane: true });
+        applyDamageToCompany(
+          state,
+          enemy,
+          dmg,
+          "heavy",
+          { armorPierce: true, fireBane: true },
+          scenario,
+        );
         if (scenario) applyKnockback(enemy, ax, ay, 72, scenario, state);
         enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.0);
         pushCallout(state, "PUSHED!", enemy.x, enemy.y - 22, "#ffe28a");
@@ -1604,7 +1622,7 @@ export function activateBattleAbility(
       if (Math.hypot(enemy.x - ax, enemy.y - ay) <= 190) {
         if (!enemy.isHero) enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, ability.durationSec);
         enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.5);
-        applyDamageToCompany(state, enemy, 18, "heavy", { armorPierce: true });
+        applyDamageToCompany(state, enemy, 18, "heavy", { armorPierce: true }, scenario);
         pushCallout(state, "DREAD!", enemy.x, enemy.y - 22, "#f27466");
       }
     }
@@ -1915,7 +1933,7 @@ function triggerPhase3IfReady(state: BattleState, scenario: BattleScenario): voi
     pushCallout(state, "SAURON COMES FORTH!", 830, 280, "#ff7652", 1.8);
   } else if (scenario.setPiece === "pelennor-grond") {
     state.setPieceFlags.harlondLanded = true;
-    pushCallout(state, "HARLOND FLEET LANDS!", 185, 472, "#9de6ff", 1.8);
+    pushCallout(state, "HARLOND FLEET LANDS!", 785, 476, "#9de6ff", 1.8);
   }
 }
 
@@ -1997,17 +2015,25 @@ function stepScenarioSetPiece(
       !state.setPieceFlags.bridgeShatterReady &&
       !state.setPieceFlags.bridgeShattered
     ) {
+      const gandalf = state.companies.find((c) => c.id === "gandalf-bridge" && c.hp > 0);
       const balrog = state.companies.find((c) => c.id === "durins-bane-boss" && c.hp > 0);
       const balrogNearSpan = balrog
         ? Math.abs(balrog.x - 545) <= 145 && Math.abs(balrog.y - 280) <= 100
         : false;
-      if (balrogNearSpan || state.elapsedSec >= 24) {
+      if (gandalf && (balrogNearSpan || state.elapsedSec >= 24)) {
         state.setPieceFlags.bridgeShatterReady = true;
-        pushCallout(state, "SHATTER BRIDGE [Q]!", 545, 224, "#fff2ad", 1.9);
-        pushSound(state, "battle-hero");
-        state.bannerText =
-          "The Hobbits are safe! Durin's Bane steps onto the Bridge — press [Q] to Shatter Bridge!";
-        state.bannerTimerSec = 5.2;
+        if (state.playerSide === "free") {
+          pushCallout(state, "SHATTER BRIDGE [Q]!", 545, 224, "#fff2ad", 1.9);
+          pushSound(state, "battle-hero");
+          state.bannerText =
+            "The Hobbits are safe! Durin's Bane steps onto the Bridge — press [Q] to Shatter Bridge!";
+          state.bannerTimerSec = 5.2;
+        } else {
+          pushCallout(state, "GANDALF STANDS AT THE BRIDGE!", 545, 224, "#ffd08a", 1.9);
+          state.bannerText =
+            "The Hobbits reached the East Gate — slay Gandalf before he breaks the Bridge!";
+          state.bannerTimerSec = 4.6;
+        }
       }
     }
   } else if (sp === "helms-deep-breach") {
@@ -2311,6 +2337,7 @@ function stepTelegraphsAndHazards(
         });
         state.bannerText = spec.banner;
         state.bannerTimerSec = 3.0;
+        if (spec.soundCue) pushSound(state, spec.soundCue);
         state.enemyAbilityCooldownSec = spec.cooldownSec;
       } else {
         state.enemyAbilityCooldownSec = 4;
@@ -2500,7 +2527,7 @@ function advanceTowards(
   const dx = waypoint.x - company.x;
   const dy = waypoint.y - company.y;
   const dist = Math.hypot(dx, dy);
-  company.facing = Math.atan2(dy, dx);
+  if (dist > 0.001) company.facing = Math.atan2(dy, dx);
 
   const rerouted = Math.hypot(waypoint.x - tx, waypoint.y - ty) > 2;
   const effectiveStop = rerouted ? 0 : stopDist;
@@ -3015,7 +3042,8 @@ export function stepBattleState(
         }
       }
 
-      if (company.order.kind === "hold") {
+      const isEscort = scenario.escort?.companyId === company.id;
+      if (company.order.kind === "hold" && !isEscort) {
         const stanceMod = STANCE_MODIFIERS[company.stance];
         const range = stats.isRanged
           ? effectiveRange + stanceMod.rangedExtraRange
@@ -3236,6 +3264,7 @@ export function stepBattleState(
       scenario.terrain.barriers,
       state.activeBreaches,
       state.collapsedBridges,
+      scenario.bounds,
     );
     const clamped = clampToBounds(clear, scenario.bounds, 4);
     company.x = clamped.x;
@@ -3322,13 +3351,16 @@ function computeTwistStatus(state: BattleState, scenario: BattleScenario): strin
     ) {
       return "Ladders Docked!";
     }
+    if (state.setPieceFlags.dawnBroken) return "Dawn Light Active";
     if (state.setPieceFlags.sapperStopped) return "Sapper Halted";
     if (state.setPieceFlags.sapperSpawned) return "Sapper Charging!";
-    return state.setPieceFlags.dawnBroken ? "Dawn Light Active" : "Rampart Intact";
+    return "Rampart Intact";
   }
   if (sp === "khazad-dum-bridge") {
     if (state.setPieceFlags.bridgeShattered) return "Bridge Shattered!";
-    if (state.setPieceFlags.bridgeShatterReady) return "Shatter Bridge [Q] Ready!";
+    if (state.setPieceFlags.bridgeShatterReady) {
+      return state.playerSide === "free" ? "Shatter Bridge [Q] Ready!" : "Gandalf at the Bridge!";
+    }
     return state.setPieceFlags.escortArrived ? "Hobbits Crossed" : "Escort Hobbits East";
   }
   if (sp === "amon-hen-ambush") {
@@ -3428,9 +3460,11 @@ function computeCommendation(state: BattleState, scenario: BattleScenario): stri
   }
   if (sp === "weathertop-firelight") {
     return isFree
-      ? state.setPieceFlags.brazierSnuffed
+      ? state.setPieceFlags.brazierRekindled
         ? "Rekindled the Flame"
-        : "Unquenched Watch-Fire"
+        : state.setPieceFlags.brazierSnuffed
+          ? "Held Through Darkness"
+          : "Unquenched Watch-Fire"
       : "Snuffer of the Watch-Fire";
   }
   if (sp === "azanulbizar-duel") {
