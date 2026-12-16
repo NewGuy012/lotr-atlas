@@ -1,7 +1,9 @@
 import {
   AMBIENT_DRIFT_LAYERS,
   AMBIENT_REGIONAL_MOTES,
+  AMBIENT_SEABIRDS,
   AMBIENT_SEA_GLINTS,
+  AMBIENT_WIND_STREAKS,
 } from "../data/atmosphere.ts";
 import {
   ARGONATH_COORDS,
@@ -64,7 +66,7 @@ const FEAST_LANTERNS = [
 ] as const;
 
 const EGG_SPARK_SPECS: ReadonlyArray<{
-  eggKey: EasterEggId;
+  eggKey?: EasterEggId;
   x: number;
   y: number;
   yOffsetPs: number;
@@ -80,6 +82,11 @@ const EGG_SPARK_SPECS: ReadonlyArray<{
   { eggKey: "whiteTree", x: EASTER_EGG_COORDS.whiteTree.x, y: EASTER_EGG_COORDS.whiteTree.y, yOffsetPs: -2.2, r: 3.2, scaleWithPin: true, color: "#fff9d6", dur: 11.2, delay: -2.7, star: false },
   { eggKey: "dragon", x: EASTER_EGG_COORDS.ereborSmoke.x, y: EASTER_EGG_COORDS.ereborSmoke.y, yOffsetPs: -0.5, r: 2.6, scaleWithPin: true, color: "#ff9f45", dur: 13.7, delay: -4.2, star: false },
   { eggKey: "compass", x: COMPASS_RUBY_GLINT_COORD.x, y: COMPASS_RUBY_GLINT_COORD.y, yOffsetPs: 0, r: 1.5, scaleWithPin: false, color: "#fff0ba", dur: 14.8, delay: -3.5, star: false },
+  { eggKey: "annuminasStar", x: EASTER_EGG_COORDS.annuminasStar.x, y: EASTER_EGG_COORDS.annuminasStar.y, yOffsetPs: 0, r: 4.5, scaleWithPin: true, color: "#e8f5ff", dur: 11.8, delay: -2.1, star: true },
+  { eggKey: "barrowDowns", x: EASTER_EGG_COORDS.barrowDowns.x, y: EASTER_EGG_COORDS.barrowDowns.y, yOffsetPs: -1.5, r: 3.4, scaleWithPin: true, color: "#dceeff", dur: 12.6, delay: -6.2, star: true },
+  { eggKey: "shadowfaxRohan", x: EASTER_EGG_COORDS.shadowfaxRohan.x, y: EASTER_EGG_COORDS.shadowfaxRohan.y, yOffsetPs: -1, r: 3.0, scaleWithPin: true, color: "#ffffff", dur: 10.9, delay: -4.4, star: false },
+  { x: 856, y: 672, yOffsetPs: 0, r: 3.4, scaleWithPin: false, color: "#ffe78a", dur: 13.4, delay: -1.8, star: true },
+  { x: ARGONATH_COORDS.x, y: ARGONATH_COORDS.y - 4, yOffsetPs: 0, r: 3.2, scaleWithPin: false, color: "#eef6ff", dur: 14.2, delay: -7.1, star: true },
 ];
 
 const RUNE_RING_SPECS: ReadonlyArray<{
@@ -522,6 +529,40 @@ function drawRegionalMotesAndGlints(
         alpha = 0.42 + 0.56 * wave01(nowSec, dur, del);
         break;
       }
+      case "forge-spark": {
+        fill = mote.phase % 2 === 0 ? "#ffb44d" : "#ffd878";
+        const t = cycle01(nowSec, 4.4, -mote.phase * 1.1);
+        const rise = 1 - (1 - t) * (1 - t);
+        dx = 2 * rise;
+        dy = 1 - 11 * rise;
+        scale = 0.72 + 0.35 * rise;
+        alpha = emberRiseAlpha(t, 0.78, 0.42, 0.22, 0.78);
+        break;
+      }
+      case "firefly": {
+        fill = "#e5ff8a";
+        const w = wave01(nowSec, 3.8 + mote.phase * 0.45, -mote.phase * 1.2);
+        const angle = cycle01(nowSec, 9.2, -mote.phase * 2.1) * Math.PI * 2;
+        dx = Math.sin(angle) * 3.5;
+        dy = Math.cos(angle) * 2.4;
+        scale = 0.8 + 0.32 * w;
+        alpha = 0.1 + 0.65 * w;
+        break;
+      }
+      case "spider-eye": {
+        const env = rareSparkEnvelope(cycle01(nowSec, 11.4, -mote.phase * 2.7));
+        if (env.alpha <= 0.005) continue;
+        ctx.save();
+        ctx.globalAlpha = env.alpha * (isMoon ? 0.95 : 0.72);
+        ctx.fillStyle = isMoon ? "#ff9275" : "#d64e36";
+        for (const offset of [-1.6, 1.6]) {
+          ctx.beginPath();
+          ctx.arc(mote.x + offset, mote.y, mote.r * env.scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        continue;
+      }
     }
 
     if (alpha <= 0.005) continue;
@@ -644,7 +685,7 @@ function drawEasterEggAmbient(
 
   for (const g of EGG_SPARK_SPECS) {
     const gy = g.y + g.yOffsetPs * ps;
-    if (scene.activeEggs[g.eggKey] || !inView(g.x, gy)) continue;
+    if ((g.eggKey && scene.activeEggs[g.eggKey]) || !inView(g.x, gy)) continue;
     const env = rareSparkEnvelope(cycle01(nowSec, g.dur, g.delay));
     if (env.alpha <= 0.005) continue;
     const radius = g.r * (g.scaleWithPin ? ps : 1) * env.scale;
@@ -773,6 +814,65 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
+  if (!scene.activeEggs.blueWizards && inView(EASTER_EGG_COORDS.blueWizards.x, EASTER_EGG_COORDS.blueWizards.y)) {
+    const w = wave01(nowSec, 5.4);
+    const moonBoost = scene.lens === "moon" ? 1.55 : 1;
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.blueWizards.x,
+      EASTER_EGG_COORDS.blueWizards.y - 4 * ps,
+      7 * ps * (0.9 + 0.14 * w),
+      (0.15 + 0.18 * w) * moonBoost,
+      "rgba(153, 216, 255, 0.85)",
+      "rgba(93, 168, 235, 0.34)",
+      "rgba(54, 108, 178, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.carnDumCrown && inView(EASTER_EGG_COORDS.carnDumCrown.x, EASTER_EGG_COORDS.carnDumCrown.y)) {
+    const w = wave01(nowSec, 4.8);
+    const isRing = scene.lens === "ring";
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.carnDumCrown.x,
+      EASTER_EGG_COORDS.carnDumCrown.y,
+      7 * ps * (0.9 + 0.15 * w),
+      (0.14 + 0.18 * w) * (isRing ? 1.5 : 1),
+      isRing ? "rgba(255, 114, 72, 0.85)" : "rgba(182, 224, 255, 0.8)",
+      isRing ? "rgba(198, 46, 30, 0.35)" : "rgba(116, 170, 220, 0.3)",
+      isRing ? "rgba(140, 20, 12, 0)" : "rgba(70, 115, 165, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.tolMorwen && inView(EASTER_EGG_COORDS.tolMorwen.x, EASTER_EGG_COORDS.tolMorwen.y)) {
+    const w = wave01(nowSec, 6.2);
+    const moonBoost = scene.lens === "moon" ? 1.65 : 1;
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.tolMorwen.x,
+      EASTER_EGG_COORDS.tolMorwen.y,
+      7.5 * ps * (0.92 + 0.14 * w),
+      (0.12 + 0.15 * w) * moonBoost,
+      "rgba(220, 242, 255, 0.8)",
+      "rgba(130, 186, 218, 0.28)",
+      "rgba(90, 146, 184, 0)",
+    );
+  }
+
+  if (!scene.activeEggs.nurnenFields && inView(EASTER_EGG_COORDS.nurnenFields.x, EASTER_EGG_COORDS.nurnenFields.y)) {
+    const w = wave01(nowSec, 5.8);
+    drawEmberGlow(
+      ctx,
+      EASTER_EGG_COORDS.nurnenFields.x,
+      EASTER_EGG_COORDS.nurnenFields.y,
+      6.5 * ps * (0.9 + 0.12 * w),
+      0.12 + 0.14 * w,
+      "rgba(218, 240, 138, 0.78)",
+      "rgba(134, 178, 86, 0.26)",
+      "rgba(96, 136, 56, 0)",
+    );
+  }
+
   for (const rune of RUNE_RING_SPECS) {
     if (scene.solvedRiddles.has(rune.id) || !inView(rune.x, rune.y)) continue;
     const w = wave01(nowSec, 6.4, rune.delay);
@@ -785,6 +885,70 @@ function drawEasterEggAmbient(
     ctx.stroke();
     ctx.restore();
   }
+}
+
+function drawAmbientWildlifeAndWind(
+  ctx: CanvasRenderingContext2D,
+  scene: MapAmbientScene,
+  nowSec: number,
+  inView: InViewFn,
+): void {
+  const isMoon = scene.lens === "moon";
+  const isRing = scene.lens === "ring";
+
+  ctx.save();
+  ctx.strokeStyle = isRing ? "#d6d0de" : isMoon ? "#d8edff" : "#f5efe2";
+  ctx.lineWidth = 0.95;
+  ctx.lineCap = "round";
+  for (const bird of AMBIENT_SEABIRDS) {
+    if (!inView(bird.cx, bird.cy)) continue;
+    const theta = cycle01(nowSec, bird.dur, bird.delay) * Math.PI * 2;
+    const bx = bird.cx + Math.cos(theta) * bird.rx;
+    const by = bird.cy + Math.sin(theta) * bird.ry;
+    const heading = Math.atan2(Math.cos(theta) * bird.ry, -Math.sin(theta) * bird.rx);
+    const flap = Math.sin(nowSec * 3.4 + bird.delay) * 1.1;
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(heading);
+    ctx.globalAlpha = 0.36 + 0.2 * wave01(nowSec, bird.dur * 0.5, bird.delay);
+    ctx.beginPath();
+    ctx.moveTo(-4, 0.8 + flap * 0.6);
+    ctx.quadraticCurveTo(-2, -1.8 + flap * 0.2, 0, 0);
+    ctx.quadraticCurveTo(2, -1.8 + flap * 0.2, 4, 0.8 + flap * 0.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.lineWidth = 0.9;
+  ctx.lineCap = "round";
+  for (const streak of AMBIENT_WIND_STREAKS) {
+    if (!inView(streak.x, streak.y)) continue;
+    const t = cycle01(nowSec, streak.dur, streak.delay);
+    if (t < 0.42 || t > 0.92) continue;
+    const u = (t - 0.42) / 0.5;
+    const alpha = (u < 0.3 ? u / 0.3 : (1 - u) / 0.7) * 0.24;
+    if (alpha <= 0.005) continue;
+    const shift = -8 + 18 * u;
+    ctx.save();
+    ctx.translate(streak.x, streak.y);
+    ctx.rotate((streak.angleDeg * Math.PI) / 180);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = isRing
+      ? "#9e98ab"
+      : streak.tone === "sand"
+        ? "#e5c17c"
+        : streak.tone === "steppe"
+          ? "#c9b485"
+          : "#f2edd8";
+    ctx.beginPath();
+    ctx.moveTo(shift, 0);
+    ctx.quadraticCurveTo(shift + streak.len * 0.5, -2.2, shift + streak.len, 0.4);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawPulseRings(
@@ -899,6 +1063,7 @@ export function renderMapAmbientFrame(
       }
       ctx.restore();
       drawEasterEggAmbient(ctx, scene, nowSec, inView);
+      drawAmbientWildlifeAndWind(ctx, scene, nowSec, inView);
     }
   }
 

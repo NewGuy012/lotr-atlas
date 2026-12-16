@@ -125,7 +125,10 @@ interface AmbientMotePoint {
     | "barad-ember"
     | "rivendell-mist"
     | "frost-glint"
-    | "laketown-lantern";
+    | "laketown-lantern"
+    | "forge-spark"
+    | "firefly"
+    | "spider-eye";
   phase: 0 | 1 | 2 | 3;
 }
 
@@ -133,6 +136,25 @@ interface AmbientSeaGlint {
   x: number;
   y: number;
   phase: 0 | 1 | 2 | 3;
+}
+
+interface AmbientSeabirdOrbit {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  dur: number;
+  delay: number;
+}
+
+interface AmbientWindStreak {
+  x: number;
+  y: number;
+  len: number;
+  angleDeg: number;
+  tone: "sand" | "steppe" | "grass";
+  dur: number;
+  delay: number;
 }
 
 export const AMBIENT_DRIFT_LAYERS: readonly AmbientDriftEllipsoid[] = [
@@ -145,6 +167,16 @@ export const AMBIENT_DRIFT_LAYERS: readonly AmbientDriftEllipsoid[] = [
   { x: 522, y: 388, rx: 34, ry: 13, rotate: 6, kind: "barrow-fog", phase: 2 },
   { x: 420, y: 76, rx: 48, ry: 12, rotate: -4, kind: "frost-drift", phase: 0 },
   { x: 1185, y: 978, rx: 52, ry: 16, rotate: 4, kind: "desert-haze", phase: 1 },
+  { x: 672, y: 118, rx: 40, ry: 11, rotate: -6, kind: "frost-drift", phase: 1 },
+  { x: 982, y: 142, rx: 44, ry: 11, rotate: 2, kind: "frost-drift", phase: 2 },
+  { x: 1222, y: 128, rx: 46, ry: 12, rotate: -3, kind: "frost-drift", phase: 0 },
+  { x: 1038, y: 958, rx: 56, ry: 18, rotate: -6, kind: "desert-haze", phase: 0 },
+  { x: 1356, y: 1004, rx: 58, ry: 18, rotate: 5, kind: "desert-haze", phase: 2 },
+  { x: 1462, y: 410, rx: 46, ry: 15, rotate: -8, kind: "desert-haze", phase: 1 },
+  { x: 778, y: 382, rx: 28, ry: 10, rotate: -5, kind: "mountain-wisp", phase: 1 },
+  { x: 425, y: 258, rx: 24, ry: 9, rotate: 4, kind: "barrow-fog", phase: 0 },
+  { x: 554, y: 518, rx: 28, ry: 10, rotate: -8, kind: "barrow-fog", phase: 1 },
+  { x: 672, y: 468, rx: 24, ry: 9, rotate: 5, kind: "barrow-fog", phase: 2 },
 ];
 
 export const AMBIENT_REGIONAL_MOTES: readonly AmbientMotePoint[] = [
@@ -169,6 +201,21 @@ export const AMBIENT_REGIONAL_MOTES: readonly AmbientMotePoint[] = [
   { x: 510, y: 96, r: 1.5, kind: "frost-glint", phase: 3 },
   { x: 1189, y: 250, r: 1.2, kind: "laketown-lantern", phase: 0 },
   { x: 1196, y: 255, r: 1.1, kind: "laketown-lantern", phase: 2 },
+  { x: 664, y: 124, r: 1.3, kind: "frost-glint", phase: 1 },
+  { x: 960, y: 146, r: 1.4, kind: "frost-glint", phase: 2 },
+  { x: 1208, y: 132, r: 1.5, kind: "frost-glint", phase: 0 },
+  { x: 1342, y: 198, r: 1.4, kind: "forge-spark", phase: 0 },
+  { x: 1350, y: 204, r: 1.2, kind: "forge-spark", phase: 2 },
+  { x: 314, y: 268, r: 1.3, kind: "forge-spark", phase: 1 },
+  { x: 320, y: 274, r: 1.1, kind: "forge-spark", phase: 3 },
+  { x: 478, y: 374, r: 1.4, kind: "firefly", phase: 0 },
+  { x: 492, y: 386, r: 1.2, kind: "firefly", phase: 2 },
+  { x: 814, y: 564, r: 1.4, kind: "firefly", phase: 1 },
+  { x: 826, y: 580, r: 1.2, kind: "firefly", phase: 3 },
+  { x: 1070, y: 734, r: 1.3, kind: "firefly", phase: 0 },
+  { x: 1076, y: 758, r: 1.4, kind: "firefly", phase: 2 },
+  { x: 1038, y: 324, r: 1.1, kind: "spider-eye", phase: 0 },
+  { x: 1004, y: 304, r: 1.0, kind: "spider-eye", phase: 2 },
 ];
 
 export const AMBIENT_SEA_GLINTS: readonly AmbientSeaGlint[] = [
@@ -177,4 +224,27 @@ export const AMBIENT_SEA_GLINTS: readonly AmbientSeaGlint[] = [
   { x: 215, y: 585, phase: 2 },
   { x: 320, y: 745, phase: 3 },
   { x: 635, y: 892, phase: 1 },
+  { x: 748, y: 890, phase: 0 },
+  { x: 892, y: 924, phase: 2 },
+  { x: 112, y: 186, phase: 3 },
+  { x: 1384, y: 492, phase: 1 },
+  { x: 1296, y: 842, phase: 2 },
+];
+
+export const AMBIENT_SEABIRDS: readonly AmbientSeabirdOrbit[] = [
+  { cx: 214, cy: 368, rx: 18, ry: 9, dur: 19, delay: 0 },
+  { cx: 146, cy: 520, rx: 22, ry: 11, dur: 23, delay: -6.4 },
+  { cx: 272, cy: 716, rx: 19, ry: 10, dur: 21, delay: -11.2 },
+  { cx: 696, cy: 874, rx: 24, ry: 10, dur: 18, delay: -4.1 },
+  { cx: 834, cy: 902, rx: 20, ry: 9, dur: 22, delay: -9.5 },
+];
+
+export const AMBIENT_WIND_STREAKS: readonly AmbientWindStreak[] = [
+  { x: 1020, y: 996, len: 26, angleDeg: -8, tone: "sand", dur: 11.4, delay: 0 },
+  { x: 1272, y: 988, len: 28, angleDeg: -5, tone: "sand", dur: 13.2, delay: -4.8 },
+  { x: 1438, y: 362, len: 24, angleDeg: -10, tone: "steppe", dur: 12.1, delay: -2.4 },
+  { x: 1330, y: 616, len: 22, angleDeg: -7, tone: "steppe", dur: 10.8, delay: -6.2 },
+  { x: 842, y: 618, len: 24, angleDeg: -6, tone: "grass", dur: 9.8, delay: -1.5 },
+  { x: 586, y: 584, len: 22, angleDeg: -9, tone: "steppe", dur: 11.7, delay: -5.1 },
+  { x: 422, y: 364, len: 18, angleDeg: -5, tone: "grass", dur: 10.6, delay: -3.3 },
 ];
