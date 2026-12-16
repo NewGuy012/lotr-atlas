@@ -135,6 +135,7 @@ import { renderBattleCanvas, renderBattleMinimap } from "../src/client/lib/battl
 import {
   MAX_BATTLE_DECALS,
   activateBattleAbility,
+  activateHeroSkill,
   castBattlePower,
   createBattleState,
   drainBattleSounds,
@@ -157,6 +158,8 @@ import {
 import {
   computeFlankBonus,
   getTerrainModifiersAt,
+  isBarrierOpen,
+  isRampartMeleeProtected,
   isZoneActive,
   pushOutOfBarriers,
   resolveWaypointAroundBarriers,
@@ -1303,7 +1306,13 @@ describe("UI render integrity", () => {
 
     const battleModalHtml = expectCleanMarkup(
       createElement(BattleModal, { open: true, battleId: "battle-pelennor", onSelectBattle: noop, onClose: noop }),
-      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", "Begin Battle", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Heal Ring", "Battle Twist", "battle-briefing-twist",
+      'role="dialog"', "Battle of the Pelennor Fields", "War Council Briefing", "Begin Battle", 'aria-label="Maximize battle modal"', "Horn of the Mark", "Oathbreakers Tide", "battle-style-tag", "Battle Twist", "battle-briefing-twist",
+    );
+    expectCleanMarkup(
+      createElement(BattleModal, { open: true, battleId: "battle-last-alliance", onSelectBattle: noop, onClose: noop }),
+      "Light of Aman",
+      "Aiglos Sweep",
+      "[Q]",
     );
     for (const s of BATTLE_SCENARIOS) expect(battleModalHtml).toContain(s.title);
     const headerIdx = battleModalHtml.indexOf("battle-header is-briefing");
@@ -1402,7 +1411,17 @@ describe("UI render integrity", () => {
     );
     expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, collapsed: false, defaultHoverTarget: { kind: "power", id: "heal-ring" } }),
-      "Targeted Ability", "Restores +42% max HP", "Tap-Move",
+      "Targeted Ability", "Spectral", "Tap-Move",
+    );
+    const laScenario = BATTLE_SCENARIO_BY_ID.get("battle-last-alliance")!;
+    const laHud = extractBattleHud(startBattle(createBattleState(laScenario, "free")), laScenario);
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: laHud, collapsed: false, defaultHoverTarget: { kind: "hero", id: laHud.activeHeroSkill!.id } }),
+      "Hero Active Skill", laHud.activeHeroSkill!.label,
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, { ...hudBaseProps, hud: laHud, collapsed: false, defaultHoverTarget: { kind: "power", id: "heal-ring" } }),
+      "Heal +42% HP",
     );
     expectCleanMarkup(
       createElement(BattlePalantirHud, { ...hudBaseProps, hud: shadowHud, collapsed: false }),
@@ -2480,6 +2499,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     const ctxOps: string[] = [];
     const mockTarget: Record<string, unknown> = {
       createRadialGradient: () => gradientStub,
+      createLinearGradient: () => gradientStub,
       measureText: (txt: string) => ({ width: txt.length * 5.5 }),
     };
     const mockCtx = new Proxy(mockTarget, {
@@ -2614,12 +2634,25 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     expect(extractBattleHud(guardState, pelennorScenario).selectedStance).toBe("mixed");
 
     const guard = guardState.companies.find((c) => c.id === "gondor-guard-1")!;
-    guard.hp = Math.round(guard.maxHp * 0.25);
-    guard.soldiers = 3;
-    expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, pelennorScenario)).toBe(true);
-    expect(guard.hp).toBeGreaterThan(Math.round(guard.maxHp * 0.6));
-    expect(guard.soldiers).toBeGreaterThan(3);
+    const pelShadowTarget = guardState.companies.find((c) => c.side === "shadow" && c.hp > 0)!;
+    const shadowBeforeOath = totalSideHp(guardState, "shadow");
+    expect(castBattlePower(guardState, "heal-ring", { x: pelShadowTarget.x, y: pelShadowTarget.y }, pelennorScenario)).toBe(true);
+    expect(guardState.effects.some((fx) => fx.kind === "ghost-tide")).toBe(true);
+    expect(totalSideHp(guardState, "shadow")).toBeLessThan(shadowBeforeOath);
     expect(castBattlePower(guardState, "heal-ring", { x: guard.x, y: guard.y }, pelennorScenario)).toBe(false);
+
+    // Last Alliance retains [3] Light of Aman (+42% HP restore) + Hero [Q] active skill & cooldown
+    const laScenario = BATTLE_SCENARIO_BY_ID.get("battle-last-alliance")!;
+    const laHealState = startBattle(createBattleState(laScenario, "free"));
+    const elfUnit = laHealState.companies.find((c) => c.id === "dunedain-spears")!;
+    elfUnit.hp = Math.round(elfUnit.maxHp * 0.25);
+    elfUnit.soldiers = 3;
+    expect(castBattlePower(laHealState, "heal-ring", { x: elfUnit.x, y: elfUnit.y }, laScenario)).toBe(true);
+    expect(elfUnit.hp).toBeGreaterThan(Math.round(elfUnit.maxHp * 0.6));
+    expect(elfUnit.soldiers).toBeGreaterThan(3);
+
+    expect(activateHeroSkill(laHealState, laScenario)).toBe(true);
+    expect(activateHeroSkill(laHealState, laScenario)).toBe(false);
 
     const bestVolleyTarget = findBestPowerTarget(guardState, "arrow-volley", pelennorScenario);
     const shadowBefore = totalSideHp(guardState, "shadow");
@@ -2647,7 +2680,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     const shadowPelennorWin = startBattle(createBattleState(pelennorScenario, "shadow"));
     expect(castBattlePower(shadowPelennorWin, "heal-ring", { x: 620, y: 280 }, pelennorScenario)).toBe(true);
     expect(castBattlePower(shadowPelennorWin, "arrow-volley", { x: 320, y: 280 }, pelennorScenario)).toBe(true);
-    expect(shadowPelennorWin.effects.some((fx) => fx.kind === "heal-ring" && fx.color === "#e56e52")).toBe(true);
+    expect(shadowPelennorWin.effects.some((fx) => fx.kind === "dread-pulse" && fx.color === "#8f2c2c")).toBe(true);
     expect(shadowPelennorWin.effects.some((fx) => fx.kind === "volley-rain" && fx.color === "#cf4032")).toBe(true);
     selectAllPlayerCompanies(shadowPelennorWin);
     expect(issueAttackObjectiveOrder(shadowPelennorWin, pelennorScenario)).toBe(true);
@@ -2826,8 +2859,19 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     expect(flank.label).toBe("REAR FLANK!");
     expect(flank.mult).toBeGreaterThan(1.3);
 
-    // 4. Helm's Deep Sapper culvert breach + Dawn blindness
+    // 4. Helm's Deep Rampart melee immunity, Siege Ladders, Sapper culvert breach + Beat 3 Dawn blindness
     const hd = BATTLE_SCENARIO_BY_ID.get("battle-helms-deep")!;
+    const ladderSim = startBattle(createBattleState(hd, "shadow"));
+    const wallDefender = ladderSim.companies.find((c) => c.id === "rohirrim-wall-1")!;
+    const exteriorUruk = ladderSim.companies.find((c) => c.id === "uruk-pikemen-1")!;
+    expect(isRampartMeleeProtected(exteriorUruk, wallDefender, ladderSim, hd)).toBe(true);
+    const northLadder = ladderSim.companies.find((c) => c.id === "uruk-ladder-n")!;
+    northLadder.x = 340;
+    northLadder.y = 160;
+    stepBattleState(ladderSim, 0.05, hd);
+    expect(ladderSim.activeBreaches).toContain("deeping-ladder-n");
+    expect(isRampartMeleeProtected(exteriorUruk, wallDefender, ladderSim, hd)).toBe(false);
+
     const hdSim = startBattle(createBattleState(hd, "free"));
     for (let i = 0; i < 240 && !hdSim.setPieceFlags.sapperSpawned; i++) {
       stepBattleState(hdSim, 0.05, hd);
@@ -2840,9 +2884,10 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     stepBattleState(hdSim, 0.05, hd);
     expect(hdSim.setPieceFlags.culvertBreached).toBe(true);
     expect(hdSim.activeBreaches).toContain("deeping-culvert");
-    for (let i = 0; i < 280 && !hdSim.phase2Triggered; i++) {
+    for (let i = 0; i < 600 && !hdSim.phase3Triggered; i++) {
       stepBattleState(hdSim, 0.05, hd);
     }
+    expect(hdSim.phase3Triggered).toBe(true);
     expect(hdSim.setPieceFlags.dawnBroken).toBe(true);
     expect(hdSim.companies.some((c) => c.side === "shadow" && c.hp > 0 && c.blindedTimerSec > 0)).toBe(true);
 
@@ -2888,6 +2933,39 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     stepBattleState(osgSim, 0.05, osg);
     expect(raft.traits).not.toContain("raft");
     expect(raft.name).toBe("Morgul River Raiders");
+
+    // 6b. Osgiliath Center Span demolition closes the stone bridge barrier cleanly
+    const centerSpanBarrier = osg.terrain.barriers!.find((b) => b.collapseId === "osgiliath-center-span")!;
+    expect(isBarrierOpen(centerSpanBarrier, osgSim.activeBreaches, osgSim.collapsedBridges)).toBe(true);
+    expect(castBattlePower(osgSim, "heal-ring", { x: 540, y: 280 }, osg)).toBe(true);
+    expect(osgSim.setPieceFlags.eastSpanCollapsed).toBe(true);
+    expect(osgSim.collapsedBridges).toContain("osgiliath-center-span");
+    expect(isBarrierOpen(centerSpanBarrier, osgSim.activeBreaches, osgSim.collapsedBridges)).toBe(false);
+
+    // 6c. Khazad-dûm Hobbit escort + contextual [Q] Shatter Bridge! finale
+    const khazad = BATTLE_SCENARIO_BY_ID.get("battle-khazad-dum")!;
+    const khazadSim = startBattle(createBattleState(khazad, "free"));
+    const hobbits = khazadSim.companies.find((c) => c.id === "fellowship-hobbits")!;
+    hobbits.x = khazad.escort!.destination.x;
+    hobbits.y = khazad.escort!.destination.y;
+    for (let i = 0; i < 400 && !khazadSim.phase2Triggered; i++) {
+      stepBattleState(khazadSim, 0.05, khazad);
+    }
+    const balrog = khazadSim.companies.find((c) => c.id === "durins-bane-boss")!;
+    balrog.x = 545;
+    balrog.y = 280;
+    stepBattleState(khazadSim, 0.05, khazad);
+    expect(khazadSim.setPieceFlags.escortArrived).toBe(true);
+    expect(khazadSim.setPieceFlags.bridgeShatterReady).toBe(true);
+    const kdHud = extractBattleHud(khazadSim, khazad);
+    expect(kdHud.activeHeroSkill?.id).toBe("shatter-bridge");
+    expect(kdHud.activeHeroSkill?.contextualReady).toBe(true);
+    expect(activateHeroSkill(khazadSim, khazad)).toBe(true);
+    expect(khazadSim.setPieceFlags.bridgeShattered).toBe(true);
+    expect(khazadSim.collapsedBridges).toContain("khazad-bridge");
+    expect(khazadSim.cameraShakeTimerSec).toBeGreaterThan(0);
+    expect(khazadSim.phase).toBe("victory");
+    expect(extractBattleHud(khazadSim, khazad).commendation).toBe("Shatterer of Khazad Bridge");
 
     // 7. Weathertop zone-hold pacing, Brazier snuff/rekindle & Firebrand Hail DoT
     const wt = BATTLE_SCENARIO_BY_ID.get("skirmish-weathertop")!;
@@ -2943,6 +3021,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     // 10. Render passes cleanly over active set-piece states (breaches, floods, Grond, telegraphs)
     const noopTarget: Record<string, unknown> = {
       createRadialGradient: () => ({ addColorStop: () => {} }),
+      createLinearGradient: () => ({ addColorStop: () => {} }),
       measureText: (txt: string) => ({ width: txt.length * 5.5 }),
     };
     const renderStub = new Proxy(noopTarget, {
@@ -2972,6 +3051,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
       const ops: string[] = [];
       const target: Record<string, unknown> = {
         createRadialGradient: () => ({ addColorStop: () => {} }),
+        createLinearGradient: () => ({ addColorStop: () => {} }),
         measureText: (txt: string) => ({ width: txt.length * 5.5 }),
       };
       const ctx = new Proxy(target, {
