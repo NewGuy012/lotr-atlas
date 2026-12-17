@@ -11,7 +11,7 @@ The project uses a thin edge wrapper in front of a prebuilt Single-Page Applicat
 ```mermaid
 flowchart LR
   subgraph Build["Build & Local Dev (Bun)"]
-    SRC["src/client/ (React 19 + TS + CSS + 170 JPGs)"]
+    SRC["src/client/ (React 19 + TS + CSS + 173 JPGs)"]
     DEV["src/dev.ts (Bun.serve HMR on 127.0.0.1:3000)"]
     DIST["dist/client/ (Production static bundle)"]
     SRC --> DEV
@@ -58,12 +58,12 @@ The codebase separates **static world data**, **pure logic/simulation**, **React
 | `src/dev.ts` | Local Bun development server (`127.0.0.1:3000`) with HMR. |
 | `src/client/main.tsx` | Client entrypoint mounting `<ErrorBoundary><App /></ErrorBoundary>`. |
 | `src/client/App.tsx` | Central state coordinator, keyboard shortcut router, URL hash deep-link loading, and shell layout. |
-| `src/client/data/` | Strongly typed static datasets (`types.ts` + lore, geography, topography, timelines, quests, battles, riddles, palantíri, journal, storybook, illustrations). |
+| `src/client/data/` | Strongly typed static datasets (`types.ts` + lore, ages, Númenor & lineage, geography, topography, timelines, quests, battles, riddles, palantíri, journal, storybook, illustrations). |
 | `src/client/lib/` | Pure logic, math, search, label collision layout, timeline splines, RTS battle simulation & Canvas renderer, ambient Canvas renderer, sound synthesizer, and safe storage helpers. |
 | `src/client/hooks/` | Stateful browser hooks: camera pan/zoom (`useMapCamera`), resizable panels (`useDrawerWidths`), modal Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
 | `src/client/components/` | React presentation: top bar, tool docks, map SVG/Canvas layers, drawers, modals, resize handles, and hand-authored SVG heraldry (`Heraldry.tsx`). |
 | `src/client/styles/theme.css` | Single global stylesheet defining parchment/lens themes, layout rules, and animations. |
-| `tests/core.test.ts` | Bun test suite covering lore integrity, camera/spline math, Worker/CSP headers, SSR UI markup integrity (including zero inline styles), timelines, quests, riddles, and all 12 tactical RTS battles. |
+| `tests/core.test.ts` | Bun test suite covering lore integrity, camera/spline math, Worker/CSP headers, SSR UI markup integrity (including zero inline styles), timelines, quests, riddles, storybook, and all 12 tactical RTS battles. |
 
 ---
 
@@ -82,7 +82,7 @@ flowchart TD
   STAGE --> TRAY["MapToolTray (Active Tool HUD)"]
 
   APP --> LAUNCH["Floating Launchers (Lore Codex button, ModesLauncher)"]
-  APP --> LEFT["Left Drawer: CodexDrawer (Search & Filter Lore)"]
+  APP --> LEFT["Left Drawer: CodexDrawer (Lore, Ages & Lineage)"]
   APP --> RIGHT["Right Drawers (Mutually Exclusive)"]
   RIGHT --> DETAIL["DetailDrawer (Location / Character / Battle Folio)"]
   RIGHT --> QUEST["QuestDrawer (Branching Campaigns)"]
@@ -93,8 +93,8 @@ flowchart TD
   MODALS --> PAL["PalantirModal (Seeing-Stone Visions)"]
   MODALS --> RIDDLE["RiddleModal (5 Doors & Riddles)"]
   MODALS --> REDBOOK["RedBookModal (Stamp Journal)"]
-  MODALS --> NUMENOR["NumenorModal (Westernesse & Lineage of Kings)"]
-  MODALS --> STORYBOOK["StorybookModal (Elder Days Illuminated Anthology)"]
+  MODALS --> STORYBOOK["StorybookModal (Elder Days Anthology)"]
+  MODALS --> LIGHTBOX["IllustrationLightbox (Fullscreen Bookplates)"]
 ```
 
 ### Layout & Interaction Rules
@@ -122,10 +122,10 @@ flowchart TB
       direction TB
       S6["Cartouche, Compass Rose & Scale Bar"]
       S5["MapWondersLayer & Palantiri Network & RingsOfPowerLayer"]
-      S4["Location Pins, Battle Pins, Battle Tactics & Quest Overlay"]
-      S3["Timeline Trails & Party Tokens + PhialWorldLayer / WraithWorldLayer"]
+      S4["Location, Sunken Númenor & Battle Pins, Battle Tactics & Quest Overlay"]
+      S3["PhialWorldLayer / WraithWorldLayer & Timeline Trails / Party Tokens"]
       S2["Moon-Letters, Timeline Shadow/Dawn Washes, Beacons & MapEasterEggsLayer"]
-      S1["Memoized StaticCartographyLayer (Landmass, Contours, Rivers, Roads, Trees, Peaks)"]
+      S1["Memoized StaticCartographyLayer (Landmass, Sunken Númenor, Contours, Rivers, Roads, Trees, Peaks)"]
       S6 --> S5 --> S4 --> S3 --> S2 --> S1
     end
     L3 --> L2 --> S6
@@ -161,21 +161,25 @@ sequenceDiagram
 ## 5. Core Interactive Subsystems
 
 ### 1. Unified Timeline Engine (`src/client/lib/timeline.ts`, `route.ts`, `data/timeline.ts`)
-- Drives **3 Era Timelines** (*The Last Alliance*, *War of the Ring*, *The King's Peace*) and **5 Journey Timelines** (*Bilbo & Thorin's Company*, *Frodo & Sam*, *The Three Hunters*, *Gandalf*, *Merry & Pippin*) through a single evaluator: `evaluateTimelineSnapshot(day, eraId)`.
+- Drives **4 Era Timelines** (*Rise & Exile of Westernesse*, *The Last Alliance*, *War of the Ring*, *The King's Peace*) and **5 Smaller Timelines** (*Bilbo & Thorin's Company*, *Frodo & Sam*, *The Three Hunters*, *Gandalf*, *Merry & Pippin*) through a single evaluator: `evaluateTimelineSnapshot(day, eraId)`.
 - Party trajectories use Catmull-Rom-derived cubic Bézier splines (`segmentControlPoints`, `evalCubic`, `sliceCubicTo`), adaptive narrative speed curves (`playbackBands`), battle flare windows, and era-wide shadow/dawn lighting waves.
 
 ### 2. Tactical RTS War-Table (`BattleModal.tsx`, `battleSim.ts`, `battleTerrain.ts`, `battleRenderer.ts`, `battleBiomeRenderer.ts`)
-- All **12 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` painterly 2.5D diorama arena (`battleBiomeRenderer.ts`) with bespoke battle lighting (`storm-dawn`, `night-firelight`, `cavern-magma`, `volcanic`, `dusk`, `dawnless`, `day`), architectural centerpiece landmarks, 4 unit archetypes (`infantry`, `archers`, `cavalry`, `heavy`), specialized traits (`flying`, `cleave`, `armor-pierce`, `siege-breaker`, `fire-bane`, `anti-cavalry`, `dread-aura`, `siege-engine`, `sapper`, `raft`, `ladder`, `spectral`, `trample`, `warship`, `escort`), elevated rampart protection & collapsible stone bridges, directional flanking & Hero/Dread auras, per-hero `[Q]` active skills (plus contextual `Shatter Bridge!` on Khazad-dûm), bespoke `[1]`–`[4]` command kits, escort & multi-beat (Phase II / Beat III) escalations, subtle reduced-motion-safe structural micro-shake, and `defend` / `assault` / `survive` objectives.
+- All **12 battles** are playable in real time from either the **Free Peoples** or **Shadow** side inside a `960×560` painterly 2.5D diorama arena (`battleBiomeRenderer.ts`) featuring 7 lighting modes, bespoke landmarks, 4 unit archetypes, 15 specialized traits, elevated ramparts & collapsible bridges, flanking & Hero/Dread auras, `[Q]` hero active skills (including *Shatter Bridge!* at Khazad-dûm), bespoke `[1]`–`[4]` command kits, multi-beat escalations, and `defend` / `assault` / `survive` objectives.
 - **Decoupled simulation loop**: Mutable `BattleState` lives in `simRef` inside `BattleModal.tsx`. Each `requestAnimationFrame` steps `stepBattleState()` and draws both the main arena canvas (`renderBattleCanvas`) and the interactive minimap (`renderBattleMinimap` in `BattlePalantirHud.tsx`), while React HUD snapshots (`extractBattleHud`) sync on user commands, phase transitions, or every ~100 ms during active play.
 
 ### 3. Branching Quests (`src/client/data/quest.ts`, `data/quests/*.ts`)
-- **5 campaigns** with **30 canon & alternate endings**.
+- **6 campaigns** (including *The Nine Ships*) with **36 canon & alternate endings**.
 - Choices mutate clamped `Hope`, `Stealth`, and `Shadow` meters (`0–100`) and unlock/check `QuestFlag`s via the pure `resolveQuestChoice()` function, while maintaining an undoable history stack for rewinding decisions.
 
 ### 4. Lenses, Wonders, Combos & Red Book (`mapWonders.ts`, `mapCombos.ts`, `riddles.ts`, `journal.ts`)
 - **4 special lenses** (*Moon-Letters*, *One Ring* Wraith-World with Nazgûl pursuit, *Phial of Galadriel* lantern sweep, *Rings & Realm-Wards*) plus default *Parchment*.
 - **7 Map Wonders** (*Beacons of Gondor*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, *Great Eagles*), *Brass Dividers* distance measurement, **5 Riddles & Hidden Doors**, **48 Easter eggs**, and **21 cross-feature combos**.
 - Progress feeds into `RedBookProgress` and `evaluateRedBookStamps()` to award **12 Westmarch seals** and progression ranks.
+
+### 5. Elder Days Storybook & Númenor Integration (`storybook.ts`, `numenor.ts`)
+- **6 illuminated volumes (36 spreads)** spanning the First & Second Ages (`StorybookModal.tsx`), with cross-linked lore chips and spread-progress tracking via `src/client/lib/storybook.ts`.
+- **Sunken Númenor & Lineage of Kings** are integrated directly into the native drawers and map: `5` clickable Star-Isle landmarks (`MiddleEarthMap.tsx` + `DetailDrawer.tsx`) and `13` Royal Lineage milestones + `5` heirlooms (`CodexDrawer.tsx`).
 
 ---
 
@@ -186,7 +190,7 @@ Before making changes, keep these repo invariants in mind (enforced by `AGENTS.m
 1. **No inline `style` attributes in JSX**: Production CSP omits `'unsafe-inline'`. Put styling in `src/client/styles/theme.css`. Dynamic drag dimensions (drawer widths in `useDrawerWidths.ts`, battle HUD height in `BattlePalantirHud.tsx`) update CSS custom properties (`--left-drawer-width`, `--right-drawer-width`, `--battle-hud-height`) via DOM refs instead of JSX `style` props.
 2. **No external network dependencies**: `connect-src 'none'` is enforced at the edge. Keep assets bundled and sound procedural (`AtlasSoundEngine`).
 3. **Prototype-safe lookups & strict input bounds**: Use `Map` or `Object.hasOwn()` for dynamic keyed records, validate URL hashes via `parseHashSelection()`, and persist via `src/client/lib/storage.ts`.
-4. **Reuse shared UI & accessibility primitives**: Use `ModalDialog`, `DrawerPicker`, `PanelResizeHandle`, `useModalEscape`, `useDropdownMenu`, `useVisibleAnimationFrame`, and `createSvgTriggerProps` rather than reimplementing dialogs, menus, or SVG triggers.
+4. **Reuse shared UI & accessibility primitives**: Use `ModalDialog`, `DrawerPicker`, `PanelResizeHandle`, `IllustrationLightbox`, `useModalEscape`, `useDropdownMenu`, `useVisibleAnimationFrame`, and `createSvgTriggerProps` rather than reimplementing dialogs, menus, lightboxes, or SVG triggers.
 
 ### Common Commands
 
