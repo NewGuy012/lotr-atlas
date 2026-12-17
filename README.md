@@ -4,7 +4,7 @@
 
 # Middle-Earth Atlas
 
-An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated realms, follow Fellowship journeys, play branching quests, and command iconic battles.
+An interactive atlas of Tolkien's Middle-earth — explore realms across the Ages, trace iconic journeys, play branching quests, and command real-time battles.
 
 <p>
   <img src="https://img.shields.io/badge/Bun-1.x-000000?style=flat-square&logo=bun&logoColor=fbf0df" alt="Bun" />
@@ -24,40 +24,39 @@ An interactive Third Age atlas of Tolkien's Middle-earth — explore illustrated
 
 ## Features
 
-- 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, battle markers, Living Map ambient motion & water ripples, opt-in Web Audio sound effects, and 4 atmospheric sky presets (*Dawnless Day*, *Snows of Caradhras*, *Hornburg Storm*, *Starlight of Lórien*).
-- 📖 **Illustrated Lore, Codex & Ages** — Search and filter 31 realms & landmarks, 52 figures, and 12 major battles with expandable fullscreen painted bookplates, **Sunken Númenor & Lineage of Kings** (13 royal milestones and 5 heirlooms bridging Elros and Elendil to Aragorn), plus Second Age (*Last Alliance*) and Fourth Age (*King's Peace*) transition context.
-- ⚔️ **War-Table Battles (Free Peoples & Shadow)** — Command all 12 Second and Third Age battles from either side in real time with tactical pause, unit stances, global and targeted abilities, and full force briefings.
-- 🧭 **Unified Era & Smaller Timelines** — Scrub 4 synchronized *Era Timelines* (*Rise & Exile of Westernesse*, *The Last Alliance*, *War of the Ring*, and *The King's Peace*) or follow 5 focused *Smaller Timelines* (*Bilbo & Thorin's Company*, *Frodo & Sam*, *The Three Hunters*, *Gandalf*, and *Merry & Pippin*) with distinct kindred markers across Middle-earth.
-- 📜 **Choose Your Path** — Play 6 branching Second & Third Age campaigns (*The Ring Goes South*, *The Three Hunters*, *There & Back Again*, *The Nine Ships*, *The Last Alliance*, and *Eye of Barad-dûr*) with 36 canon and alternate endings.
-- 📕 **Red Book Stamp Journal** — Collect 12 illustrated Westmarch seals across ages, battles, riddles, Palantíri, skies, and hidden map wonders & combos (`J`).
-- 📘 **Elder Days Storybook** — Read 6 illuminated First & Second Age anthology volumes (36 spreads) with cross-linked lore, spread bookmarks, and progress tracking (`K`).
-- 🔮 **Lenses, Wonders, Dividers & Riddles** — Switch between *Moon-Letters*, *One Ring* Wraith-World, *Phial of Galadriel* starlight, and *Rings & Realm-Wards*; summon the *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Great Horns*, *Dwarven Delvings*, and *Great Eagles*; measure leagues with the *Brass Dividers*; solve 5 riddles & hidden doors; and trigger 48 interactive map easter eggs and 21 cross-feature combos.
+- **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, Living Map motion, opt-in Web Audio, and 4 sky presets.
+- **Illustrated Codex & Ages** — Browse 31 realms, 52 figures, and 12 battles with painted bookplates, **Sunken Númenor & Lineage of Kings** (13 milestones, 5 heirlooms), and Second-to-Fourth Age context.
+- **War-Table Battles** — Command all 12 Second and Third Age battles in real time as either the Free Peoples or Shadow, with tactical pause, unit stances, and hero skills.
+- **Era & Smaller Timelines** — Scrub 4 synchronized *Era Timelines* (*Westernesse* through *The King's Peace*) or follow 5 focused *Smaller Timelines* with animated kindred markers.
+- **Branching Quests** — Play 6 *Choose Your Path* campaigns across the Second and Third Ages with 36 canon and alternate endings.
+- **Storybook & Red Book Journal** — Read 6 illuminated *Elder Days* volumes (36 spreads) and earn 12 Westmarch stamps across ages, battles, riddles, and wonders.
+- **Lenses, Wonders & Secrets** — Switch between 4 map lenses, trigger 7 Middle-earth wonders, measure leagues with *Brass Dividers*, solve 5 riddles, and uncover 48 easter eggs and 21 combos.
 
 ## Controls
 
-| Shortcut | Action |
+| Scope | Shortcuts |
 | :--- | :--- |
-| **Drag** / **Scroll** / **`+`** **`-`** | Pan and zoom the map |
-| **`0`**, **`⌖`**, or **Double-click** | Reset map view |
-| **`Space`** / **`←`** **`→`** | Play, pause, or step through *Era* and *Smaller Timelines* |
-| **`M`** / **`R`** / **`L`** / **`W`** | Toggle *Moon-Letters*, *One Ring*, *Phial of Galadriel*, or *Rings & Wards* lens |
-| **`B`** / **`P`** / **`S`** / **`O`** / **`H`** / **`D`** / **`E`** | Toggle *Beacons*, *Palantíri*, *Seat of Seeing*, *Oathbreakers*, *Horns*, *Delvings*, or *Eagles* |
-| **`V`** / **`J`** / **`K`** | Toggle *Brass Dividers*, *Red Book Stamp Journal*, or *Elder Days Storybook* |
-| **`1–4`** / **`Q`** / **`Z`** **`X`** **`C`** / **`A`** / **`Space`** | *(Battle)* Use abilities, trigger hero skill, switch stances, select all, or pause |
-| **`Esc`** | Close the active modal, drawer, tool, or lens |
+| **Map** | **Drag** Pan · **Scroll** / **`+`** **`-`** Zoom · **`0`** or **Double-click** Reset · **`Esc`** Close active overlay |
+| **Timelines** | **`Space`** Play / pause · **`←`** **`→`** Step milestones |
+| **Lenses** | **`M`** Moon-Letters · **`R`** One Ring · **`L`** Phial · **`W`** Rings & Wards |
+| **Wonders** | **`B`** Beacons · **`P`** Palantíri · **`S`** Seat of Seeing · **`O`** Oathbreakers · **`H`** Horns · **`D`** Delvings · **`E`** Eagles |
+| **Panels & Tools** | **`J`** Red Book Journal · **`K`** Elder Days Storybook · **`V`** Brass Dividers |
+| **War-Table** | **`1–4`** Abilities · **`Q`** Hero skill · **`Z`** **`X`** **`C`** Stances · **`A`** Select all · **`Space`** Tactical pause |
 
 ## Run Locally
 
 ```sh
-bun install
-bun run dev     # Start local dev server (http://127.0.0.1:3000)
-bun run check   # Run lint, typecheck, tests, and production build
-bun run deploy  # Deploy to Cloudflare Workers
+bun install      # Install dependencies
+bun run dev      # Start local dev server (http://127.0.0.1:3000)
+bun run check    # Run lint, typecheck, tests, and production build
+bun run deploy   # Build and deploy to Cloudflare Workers
 ```
+
+See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for architecture details and engineering guardrails.
 
 ## Disclaimer & License
 
-Unofficial, non-commercial fan project created in tribute to **J.R.R. Tolkien**; not affiliated with or endorsed by **The Tolkien Estate**, **Middle-earth Enterprises**, **HarperCollins**, or **New Line Cinema / Warner Bros.** Names, lore, and quotations remain property of their respective holders.
+Unofficial, non-commercial fan tribute to **J.R.R. Tolkien**; not affiliated with or endorsed by **The Tolkien Estate**, **Middle-earth Enterprises**, **HarperCollins**, or **New Line Cinema / Warner Bros.** Names, lore, and quotations belong to their respective owners.
 
-- **Artwork**: Bookplates and War-Table unit portraits (`src/client/assets/illustrations/`) are original AI-generated fan illustrations; the SVG map and logo (`assets/logo.png`) are hand-authored for this project. Fonts via Google Fonts ([Cinzel](https://fonts.google.com/specimen/Cinzel), [EB Garamond](https://fonts.google.com/specimen/EB+Garamond)).
 - **Code**: Licensed under the [MIT License](./LICENSE).
+- **Artwork & Fonts**: Hand-authored SVG map and logo (`assets/logo.png`), original AI-generated bookplates and unit portraits (`src/client/assets/illustrations/`), and [Cinzel](https://fonts.google.com/specimen/Cinzel) / [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) via Google Fonts.
