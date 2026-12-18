@@ -15,35 +15,35 @@ An interactive atlas of Tolkien's Middle-earth — explore realms across the Age
 </p>
 
 <p>
-  <strong>Live App:</strong> <a href="https://lotr-atlas.juyoung-m-yoo.workers.dev/">https://lotr-atlas.juyoung-m-yoo.workers.dev/</a>
+  🌐 <strong>Live App:</strong> <a href="https://lotr-atlas.juyoung-m-yoo.workers.dev/">https://lotr-atlas.juyoung-m-yoo.workers.dev/</a>
 </p>
 
 <img src="./assets/preview.jpg" alt="Middle-Earth Atlas showing Rohan, Gondor, and Mordor alongside the illustrated Minas Tirith folio across the Second, Third, and Fourth Ages" width="100%" />
 
 </div>
 
-## Features
+## ✨ Features
 
-- **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, Living Map motion, opt-in Web Audio, and 4 sky presets.
-- **Illustrated Codex & Ages** — Browse 31 realms, 52 figures, and 12 battles with painted bookplates, **Sunken Númenor & Lineage of Kings** (13 milestones, 5 heirlooms), and Second-to-Fourth Age context.
-- **War-Table Battles** — Command all 12 Second and Third Age battles in real time as either the Free Peoples or Shadow, with tactical pause, unit stances, and hero skills.
-- **Era & Smaller Timelines** — Scrub 4 synchronized *Era Timelines* (*Westernesse* through *The King's Peace*) or follow 5 focused *Smaller Timelines* with animated kindred markers.
-- **Branching Quests** — Play 6 *Choose Your Path* campaigns across the Second and Third Ages with 36 canon and alternate endings.
-- **Storybook & Red Book Journal** — Read 6 illuminated *Elder Days* volumes (36 spreads) and earn 12 Westmarch stamps across ages, battles, riddles, and wonders.
-- **Lenses, Wonders & Secrets** — Switch between 4 map lenses, trigger 7 Middle-earth wonders, measure leagues with *Brass Dividers*, solve 5 riddles, and uncover 48 easter eggs and 21 combos.
+- 🗺️ **Interactive Map & Atmospheres** — Pan and zoom across Middle-earth with toggleable terrain relief, Living Map motion, opt-in Web Audio, and 4 sky presets.
+- 📖 **Illustrated Codex & Ages** — Browse 31 realms, 52 figures, and 12 battles with painted bookplates, **Sunken Númenor & Lineage of Kings** (13 milestones, 5 heirlooms), and Second-to-Fourth Age context.
+- ⚔️ **War-Table Battles** — Command all 12 Second and Third Age battles in real time as either the Free Peoples or Shadow, with tactical pause, unit stances, and hero skills.
+- 🧭 **Era & Smaller Timelines** — Scrub 4 synchronized *Era Timelines* (*Westernesse* through *The King's Peace*) or follow 5 focused *Smaller Timelines* with animated kindred markers.
+- 📜 **Branching Quests** — Play 6 *Choose Your Path* campaigns across the Second and Third Ages with 36 canon and alternate endings.
+- 📚 **Storybook & Red Book Journal** — Read 6 illuminated *Elder Days* volumes (36 spreads) and earn 12 Westmarch stamps across ages, battles, riddles, and wonders.
+- 🔮 **Lenses, Wonders & Secrets** — Switch between 4 map lenses, trigger 7 Middle-earth wonders, measure leagues with *Brass Dividers*, solve 5 riddles, and uncover 48 easter eggs and 21 combos.
 
-## Controls
+## ⌨️ Controls
 
 | Scope | Shortcuts |
 | :--- | :--- |
-| **Map** | **Drag** Pan · **Scroll** / **`+`** **`-`** Zoom · **`0`** or **Double-click** Reset · **`Esc`** Close active overlay |
-| **Timelines** | **`Space`** Play / pause · **`←`** **`→`** Step milestones |
-| **Lenses** | **`M`** Moon-Letters · **`R`** One Ring · **`L`** Phial · **`W`** Rings & Wards |
-| **Wonders** | **`B`** Beacons · **`P`** Palantíri · **`S`** Seat of Seeing · **`O`** Oathbreakers · **`H`** Horns · **`D`** Delvings · **`E`** Eagles |
-| **Panels & Tools** | **`J`** Red Book Journal · **`K`** Elder Days Storybook · **`V`** Brass Dividers |
-| **War-Table** | **`1–4`** Abilities · **`Q`** Hero skill · **`Z`** **`X`** **`C`** Stances · **`A`** Select all · **`Space`** Tactical pause |
+| 🗺️ **Map** | **Drag** Pan · **Scroll** / **`+`** **`-`** Zoom · **`0`** or **Double-click** Reset · **`Esc`** Close active overlay |
+| 🧭 **Timelines** | **`Space`** Play / pause · **`←`** **`→`** Step milestones |
+| 🔮 **Lenses** | **`M`** Moon-Letters · **`R`** One Ring · **`L`** Phial · **`W`** Rings & Wards |
+| 🔥 **Wonders** | **`B`** Beacons · **`P`** Palantíri · **`S`** Seat of Seeing · **`O`** Oathbreakers · **`H`** Horns · **`D`** Delvings · **`E`** Eagles |
+| 🧰 **Panels & Tools** | **`J`** Red Book Journal · **`K`** Elder Days Storybook · **`V`** Brass Dividers |
+| ⚔️ **War-Table** | **`1–4`** Abilities · **`Q`** Hero skill · **`Z`** **`X`** **`C`** Stances · **`A`** Select all · **`Space`** Tactical pause |
 
-## Run Locally
+## 🚀 Run Locally
 
 ```sh
 bun install      # Install dependencies
@@ -54,9 +54,9 @@ bun run deploy   # Build and deploy to Cloudflare Workers
 
 See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for architecture details and engineering guardrails.
 
-## Disclaimer & License
+## ⚖️ Disclaimer & License
 
 Unofficial, non-commercial fan tribute to **J.R.R. Tolkien**; not affiliated with or endorsed by **The Tolkien Estate**, **Middle-earth Enterprises**, **HarperCollins**, or **New Line Cinema / Warner Bros.** Names, lore, and quotations belong to their respective owners.
 
-- **Code**: Licensed under the [MIT License](./LICENSE).
-- **Artwork & Fonts**: Hand-authored SVG map and logo (`assets/logo.png`), original AI-generated bookplates and unit portraits (`src/client/assets/illustrations/`), and [Cinzel](https://fonts.google.com/specimen/Cinzel) / [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) via Google Fonts.
+- 💻 **Code**: Licensed under the [MIT License](./LICENSE).
+- 🎨 **Artwork & Fonts**: Hand-authored SVG map and logo (`assets/logo.png`), original AI-generated bookplates and unit portraits (`src/client/assets/illustrations/`), and [Cinzel](https://fonts.google.com/specimen/Cinzel) / [EB Garamond](https://fonts.google.com/specimen/EB+Garamond) via Google Fonts.
