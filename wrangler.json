@@ -1,5 +1,5 @@
 {
-  "name": "lotr-maps",
+  "name": "lotr-atlas",
   "main": "./src/worker/index.ts",
   "compatibility_date": "2025-10-08",
   "observability": {

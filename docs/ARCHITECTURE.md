@@ -1,6 +1,6 @@
 # Architecture Overview
 
-**Middle-Earth Atlas** (`lotr-maps`) is an offline-capable, zero-backend web app built with **React 19**, **TypeScript 7**, **Bun**, and **Cloudflare Workers**. All lore, vector cartography, bundled illustrations, procedural Web Audio, and real-time battles run locally in the browser under a strict `connect-src 'none'` Content Security Policy.
+**Middle-Earth Atlas** (`lotr-atlas`) is an offline-capable, zero-backend web app built with **React 19**, **TypeScript 7**, **Bun**, and **Cloudflare Workers**. All lore, vector cartography, bundled illustrations, procedural Web Audio, and real-time battles run locally in the browser under a strict `connect-src 'none'` Content Security Policy.
 
 ## 1. System & Deployment
 
