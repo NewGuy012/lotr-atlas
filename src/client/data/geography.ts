@@ -204,7 +204,7 @@ export const RIVER_PATHS: RiverPath[] = [
   {
     name: "Entwash",
     width: 1.7,
-    path: "M 820 572 C 858 606, 898 642, 956 664",
+    path: "M 820 572 C 858 606, 898 642, 979 664",
   },
   {
     name: "Poros",
@@ -220,7 +220,7 @@ export const RIVER_PATHS: RiverPath[] = [
     name: "Little Lune",
     width: 1.2,
     tributary: true,
-    path: "M 326 238 C 324 268, 316 292, 306 312",
+    path: "M 326 238 C 319 265, 311 290, 304.4 311.2",
   },
   {
     name: "Baranduin (Brandywine)",
@@ -373,9 +373,9 @@ const MOUNTAIN_RIDGES: RidgeSegment[] = [
   },
   {
     points: [
-      { x: 302, y: 378 },
-      { x: 322, y: 438 },
-      { x: 344, y: 472 },
+      { x: 312, y: 366 },
+      { x: 332, y: 426 },
+      { x: 354, y: 460 },
     ],
     scale: 0.9,
     step: 17,

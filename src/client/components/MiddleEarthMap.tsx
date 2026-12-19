@@ -682,17 +682,6 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         strokeLinejoin="round"
       />
 
-      {ISLAND_PATHS.map((d, idx) => (
-        <path
-          key={idx}
-          d={d}
-          fill={baseFill}
-          stroke={isRing ? "#3d3845" : "#422c1b"}
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-      ))}
-
       {INLAND_LAKES.map((lake) => (
         <g key={lake.name}>
           <path
@@ -716,22 +705,35 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
 
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {RIVER_PATHS.map((river) => (
-          <g key={river.name}>
-            <path
-              d={river.path}
-              stroke={isRing ? "#9c9aa8" : "#a4b6af"}
-              strokeWidth={river.width + 1.4}
-              strokeOpacity={river.tributary ? 0.36 : 0.55}
-            />
-            <path
-              d={river.path}
-              stroke={isRing ? "#4f4c59" : "#425356"}
-              strokeWidth={river.width}
-              strokeOpacity={river.tributary ? 0.72 : 0.88}
-            />
-          </g>
+          <path
+            key={`${river.name}-bank`}
+            d={river.path}
+            stroke={isRing ? "#9c9aa8" : "#a4b6af"}
+            strokeWidth={river.width + 1.4}
+            strokeOpacity={river.tributary ? 0.36 : 0.55}
+          />
+        ))}
+        {RIVER_PATHS.map((river) => (
+          <path
+            key={`${river.name}-water`}
+            d={river.path}
+            stroke={isRing ? "#4f4c59" : "#425356"}
+            strokeWidth={river.width}
+            strokeOpacity={river.tributary ? 0.72 : 0.88}
+          />
         ))}
       </g>
+
+      {ISLAND_PATHS.map((d, idx) => (
+        <path
+          key={idx}
+          d={d}
+          fill={baseFill}
+          stroke={isRing ? "#3d3845" : "#422c1b"}
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      ))}
 
       <g
         stroke={isRing ? "#54505c" : "#565436"}

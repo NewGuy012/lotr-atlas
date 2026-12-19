@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useModalEscape } from "./useModalEscape.ts";
 
-function useOutsidePointerDismiss(
+export function useOutsidePointerDismiss(
   active: boolean,
   containerRef: RefObject<HTMLElement | null>,
   onDismiss: () => void,

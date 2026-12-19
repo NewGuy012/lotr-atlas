@@ -82,6 +82,7 @@ import type {
   TimelineSpeed,
 } from "./data/types.ts";
 import { useDrawerWidths } from "./hooks/useDrawerWidths.ts";
+import { useOutsidePointerDismiss } from "./hooks/useDropdownMenu.ts";
 import { useMapCamera } from "./hooks/useMapCamera.ts";
 import { type FocusInsets, clamp, getFitCamera } from "./lib/camera.ts";
 import { type DividerWaypoint, measureDividerPath } from "./lib/dividers.ts";
@@ -373,6 +374,7 @@ export function App() {
   const [toast, setToast] = useState<AtlasToast | null>(null);
   const toastRef = useRef<AtlasToast | null>(toast);
   toastRef.current = toast;
+  const toastElRef = useRef<HTMLDivElement>(null);
 
   const [selection, setSelection] = useState<Selection>(() => {
     if (typeof window === "undefined" || isReloadNavigation()) return null;
@@ -575,6 +577,8 @@ export function App() {
     toastRef.current = null;
     setToast(null);
   }, []);
+
+  useOutsidePointerDismiss(toast !== null, toastElRef, dismissToast);
 
   const closeDividers = useCallback(() => {
     setDividersActive(false);
@@ -2709,6 +2713,7 @@ export function App() {
 
         {toast && (
           <div
+            ref={toastElRef}
             key={toast.id}
             className={`atlas-toast parchment-panel tone-${toast.tone ?? "gold"} ${
               toast.actionLabel && toast.onAction ? "has-action" : ""

@@ -2379,9 +2379,10 @@ body.is-resizing-drawer .atlas-toast {
 .detail-action-btn {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px 8px;
   padding: 6px 10px;
   text-align: left;
 }
@@ -2390,6 +2391,7 @@ body.is-resizing-drawer .atlas-toast {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  flex: 1 1 140px;
   min-width: 0;
 }
 
@@ -2398,12 +2400,15 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .detail-action-label {
+  min-width: 0;
   font-size: 0.71rem;
   line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .detail-action-hint {
   flex-shrink: 0;
+  max-width: 100%;
   padding: 1px 6px;
   border-radius: 999px;
   border: 1px solid rgba(72, 47, 27, 0.22);
@@ -2413,7 +2418,6 @@ body.is-resizing-drawer .atlas-toast {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--ink-muted);
-  white-space: nowrap;
 }
 
 .btn-primary .detail-action-hint,
@@ -2960,6 +2964,7 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .dock-badge {
+  flex-shrink: 0;
   padding: 1px 5px;
   border-radius: 999px;
   background: rgba(228, 186, 89, 0.2);
@@ -2967,6 +2972,7 @@ body.is-resizing-drawer .atlas-toast {
   font-size: 0.61rem;
   line-height: 1.3;
   color: var(--gold-bright);
+  white-space: nowrap;
 }
 
 .tools-dropdown-menu {
@@ -2974,8 +2980,9 @@ body.is-resizing-drawer .atlas-toast {
   top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: min(268px, calc(100vw - 24px));
+  width: min(304px, calc(100vw - 24px));
   max-height: calc(100dvh - 140px);
+  white-space: normal;
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -3035,32 +3042,12 @@ body.is-resizing-drawer .atlas-toast {
   left: auto;
   right: 0;
   transform: none;
-  width: min(304px, calc(100vw - 24px));
   gap: 4px;
   z-index: 45;
 }
 
 .layer-settings-menu .layer-menu-item {
   padding: 6px 8px;
-}
-
-.layer-settings-menu .tools-menu-label {
-  flex-direction: column;
-  align-items: flex-start;
-  flex-wrap: nowrap;
-  gap: 2px;
-}
-
-.layer-settings-menu .tools-menu-title,
-.layer-settings-menu .tools-menu-sublabel {
-  display: block;
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: break-word;
-}
-
-.layer-settings-menu .tools-menu-sublabel {
-  line-height: 1.25;
 }
 
 .layer-settings-menu .layer-menu-item.is-active .tools-menu-sublabel {
@@ -3076,6 +3063,7 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .tools-menu-heading {
+  min-width: 0;
   margin: 0;
   padding: 2px 6px;
   font-family: var(--font-display);
@@ -3198,23 +3186,25 @@ body.is-resizing-drawer .atlas-toast {
 
 .tools-menu-label {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 5px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
   line-height: 1.25;
 }
 
-.tools-menu-title {
+.tools-menu-title,
+.tools-menu-sublabel {
+  display: block;
   max-width: 100%;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .tools-menu-sublabel {
   font-size: 0.74rem;
   color: rgba(246, 234, 208, 0.54);
-  min-width: 0;
 }
 
 .tools-menu-meta {
@@ -3231,6 +3221,7 @@ body.is-resizing-drawer .atlas-toast {
   letter-spacing: 0.05em;
   color: rgba(246, 234, 208, 0.62);
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .tools-menu-item.is-active .tools-menu-status {

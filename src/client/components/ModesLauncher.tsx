@@ -140,7 +140,7 @@ export function ModesLauncher({
       <button
         ref={triggerRef}
         type="button"
-        className={`codex-launcher modes-launcher-trigger ${open ? "is-open" : ""} ${
+        className={`modes-launcher-trigger ${open ? "is-open" : ""} ${
           hasActiveMode ? "is-active" : ""
         }`}
         aria-haspopup="menu"

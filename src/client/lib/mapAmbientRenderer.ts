@@ -11,6 +11,9 @@ import {
   COAST_RIPPLE_PATHS,
   EASTER_EGG_COORDS,
   INLAND_LAKES,
+  ISLAND_PATHS,
+  MAP_HEIGHT,
+  MAP_WIDTH,
   RIVER_PATHS,
   SECRET_PUZZLE_COORDS,
   STARFIELD_POINTS,
@@ -476,6 +479,7 @@ interface CachedPaths {
     ambientCurrent?: "silver" | "morgul";
   }>;
   argonathFoam: [Path2D, Path2D];
+  islandCutout: Path2D;
 }
 
 let cachedPaths: CachedPaths | null = null;
@@ -511,7 +515,11 @@ function getCachedPaths(): CachedPaths | null {
     ),
   ];
 
-  cachedPaths = { coast, lakes, rivers, argonathFoam };
+  const islandCutout = new Path2D(
+    `M 0 0 H ${MAP_WIDTH} V ${MAP_HEIGHT} H 0 Z ${ISLAND_PATHS.join(" ")}`,
+  );
+
+  cachedPaths = { coast, lakes, rivers, argonathFoam, islandCutout };
   return cachedPaths;
 }
 
@@ -636,6 +644,7 @@ function drawWaterAndRivers(
   ctx.restore();
 
   ctx.save();
+  ctx.clip(paths.islandCutout, "evenodd");
   ctx.strokeStyle = isRing ? "#595c68" : "#496063";
   ctx.lineWidth = 0.75;
   for (let idx = 0; idx < paths.lakes.length; idx++) {
@@ -653,6 +662,7 @@ function drawWaterAndRivers(
   if (reducedMotion) return;
 
   ctx.save();
+  ctx.clip(paths.islandCutout, "evenodd");
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.setLineDash([5, 27]);
