@@ -116,8 +116,10 @@ export function stepNazgulPursuit(
   pinScale = 1,
 ): NazgulPursuitUnit[] {
   const safeDt = Number.isFinite(dt) ? clamp(dt, 0, 0.1) : 0;
-  const radiusScale = clamp(pinScale, 0.55, 1.25);
-  const encircleRadius = Math.max(14, 26 - elapsedSec * 1.1) * radiusScale;
+  const safeElapsed = Number.isFinite(elapsedSec) ? elapsedSec : 0;
+  const safePinScale = Number.isFinite(pinScale) ? pinScale : 1;
+  const radiusScale = clamp(safePinScale, 0.55, 1.25);
+  const encircleRadius = Math.max(14, 26 - safeElapsed * 1.1) * radiusScale;
   const blendBand = 44 * radiusScale;
   const count = Math.max(1, units.length);
 
@@ -129,7 +131,7 @@ export function stepNazgulPursuit(
     const slotAngle =
       BASE_ORBIT_OFFSET_RAD +
       (idx / count) * Math.PI * 2 +
-      elapsedSec * ORBIT_ANGULAR_SPEED;
+      safeElapsed * ORBIT_ANGULAR_SPEED;
     const slotX = target.x + Math.cos(slotAngle) * encircleRadius;
     const slotY = target.y + Math.sin(slotAngle) * encircleRadius;
 

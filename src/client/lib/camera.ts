@@ -32,7 +32,7 @@ export function easeOutCubic(t: number): number {
 }
 
 export function headingFromVec(dx: number, dy: number, fallback = 0): number {
-  if (Math.hypot(dx, dy) <= 1e-4) return fallback;
+  if (!(Math.hypot(dx, dy) > 1e-4)) return fallback;
   return (Math.atan2(dx, -dy) * 180) / Math.PI;
 }
 

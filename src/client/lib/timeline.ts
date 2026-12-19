@@ -63,12 +63,18 @@ function evaluateTrackPoint(track: TimelineTrack, day: number): Point {
     : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
+function clampDay(rawDay: number, maxDay: number): number {
+  return Number.isFinite(rawDay)
+    ? clamp(rawDay, TIMELINE_START_DAY, maxDay)
+    : TIMELINE_START_DAY;
+}
+
 function evaluateTrack(
   track: TimelineTrack,
   rawDay: number,
   maxDay: number,
 ): TimelinePartyState {
-  const day = clamp(rawDay, TIMELINE_START_DAY, maxDay);
+  const day = clampDay(rawDay, maxDay);
   const frames = track.keyframes;
   const first = frames[0]!;
   const last = frames[frames.length - 1]!;
@@ -130,10 +136,7 @@ export function evaluateTimelinePartyPoint(
   const era = getTimelineEra(eraId);
   const track = era.tracks.find((t) => t.id === partyId);
   if (!track) return null;
-  return evaluateTrackPoint(
-    track,
-    clamp(rawDay, TIMELINE_START_DAY, era.maxDay),
-  );
+  return evaluateTrackPoint(track, clampDay(rawDay, era.maxDay));
 }
 
 /** Bounding center and padded span of active parties and battle flares for timeline auto-framing. */
@@ -146,7 +149,7 @@ export function evaluateTimelineFocusBounds(
   spanHeight: number;
 } {
   const era = getTimelineEra(eraId);
-  const day = clamp(rawDay, TIMELINE_START_DAY, era.maxDay);
+  const day = clampDay(rawDay, era.maxDay);
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
@@ -243,7 +246,7 @@ export function evaluateTimelineSnapshot(
   eraId: TimelineEraId = "war-of-the-ring",
 ): TimelineSnapshot {
   const era = getTimelineEra(eraId);
-  const day = clamp(rawDay, TIMELINE_START_DAY, era.maxDay);
+  const day = clampDay(rawDay, era.maxDay);
   const parties = era.tracks.map((track) =>
     evaluateTrack(track, day, era.maxDay),
   );

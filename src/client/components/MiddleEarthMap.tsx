@@ -1245,7 +1245,7 @@ export function MiddleEarthMap({
     [showSeatOfSeeing, cursorMapPt, isRing],
   );
   const seesBaradDur = Boolean(seatEval?.isLookingAtBaradDur);
-  const baradDurSightedRef = useRef(false);
+  const baradDurSightKeyRef = useRef("");
   const lastSeatNotifyKeyRef = useRef("");
 
   useEffect(() => {
@@ -1266,11 +1266,13 @@ export function MiddleEarthMap({
   }, [seatEval, onSeatStateChange]);
 
   useEffect(() => {
-    if (seesBaradDur && !baradDurSightedRef.current) {
+    const key = seesBaradDur ? (isRing ? "ring" : "normal") : "";
+    const prev = baradDurSightKeyRef.current;
+    if (key && key !== prev && (prev === "" || key === "ring")) {
       onSeatOfSeeingBaradDur?.();
     }
-    baradDurSightedRef.current = seesBaradDur;
-  }, [seesBaradDur, onSeatOfSeeingBaradDur]);
+    baradDurSightKeyRef.current = key;
+  }, [seesBaradDur, isRing, onSeatOfSeeingBaradDur]);
 
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };

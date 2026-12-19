@@ -77,8 +77,9 @@ export function sanitizeStoredDrawerWidth(raw: string | null): number | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
   const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed <= 0) return null;
-  return Math.round(parsed);
+  if (!Number.isFinite(parsed)) return null;
+  const rounded = Math.round(parsed);
+  return rounded > 0 ? rounded : null;
 }
 
 export function loadStoredDrawerWidth(key: string): number | null {
@@ -86,11 +87,9 @@ export function loadStoredDrawerWidth(key: string): number | null {
 }
 
 export function saveStoredDrawerWidth(key: string, width: number | null): void {
-  const valid =
-    width !== null && Number.isFinite(width) && width > 0
-      ? String(Math.round(width))
-      : null;
-  writeStorageRaw(key, valid);
+  const rounded =
+    width !== null && Number.isFinite(width) ? Math.round(width) : 0;
+  writeStorageRaw(key, rounded > 0 ? String(rounded) : null);
 }
 
 export const BATTLE_HUD_STORAGE_KEY = "lotr-atlas-battle-hud-height";

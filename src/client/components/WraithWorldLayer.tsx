@@ -55,7 +55,6 @@ export function WraithWorldLayer({
   onSanctuaryEnterRef.current = onSanctuaryEnter;
   const unitsRef = useRef(nazgulUnits);
   unitsRef.current = nazgulUnits;
-  const lastIsCloseRef = useRef(false);
   const lastSanctuaryRef = useRef<string | null>(null);
   const lastKnockbackIdRef = useRef<number>(knockbackSignal?.id ?? 0);
 
@@ -70,6 +69,7 @@ export function WraithWorldLayer({
       knockbackSignal.impulse,
       eyeTargetRef.current,
     );
+    if (pushed.knockedCount === 0) return;
     unitsRef.current = pushed.units;
     setNazgulUnits(pushed.units);
   }, [knockbackSignal]);
@@ -93,20 +93,11 @@ export function WraithWorldLayer({
     );
     unitsRef.current = nextUnits;
     setNazgulUnits(nextUnits);
-
-    const { isClose } = getWraithThreatSummary(nextUnits, pinScaleRef.current);
-    if (isClose !== lastIsCloseRef.current) {
-      lastIsCloseRef.current = isClose;
-      onThreatChangeRef.current?.(isClose);
-    }
   });
 
   useEffect(() => {
     return () => {
-      if (lastIsCloseRef.current) {
-        lastIsCloseRef.current = false;
-        onThreatChangeRef.current?.(false);
-      }
+      onThreatChangeRef.current?.(false);
     };
   }, []);
 
@@ -126,6 +117,9 @@ export function WraithWorldLayer({
   const eyePupilDy = euy * 2.1;
 
   const threat = getWraithThreatSummary(nazgulUnits, pinScale);
+  useEffect(() => {
+    onThreatChangeRef.current?.(threat.isClose);
+  }, [threat.isClose]);
   const showConvergenceRing =
     threat.minDist <= 105 * clamp(pinScale, 0.55, 1.25);
 

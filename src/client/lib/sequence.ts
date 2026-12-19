@@ -88,7 +88,7 @@ export function createSteppedSequenceController(
   };
 
   const trigger = (): boolean => {
-    if (total < 1) return false;
+    if (!Number.isFinite(total) || total < 1) return false;
     clearTimers();
     const myGen = gen;
     step = 1;
@@ -99,8 +99,6 @@ export function createSteppedSequenceController(
     if (gen !== myGen) return false;
 
     if (total === 1) {
-      cb.onStep?.(1, 1);
-      if (gen !== myGen) return false;
       finishSequence(cb, myGen);
       return true;
     }

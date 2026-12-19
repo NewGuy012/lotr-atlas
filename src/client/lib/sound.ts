@@ -438,7 +438,7 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
         const now = ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setTargetAtTime(0, now, 0.04);
-        if (typeof ctx.suspend === "function" && ctx.state === "running") {
+        if (typeof ctx.suspend === "function" && ctx.state !== "closed") {
           this.suspendTimerId = setTimeout(() => {
             this.suspendTimerId = null;
             if (!this.enabled && this.ctx === ctx && ctx.state === "running") {
