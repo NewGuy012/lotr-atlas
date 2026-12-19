@@ -982,7 +982,6 @@ input {
 }
 
 .modes-launcher-trigger {
-  position: static;
   padding: 5px 11px 5px 10px;
 }
 
@@ -1551,7 +1550,9 @@ body.is-resizing-drawer .atlas-toast {
   border-top: 1px solid rgba(74, 50, 32, 0.18);
 }
 
-.codex-group-header {
+.codex-group-header,
+.battle-ability-briefing-head,
+.storybook-cover-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2340,7 +2341,10 @@ body.is-resizing-drawer .atlas-toast {
   color: var(--gold-bright);
 }
 
-.detail-actions {
+.detail-actions,
+.detail-landmarks-list,
+.quest-choices-list,
+.codex-heirlooms-list {
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -2620,12 +2624,6 @@ body.is-resizing-drawer .atlas-toast {
   line-height: 1.24;
 }
 
-.detail-landmarks-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
 .detail-landmark-btn {
   display: flex;
   align-items: center;
@@ -2649,7 +2647,6 @@ body.is-resizing-drawer .atlas-toast {
   border-color: #2b4d6b;
   background: rgba(255, 252, 245, 0.98);
   transform: translateY(-1px);
-  outline: none;
 }
 
 .detail-landmark-btn:focus-visible {
@@ -5297,7 +5294,8 @@ body.is-resizing-drawer .atlas-toast {
   color: var(--ink-sepia);
 }
 
-.quest-meter-label {
+.quest-meter-label,
+.hero-skill-head {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5410,12 +5408,6 @@ body.is-resizing-drawer .atlas-toast {
   font-style: italic;
   font-size: 0.78rem;
   color: var(--ink-sepia);
-}
-
-.quest-choices-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
 
 .quest-choice-card {
@@ -6203,7 +6195,6 @@ body.is-resizing-drawer .atlas-toast {
 .battle-dialog {
   width: min(94vw, 1420px);
   height: min(92vh, 890px);
-  max-height: 92vh;
   border-radius: 10px;
   border: 1.5px solid rgba(228, 186, 89, 0.72);
   box-shadow:
@@ -6232,8 +6223,7 @@ body.is-resizing-drawer .atlas-toast {
   padding: 6px 12px;
 }
 
-.battle-header-group,
-.battle-footer-group {
+.battle-header-group {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -6245,11 +6235,14 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 .battle-footer-group {
+  display: flex;
+  flex-direction: column;
   justify-content: flex-start;
-  border-color: rgba(228, 186, 89, 0.24);
-  background: rgba(255, 248, 232, 0.04);
-  padding: 3px 6px;
   gap: 3px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(228, 186, 89, 0.24);
+  background: rgba(255, 248, 232, 0.04);
   min-height: 0;
   overflow: hidden;
 }
@@ -6511,7 +6504,9 @@ body.is-resizing-drawer .atlas-toast {
   font-weight: 700;
 }
 
-.battle-ctrl-btn.is-paused {
+.battle-ctrl-btn.is-paused,
+.battle-compact-ability.is-active,
+.battle-ability-btn.is-active {
   background: linear-gradient(180deg, #9d2b22 0%, #7a1d16 100%);
   border-color: #59140f;
   color: #fff6e6;
@@ -7066,13 +7061,6 @@ body.is-resizing-drawer .atlas-toast {
   border-left-color: #3f76a8;
 }
 
-.battle-ability-briefing-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
 .battle-ability-kind-tag {
   padding: 1px 5px;
   border-radius: 999px;
@@ -7341,13 +7329,6 @@ body.is-resizing-drawer .atlas-toast {
 .battle-footer-compact .battle-tapmove-btn {
   padding: 3px 7px;
   font-size: 0.6rem;
-}
-
-.battle-compact-ability.is-active,
-.battle-ability-btn.is-active {
-  border-color: #59140f;
-  background: linear-gradient(180deg, #9d2b22 0%, #7a1d16 100%);
-  color: #fff6e6;
 }
 
 .battle-compact-ability.is-cooldown,
@@ -8038,13 +8019,6 @@ body.is-resizing-drawer .atlas-toast {
   .palantir-hero-skill-btn:hover:not(:disabled) {
   border-color: #e8725e;
   background: rgba(168, 40, 32, 0.52);
-}
-
-.hero-skill-head {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .hero-skill-hotkey {
@@ -8950,7 +8924,9 @@ body.is-resizing-drawer .atlas-toast {
   gap: 16px;
 }
 
-.red-book-chapter {
+.red-book-chapter,
+.codex-lineage-section,
+.codex-lineage-cards {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -9232,12 +9208,6 @@ body.is-resizing-drawer .atlas-toast {
   gap: 14px;
 }
 
-.codex-lineage-section {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
 .codex-lineage-head {
   display: flex;
   flex-direction: column;
@@ -9259,12 +9229,6 @@ body.is-resizing-drawer .atlas-toast {
   font-size: 0.78rem;
   font-style: italic;
   color: var(--ink-muted);
-}
-
-.codex-heirlooms-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
 }
 
 .codex-heirloom-card {
@@ -9302,12 +9266,6 @@ body.is-resizing-drawer .atlas-toast {
 .codex-heirloom-fate {
   color: var(--ink-muted);
   font-style: italic;
-}
-
-.codex-lineage-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
 }
 
 .lineage-card {
@@ -9662,13 +9620,6 @@ body.is-resizing-drawer .atlas-toast {
   border: 1px solid rgba(228, 186, 89, 0.22);
   margin: 5px 5px 5px 0;
   border-radius: 3px 6px 6px 3px;
-}
-
-.storybook-cover-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
 }
 
 .storybook-cover-vol,
@@ -10137,67 +10088,6 @@ body.is-resizing-drawer .atlas-toast {
   color: #1f140c;
 }
 
-@media (max-width: 960px) {
-  .storybook-shelf-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 899px) {
-  .storybook-spread-leaves {
-    grid-template-columns: 1fr;
-  }
-
-  .storybook-spine-gutter {
-    height: 10px;
-    border-left: 0;
-    border-right: 0;
-    border-top: 1px solid rgba(82, 54, 28, 0.24);
-    border-bottom: 1px solid rgba(82, 54, 28, 0.2);
-    background: linear-gradient(
-      180deg,
-      rgba(62, 39, 20, 0.18) 0%,
-      rgba(38, 22, 10, 0.36) 50%,
-      rgba(56, 35, 18, 0.16) 100%
-    );
-  }
-
-  .storybook-leaf-verso,
-  .storybook-leaf-recto {
-    box-shadow: none;
-    padding: 13px 15px 12px;
-  }
-
-  .storybook-turn-bar {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 619px) {
-  .storybook-shelf-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .storybook-header.is-book-bar {
-    flex-wrap: wrap;
-  }
-
-  .storybook-bar-title-group {
-    order: 3;
-    flex: 1 1 100%;
-    text-align: left;
-  }
-
-  .storybook-bar-right {
-    margin-left: auto;
-  }
-
-  .storybook-read-counter {
-    display: none;
-  }
-}
-
 /* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
 
 @media (max-width: 1140px) {
@@ -10340,6 +10230,10 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 @media (max-width: 959px) {
+  .storybook-shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .battle-stage {
     min-height: min(38vh, 220px);
   }
@@ -10347,11 +10241,6 @@ body.is-resizing-drawer .atlas-toast {
   .battle-palantir-hud {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     padding: 6px 8px;
-    gap: 6px;
-  }
-
-  .battle-palantir-hud .drawer-resize-handle.is-edge-top {
-    display: none;
   }
 
   .battle-palantir-hud .battle-footer-abilities {
@@ -10368,13 +10257,8 @@ body.is-resizing-drawer .atlas-toast {
     height: 46px;
   }
 
-  .battle-powers-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .battle-header {
     flex-wrap: wrap;
-    padding: 5px 10px;
   }
 
   .battle-header-battle {
@@ -10386,10 +10270,8 @@ body.is-resizing-drawer .atlas-toast {
     max-width: min(100%, 300px);
   }
 
-  .battle-header-controls,
-  .battle-header.is-briefing .battle-header-controls {
+  .battle-header-controls {
     order: 2;
-    margin-left: auto;
   }
 
   .battle-header-status,
@@ -10401,6 +10283,35 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 @media (max-width: 899px) {
+  .storybook-spread-leaves {
+    grid-template-columns: 1fr;
+  }
+
+  .storybook-spine-gutter {
+    height: 10px;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid rgba(82, 54, 28, 0.24);
+    border-bottom: 1px solid rgba(82, 54, 28, 0.2);
+    background: linear-gradient(
+      180deg,
+      rgba(62, 39, 20, 0.18) 0%,
+      rgba(38, 22, 10, 0.36) 50%,
+      rgba(56, 35, 18, 0.16) 100%
+    );
+  }
+
+  .storybook-leaf-verso,
+  .storybook-leaf-recto {
+    box-shadow: none;
+    padding: 13px 15px 12px;
+  }
+
+  .storybook-turn-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   .battle-modal-backdrop {
     padding: 8px;
   }
@@ -10449,7 +10360,7 @@ body.is-resizing-drawer .atlas-toast {
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 719px) {
   .battle-briefing-units {
     --briefing-units-cols: 1;
     grid-template-columns: minmax(0, 380px);
@@ -10469,9 +10380,7 @@ body.is-resizing-drawer .atlas-toast {
   .battle-ability-briefing {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 719px) {
   .tools-dock-trigger {
     min-height: 30px;
     padding: 0 7px;
@@ -10498,6 +10407,28 @@ body.is-resizing-drawer .atlas-toast {
 }
 
 @media (max-width: 619px) {
+  .storybook-shelf-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .storybook-header.is-book-bar {
+    flex-wrap: wrap;
+  }
+
+  .storybook-bar-title-group {
+    order: 3;
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .storybook-bar-right {
+    margin-left: auto;
+  }
+
+  .storybook-read-counter {
+    display: none;
+  }
+
   .top-bar {
     gap: 6px;
     padding: 6px 8px;
@@ -10515,7 +10446,6 @@ body.is-resizing-drawer .atlas-toast {
 
   .tools-dock-trigger {
     min-height: 28px;
-    padding: 0 7px;
     gap: 3px;
   }
 
