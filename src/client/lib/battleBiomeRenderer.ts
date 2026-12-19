@@ -1,4 +1,7 @@
-import { BATTLE_WORLD_HEIGHT, BATTLE_WORLD_WIDTH } from "../data/battleScenarios.ts";
+import {
+  BATTLE_WORLD_HEIGHT,
+  BATTLE_WORLD_WIDTH,
+} from "../data/battleScenarios.ts";
 import type {
   BattleBarrier,
   BattleLightingMode,
@@ -297,9 +300,14 @@ export function drawBiomeBackdropAndBrushwork(
     ctx.lineWidth = 2.4;
     drawLine(ctx, chasmX, 0, chasmX, BATTLE_WORLD_HEIGHT);
     drawLine(ctx, chasmX + chasmW, 0, chasmX + chasmW, BATTLE_WORLD_HEIGHT);
-  } else if (id === "battle-pelennor" || id === "battle-helms-deep" || id === "fall-osgiliath") {
+  } else if (
+    id === "battle-pelennor" ||
+    id === "battle-helms-deep" ||
+    id === "fall-osgiliath"
+  ) {
     // Flagstone / paved approaches + grass or ruined ashlar slabs
-    const westX = id === "battle-helms-deep" ? 286 : id === "fall-osgiliath" ? 440 : 148;
+    const westX =
+      id === "battle-helms-deep" ? 286 : id === "fall-osgiliath" ? 440 : 148;
     ctx.fillStyle =
       id === "battle-pelennor"
         ? "rgba(222, 214, 194, 0.22)"
@@ -398,13 +406,17 @@ export function drawBiomeRampartZone(
   ctx.ellipse(3, 5, zone.rx + 2, zone.ry + 2, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = breached ? "rgba(132, 114, 96, 0.36)" : "rgba(184, 176, 158, 0.44)";
+  ctx.fillStyle = breached
+    ? "rgba(132, 114, 96, 0.36)"
+    : "rgba(184, 176, 158, 0.44)";
   ctx.beginPath();
   ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.setLineDash([7, 4]);
-  ctx.strokeStyle = breached ? "rgba(208, 86, 48, 0.65)" : "rgba(232, 206, 128, 0.72)";
+  ctx.strokeStyle = breached
+    ? "rgba(208, 86, 48, 0.65)"
+    : "rgba(232, 206, 128, 0.72)";
   ctx.lineWidth = 1.6;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -584,7 +596,11 @@ export function drawScenarioLandmarkObjective(
     // Glowing Dwarven Bridge Keystone Beacon
     const ready = Boolean(state.setPieceFlags.bridgeShatterReady);
     const shattered = Boolean(state.setPieceFlags.bridgeShattered);
-    ctx.fillStyle = shattered ? "rgba(42, 34, 28, 0.45)" : ready ? "rgba(255, 226, 128, 0.42)" : "rgba(130, 122, 108, 0.35)";
+    ctx.fillStyle = shattered
+      ? "rgba(42, 34, 28, 0.45)"
+      : ready
+        ? "rgba(255, 226, 128, 0.42)"
+        : "rgba(130, 122, 108, 0.35)";
     ctx.beginPath();
     ctx.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -636,23 +652,16 @@ export function drawDynamicBattleLighting(
     }
   } else if (lighting === "cavern-magma") {
     // Subterranean dusk border + fiery chasm glow + Gandalf's Narya aura
-    ctx.fillStyle = drawRadialOrFill(
-      ctx,
-      545,
-      280,
-      28,
-      545,
-      280,
-      260,
-      [
-        [0, "rgba(255, 112, 34, 0.16)"],
-        [0.6, "rgba(204, 62, 22, 0.08)"],
-        [1, "rgba(10, 8, 16, 0.26)"],
-      ],
-    );
+    ctx.fillStyle = drawRadialOrFill(ctx, 545, 280, 28, 545, 280, 260, [
+      [0, "rgba(255, 112, 34, 0.16)"],
+      [0.6, "rgba(204, 62, 22, 0.08)"],
+      [1, "rgba(10, 8, 16, 0.26)"],
+    ]);
     ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
 
-    const gandalf = state.companies.find((c) => c.id === "gandalf-bridge" && c.hp > 0);
+    const gandalf = state.companies.find(
+      (c) => c.id === "gandalf-bridge" && c.hp > 0,
+    );
     if (gandalf) {
       const pulse = ambientEnabled ? Math.sin(state.elapsedSec * 5) * 6 : 0;
       ctx.fillStyle = drawRadialOrFill(
@@ -690,14 +699,23 @@ export function drawDynamicBattleLighting(
       ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     }
   } else if (lighting === "dusk") {
-    ctx.fillStyle = drawLinearOrFill(ctx, 0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT, [
-      [0, "rgba(196, 112, 46, 0.12)"],
-      [0.65, "rgba(62, 42, 26, 0.04)"],
-      [1, "rgba(28, 36, 48, 0.16)"],
-    ]);
+    ctx.fillStyle = drawLinearOrFill(
+      ctx,
+      0,
+      0,
+      BATTLE_WORLD_WIDTH,
+      BATTLE_WORLD_HEIGHT,
+      [
+        [0, "rgba(196, 112, 46, 0.12)"],
+        [0.65, "rgba(62, 42, 26, 0.04)"],
+        [1, "rgba(28, 36, 48, 0.16)"],
+      ],
+    );
     ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
   } else if (lighting === "volcanic") {
-    const quenched = scenario.id === "destruction-isengard" && Boolean(state.setPieceFlags.damBroken);
+    const quenched =
+      scenario.id === "destruction-isengard" &&
+      Boolean(state.setPieceFlags.damBroken);
     ctx.fillStyle = quenched
       ? drawRadialOrFill(ctx, 484, 92, 24, 580, 280, 420, [
           [0, "rgba(116, 198, 232, 0.18)"],

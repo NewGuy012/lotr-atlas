@@ -75,7 +75,8 @@ export function ModesLauncher({
       id: "timeline",
       label: "Timeline",
       subtitle: "Second to Fourth Age",
-      title: "Explore synchronized timelines for the Last Alliance, War of the Ring, and King's Peace",
+      title:
+        "Explore synchronized timelines for the Last Alliance, War of the Ring, and King's Peace",
       faction: "free-peoples",
       active: timelineOpen,
       icon: <TimelineClockIcon size={17} />,
@@ -105,7 +106,8 @@ export function ModesLauncher({
       id: "storybook",
       label: "Storybook",
       subtitle: "Elder Days Tales (K)",
-      title: "Browse watercolored tales of Valinor, Beren & Lúthien, Húrin, Gondolin, Eärendil & Númenor (K)",
+      title:
+        "Browse watercolored tales of Valinor, Beren & Lúthien, Húrin, Gondolin, Eärendil & Númenor (K)",
       faction: "elves",
       active: storybookOpen,
       badgeLabel: storybookOpen
@@ -123,7 +125,9 @@ export function ModesLauncher({
       title: "Open the Red Book of Westmarch Collector's Stamp Journal (J)",
       faction: "shire",
       active: journalOpen,
-      badgeLabel: journalOpen ? "Active" : `${journalEarnedCount}/${journalTotalCount}`,
+      badgeLabel: journalOpen
+        ? "Active"
+        : `${journalEarnedCount}/${journalTotalCount}`,
       icon: <RedBookSealIcon size={17} />,
       onSelect: () => onToggleJournal?.(),
     },
@@ -143,13 +147,20 @@ export function ModesLauncher({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label="Atlas modes — Timeline, Quest, Battle, Storybook & Red Book"
-        title={open ? undefined : "Explore Timeline, Quest, Battle, Storybook & Red Book modes"}
+        title={
+          open
+            ? undefined
+            : "Explore Timeline, Quest, Battle, Storybook & Red Book modes"
+        }
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
       >
         <ModesIcon size={14} />
         <span>Modes</span>
-        <ChevronDownIcon size={11} className={`tools-trigger-chevron ${open ? "is-open" : ""}`} />
+        <ChevronDownIcon
+          size={11}
+          className={`tools-trigger-chevron ${open ? "is-open" : ""}`}
+        />
       </button>
 
       {open && (
@@ -180,7 +191,12 @@ export function ModesLauncher({
             </div>
           </div>
 
-          <div id={menuId} className="codex-list modes-menu-list" role="menu" aria-label="Atlas modes">
+          <div
+            id={menuId}
+            className="codex-list modes-menu-list"
+            role="menu"
+            aria-label="Atlas modes"
+          >
             {modeItems.map((item) => (
               <button
                 key={item.id}
@@ -202,7 +218,9 @@ export function ModesLauncher({
                   <span className="codex-card-title">{item.label}</span>
                   <span className="codex-card-meta">{item.subtitle}</span>
                 </span>
-                <span className={`codex-badge ${item.active || item.badgeLabel ? "badge-gold" : ""}`}>
+                <span
+                  className={`codex-badge ${item.active || item.badgeLabel ? "badge-gold" : ""}`}
+                >
                   {item.badgeLabel ?? (item.active ? "Active" : "Open")}
                 </span>
               </button>

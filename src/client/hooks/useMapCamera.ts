@@ -41,7 +41,10 @@ export function useMapCamera(
   containerRef: React.RefObject<SVGSVGElement | null>,
   options?: UseMapCameraOptions,
 ) {
-  const [viewport, setViewport] = useState<Viewport>({ width: 1280, height: 800 });
+  const [viewport, setViewport] = useState<Viewport>({
+    width: 1280,
+    height: 800,
+  });
   const [camera, setCamera] = useState<CameraState>(() =>
     getFitCamera({ width: 1280, height: 800 }),
   );
@@ -94,12 +97,15 @@ export function useMapCamera(
     for (const listener of cameraListenersRef.current) listener(next);
   }, []);
 
-  const subscribeCamera = useCallback((listener: (cam: CameraState) => void) => {
-    cameraListenersRef.current.add(listener);
-    return () => {
-      cameraListenersRef.current.delete(listener);
-    };
-  }, []);
+  const subscribeCamera = useCallback(
+    (listener: (cam: CameraState) => void) => {
+      cameraListenersRef.current.add(listener);
+      return () => {
+        cameraListenersRef.current.delete(listener);
+      };
+    },
+    [],
+  );
 
   const syncCameraGroup = useCallback((next: CameraState) => {
     const group = cameraGroupRef.current;
@@ -155,7 +161,12 @@ export function useMapCamera(
     if (!pending) return;
     pendingWheelRef.current = null;
     flushPendingPan();
-    const next = zoomAtPoint(cameraRef.current, pending.factor, pending.point, viewportRef.current);
+    const next = zoomAtPoint(
+      cameraRef.current,
+      pending.factor,
+      pending.point,
+      viewportRef.current,
+    );
     applyCameraTransform(next);
     if (dragRef.current) {
       dragRef.current.startX = dragRef.current.lastX;
@@ -178,7 +189,12 @@ export function useMapCamera(
       x: cameraRef.current.x + pending.dx,
       y: cameraRef.current.y + pending.dy,
     };
-    const next = zoomAtPoint(panned, pending.ratio, pending.mid, viewportRef.current);
+    const next = zoomAtPoint(
+      panned,
+      pending.ratio,
+      pending.mid,
+      viewportRef.current,
+    );
     applyCameraTransform(next);
   }, [applyCameraTransform]);
 
@@ -302,7 +318,8 @@ export function useMapCamera(
       removeMqListener = () => mq.removeEventListener?.("change", onChange);
     }
 
-    const onWindowPointerEnd = (e: PointerEvent) => releasePointerById(e.pointerId, true);
+    const onWindowPointerEnd = (e: PointerEvent) =>
+      releasePointerById(e.pointerId, true);
 
     const onWindowBlur = () => {
       const hadActive =
@@ -415,11 +432,21 @@ export function useMapCamera(
 
       animFrameRef.current = requestAnimationFrame(step);
     },
-    [applyCameraTransform, clearPendingFrames, setCommittedCamera, setInteractingAttr],
+    [
+      applyCameraTransform,
+      clearPendingFrames,
+      setCommittedCamera,
+      setInteractingAttr,
+    ],
   );
 
   const flyToPoint = useCallback(
-    (point: Point, targetScale = 1.65, insets: FocusInsets = {}, durationMs = 560) => {
+    (
+      point: Point,
+      targetScale = 1.65,
+      insets: FocusInsets = {},
+      durationMs = 560,
+    ) => {
       const vp = getLiveViewport();
       const target = focusMapPoint(point, vp, targetScale, insets);
       animateTo(target, durationMs);
@@ -428,7 +455,12 @@ export function useMapCamera(
   );
 
   const followPoint = useCallback(
-    (point: Point, insets: FocusInsets = {}, smoothing = 0.16, targetScale?: number) => {
+    (
+      point: Point,
+      insets: FocusInsets = {},
+      smoothing = 0.16,
+      targetScale?: number,
+    ) => {
       clearPendingFrames();
       const vp = getLiveViewport();
       const prev = cameraRef.current;
@@ -502,7 +534,10 @@ export function useMapCamera(
         dragRef.current = null;
         const pts = Array.from(pointersRef.current.values());
         const rect = e.currentTarget.getBoundingClientRect();
-        pinchDistanceRef.current = Math.hypot(pts[1]!.x - pts[0]!.x, pts[1]!.y - pts[0]!.y);
+        pinchDistanceRef.current = Math.hypot(
+          pts[1]!.x - pts[0]!.x,
+          pts[1]!.y - pts[0]!.y,
+        );
         pinchPrevMidRef.current = {
           x: (pts[0]!.x + pts[1]!.x) / 2 - rect.left,
           y: (pts[0]!.y + pts[1]!.y) / 2 - rect.top,
@@ -513,7 +548,13 @@ export function useMapCamera(
         pinchPrevMidRef.current = null;
       }
     },
-    [clearPendingFrames, commitIfDirty, flushPendingPan, flushPendingPinch, flushPendingWheel],
+    [
+      clearPendingFrames,
+      commitIfDirty,
+      flushPendingPan,
+      flushPendingPinch,
+      flushPendingWheel,
+    ],
   );
 
   const onPointerMove = useCallback(
@@ -600,12 +641,20 @@ export function useMapCamera(
       optionsRef.current?.onUserZoom?.();
       const rect = el.getBoundingClientRect();
       const deltaScale =
-        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(240, rect.height) : 1;
+        e.deltaMode === 1
+          ? 16
+          : e.deltaMode === 2
+            ? Math.max(240, rect.height)
+            : 1;
       const factor = Math.exp(clamp(-e.deltaY * deltaScale * 0.0018, -4, 4));
       const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
       const existing = pendingWheelRef.current;
       pendingWheelRef.current = {
-        factor: clamp((existing ? existing.factor : 1) * factor, MIN_SCALE / MAX_SCALE, MAX_SCALE / MIN_SCALE),
+        factor: clamp(
+          (existing ? existing.factor : 1) * factor,
+          MIN_SCALE / MAX_SCALE,
+          MAX_SCALE / MIN_SCALE,
+        ),
         point,
       };
       if (wheelFrameRef.current === null) {
@@ -615,7 +664,11 @@ export function useMapCamera(
       wheelSettleTimerRef.current = window.setTimeout(() => {
         wheelSettleTimerRef.current = null;
         flushPendingWheel();
-        if (!dragRef.current?.moved && pointersRef.current.size < 2 && animFrameRef.current === null) {
+        if (
+          !dragRef.current?.moved &&
+          pointersRef.current.size < 2 &&
+          animFrameRef.current === null
+        ) {
           setInteractingAttr(false);
           setCommittedCamera(cameraRef.current);
         }
@@ -624,7 +677,13 @@ export function useMapCamera(
 
     el.addEventListener("wheel", handleNativeWheel, { passive: false });
     return () => el.removeEventListener("wheel", handleNativeWheel);
-  }, [containerRef, clearWheelSettleTimer, flushPendingWheel, setCommittedCamera, setInteractingAttr]);
+  }, [
+    containerRef,
+    clearWheelSettleTimer,
+    flushPendingWheel,
+    setCommittedCamera,
+    setInteractingAttr,
+  ]);
 
   const shouldIgnoreClick = useCallback(() => suppressClickRef.current, []);
 

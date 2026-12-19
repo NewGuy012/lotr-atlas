@@ -48,7 +48,8 @@ export function MapAmbientCanvas({
       if (width <= 0 || height <= 0) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const cam = camOverride ?? liveCameraRef?.current ?? cameraPropRef.current;
+      const cam =
+        camOverride ?? liveCameraRef?.current ?? cameraPropRef.current;
       renderMapAmbientFrame(
         ctx,
         width,
@@ -98,7 +99,8 @@ export function MapAmbientCanvas({
     return subscribeCamera((nextCam) => {
       drawFrame(nextCam);
       if (loopRunningRef.current && loopTickRef.current) {
-        if (loopFrameIdRef.current !== 0) cancelAnimationFrame(loopFrameIdRef.current);
+        if (loopFrameIdRef.current !== 0)
+          cancelAnimationFrame(loopFrameIdRef.current);
         loopFrameIdRef.current = requestAnimationFrame(loopTickRef.current);
       }
     });
@@ -183,5 +185,7 @@ export function MapAmbientCanvas({
     }
   }, [scene, camera, needsLoop, drawFrame]);
 
-  return <canvas ref={canvasRef} className="map-ambient-canvas" aria-hidden="true" />;
+  return (
+    <canvas ref={canvasRef} className="map-ambient-canvas" aria-hidden="true" />
+  );
 }

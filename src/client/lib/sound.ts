@@ -30,7 +30,11 @@ interface SoundParamLike {
   value: number;
   setValueAtTime(value: number, startTime: number): unknown;
   exponentialRampToValueAtTime(value: number, endTime: number): unknown;
-  setTargetAtTime(target: number, startTime: number, timeConstant: number): unknown;
+  setTargetAtTime(
+    target: number,
+    startTime: number,
+    timeConstant: number,
+  ): unknown;
   cancelScheduledValues(cancelTime: number): unknown;
 }
 
@@ -56,7 +60,11 @@ export interface SoundContextLike<TNode = AudioNode, TBuffer = AudioBuffer> {
     start(when?: number): void;
     stop(when?: number): void;
   };
-  createBuffer(channels: number, length: number, sampleRate: number): TBuffer & {
+  createBuffer(
+    channels: number,
+    length: number,
+    sampleRate: number,
+  ): TBuffer & {
     getChannelData(channel: number): Float32Array;
   };
   createBufferSource(): TNode & {
@@ -86,7 +94,9 @@ type NoiseSpec = readonly [
 ];
 
 const MASTER_GAIN_LEVEL = 0.38;
-const BEACON_SCALE = [293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 587.33] as const;
+const BEACON_SCALE = [
+  293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 587.33,
+] as const;
 
 const HORN_VOICES: Readonly<Record<string, readonly ToneStep[]>> = {
   "horn-gondor": [
@@ -119,7 +129,9 @@ const HORN_VOICES: Readonly<Record<string, readonly ToneStep[]>> = {
   ],
 };
 
-const CUE_SPECS: Readonly<Record<WonderSoundCue, { tones: readonly ToneStep[]; noise?: NoiseSpec }>> = {
+const CUE_SPECS: Readonly<
+  Record<WonderSoundCue, { tones: readonly ToneStep[]; noise?: NoiseSpec }>
+> = {
   confirm: {
     tones: [
       [587.33, 0.28, "sine", 0.09, 0],
@@ -395,9 +407,15 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
   private enabled = false;
   private suspendTimerId: ReturnType<typeof setTimeout> | null = null;
 
-  public constructor(createContext?: () => SoundContextLike<TNode, TBuffer> | null) {
+  public constructor(
+    createContext?: () => SoundContextLike<TNode, TBuffer> | null,
+  ) {
     this.createContext =
-      createContext ?? (createBrowserAudioContext as () => SoundContextLike<TNode, TBuffer> | null);
+      createContext ??
+      (createBrowserAudioContext as () => SoundContextLike<
+        TNode,
+        TBuffer
+      > | null);
   }
 
   public isEnabled(): boolean {
@@ -459,7 +477,9 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
 
   public playHorn(hornId: string): void {
     if (!this.ensureActive()) return;
-    const steps = Object.hasOwn(HORN_VOICES, hornId) ? HORN_VOICES[hornId]! : HORN_VOICES["horn-gondor"]!;
+    const steps = Object.hasOwn(HORN_VOICES, hornId)
+      ? HORN_VOICES[hornId]!
+      : HORN_VOICES["horn-gondor"]!;
     for (const tone of steps) this.scheduleTone(...tone);
   }
 
@@ -475,11 +495,14 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
     }
   }
 
-  private ensureActive(initialGain = MASTER_GAIN_LEVEL): SoundContextLike<TNode, TBuffer> | null {
+  private ensureActive(
+    initialGain = MASTER_GAIN_LEVEL,
+  ): SoundContextLike<TNode, TBuffer> | null {
     if (!this.enabled) return null;
     if (this.ctx) {
       if (this.ctx.state !== "closed") {
-        if (this.ctx.state === "suspended") void this.ctx.resume().catch(() => {});
+        if (this.ctx.state === "suspended")
+          void this.ctx.resume().catch(() => {});
         return this.ctx;
       }
       this.ctx = null;
@@ -507,7 +530,11 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
       warmFilter.Q.value = 0.7;
       warmFilter.connect(master);
 
-      const buffer = ctx.createBuffer(1, Math.max(1, Math.round(ctx.sampleRate * 1.2)), ctx.sampleRate);
+      const buffer = ctx.createBuffer(
+        1,
+        Math.max(1, Math.round(ctx.sampleRate * 1.2)),
+        ctx.sampleRate,
+      );
       const samples = buffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) {
         samples[i] = Math.random() * 2 - 1;
@@ -541,11 +568,17 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, start);
     if (endFreq !== undefined) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + durationSec);
+      osc.frequency.exponentialRampToValueAtTime(
+        Math.max(20, endFreq),
+        start + durationSec,
+      );
     }
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, volume), start + Math.min(0.045, durationSec * 0.25));
+    gain.gain.exponentialRampToValueAtTime(
+      Math.max(0.0005, volume),
+      start + Math.min(0.045, durationSec * 0.25),
+    );
     gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
 
     osc.connect(gain);
@@ -572,12 +605,18 @@ export class AtlasSoundEngine<TNode = AudioNode, TBuffer = AudioBuffer> {
     filter.frequency.setValueAtTime(freq, start);
     filter.Q.value = q;
     if (endFreq !== undefined) {
-      filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + durationSec);
+      filter.frequency.exponentialRampToValueAtTime(
+        Math.max(40, endFreq),
+        start + durationSec,
+      );
     }
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, volume), start + Math.min(0.04, durationSec * 0.25));
+    gain.gain.exponentialRampToValueAtTime(
+      Math.max(0.0005, volume),
+      start + Math.min(0.04, durationSec * 0.25),
+    );
     gain.gain.exponentialRampToValueAtTime(0.0001, start + durationSec);
 
     src.connect(filter);

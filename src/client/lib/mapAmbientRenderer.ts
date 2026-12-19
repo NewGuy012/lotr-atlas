@@ -77,16 +77,124 @@ const EGG_SPARK_SPECS: ReadonlyArray<{
   delay: number;
   star: boolean;
 }> = [
-  { eggKey: "gladden", x: EASTER_EGG_COORDS.gladdenGlint.x, y: EASTER_EGG_COORDS.gladdenGlint.y, yOffsetPs: 0, r: 5.2, scaleWithPin: true, color: "#fff2b2", dur: 11.5, delay: 0, star: true },
-  { eggKey: "mirrormere", x: EASTER_EGG_COORDS.mirrormereStars.x, y: EASTER_EGG_COORDS.mirrormereStars.y, yOffsetPs: -0.4, r: 3.5, scaleWithPin: true, color: "#e8f5ff", dur: 10.8, delay: -5.1, star: true },
-  { eggKey: "whiteTree", x: EASTER_EGG_COORDS.whiteTree.x, y: EASTER_EGG_COORDS.whiteTree.y, yOffsetPs: -2.2, r: 3.2, scaleWithPin: true, color: "#fff9d6", dur: 11.2, delay: -2.7, star: false },
-  { eggKey: "dragon", x: EASTER_EGG_COORDS.ereborSmoke.x, y: EASTER_EGG_COORDS.ereborSmoke.y, yOffsetPs: -0.5, r: 2.6, scaleWithPin: true, color: "#ff9f45", dur: 13.7, delay: -4.2, star: false },
-  { eggKey: "compass", x: COMPASS_RUBY_GLINT_COORD.x, y: COMPASS_RUBY_GLINT_COORD.y, yOffsetPs: 0, r: 1.5, scaleWithPin: false, color: "#fff0ba", dur: 14.8, delay: -3.5, star: false },
-  { eggKey: "annuminasStar", x: EASTER_EGG_COORDS.annuminasStar.x, y: EASTER_EGG_COORDS.annuminasStar.y, yOffsetPs: 0, r: 4.5, scaleWithPin: true, color: "#e8f5ff", dur: 11.8, delay: -2.1, star: true },
-  { eggKey: "barrowDowns", x: EASTER_EGG_COORDS.barrowDowns.x, y: EASTER_EGG_COORDS.barrowDowns.y, yOffsetPs: -1.5, r: 3.4, scaleWithPin: true, color: "#dceeff", dur: 12.6, delay: -6.2, star: true },
-  { eggKey: "shadowfaxRohan", x: EASTER_EGG_COORDS.shadowfaxRohan.x, y: EASTER_EGG_COORDS.shadowfaxRohan.y, yOffsetPs: -1, r: 3.0, scaleWithPin: true, color: "#ffffff", dur: 10.9, delay: -4.4, star: false },
-  { x: 856, y: 672, yOffsetPs: 0, r: 3.4, scaleWithPin: false, color: "#ffe78a", dur: 13.4, delay: -1.8, star: true },
-  { x: ARGONATH_COORDS.x, y: ARGONATH_COORDS.y - 4, yOffsetPs: 0, r: 3.2, scaleWithPin: false, color: "#eef6ff", dur: 14.2, delay: -7.1, star: true },
+  {
+    eggKey: "gladden",
+    x: EASTER_EGG_COORDS.gladdenGlint.x,
+    y: EASTER_EGG_COORDS.gladdenGlint.y,
+    yOffsetPs: 0,
+    r: 5.2,
+    scaleWithPin: true,
+    color: "#fff2b2",
+    dur: 11.5,
+    delay: 0,
+    star: true,
+  },
+  {
+    eggKey: "mirrormere",
+    x: EASTER_EGG_COORDS.mirrormereStars.x,
+    y: EASTER_EGG_COORDS.mirrormereStars.y,
+    yOffsetPs: -0.4,
+    r: 3.5,
+    scaleWithPin: true,
+    color: "#e8f5ff",
+    dur: 10.8,
+    delay: -5.1,
+    star: true,
+  },
+  {
+    eggKey: "whiteTree",
+    x: EASTER_EGG_COORDS.whiteTree.x,
+    y: EASTER_EGG_COORDS.whiteTree.y,
+    yOffsetPs: -2.2,
+    r: 3.2,
+    scaleWithPin: true,
+    color: "#fff9d6",
+    dur: 11.2,
+    delay: -2.7,
+    star: false,
+  },
+  {
+    eggKey: "dragon",
+    x: EASTER_EGG_COORDS.ereborSmoke.x,
+    y: EASTER_EGG_COORDS.ereborSmoke.y,
+    yOffsetPs: -0.5,
+    r: 2.6,
+    scaleWithPin: true,
+    color: "#ff9f45",
+    dur: 13.7,
+    delay: -4.2,
+    star: false,
+  },
+  {
+    eggKey: "compass",
+    x: COMPASS_RUBY_GLINT_COORD.x,
+    y: COMPASS_RUBY_GLINT_COORD.y,
+    yOffsetPs: 0,
+    r: 1.5,
+    scaleWithPin: false,
+    color: "#fff0ba",
+    dur: 14.8,
+    delay: -3.5,
+    star: false,
+  },
+  {
+    eggKey: "annuminasStar",
+    x: EASTER_EGG_COORDS.annuminasStar.x,
+    y: EASTER_EGG_COORDS.annuminasStar.y,
+    yOffsetPs: 0,
+    r: 4.5,
+    scaleWithPin: true,
+    color: "#e8f5ff",
+    dur: 11.8,
+    delay: -2.1,
+    star: true,
+  },
+  {
+    eggKey: "barrowDowns",
+    x: EASTER_EGG_COORDS.barrowDowns.x,
+    y: EASTER_EGG_COORDS.barrowDowns.y,
+    yOffsetPs: -1.5,
+    r: 3.4,
+    scaleWithPin: true,
+    color: "#dceeff",
+    dur: 12.6,
+    delay: -6.2,
+    star: true,
+  },
+  {
+    eggKey: "shadowfaxRohan",
+    x: EASTER_EGG_COORDS.shadowfaxRohan.x,
+    y: EASTER_EGG_COORDS.shadowfaxRohan.y,
+    yOffsetPs: -1,
+    r: 3.0,
+    scaleWithPin: true,
+    color: "#ffffff",
+    dur: 10.9,
+    delay: -4.4,
+    star: false,
+  },
+  {
+    x: 856,
+    y: 672,
+    yOffsetPs: 0,
+    r: 3.4,
+    scaleWithPin: false,
+    color: "#ffe78a",
+    dur: 13.4,
+    delay: -1.8,
+    star: true,
+  },
+  {
+    x: ARGONATH_COORDS.x,
+    y: ARGONATH_COORDS.y - 4,
+    yOffsetPs: 0,
+    r: 3.2,
+    scaleWithPin: false,
+    color: "#eef6ff",
+    dur: 14.2,
+    delay: -7.1,
+    star: true,
+  },
 ];
 
 const EGG_GLOW_SPECS: ReadonlyArray<{
@@ -108,16 +216,187 @@ const EGG_GLOW_SPECS: ReadonlyArray<{
   colors: readonly [string, string, string];
   ringColors?: readonly [string, string, string];
 }> = [
-  { eggKey: "secondBreakfast", alwaysOn: true, x: EASTER_EGG_COORDS.weathertopCampfire.x, y: EASTER_EGG_COORDS.weathertopCampfire.y, dur: 2.3, rBase: 6.5, rMin: 0.9, rAmp: 0.22, aBase: 0.18, aAmp: 0.22, colors: ["rgba(255, 196, 92, 0.9)", "rgba(255, 140, 48, 0.5)", "rgba(255, 120, 32, 0)"] },
-  { eggKey: "morgul", x: EASTER_EGG_COORDS.morgulBeam.x, y: EASTER_EGG_COORDS.morgulBeam.y, dur: 4.5, rBase: 8, rMin: 0.94, rAmp: 0.13, aBase: 0.35, aAmp: 0.35, colors: ["rgba(122, 255, 176, 0.65)", "rgba(61, 212, 130, 0.25)", "rgba(31, 168, 92, 0)"] },
-  { eggKey: "numenor", boostLens: "moon", boostFactor: 1.85, x: EASTER_EGG_COORDS.sunkenNumenor.x, y: EASTER_EGG_COORDS.sunkenNumenor.y, dur: 7.2, rBase: 9, rMin: 0.9, rAmp: 0.16, aBase: 0.14, aAmp: 0.18, colors: ["rgba(224, 246, 255, 0.85)", "rgba(130, 206, 238, 0.32)", "rgba(96, 172, 214, 0)"] },
-  { eggKey: "romennaBay", boostLens: "moon", boostFactor: 1.65, x: EASTER_EGG_COORDS.romennaBay.x, y: EASTER_EGG_COORDS.romennaBay.y, dyPs: -2.4, dur: 4.9, rBase: 6.5, rMin: 0.9, rAmp: 0.15, aBase: 0.16, aAmp: 0.18, colors: ["rgba(255, 230, 153, 0.85)", "rgba(226, 178, 84, 0.3)", "rgba(180, 134, 48, 0)"] },
-  { eggKey: "prancingPony", x: EASTER_EGG_COORDS.prancingPony.x, y: EASTER_EGG_COORDS.prancingPony.y, dur: 3.6, rBase: 6, rMin: 0.92, rAmp: 0.14, aBase: 0.16, aAmp: 0.16, colors: ["rgba(255, 214, 128, 0.8)", "rgba(236, 152, 56, 0.3)", "rgba(200, 112, 32, 0)"] },
-  { eggKey: "stoneTrolls", onlyLens: "moon", x: EASTER_EGG_COORDS.stoneTrolls.x, y: EASTER_EGG_COORDS.stoneTrolls.y, dxPs: 0.6, dyPs: 4.2, dur: 2.1, rBase: 6.5, rMin: 0.9, rAmp: 0.18, aBase: 0.28, aAmp: 0.24, colors: ["rgba(255, 198, 96, 0.9)", "rgba(255, 134, 42, 0.4)", "rgba(220, 88, 22, 0)"] },
-  { eggKey: "blueWizards", boostLens: "moon", boostFactor: 1.55, x: EASTER_EGG_COORDS.blueWizards.x, y: EASTER_EGG_COORDS.blueWizards.y, dyPs: -4, dur: 5.4, rBase: 7, rMin: 0.9, rAmp: 0.14, aBase: 0.15, aAmp: 0.18, colors: ["rgba(153, 216, 255, 0.85)", "rgba(93, 168, 235, 0.34)", "rgba(54, 108, 178, 0)"] },
-  { eggKey: "carnDumCrown", boostLens: "ring", boostFactor: 1.5, x: EASTER_EGG_COORDS.carnDumCrown.x, y: EASTER_EGG_COORDS.carnDumCrown.y, dur: 4.8, rBase: 7, rMin: 0.9, rAmp: 0.15, aBase: 0.14, aAmp: 0.18, colors: ["rgba(182, 224, 255, 0.8)", "rgba(116, 170, 220, 0.3)", "rgba(70, 115, 165, 0)"], ringColors: ["rgba(255, 114, 72, 0.85)", "rgba(198, 46, 30, 0.35)", "rgba(140, 20, 12, 0)"] },
-  { eggKey: "tolMorwen", boostLens: "moon", boostFactor: 1.65, x: EASTER_EGG_COORDS.tolMorwen.x, y: EASTER_EGG_COORDS.tolMorwen.y, dur: 6.2, rBase: 7.5, rMin: 0.92, rAmp: 0.14, aBase: 0.12, aAmp: 0.15, colors: ["rgba(220, 242, 255, 0.8)", "rgba(130, 186, 218, 0.28)", "rgba(90, 146, 184, 0)"] },
-  { eggKey: "nurnenFields", x: EASTER_EGG_COORDS.nurnenFields.x, y: EASTER_EGG_COORDS.nurnenFields.y, dur: 5.8, rBase: 6.5, rMin: 0.9, rAmp: 0.12, aBase: 0.12, aAmp: 0.14, colors: ["rgba(218, 240, 138, 0.78)", "rgba(134, 178, 86, 0.26)", "rgba(96, 136, 56, 0)"] },
+  {
+    eggKey: "secondBreakfast",
+    alwaysOn: true,
+    x: EASTER_EGG_COORDS.weathertopCampfire.x,
+    y: EASTER_EGG_COORDS.weathertopCampfire.y,
+    dur: 2.3,
+    rBase: 6.5,
+    rMin: 0.9,
+    rAmp: 0.22,
+    aBase: 0.18,
+    aAmp: 0.22,
+    colors: [
+      "rgba(255, 196, 92, 0.9)",
+      "rgba(255, 140, 48, 0.5)",
+      "rgba(255, 120, 32, 0)",
+    ],
+  },
+  {
+    eggKey: "morgul",
+    x: EASTER_EGG_COORDS.morgulBeam.x,
+    y: EASTER_EGG_COORDS.morgulBeam.y,
+    dur: 4.5,
+    rBase: 8,
+    rMin: 0.94,
+    rAmp: 0.13,
+    aBase: 0.35,
+    aAmp: 0.35,
+    colors: [
+      "rgba(122, 255, 176, 0.65)",
+      "rgba(61, 212, 130, 0.25)",
+      "rgba(31, 168, 92, 0)",
+    ],
+  },
+  {
+    eggKey: "numenor",
+    boostLens: "moon",
+    boostFactor: 1.85,
+    x: EASTER_EGG_COORDS.sunkenNumenor.x,
+    y: EASTER_EGG_COORDS.sunkenNumenor.y,
+    dur: 7.2,
+    rBase: 9,
+    rMin: 0.9,
+    rAmp: 0.16,
+    aBase: 0.14,
+    aAmp: 0.18,
+    colors: [
+      "rgba(224, 246, 255, 0.85)",
+      "rgba(130, 206, 238, 0.32)",
+      "rgba(96, 172, 214, 0)",
+    ],
+  },
+  {
+    eggKey: "romennaBay",
+    boostLens: "moon",
+    boostFactor: 1.65,
+    x: EASTER_EGG_COORDS.romennaBay.x,
+    y: EASTER_EGG_COORDS.romennaBay.y,
+    dyPs: -2.4,
+    dur: 4.9,
+    rBase: 6.5,
+    rMin: 0.9,
+    rAmp: 0.15,
+    aBase: 0.16,
+    aAmp: 0.18,
+    colors: [
+      "rgba(255, 230, 153, 0.85)",
+      "rgba(226, 178, 84, 0.3)",
+      "rgba(180, 134, 48, 0)",
+    ],
+  },
+  {
+    eggKey: "prancingPony",
+    x: EASTER_EGG_COORDS.prancingPony.x,
+    y: EASTER_EGG_COORDS.prancingPony.y,
+    dur: 3.6,
+    rBase: 6,
+    rMin: 0.92,
+    rAmp: 0.14,
+    aBase: 0.16,
+    aAmp: 0.16,
+    colors: [
+      "rgba(255, 214, 128, 0.8)",
+      "rgba(236, 152, 56, 0.3)",
+      "rgba(200, 112, 32, 0)",
+    ],
+  },
+  {
+    eggKey: "stoneTrolls",
+    onlyLens: "moon",
+    x: EASTER_EGG_COORDS.stoneTrolls.x,
+    y: EASTER_EGG_COORDS.stoneTrolls.y,
+    dxPs: 0.6,
+    dyPs: 4.2,
+    dur: 2.1,
+    rBase: 6.5,
+    rMin: 0.9,
+    rAmp: 0.18,
+    aBase: 0.28,
+    aAmp: 0.24,
+    colors: [
+      "rgba(255, 198, 96, 0.9)",
+      "rgba(255, 134, 42, 0.4)",
+      "rgba(220, 88, 22, 0)",
+    ],
+  },
+  {
+    eggKey: "blueWizards",
+    boostLens: "moon",
+    boostFactor: 1.55,
+    x: EASTER_EGG_COORDS.blueWizards.x,
+    y: EASTER_EGG_COORDS.blueWizards.y,
+    dyPs: -4,
+    dur: 5.4,
+    rBase: 7,
+    rMin: 0.9,
+    rAmp: 0.14,
+    aBase: 0.15,
+    aAmp: 0.18,
+    colors: [
+      "rgba(153, 216, 255, 0.85)",
+      "rgba(93, 168, 235, 0.34)",
+      "rgba(54, 108, 178, 0)",
+    ],
+  },
+  {
+    eggKey: "carnDumCrown",
+    boostLens: "ring",
+    boostFactor: 1.5,
+    x: EASTER_EGG_COORDS.carnDumCrown.x,
+    y: EASTER_EGG_COORDS.carnDumCrown.y,
+    dur: 4.8,
+    rBase: 7,
+    rMin: 0.9,
+    rAmp: 0.15,
+    aBase: 0.14,
+    aAmp: 0.18,
+    colors: [
+      "rgba(182, 224, 255, 0.8)",
+      "rgba(116, 170, 220, 0.3)",
+      "rgba(70, 115, 165, 0)",
+    ],
+    ringColors: [
+      "rgba(255, 114, 72, 0.85)",
+      "rgba(198, 46, 30, 0.35)",
+      "rgba(140, 20, 12, 0)",
+    ],
+  },
+  {
+    eggKey: "tolMorwen",
+    boostLens: "moon",
+    boostFactor: 1.65,
+    x: EASTER_EGG_COORDS.tolMorwen.x,
+    y: EASTER_EGG_COORDS.tolMorwen.y,
+    dur: 6.2,
+    rBase: 7.5,
+    rMin: 0.92,
+    rAmp: 0.14,
+    aBase: 0.12,
+    aAmp: 0.15,
+    colors: [
+      "rgba(220, 242, 255, 0.8)",
+      "rgba(130, 186, 218, 0.28)",
+      "rgba(90, 146, 184, 0)",
+    ],
+  },
+  {
+    eggKey: "nurnenFields",
+    x: EASTER_EGG_COORDS.nurnenFields.x,
+    y: EASTER_EGG_COORDS.nurnenFields.y,
+    dur: 5.8,
+    rBase: 6.5,
+    rMin: 0.9,
+    rAmp: 0.12,
+    aBase: 0.12,
+    aAmp: 0.14,
+    colors: [
+      "rgba(218, 240, 138, 0.78)",
+      "rgba(134, 178, 86, 0.26)",
+      "rgba(96, 136, 56, 0)",
+    ],
+  },
 ];
 
 const RUNE_RING_SPECS: ReadonlyArray<{
@@ -128,11 +407,42 @@ const RUNE_RING_SPECS: ReadonlyArray<{
   phialColor?: string;
   delay: number;
 }> = [
-  { id: "doors-of-durin", x: SECRET_PUZZLE_COORDS.doorsOfDurin.x, y: SECRET_PUZZLE_COORDS.doorsOfDurin.y, color: "#cde8ff", delay: 0 },
-  { id: "riddles-in-the-dark", x: SECRET_PUZZLE_COORDS.highPassRiddles.x, y: SECRET_PUZZLE_COORDS.highPassRiddles.y, color: "#d6b052", delay: -1.6 },
-  { id: "erebor-keyhole", x: SECRET_PUZZLE_COORDS.ereborKeyhole.x, y: SECRET_PUZZLE_COORDS.ereborKeyhole.y, color: "#cfe8ff", delay: -3.2 },
-  { id: "dimholt-door", x: SECRET_PUZZLE_COORDS.dimholtDoor.x, y: SECRET_PUZZLE_COORDS.dimholtDoor.y, color: "#9effe6", delay: -4.8 },
-  { id: "cirith-ungol-watchers", x: SECRET_PUZZLE_COORDS.cirithUngolWatchers.x, y: SECRET_PUZZLE_COORDS.cirithUngolWatchers.y, color: "#e3725b", phialColor: "#bfe4ff", delay: -2.4 },
+  {
+    id: "doors-of-durin",
+    x: SECRET_PUZZLE_COORDS.doorsOfDurin.x,
+    y: SECRET_PUZZLE_COORDS.doorsOfDurin.y,
+    color: "#cde8ff",
+    delay: 0,
+  },
+  {
+    id: "riddles-in-the-dark",
+    x: SECRET_PUZZLE_COORDS.highPassRiddles.x,
+    y: SECRET_PUZZLE_COORDS.highPassRiddles.y,
+    color: "#d6b052",
+    delay: -1.6,
+  },
+  {
+    id: "erebor-keyhole",
+    x: SECRET_PUZZLE_COORDS.ereborKeyhole.x,
+    y: SECRET_PUZZLE_COORDS.ereborKeyhole.y,
+    color: "#cfe8ff",
+    delay: -3.2,
+  },
+  {
+    id: "dimholt-door",
+    x: SECRET_PUZZLE_COORDS.dimholtDoor.x,
+    y: SECRET_PUZZLE_COORDS.dimholtDoor.y,
+    color: "#9effe6",
+    delay: -4.8,
+  },
+  {
+    id: "cirith-ungol-watchers",
+    x: SECRET_PUZZLE_COORDS.cirithUngolWatchers.x,
+    y: SECRET_PUZZLE_COORDS.cirithUngolWatchers.y,
+    color: "#e3725b",
+    phialColor: "#bfe4ff",
+    delay: -2.4,
+  },
 ];
 
 export interface MapPulseRing {
@@ -163,7 +473,12 @@ export interface MapAmbientScene {
 interface CachedPaths {
   coast: Path2D[];
   lakes: Path2D[];
-  rivers: Array<{ path: Path2D; riverIdx: number; width: number; ambientCurrent?: "silver" | "morgul" }>;
+  rivers: Array<{
+    path: Path2D;
+    riverIdx: number;
+    width: number;
+    ambientCurrent?: "silver" | "morgul";
+  }>;
   argonathFoam: [Path2D, Path2D];
 }
 
@@ -192,8 +507,12 @@ function getCachedPaths(): CachedPaths | null {
   const ax = ARGONATH_COORDS.x;
   const ay = ARGONATH_COORDS.y;
   const argonathFoam: [Path2D, Path2D] = [
-    new Path2D(`M ${ax - 6.2} ${ay + 4.8} Q ${ax - 3.2} ${ay + 5.9} ${ax - 0.6} ${ay + 4.7}`),
-    new Path2D(`M ${ax + 0.6} ${ay + 4.7} Q ${ax + 3.2} ${ay + 5.9} ${ax + 6.2} ${ay + 4.8}`),
+    new Path2D(
+      `M ${ax - 6.2} ${ay + 4.8} Q ${ax - 3.2} ${ay + 5.9} ${ax - 0.6} ${ay + 4.7}`,
+    ),
+    new Path2D(
+      `M ${ax + 0.6} ${ay + 4.7} Q ${ax + 3.2} ${ay + 5.9} ${ax + 6.2} ${ay + 4.8}`,
+    ),
   ];
 
   cachedPaths = { coast, lakes, rivers, argonathFoam };
@@ -211,9 +530,16 @@ function wave01(nowSec: number, duration: number, delay = 0): number {
   return 0.5 - 0.5 * Math.cos(cycle01(nowSec, duration, delay) * Math.PI * 2);
 }
 
-function emberRiseAlpha(t: number, peak: number, sustain: number, peakAt: number, fadeAt: number): number {
+function emberRiseAlpha(
+  t: number,
+  peak: number,
+  sustain: number,
+  peakAt: number,
+  fadeAt: number,
+): number {
   if (t < peakAt) return (t / peakAt) * peak;
-  if (t < fadeAt) return peak - ((t - peakAt) / (fadeAt - peakAt)) * (peak - sustain);
+  if (t < fadeAt)
+    return peak - ((t - peakAt) / (fadeAt - peakAt)) * (peak - sustain);
   return sustain * (1 - (t - fadeAt) / (1 - fadeAt));
 }
 
@@ -297,7 +623,9 @@ function drawWaterAndRivers(
     const dur = COAST_RIPPLE_DURATIONS[bucket] ?? 11.8;
     const del = COAST_RIPPLE_DELAYS[bucket] ?? 0;
     const baseAlpha = COAST_RIPPLE_BASE_ALPHA[bucket] ?? 0.12;
-    const breath = reducedMotion ? 0.72 : 0.46 + 0.54 * wave01(nowSec, dur, del);
+    const breath = reducedMotion
+      ? 0.72
+      : 0.46 + 0.54 * wave01(nowSec, dur, del);
     ctx.globalAlpha = baseAlpha * breath;
     ctx.lineWidth = idx === 0 ? 1.05 : 0.85;
     if (idx >= 2) {
@@ -318,7 +646,9 @@ function drawWaterAndRivers(
     const bucket = idx % 3;
     const dur = LAKE_RIPPLE_DURATIONS[bucket] ?? 9.2;
     const del = LAKE_RIPPLE_DELAYS[bucket] ?? 0;
-    const breath = reducedMotion ? 0.72 : 0.46 + 0.54 * wave01(nowSec, dur, del);
+    const breath = reducedMotion
+      ? 0.72
+      : 0.46 + 0.54 * wave01(nowSec, dur, del);
     ctx.globalAlpha = 0.34 * breath;
     ctx.stroke(paths.lakes[idx]!);
   }
@@ -535,7 +865,8 @@ function drawRegionalMotesAndGlints(
         fill = isLorien ? "#f5d367" : "#d6ecff";
         const w = wave01(
           nowSec,
-          (isLorien ? LORIEN_DURS : RIVENDELL_DURS)[mote.phase] ?? (isLorien ? 5.8 : 6.7),
+          (isLorien ? LORIEN_DURS : RIVENDELL_DURS)[mote.phase] ??
+            (isLorien ? 5.8 : 6.7),
           (isLorien ? LORIEN_DELS : RIVENDELL_DELS)[mote.phase] ?? 0,
         );
         dx = 2.5 * w;
@@ -547,7 +878,11 @@ function drawRegionalMotesAndGlints(
       case "frost-glint": {
         fill = "#f2f9ff";
         const env = rareSparkEnvelope(
-          cycle01(nowSec, FROST_DURS[mote.phase] ?? 10.6, FROST_DELS[mote.phase] ?? 0),
+          cycle01(
+            nowSec,
+            FROST_DURS[mote.phase] ?? 10.6,
+            FROST_DELS[mote.phase] ?? 0,
+          ),
         );
         scale = env.scale;
         alpha = env.alpha;
@@ -612,7 +947,11 @@ function drawRegionalMotesAndGlints(
   ctx.lineCap = "round";
   for (const glint of AMBIENT_SEA_GLINTS) {
     if (!inView(glint.x, glint.y)) continue;
-    const t = cycle01(nowSec, GLINT_DURS[glint.phase] ?? 11.4, GLINT_DELS[glint.phase] ?? 0);
+    const t = cycle01(
+      nowSec,
+      GLINT_DURS[glint.phase] ?? 11.4,
+      GLINT_DELS[glint.phase] ?? 0,
+    );
     if (t < 0.66) continue;
     let alpha: number;
     let dx: number;
@@ -650,25 +989,40 @@ function drawEasterEggAmbient(
 ): void {
   const ps = scene.pinScale;
 
-  if (!scene.activeEggs.smoke && inView(EASTER_EGG_COORDS.bagEndSmoke.x, EASTER_EGG_COORDS.bagEndSmoke.y)) {
+  if (
+    !scene.activeEggs.smoke &&
+    inView(EASTER_EGG_COORDS.bagEndSmoke.x, EASTER_EGG_COORDS.bagEndSmoke.y)
+  ) {
     const bx = EASTER_EGG_COORDS.bagEndSmoke.x;
     const by = EASTER_EGG_COORDS.bagEndSmoke.y;
     ctx.save();
     ctx.lineWidth = 1 * ps;
     for (const ring of SMOKE_RINGS) {
       const t = cycle01(nowSec, 5.4, ring.delay);
-      const dy = t < 0.45 ? 1.5 - (t / 0.45) * 5.5 : -4 - ((t - 0.45) / 0.55) * 5;
-      const sc = t < 0.45 ? 0.84 + (t / 0.45) * 0.22 : 1.06 + ((t - 0.45) / 0.55) * 0.19;
-      ctx.globalAlpha = t < 0.45 ? 0.14 + (t / 0.45) * 0.32 : 0.46 - ((t - 0.45) / 0.55) * 0.38;
+      const dy =
+        t < 0.45 ? 1.5 - (t / 0.45) * 5.5 : -4 - ((t - 0.45) / 0.55) * 5;
+      const sc =
+        t < 0.45 ? 0.84 + (t / 0.45) * 0.22 : 1.06 + ((t - 0.45) / 0.55) * 0.19;
+      ctx.globalAlpha =
+        t < 0.45 ? 0.14 + (t / 0.45) * 0.32 : 0.46 - ((t - 0.45) / 0.55) * 0.38;
       ctx.strokeStyle = ring.color;
       ctx.beginPath();
-      ctx.arc(bx + ring.cx * ps, by + (ring.cy + dy) * ps, ring.r * sc * ps, 0, Math.PI * 2);
+      ctx.arc(
+        bx + ring.cx * ps,
+        by + (ring.cy + dy) * ps,
+        ring.r * sc * ps,
+        0,
+        Math.PI * 2,
+      );
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  if (!scene.activeEggs.potatoes && inView(EASTER_EGG_COORDS.ithilienStew.x, EASTER_EGG_COORDS.ithilienStew.y)) {
+  if (
+    !scene.activeEggs.potatoes &&
+    inView(EASTER_EGG_COORDS.ithilienStew.x, EASTER_EGG_COORDS.ithilienStew.y)
+  ) {
     const sx = EASTER_EGG_COORDS.ithilienStew.x;
     const sy = EASTER_EGG_COORDS.ithilienStew.y;
     ctx.save();
@@ -677,15 +1031,28 @@ function drawEasterEggAmbient(
       const t = cycle01(nowSec, 4.6, wisp.delay);
       const dy = 1 - 6.5 * t;
       const sc = 0.75 + 0.5 * t;
-      ctx.globalAlpha = t < 0.3 ? (t / 0.3) * 0.56 : 0.56 * (1 - (t - 0.3) / 0.7);
+      ctx.globalAlpha =
+        t < 0.3 ? (t / 0.3) * 0.56 : 0.56 * (1 - (t - 0.3) / 0.7);
       ctx.beginPath();
-      ctx.arc(sx + wisp.cx * ps, sy + (wisp.cy + dy) * ps, wisp.r * sc * ps, 0, Math.PI * 2);
+      ctx.arc(
+        sx + wisp.cx * ps,
+        sy + (wisp.cy + dy) * ps,
+        wisp.r * sc * ps,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
     ctx.restore();
   }
 
-  if (!scene.activeEggs.marshes && inView(EASTER_EGG_COORDS.deadMarshesLights.x, EASTER_EGG_COORDS.deadMarshesLights.y)) {
+  if (
+    !scene.activeEggs.marshes &&
+    inView(
+      EASTER_EGG_COORDS.deadMarshesLights.x,
+      EASTER_EGG_COORDS.deadMarshesLights.y,
+    )
+  ) {
     const mx = EASTER_EGG_COORDS.deadMarshesLights.x;
     const my = EASTER_EGG_COORDS.deadMarshesLights.y;
     ctx.save();
@@ -694,7 +1061,13 @@ function drawEasterEggAmbient(
       ctx.globalAlpha = 0.25 + 0.55 * w;
       ctx.fillStyle = c.color;
       ctx.beginPath();
-      ctx.arc(mx + c.cx * ps, my + c.cy * ps, c.r * (0.88 + 0.26 * w) * ps, 0, Math.PI * 2);
+      ctx.arc(
+        mx + c.cx * ps,
+        my + c.cy * ps,
+        c.r * (0.88 + 0.26 * w) * ps,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
     ctx.restore();
@@ -710,7 +1083,14 @@ function drawEasterEggAmbient(
     ctx.globalAlpha = env.alpha;
     ctx.fillStyle = g.color;
     if (g.star) {
-      drawFourPointStar(ctx, g.x, gy, radius, radius * 0.22, 0.35 * (1 - env.alpha));
+      drawFourPointStar(
+        ctx,
+        g.x,
+        gy,
+        radius,
+        radius * 0.22,
+        0.35 * (1 - env.alpha),
+      );
     } else {
       ctx.beginPath();
       ctx.arc(g.x, gy, radius, 0, Math.PI * 2);
@@ -719,7 +1099,13 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  if (!scene.activeEggs.aurora && inView(EASTER_EGG_COORDS.forochelAurora.x, EASTER_EGG_COORDS.forochelAurora.y)) {
+  if (
+    !scene.activeEggs.aurora &&
+    inView(
+      EASTER_EGG_COORDS.forochelAurora.x,
+      EASTER_EGG_COORDS.forochelAurora.y,
+    )
+  ) {
     const ax = EASTER_EGG_COORDS.forochelAurora.x;
     const ay = EASTER_EGG_COORDS.forochelAurora.y;
     const w = wave01(nowSec, 6.8);
@@ -736,7 +1122,10 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
-  if (!scene.activeEggs.mirkwoodFeast && inView(EASTER_EGG_COORDS.mirkwoodFeast.x, EASTER_EGG_COORDS.mirkwoodFeast.y)) {
+  if (
+    !scene.activeEggs.mirkwoodFeast &&
+    inView(EASTER_EGG_COORDS.mirkwoodFeast.x, EASTER_EGG_COORDS.mirkwoodFeast.y)
+  ) {
     const fx = EASTER_EGG_COORDS.mirkwoodFeast.x;
     const fy = EASTER_EGG_COORDS.mirkwoodFeast.y;
     ctx.save();
@@ -745,7 +1134,13 @@ function drawEasterEggAmbient(
       ctx.globalAlpha = 0.4 + 0.52 * w;
       ctx.fillStyle = "#ffe27d";
       ctx.beginPath();
-      ctx.arc(fx + lantern.cx * ps, fy + lantern.cy * ps, lantern.r * (0.9 + 0.2 * w) * ps, 0, Math.PI * 2);
+      ctx.arc(
+        fx + lantern.cx * ps,
+        fy + lantern.cy * ps,
+        lantern.r * (0.9 + 0.2 * w) * ps,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     }
     ctx.restore();
@@ -758,8 +1153,10 @@ function drawEasterEggAmbient(
     const gy = g.y + (g.dyPs ?? 0) * ps;
     if (!inView(gx, gy)) continue;
     const w = wave01(nowSec, g.dur);
-    const boost = g.boostLens && scene.lens === g.boostLens ? (g.boostFactor ?? 1) : 1;
-    const colors = scene.lens === "ring" && g.ringColors ? g.ringColors : g.colors;
+    const boost =
+      g.boostLens && scene.lens === g.boostLens ? (g.boostFactor ?? 1) : 1;
+    const colors =
+      scene.lens === "ring" && g.ringColors ? g.ringColors : g.colors;
     drawEmberGlow(
       ctx,
       gx,
@@ -777,7 +1174,8 @@ function drawEasterEggAmbient(
     const w = wave01(nowSec, 6.4, rune.delay);
     ctx.save();
     ctx.globalAlpha = 0.18 + 0.28 * w;
-    ctx.strokeStyle = scene.lens === "phial" && rune.phialColor ? rune.phialColor : rune.color;
+    ctx.strokeStyle =
+      scene.lens === "phial" && rune.phialColor ? rune.phialColor : rune.color;
     ctx.lineWidth = 1.4 * ps;
     ctx.beginPath();
     ctx.arc(rune.x, rune.y, (8.5 + 1.5 * w) * ps, 0, Math.PI * 2);
@@ -804,7 +1202,10 @@ function drawAmbientWildlifeAndWind(
     const theta = cycle01(nowSec, bird.dur, bird.delay) * Math.PI * 2;
     const bx = bird.cx + Math.cos(theta) * bird.rx;
     const by = bird.cy + Math.sin(theta) * bird.ry;
-    const heading = Math.atan2(Math.cos(theta) * bird.ry, -Math.sin(theta) * bird.rx);
+    const heading = Math.atan2(
+      Math.cos(theta) * bird.ry,
+      -Math.sin(theta) * bird.rx,
+    );
     const flap = Math.sin(nowSec * 3.4 + bird.delay) * 1.1;
     ctx.save();
     ctx.translate(bx, by);
@@ -843,7 +1244,12 @@ function drawAmbientWildlifeAndWind(
           : "#f2edd8";
     ctx.beginPath();
     ctx.moveTo(shift, 0);
-    ctx.quadraticCurveTo(shift + streak.len * 0.5, -2.2, shift + streak.len, 0.4);
+    ctx.quadraticCurveTo(
+      shift + streak.len * 0.5,
+      -2.2,
+      shift + streak.len,
+      0.4,
+    );
     ctx.stroke();
     ctx.restore();
   }
@@ -907,7 +1313,13 @@ export function renderMapAmbientFrame(
   nowSec: number,
   reducedMotion = false,
 ): void {
-  if (width <= 0 || height <= 0 || !Number.isFinite(cam.scale) || cam.scale <= 0) return;
+  if (
+    width <= 0 ||
+    height <= 0 ||
+    !Number.isFinite(cam.scale) ||
+    cam.scale <= 0
+  )
+    return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 

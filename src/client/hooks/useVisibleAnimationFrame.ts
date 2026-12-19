@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { clamp } from "../lib/camera.ts";
 
-export function useVisibleAnimationFrame(onFrame: (dt: number, elapsedSec: number) => void): void {
+export function useVisibleAnimationFrame(
+  onFrame: (dt: number, elapsedSec: number) => void,
+): void {
   const onFrameRef = useRef(onFrame);
   onFrameRef.current = onFrame;
 

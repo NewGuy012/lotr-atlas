@@ -1,9 +1,15 @@
-import { EASTER_EGG_COORDS, MAP_HEIGHT, MAP_WIDTH, NAZGUL_POINTS } from "../data/geography.ts";
+import {
+  EASTER_EGG_COORDS,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  NAZGUL_POINTS,
+} from "../data/geography.ts";
 import { LOCATION_BY_ID } from "../data/lore.ts";
 import type { Point } from "../data/types.ts";
 import { clamp, headingFromVec } from "./camera.ts";
 
-export const DEFAULT_RING_TARGET: Point = LOCATION_BY_ID.get("hobbiton")!.coords;
+export const DEFAULT_RING_TARGET: Point =
+  LOCATION_BY_ID.get("hobbiton")!.coords;
 
 export interface NazgulPursuitUnit {
   id: string;
@@ -21,7 +27,10 @@ interface WraithThreatSummary {
   isClose: boolean;
 }
 
-const BASE_ORBIT_OFFSET_RAD = Math.atan2(350 - DEFAULT_RING_TARGET.y, 468 - DEFAULT_RING_TARGET.x);
+const BASE_ORBIT_OFFSET_RAD = Math.atan2(
+  350 - DEFAULT_RING_TARGET.y,
+  468 - DEFAULT_RING_TARGET.x,
+);
 const ORBIT_ANGULAR_SPEED = 0.42;
 const PROXIMITY_HORIZON = 340;
 
@@ -33,9 +42,24 @@ interface RingSanctuary {
 }
 
 export const RING_SANCTUARIES: readonly RingSanctuary[] = [
-  { id: "old-forest", name: "Tom Bombadil's Glade", coords: EASTER_EGG_COORDS.bombadilWillow, radius: 34 },
-  { id: "rivendell", name: "Imladris (Vilya)", coords: LOCATION_BY_ID.get("rivendell")!.coords, radius: 42 },
-  { id: "lothlorien", name: "Lothlórien (Nenya)", coords: LOCATION_BY_ID.get("lothlorien")!.coords, radius: 44 },
+  {
+    id: "old-forest",
+    name: "Tom Bombadil's Glade",
+    coords: EASTER_EGG_COORDS.bombadilWillow,
+    radius: 34,
+  },
+  {
+    id: "rivendell",
+    name: "Imladris (Vilya)",
+    coords: LOCATION_BY_ID.get("rivendell")!.coords,
+    radius: 42,
+  },
+  {
+    id: "lothlorien",
+    name: "Lothlórien (Nenya)",
+    coords: LOCATION_BY_ID.get("lothlorien")!.coords,
+    radius: 44,
+  },
 ];
 
 export function getCursorSanctuary(target: Point): RingSanctuary | null {
@@ -103,11 +127,17 @@ export function stepNazgulPursuit(
     const distToTarget = Math.hypot(tdx, tdy);
 
     const slotAngle =
-      BASE_ORBIT_OFFSET_RAD + (idx / count) * Math.PI * 2 + elapsedSec * ORBIT_ANGULAR_SPEED;
+      BASE_ORBIT_OFFSET_RAD +
+      (idx / count) * Math.PI * 2 +
+      elapsedSec * ORBIT_ANGULAR_SPEED;
     const slotX = target.x + Math.cos(slotAngle) * encircleRadius;
     const slotY = target.y + Math.sin(slotAngle) * encircleRadius;
 
-    const orbitBlend = clamp(1 - (distToTarget - encircleRadius) / blendBand, 0, 1);
+    const orbitBlend = clamp(
+      1 - (distToTarget - encircleRadius) / blendBand,
+      0,
+      1,
+    );
     const aimX = target.x + (slotX - target.x) * orbitBlend;
     const aimY = target.y + (slotY - target.y) * orbitBlend;
 
@@ -129,9 +159,17 @@ export function stepNazgulPursuit(
 
     const travelLen = aimDist > 1e-4 ? aimDist : 1;
     const targetLen = nextDist > 1e-4 ? nextDist : 1;
-    const inwardBlend = clamp(1 - (nextDist - encircleRadius) / (26 * radiusScale), 0, 1);
-    const lx = (adx / travelLen) * (1 - inwardBlend) + (nextTdx / targetLen) * inwardBlend;
-    const ly = (ady / travelLen) * (1 - inwardBlend) + (nextTdy / targetLen) * inwardBlend;
+    const inwardBlend = clamp(
+      1 - (nextDist - encircleRadius) / (26 * radiusScale),
+      0,
+      1,
+    );
+    const lx =
+      (adx / travelLen) * (1 - inwardBlend) +
+      (nextTdx / targetLen) * inwardBlend;
+    const ly =
+      (ady / travelLen) * (1 - inwardBlend) +
+      (nextTdy / targetLen) * inwardBlend;
 
     return {
       id: unit.id,

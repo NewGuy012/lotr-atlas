@@ -1,4 +1,11 @@
-import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { DrawerResizeProps } from "../components/PanelResizeHandle.tsx";
 import { clamp } from "../lib/camera.ts";
 import {
@@ -16,7 +23,10 @@ const SIDE_META: Record<
   { cssVar: "--left-drawer-width" | "--right-drawer-width"; storageKey: string }
 > = {
   left: { cssVar: "--left-drawer-width", storageKey: LEFT_DRAWER_STORAGE_KEY },
-  right: { cssVar: "--right-drawer-width", storageKey: RIGHT_DRAWER_STORAGE_KEY },
+  right: {
+    cssVar: "--right-drawer-width",
+    storageKey: RIGHT_DRAWER_STORAGE_KEY,
+  },
 };
 
 function useSingleDrawerWidth(

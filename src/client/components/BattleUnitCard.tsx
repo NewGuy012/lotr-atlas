@@ -1,5 +1,8 @@
 import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
-import { BATTLE_TRAIT_META, getBattleUnitProfile } from "../data/battleUnits.ts";
+import {
+  BATTLE_TRAIT_META,
+  getBattleUnitProfile,
+} from "../data/battleUnits.ts";
 import type {
   BattleArchetype,
   BattleCompanySpawn,
@@ -43,8 +46,17 @@ export function buildUnitCardDataFromSpawn(
   spawn: BattleCompanySpawn,
   waveLabel?: string,
 ): BattleUnitCardData {
-  const { stats, profile, traits, attackScale, speedScale, rangeScale, maxHp, maxSoldiers, isHero } =
-    resolveSpawnStats(spawn);
+  const {
+    stats,
+    profile,
+    traits,
+    attackScale,
+    speedScale,
+    rangeScale,
+    maxHp,
+    maxSoldiers,
+    isHero,
+  } = resolveSpawnStats(spawn);
 
   return {
     name: spawn.name,
@@ -146,18 +158,32 @@ export function BattleUnitCard({
             </span>
           </div>
           <p className="bfme-tooltip-meta">
-            <span>{data.profile.wargear}</span> · <strong>{data.profile.specialTrait}</strong>
+            <span>{data.profile.wargear}</span> ·{" "}
+            <strong>{data.profile.specialTrait}</strong>
           </p>
-          {(data.traits.length > 0 || data.inspired || data.dreaded || data.blinded) && (
+          {(data.traits.length > 0 ||
+            data.inspired ||
+            data.dreaded ||
+            data.blinded) && (
             <div className="battle-trait-chips">
               {data.traits.map((trait) => (
-                <span key={trait} className="battle-trait-chip" title={BATTLE_TRAIT_META[trait].hint}>
+                <span
+                  key={trait}
+                  className="battle-trait-chip"
+                  title={BATTLE_TRAIT_META[trait].hint}
+                >
                   {BATTLE_TRAIT_META[trait].label}
                 </span>
               ))}
-              {data.inspired && <span className="battle-status-chip is-inspired">Inspired</span>}
-              {data.dreaded && <span className="battle-status-chip is-dreaded">Dreaded</span>}
-              {data.blinded && <span className="battle-status-chip is-blinded">Blinded</span>}
+              {data.inspired && (
+                <span className="battle-status-chip is-inspired">Inspired</span>
+              )}
+              {data.dreaded && (
+                <span className="battle-status-chip is-dreaded">Dreaded</span>
+              )}
+              {data.blinded && (
+                <span className="battle-status-chip is-blinded">Blinded</span>
+              )}
             </div>
           )}
         </div>
@@ -175,7 +201,9 @@ export function BattleUnitCard({
           {data.factionLabel} · {archetypeLabel}
         </span>
         <div className="unit-card-badges">
-          {data.waveLabel && <span className="unit-wave-badge">{data.waveLabel}</span>}
+          {data.waveLabel && (
+            <span className="unit-wave-badge">{data.waveLabel}</span>
+          )}
           {data.isHero && <span className="unit-hero-seal">Hero</span>}
           {data.stance && (
             <span className={`bfme-stance-tag is-${data.stance}`}>
@@ -241,7 +269,11 @@ export function BattleUnitCard({
         {data.traits.length > 0 && (
           <div className="battle-trait-chips" aria-label="Tactical unit traits">
             {data.traits.map((trait) => (
-              <span key={trait} className="battle-trait-chip" title={BATTLE_TRAIT_META[trait].hint}>
+              <span
+                key={trait}
+                className="battle-trait-chip"
+                title={BATTLE_TRAIT_META[trait].hint}
+              >
                 {BATTLE_TRAIT_META[trait].label}
               </span>
             ))}

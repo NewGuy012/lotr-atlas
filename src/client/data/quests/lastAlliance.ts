@@ -11,7 +11,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "grey-havens",
     prose:
       "Rumors of Minas Ithil's fall cross Eriador as High King Gil-galad gathers the last great host of the Noldor beside Círdan's white piers. From the southeast, Elendil's messengers plead for an alliance before Sauron engulfs Gondor piece by piece.",
-    quote: "Many fair things of the Elder Days pass away, yet still the Star-spear shines in Lindon.",
+    quote:
+      "Many fair things of the Elder Days pass away, yet still the Star-spear shines in Lindon.",
     choices: [
       {
         id: "alliance-sail-banners-east",
@@ -75,7 +76,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "elrond",
     prose:
       "For three years in Rivendell's green gorge, smiths sharpen spears and forge mail while Elrond—holding Vilya's quiet foresight—warns Gil-galad that sheer numbers alone cannot break the One Ring's master. Across the Misty Mountains, the gates of Khazad-dûm stand open.",
-    quote: "Nothing like that host was seen again in Middle-earth, neither before nor after.",
+    quote:
+      "Nothing like that host was seen again in Middle-earth, neither before nor after.",
     choices: [
       {
         id: "alliance-forge-vilya-counsel",
@@ -108,11 +110,13 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "moria",
     prose:
       "Torchlight glints off mithril columns in the Dwarrowdelf where Durin IV musters his mailed axe-companies. Dwarven steel and siege-craft can break Mordor's outer walls—if the High Kings pledge patience to seal the compact.",
-    quote: "Two kindreds of Elves and Men—and with them Durin's Folk marched out of Moria.",
+    quote:
+      "Two kindreds of Elves and Men—and with them Durin's Folk marched out of Moria.",
     choices: [
       {
         id: "alliance-pledge-durin-iv",
-        label: "Seal the Oath with Durin IV & Arm the Phalanx with Dwarven Axes",
+        label:
+          "Seal the Oath with Durin IV & Arm the Phalanx with Dwarven Axes",
         hint: "Unlocks Durin's Folk Allied (+10 Unity, +5 Strategy, -5 Might)",
         targetCoords: { x: 842, y: 446 },
         targetLabel: "Lórinand",
@@ -141,7 +145,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "galadriel",
     prose:
       "Down the Great River come the Wood-elves of Lórinand under King Amdír and of Greenwood under Oropher and young Thranduil—light-armored, proud, and eager to strike Sauron's vanguard on their own terms rather than bow to Gil-galad's horn.",
-    quote: "Great valour without discipline feeds the Dead Marshes before the Black Gate opens.",
+    quote:
+      "Great valour without discipline feeds the Dead Marshes before the Black Gate opens.",
     choices: [
       {
         id: "alliance-bind-amdir-oropher",
@@ -174,7 +179,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "osgiliath",
     prose:
       "Beneath the Dome of Stars, Isildur and Anárion greet their father Elendil after holding the Anduin line against Sauron's first assault. Now the full host of Elves, Men, and Dwarves turns north along the shadowed plain toward Cirith Gorgor.",
-    quote: "Here stood the brothers of Gondor until the North came down in shining mail.",
+    quote:
+      "Here stood the brothers of Gondor until the North came down in shining mail.",
     choices: [
       {
         id: "alliance-shield-anarion-bridges",
@@ -206,7 +212,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "battle-last-alliance",
     prose:
       "For days and nights the plain before the Black Gate churns with steel and ash. Orc legions, mountain trolls, Easterlings, and Haradrim surge against the glimmering forest of High Elven spears, winged Gondorian helms, and Dwarven iron axes.",
-    quote: "All living things were divided in that day, and some of every kind stood on either side.",
+    quote:
+      "All living things were divided in that day, and some of every kind stood on either side.",
     choices: [
       {
         id: "alliance-sound-silvan-horns",
@@ -243,7 +250,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "barad-dur",
     prose:
       "Seven bitter winters choke the plateau of Gorgoroth in volcanic smoke as the Dark Tower's ringwall holds out against siege-engines and boulders. At last, desperate and cornered, the gates of Barad-dûr groan wide—Sauron himself issues forth in black iron.",
-    quote: "So tight was the leaguer of Barad-dûr that the Dark Lord came forth himself.",
+    quote:
+      "So tight was the leaguer of Barad-dûr that the Dark Lord came forth himself.",
     choices: [
       {
         id: "alliance-keep-kings-unsevered",
@@ -277,11 +285,13 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     illustrationId: "gil-galad-elendil",
     prose:
       "Ash and molten fire swirl around the black basalt ridge where Sauron confronts the two High Kings, the One Ring blazing like a brand upon his iron gauntlet. Beside them wait Elrond, Círdan, and young Isildur gripping the edge of battle.",
-    quote: "The spear Aeglos and the white flame of Narsil faced the Dark Lord at the brink.",
+    quote:
+      "The spear Aeglos and the white flame of Narsil faced the Dark Lord at the brink.",
     choices: [
       {
         id: "alliance-strike-together-narsil",
-        label: "Guard Elendil's Narsil & Gil-galad's Aeglos in Unbroken Concert",
+        label:
+          "Guard Elendil's Narsil & Gil-galad's Aeglos in Unbroken Concert",
         hint: "Requires Narsil Unbroken · With Elrond's Wisdom, Unity ≥85 & Might ≤30: Kings survive!",
         targetCoords: { x: 1185, y: 736 },
         targetLabel: "Sammath Naur",
@@ -297,7 +307,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       },
       {
         id: "alliance-cut-ring-with-hilt",
-        label: "Grasp the Shattered Hilt of Narsil & Strike the Ring from His Hand",
+        label:
+          "Grasp the Shattered Hilt of Narsil & Strike the Ring from His Hand",
         hint: "Canonical sacrifice · Both kings fall as Sauron is overthrown",
         targetCoords: { x: 1185, y: 736 },
         targetLabel: "Sammath Naur",
@@ -329,7 +340,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       },
       {
         id: "alliance-claim-throne-from-unbroken",
-        label: "Seize the Burning Band Yourself & Claim Dominion Over All Kings",
+        label:
+          "Seize the Burning Band Yourself & Claim Dominion Over All Kings",
         hint: "Cautionary Ending · Trade the Dark Lord for a mortal Ring-King",
         targetCoords: { x: 1048, y: 746 },
         targetLabel: "Osgiliath",
@@ -352,7 +364,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
     choices: [
       {
         id: "alliance-keep-ring-as-weregild",
-        label: "Refuse Elrond — Claim the Ring as Weregild for Father and Brother",
+        label:
+          "Refuse Elrond — Claim the Ring as Weregild for Father and Brother",
         hint: "Canonical outcome · Preserves the Ring into the shadows of the Third Age",
         targetCoords: { x: 876, y: 384 },
         targetLabel: "Gladden Fields",
@@ -406,7 +419,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       badge: "Canon Ending",
       epilogue:
         "Sauron endures unseen across three thousand years while the Ring lies lost in river-silt—awaiting the hands of Sméagol, Bilbo, and Frodo in an age yet unborn.",
-      quote: "The Ring had a will of its own, and betrayed Isildur to his death.",
+      quote:
+        "The Ring had a will of its own, and betrayed Isildur to his death.",
     },
   },
   {
@@ -450,7 +464,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       badge: "What-If Victory",
       epilogue:
         "King Isildur rules Arnor and guides young Meneldil in unshadowed Osgiliath; no Witch-king ever plagues the North, and the Three Rings preserve peace until their keepers sail gently west.",
-      quote: "In sorrow was the victory sealed, yet the long shadow was spared.",
+      quote:
+        "In sorrow was the victory sealed, yet the long shadow was spared.",
     },
   },
   {
@@ -472,7 +487,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       badge: "Cautionary Ending",
       epilogue:
         "Order reigns beneath fearsome iron banners, yet every stone in the Citadel grows cold under a lord who mirrors the very Dark Tower he tore down.",
-      quote: "Woe to the world when a mortal king wears the Master-Ring upon his hand.",
+      quote:
+        "Woe to the world when a mortal king wears the Master-Ring upon his hand.",
     },
   },
   {
@@ -494,7 +510,8 @@ export const LAST_ALLIANCE_NODES: QuestNode[] = [
       badge: "Lore What-If",
       epilogue:
         "Círdan's last white ships bear the remnant of the Noldor into the misty West, leaving Middle-earth beneath Sauron's uncontested dominion.",
-      quote: "Alone, even the sons of Númenor could not endure the Dark Lord's unbridled storm.",
+      quote:
+        "Alone, even the sons of Númenor could not endure the Dark Lord's unbridled storm.",
     },
   },
   {

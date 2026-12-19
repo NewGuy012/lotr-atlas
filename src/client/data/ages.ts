@@ -5,7 +5,8 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     id: "elder-days",
     eraSpan: "Y.T. – F.A. 587",
     title: "The Elder Days · Silmarils & Beleriand",
-    subtitle: "Two Trees, Beren & Lúthien, Húrin, Gondolin & the Voyage of Eärendil",
+    subtitle:
+      "Two Trees, Beren & Lúthien, Húrin, Gondolin & the Voyage of Eärendil",
     roleLabel: "Illustrated Storybook",
     summary:
       "Before Númenor rose from the waves, the fate of Middle-earth was shaped in Aman and drowned Beleriand: the Two Trees of Valinor, Fëanor's Silmarils, Beren and Lúthien's quest against Angband, the tragedy of Húrin's children, the Fall of hidden Gondolin, and Eärendil's star-lit voyage across the Shadowy Seas.",
@@ -40,7 +41,12 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "ungoliant",
       "angband",
     ],
-    highlightLocationIds: ["grey-havens", "rivendell", "lothlorien", "minas-tirith"],
+    highlightLocationIds: [
+      "grey-havens",
+      "rivendell",
+      "lothlorien",
+      "minas-tirith",
+    ],
     illustrationKind: "storybook",
     illustrationId: "valinor-two-trees",
   },
@@ -48,7 +54,8 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     id: "numenor",
     eraSpan: "S.A. 32 – 3319",
     title: "Rise & Downfall of Númenor · Westernesse",
-    subtitle: "From Elros Tar-Minyatur to the Nine Ships & the Lineage of Kings",
+    subtitle:
+      "From Elros Tar-Minyatur to the Nine Ships & the Lineage of Kings",
     roleLabel: "Ancient Prologue",
     summary:
       "Raised out of Belegaer for the Edain after the First Age, the five-pointed Star-isle of Númenor flourished beneath Elros and Nimloth. From victories at the Gwathló and Ar-Pharazôn's dazzling landing at Umbar, pride and fear of death split the King's Men from the Faithful until Sauron's counsel brought the Akallabêth beneath the Sundering Seas.",
@@ -87,7 +94,13 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
       "lineage of kings",
       "dunedain",
     ],
-    highlightLocationIds: ["sunken-numenor", "minas-tirith", "osgiliath", "weathertop", "argonath"],
+    highlightLocationIds: [
+      "sunken-numenor",
+      "minas-tirith",
+      "osgiliath",
+      "weathertop",
+      "argonath",
+    ],
     illustrationKind: "location",
     illustrationId: "sunken-numenor",
   },
@@ -209,7 +222,12 @@ export const AGES_CHRONICLE: AgeChronicle[] = [
     ],
     timelineEraId: "kings-peace",
     actionLabel: "Open King's Peace Timeline",
-    highlightLocationIds: ["minas-tirith", "hobbiton", "helms-deep", "grey-havens"],
+    highlightLocationIds: [
+      "minas-tirith",
+      "hobbiton",
+      "helms-deep",
+      "grey-havens",
+    ],
     illustrationKind: "location",
     illustrationId: "minas-tirith",
   },

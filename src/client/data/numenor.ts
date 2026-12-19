@@ -58,36 +58,46 @@ export const NUMENOREAN_HEIRLOOMS: NumenorHeirloom[] = [
   {
     id: "ring-of-barahir",
     name: "Ring of Barahir",
-    origin: "First Age Elven-craft passed from Elros through the Lords of Andúnië.",
-    thirdAgeFate: "Saved by Arvedui in Forochel and given by Elrond to Aragorn at age twenty.",
+    origin:
+      "First Age Elven-craft passed from Elros through the Lords of Andúnië.",
+    thirdAgeFate:
+      "Saved by Arvedui in Forochel and given by Elrond to Aragorn at age twenty.",
     link: { kind: "character", id: "aragorn" },
   },
   {
     id: "narsil-anduril",
     name: "Narsil → Andúril",
-    origin: "Telchar's blade borne by High King Elendil when he cast down Sauron on Orodruin.",
-    thirdAgeFate: "Shattered beside Elendil, kept in Imladris, and reforged as the Flame of the West.",
+    origin:
+      "Telchar's blade borne by High King Elendil when he cast down Sauron on Orodruin.",
+    thirdAgeFate:
+      "Shattered beside Elendil, kept in Imladris, and reforged as the Flame of the West.",
     link: { kind: "character", id: "aragorn" },
   },
   {
     id: "sceptre-annuminas",
     name: "Sceptre of Annúminas",
-    origin: "Silver rod of the Lords of Andúnië and royal emblem of the Kings of Arnor.",
-    thirdAgeFate: "Held in trust by Elrond after Arthedain's fall until King Elessar claimed it.",
+    origin:
+      "Silver rod of the Lords of Andúnië and royal emblem of the Kings of Arnor.",
+    thirdAgeFate:
+      "Held in trust by Elrond after Arthedain's fall until King Elessar claimed it.",
     link: { kind: "location", id: "weathertop" },
   },
   {
     id: "seven-palantiri",
     name: "Seven Palantíri",
-    origin: "Seeing-stones wrought by Fëanor and gifted to the Faithful of Andúnië.",
-    thirdAgeFate: "Divided between Arnor and Gondor; Orthanc, Minas Tirith, and Tower Hills endured.",
+    origin:
+      "Seeing-stones wrought by Fëanor and gifted to the Faithful of Andúnië.",
+    thirdAgeFate:
+      "Divided between Arnor and Gondor; Orthanc, Minas Tirith, and Tower Hills endured.",
     link: { kind: "location", id: "isengard" },
   },
   {
     id: "white-tree",
     name: "The White Tree",
-    origin: "Seedling of Nimloth rescued by Isildur in Armenelos before Sauron's fire.",
-    thirdAgeFate: "Planted in Minas Anor; its fourth sapling bloomed anew for King Elessar.",
+    origin:
+      "Seedling of Nimloth rescued by Isildur in Armenelos before Sauron's fire.",
+    thirdAgeFate:
+      "Planted in Minas Anor; its fourth sapling bloomed anew for King Elessar.",
     link: { kind: "location", id: "minas-tirith" },
   },
 ];
@@ -107,7 +117,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationKind: "character",
     illustrationId: "elrond",
     links: [
-      { label: "Elrond Half-elven", selection: { kind: "character", id: "elrond" } },
+      {
+        label: "Elrond Half-elven",
+        selection: { kind: "character", id: "elrond" },
+      },
       { label: "Rivendell", selection: { kind: "location", id: "rivendell" } },
     ],
   },
@@ -125,10 +138,22 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationKind: "character",
     illustrationId: "elendil",
     links: [
-      { label: "High King Elendil", selection: { kind: "character", id: "elendil" } },
-      { label: "Sunken Númenor", selection: { kind: "location", id: "sunken-numenor" } },
-      { label: "Weathertop (Amon Sûl)", selection: { kind: "location", id: "weathertop" } },
-      { label: "Grey Havens", selection: { kind: "location", id: "grey-havens" } },
+      {
+        label: "High King Elendil",
+        selection: { kind: "character", id: "elendil" },
+      },
+      {
+        label: "Sunken Númenor",
+        selection: { kind: "location", id: "sunken-numenor" },
+      },
+      {
+        label: "Weathertop (Amon Sûl)",
+        selection: { kind: "location", id: "weathertop" },
+      },
+      {
+        label: "Grey Havens",
+        selection: { kind: "location", id: "grey-havens" },
+      },
     ],
   },
   {
@@ -145,9 +170,18 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationKind: "character",
     illustrationId: "isildur",
     links: [
-      { label: "High King Isildur", selection: { kind: "character", id: "isildur" } },
-      { label: "Gladden Fields", selection: { kind: "location", id: "gladden-fields" } },
-      { label: "The Argonath", selection: { kind: "location", id: "argonath" } },
+      {
+        label: "High King Isildur",
+        selection: { kind: "character", id: "isildur" },
+      },
+      {
+        label: "Gladden Fields",
+        selection: { kind: "location", id: "gladden-fields" },
+      },
+      {
+        label: "The Argonath",
+        selection: { kind: "location", id: "argonath" },
+      },
     ],
   },
   {
@@ -161,7 +195,12 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Too young to march in the Last Alliance, Isildur's fourth son Valandil grew up in Rivendell and became third High King of Arnor. In T.A. 861 the North-kingdom fractured into three rival realms—leaving only Arthedain to preserve the unbroken elder line.",
     bridgeNote:
       "Though Annúminas emptied and Amon Sûl burned under Angmar's Witch-king, Arthedain's kings kept the Dúnedain watch alive across Eriador.",
-    links: [{ label: "Weathertop", selection: { kind: "location", id: "weathertop" } }],
+    links: [
+      {
+        label: "Weathertop",
+        selection: { kind: "location", id: "weathertop" },
+      },
+    ],
   },
   {
     id: "arvedui-firiel",
@@ -174,7 +213,12 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Arvedui wedded Fíriel, daughter of King Ondoher of Gondor, binding the lines of both sons of Elendil. When Angmar overran Fornost, Arvedui perished in the Icebay of Forochel along with two Palantíri, though his Ring of Barahir survived.",
     bridgeNote:
       "Through Fíriel, Aragorn inherited the rightful claim to both Gondor and Arnor—a dual birthright Gondor's council had denied Arvedui a thousand years before.",
-    links: [{ label: "Grey Havens", selection: { kind: "location", id: "grey-havens" } }],
+    links: [
+      {
+        label: "Grey Havens",
+        selection: { kind: "location", id: "grey-havens" },
+      },
+    ],
   },
   {
     id: "aranarth-rangers",
@@ -203,7 +247,9 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Arathorn II wedded Gilraen of the Dúnedain against grim omens, and fell three years later pierced through the eye by an Orc-arrow while riding with Elrond's twin sons Elladan and Elrohir.",
     bridgeNote:
       "Gilraen brought two-year-old Aragorn to Rivendell, where Elrond hid his name as Estel ('Hope') from the Enemy until his twentieth year.",
-    links: [{ label: "Rivendell", selection: { kind: "location", id: "rivendell" } }],
+    links: [
+      { label: "Rivendell", selection: { kind: "location", id: "rivendell" } },
+    ],
   },
   {
     id: "anarion",
@@ -221,7 +267,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     links: [
       { label: "Anárion", selection: { kind: "character", id: "anarion" } },
       { label: "Osgiliath", selection: { kind: "location", id: "osgiliath" } },
-      { label: "Minas Tirith", selection: { kind: "location", id: "minas-tirith" } },
+      {
+        label: "Minas Tirith",
+        selection: { kind: "location", id: "minas-tirith" },
+      },
     ],
   },
   {
@@ -236,7 +285,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     bridgeNote:
       "The loss of Osgiliath's master palantír and the emptying of the ancient capital forced Gondor's seat inward to Minas Anor—soon renamed Minas Tirith.",
     links: [
-      { label: "The Argonath", selection: { kind: "location", id: "argonath" } },
+      {
+        label: "The Argonath",
+        selection: { kind: "location", id: "argonath" },
+      },
       { label: "Osgiliath", selection: { kind: "location", id: "osgiliath" } },
     ],
   },
@@ -251,7 +303,12 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "After helping break Angmar at Fornost, Eärnur took Gondor's throne only to be goaded by the Witch-king's taunts. Riding recklessly with a small escort to Minas Morgul in T.A. 2050, he passed its gates and was never seen again.",
     bridgeNote:
       "With Eärnur childless and no undisputed heir present in Minas Tirith, Gondor refused northern claims and entrusted power to the Stewards.",
-    links: [{ label: "Minas Morgul", selection: { kind: "location", id: "minas-morgul" } }],
+    links: [
+      {
+        label: "Minas Morgul",
+        selection: { kind: "location", id: "minas-morgul" },
+      },
+    ],
   },
   {
     id: "ruling-stewards",
@@ -264,7 +321,12 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       "Mardil the Steadfast swore to rule Gondor 'until the King returns.' Twenty-six Ruling Stewards guarded the Anduin across a thousand years—forging the oath with Rohan under Cirion, holding Ithilien, and watching Minas Tirith alone endure the gathering storm.",
     bridgeNote:
       "Though pride led later ages to forget the North, the Stewards' empty throne stood beneath the White Tree waiting for a king of pure Númenórean line.",
-    links: [{ label: "Minas Tirith", selection: { kind: "location", id: "minas-tirith" } }],
+    links: [
+      {
+        label: "Minas Tirith",
+        selection: { kind: "location", id: "minas-tirith" },
+      },
+    ],
   },
   {
     id: "denethor-faramir",
@@ -280,7 +342,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationKind: "character",
     illustrationId: "denethor",
     links: [
-      { label: "Denethor II", selection: { kind: "character", id: "denethor" } },
+      {
+        label: "Denethor II",
+        selection: { kind: "character", id: "denethor" },
+      },
       { label: "Faramir", selection: { kind: "character", id: "faramir" } },
     ],
   },
@@ -288,7 +353,8 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     id: "aragorn-arwen",
     branch: "reunited",
     name: "King Aragorn II Elessar & Queen Arwen Undómiel",
-    epithet: "39th Heir of Isildur · Reunion of the Twin Houses in the Fourth Age",
+    epithet:
+      "39th Heir of Isildur · Reunion of the Twin Houses in the Fourth Age",
     dates: "T.A. 3019 – F.A. 120",
     realm: "Reunited Kingdom of Gondor & Arnor",
     summary:
@@ -298,9 +364,18 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
     illustrationKind: "character",
     illustrationId: "aragorn",
     links: [
-      { label: "Aragorn II Elessar", selection: { kind: "character", id: "aragorn" } },
-      { label: "Arwen Undómiel", selection: { kind: "character", id: "arwen" } },
-      { label: "Minas Tirith", selection: { kind: "location", id: "minas-tirith" } },
+      {
+        label: "Aragorn II Elessar",
+        selection: { kind: "character", id: "aragorn" },
+      },
+      {
+        label: "Arwen Undómiel",
+        selection: { kind: "character", id: "arwen" },
+      },
+      {
+        label: "Minas Tirith",
+        selection: { kind: "location", id: "minas-tirith" },
+      },
     ],
   },
 ];
@@ -311,20 +386,55 @@ interface LineageDetailLinkSpec {
 }
 
 const LINEAGE_DETAIL_LINKS = new Map<string, LineageDetailLinkSpec>([
-  ["location:sunken-numenor", { label: "Trace Royal Lineage", hint: "Elros to Elessar" }],
-  ["character:aragorn", { label: "Trace Lineage from Númenor", hint: "Elros to Elessar" }],
-  ["character:elendil", { label: "Nine Ships & High Kingship", hint: "Lineage of Kings" }],
-  ["character:isildur", { label: "Northern Line & White Tree", hint: "Lineage of Kings" }],
-  ["character:anarion", { label: "Southern Line & Gondor", hint: "Lineage of Kings" }],
-  ["character:elrond", { label: "Twin Choice & Royal Line", hint: "Elros & Elrond" }],
-  ["character:arwen", { label: "Reunion of the Half-elven", hint: "Lineage of Kings" }],
-  ["character:denethor", { label: "Kings & Ruling Stewards", hint: "Lineage of Gondor" }],
-  ["character:faramir", { label: "Númenórean Blood & Stewards", hint: "Lineage of Gondor" }],
-  ["location:argonath", { label: "Heirs of Elendil & Anárion", hint: "Lineage of Kings" }],
-  ["location:gladden-fields", { label: "Fall of Isildur & Northern Line", hint: "Lineage of Kings" }],
+  [
+    "location:sunken-numenor",
+    { label: "Trace Royal Lineage", hint: "Elros to Elessar" },
+  ],
+  [
+    "character:aragorn",
+    { label: "Trace Lineage from Númenor", hint: "Elros to Elessar" },
+  ],
+  [
+    "character:elendil",
+    { label: "Nine Ships & High Kingship", hint: "Lineage of Kings" },
+  ],
+  [
+    "character:isildur",
+    { label: "Northern Line & White Tree", hint: "Lineage of Kings" },
+  ],
+  [
+    "character:anarion",
+    { label: "Southern Line & Gondor", hint: "Lineage of Kings" },
+  ],
+  [
+    "character:elrond",
+    { label: "Twin Choice & Royal Line", hint: "Elros & Elrond" },
+  ],
+  [
+    "character:arwen",
+    { label: "Reunion of the Half-elven", hint: "Lineage of Kings" },
+  ],
+  [
+    "character:denethor",
+    { label: "Kings & Ruling Stewards", hint: "Lineage of Gondor" },
+  ],
+  [
+    "character:faramir",
+    { label: "Númenórean Blood & Stewards", hint: "Lineage of Gondor" },
+  ],
+  [
+    "location:argonath",
+    { label: "Heirs of Elendil & Anárion", hint: "Lineage of Kings" },
+  ],
+  [
+    "location:gladden-fields",
+    { label: "Fall of Isildur & Northern Line", hint: "Lineage of Kings" },
+  ],
 ]);
 
-export function getLineageDetailLink(selection: Selection): LineageDetailLinkSpec | null {
+export function getLineageDetailLink(
+  selection: Selection,
+): LineageDetailLinkSpec | null {
   if (!selection) return null;
   return LINEAGE_DETAIL_LINKS.get(`${selection.kind}:${selection.id}`) ?? null;
 }

@@ -1,8 +1,4 @@
-import type {
-  Selection,
-  StorybookVolume,
-  StorybookVolumeId,
-} from "./types.ts";
+import type { Selection, StorybookVolume, StorybookVolumeId } from "./types.ts";
 
 export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   {
@@ -32,8 +28,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Seven hours the glory of each tree waxed to full, and seven hours it waned, and twice each day their lights mingled in quiet wonder.",
         echoLinks: [
-          { label: "Galadriel of Valinor", selection: { kind: "character", id: "galadriel" } },
-          { label: "Golden Mallorn of Lórien", selection: { kind: "location", id: "lothlorien" } },
+          {
+            label: "Galadriel of Valinor",
+            selection: { kind: "character", id: "galadriel" },
+          },
+          {
+            label: "Golden Mallorn of Lórien",
+            selection: { kind: "location", id: "lothlorien" },
+          },
         ],
       },
       {
@@ -66,8 +68,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "The Light failed; but the Darkness that followed was more than loss of light: it was an emptiness that pierced the eye and entered the mind.",
         echoLinks: [
-          { label: "Shelob, Spawn of Ungoliant", selection: { kind: "character", id: "shelob" } },
-          { label: "Sauron, Lieutenant of Morgoth", selection: { kind: "character", id: "sauron" } },
+          {
+            label: "Shelob, Spawn of Ungoliant",
+            selection: { kind: "character", id: "shelob" },
+          },
+          {
+            label: "Sauron, Lieutenant of Morgoth",
+            selection: { kind: "character", id: "sauron" },
+          },
         ],
       },
       {
@@ -85,7 +93,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Vengeance they vowed against foe and friend alike, and the smoke of the white swan-ships blackened the sky over Losgar.",
         echoLinks: [
-          { label: "Círdan's Havens of Mithlond", selection: { kind: "location", id: "grey-havens" } },
+          {
+            label: "Círdan's Havens of Mithlond",
+            selection: { kind: "location", id: "grey-havens" },
+          },
         ],
       },
       {
@@ -103,8 +114,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Few deeds of the Eldar were greater or more sorrowful than that passage across the Grinding Ice without sail or oar.",
         echoLinks: [
-          { label: "Galadriel of the Noldor", selection: { kind: "character", id: "galadriel" } },
-          { label: "Gil-galad, High King", selection: { kind: "character", id: "gil-galad" } },
+          {
+            label: "Galadriel of the Noldor",
+            selection: { kind: "character", id: "galadriel" },
+          },
+          {
+            label: "Gil-galad, High King",
+            selection: { kind: "character", id: "gil-galad" },
+          },
         ],
       },
       {
@@ -122,7 +139,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Arien turned westward with golden fire, and at the trumpet-sound of the Sun's first dawn the First Age of Middle-earth began.",
         echoLinks: [
-          { label: "Celeborn of Doriath", selection: { kind: "character", id: "celeborn" } },
+          {
+            label: "Celeborn of Doriath",
+            selection: { kind: "character", id: "celeborn" },
+          },
         ],
       },
     ],
@@ -154,8 +174,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Light of leaf and linden flower, she danced where the silver river sang, and Beren forgot every wound of the northern dark.",
         echoLinks: [
-          { label: "Aragorn (Weathertop Song)", selection: { kind: "character", id: "aragorn" } },
-          { label: "Arwen Undómiel", selection: { kind: "character", id: "arwen" } },
+          {
+            label: "Aragorn (Weathertop Song)",
+            selection: { kind: "character", id: "aragorn" },
+          },
+          {
+            label: "Arwen Undómiel",
+            selection: { kind: "character", id: "arwen" },
+          },
         ],
       },
       {
@@ -173,7 +199,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Little do Elves deem the price of mortal oaths: for a Silmaril from Morgoth's crown Beren laughed and took the road alone.",
         echoLinks: [
-          { label: "Thranduil, Kin of Doriath", selection: { kind: "character", id: "thranduil" } },
+          {
+            label: "Thranduil, Kin of Doriath",
+            selection: { kind: "character", id: "thranduil" },
+          },
           { label: "Ring of Barahir (Lineage)", openCodexTab: "lineage" },
         ],
       },
@@ -192,7 +221,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "No wizardry could withstand Huan's jaws nor Lúthien's song; the stones of Sauron's watchtower crumbled into the Sirion.",
         echoLinks: [
-          { label: "Sauron of Mordor", selection: { kind: "character", id: "sauron" } },
+          {
+            label: "Sauron of Mordor",
+            selection: { kind: "character", id: "sauron" },
+          },
         ],
       },
       {
@@ -225,7 +257,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Morgoth slid from his black throne as a mountain slips in avalanche, while the white fire of one Silmaril blazed in Beren's lifted hand.",
         echoLinks: [
-          { label: "Great Eagles of Thorondor", selection: { kind: "character", id: "great-eagles" } },
+          {
+            label: "Great Eagles of Thorondor",
+            selection: { kind: "character", id: "great-eagles" },
+          },
         ],
       },
       {
@@ -243,8 +278,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Mandos was moved to tears, and two lives were given back to the green earth beside the singing waters of Adurant.",
         echoLinks: [
-          { label: "Elrond Half-elven", selection: { kind: "character", id: "elrond" } },
-          { label: "Arwen & Aragorn", selection: { kind: "character", id: "arwen" } },
+          {
+            label: "Elrond Half-elven",
+            selection: { kind: "character", id: "elrond" },
+          },
+          {
+            label: "Arwen & Aragorn",
+            selection: { kind: "character", id: "arwen" },
+          },
         ],
       },
     ],
@@ -253,7 +294,8 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
     id: "children-of-hurin",
     roman: "III",
     title: "The Children of Húrin",
-    subtitle: "The Curse of Morgoth, the Black Sword & the Dragon of Nargothrond",
+    subtitle:
+      "The Curse of Morgoth, the Black Sword & the Dragon of Nargothrond",
     eraLabel: "First Age · F.A. 472–501",
     palette: "hurin-crimson",
     coverIllustrationKind: "storybook",
@@ -321,7 +363,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Over the prideful bridge of Nargothrond crept Glaurung in flame, and stone walls crumbled before the cold malice of his eyes.",
         echoLinks: [
-          { label: "Smaug, Kin of Fire-drakes", selection: { kind: "character", id: "smaug" } },
+          {
+            label: "Smaug, Kin of Fire-drakes",
+            selection: { kind: "character", id: "smaug" },
+          },
         ],
       },
       {
@@ -398,8 +443,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Fairer was Gondolin than all cities of Middle-earth east of the Sea, shining like ivory in a cup of emerald hills.",
         echoLinks: [
-          { label: "Elrond, Grandson of Turgon", selection: { kind: "character", id: "elrond" } },
-          { label: "Gandalf & Glamdring", selection: { kind: "character", id: "gandalf" } },
+          {
+            label: "Elrond, Grandson of Turgon",
+            selection: { kind: "character", id: "elrond" },
+          },
+          {
+            label: "Gandalf & Glamdring",
+            selection: { kind: "character", id: "gandalf" },
+          },
         ],
       },
       {
@@ -417,8 +468,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "On the night of summer song the northern sky turned red with dragon-fire, and iron beasts crawled down the unguarded snows.",
         echoLinks: [
-          { label: "Thorin & Orcrist", selection: { kind: "character", id: "thorin" } },
-          { label: "Bilbo & Sting", selection: { kind: "character", id: "bilbo" } },
+          {
+            label: "Thorin & Orcrist",
+            selection: { kind: "character", id: "thorin" },
+          },
+          {
+            label: "Bilbo & Sting",
+            selection: { kind: "character", id: "bilbo" },
+          },
         ],
       },
       {
@@ -436,7 +493,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Deep in the silver waters of the King's Fountain the Lord of Balrogs met his end, and Ecthelion's name remained a battle-cry for ages.",
         echoLinks: [
-          { label: "Durin's Bane (Balrog)", selection: { kind: "character", id: "durins-bane" } },
+          {
+            label: "Durin's Bane (Balrog)",
+            selection: { kind: "character", id: "durins-bane" },
+          },
         ],
       },
       {
@@ -454,8 +514,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Upon that high stone shelf Glorfindel stood between shadow and flight, and Thorondor himself lifted his broken body from the chasm.",
         echoLinks: [
-          { label: "Great Eagles of the Crags", selection: { kind: "character", id: "great-eagles" } },
-          { label: "Rivendell (Imladris)", selection: { kind: "location", id: "rivendell" } },
+          {
+            label: "Great Eagles of the Crags",
+            selection: { kind: "character", id: "great-eagles" },
+          },
+          {
+            label: "Rivendell (Imladris)",
+            selection: { kind: "location", id: "rivendell" },
+          },
         ],
       },
       {
@@ -473,8 +539,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "All that remained of Doriath and Gondolin mingled by the willow-mouths of Sirion, where the sound of the Sea whispered of hope.",
         echoLinks: [
-          { label: "Grey Havens of Círdan", selection: { kind: "location", id: "grey-havens" } },
-          { label: "Minas Tirith, Gondolin's Echo", selection: { kind: "location", id: "minas-tirith" } },
+          {
+            label: "Grey Havens of Círdan",
+            selection: { kind: "location", id: "grey-havens" },
+          },
+          {
+            label: "Minas Tirith, Gondolin's Echo",
+            selection: { kind: "location", id: "minas-tirith" },
+          },
         ],
       },
     ],
@@ -483,7 +555,8 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
     id: "voyage-of-earendil",
     roman: "V",
     title: "The Voyage of Eärendil",
-    subtitle: "Vingilot, the Shadowy Seas, the War of Wrath & the Star Gil-Estel",
+    subtitle:
+      "Vingilot, the Shadowy Seas, the War of Wrath & the Star Gil-Estel",
     eraLabel: "End of the First Age · F.A. 525–587",
     palette: "earendil-starlight",
     coverIllustrationKind: "storybook",
@@ -506,8 +579,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "She was white as the foam upon winter reefs, and Eärendil steered her out beyond the charted capes of the world.",
         echoLinks: [
-          { label: "Elrond, Son of Eärendil", selection: { kind: "character", id: "elrond" } },
-          { label: "Grey Havens of Mithlond", selection: { kind: "location", id: "grey-havens" } },
+          {
+            label: "Elrond, Son of Eärendil",
+            selection: { kind: "character", id: "elrond" },
+          },
+          {
+            label: "Grey Havens of Mithlond",
+            selection: { kind: "location", id: "grey-havens" },
+          },
         ],
       },
       {
@@ -573,7 +652,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Before sunrise Eärendil slew Ancalagon the Black, and he fell upon Thangorodrim and broke its smoking peaks in ruin.",
         echoLinks: [
-          { label: "Great Eagles of Thorondor", selection: { kind: "character", id: "great-eagles" } },
+          {
+            label: "Great Eagles of Thorondor",
+            selection: { kind: "character", id: "great-eagles" },
+          },
         ],
       },
       {
@@ -591,8 +673,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Aiya Eärendil Elenion Ancalima! Hail Eärendil, brightest of stars—never forgotten while light answers darkness.",
         echoLinks: [
-          { label: "Frodo & the Phial of Galadriel", selection: { kind: "character", id: "frodo" } },
-          { label: "Lady Galadriel", selection: { kind: "character", id: "galadriel" } },
+          {
+            label: "Frodo & the Phial of Galadriel",
+            selection: { kind: "character", id: "frodo" },
+          },
+          {
+            label: "Lady Galadriel",
+            selection: { kind: "character", id: "galadriel" },
+          },
         ],
       },
     ],
@@ -624,8 +712,14 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Beyond the western mist stood Meneltarma, Pillar of Heaven, and in Armenelos bloomed Nimloth beneath sunlit domes.",
         echoLinks: [
-          { label: "Inspect Sunken Númenor", selection: { kind: "location", id: "sunken-numenor" } },
-          { label: "Minas Tirith & the White Tree", selection: { kind: "location", id: "minas-tirith" } },
+          {
+            label: "Inspect Sunken Númenor",
+            selection: { kind: "location", id: "sunken-numenor" },
+          },
+          {
+            label: "Minas Tirith & the White Tree",
+            selection: { kind: "location", id: "minas-tirith" },
+          },
         ],
       },
       {
@@ -643,7 +737,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Out of Rómenna's eastern bay rode white-winged keels, binding Westernesse in friendship to the Elves of Mithlond.",
         echoLinks: [
-          { label: "High King Gil-galad", selection: { kind: "character", id: "gil-galad" } },
+          {
+            label: "High King Gil-galad",
+            selection: { kind: "character", id: "gil-galad" },
+          },
         ],
       },
       {
@@ -661,7 +758,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Mighty came the legions of Westernesse to Umbar; yet taking Sauron back to Armenelos sowed their swift ruin.",
         echoLinks: [
-          { label: "Battle of the Gwathló", selection: { kind: "battle", id: "battle-gwathlo" } },
+          {
+            label: "Battle of the Gwathló",
+            selection: { kind: "battle", id: "battle-gwathlo" },
+          },
         ],
       },
       {
@@ -679,7 +779,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Like a floating city of crimson sails and iron prows, the Great Armament darkened the western horizon to assault the Deathless.",
         echoLinks: [
-          { label: "Isildur, Savior of Nimloth", selection: { kind: "character", id: "isildur" } },
+          {
+            label: "Isildur, Savior of Nimloth",
+            selection: { kind: "character", id: "isildur" },
+          },
         ],
       },
       {
@@ -697,7 +800,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Out of the west rolled a wall of water higher than Meneltarma, and the Star-Isle vanished beneath the Sundering Seas.",
         echoLinks: [
-          { label: "Sauron's Fallen Form", selection: { kind: "character", id: "sauron" } },
+          {
+            label: "Sauron's Fallen Form",
+            selection: { kind: "character", id: "sauron" },
+          },
         ],
       },
       {
@@ -715,7 +821,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Seven stars and seven stones and one white tree: out of sunken Westernesse came the kings who stood against the Shadow.",
         echoLinks: [
-          { label: "High King Elendil", selection: { kind: "character", id: "elendil" } },
+          {
+            label: "High King Elendil",
+            selection: { kind: "character", id: "elendil" },
+          },
           { label: "Trace Lineage to Aragorn", openCodexTab: "lineage" },
         ],
       },
@@ -723,9 +832,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
 ];
 
-export const STORYBOOK_VOLUME_BY_ID = new Map<StorybookVolumeId, StorybookVolume>(
-  STORYBOOK_VOLUMES.map((volume) => [volume.id, volume]),
-);
+export const STORYBOOK_VOLUME_BY_ID = new Map<
+  StorybookVolumeId,
+  StorybookVolume
+>(STORYBOOK_VOLUMES.map((volume) => [volume.id, volume]));
 
 interface StorybookDetailLinkSpec {
   volumeId: StorybookVolumeId;
@@ -944,7 +1054,11 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
   ],
 ]);
 
-export function getStorybookDetailLink(selection: Selection): StorybookDetailLinkSpec | null {
+export function getStorybookDetailLink(
+  selection: Selection,
+): StorybookDetailLinkSpec | null {
   if (!selection) return null;
-  return STORYBOOK_DETAIL_LINKS.get(`${selection.kind}:${selection.id}`) ?? null;
+  return (
+    STORYBOOK_DETAIL_LINKS.get(`${selection.kind}:${selection.id}`) ?? null
+  );
 }

@@ -7,7 +7,11 @@ import { ALL_QUEST_ENDINGS } from "../data/quest.ts";
 import { TIMELINE_ERAS } from "../data/timeline.ts";
 import type { RedBookActionKind } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
-import { EASTER_EGG_IDS, RIDDLE_PUZZLE_IDS, type RedBookEvaluation } from "../lib/journal.ts";
+import {
+  EASTER_EGG_IDS,
+  RIDDLE_PUZZLE_IDS,
+  type RedBookEvaluation,
+} from "../lib/journal.ts";
 import { MAP_COMBOS } from "../lib/mapCombos.ts";
 import { CloseIcon, RedBookSealIcon, StampSigilIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
@@ -38,18 +42,37 @@ export function RedBookModal({
 
   if (!open) return null;
 
-  const { earnedCount, totalCount, rank, nextRank, tallies, stamps } = evaluation;
+  const { earnedCount, totalCount, rank, nextRank, tallies, stamps } =
+    evaluation;
 
   const summaryStats = [
     { label: "Realms", value: `${tallies.realmsVisited}/${LOCATIONS.length}` },
-    { label: "Timelines", value: `${tallies.routesFollowed}/${TIMELINE_ERAS.length}` },
+    {
+      label: "Timelines",
+      value: `${tallies.routesFollowed}/${TIMELINE_ERAS.length}`,
+    },
     { label: "Free Wins", value: `${tallies.freeWins}/${BATTLES.length}` },
     { label: "Shadow Wins", value: `${tallies.shadowWins}/${BATTLES.length}` },
-    { label: "Fates", value: `${tallies.endingsUnlocked}/${ALL_QUEST_ENDINGS.length}` },
-    { label: "Palantíri", value: `${tallies.palantiriGazed}/${PALANTIRI.length}` },
-    { label: "Riddles", value: `${tallies.riddlesSolved}/${RIDDLE_PUZZLE_IDS.length}` },
-    { label: "Wonders", value: `${tallies.eggsDiscovered}/${EASTER_EGG_IDS.length}` },
-    { label: "Combos", value: `${tallies.combosDiscovered}/${MAP_COMBOS.length}` },
+    {
+      label: "Fates",
+      value: `${tallies.endingsUnlocked}/${ALL_QUEST_ENDINGS.length}`,
+    },
+    {
+      label: "Palantíri",
+      value: `${tallies.palantiriGazed}/${PALANTIRI.length}`,
+    },
+    {
+      label: "Riddles",
+      value: `${tallies.riddlesSolved}/${RIDDLE_PUZZLE_IDS.length}`,
+    },
+    {
+      label: "Wonders",
+      value: `${tallies.eggsDiscovered}/${EASTER_EGG_IDS.length}`,
+    },
+    {
+      label: "Combos",
+      value: `${tallies.combosDiscovered}/${MAP_COMBOS.length}`,
+    },
   ];
 
   return (
@@ -103,7 +126,10 @@ export function RedBookModal({
           />
         </div>
 
-        <dl className="red-book-tally-grid" aria-label="Atlas exploration totals">
+        <dl
+          className="red-book-tally-grid"
+          aria-label="Atlas exploration totals"
+        >
           {summaryStats.map((stat) => (
             <div key={stat.label} className="red-book-tally-item">
               <dt>{stat.label}</dt>
@@ -115,8 +141,13 @@ export function RedBookModal({
 
       <div className="red-book-body">
         {RED_BOOK_CHAPTERS.map((chapter) => {
-          const plate = getChronicleIllustration(chapter.illustrationKind, chapter.illustrationId);
-          const chapterStamps = stamps.filter((s) => s.spec.chapterId === chapter.id);
+          const plate = getChronicleIllustration(
+            chapter.illustrationKind,
+            chapter.illustrationId,
+          );
+          const chapterStamps = stamps.filter(
+            (s) => s.spec.chapterId === chapter.id,
+          );
           const chapterEarned = chapterStamps.filter((s) => s.earned).length;
 
           return (
@@ -138,8 +169,13 @@ export function RedBookModal({
                 <div className="red-book-chapter-scrim" aria-hidden="true" />
                 <div className="red-book-chapter-meta">
                   <div>
-                    <p className="red-book-chapter-eyebrow">Chapter {chapter.roman}</p>
-                    <h3 id={`red-book-ch-${chapter.id}`} className="red-book-chapter-title">
+                    <p className="red-book-chapter-eyebrow">
+                      Chapter {chapter.roman}
+                    </p>
+                    <h3
+                      id={`red-book-ch-${chapter.id}`}
+                      className="red-book-chapter-title"
+                    >
                       {chapter.title}
                     </h3>
                     <p className="red-book-chapter-sub">{chapter.subtitle}</p>
@@ -168,7 +204,9 @@ export function RedBookModal({
                       <div className="stamp-card-heading">
                         <div className="stamp-title-row">
                           <h4 className="stamp-card-title">{spec.title}</h4>
-                          <span className={`stamp-status-pill ${earned ? "is-earned" : ""}`}>
+                          <span
+                            className={`stamp-status-pill ${earned ? "is-earned" : ""}`}
+                          >
                             {earned ? "Sealed ✓" : `${current}/${target}`}
                           </span>
                         </div>
@@ -176,8 +214,12 @@ export function RedBookModal({
                       </div>
                     </div>
 
-                    <div className={`stamp-card-foot ${earned ? "is-earned" : ""}`}>
-                      {!earned && <p className="stamp-card-hint">{spec.hint}</p>}
+                    <div
+                      className={`stamp-card-foot ${earned ? "is-earned" : ""}`}
+                    >
+                      {!earned && (
+                        <p className="stamp-card-hint">{spec.hint}</p>
+                      )}
                       <button
                         type="button"
                         className="btn-secondary stamp-action-btn"
@@ -201,7 +243,9 @@ export function RedBookModal({
 
         {confirmingReset ? (
           <div className="red-book-reset-confirm">
-            <span className="red-book-reset-warn">Clear all seals, riddles &amp; endings?</span>
+            <span className="red-book-reset-warn">
+              Clear all seals, riddles &amp; endings?
+            </span>
             <button
               type="button"
               className="btn-primary"

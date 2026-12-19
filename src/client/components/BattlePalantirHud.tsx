@@ -83,7 +83,8 @@ export function BattlePalantirHud({
   onToggleTapMove,
 }: BattlePalantirHudProps) {
   const footerRef = useRef<HTMLElement | null>(null);
-  const [hoverTarget, setHoverTarget] = useState<HudHoverTarget>(defaultHoverTarget);
+  const [hoverTarget, setHoverTarget] =
+    useState<HudHoverTarget>(defaultHoverTarget);
   const [viewportHeight, setViewportHeight] = useState(() =>
     typeof window !== "undefined" ? window.innerHeight : 900,
   );
@@ -101,7 +102,10 @@ export function BattlePalantirHud({
   }, [heightSpec.height]);
 
   useEffect(() => {
-    footerRef.current?.style.setProperty("--battle-hud-height", `${liveHeight}px`);
+    footerRef.current?.style.setProperty(
+      "--battle-hud-height",
+      `${liveHeight}px`,
+    );
   }, [liveHeight]);
 
   useEffect(() => {
@@ -112,11 +116,17 @@ export function BattlePalantirHud({
   }, []);
 
   const handlePreviewHeight = (next: number) => {
-    setLiveHeight(clamp(Math.round(next), heightSpec.minHeight, heightSpec.maxHeight));
+    setLiveHeight(
+      clamp(Math.round(next), heightSpec.minHeight, heightSpec.maxHeight),
+    );
   };
 
   const handleCommitHeight = (next: number) => {
-    const clamped = clamp(Math.round(next), heightSpec.minHeight, heightSpec.maxHeight);
+    const clamped = clamp(
+      Math.round(next),
+      heightSpec.minHeight,
+      heightSpec.maxHeight,
+    );
     setLiveHeight(clamped);
     saveStoredDrawerWidth(BATTLE_HUD_STORAGE_KEY, clamped);
     setCustomHeight(clamped);
@@ -133,7 +143,9 @@ export function BattlePalantirHud({
 
   const isPlaying = hud.phase === "playing";
   const primary = hud.primarySelectedCompany;
-  const primaryProfile = primary ? getBattleUnitProfile(primary.unitProfileId) : null;
+  const primaryProfile = primary
+    ? getBattleUnitProfile(primary.unitProfileId)
+    : null;
   const heightTierClass = collapsed
     ? ""
     : liveHeight >= BATTLE_HUD_EXPANDED_THRESHOLD
@@ -163,10 +175,17 @@ export function BattlePalantirHud({
     </button>
   );
 
-  const handleMinimapPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleMinimapPointerDown = (
+    e: React.PointerEvent<HTMLCanvasElement>,
+  ) => {
     if (!isPlaying || (e.button !== 0 && e.button !== 2)) return;
     e.preventDefault();
-    const worldPoint = clientToBattleWorldPoint(minimapCanvasRef.current, e.clientX, e.clientY, true);
+    const worldPoint = clientToBattleWorldPoint(
+      minimapCanvasRef.current,
+      e.clientX,
+      e.clientY,
+      true,
+    );
     if (worldPoint) onMinimapOrder(worldPoint, e.button);
   };
 
@@ -218,7 +237,9 @@ export function BattlePalantirHud({
         statusText,
         popoverBadge: statusText,
         metaLine: `Targeted Ability · ${p.radius}u · ${p.cooldownSec}s CD`,
-        effectLine: isAiming ? "Click ground (or press again)" : p.effectSummary,
+        effectLine: isAiming
+          ? "Click ground (or press again)"
+          : p.effectSummary,
         descLine: `${p.description} Click map to cast, or press [${p.hotkey}] again to auto-target.`,
         onClick: () => onTriggerPower(p.id),
       };
@@ -237,7 +258,9 @@ export function BattlePalantirHud({
       : null;
   const hoveredStance =
     visibleHoverTarget?.kind === "stance" ? visibleHoverTarget.stance : null;
-  const hoveredStanceSpec = hoveredStance ? STANCE_MODIFIERS[hoveredStance] : null;
+  const hoveredStanceSpec = hoveredStance
+    ? STANCE_MODIFIERS[hoveredStance]
+    : null;
   const heroSkill = hud.activeHeroSkill;
   const heroActionMeta = heroSkill
     ? {
@@ -258,10 +281,11 @@ export function BattlePalantirHud({
     visibleHoverTarget && visibleHoverTarget.kind === "hero"
       ? heroActionMeta
       : visibleHoverTarget && visibleHoverTarget.kind !== "stance"
-        ? hudActions.find(
+        ? (hudActions.find(
             (item) =>
-              item.kind === visibleHoverTarget.kind && item.id === visibleHoverTarget.id,
-          ) ?? null
+              item.kind === visibleHoverTarget.kind &&
+              item.id === visibleHoverTarget.id,
+          ) ?? null)
         : null;
   const isSingleColRoster = hud.playerCompanies.length <= 3;
 
@@ -306,7 +330,9 @@ export function BattlePalantirHud({
           <div className="hud-popover-stats">
             <span>Attack: {formatPctDelta(hoveredStanceSpec.attackMult)}</span>
             <span>Speed: {formatPctDelta(hoveredStanceSpec.speedMult)}</span>
-            <span>Dmg Taken: {formatPctDelta(hoveredStanceSpec.damageTakenMult)}</span>
+            <span>
+              Dmg Taken: {formatPctDelta(hoveredStanceSpec.damageTakenMult)}
+            </span>
           </div>
           <p className="hud-popover-desc">{hoveredStanceSpec.pursuitSummary}</p>
         </aside>
@@ -322,7 +348,9 @@ export function BattlePalantirHud({
             <strong>
               [{hoveredAction.hotkey}] {hoveredAction.label}
             </strong>
-            <span className="hud-popover-badge">{hoveredAction.popoverBadge}</span>
+            <span className="hud-popover-badge">
+              {hoveredAction.popoverBadge}
+            </span>
           </div>
           <p className="hud-popover-meta">{hoveredAction.metaLine}</p>
           <p className="hud-popover-desc">{hoveredAction.descLine}</p>
@@ -361,7 +389,11 @@ export function BattlePalantirHud({
               </span>
             )}
             {hudActions.map((act) => (
-              <span key={act.id} className="hud-compact-slot" {...hoverHandlers(act.target)}>
+              <span
+                key={act.id}
+                className="hud-compact-slot"
+                {...hoverHandlers(act.target)}
+              >
                 <button
                   type="button"
                   disabled={!isPlaying || !act.ready}
@@ -405,9 +437,15 @@ export function BattlePalantirHud({
                   <div
                     className="palantir-jewel-cap"
                     aria-label={
-                      hud.phase2Triggered ? "Phase 2 reinforcements arrived" : "Battlefield watch"
+                      hud.phase2Triggered
+                        ? "Phase 2 reinforcements arrived"
+                        : "Battlefield watch"
                     }
-                    title={hud.phase2Triggered ? "Phase II Surge Active" : "Watching the Field"}
+                    title={
+                      hud.phase2Triggered
+                        ? "Phase II Surge Active"
+                        : "Watching the Field"
+                    }
                   >
                     <PalantirOrbIcon size={13} />
                   </div>
@@ -423,7 +461,10 @@ export function BattlePalantirHud({
                   />
                 </div>
 
-                <div className="palantir-minimap-foot" aria-label="Battalions on the field">
+                <div
+                  className="palantir-minimap-foot"
+                  aria-label="Battalions on the field"
+                >
                   <span>{hud.freeAliveCount} Free</span>
                   <span className="palantir-foot-sep">·</span>
                   <span>{hud.shadowAliveCount} Shadow</span>
@@ -438,7 +479,9 @@ export function BattlePalantirHud({
                     disabled={!primary || !isPlaying}
                     aria-pressed={inspectedOpen}
                     aria-label={
-                      primary ? `Inspect ${primary.name} details` : "Select a battalion to inspect"
+                      primary
+                        ? `Inspect ${primary.name} details`
+                        : "Select a battalion to inspect"
                     }
                     onClick={onToggleInspect}
                     title={
@@ -448,7 +491,10 @@ export function BattlePalantirHud({
                     }
                   >
                     {primary && primaryProfile ? (
-                      <img src={primaryProfile.portraitSrc} alt={primaryProfile.portraitAlt} />
+                      <img
+                        src={primaryProfile.portraitSrc}
+                        alt={primaryProfile.portraitAlt}
+                      />
                     ) : (
                       <span className="medallion-empty-sigil">
                         <PalantirOrbIcon size={22} />
@@ -465,7 +511,9 @@ export function BattlePalantirHud({
                             : primary.name
                           : "No Battalion"}
                       </strong>
-                      {primary?.isHero && <span className="medallion-hero-crown">Hero</span>}
+                      {primary?.isHero && (
+                        <span className="medallion-hero-crown">Hero</span>
+                      )}
                     </div>
                     <span className="palantir-selected-sub">
                       {primary && primaryProfile
@@ -491,13 +539,21 @@ export function BattlePalantirHud({
                   </div>
                 </div>
 
-                <div className="palantir-stance-cluster" role="group" aria-label="Tactical stances">
+                <div
+                  className="palantir-stance-cluster"
+                  role="group"
+                  aria-label="Tactical stances"
+                >
                   {STANCE_ORDER.map((stance) => {
                     const spec = STANCE_MODIFIERS[stance];
                     const isActive = hud.selectedStance === stance;
                     const target = { kind: "stance", stance } as const;
                     return (
-                      <div key={stance} className="palantir-stance-slot" {...hoverHandlers(target)}>
+                      <div
+                        key={stance}
+                        className="palantir-stance-slot"
+                        {...hoverHandlers(target)}
+                      >
                         <button
                           type="button"
                           disabled={!isPlaying || hud.selectedCount === 0}
@@ -568,14 +624,17 @@ export function BattlePalantirHud({
               className={`battle-roster-strip ${isSingleColRoster ? "is-cols-1" : "is-cols-2"}`}
               role="group"
               aria-label={
-                hud.playerSide === "shadow" ? "Shadow companies" : "Free Peoples companies"
+                hud.playerSide === "shadow"
+                  ? "Shadow companies"
+                  : "Free Peoples companies"
               }
             >
               {hud.playerCompanies.map((company, idx) => {
                 const profile = getBattleUnitProfile(company.unitProfileId);
                 const useFullName =
                   isSingleColRoster ||
-                  (hud.playerCompanies.length % 2 === 1 && idx === hud.playerCompanies.length - 1);
+                  (hud.playerCompanies.length % 2 === 1 &&
+                    idx === hud.playerCompanies.length - 1);
                 return (
                   <button
                     key={company.id}
@@ -586,8 +645,13 @@ export function BattlePalantirHud({
                     title={`${company.name} · ${ARCHETYPE_STATS[company.archetype].label} (${company.soldiers}/${company.maxSoldiers}) · ${STANCE_MODIFIERS[company.stance].label}`}
                   >
                     <div className="roster-portrait-wrap">
-                      <img src={profile.portraitSrc} alt={profile.portraitAlt} />
-                      {company.isHero && <span className="roster-hero-dot" aria-hidden="true" />}
+                      <img
+                        src={profile.portraitSrc}
+                        alt={profile.portraitAlt}
+                      />
+                      {company.isHero && (
+                        <span className="roster-hero-dot" aria-hidden="true" />
+                      )}
                       {company.alive && company.stance !== "battle" && (
                         <span
                           className={`roster-stance-pip is-${company.stance}`}
@@ -619,7 +683,9 @@ export function BattlePalantirHud({
             <div className="battle-footer-group-head">
               <div className="battle-footer-label-row">
                 <span className="battle-footer-label">Abilities</span>
-                <span className="battle-abilities-hint">1–2 Global · 3–4 Aim on Map</span>
+                <span className="battle-abilities-hint">
+                  1–2 Global · 3–4 Aim on Map
+                </span>
               </div>
               <button
                 type="button"
@@ -637,7 +703,11 @@ export function BattlePalantirHud({
               aria-label="Battlefield abilities"
             >
               {hudActions.map((act) => (
-                <div key={act.id} className="battle-power-slot" {...hoverHandlers(act.target)}>
+                <div
+                  key={act.id}
+                  className="battle-power-slot"
+                  {...hoverHandlers(act.target)}
+                >
                   <button
                     type="button"
                     disabled={!isPlaying || !act.ready}

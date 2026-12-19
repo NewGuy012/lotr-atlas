@@ -19,7 +19,10 @@ import type {
 import { clamp } from "../lib/camera.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";
 import { CloseIcon, FactionCrest, QuestScrollIcon } from "./Heraldry.tsx";
-import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
+import {
+  type DrawerResizeProps,
+  PanelResizeHandle,
+} from "./PanelResizeHandle.tsx";
 
 interface QuestDrawerProps {
   open: boolean;
@@ -65,8 +68,22 @@ function MeterBar({
         role="img"
         aria-label={`${label}: ${pct}%`}
       >
-        <rect x="0" y="0" width="100" height="8" rx="4" className="meter-track" />
-        <rect x="0" y="0" width={pct} height="8" rx="4" className={`meter-fill fill-${tone}`} />
+        <rect
+          x="0"
+          y="0"
+          width="100"
+          height="8"
+          rx="4"
+          className="meter-track"
+        />
+        <rect
+          x="0"
+          y="0"
+          width={pct}
+          height="8"
+          rx="4"
+          className={`meter-fill fill-${tone}`}
+        />
       </svg>
     </div>
   );
@@ -105,10 +122,14 @@ export function QuestDrawer({
       ? getChronicleIllustration(node.illustrationKind, node.illustrationId)
       : undefined;
 
-  const availableChoices = node.choices.filter((c) => isChoiceAvailable(c, flags));
+  const availableChoices = node.choices.filter((c) =>
+    isChoiceAvailable(c, flags),
+  );
   const activeFlags = Array.from(flags);
   const campaignEndings = collectQuestEndings(campaign.nodes);
-  const campaignUnlockedCount = campaignEndings.filter((e) => unlockedEndings.has(e.id)).length;
+  const campaignUnlockedCount = campaignEndings.filter((e) =>
+    unlockedEndings.has(e.id),
+  ).length;
   const endingFaction: Faction | undefined = node.ending
     ? node.ending.tone === "shadow"
       ? "shadow"
@@ -120,7 +141,10 @@ export function QuestDrawer({
     : undefined;
 
   return (
-    <aside className="quest-drawer parchment-panel" aria-label="Choose Your Path Quest">
+    <aside
+      className="quest-drawer parchment-panel"
+      aria-label="Choose Your Path Quest"
+    >
       {resize && (
         <PanelResizeHandle
           edge="left"
@@ -133,11 +157,17 @@ export function QuestDrawer({
           <div className="quest-header-brand">
             <span
               className="detail-crest quest-header-crest"
-              data-faction={node.ending?.tone === "shadow" ? "shadow" : campaign.crestFaction}
+              data-faction={
+                node.ending?.tone === "shadow"
+                  ? "shadow"
+                  : campaign.crestFaction
+              }
             >
               <QuestScrollIcon size={14} />
             </span>
-            <h2 className="drawer-title quest-drawer-title">Choose Your Path</h2>
+            <h2 className="drawer-title quest-drawer-title">
+              Choose Your Path
+            </h2>
             <span
               className="quest-fates-pill"
               aria-label={`Endings discovered: ${campaignUnlockedCount} of ${campaignEndings.length}`}
@@ -159,15 +189,21 @@ export function QuestDrawer({
         <DrawerPicker
           triggerAriaLabel={`Quest campaign: ${campaign.title} (${campaign.subtitle})`}
           menuAriaLabel="Quest campaigns"
-          activeIcon={<FactionCrest faction={campaign.crestFaction} size={13} />}
+          activeIcon={
+            <FactionCrest faction={campaign.crestFaction} size={13} />
+          }
           activeTitle={campaign.title}
-          activeTrail={<span className="quest-campaign-era">{campaign.subtitle}</span>}
+          activeTrail={
+            <span className="quest-campaign-era">{campaign.subtitle}</span>
+          }
           activeId={campaign.id}
           defaultOpen={defaultMenuOpen}
           onSelect={(id) => onSwitchCampaign?.(id)}
           options={QUEST_CAMPAIGN_LIST.map((item) => {
             const itemEndings = collectQuestEndings(item.nodes);
-            const itemUnlocked = itemEndings.filter((e) => unlockedEndings.has(e.id)).length;
+            const itemUnlocked = itemEndings.filter((e) =>
+              unlockedEndings.has(e.id),
+            ).length;
             return {
               id: item.id,
               title: item.title,
@@ -181,9 +217,21 @@ export function QuestDrawer({
 
       <div className="quest-status-strip">
         <div className="quest-meters-grid">
-          <MeterBar label={campaign.meterLabels.hope} value={stats.hope} tone="hope" />
-          <MeterBar label={campaign.meterLabels.stealth} value={stats.stealth} tone="stealth" />
-          <MeterBar label={campaign.meterLabels.shadow} value={stats.shadow} tone="shadow" />
+          <MeterBar
+            label={campaign.meterLabels.hope}
+            value={stats.hope}
+            tone="hope"
+          />
+          <MeterBar
+            label={campaign.meterLabels.stealth}
+            value={stats.stealth}
+            tone="stealth"
+          />
+          <MeterBar
+            label={campaign.meterLabels.shadow}
+            value={stats.shadow}
+            tone="shadow"
+          />
         </div>
       </div>
 
@@ -194,7 +242,10 @@ export function QuestDrawer({
         </header>
 
         {activeFlags.length > 0 && (
-          <div className="quest-flags-row" aria-label="Boons and fortunes earned">
+          <div
+            className="quest-flags-row"
+            aria-label="Boons and fortunes earned"
+          >
             {activeFlags.map((flag) => (
               <span key={flag} className="quest-flag-badge">
                 {QUEST_FLAG_LABELS[flag]}
@@ -204,7 +255,9 @@ export function QuestDrawer({
         )}
 
         {illustration && (
-          <figure className={`folio-plate is-${illustration.framing} quest-plate`}>
+          <figure
+            className={`folio-plate is-${illustration.framing} quest-plate`}
+          >
             <img
               src={illustration.src}
               alt={illustration.alt}
@@ -212,13 +265,17 @@ export function QuestDrawer({
               loading="lazy"
               decoding="async"
             />
-            <figcaption className="folio-plate-caption">{illustration.caption}</figcaption>
+            <figcaption className="folio-plate-caption">
+              {illustration.caption}
+            </figcaption>
           </figure>
         )}
 
         <p className="folio-prose drop-cap">{node.prose}</p>
 
-        {node.quote && <blockquote className="folio-quote">“{node.quote}”</blockquote>}
+        {node.quote && (
+          <blockquote className="folio-quote">“{node.quote}”</blockquote>
+        )}
 
         {node.ending ? (
           <div className={`quest-ending-card tone-${node.ending.tone}`}>
@@ -232,11 +289,14 @@ export function QuestDrawer({
             </div>
 
             <p className="folio-prose">{node.ending.epilogue}</p>
-            <blockquote className="folio-quote">“{node.ending.quote}”</blockquote>
+            <blockquote className="folio-quote">
+              “{node.ending.quote}”
+            </blockquote>
 
             <div className="quest-endings-chronicle">
               <h5>
-                Chronicle of Possible Fates ({campaignUnlockedCount}/{campaignEndings.length})
+                Chronicle of Possible Fates ({campaignUnlockedCount}/
+                {campaignEndings.length})
               </h5>
               <div className="quest-endings-grid">
                 {campaignEndings.map((end) => {

@@ -13,12 +13,7 @@ export type Faction =
   | "shadow";
 
 export type LocationKind =
-  | "capital"
-  | "fortress"
-  | "haven"
-  | "settlement"
-  | "ruin"
-  | "landmark";
+  "capital" | "fortress" | "haven" | "settlement" | "ruin" | "landmark";
 
 export interface Location {
   id: string;
@@ -76,10 +71,19 @@ export interface Battle {
 }
 
 export type EntityKind = "location" | "character" | "battle";
-export type ChronicleIllustrationKind = EntityKind | "quest" | "numenor" | "storybook";
-export type CodexTab = "all" | "locations" | "characters" | "battles" | "timelines" | "ages" | "lineage";
+export type ChronicleIllustrationKind =
+  EntityKind | "quest" | "numenor" | "storybook";
+export type CodexTab =
+  | "all"
+  | "locations"
+  | "characters"
+  | "battles"
+  | "timelines"
+  | "ages"
+  | "lineage";
 
-type AgeId = "elder-days" | "numenor" | "second-age" | "third-age" | "fourth-age";
+type AgeId =
+  "elder-days" | "numenor" | "second-age" | "third-age" | "fourth-age";
 
 interface AgePartyEntry {
   realm: string;
@@ -179,12 +183,7 @@ export type TimelineEraId =
   | "gandalf"
   | "merry-pippin";
 export type TimelineMarkerKind =
-  | "elves"
-  | "men"
-  | "dwarves"
-  | "hobbits"
-  | "wizard"
-  | "shadow";
+  "elves" | "men" | "dwarves" | "hobbits" | "wizard" | "shadow";
 export type TimelinePartyId =
   | "aldarion-mariners"
   | "tar-minastir-fleet"
@@ -209,7 +208,8 @@ export type TimelinePartyId =
   | "legolas-ithilien"
   | "gimli-dwarves";
 export type TimelineSpeed = 0.5 | 1 | 2 | 4;
-export type TimelinePartyStatus = "active" | "split" | "fallen" | "captive" | "triumph";
+export type TimelinePartyStatus =
+  "active" | "split" | "fallen" | "captive" | "triumph";
 
 export interface TimelineKeyframe {
   day: number;
@@ -306,8 +306,12 @@ export interface TimelineEraConfig {
   tracks: TimelineTrack[];
   milestones: TimelineMilestone[];
   battlePeaks: TimelineBattlePeak[];
-  playbackBands: ReadonlyArray<readonly [maxDayExclusive: number, ratePerSec: number]>;
-  headlineBands: ReadonlyArray<readonly [maxDayExclusive: number, text: string]>;
+  playbackBands: ReadonlyArray<
+    readonly [maxDayExclusive: number, ratePerSec: number]
+  >;
+  headlineBands: ReadonlyArray<
+    readonly [maxDayExclusive: number, text: string]
+  >;
   formatDate: (day: number) => string;
   evaluateAtmosphere: (day: number) => {
     shadowSpread: number;
@@ -479,12 +483,7 @@ export interface PalantirStone {
 
 export type BattleSide = "free" | "shadow";
 export type BattleFactionTag =
-  | "gondor"
-  | "rohan"
-  | "elves"
-  | "dwarves"
-  | "free-peoples"
-  | "shadow";
+  "gondor" | "rohan" | "elves" | "dwarves" | "free-peoples" | "shadow";
 export type BattleArchetype = "infantry" | "archers" | "cavalry" | "heavy";
 export type BattleStance = "aggressive" | "battle" | "defensive";
 export type BattleAbilityId = "horn" | "shield-wall";
@@ -688,12 +687,7 @@ export interface BattleCompany {
 }
 
 export type BattleProjectileStyle =
-  | "arrow"
-  | "elven-arrow"
-  | "bolt"
-  | "boulder"
-  | "firebrand"
-  | "ballista";
+  "arrow" | "elven-arrow" | "bolt" | "boulder" | "firebrand" | "ballista";
 
 interface BattleProjectile {
   side: BattleSide;
@@ -762,7 +756,8 @@ interface BattleFallenAnim {
   durationSec: number;
 }
 
-export type BattleDecalKind = "scorch" | "crater" | "arrows" | "fallen-banner" | "flood-wash";
+export type BattleDecalKind =
+  "scorch" | "crater" | "arrows" | "fallen-banner" | "flood-wash";
 
 interface BattleGroundDecal {
   kind: BattleDecalKind;
@@ -915,12 +910,7 @@ interface BattleTerrainLabel {
 }
 
 type BattleTerrainZoneKind =
-  | "high-ground"
-  | "cover"
-  | "mire"
-  | "firelight"
-  | "hazard"
-  | "rampart";
+  "high-ground" | "cover" | "mire" | "firelight" | "hazard" | "rampart";
 
 export interface BattleTerrainZone {
   id: string;
@@ -1095,7 +1085,9 @@ export interface BattleScenario {
   controlPoints?: BattleControlPointSpec[];
   abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
   powerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
-  shadowAbilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
+  shadowAbilityOverrides?: Partial<
+    Record<BattleAbilityId, BattleAbilityOverride>
+  >;
   shadowPowerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
@@ -1302,7 +1294,8 @@ export interface PhialShrineSpec {
   coords: Point;
 }
 
-export type RedBookChapterId = "ages" | "war-table" | "lore-quests" | "living-map";
+export type RedBookChapterId =
+  "ages" | "war-table" | "lore-quests" | "living-map";
 
 export type RedBookStampId =
   | "last-alliance"

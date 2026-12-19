@@ -112,7 +112,9 @@ function splitWords(normalized: string): string[] {
   return normalized.split(/[^a-z0-9-]+/).filter(Boolean);
 }
 
-function indexFields(fields: ReadonlyArray<string | undefined>): IndexedField[] {
+function indexFields(
+  fields: ReadonlyArray<string | undefined>,
+): IndexedField[] {
   const out: IndexedField[] = [];
   for (const raw of fields) {
     if (!raw) continue;
@@ -157,7 +159,13 @@ const INDEXED_LOCATIONS = buildSearchIndex(
 const INDEXED_CHARACTERS = buildSearchIndex(
   CHARACTERS,
   (char) => [char.name, char.title, char.race],
-  (char) => [char.eraActive, char.summary, char.thirdAgeRole, char.secondAgeOrigin, char.aftermath],
+  (char) => [
+    char.eraActive,
+    char.summary,
+    char.thirdAgeRole,
+    char.secondAgeOrigin,
+    char.aftermath,
+  ],
 );
 
 const INDEXED_BATTLES = buildSearchIndex(
@@ -211,7 +219,10 @@ const INDEXED_HEIRLOOMS = buildSearchIndex(
   (item) => [item.origin, item.thirdAgeFate],
 );
 
-function scoreFieldGroup(fields: readonly IndexedField[], normQuery: string): number {
+function scoreFieldGroup(
+  fields: readonly IndexedField[],
+  normQuery: string,
+): number {
   let best = 0;
   for (const field of fields) {
     if (field.norm.startsWith(normQuery)) {
@@ -237,14 +248,19 @@ function scoreExactEntity<T>(
   if (scoreFieldGroup(entity.secondary, normQuery) > 0) return 1;
 
   if (queryTokens.length > 1) {
-    if (queryTokens.every((token) => entity.primaryJoined.includes(token))) return 2.5;
-    if (queryTokens.every((token) => entity.allJoined.includes(token))) return 1;
+    if (queryTokens.every((token) => entity.primaryJoined.includes(token)))
+      return 2.5;
+    if (queryTokens.every((token) => entity.allJoined.includes(token)))
+      return 1;
   }
 
   return 0;
 }
 
-function scoreFuzzyPrimary(primaryFields: readonly IndexedField[], normQuery: string): number {
+function scoreFuzzyPrimary(
+  primaryFields: readonly IndexedField[],
+  normQuery: string,
+): number {
   if (normQuery.length < 5) return 0;
   for (const field of primaryFields) {
     for (const word of field.words) {
@@ -290,7 +306,9 @@ export function searchCodexEntries(
   rawQuery: string,
   factionFilter: Faction | "all" = "all",
 ): CodexSearchResults {
-  const normQuery = normalizeSearchText(rawQuery.trim().slice(0, MAX_SEARCH_QUERY_LEN).trim());
+  const normQuery = normalizeSearchText(
+    rawQuery.trim().slice(0, MAX_SEARCH_QUERY_LEN).trim(),
+  );
   const queryTokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
 
   const scopedLocations =
@@ -303,13 +321,43 @@ export function searchCodexEntries(
       : INDEXED_CHARACTERS.filter((e) => e.item.faction === factionFilter);
 
   const runPass = (fuzzy: boolean) => {
-    const locations = filterAndScore(scopedLocations, normQuery, queryTokens, fuzzy);
-    const characters = filterAndScore(scopedCharacters, normQuery, queryTokens, fuzzy);
-    const battles = filterAndScore(INDEXED_BATTLES, normQuery, queryTokens, fuzzy);
-    const timelines = filterAndScore(INDEXED_TIMELINES, normQuery, queryTokens, fuzzy);
+    const locations = filterAndScore(
+      scopedLocations,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
+    const characters = filterAndScore(
+      scopedCharacters,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
+    const battles = filterAndScore(
+      INDEXED_BATTLES,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
+    const timelines = filterAndScore(
+      INDEXED_TIMELINES,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
     const ages = filterAndScore(INDEXED_AGES, normQuery, queryTokens, fuzzy);
-    const lineage = filterAndScore(INDEXED_LINEAGE, normQuery, queryTokens, fuzzy);
-    const heirlooms = filterAndScore(INDEXED_HEIRLOOMS, normQuery, queryTokens, fuzzy);
+    const lineage = filterAndScore(
+      INDEXED_LINEAGE,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
+    const heirlooms = filterAndScore(
+      INDEXED_HEIRLOOMS,
+      normQuery,
+      queryTokens,
+      fuzzy,
+    );
     const totalCount =
       locations.entries.length +
       characters.entries.length +
@@ -318,11 +366,25 @@ export function searchCodexEntries(
       ages.entries.length +
       lineage.entries.length +
       heirlooms.entries.length;
-    return { locations, characters, battles, timelines, ages, lineage, heirlooms, totalCount };
+    return {
+      locations,
+      characters,
+      battles,
+      timelines,
+      ages,
+      lineage,
+      heirlooms,
+      totalCount,
+    };
   };
 
   const exact = runPass(false);
-  if (!normQuery || exact.totalCount > 0 || queryTokens.length !== 1 || normQuery.length < 5) {
+  if (
+    !normQuery ||
+    exact.totalCount > 0 ||
+    queryTokens.length !== 1 ||
+    normQuery.length < 5
+  ) {
     return { ...exact, usedFuzzyFallback: false };
   }
 

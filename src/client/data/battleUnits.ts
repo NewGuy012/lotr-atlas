@@ -68,22 +68,64 @@ export const MOUNTED_VISUALS: ReadonlySet<BattleUnitVisualKind> = new Set([
   "warg-rider",
 ]);
 
-export const BATTLE_TRAIT_META: Record<BattleUnitTrait, { label: string; hint: string }> = {
+export const BATTLE_TRAIT_META: Record<
+  BattleUnitTrait,
+  { label: string; hint: string }
+> = {
   flying: { label: "Flying", hint: "Soars over terrain barriers & mire" },
   cleave: { label: "Cleave", hint: "Melee strikes splash adjacent foes" },
-  "siege-breaker": { label: "Siege-Breaker", hint: "+50% damage to gates & structures" },
-  "armor-pierce": { label: "Armor-Pierce", hint: "Ignores Shield Wall & Heavy armor reduction" },
-  "fire-bane": { label: "Fire-Bane", hint: "+35% damage vs Nazgûl & Shadow dread" },
-  "anti-cavalry": { label: "Spear Brace", hint: "Cancels enemy Cavalry charge bonuses" },
-  "dread-aura": { label: "Dread Aura", hint: "Weakens nearby enemies (-18% ATK)" },
-  "siege-engine": { label: "Siege Engine", hint: "Resists 55% arrow damage; crushes gates" },
-  sapper: { label: "Blasting-Fire", hint: "Explodes on wall impact to open a breach" },
-  raft: { label: "River Skiff", hint: "Crosses deep rivers to land troops ashore" },
-  trample: { label: "Trample", hint: "Crushes & scatters infantry along its charge path" },
-  escort: { label: "Escort", hint: "Advances when guarded; must survive to the goal" },
-  ladder: { label: "Siege Ladder", hint: "Scales fortress walls to open a rampart breach" },
-  spectral: { label: "Spectral", hint: "Resists 45% non-magical harm; chills nearby foes" },
-  warship: { label: "Swan-Ship", hint: "Númenórean vessel supporting the shoreline with fire" },
+  "siege-breaker": {
+    label: "Siege-Breaker",
+    hint: "+50% damage to gates & structures",
+  },
+  "armor-pierce": {
+    label: "Armor-Pierce",
+    hint: "Ignores Shield Wall & Heavy armor reduction",
+  },
+  "fire-bane": {
+    label: "Fire-Bane",
+    hint: "+35% damage vs Nazgûl & Shadow dread",
+  },
+  "anti-cavalry": {
+    label: "Spear Brace",
+    hint: "Cancels enemy Cavalry charge bonuses",
+  },
+  "dread-aura": {
+    label: "Dread Aura",
+    hint: "Weakens nearby enemies (-18% ATK)",
+  },
+  "siege-engine": {
+    label: "Siege Engine",
+    hint: "Resists 55% arrow damage; crushes gates",
+  },
+  sapper: {
+    label: "Blasting-Fire",
+    hint: "Explodes on wall impact to open a breach",
+  },
+  raft: {
+    label: "River Skiff",
+    hint: "Crosses deep rivers to land troops ashore",
+  },
+  trample: {
+    label: "Trample",
+    hint: "Crushes & scatters infantry along its charge path",
+  },
+  escort: {
+    label: "Escort",
+    hint: "Advances when guarded; must survive to the goal",
+  },
+  ladder: {
+    label: "Siege Ladder",
+    hint: "Scales fortress walls to open a rampart breach",
+  },
+  spectral: {
+    label: "Spectral",
+    hint: "Resists 45% non-magical harm; chills nearby foes",
+  },
+  warship: {
+    label: "Swan-Ship",
+    hint: "Númenórean vessel supporting the shoreline with fire",
+  },
 };
 
 const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
@@ -91,7 +133,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Tide-Breaker",
     effectKind: "arc-cleave",
     effectSummary: "Cone Sweep: 68 Dmg + Push Back",
-    description: "Ciryatur sweeps his swan-hilted blade, cleaving and shoving foes backward.",
+    description:
+      "Ciryatur sweeps his swan-hilted blade, cleaving and shoving foes backward.",
     banner: "Ciryatur's Tide-Breaker scatters Sauron's river guard!",
     radius: 105,
     damage: 68,
@@ -102,7 +145,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Aiglos Sweep",
     effectKind: "arc-cleave",
     effectSummary: "Noldor Spear: 74 Piercing Dmg + Shatters Dread",
-    description: "Gil-galad sweeps Aiglos in silver fire, piercing armor and breaking Sauron's Dread Shield.",
+    description:
+      "Gil-galad sweeps Aiglos in silver fire, piercing armor and breaking Sauron's Dread Shield.",
     banner: "Aiglos flashes! Gil-galad pierces the Shadow!",
     radius: 112,
     damage: 74,
@@ -115,7 +159,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Narsil Cleave",
     effectKind: "arc-cleave",
     effectSummary: "Flame of the West: 76 Dmg + Shatters Dread",
-    description: "Elendil hews with Narsil in white starlight, cleaving foes and shattering Sauron's Dread Shield.",
+    description:
+      "Elendil hews with Narsil in white starlight, cleaving foes and shattering Sauron's Dread Shield.",
     banner: "Narsil blazes white! Elendil cleaves the dark line!",
     radius: 108,
     damage: 76,
@@ -128,7 +173,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Sun-Lance Charge",
     effectKind: "dash-charge",
     effectSummary: "Cavalry Surge: 68 Impact Dmg + Knockback",
-    description: "Anárion's knights thunder forward, smashing through bowmen and flanks.",
+    description:
+      "Anárion's knights thunder forward, smashing through bowmen and flanks.",
     banner: "Anárion charges under the Seven Stars!",
     radius: 95,
     damage: 68,
@@ -139,7 +185,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Red-Iron Slam",
     effectKind: "radial-slam",
     effectSummary: "Shock Slam: 76 Dmg + Heavy Stun",
-    description: "Dáin Ironfoot crashes his red-iron mattock into the stone steps, staggering nearby Orcs.",
+    description:
+      "Dáin Ironfoot crashes his red-iron mattock into the stone steps, staggering nearby Orcs.",
     banner: "Baruk Khazâd! Dáin's mattock shatters the dark line!",
     radius: 118,
     damage: 76,
@@ -151,7 +198,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Oakenshield Stand",
     effectKind: "taunt-bulwark",
     effectSummary: "Taunt + Shield + +20% Rally Heal",
-    description: "Thorin locks his oak-bough shield, drawing enemy blades and steadying nearby Dwarves.",
+    description:
+      "Thorin locks his oak-bough shield, drawing enemy blades and steadying nearby Dwarves.",
     banner: "Oakenshield stands unbroken on the stone of Dimrill Dale!",
     radius: 130,
     damage: 42,
@@ -162,7 +210,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Orcrist Sally",
     effectKind: "dash-charge",
     effectSummary: "Foe-Hammer: 72 Charge Dmg vs Goblins",
-    description: "Thorin charges forward with Orcrist gleaming blue, scattering Goblin & Warg packs.",
+    description:
+      "Thorin charges forward with Orcrist gleaming blue, scattering Goblin & Warg packs.",
     banner: "To the King! Orcrist cleaves Bolg's vanguard!",
     radius: 105,
     damage: 72,
@@ -174,7 +223,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Great Bear Maul",
     effectKind: "radial-slam",
     effectSummary: "Savage Roar: 92 Cleave + Knockback",
-    description: "Beorn rears in giant bear form, hurling Goblin bodyguards aside in fury.",
+    description:
+      "Beorn rears in giant bear form, hurling Goblin bodyguards aside in fury.",
     banner: "Beorn's roar shakes Ravenhill! None can stand before him!",
     radius: 132,
     damage: 92,
@@ -186,7 +236,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Firebrand Sweep",
     effectKind: "radial-slam",
     effectSummary: "Flame Arc: 66 Fire-Bane Dmg + Rekindles Fire",
-    description: "Aragorn whirls blazing brands, searing Ringwraiths and rekindling the Watch-Fire Brazier.",
+    description:
+      "Aragorn whirls blazing brands, searing Ringwraiths and rekindling the Watch-Fire Brazier.",
     banner: "Flame and Elbereth! Strider drives the Nine back into the dark!",
     radius: 122,
     damage: 66,
@@ -199,7 +250,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Staff of Anor",
     effectKind: "radial-slam",
     effectSummary: "White Fire: 68 Fire-Bane Dmg + Knockback",
-    description: "Gandalf smites the stone with his staff, hurling Goblins back from the narrow span.",
+    description:
+      "Gandalf smites the stone with his staff, hurling Goblins back from the narrow span.",
     banner: "Flame of Anor! Stand fast upon the Bridge!",
     radius: 125,
     damage: 68,
@@ -211,8 +263,10 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Shatter Bridge!",
     effectKind: "shatter-bridge",
     effectSummary: "READY! Collapse Arch & Cast Balrog Into Abyss",
-    description: "The Hobbits are safe! Strike the keystone to shatter the Bridge beneath Durin's Bane!",
-    banner: "You cannot pass! The Bridge of Khazad-dûm shatters beneath the Balrog!",
+    description:
+      "The Hobbits are safe! Strike the keystone to shatter the Bridge beneath Durin's Bane!",
+    banner:
+      "You cannot pass! The Bridge of Khazad-dûm shatters beneath the Balrog!",
     radius: 150,
     damage: 999,
     cooldownSec: 30,
@@ -224,7 +278,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Piercing Line",
     effectKind: "line-pierce",
     effectSummary: "Elven Shot: 74 Piercing Dmg in Line",
-    description: "Legolas looses a rapid golden-fletched line shot skewering heavy foes in its path.",
+    description:
+      "Legolas looses a rapid golden-fletched line shot skewering heavy foes in its path.",
     banner: "Swift as wind — Legolas's arrow pierces the dark rank!",
     radius: 240,
     damage: 74,
@@ -236,7 +291,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Blade & Axe Cleave",
     effectKind: "arc-cleave",
     effectSummary: "Fellowship Strike: 70 Cleave Dmg",
-    description: "Aragorn and Gimli strike together in a wide steel-and-axe arc.",
+    description:
+      "Aragorn and Gimli strike together in a wide steel-and-axe arc.",
     banner: "Andúril and Khazâd steel hew side by side!",
     radius: 108,
     damage: 70,
@@ -247,7 +303,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Horn Taunt",
     effectKind: "taunt-bulwark",
     effectSummary: "Draws Uruks Onto Boromir + Shield",
-    description: "Boromir sounds the Horn of Gondor, forcing nearby Uruks away from the Hobbits onto himself.",
+    description:
+      "Boromir sounds the Horn of Gondor, forcing nearby Uruks away from the Hobbits onto himself.",
     banner: "The Horn of Gondor! Look to me, fell beasts!",
     radius: 165,
     damage: 45,
@@ -258,7 +315,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Hornburg Sally",
     effectKind: "dash-charge",
     effectSummary: "Wall Sortie: 72 Dmg + Breaks Ladders",
-    description: "Aragorn vaults from the parapet, smashing nearby ladders and berserkers.",
+    description:
+      "Aragorn vaults from the parapet, smashing nearby ladders and berserkers.",
     banner: "Aragorn leads a fierce sortie along the Deeping Wall!",
     radius: 112,
     damage: 72,
@@ -269,7 +327,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "White Dawn Flash",
     effectKind: "radial-slam",
     effectSummary: "Blinding Light: 64 Dmg + Blinds Uruks",
-    description: "Gandalf the White unleashes blinding sunlight, dazzling and scattering Isengard ranks.",
+    description:
+      "Gandalf the White unleashes blinding sunlight, dazzling and scattering Isengard ranks.",
     banner: "The White Rider strikes! Sunlight blinds the Uruk host!",
     radius: 148,
     damage: 64,
@@ -281,7 +340,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Root-Quake",
     effectKind: "radial-slam",
     effectSummary: "Ent Smash: 86 Siege Dmg + Scatter",
-    description: "Treebeard stomps the flagstones of Nan Curunír, shattering structures and flinging Orcs.",
+    description:
+      "Treebeard stomps the flagstones of Nan Curunír, shattering structures and flinging Orcs.",
     banner: "Burárum! Treebeard's roots crack the stone of Isengard!",
     radius: 135,
     damage: 86,
@@ -293,7 +353,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Ithilien Snipe",
     effectKind: "line-pierce",
     effectSummary: "Piercing Bolt: 86 Dmg (2× vs Rafts)",
-    description: "Faramir fires a precision armor-piercing arrow volley that sinks Morgul river rafts.",
+    description:
+      "Faramir fires a precision armor-piercing arrow volley that sinks Morgul river rafts.",
     banner: "Faramir's arrow strikes true across the dark Anduin!",
     radius: 265,
     damage: 86,
@@ -305,7 +366,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Ride for Ruin!",
     effectKind: "dash-charge",
     effectSummary: "Éored Surge: 82 Impact Dmg + Rally",
-    description: "Théoden or Éomer leads a thundering lance surge that shatters evil infantry.",
+    description:
+      "Théoden or Éomer leads a thundering lance surge that shatters evil infantry.",
     banner: "Forth Eorlingas! Death and glory upon the Pelennor!",
     radius: 125,
     damage: 82,
@@ -316,7 +378,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "King's Standard",
     effectKind: "rally-aura",
     effectSummary: "Heal +25% + Clear Dread + Inspire Allies",
-    description: "Aragorn unfurls the White Tree standard, healing allies and breaking Nazgûl fear.",
+    description:
+      "Aragorn unfurls the White Tree standard, healing allies and breaking Nazgûl fear.",
     banner: "The Return of the King! Courage flames anew across the Pelennor!",
     radius: 165,
     damage: 54,
@@ -327,7 +390,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "For Frodo!",
     effectKind: "dash-charge",
     effectSummary: "Heroic Surge: 82 Dmg + Inspire Allies",
-    description: "Aragorn charges straight into Mordor's host, rallying nearby Captains and cleaving foes.",
+    description:
+      "Aragorn charges straight into Mordor's host, rallying nearby Captains and cleaving foes.",
     banner: "For Frodo! The Men of the West charge into the shadow!",
     radius: 130,
     damage: 82,
@@ -339,7 +403,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "White Radiance",
     effectKind: "rally-aura",
     effectSummary: "Purify Dread + Heal +24% + Burn Shadow",
-    description: "Gandalf lifts Narya's light, burning Shadow foes and restoring nearby defenders.",
+    description:
+      "Gandalf lifts Narya's light, burning Shadow foes and restoring nearby defenders.",
     banner: "Light shines before the Black Gate! Shadow recoils!",
     radius: 155,
     damage: 62,
@@ -351,7 +416,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "One Ring Pulse",
     effectKind: "radial-slam",
     effectSummary: "Dark Shock: 88 Dmg + Dread Blast",
-    description: "Sauron unleashes the terrible power of the One Ring, hurling Kings and guards aside.",
+    description:
+      "Sauron unleashes the terrible power of the One Ring, hurling Kings and guards aside.",
     banner: "The One Ring blazes! Darkness sweeps across the field!",
     radius: 140,
     damage: 88,
@@ -363,7 +429,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Pale Warlord Cleave",
     effectKind: "arc-cleave",
     effectSummary: "Brutal Hew: 82 Dmg + Knockback",
-    description: "Azog swings his jagged iron mace-cleaver across the steps of Moria.",
+    description:
+      "Azog swings his jagged iron mace-cleaver across the steps of Moria.",
     banner: "Azog bellows before the East Gate, hewing Longbeards aside!",
     radius: 118,
     damage: 82,
@@ -375,7 +442,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Iron-Breaker",
     effectKind: "radial-slam",
     effectSummary: "Spiked Smash: 78 Dmg + Slow",
-    description: "Bolg crushes the ground with his spiked mace, staggering Elves, Men, and Dwarves.",
+    description:
+      "Bolg crushes the ground with his spiked mace, staggering Elves, Men, and Dwarves.",
     banner: "Bolg smashes the spur line with Gundabad iron!",
     radius: 120,
     damage: 78,
@@ -386,7 +454,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Morgul Lunge",
     effectKind: "dash-charge",
     effectSummary: "Pale Blade: 72 Dmg + Dread + Chills Fire",
-    description: "The Witch-king lunges through the dark toward the Watch-Fire ring.",
+    description:
+      "The Witch-king lunges through the dark toward the Watch-Fire ring.",
     banner: "The Witch-king strikes with the pale Morgul-blade!",
     radius: 112,
     damage: 72,
@@ -398,7 +467,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Whip of Thongs",
     effectKind: "arc-cleave",
     effectSummary: "Flame Lash: 84 Fire Dmg + Knockback",
-    description: "Durin's Bane lashes his many-thonged whip of flame across the Bridge.",
+    description:
+      "Durin's Bane lashes his many-thonged whip of flame across the Bridge.",
     banner: "Shadow and flame! The Balrog's whip sears the stone span!",
     radius: 135,
     damage: 84,
@@ -410,7 +480,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Black-Arrow Snipe",
     effectKind: "line-pierce",
     effectSummary: "Uruk Bow: 82 Piercing Dmg in Line",
-    description: "Lurtz draws his heavy black yew bow, skewering Fellowship defenders from the woods.",
+    description:
+      "Lurtz draws his heavy black yew bow, skewering Fellowship defenders from the woods.",
     banner: "Lurtz looses a deadly black-fletched shaft!",
     radius: 260,
     damage: 82,
@@ -422,7 +493,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Berserker Rampage",
     effectKind: "radial-slam",
     effectSummary: "White Hand Fury: 76 Dmg + Siege Smash",
-    description: "The Uruk Captain cleaves defenders and batters battlements in berserk fury.",
+    description:
+      "The Uruk Captain cleaves defenders and batters battlements in berserk fury.",
     banner: "For Saruman! Uruk blades tear into the breach!",
     radius: 118,
     damage: 76,
@@ -434,7 +506,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Furnace Detonation",
     effectKind: "radial-slam",
     effectSummary: "Fire Blast: 76 Dmg vs Ents & Huorns",
-    description: "Detonates subterranean Orthanc pitch beneath Treebeard's vanguard.",
+    description:
+      "Detonates subterranean Orthanc pitch beneath Treebeard's vanguard.",
     banner: "Black smoke and Orthanc fire blast the Fangorn advance!",
     radius: 125,
     damage: 76,
@@ -446,7 +519,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Morgul Crush",
     effectKind: "radial-slam",
     effectSummary: "Siege Slam: 80 Dmg + Knockback",
-    description: "Gothmog's champion slams through Osgiliath rubble, scattering Rangers.",
+    description:
+      "Gothmog's champion slams through Osgiliath rubble, scattering Rangers.",
     banner: "The Morgul vanguard smashes the ruined arches!",
     radius: 118,
     damage: 80,
@@ -457,7 +531,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Fell Beast Swoop",
     effectKind: "dash-charge",
     effectSummary: "Aerial Terror: 82 Dmg + Mass Dread",
-    description: "The Witch-king stoops upon his winged Fell Beast, terrifying men and horses.",
+    description:
+      "The Witch-king stoops upon his winged Fell Beast, terrifying men and horses.",
     banner: "A shrill cry splits the sky! The Lord of the Nazgûl stoops!",
     radius: 140,
     damage: 82,
@@ -469,7 +544,8 @@ const HERO_SKILL_SPECS: Record<BattleHeroSkillId, BattleHeroSkillSpec> = {
     label: "Lidless Terror",
     effectKind: "radial-slam",
     effectSummary: "Mordor Dread: 78 Dmg + Slows Hills",
-    description: "The Mouth of Sauron's host unleashes paralyzing terror from the Black Gate.",
+    description:
+      "The Mouth of Sauron's host unleashes paralyzing terror from the Black Gate.",
     banner: "Despair falls upon the Slag-hills!",
     radius: 145,
     damage: 78,
@@ -670,7 +746,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Rohirrim defenders holding the stone battlements of the Hornburg in driving rain",
     wargear: "Ash Longbow · Spangenhelm · Leather Bracers",
-    specialTrait: "Rampart bowmen loosing rain-darkened volleys from the Hornburg",
+    specialTrait:
+      "Rampart bowmen loosing rain-darkened volleys from the Hornburg",
   },
   "gandalf-grey": {
     factionLabel: "Fellowship · Istari",
@@ -857,7 +934,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Frodo Baggins holding Sting and the Elven cloak beside Samwise",
     wargear: "Sting · Mithril Coat · Elven Cloak of Lórien",
-    specialTrait: "Escort Ring-bearers safely to the Elven boats on Nen Hithoel",
+    specialTrait:
+      "Escort Ring-bearers safely to the Elven boats on Nen Hithoel",
     traits: ["escort", "fire-bane"],
     speedScale: 0.56,
     attackScale: 0.55,
@@ -869,7 +947,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of the four Hobbits crossing the stone bridge of Moria toward Dimrill Dale",
     wargear: "Barrow-Blades · Elven Cloaks · Travel Packs",
-    specialTrait: "Must cross the Bridge of Khazad-dûm so Gandalf can shatter the arch",
+    specialTrait:
+      "Must cross the Bridge of Khazad-dûm so Gandalf can shatter the arch",
     traits: ["escort", "fire-bane"],
     speedScale: 0.78,
     attackScale: 0.55,
@@ -1076,7 +1155,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Azog the Pale Orc armored in jagged Moria iron before the East Gate",
     wargear: "Moria Iron Cleaver · Blackened Bone Plate",
-    specialTrait: "Supreme chieftain of Khazad-dûm; if Azog falls, the garrison breaks",
+    specialTrait:
+      "Supreme chieftain of Khazad-dûm; if Azog falls, the garrison breaks",
     isHero: true,
     heroSkillId: "azog-cleave",
     traits: ["cleave", "dread-aura", "siege-breaker"],
@@ -1294,7 +1374,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     portraitAlt:
       "Ink-and-watercolor portrait of Aragorn defending the storm-swept Deeping Wall of Helm's Deep",
     wargear: "Andúril · Rohirric Mail · Parapet Shield",
-    specialTrait: "Vaults from the Deeping Wall to smash ladders and berserkers",
+    specialTrait:
+      "Vaults from the Deeping Wall to smash ladders and berserkers",
     isHero: true,
     heroSkillId: "hornburg-sally",
     traits: ["cleave", "anti-cavalry"],
@@ -1356,7 +1437,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
 
 export function getBattleUnitProfile(id: string): BattleUnitProfile {
   return (
-    (Object.hasOwn(BATTLE_UNIT_PROFILES, id) ? BATTLE_UNIT_PROFILES[id] : undefined) ??
-    BATTLE_UNIT_PROFILES["gondor-guard"]!
+    (Object.hasOwn(BATTLE_UNIT_PROFILES, id)
+      ? BATTLE_UNIT_PROFILES[id]
+      : undefined) ?? BATTLE_UNIT_PROFILES["gondor-guard"]!
   );
 }

@@ -53,8 +53,16 @@ export function IllustrationLightbox({
             className={`folio-lightbox-maximize-btn ${maximized ? "is-active" : ""}`.trim()}
             onClick={() => setMaximized((prev) => !prev)}
             aria-pressed={maximized}
-            title={maximized ? "Restore plate window size" : "Maximize plate to full screen"}
-            aria-label={maximized ? "Restore plate window size" : "Maximize plate to full screen"}
+            title={
+              maximized
+                ? "Restore plate window size"
+                : "Maximize plate to full screen"
+            }
+            aria-label={
+              maximized
+                ? "Restore plate window size"
+                : "Maximize plate to full screen"
+            }
           >
             <MaximizeIcon size={13} maximized={maximized} />
           </button>
@@ -72,9 +80,15 @@ export function IllustrationLightbox({
       </div>
       <figure className="folio-lightbox-figure">
         <div className="folio-lightbox-stage">
-          <img src={illustration.src} alt={illustration.alt} className="folio-lightbox-img" />
+          <img
+            src={illustration.src}
+            alt={illustration.alt}
+            className="folio-lightbox-img"
+          />
         </div>
-        <figcaption className="folio-lightbox-caption">{illustration.caption}</figcaption>
+        <figcaption className="folio-lightbox-caption">
+          {illustration.caption}
+        </figcaption>
       </figure>
     </ModalDialog>
   );

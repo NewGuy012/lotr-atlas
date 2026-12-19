@@ -36,14 +36,18 @@ export function getDefaultDrawerWidth(viewportWidth: number): number {
   );
 }
 
-export function getDrawerWidthBounds(
-  viewportWidth: number,
-): { minWidth: number; maxWidth: number } {
+export function getDrawerWidthBounds(viewportWidth: number): {
+  minWidth: number;
+  maxWidth: number;
+} {
   const safeViewport = normalizeViewportSize(viewportWidth, 1280);
   const minWidth = DRAWER_MIN_WIDTH;
   const maxByRatio = Math.floor(safeViewport * 0.58);
   const maxByMapSpace = Math.floor(safeViewport - 320);
-  const maxWidth = Math.max(minWidth, Math.min(DRAWER_MAX_CAP, maxByRatio, maxByMapSpace));
+  const maxWidth = Math.max(
+    minWidth,
+    Math.min(DRAWER_MAX_CAP, maxByRatio, maxByMapSpace),
+  );
   return { minWidth, maxWidth };
 }
 
@@ -52,7 +56,11 @@ export function resolveDrawerWidthSpec(
   viewportWidth: number,
 ): DrawerWidthSpec {
   const { minWidth, maxWidth } = getDrawerWidthBounds(viewportWidth);
-  const defaultWidth = clamp(getDefaultDrawerWidth(viewportWidth), minWidth, maxWidth);
+  const defaultWidth = clamp(
+    getDefaultDrawerWidth(viewportWidth),
+    minWidth,
+    maxWidth,
+  );
   const width =
     customWidth !== null && Number.isFinite(customWidth)
       ? clamp(Math.round(customWidth), minWidth, maxWidth)
@@ -79,7 +87,9 @@ export function loadStoredDrawerWidth(key: string): number | null {
 
 export function saveStoredDrawerWidth(key: string, width: number | null): void {
   const valid =
-    width !== null && Number.isFinite(width) && width > 0 ? String(Math.round(width)) : null;
+    width !== null && Number.isFinite(width) && width > 0
+      ? String(Math.round(width))
+      : null;
   writeStorageRaw(key, valid);
 }
 
@@ -109,7 +119,10 @@ export function getBattleHudHeightBounds(
     : Math.min(Math.round(safeViewport * 0.92), 890);
   const minStage = Math.min(Math.round(safeViewport * 0.4), 240);
   const available = dialogHeight - 56 - minStage;
-  const maxHeight = Math.max(BATTLE_HUD_MIN_HEIGHT, Math.min(BATTLE_HUD_MAX_CAP, available));
+  const maxHeight = Math.max(
+    BATTLE_HUD_MIN_HEIGHT,
+    Math.min(BATTLE_HUD_MAX_CAP, available),
+  );
   return { minHeight: BATTLE_HUD_MIN_HEIGHT, maxHeight };
 }
 
@@ -118,9 +131,16 @@ export function resolveBattleHudHeightSpec(
   viewportHeight: number,
   maximized: boolean,
 ): BattleHudHeightSpec {
-  const { minHeight, maxHeight } = getBattleHudHeightBounds(viewportHeight, maximized);
+  const { minHeight, maxHeight } = getBattleHudHeightBounds(
+    viewportHeight,
+    maximized,
+  );
   const defaultHeight = clamp(BATTLE_HUD_DEFAULT_HEIGHT, minHeight, maxHeight);
-  const expandedHeight = clamp(BATTLE_HUD_EXPANDED_HEIGHT, minHeight, maxHeight);
+  const expandedHeight = clamp(
+    BATTLE_HUD_EXPANDED_HEIGHT,
+    minHeight,
+    maxHeight,
+  );
   const height =
     customHeight !== null && Number.isFinite(customHeight)
       ? clamp(Math.round(customHeight), minHeight, maxHeight)
@@ -135,7 +155,8 @@ export function resolveModesToClose(
   keep: AtlasPanelMode | undefined,
   viewportWidth: number,
 ): Record<AtlasPanelMode, boolean> {
-  const stackLeftAndRight = Boolean(keep) && viewportWidth >= DRAWER_DESKTOP_MIN_VIEWPORT;
+  const stackLeftAndRight =
+    Boolean(keep) && viewportWidth >= DRAWER_DESKTOP_MIN_VIEWPORT;
   if (keep === "codex" && stackLeftAndRight) {
     return { codex: false, selection: false, quest: false, timeline: false };
   }

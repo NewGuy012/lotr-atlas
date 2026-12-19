@@ -142,7 +142,9 @@ export function PanelResizeHandle(props: PanelResizeHandleProps) {
       const active = dragRef.current;
       if (!active || moveEvent.pointerId !== active.pointerId) return;
       const activeCfg = latestCfgRef.current;
-      const coord = activeCfg.isVerticalAxis ? moveEvent.clientY : moveEvent.clientX;
+      const coord = activeCfg.isVerticalAxis
+        ? moveEvent.clientY
+        : moveEvent.clientX;
       const delta = coord - active.startCoord;
       if (!active.moved && Math.abs(delta) >= 2) {
         active.moved = true;

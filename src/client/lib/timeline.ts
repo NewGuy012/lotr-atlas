@@ -27,7 +27,8 @@ export function getTimelinePlaybackRate(
   eraId: TimelineEraId = "war-of-the-ring",
 ): number {
   const era = getTimelineEra(eraId);
-  const baseRate = era.playbackBands.find(([maxDay]) => day < maxDay)?.[1] ?? 1.0;
+  const baseRate =
+    era.playbackBands.find(([maxDay]) => day < maxDay)?.[1] ?? 1.0;
   return baseRate * speedMultiplier;
 }
 
@@ -62,7 +63,11 @@ function evaluateTrackPoint(track: TimelineTrack, day: number): Point {
     : evalCubic(seg.p1, seg.cp1, seg.cp2, seg.p2, localT);
 }
 
-function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): TimelinePartyState {
+function evaluateTrack(
+  track: TimelineTrack,
+  rawDay: number,
+  maxDay: number,
+): TimelinePartyState {
   const day = clamp(rawDay, TIMELINE_START_DAY, maxDay);
   const frames = track.keyframes;
   const first = frames[0]!;
@@ -74,7 +79,10 @@ function evaluateTrack(track: TimelineTrack, rawDay: number, maxDay: number): Ti
   let activeFrame = first;
 
   if (day > first.day) {
-    const { segIndex, frameA, frameB, localT } = resolveTrackSegment(frames, day);
+    const { segIndex, frameA, frameB, localT } = resolveTrackSegment(
+      frames,
+      day,
+    );
     const commands = [startMove];
     for (let i = 0; i < segIndex; i++) {
       const seg = segmentControlPoints(frames, i);
@@ -122,7 +130,10 @@ export function evaluateTimelinePartyPoint(
   const era = getTimelineEra(eraId);
   const track = era.tracks.find((t) => t.id === partyId);
   if (!track) return null;
-  return evaluateTrackPoint(track, clamp(rawDay, TIMELINE_START_DAY, era.maxDay));
+  return evaluateTrackPoint(
+    track,
+    clamp(rawDay, TIMELINE_START_DAY, era.maxDay),
+  );
 }
 
 /** Bounding center and padded span of active parties and battle flares for timeline auto-framing. */
@@ -164,7 +175,10 @@ export function evaluateTimelineFocusBounds(
   };
 }
 
-function findNearestMilestone(era: TimelineEraConfig, day: number): TimelineMilestone | null {
+function findNearestMilestone(
+  era: TimelineEraConfig,
+  day: number,
+): TimelineMilestone | null {
   let closest: TimelineMilestone | null = null;
   let bestDiff = Infinity;
   for (const m of era.milestones) {
@@ -194,7 +208,10 @@ export function findAdjacentTimelineMilestone(
 }
 
 /** Resolve the initial timeline day for a location (first matching milestone, else track keyframe, else 0). */
-export function findTimelineDayForLocation(eraId: TimelineEraId, locationId: string): number {
+export function findTimelineDayForLocation(
+  eraId: TimelineEraId,
+  locationId: string,
+): number {
   const era = getTimelineEra(eraId);
   const milestone = era.milestones.find((m) => m.locationId === locationId);
   if (milestone) return milestone.day;
@@ -227,7 +244,9 @@ export function evaluateTimelineSnapshot(
 ): TimelineSnapshot {
   const era = getTimelineEra(eraId);
   const day = clamp(rawDay, TIMELINE_START_DAY, era.maxDay);
-  const parties = era.tracks.map((track) => evaluateTrack(track, day, era.maxDay));
+  const parties = era.tracks.map((track) =>
+    evaluateTrack(track, day, era.maxDay),
+  );
 
   const battleFlares: TimelineBattleFlare[] = [];
   for (const b of era.battlePeaks) {

@@ -11,7 +11,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "breaking-fellowship",
     prose:
       "Boromir's horn lies cloven beside the roaring Falls of Rauros while black-feathered Uruk-hai drag Merry and Pippin northwest into the rolling plains of Rohan. Across the River Anduin, an empty elven boat vanishes in the mist—Frodo and Sam have departed alone.",
-    quote: "We will not abandon Merry and Pippin to torment and death. Come, Legolas and Gimli!",
+    quote:
+      "We will not abandon Merry and Pippin to torment and death. Come, Legolas and Gimli!",
     choices: [
       {
         id: "hunters-pursue-uruks",
@@ -42,7 +43,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "aragorn",
     prose:
       "Upon the eastern mud, small boot-prints lead upward into the razor crags of Emyn Muil. Behind you, smoke already darkens the western horizon where Isengard's raiders march unopposed across the Entwash.",
-    quote: "To follow the Ring now leaves Rohan rudderless beneath Orthanc's storm.",
+    quote:
+      "To follow the Ring now leaves Rohan rudderless beneath Orthanc's storm.",
     choices: [
       {
         id: "hunters-return-for-merry-pippin",
@@ -73,7 +75,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "eomer",
     prose:
       "Thundering hooves ring the three hunters with spears of the Mark. Marshal Éomer warns that Théoden's mind lies clouded in Edoras and Isengard's wolves prowl every ford—yet from smoking ashes beside Fangorn, two small Hobbits may still have slipped away alive.",
-    quote: "How is a man to judge what to do in such times? As he ever has judged.",
+    quote:
+      "How is a man to judge what to do in such times? As he ever has judged.",
     choices: [
       {
         id: "hunters-parley-eomer",
@@ -105,7 +108,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "gandalf",
     prose:
       "Through mist-hung oaks steps a figure robed in dazzling white—Gandalf the Grey returned from death beyond the world. 'Merry and Pippin are safe with Treebeard,' he declares, 'now ride south with me, for a great storm breaks over Meduseld!'",
-    quote: "Gandalf I was, and Gandalf I am again—sent back until my task is done.",
+    quote:
+      "Gandalf I was, and Gandalf I am again—sent back until my task is done.",
     choices: [
       {
         id: "hunters-heed-white-rider",
@@ -172,7 +176,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "battle-helms-deep",
     prose:
       "Rain lashes the Deeping Wall as blasting-fire breaches the culvert and battering-rams thunder at the Hornburg gate. At the edge of exhaustion, Théoden turns to Aragorn as the great horn of Helm Hammerhand rings across the gorge.",
-    quote: "Look to my coming on the first light of the fifth day. At dawn, look to the east.",
+    quote:
+      "Look to my coming on the first light of the fifth day. At dawn, look to the east.",
     choices: [
       {
         id: "hunters-hold-deeping-wall",
@@ -208,7 +213,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "destruction-isengard",
     prose:
       "Entish floodwaters steam around shattered Orthanc where Merry and Pippin keep watch beside the fallen gates. From the tower stair tumbles a heavy sphere of dark crystal—the Orthanc palantír. To reveal yourself as Isildur's Heir may bend Sauron's gaze away from Frodo—at dreadful risk.",
-    quote: "Look upon the Heir of Elendil, Dark Lord—see the sword that was broken!",
+    quote:
+      "Look upon the Heir of Elendil, Dark Lord—see the sword that was broken!",
     choices: [
       {
         id: "hunters-wrest-orthanc-palantir",
@@ -241,7 +247,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "eowyn",
     prose:
       "White peaks tower over the standing stones of Dunharrow where Éowyn pleads to ride beside the host and Halbarad's Grey Company brings Arwen's star-woven banner. Word arrives from Gondor: Umbar's black-sailed Corsairs already raid Pelargir at Minas Tirith's back.",
-    quote: "The hour is late. Will you tread the Haunted Road beneath the mountain?",
+    quote:
+      "The hour is late. Will you tread the Haunted Road beneath the mountain?",
     choices: [
       {
         id: "hunters-enter-dimholt-door",
@@ -273,7 +280,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "paths-of-the-dead",
     prose:
       "Even horses tremble before the black mouth of the Dwimorberg, yet Gimli and Legolas follow you into breathless dark where cold whispers gather behind the Grey Company. Before the great black Stone of Erech, the King of the Dead waits to test Isildur's Heir.",
-    quote: "The way is shut. It was made by those who are Dead, and the Dead keep it.",
+    quote:
+      "The way is shut. It was made by those who are Dead, and the Dead keep it.",
     choices: [
       {
         id: "hunters-summon-erech-bold",
@@ -315,7 +323,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "pelargir-corsairs",
     prose:
       "Fifty great dromonds and galleys of Umbar lie anchored along the stone quays of Pelargir, swarming with corsairs bound upriver to Minas Tirith. Only a sudden stroke before sunset can turn the Black Fleet into Gondor's salvation.",
-    quote: "The Black Fleet sails upriver! Yet whose banner flies from the lead mast?",
+    quote:
+      "The Black Fleet sails upriver! Yet whose banner flies from the lead mast?",
     choices: [
       {
         id: "hunters-unleash-shadow-host",
@@ -355,7 +364,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
     illustrationId: "battle-pelennor",
     prose:
       "Black smoke rolls over the Rammas Echor as Théoden's horns answer the siege of Minas Tirith and the Witch-king's shadow sweeps low over broken lines. From Harlond's southern bend, the fate of Gondor hangs by a single breath.",
-    quote: "And thus came Aragorn son of Arathorn, Elessar, Isildur's heir, out of the Paths of the Dead!",
+    quote:
+      "And thus came Aragorn son of Arathorn, Elessar, Isildur's heir, out of the Paths of the Dead!",
     choices: [
       {
         id: "hunters-unfurl-arwen-banner",
@@ -409,7 +419,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       },
       {
         id: "hunters-hold-for-ringbearer-canon",
-        label: "Stand Shoulder-to-Shoulder with Legolas & Gimli Until Doom Splits",
+        label:
+          "Stand Shoulder-to-Shoulder with Legolas & Gimli Until Doom Splits",
         hint: "Canonical victory · Wait out Frodo's final hour at the Gate",
         targetCoords: { x: 1018, y: 748 },
         targetLabel: "Minas Tirith",
@@ -450,7 +461,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       badge: "Canon Ending",
       epilogue:
         "At Midsummer Arwen Evenstar enters Minas Tirith to wed King Elessar, uniting Gondor and Arnor while Gimli leads Dwarves to forge the City's mithril gates and Legolas gardens Ithilien in peace.",
-      quote: "In the days of the King, the White Tree blossomed again beneath clear western skies.",
+      quote:
+        "In the days of the King, the White Tree blossomed again beneath clear western skies.",
     },
   },
   {
@@ -472,7 +484,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       badge: "Secret Golden Ending",
       epilogue:
         "Halbarad and Théodred's memory are honored beside a rebuilt Annúminas and Osgiliath; the Three Hunters ride once more together from the Argonath to the Shire, unmatched in legend.",
-      quote: "From the ashes a fire shall be woken, a light from the shadows shall spring.",
+      quote:
+        "From the ashes a fire shall be woken, a light from the shadows shall spring.",
     },
   },
   {
@@ -516,7 +529,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       badge: "Lore What-If",
       epilogue:
         "Even should the Ring be tested in Mordor, no host of Men remains to march to the Black Gate and draw the Lidless Eye away from Orodruin.",
-      quote: "The three hunters had their own road to walk, and the fate of kingdoms hung upon it.",
+      quote:
+        "The three hunters had their own road to walk, and the fate of kingdoms hung upon it.",
     },
   },
   {
@@ -538,7 +552,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       badge: "Cautionary Ending",
       epilogue:
         "Caught between Mordor's siege and Umbar's oars, Minas Tirith's lower circles fall into grim house-to-house ruin while the remnants retreat northward toward Cair Andros.",
-      quote: "Who shall turn the tide on the river when the black sails draw near?",
+      quote:
+        "Who shall turn the tide on the river when the black sails draw near?",
     },
   },
   {
@@ -560,7 +575,8 @@ export const THREE_HUNTERS_NODES: QuestNode[] = [
       badge: "Shadow Ending",
       epilogue:
         "With Rohan crushed in the Hornburg, Orthanc's chimneys flare unhindered while Mordor turns its full weight against an isolated White City.",
-      quote: "Look not for dawn when counsel and unity were cast away in the dark.",
+      quote:
+        "Look not for dawn when counsel and unity were cast away in the dark.",
     },
   },
 ];

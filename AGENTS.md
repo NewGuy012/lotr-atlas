@@ -9,10 +9,12 @@ bun run check
 ```
 
 This runs:
-1. `bun lint` (`bun lint --no-script --type-aware --max-warnings 0`) — zero errors and zero warnings.
-2. `bun run typecheck` (`tsc --noEmit`) — strict TypeScript check.
-3. `bun test` — unit, simulation, CSP, and SSR render tests.
-4. `bun run build` — production SPA bundle verification.
+
+1. `bun fmt --check` (`bun fmt --no-script --check`) — zero unformatted files.
+2. `bun lint` (`bun lint --no-script --type-aware --max-warnings 0`) — zero errors and zero warnings.
+3. `bun run typecheck` (`bun check --no-script`) — strict TypeScript check.
+4. `bun test` — unit, simulation, CSP, and SSR render tests.
+5. `bun run build` — production SPA bundle verification.
 
 ## Key Constraints
 

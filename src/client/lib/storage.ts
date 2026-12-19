@@ -56,8 +56,15 @@ export function sanitizeIdList<T extends string>(
   return Array.from(seen);
 }
 
-export function loadStoredSet<T extends string>(key: string, validIds: ReadonlySet<string>): Set<T> {
-  return new Set(sanitizeIdList(readStorageJson(key), (value): value is T => validIds.has(value)));
+export function loadStoredSet<T extends string>(
+  key: string,
+  validIds: ReadonlySet<string>,
+): Set<T> {
+  return new Set(
+    sanitizeIdList(readStorageJson(key), (value): value is T =>
+      validIds.has(value),
+    ),
+  );
 }
 
 export function saveStoredSet(key: string, values: ReadonlySet<string>): void {

@@ -11,7 +11,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "hobbiton",
     prose:
       "Thirteen hooded travelers have left crumbs across Bag End's pantry and a rune-marked contract upon your mantelpiece. Morning sunlight falls across the Hill as Gandalf taps on the windowpane: the company awaits at the Bywater inn if you mean to serve as their Burglar.",
-    quote: "No pocket-handkerchief, no walking-stick—only the open road beneath your feet.",
+    quote:
+      "No pocket-handkerchief, no walking-stick—only the open road beneath your feet.",
     choices: [
       {
         id: "hobbit-dash-east",
@@ -51,7 +52,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "gandalf",
     prose:
       "Cold rain needles the pines of the Trollshaws where three hulking hill-trolls bicker beside a smoky campfire, binding Thorin's companions in coarse sacks. Dawn lies scarcely an hour beyond the eastern ridge if someone keeps them quarreling until sunrise.",
-    quote: "Keep their tongues wagging till the pale eastern clouds split into morning.",
+    quote:
+      "Keep their tongues wagging till the pale eastern clouds split into morning.",
     choices: [
       {
         id: "hobbit-delay-trolls-bold",
@@ -94,7 +96,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "rivendell",
     prose:
       "Waterfalls sing through the deep valley of Imladris while Lord Elrond examines the faded parchment of Thrór's heirloom chart. Only beneath a crescent moon of the exact season will silver ink disclose the mountain's secret keyhole—yet Thorin frets at every passing day.",
-    quote: "Hidden ink wakes only for those patient enough to read the evening sky.",
+    quote:
+      "Hidden ink wakes only for those patient enough to read the evening sky.",
     choices: [
       {
         id: "hobbit-read-moon-letters",
@@ -126,7 +129,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "moria",
     prose:
       "Gale-force lightning cracks above the High Pass, driving the company into a shelter whose rear wall splits wide into teeming Goblin galleries. While sparks fly from Gandalf's staff, you tumble down a slick stone chute toward dark subterranean waters.",
-    quote: "A crack in the cold mountain stone, and a sudden drop into echoing dark.",
+    quote:
+      "A crack in the cold mountain stone, and a sudden drop into echoing dark.",
     choices: [
       {
         id: "hobbit-draw-sting-chasm",
@@ -158,7 +162,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "gollum",
     prose:
       "Beside a chill underground shore, your groping fingers close around a cool, unadorned band of gold. Across the black water paddles a pale, hissing shadow whose glowing eyes hunger for riddles—and for supper—until one final leap separates you from the Goblin-gate.",
-    quote: "Time answers all riddles, yet mercy stays the blade when escape lies open.",
+    quote:
+      "Time answers all riddles, yet mercy stays the blade when escape lies open.",
     choices: [
       {
         id: "hobbit-riddle-and-spare",
@@ -192,7 +197,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "beorn",
     prose:
       "Swept out of burning pine trees by the Lord of the Eagles, the company alights upon the river-crag of the Carrock. Beyond the Great River waits the timber hall of Beorn the skin-changer, whose good will and fresh ponies could speed your crossing into Mirkwood.",
-    quote: "Two by two in polite company, a fierce shapeshifter may yet lend horses and bread.",
+    quote:
+      "Two by two in polite company, a fierce shapeshifter may yet lend horses and bread.",
     choices: [
       {
         id: "hobbit-win-beorn-and-eagles",
@@ -224,7 +230,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "legolas",
     prose:
       "Air grows thick and cobweb-choked under the black canopy of Mirkwood. Poisonous forest-spiders descend from the boughs to snare the Dwarves in sticky silk, while enchanted woodland lanterns shimmer alluringly just off the narrow Dwarf-road.",
-    quote: "Leave not the old forest path, lest the dark boughs close behind you forever.",
+    quote:
+      "Leave not the old forest path, lest the dark boughs close behind you forever.",
     choices: [
       {
         id: "hobbit-slay-spiders-ring",
@@ -257,7 +264,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "thranduil",
     prose:
       "King Thranduil's river-gates slam shut behind the company, locking thirteen stubborn Dwarves in separate stone cells. Beneath the feast-hall cellar, an empty chute drops straight into the swift Forest River bound toward Long Lake.",
-    quote: "Empty casks bob upon the cold current, bearing silent cargo out to open water.",
+    quote:
+      "Empty casks bob upon the cold current, bearing silent cargo out to open water.",
     choices: [
       {
         id: "hobbit-barrel-escape",
@@ -294,7 +302,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "laketown",
     prose:
       "Lanterns flare across the timber pilings of Esgaroth as townsfolk cheer the return of the Mountain's heir. Along the quay, a grim archer named Bard studies the northern peak and warns that waking the sleeping wyrm will rain fire upon wooden roofs.",
-    quote: "Old songs promise gold beneath the peak, yet dragon-fire spares no timber bridge.",
+    quote:
+      "Old songs promise gold beneath the peak, yet dragon-fire spares no timber bridge.",
     choices: [
       {
         id: "hobbit-forge-lake-alliance",
@@ -327,7 +336,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "erebor",
     prose:
       "Frost silvers the sheer western cliff of Erebor where a narrow grass ledge ends at blank grey rock. Above you, a dark thrush cracks snail shells against a boulder as the final slant of autumn sunset touches the cliffside.",
-    quote: "When the late autumn bird knocks upon stone, seek the secret keyhole.",
+    quote:
+      "When the late autumn bird knocks upon stone, seek the secret keyhole.",
     choices: [
       {
         id: "hobbit-open-with-moon-letters",
@@ -360,7 +370,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "smaug",
     prose:
       "Columns of smoke drift over heaped goblets, coats of silver mail, and the star-bright Arkenstone inside the hollowed heart of Erebor. Beneath the treasure shifts the armored belly of Smaug—one molten eye slitting open to scan the chamber shadows.",
-    quote: "Every gilded armor-scale guards his chest, save one small patch left bare above the heart.",
+    quote:
+      "Every gilded armor-scale guards his chest, save one small patch left bare above the heart.",
     choices: [
       {
         id: "hobbit-spot-weakness-arkenstone",
@@ -397,7 +408,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
     illustrationId: "battle-five-armies",
     prose:
       "Smaug lies fallen in Long Lake, yet greed locks Thorin's heart behind the stone barricade of the Front Gate. As Bard and Thranduil parley for Esgaroth's rebuilding, dark clouds of ravens herald Bolg's Goblin vanguard sweeping south from Mount Gundabad.",
-    quote: "When foes gather over sunlit snow, divided banners must become one shield.",
+    quote:
+      "When foes gather over sunlit snow, divided banners must become one shield.",
     choices: [
       {
         id: "hobbit-yield-arkenstone-peace",
@@ -457,7 +469,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       badge: "Canon Ending",
       epilogue:
         "With a modest chest of gold, a silver coat of mithril, and a curious golden ring tucked beside your pipe-weed, you settle back beside Bag End's hearth to pen the opening pages of the Red Book.",
-      quote: "Home awaits across the wide world, altered forever by the roads you walked.",
+      quote:
+        "Home awaits across the wide world, altered forever by the roads you walked.",
     },
   },
   {
@@ -479,7 +492,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       badge: "Secret Golden Ending",
       epilogue:
         "Thorin Oakenshield lives to rebuild the halls of Erebor alongside King Bard in thriving Dale, forging an unbreakable northern realm that stands ready long before Sauron's shadow rises again.",
-      quote: "True treasure weighs less than loyalty kept between Elf, Dwarf, and Man.",
+      quote:
+        "True treasure weighs less than loyalty kept between Elf, Dwarf, and Man.",
     },
   },
   {
@@ -523,7 +537,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       badge: "Dragon's Wrath Ending",
       epilogue:
         "Survivors scatter westward toward Mirkwood's eaves while the Lonely Mountain remains sealed beneath choking smoke and unbeaten dragon-wings.",
-      quote: "Never stir a sleeping wyrm without first knowing where his armor fails.",
+      quote:
+        "Never stir a sleeping wyrm without first knowing where his armor fails.",
     },
   },
   {
@@ -545,7 +560,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       badge: "Lore What-If",
       epilogue:
         "Years later, travelers along the Forest River tell tales of thirteen stubborn Dwarves and a polite Hobbit still debating terms over goblets of Dorwinion vintage.",
-      quote: "A locked river-cellar leaves no path forward to the distant mountain.",
+      quote:
+        "A locked river-cellar leaves no path forward to the distant mountain.",
     },
   },
   {
@@ -567,7 +583,8 @@ export const HOBBIT_QUEST_NODES: QuestNode[] = [
       badge: "What-If Ending",
       epilogue:
         "Your neighbors along Bagshot Row nod approvingly at your sensible ways, never guessing what vast eastern tides were left unchallenged beyond the Brandywine.",
-      quote: "Safety beside one's own kettle leaves the wide world's work undone.",
+      quote:
+        "Safety beside one's own kettle leaves the wide world's work undone.",
     },
   },
 ];

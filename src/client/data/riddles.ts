@@ -101,7 +101,10 @@ function normalizeAnswer(raw: string): string {
     .trim();
 }
 
-export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec> = {
+export const PASSWORD_RIDDLE_SPECS: Record<
+  PasswordPuzzleId,
+  PasswordRiddleSpec
+> = {
   "doors-of-durin": {
     id: "doors-of-durin",
     inputId: "durin-word-input",
@@ -109,8 +112,10 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
     placeholder: "Speak the password…",
     submitLabel: "Speak Word",
     hintButtonLabel: "Gandalf's Hint",
-    initialReply: "Trace the silver moon-letters carved into the western cliff of Khazad-dûm.",
-    emptyReply: "Silence hangs over the dark pool beneath the Holly-trees. Speak a word aloud.",
+    initialReply:
+      "Trace the silver moon-letters carved into the western cliff of Khazad-dûm.",
+    emptyReply:
+      "Silence hangs over the dark pool beneath the Holly-trees. Speak a word aloud.",
     solvedReply:
       "The ithildin starlight blazes across the cliff! Silently, the twin doors of Durin swing wide into Khazad-dûm.",
     missReply:
@@ -124,7 +129,8 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
       },
       {
         answers: ["open", "enter", "speak"],
-        reply: "Nothing stirs. Celebrimbor's doors yield to friendship, not command.",
+        reply:
+          "Nothing stirs. Celebrimbor's doors yield to friendship, not command.",
       },
     ],
     hint: DURIN_INSCRIPTION.hint,
@@ -133,7 +139,8 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
       subtitle: "Secret Vault of Khazad-dûm Unlocked",
       summary:
         "Wrought in the Second Age by Narvi the Dwarf and Celebrimbor of Eregion, these doors answered no battering ram or spell of force—only an open word of friendship spoken in the Grey-elven tongue. Beyond the dark Mirrormere stairs wait Balin's tomb and the hidden mithril veins of Caradhras.",
-      quote: "I have written it in the Book of Mazarbul... We cannot get out. Drums, drums in the deep.",
+      quote:
+        "I have written it in the Book of Mazarbul... We cannot get out. Drums, drums in the deep.",
     },
   },
   "erebor-keyhole": {
@@ -143,13 +150,21 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
     placeholder: "Or name the secret day…",
     submitLabel: "Insert Key",
     hintButtonLabel: "Elrond's Hint",
-    initialReply: "Wait beside the grey stone where the thrush knocks at the waning of autumn.",
+    initialReply:
+      "Wait beside the grey stone where the thrush knocks at the waning of autumn.",
     emptyReply: "The blank cliff face reveals neither seam nor keyhole yet.",
     solvedReply:
       "A red ray of setting sun strikes the rock—cracks flash open and the heavy stone swings inward without a sound!",
     missReply:
       "The stone wall stays stubbornly shut. Try aligning the Autumn Sun & Crescent Moon dials above—or name the feast day inscribed by Thrór.",
-    acceptedAnswers: ["durins day", "durin", "thrush", "the thrush", "keyhole", "last light"],
+    acceptedAnswers: [
+      "durins day",
+      "durin",
+      "thrush",
+      "the thrush",
+      "keyhole",
+      "last light",
+    ],
     inscription:
       "Stand by the grey stone when the thrush knocks, and the setting sun with the last light of Durin's Day will shine upon the key-hole.",
     hint: "Durin's Day arrives on the last New Moon of autumn when Sun and Crescent Moon stand in the western sky at once—align both dials to 'Last Light' (step 3) and 'New Crescent' (step 3), or speak 'Durin's Day'.",
@@ -168,14 +183,28 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
     placeholder: "Speak your lineage or blade…",
     submitLabel: "Command the Dead",
     hintButtonLabel: "Lore Hint",
-    initialReply: "Chill darkness hangs beneath the standing stones of the Dimholt.",
-    emptyReply: "Cold mountain wind hisses from the dark portal: 'Who dares tread the Dimholt?'",
+    initialReply:
+      "Chill darkness hangs beneath the standing stones of the Dimholt.",
+    emptyReply:
+      "Cold mountain wind hisses from the dark portal: 'Who dares tread the Dimholt?'",
     solvedReply:
       "Blue-white steel answers the dark! Pale spectral banners stir behind the standing stones—the Dead obey Isildur's Heir!",
     missReply:
       "A chill dread pushes you back from the threshold. Speak the name of the Reforged Blade or the High King's line.",
-    acceptedAnswers: ["anduril", "narsil", "isildur", "heir of isildur", "elessar", "aragorn"],
-    quickChoices: ["Andúril", "Heir of Isildur", "Helm Hammerhand", "Denethor II"],
+    acceptedAnswers: [
+      "anduril",
+      "narsil",
+      "isildur",
+      "heir of isildur",
+      "elessar",
+      "aragorn",
+    ],
+    quickChoices: [
+      "Andúril",
+      "Heir of Isildur",
+      "Helm Hammerhand",
+      "Denethor II",
+    ],
     inscription:
       "The way is shut. It was made by those who are Dead, and the Dead keep it, until the time comes. The way is shut.",
     hint: "Only the true Heir of Isildur—bearing the Flame of the West reforged from Narsil's shards—may command the Stone of Erech.",
@@ -194,8 +223,10 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
     placeholder: "Speak the Elven star-cry…",
     submitLabel: "Raise Light",
     hintButtonLabel: "Sam's Hint",
-    initialReply: "Twin three-headed stone Watchers bar the high cleft with unseen dread.",
-    emptyReply: "An unseen wall of cold dread hangs between the two stone-carved Watchers.",
+    initialReply:
+      "Twin three-headed stone Watchers bar the high cleft with unseen dread.",
+    emptyReply:
+      "An unseen wall of cold dread hangs between the two stone-carved Watchers.",
     solvedReply:
       "Clear white starlight flares between the three-headed stones! Their hidden ward snaps and the high stair opens.",
     missReply:
@@ -210,7 +241,12 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
       "starlight",
       "galadriel",
     ],
-    quickChoices: ["A Elbereth Gilthoniel", "Phial of Starlight", "Barrow-blade", "Cloak of Lórien"],
+    quickChoices: [
+      "A Elbereth Gilthoniel",
+      "Phial of Starlight",
+      "Barrow-blade",
+      "Cloak of Lórien",
+    ],
     inscription:
       "Twin stone Watchers sit crowned upon the cleft—silent, sleepless, barring all flesh from the high pass of Torech Ungol.",
     hint: "A mortal blade cannot shatter their invisible barrier—invoke the high Elven star-light of Varda / Eärendil.",
@@ -219,7 +255,8 @@ export const PASSWORD_RIDDLE_SPECS: Record<PasswordPuzzleId, PasswordRiddleSpec>
       subtitle: "High Cleft of Cirith Ungol Passed",
       summary:
         "Holding aloft the Phial of Galadriel with the sacred Elven cry 'A Elbereth Gilthoniel!', Samwise breaks the unseen malice of the Watchers and passes beyond the iron gate beneath the moon.",
-      quote: "Aiya Eärendil elenion ancalima! The stone heads shudder and yield.",
+      quote:
+        "Aiya Eärendil elenion ancalima! The stone heads shudder and yield.",
     },
   },
 };
@@ -228,11 +265,14 @@ export function checkPasswordRiddle(
   id: PasswordPuzzleId,
   raw: string,
 ): { solved: boolean; reply: string } {
-  const spec = Object.hasOwn(PASSWORD_RIDDLE_SPECS, id) ? PASSWORD_RIDDLE_SPECS[id] : undefined;
+  const spec = Object.hasOwn(PASSWORD_RIDDLE_SPECS, id)
+    ? PASSWORD_RIDDLE_SPECS[id]
+    : undefined;
   if (!spec) return { solved: false, reply: "" };
   const ans = normalizeAnswer(raw);
   if (!ans) return { solved: false, reply: spec.emptyReply };
-  if (spec.acceptedAnswers.includes(ans)) return { solved: true, reply: spec.solvedReply };
+  if (spec.acceptedAnswers.includes(ans))
+    return { solved: true, reply: spec.solvedReply };
   const partial = spec.partialReplies?.find((p) => p.answers.includes(ans));
   if (partial) return { solved: false, reply: partial.reply };
   return { solved: false, reply: spec.missReply };
@@ -250,7 +290,8 @@ export const GOLLUM_RIDDLES: RiddleQuestion[] = [
     acceptedAnswers: ["mountain", "mountains", "a mountain"],
     choices: ["Mountain", "Cloud", "Tower", "Mallorn"],
     gollumWin: "Sss! Easy! Easy guess, precious—we knew that one!",
-    gollumMiss: "Wrong, tricksy hobbit! Look at the stone walls rising above us—no!",
+    gollumMiss:
+      "Wrong, tricksy hobbit! Look at the stone walls rising above us—no!",
   },
   {
     id: "wind",
@@ -263,7 +304,8 @@ export const GOLLUM_RIDDLES: RiddleQuestion[] = [
     acceptedAnswers: ["wind", "the wind"],
     choices: ["Shadow", "Wind", "Fire", "River"],
     gollumWin: "Yes, yes, the wind! Shut your mouth—next one will catch you!",
-    gollumMiss: "Gollum, gollum! Not that! What howls unseen over the High Pass?",
+    gollumMiss:
+      "Gollum, gollum! Not that! What howls unseen over the High Pass?",
   },
   {
     id: "dark",
@@ -289,7 +331,8 @@ export const GOLLUM_RIDDLES: RiddleQuestion[] = [
     acceptedAnswers: ["fish", "a fish", "fishes"],
     choices: ["Serpent", "Fish", "Stone", "Stream"],
     gollumWin: "Juicy sweet! Give it to us raw and wriggling—yes!",
-    gollumMiss: "Gollum! It swims in the black subterranean lake, foolish thing!",
+    gollumMiss:
+      "Gollum! It swims in the black subterranean lake, foolish thing!",
   },
   {
     id: "time",

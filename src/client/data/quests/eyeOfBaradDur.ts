@@ -11,7 +11,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "witch-king-nine",
     prose:
       "Beneath pale corpse-light rising from the Dead City, you—Lord of the Nazgûl—cross the stone bridge at the head of the Nine. Tortured whispers from Barad-dûr name two words across the western dark: *Shire. Baggins.* Yet Saruman of Orthanc may know far more than he has told the Dark Tower.",
-    quote: "Go in secret, find the halfling, and bring Me the Ring before the Elves stir.",
+    quote:
+      "Go in secret, find the halfling, and bring Me the Ring before the Elves stir.",
     choices: [
       {
         id: "shadow-parley-orthanc-en-route",
@@ -43,7 +44,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "saruman",
     prose:
       "From the iron ringwall of Isengard, Saruman of Many Colours speaks with honeyed haste—insisting no halfling has crossed his roads while hiding Gandalf's captivity atop his tower. Your black steed paws the stones as your unseen gaze probes the wizard's deceit.",
-    quote: "What tidings from Mordor, my Lord? The Shire lies far to the north-west...",
+    quote:
+      "What tidings from Mordor, my Lord? The Shire lies far to the north-west...",
     choices: [
       {
         id: "shadow-extort-orthanc-stone",
@@ -76,7 +78,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "bree",
     prose:
       "Lanterns gutter behind mist-soaked hedges where the Great East Road crosses Bree-hill. Inside The Prancing Pony, the Ring-bearer slipped into the shadows before frightened townsfolk—while a grim Northern Ranger watches from the dark.",
-    quote: "Their beds were bolstered, yet the footprints turn east along the Weather Hills.",
+    quote:
+      "Their beds were bolstered, yet the footprints turn east along the Weather Hills.",
     choices: [
       {
         id: "shadow-suborn-bree-spies",
@@ -108,7 +111,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "skirmish-weathertop",
     prose:
       "At midnight beneath the shattered stone crown of Weathertop, five Wraiths close around a hollow lit by crackling firelight. Suddenly a small figure fades into the Unseen World wearing the Master-Ring itself—revealing the gleaming blade of Gondolin and the Ranger's twin firebrands.",
-    quote: "Strike true with Morgul steel, and the halfling's heart turns slowly toward shadow!",
+    quote:
+      "Strike true with Morgul steel, and the halfling's heart turns slowly toward shadow!",
     choices: [
       {
         id: "shadow-pierce-ringbearer-morgul",
@@ -140,7 +144,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "ford-of-bruinen",
     prose:
       "Across the stony shallow of the Bruinen gallops a white Elven horse bearing the half-wraith Hobbit toward the glowing lanterns of Rivendell. Before the waters roar down the gorge in Elrond's sudden flood, you must judge whether to risk the Nine against river-sorcery or preserve their strength.",
-    quote: "The white waters rise with cresting horses! Back from the ford—or break through now?",
+    quote:
+      "The white waters rise with cresting horses! Back from the ford—or break through now?",
     choices: [
       {
         id: "shadow-feint-across-bruinen",
@@ -172,7 +177,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "barad-dur",
     prose:
       "Your gaze shifts upward to the burning Window of the Eye atop Barad-dûr. Far across the Anduin, the Nine return on winged beasts while Saruman whispers in Orthanc and Steward Denethor peers blindly into the Stone of Minas Anor. Where shall your Great Will strike first?",
-    quote: "I see you. There is no life in the void—only death, and My waking shadow.",
+    quote:
+      "I see you. There is no life in the void—only death, and My waking shadow.",
     choices: [
       {
         id: "shadow-ensnare-palantir-denethor",
@@ -205,11 +211,13 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "dol-guldur",
     prose:
       "Beneath the black crags of Dol Guldur, Khamûl musters hosts of Orcs and Easterlings poised to storm both the Golden Wood and the Lonely Mountain. Will you tie down the Elves and Dwarves on a second front, or strip the North to reinforce Gondor?",
-    quote: "Let Lórien, Mirkwood, and Erebor bleed together while the White City burns.",
+    quote:
+      "Let Lórien, Mirkwood, and Erebor bleed together while the White City burns.",
     choices: [
       {
         id: "shadow-strike-lorien-and-dale",
-        label: "Unleash Khamûl Against Lórien & Dale to Pin the Northern Realms",
+        label:
+          "Unleash Khamûl Against Lórien & Dale to Pin the Northern Realms",
         hint: "Unlocks Dol Guldur & Erebor (+5 Dominion, +5 Subtlety, -5 Defiance)",
         targetCoords: { x: 1048, y: 746 },
         targetLabel: "Osgiliath",
@@ -238,11 +246,13 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "fall-osgiliath",
     prose:
       "Sulfurous fumes from Orodruin blot out the noon sun as Morgul's rafts and siege-trolls swarm across the Anduin. Yet faint whispers from Cirith Ungol warn of a small spy loose near the Spider's Pass—even as your generals clamor for every Orc on the Pelennor.",
-    quote: "Let the Dawnless Day shroud Gondor's eyes—yet leave not Orodruin unguarded.",
+    quote:
+      "Let the Dawnless Day shroud Gondor's eyes—yet leave not Orodruin unguarded.",
     choices: [
       {
         id: "shadow-shroud-pelennor-and-seal-mountain",
-        label: "Post Iron Guards Inside Sammath Naur & Advance Under Ash-Clouds",
+        label:
+          "Post Iron Guards Inside Sammath Naur & Advance Under Ash-Clouds",
         hint: "Unlocks Sammath Naur Watched (+5 Dominion, +5 Subtlety)",
         targetCoords: { x: 1030, y: 754 },
         targetLabel: "Pelennor Fields",
@@ -252,7 +262,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       },
       {
         id: "shadow-break-rammas-in-fury",
-        label: "Throw Every Garrison Across the Anduin & Leave the Mountain Bare",
+        label:
+          "Throw Every Garrison Across the Anduin & Leave the Mountain Bare",
         hint: "All-out siege (+10 Dominion, -10 Subtlety, +10 West's Defiance)",
         targetCoords: { x: 1030, y: 754 },
         targetLabel: "Pelennor Fields",
@@ -288,7 +299,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       },
       {
         id: "shadow-turn-to-morannon-with-dol-guldur",
-        label: "Draw the Ringed Banners Toward Gorgoroth While the North Bleeds",
+        label:
+          "Draw the Ringed Banners Toward Gorgoroth While the North Bleeds",
         hint: "Requires Dol Guldur & Erebor · Trades Pelennor for the Morannon trap",
         targetCoords: { x: 1185, y: 736 },
         targetLabel: "Mount Doom",
@@ -318,7 +330,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
     illustrationId: "mount-doom",
     prose:
       "Seven thousand ragged spears of Gondor and Rohan advance upon the Black Gate—an arrogant challenge by Isildur's Heir, or a desperate feint? Suddenly, in the fiery heart of Orodruin, the One Ring blazes awake! All the Eye's craft and vigilance hang on one final thought.",
-    quote: "And far away, as Frodo put on the Ring, the Dark Lord was suddenly aware of him...",
+    quote:
+      "And far away, as Frodo put on the Ring, the Dark Lord was suddenly aware of him...",
     choices: [
       {
         id: "shadow-seize-ring-sammath-naur",
@@ -348,7 +361,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       },
       {
         id: "shadow-claim-crown-via-northern-front",
-        label: "Let the North Bleed Gondor Dry & Crown the Conquest of the White City",
+        label:
+          "Let the North Bleed Gondor Dry & Crown the Conquest of the White City",
         hint: "Requires Dol Guldur & Erebor · Dark Victory without waiting for the Ring",
         targetCoords: { x: 1018, y: 748 },
         targetLabel: "Minas Tirith",
@@ -389,7 +403,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       badge: "Canon Ending",
       epilogue:
         "All Mordor's spires crumble into dust while the Nine are consumed like meteors over Orodruin, ushering in the Fourth Age and the Peace of King Elessar.",
-      quote: "The realm of Sauron is ended forever, and the Dark Tower is laid low.",
+      quote:
+        "The realm of Sauron is ended forever, and the Dark Tower is laid low.",
     },
   },
   {
@@ -411,7 +426,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       badge: "Secret Shadow Ending",
       epilogue:
         "The Three Rings of the Elves lie laid bare before Barad-dûr; Rivendell, Lórien, and Minas Tirith crumble into endless night beneath the Dark Lord reborn in full terror.",
-      quote: "In the land of Mordor where the Shadows lie, the One Ring returned to its Master.",
+      quote:
+        "In the land of Mordor where the Shadows lie, the One Ring returned to its Master.",
     },
   },
   {
@@ -433,7 +449,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       badge: "Dark Victory",
       epilogue:
         "The White Tree burns beside the Citadel while Easterling and Haradrim banners patrol the Anduin, hunting down the last lost Hobbits across a conquered land.",
-      quote: "With or without the Ring, the West could not outlast the iron tide of the East.",
+      quote:
+        "With or without the Ring, the West could not outlast the iron tide of the East.",
     },
   },
   {
@@ -455,7 +472,8 @@ export const EYE_OF_BARAD_DUR_NODES: QuestNode[] = [
       badge: "What-If Shadow",
       epilogue:
         "From Carn Dûm to Minas Morgul, an empire of chill frost and green corpse-light settles over Arnor and Gondor under the Shadow's greatest captain.",
-      quote: "Within two days the splinter would reach his heart, and he would become a wraith under their dominion.",
+      quote:
+        "Within two days the splinter would reach his heart, and he would become a wraith under their dominion.",
     },
   },
   {

@@ -59,7 +59,10 @@ function clampQuestStats(stats: QuestStats): QuestStats {
   };
 }
 
-export function isChoiceAvailable(choice: QuestChoice, flags: ReadonlySet<QuestFlag>): boolean {
+export function isChoiceAvailable(
+  choice: QuestChoice,
+  flags: ReadonlySet<QuestFlag>,
+): boolean {
   if (choice.requiresFlag && !flags.has(choice.requiresFlag)) return false;
   if (choice.forbidFlag && flags.has(choice.forbidFlag)) return false;
   return true;
@@ -87,7 +90,8 @@ export function resolveQuestChoice(
     const passes =
       (!check.requiresFlag || nextFlags.has(check.requiresFlag)) &&
       (check.minHope === undefined || nextStats.hope >= check.minHope) &&
-      (check.minStealth === undefined || nextStats.stealth >= check.minStealth) &&
+      (check.minStealth === undefined ||
+        nextStats.stealth >= check.minStealth) &&
       (check.maxShadow === undefined || nextStats.shadow <= check.maxShadow);
     nextNodeId = passes ? check.successNodeId : check.fallbackNodeId;
   }
@@ -191,6 +195,10 @@ export const QUEST_CAMPAIGN_LIST: QuestCampaignMeta[] = [
   QUEST_CAMPAIGNS["eye-of-barad-dur"],
 ];
 
-const ALL_QUEST_NODES: QuestNode[] = QUEST_CAMPAIGN_LIST.flatMap((c) => c.nodes);
-export const ALL_QUEST_NODE_BY_ID = new Map(ALL_QUEST_NODES.map((n) => [n.id, n]));
+const ALL_QUEST_NODES: QuestNode[] = QUEST_CAMPAIGN_LIST.flatMap(
+  (c) => c.nodes,
+);
+export const ALL_QUEST_NODE_BY_ID = new Map(
+  ALL_QUEST_NODES.map((n) => [n.id, n]),
+);
 export const ALL_QUEST_ENDINGS = collectQuestEndings(ALL_QUEST_NODES);

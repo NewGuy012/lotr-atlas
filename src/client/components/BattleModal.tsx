@@ -60,7 +60,10 @@ import {
   togglePause,
 } from "../lib/battleSim.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
-import { BattlePalantirHud, PALANTIR_MINIMAP_SIZE } from "./BattlePalantirHud.tsx";
+import {
+  BattlePalantirHud,
+  PALANTIR_MINIMAP_SIZE,
+} from "./BattlePalantirHud.tsx";
 import {
   BattleUnitCard,
   type BattleUnitCardData,
@@ -126,7 +129,9 @@ export function buildBriefingRoster(
 ): BriefingRosterSummary {
   const starting = scenario.startingCompanies.filter((s) => s.side === side);
   const phase2 = scenario.phase2Companies.filter((s) => s.side === side);
-  const phase3 = (scenario.phase3Companies ?? []).filter((s) => s.side === side);
+  const phase3 = (scenario.phase3Companies ?? []).filter(
+    (s) => s.side === side,
+  );
   const seen = new Set<string>();
   const allCards: BattleUnitCardData[] = [];
 
@@ -145,11 +150,15 @@ export function buildBriefingRoster(
 
   const phase2Summary =
     phase2.length > 0
-      ? phase2.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
+      ? phase2
+          .map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`)
+          .join(", ")
       : null;
   const phase3Summary =
     phase3.length > 0
-      ? phase3.map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`).join(", ")
+      ? phase3
+          .map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`)
+          .join(", ")
       : null;
 
   return {
@@ -161,14 +170,19 @@ export function buildBriefingRoster(
   };
 }
 
-function formatBriefingObjective(scenario: BattleScenario, side: BattleSide): string {
+function formatBriefingObjective(
+  scenario: BattleScenario,
+  side: BattleSide,
+): string {
   const maxHp = scenario.objective.maxHp ?? 300;
   if (canSideAttackObjective(scenario, side)) {
     return `Assault ${scenario.objective.label} (${maxHp} HP)`;
   }
   if (scenario.objective.mode === "survive") {
     const duration = formatClock(scenario.objective.surviveSec ?? 45);
-    return side === "free" ? `Survive ${duration}` : `Break defenders in ${duration}`;
+    return side === "free"
+      ? `Survive ${duration}`
+      : `Break defenders in ${duration}`;
   }
   return `Defend ${scenario.objective.label} (${maxHp} HP)`;
 }
@@ -213,9 +227,19 @@ function tryAttackAtPoint(
   scenario: BattleScenario,
   enemyPad: number,
 ): boolean {
-  const enemy = findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), enemyPad);
+  const enemy = findCompanyAtPoint(
+    state,
+    pt,
+    getEnemySide(state.playerSide),
+    enemyPad,
+  );
   if (enemy) return issueAttackOrder(state, enemy.id);
-  const struct = findStructureAtPoint(state, pt, getEnemySide(state.playerSide), enemyPad);
+  const struct = findStructureAtPoint(
+    state,
+    pt,
+    getEnemySide(state.playerSide),
+    enemyPad,
+  );
   if (struct) return issueAttackStructureOrder(state, struct.id);
   const hitObjective =
     canSideAttackObjective(scenario, state.playerSide) &&
@@ -241,19 +265,24 @@ export function BattleModal({
 }: BattleModalProps) {
   const defaultScenario = BATTLE_SCENARIOS[0]!;
   const scenario: BattleScenario =
-    (battleId ? BATTLE_SCENARIO_BY_ID.get(battleId) : undefined) ?? defaultScenario;
+    (battleId ? BATTLE_SCENARIO_BY_ID.get(battleId) : undefined) ??
+    defaultScenario;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [commandSide, setCommandSide] = useState<BattleSide>(defaultCommandSide);
+  const [commandSide, setCommandSide] =
+    useState<BattleSide>(defaultCommandSide);
   const commandSideRef = useRef<BattleSide>(defaultCommandSide);
   commandSideRef.current = commandSide;
   const simRef = useRef<BattleState | null>(null);
   const initialSim = (simRef.current ??= defaultAutoStart
     ? startBattle(createBattleState(scenario, defaultCommandSide))
     : createBattleState(scenario, defaultCommandSide));
-  const initializedRef = useRef<{ scenarioId: string; defaultCommandSide: BattleSide } | null>({
+  const initializedRef = useRef<{
+    scenarioId: string;
+    defaultCommandSide: BattleSide;
+  } | null>({
     scenarioId: scenario.id,
     defaultCommandSide,
   });
@@ -271,16 +300,19 @@ export function BattleModal({
   const dragRef = useRef<DragGesture | null>(null);
   const aimingPowerRef = useRef<BattlePowerId | null>(null);
 
-  const [hud, setHud] = useState<BattleHudSnapshot>(() => extractBattleHud(initialSim, scenario));
+  const [hud, setHud] = useState<BattleHudSnapshot>(() =>
+    extractBattleHud(initialSim, scenario),
+  );
   const [tapMoveMode, setTapMoveMode] = useState(false);
   const [aimingPower, setAimingPower] = useState<BattlePowerId | null>(null);
   const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(defaultMaximized);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
-    typeof window !== "undefined" &&
-    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
   );
 
   useEffect(() => {
@@ -303,7 +335,10 @@ export function BattleModal({
   const drawFrame = useCallback(() => {
     const state = simRef.current;
     if (!state) return;
-    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const dpr =
+      typeof window !== "undefined"
+        ? Math.min(window.devicePixelRatio || 1, 2)
+        : 1;
     interactionRef.current.ambientFx = effectiveAmbientFx;
     interactionRef.current.dpr = dpr;
     const ctx = prepareCanvasContext(
@@ -349,7 +384,10 @@ export function BattleModal({
 
   const reportIfComplete = useCallback(
     (state: BattleState) => {
-      if ((state.phase === "victory" || state.phase === "defeat") && !reportedResultRef.current) {
+      if (
+        (state.phase === "victory" || state.phase === "defeat") &&
+        !reportedResultRef.current
+      ) {
         reportedResultRef.current = true;
         onBattleCompleteRef.current?.({
           battleId: scenario.id,
@@ -412,7 +450,11 @@ export function BattleModal({
       return;
     }
     const prev = initializedRef.current;
-    if (prev && prev.scenarioId === scenario.id && prev.defaultCommandSide === defaultCommandSide) {
+    if (
+      prev &&
+      prev.scenarioId === scenario.id &&
+      prev.defaultCommandSide === defaultCommandSide
+    ) {
       drawFrame();
       return;
     }
@@ -422,7 +464,14 @@ export function BattleModal({
         : defaultCommandSide;
     initializedRef.current = { scenarioId: scenario.id, defaultCommandSide };
     resetBattle(false, nextSide);
-  }, [open, scenario.id, defaultCommandSide, resetBattle, drawFrame, defaultMaximized]);
+  }, [
+    open,
+    scenario.id,
+    defaultCommandSide,
+    resetBattle,
+    drawFrame,
+    defaultMaximized,
+  ]);
 
   useEffect(() => {
     if (open && !footerCollapsed) drawFrame();
@@ -439,18 +488,30 @@ export function BattleModal({
     if (!open || typeof document === "undefined") return;
     const onVisibilityChange = () => {
       const state = simRef.current;
-      if (document.hidden && state && state.phase === "playing" && !state.paused) {
+      if (
+        document.hidden &&
+        state &&
+        state.phase === "playing" &&
+        !state.paused
+      ) {
         togglePause(state);
         syncHudAndDraw();
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [open, syncHudAndDraw]);
 
   // Run 60 FPS loop only during active unpaused combat
   useEffect(() => {
-    if (!open || hud.phase !== "playing" || hud.paused || typeof window === "undefined") return;
+    if (
+      !open ||
+      hud.phase !== "playing" ||
+      hud.paused ||
+      typeof window === "undefined"
+    )
+      return;
     let lastTime = performance.now();
     let lastHudSync = lastTime;
     let frameId = 0;
@@ -490,7 +551,16 @@ export function BattleModal({
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [open, hud.phase, hud.paused, scenario, clearTransientUi, drawFrame, flushBattleSounds, reportIfComplete]);
+  }, [
+    open,
+    hud.phase,
+    hud.paused,
+    scenario,
+    clearTransientUi,
+    drawFrame,
+    flushBattleSounds,
+    reportIfComplete,
+  ]);
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
@@ -549,7 +619,14 @@ export function BattleModal({
       }
 
       const state = simRef.current;
-      if (!state || e.repeat || e.metaKey || e.ctrlKey || e.altKey || state.phase !== "playing") {
+      if (
+        !state ||
+        e.repeat ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        state.phase !== "playing"
+      ) {
         return;
       }
 
@@ -563,7 +640,8 @@ export function BattleModal({
           if (activateBattleAbility(state, "horn", scenario)) syncHudAndDraw();
           break;
         case "2":
-          if (activateBattleAbility(state, "shield-wall", scenario)) syncHudAndDraw();
+          if (activateBattleAbility(state, "shield-wall", scenario))
+            syncHudAndDraw();
           break;
         case "3":
           handleTriggerPower("heal-ring");
@@ -598,12 +676,21 @@ export function BattleModal({
 
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open, scenario, syncHudAndDraw, handleTriggerPower, handleSetStance, handleActivateHeroSkill]);
+  }, [
+    open,
+    scenario,
+    syncHudAndDraw,
+    handleTriggerPower,
+    handleSetStance,
+    handleActivateHeroSkill,
+  ]);
 
   const toWorldPoint = (clientX: number, clientY: number): Point | null =>
     clientToBattleWorldPoint(canvasRef.current, clientX, clientY);
 
-  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerDown = (
+    e: React.PointerEvent<HTMLCanvasElement>,
+  ) => {
     const state = simRef.current;
     if (!state || state.phase !== "playing") return;
     const pt = toWorldPoint(e.clientX, e.clientY);
@@ -650,7 +737,9 @@ export function BattleModal({
     }
   };
 
-  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerMove = (
+    e: React.PointerEvent<HTMLCanvasElement>,
+  ) => {
     const state = simRef.current;
     if (!state) return;
     const pt = toWorldPoint(e.clientX, e.clientY);
@@ -660,7 +749,10 @@ export function BattleModal({
 
     const drag = dragRef.current;
     if (drag && drag.pointerId === e.pointerId && state.phase === "playing") {
-      const distPx = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY);
+      const distPx = Math.hypot(
+        e.clientX - drag.startClientX,
+        e.clientY - drag.startClientY,
+      );
       if (distPx > 7) {
         drag.isMarquee = true;
         const rect: BattleRect = {
@@ -677,25 +769,36 @@ export function BattleModal({
       findCompanyAtPoint(state, pt, state.playerSide, 10) ??
       findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), 10);
     const nextHoverId = hovered?.id ?? null;
-    const hoveredChanged = nextHoverId !== interactionRef.current.hoveredCompanyId;
+    const hoveredChanged =
+      nextHoverId !== interactionRef.current.hoveredCompanyId;
     if (hoveredChanged) {
       interactionRef.current.hoveredCompanyId = nextHoverId;
       setHoveredCompanyId(nextHoverId);
     }
-    if (state.phase === "playing" && state.paused && (aimingPowerRef.current || drag?.isMarquee || hoveredChanged)) {
+    if (
+      state.phase === "playing" &&
+      state.paused &&
+      (aimingPowerRef.current || drag?.isMarquee || hoveredChanged)
+    ) {
       drawFrame();
     }
   };
 
   const handleCanvasPointerLeave = () => {
-    const hadAim = Boolean(aimingPowerRef.current && interactionRef.current.hoverWorldPoint);
+    const hadAim = Boolean(
+      aimingPowerRef.current && interactionRef.current.hoverWorldPoint,
+    );
     interactionRef.current.hoverWorldPoint = null;
     const hadHover = interactionRef.current.hoveredCompanyId !== null;
     if (hadHover) {
       interactionRef.current.hoveredCompanyId = null;
       setHoveredCompanyId(null);
     }
-    if (simRef.current?.phase === "playing" && simRef.current.paused && (hadAim || hadHover)) {
+    if (
+      simRef.current?.phase === "playing" &&
+      simRef.current.paused &&
+      (hadAim || hadHover)
+    ) {
       drawFrame();
     }
   };
@@ -746,7 +849,9 @@ export function BattleModal({
     }
   };
 
-  const handleCanvasPointerCancel = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerCancel = (
+    e: React.PointerEvent<HTMLCanvasElement>,
+  ) => {
     if (dragRef.current?.pointerId === e.pointerId) {
       dragRef.current = null;
     }
@@ -822,7 +927,9 @@ export function BattleModal({
   if (!open) return null;
 
   const briefingHeadline =
-    commandSide === "shadow" ? (scenario.shadowBriefing ?? scenario.briefing) : scenario.briefing;
+    commandSide === "shadow"
+      ? (scenario.shadowBriefing ?? scenario.briefing)
+      : scenario.briefing;
   const briefingObjective = formatBriefingObjective(scenario, commandSide);
 
   const isShadowPlayer = hud.playerSide === "shadow";
@@ -851,7 +958,9 @@ export function BattleModal({
           prose: scenario.defeatEpilogue,
         };
 
-  const aimingPowerSpec = aimingPower ? hud.powers.find((p) => p.id === aimingPower) ?? null : null;
+  const aimingPowerSpec = aimingPower
+    ? (hud.powers.find((p) => p.id === aimingPower) ?? null)
+    : null;
 
   const hoveredCompany =
     hud.phase === "playing" && !aimingPower && simRef.current
@@ -870,519 +979,605 @@ export function BattleModal({
       dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""} ${commandSide === "shadow" ? "is-shadow-command" : ""}`}
       onClose={onClose}
     >
-        <header className={`battle-header ${hud.phase === "briefing" ? "is-briefing" : ""}`}>
-          <div className="battle-header-group battle-header-battle">
-            <span className="battle-crest" aria-hidden="true">
-              <BattleSwordsIcon size={16} />
-            </span>
-            <div className="battle-identity-stack">
-              <span
-                className="battle-header-label"
-                title={
-                  hud.phase === "briefing"
-                    ? `War Council Briefing · ${scenario.dateLabel}`
-                    : `War Table · ${scenario.dateLabel}`
-                }
-              >
-                {hud.phase === "briefing"
+      <header
+        className={`battle-header ${hud.phase === "briefing" ? "is-briefing" : ""}`}
+      >
+        <div className="battle-header-group battle-header-battle">
+          <span className="battle-crest" aria-hidden="true">
+            <BattleSwordsIcon size={16} />
+          </span>
+          <div className="battle-identity-stack">
+            <span
+              className="battle-header-label"
+              title={
+                hud.phase === "briefing"
                   ? `War Council Briefing · ${scenario.dateLabel}`
-                  : scenario.dateLabel}
-              </span>
-              <h2 className="sr-only">
-                {hud.phase === "briefing"
-                  ? `War Council Briefing — ${scenario.title}`
-                  : scenario.title}
-              </h2>
-              <select
-                className="battle-switcher"
-                aria-label="Choose Second or Third Age battle"
-                value={scenario.id}
-                onChange={(e) => {
-                  onSelectBattle(e.target.value);
-                  e.currentTarget.blur();
-                }}
+                  : `War Table · ${scenario.dateLabel}`
+              }
+            >
+              {hud.phase === "briefing"
+                ? `War Council Briefing · ${scenario.dateLabel}`
+                : scenario.dateLabel}
+            </span>
+            <h2 className="sr-only">
+              {hud.phase === "briefing"
+                ? `War Council Briefing — ${scenario.title}`
+                : scenario.title}
+            </h2>
+            <select
+              className="battle-switcher"
+              aria-label="Choose Second or Third Age battle"
+              value={scenario.id}
+              onChange={(e) => {
+                onSelectBattle(e.target.value);
+                e.currentTarget.blur();
+              }}
+            >
+              {BATTLE_SCENARIOS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {hud.phase === "briefing" ? (
+          <div className="battle-header-command">
+            <div
+              className="battle-command-toggle"
+              role="group"
+              aria-label="Choose commanding side"
+            >
+              <span className="battle-command-label">Command:</span>
+              <button
+                type="button"
+                aria-pressed={commandSide === "free"}
+                className={`battle-briefing-tab ${commandSide === "free" ? "is-active" : ""}`}
+                onClick={() => handleSwitchCommandSide("free")}
               >
-                {BATTLE_SCENARIOS.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
+                Free Peoples
+              </button>
+              <button
+                type="button"
+                aria-pressed={commandSide === "shadow"}
+                className={`battle-briefing-tab is-shadow ${commandSide === "shadow" ? "is-active" : ""}`}
+                onClick={() => handleSwitchCommandSide("shadow")}
+              >
+                The Shadow
+              </button>
             </div>
           </div>
-
-          {hud.phase === "briefing" ? (
-            <div className="battle-header-command">
+        ) : (
+          <div
+            className="battle-header-group battle-header-status"
+            aria-label="Battlefield status"
+          >
+            <span className="sr-only">Status</span>
+            <div className="battle-metrics">
               <div
-                className="battle-command-toggle"
-                role="group"
-                aria-label="Choose commanding side"
+                className="battle-gate-meter"
+                title={`${hud.objectiveLabel}: ${objectiveText}`}
               >
-                <span className="battle-command-label">Command:</span>
-                <button
-                  type="button"
-                  aria-pressed={commandSide === "free"}
-                  className={`battle-briefing-tab ${commandSide === "free" ? "is-active" : ""}`}
-                  onClick={() => handleSwitchCommandSide("free")}
-                >
-                  Free Peoples
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={commandSide === "shadow"}
-                  className={`battle-briefing-tab is-shadow ${commandSide === "shadow" ? "is-active" : ""}`}
-                  onClick={() => handleSwitchCommandSide("shadow")}
-                >
-                  The Shadow
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="battle-header-group battle-header-status" aria-label="Battlefield status">
-              <span className="sr-only">Status</span>
-              <div className="battle-metrics">
-                <div className="battle-gate-meter" title={`${hud.objectiveLabel}: ${objectiveText}`}>
-                  <div className="battle-gate-labels">
-                    <span className="battle-gate-name">{hud.objectiveLabel}</span>
-                    <span className="battle-gate-value">{objectiveText}</span>
-                  </div>
-                  <progress
-                    className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
-                    value={
-                      hud.objectiveMode === "survive"
-                        ? hud.objectiveMaxHp - hud.objectiveHp
-                        : hud.objectiveHp
-                    }
-                    max={hud.objectiveMaxHp}
-                    aria-label={`${hud.objectiveLabel} status`}
-                  />
+                <div className="battle-gate-labels">
+                  <span className="battle-gate-name">{hud.objectiveLabel}</span>
+                  <span className="battle-gate-value">{objectiveText}</span>
                 </div>
-
-                <span className="battle-clock" aria-label="Battle elapsed time">
-                  {formatClock(hud.elapsedSec)}
-                </span>
-                {hud.twistStatus && (
-                  <span className="battle-twist-pill" title="Active battlefield mechanic">
-                    {hud.twistStatus}
-                  </span>
-                )}
+                <progress
+                  className={`battle-gate-progress ${hud.objectiveMode === "assault" ? "is-assault" : ""}`}
+                  value={
+                    hud.objectiveMode === "survive"
+                      ? hud.objectiveMaxHp - hud.objectiveHp
+                      : hud.objectiveHp
+                  }
+                  max={hud.objectiveMaxHp}
+                  aria-label={`${hud.objectiveLabel} status`}
+                />
               </div>
-            </div>
-          )}
 
-          <div className="battle-header-group battle-header-controls">
-            <span className="sr-only">Controls</span>
-            <div className="battle-header-actions">
-              {hud.phase === "briefing" && (
-                <button
-                  type="button"
-                  className="btn-primary battle-begin-btn"
-                  onClick={handleBeginBattle}
+              <span className="battle-clock" aria-label="Battle elapsed time">
+                {formatClock(hud.elapsedSec)}
+              </span>
+              {hud.twistStatus && (
+                <span
+                  className="battle-twist-pill"
+                  title="Active battlefield mechanic"
                 >
-                  Begin Battle
-                </button>
+                  {hud.twistStatus}
+                </span>
               )}
-
-              {hud.phase === "playing" && (
-                <>
-                  <button
-                    type="button"
-                    className={`battle-ctrl-btn ${hud.paused ? "is-paused" : ""}`}
-                    onClick={handleTogglePause}
-                    aria-pressed={hud.paused}
-                    title="Tactical Pause (Space) — issue orders while paused"
-                  >
-                    {hud.paused ? "Resume" : "Pause"}
-                  </button>
-                  <select
-                    className="battle-speed-select"
-                    aria-label="Battle playback speed"
-                    title="Battle playback speed"
-                    value={String(hud.speed)}
-                    onChange={(e) => {
-                      const nextSpeed = Number(e.target.value);
-                      if (isBattleSpeed(nextSpeed)) {
-                        handleSetBattleSpeed(nextSpeed);
-                      }
-                      e.currentTarget.blur();
-                    }}
-                  >
-                    {BATTLE_SPEEDS.map((s) => (
-                      <option key={s} value={String(s)}>
-                        {s}×
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-
-              {hud.phase !== "briefing" && (
-                <>
-                  {onToggleSound && (
-                    <button
-                      type="button"
-                      className={`battle-ctrl-btn battle-icon-btn ${soundEnabled ? "is-active" : ""}`}
-                      onClick={onToggleSound}
-                      aria-pressed={soundEnabled}
-                      title={
-                        soundEnabled ? "Mute battle sound effects" : "Enable battle sound effects"
-                      }
-                      aria-label={
-                        soundEnabled ? "Mute battle sound effects" : "Enable battle sound effects"
-                      }
-                    >
-                      <SoundIcon size={14} enabled={soundEnabled} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="battle-ctrl-btn battle-icon-btn"
-                    onClick={() => resetBattle(true)}
-                    title="Restart the battle"
-                    aria-label="Restart battle"
-                  >
-                    <RestartIcon size={14} />
-                  </button>
-                </>
-              )}
-
-              <button
-                type="button"
-                className={`battle-ctrl-btn battle-icon-btn battle-maximize-btn ${maximized ? "is-active" : ""}`}
-                onClick={() => setMaximized((prev) => !prev)}
-                aria-pressed={maximized}
-                title={maximized ? "Restore battle window size" : "Maximize battle modal"}
-                aria-label={maximized ? "Restore battle window size" : "Maximize battle modal"}
-              >
-                <MaximizeIcon size={14} maximized={maximized} />
-              </button>
-
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="close-btn"
-                onClick={onClose}
-                title="Close battle modal (Esc)"
-                aria-label="Close battle modal"
-              >
-                <CloseIcon size={12} />
-              </button>
             </div>
           </div>
-        </header>
+        )}
 
-        <div className="battle-stage">
-          <canvas
-            ref={canvasRef}
-            width={BATTLE_WORLD_WIDTH}
-            height={BATTLE_WORLD_HEIGHT}
-            className={`battle-canvas ${tapMoveMode ? "is-tap-move" : ""} ${aimingPower ? "is-aiming" : ""}`}
-            aria-label={`Tactical battlefield map of ${scenario.title}`}
-            onContextMenu={(e) => e.preventDefault()}
-            onPointerDown={handleCanvasPointerDown}
-            onPointerMove={handleCanvasPointerMove}
-            onPointerLeave={handleCanvasPointerLeave}
-            onPointerUp={handleCanvasPointerUp}
-            onPointerCancel={handleCanvasPointerCancel}
-          />
+        <div className="battle-header-group battle-header-controls">
+          <span className="sr-only">Controls</span>
+          <div className="battle-header-actions">
+            {hud.phase === "briefing" && (
+              <button
+                type="button"
+                className="btn-primary battle-begin-btn"
+                onClick={handleBeginBattle}
+              >
+                Begin Battle
+              </button>
+            )}
 
-          {hud.phase === "playing" && (aimingPower || hud.paused || hud.bannerText) && (
+            {hud.phase === "playing" && (
+              <>
+                <button
+                  type="button"
+                  className={`battle-ctrl-btn ${hud.paused ? "is-paused" : ""}`}
+                  onClick={handleTogglePause}
+                  aria-pressed={hud.paused}
+                  title="Tactical Pause (Space) — issue orders while paused"
+                >
+                  {hud.paused ? "Resume" : "Pause"}
+                </button>
+                <select
+                  className="battle-speed-select"
+                  aria-label="Battle playback speed"
+                  title="Battle playback speed"
+                  value={String(hud.speed)}
+                  onChange={(e) => {
+                    const nextSpeed = Number(e.target.value);
+                    if (isBattleSpeed(nextSpeed)) {
+                      handleSetBattleSpeed(nextSpeed);
+                    }
+                    e.currentTarget.blur();
+                  }}
+                >
+                  {BATTLE_SPEEDS.map((s) => (
+                    <option key={s} value={String(s)}>
+                      {s}×
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            {hud.phase !== "briefing" && (
+              <>
+                {onToggleSound && (
+                  <button
+                    type="button"
+                    className={`battle-ctrl-btn battle-icon-btn ${soundEnabled ? "is-active" : ""}`}
+                    onClick={onToggleSound}
+                    aria-pressed={soundEnabled}
+                    title={
+                      soundEnabled
+                        ? "Mute battle sound effects"
+                        : "Enable battle sound effects"
+                    }
+                    aria-label={
+                      soundEnabled
+                        ? "Mute battle sound effects"
+                        : "Enable battle sound effects"
+                    }
+                  >
+                    <SoundIcon size={14} enabled={soundEnabled} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="battle-ctrl-btn battle-icon-btn"
+                  onClick={() => resetBattle(true)}
+                  title="Restart the battle"
+                  aria-label="Restart battle"
+                >
+                  <RestartIcon size={14} />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              className={`battle-ctrl-btn battle-icon-btn battle-maximize-btn ${maximized ? "is-active" : ""}`}
+              onClick={() => setMaximized((prev) => !prev)}
+              aria-pressed={maximized}
+              title={
+                maximized
+                  ? "Restore battle window size"
+                  : "Maximize battle modal"
+              }
+              aria-label={
+                maximized
+                  ? "Restore battle window size"
+                  : "Maximize battle modal"
+              }
+            >
+              <MaximizeIcon size={14} maximized={maximized} />
+            </button>
+
+            <button
+              ref={closeBtnRef}
+              type="button"
+              className="close-btn"
+              onClick={onClose}
+              title="Close battle modal (Esc)"
+              aria-label="Close battle modal"
+            >
+              <CloseIcon size={12} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="battle-stage">
+        <canvas
+          ref={canvasRef}
+          width={BATTLE_WORLD_WIDTH}
+          height={BATTLE_WORLD_HEIGHT}
+          className={`battle-canvas ${tapMoveMode ? "is-tap-move" : ""} ${aimingPower ? "is-aiming" : ""}`}
+          aria-label={`Tactical battlefield map of ${scenario.title}`}
+          onContextMenu={(e) => e.preventDefault()}
+          onPointerDown={handleCanvasPointerDown}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerLeave={handleCanvasPointerLeave}
+          onPointerUp={handleCanvasPointerUp}
+          onPointerCancel={handleCanvasPointerCancel}
+        />
+
+        {hud.phase === "playing" &&
+          (aimingPower || hud.paused || hud.bannerText) && (
             <div className="battle-stage-top-stack">
               {aimingPowerSpec && (
                 <div className="battle-aim-pill" role="status">
-                  Aiming [{aimingPowerSpec.hotkey}] {aimingPowerSpec.label} — Left-click map to cast · Press
-                  again to auto-target · Right-click or Esc cancels
+                  Aiming [{aimingPowerSpec.hotkey}] {aimingPowerSpec.label} —
+                  Left-click map to cast · Press again to auto-target ·
+                  Right-click or Esc cancels
                 </div>
               )}
 
               {hud.paused && !aimingPower && (
                 <div className="battle-pause-pill" role="status">
-                  Tactical Pause — Click squads, change stances &amp; issue orders, then press Space to resume
+                  Tactical Pause — Click squads, change stances &amp; issue
+                  orders, then press Space to resume
                 </div>
               )}
 
               {hud.bannerText && (
-                <div className="battle-phase-banner" role="status" aria-live="polite">
+                <div
+                  className="battle-phase-banner"
+                  role="status"
+                  aria-live="polite"
+                >
                   {hud.bannerText}
                 </div>
               )}
             </div>
           )}
 
-          {hoveredCompany && !inspectedOpen && (
-            <BattleUnitCard
-              data={buildUnitCardDataFromHud(hoveredCompany, hud.playerSide)}
-              variant="tooltip"
-            />
-          )}
+        {hoveredCompany && !inspectedOpen && (
+          <BattleUnitCard
+            data={buildUnitCardDataFromHud(hoveredCompany, hud.playerSide)}
+            variant="tooltip"
+          />
+        )}
 
-          {hud.phase === "playing" && inspectedOpen && hud.primarySelectedCompany && (
+        {hud.phase === "playing" &&
+          inspectedOpen &&
+          hud.primarySelectedCompany && (
             <div className="battle-inspector-dock">
               <BattleUnitCard
-                data={buildUnitCardDataFromHud(hud.primarySelectedCompany, hud.playerSide)}
+                data={buildUnitCardDataFromHud(
+                  hud.primarySelectedCompany,
+                  hud.playerSide,
+                )}
                 onClose={() => setInspectedOpen(false)}
               />
             </div>
           )}
 
-          {hud.phase === "briefing" && (
-            <div className="battle-overlay-scrim is-briefing">
-              <section
-                className="battle-overlay-card is-briefing parchment-panel"
-                aria-label="War Council Briefing"
-              >
-                <div className="battle-briefing-body">
-                  <p className="battle-overlay-prose">{briefingHeadline}</p>
+        {hud.phase === "briefing" && (
+          <div className="battle-overlay-scrim is-briefing">
+            <section
+              className="battle-overlay-card is-briefing parchment-panel"
+              aria-label="War Council Briefing"
+            >
+              <div className="battle-briefing-body">
+                <p className="battle-overlay-prose">{briefingHeadline}</p>
 
-                  <div
-                    className={`battle-briefing-intel ${commandSide === "shadow" ? "is-shadow" : ""}`}
-                    aria-label="Battlefield deployment and objective"
-                  >
+                <div
+                  className={`battle-briefing-intel ${commandSide === "shadow" ? "is-shadow" : ""}`}
+                  aria-label="Battlefield deployment and objective"
+                >
+                  <span>
+                    <strong>Theater:</strong> {scenario.theater}
+                  </span>
+                  <span>
+                    <strong>Objective:</strong> {briefingObjective}
+                  </span>
+                  <span>
+                    <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
+                    {activeBriefing.startingComposition}
+                  </span>
+                  {activeBriefing.phase2Summary && (
                     <span>
-                      <strong>Theater:</strong> {scenario.theater}
+                      <strong>Phase II (~{scenario.phase2TriggerSec}s):</strong>{" "}
+                      {activeBriefing.phase2Summary}
                     </span>
-                    <span>
-                      <strong>Objective:</strong> {briefingObjective}
-                    </span>
-                    <span>
-                      <strong>Starting ({activeBriefing.startingCount}):</strong>{" "}
-                      {activeBriefing.startingComposition}
-                    </span>
-                    {activeBriefing.phase2Summary && (
+                  )}
+                  {activeBriefing.phase3Summary &&
+                    scenario.phase3TriggerSec !== undefined && (
                       <span>
-                        <strong>Phase II (~{scenario.phase2TriggerSec}s):</strong>{" "}
-                        {activeBriefing.phase2Summary}
-                      </span>
-                    )}
-                    {activeBriefing.phase3Summary && scenario.phase3TriggerSec !== undefined && (
-                      <span>
-                        <strong>Phase III (~{scenario.phase3TriggerSec}s):</strong>{" "}
+                        <strong>
+                          Phase III (~{scenario.phase3TriggerSec}s):
+                        </strong>{" "}
                         {activeBriefing.phase3Summary}
                       </span>
                     )}
-                  </div>
-
-                  <div
-                    className={`battle-briefing-twist ${commandSide === "shadow" ? "is-shadow" : ""}`}
-                    aria-label="Battlefield signature mechanic"
-                  >
-                    <span className="battle-twist-tag">Battle Twist</span>
-                    {scenario.battleStyleTag && (
-                      <span className="battle-style-tag">{scenario.battleStyleTag}</span>
-                    )}
-                    <span>
-                      {commandSide === "shadow" ? scenario.shadowTwistSummary : scenario.twistSummary}
-                    </span>
-                  </div>
-
-                  <div
-                    className="battle-briefing-units"
-                    aria-label={commandSide === "shadow" ? "Shadow forces" : "Free Peoples forces"}
-                  >
-                    {activeBriefing.cards.map((card) => (
-                      <BattleUnitCard key={`${commandSide}:${card.name}`} data={card} compact />
-                    ))}
-                  </div>
-
-                  <div className="battle-counter-strip" aria-label="Unit archetype matchups">
-                    <span className="battle-counter-label">Counters</span>
-                    <span>
-                      <strong>Cavalry</strong> ▸ Archers
-                    </span>
-                    <span>
-                      <strong>Archers</strong> ▸ Heavy Shock
-                    </span>
-                    <span>
-                      <strong>Heavy Shock</strong> ▸ Infantry
-                    </span>
-                    <span>
-                      <strong>Infantry</strong> ▸ Cavalry
-                    </span>
-                  </div>
-
-                  <div className="battle-briefing-tactics">
-                    <section
-                      className="battle-briefing-section"
-                      aria-labelledby="briefing-abilities-heading"
-                    >
-                      <div className="battle-briefing-section-head">
-                        <h4 id="briefing-abilities-heading" className="battle-briefing-section-title">
-                          Abilities
-                        </h4>
-                        <span className="battle-briefing-section-hint">
-                          Q Hero · 1–2 Global · 3–4 Aimed
-                        </span>
-                      </div>
-
-                      <div className="battle-ability-briefing" aria-label="Battlefield abilities">
-                        {hud.activeHeroSkill && (
-                          <div className="battle-ability-briefing-item is-hero">
-                            <div className="battle-ability-briefing-head">
-                              <strong>
-                                [Q] {hud.activeHeroSkill.heroName}: {hud.activeHeroSkill.label}
-                              </strong>
-                              <span className="battle-ability-kind-tag is-hero">
-                                Hero · {hud.activeHeroSkill.cooldownSec}s
-                              </span>
-                            </div>
-                            <span>{hud.activeHeroSkill.effectSummary}</span>
-                          </div>
-                        )}
-                        {[
-                          ...hud.abilities.map((a) => ({ ...a, isPower: false })),
-                          ...hud.powers.map((p) => ({ ...p, isPower: true })),
-                        ].map((item) => (
-                          <div
-                            key={item.id}
-                            className={`battle-ability-briefing-item ${item.isPower ? "is-power" : ""}`}
-                          >
-                            <div className="battle-ability-briefing-head">
-                              <strong>
-                                [{item.hotkey}] {item.label}
-                              </strong>
-                              <span
-                                className={`battle-ability-kind-tag ${item.isPower ? "is-targeted" : ""}`}
-                              >
-                                {item.isPower ? "Aimed" : "Global"} · {item.cooldownSec}s
-                              </span>
-                            </div>
-                            <span>{item.effectSummary.replace(/^Target Area:\s*/i, "")}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-
-                    <section
-                      className="battle-briefing-section"
-                      aria-labelledby="briefing-stances-heading"
-                    >
-                      <div className="battle-briefing-section-head">
-                        <h4 id="briefing-stances-heading" className="battle-briefing-section-title">
-                          Stances
-                        </h4>
-                        <span className="battle-briefing-section-hint">Z · X · C</span>
-                      </div>
-
-                      <div className="battle-stance-briefing" aria-label="Tactical stances">
-                        {STANCE_ORDER.map((stance) => {
-                          const spec = STANCE_MODIFIERS[stance];
-                          return (
-                            <div key={stance} className={`battle-stance-briefing-item is-${stance}`}>
-                              <strong>
-                                [{spec.hotkey}] {spec.label}
-                              </strong>
-                              <span>{spec.effectSummary}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  </div>
                 </div>
-              </section>
-            </div>
-          )}
 
-          {(hud.phase === "victory" || hud.phase === "defeat") && (
-            <div className="battle-overlay-scrim">
-              <section
-                className={`battle-overlay-card parchment-panel is-${hud.phase}`}
-                aria-label="Battle outcome chronicle"
-              >
-                <p className="drawer-eyebrow">{outcome.eyebrow}</p>
-                <div className="battle-outcome-head">
-                  <h3 className="battle-overlay-title">{outcome.title}</h3>
-                  {hud.commendation && (
-                    <span className="battle-commendation-badge">{hud.commendation}</span>
+                <div
+                  className={`battle-briefing-twist ${commandSide === "shadow" ? "is-shadow" : ""}`}
+                  aria-label="Battlefield signature mechanic"
+                >
+                  <span className="battle-twist-tag">Battle Twist</span>
+                  {scenario.battleStyleTag && (
+                    <span className="battle-style-tag">
+                      {scenario.battleStyleTag}
+                    </span>
                   )}
+                  <span>
+                    {commandSide === "shadow"
+                      ? scenario.shadowTwistSummary
+                      : scenario.twistSummary}
+                  </span>
                 </div>
-                <p className="battle-overlay-prose">{outcome.prose}</p>
 
-                <dl className="battle-summary-grid">
-                  <div>
-                    <dt>Time Elapsed</dt>
-                    <dd>{formatClock(hud.elapsedSec)}</dd>
-                  </div>
-                  <div>
-                    <dt>{hud.objectiveLabel}</dt>
-                    <dd>
-                      {hud.objectiveMode === "survive"
-                        ? `${formatClock(hud.objectiveHp)} remaining`
-                        : `${hud.objectiveHp} / ${hud.objectiveMaxHp} HP`}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{isShadowPlayer ? "Free Peoples Routed" : "Shadow Routed"}</dt>
-                    <dd>
-                      {isShadowPlayer
-                        ? `${hud.stats.freeCompaniesLost} companies (${hud.stats.freeKilledSoldiers} slain)`
-                        : `${hud.stats.shadowCompaniesRouted} companies (${hud.stats.shadowKilledSoldiers} slain)`}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Tactical Execution</dt>
-                    <dd>
-                      {hud.stats.flankHits} flanks · {hud.stats.chargeHits} charges ·{" "}
-                      {isShadowPlayer ? hud.stats.shadowKilledSoldiers : hud.stats.freeKilledSoldiers} fallen
-                    </dd>
-                  </div>
-                </dl>
+                <div
+                  className="battle-briefing-units"
+                  aria-label={
+                    commandSide === "shadow"
+                      ? "Shadow forces"
+                      : "Free Peoples forces"
+                  }
+                >
+                  {activeBriefing.cards.map((card) => (
+                    <BattleUnitCard
+                      key={`${commandSide}:${card.name}`}
+                      data={card}
+                      compact
+                    />
+                  ))}
+                </div>
 
-                <div className="battle-overlay-actions">
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => resetBattle(true)}
+                <div
+                  className="battle-counter-strip"
+                  aria-label="Unit archetype matchups"
+                >
+                  <span className="battle-counter-label">Counters</span>
+                  <span>
+                    <strong>Cavalry</strong> ▸ Archers
+                  </span>
+                  <span>
+                    <strong>Archers</strong> ▸ Heavy Shock
+                  </span>
+                  <span>
+                    <strong>Heavy Shock</strong> ▸ Infantry
+                  </span>
+                  <span>
+                    <strong>Infantry</strong> ▸ Cavalry
+                  </span>
+                </div>
+
+                <div className="battle-briefing-tactics">
+                  <section
+                    className="battle-briefing-section"
+                    aria-labelledby="briefing-abilities-heading"
                   >
-                    Fight Again
-                  </button>
+                    <div className="battle-briefing-section-head">
+                      <h4
+                        id="briefing-abilities-heading"
+                        className="battle-briefing-section-title"
+                      >
+                        Abilities
+                      </h4>
+                      <span className="battle-briefing-section-hint">
+                        Q Hero · 1–2 Global · 3–4 Aimed
+                      </span>
+                    </div>
+
+                    <div
+                      className="battle-ability-briefing"
+                      aria-label="Battlefield abilities"
+                    >
+                      {hud.activeHeroSkill && (
+                        <div className="battle-ability-briefing-item is-hero">
+                          <div className="battle-ability-briefing-head">
+                            <strong>
+                              [Q] {hud.activeHeroSkill.heroName}:{" "}
+                              {hud.activeHeroSkill.label}
+                            </strong>
+                            <span className="battle-ability-kind-tag is-hero">
+                              Hero · {hud.activeHeroSkill.cooldownSec}s
+                            </span>
+                          </div>
+                          <span>{hud.activeHeroSkill.effectSummary}</span>
+                        </div>
+                      )}
+                      {[
+                        ...hud.abilities.map((a) => ({ ...a, isPower: false })),
+                        ...hud.powers.map((p) => ({ ...p, isPower: true })),
+                      ].map((item) => (
+                        <div
+                          key={item.id}
+                          className={`battle-ability-briefing-item ${item.isPower ? "is-power" : ""}`}
+                        >
+                          <div className="battle-ability-briefing-head">
+                            <strong>
+                              [{item.hotkey}] {item.label}
+                            </strong>
+                            <span
+                              className={`battle-ability-kind-tag ${item.isPower ? "is-targeted" : ""}`}
+                            >
+                              {item.isPower ? "Aimed" : "Global"} ·{" "}
+                              {item.cooldownSec}s
+                            </span>
+                          </div>
+                          <span>
+                            {item.effectSummary.replace(
+                              /^Target Area:\s*/i,
+                              "",
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section
+                    className="battle-briefing-section"
+                    aria-labelledby="briefing-stances-heading"
+                  >
+                    <div className="battle-briefing-section-head">
+                      <h4
+                        id="briefing-stances-heading"
+                        className="battle-briefing-section-title"
+                      >
+                        Stances
+                      </h4>
+                      <span className="battle-briefing-section-hint">
+                        Z · X · C
+                      </span>
+                    </div>
+
+                    <div
+                      className="battle-stance-briefing"
+                      aria-label="Tactical stances"
+                    >
+                      {STANCE_ORDER.map((stance) => {
+                        const spec = STANCE_MODIFIERS[stance];
+                        return (
+                          <div
+                            key={stance}
+                            className={`battle-stance-briefing-item is-${stance}`}
+                          >
+                            <strong>
+                              [{spec.hotkey}] {spec.label}
+                            </strong>
+                            <span>{spec.effectSummary}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {(hud.phase === "victory" || hud.phase === "defeat") && (
+          <div className="battle-overlay-scrim">
+            <section
+              className={`battle-overlay-card parchment-panel is-${hud.phase}`}
+              aria-label="Battle outcome chronicle"
+            >
+              <p className="drawer-eyebrow">{outcome.eyebrow}</p>
+              <div className="battle-outcome-head">
+                <h3 className="battle-overlay-title">{outcome.title}</h3>
+                {hud.commendation && (
+                  <span className="battle-commendation-badge">
+                    {hud.commendation}
+                  </span>
+                )}
+              </div>
+              <p className="battle-overlay-prose">{outcome.prose}</p>
+
+              <dl className="battle-summary-grid">
+                <div>
+                  <dt>Time Elapsed</dt>
+                  <dd>{formatClock(hud.elapsedSec)}</dd>
+                </div>
+                <div>
+                  <dt>{hud.objectiveLabel}</dt>
+                  <dd>
+                    {hud.objectiveMode === "survive"
+                      ? `${formatClock(hud.objectiveHp)} remaining`
+                      : `${hud.objectiveHp} / ${hud.objectiveMaxHp} HP`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    {isShadowPlayer ? "Free Peoples Routed" : "Shadow Routed"}
+                  </dt>
+                  <dd>
+                    {isShadowPlayer
+                      ? `${hud.stats.freeCompaniesLost} companies (${hud.stats.freeKilledSoldiers} slain)`
+                      : `${hud.stats.shadowCompaniesRouted} companies (${hud.stats.shadowKilledSoldiers} slain)`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Tactical Execution</dt>
+                  <dd>
+                    {hud.stats.flankHits} flanks · {hud.stats.chargeHits}{" "}
+                    charges ·{" "}
+                    {isShadowPlayer
+                      ? hud.stats.shadowKilledSoldiers
+                      : hud.stats.freeKilledSoldiers}{" "}
+                    fallen
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="battle-overlay-actions">
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => resetBattle(true)}
+                >
+                  Fight Again
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    const flipped = getEnemySide(commandSide);
+                    resetBattle(false, flipped);
+                  }}
+                >
+                  Command{" "}
+                  {commandSide === "free" ? "The Shadow" : "Free Peoples"}
+                </button>
+                {onOpenJournal && (
                   <button
                     type="button"
                     className="btn-secondary"
                     onClick={() => {
-                      const flipped = getEnemySide(commandSide);
-                      resetBattle(false, flipped);
+                      onClose();
+                      onOpenJournal();
                     }}
                   >
-                    Command {commandSide === "free" ? "The Shadow" : "Free Peoples"}
+                    Red Book
                   </button>
-                  {onOpenJournal && (
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => {
-                        onClose();
-                        onOpenJournal();
-                      }}
-                    >
-                      Red Book
-                    </button>
-                  )}
-                </div>
-              </section>
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
 
-        <BattlePalantirHud
-          hud={hud}
-          minimapCanvasRef={minimapCanvasRef}
-          aimingPower={aimingPower}
-          tapMoveMode={tapMoveMode}
-          inspectedOpen={inspectedOpen}
-          collapsed={footerCollapsed}
-          maximized={maximized}
-          onToggleCollapse={() => setFooterCollapsed((v) => !v)}
-          onMinimapOrder={handleMinimapOrder}
-          onSelectCompany={handleSelectSquadPill}
-          onSelectAll={handleSelectAll}
-          onSetStance={handleSetStance}
-          onActivateAbility={handleAbility}
-          onTriggerPower={handleTriggerPower}
-          onActivateHeroSkill={handleActivateHeroSkill}
-          onToggleInspect={() => setInspectedOpen((v) => !v)}
-          onToggleTapMove={() => setTapMoveMode((v) => !v)}
-        />
+      <BattlePalantirHud
+        hud={hud}
+        minimapCanvasRef={minimapCanvasRef}
+        aimingPower={aimingPower}
+        tapMoveMode={tapMoveMode}
+        inspectedOpen={inspectedOpen}
+        collapsed={footerCollapsed}
+        maximized={maximized}
+        onToggleCollapse={() => setFooterCollapsed((v) => !v)}
+        onMinimapOrder={handleMinimapOrder}
+        onSelectCompany={handleSelectSquadPill}
+        onSelectAll={handleSelectAll}
+        onSetStance={handleSetStance}
+        onActivateAbility={handleAbility}
+        onTriggerPower={handleTriggerPower}
+        onActivateHeroSkill={handleActivateHeroSkill}
+        onToggleInspect={() => setInspectedOpen((v) => !v)}
+        onToggleTapMove={() => setTapMoveMode((v) => !v)}
+      />
     </ModalDialog>
   );
 }

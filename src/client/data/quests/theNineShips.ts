@@ -11,7 +11,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "andunie-haven",
     prose:
       "Black smoke stains the eastern horizon from Armenelos as Ar-Pharazôn gathers the Great Armament to assail Valinor. In the quiet sea-halls of Andúnië, your father Amandil resolves to sail west in one last desperate plea to the Valar—leaving you, Elendil, master of the Faithful.",
-    quote: "Go not westward with the King, my son; keep ships in Rómenna and watch the sky above Meneltarma.",
+    quote:
+      "Go not westward with the King, my son; keep ships in Rómenna and watch the sky above Meneltarma.",
     choices: [
       {
         id: "ships-seek-amandil",
@@ -53,7 +54,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "meneltarma-hallow",
     prose:
       "Three Great Eagles wheel high above the silent green summit while storm-clouds bank westward like dark banners. Beneath the Hallow wait trusted messengers from Eldalondë and the guarded chest holding the seven Palantíri gifted long ago by the Eldar.",
-    quote: "No temple stood upon that mount, yet the breath of the West still lingered among its stones.",
+    quote:
+      "No temple stood upon that mount, yet the breath of the West still lingered among its stones.",
     choices: [
       {
         id: "ships-guard-palantiri",
@@ -87,11 +89,13 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "armenelos-meneltarma",
     prose:
       "Armenelos trembles beneath torches and brass trumpets. Sauron's guards ring the King's Court around the waning White Tree Nimloth, while loyal mariners whisper that Queen Tar-Míriel still weeps alone inside the high western tower.",
-    quote: "If Nimloth perishes beneath the axe, let not its white fire vanish from the world of Men.",
+    quote:
+      "If Nimloth perishes beneath the axe, let not its white fire vanish from the world of Men.",
     choices: [
       {
         id: "ships-rescue-nimloth",
-        label: "Send Isildur Disguised Into the Court to Rescue Nimloth's Fruit",
+        label:
+          "Send Isildur Disguised Into the Court to Rescue Nimloth's Fruit",
         hint: "Canonical Feat · Unlocks Nimloth's Fruit (+10 Faith, +5 Vigilance, +5 Grip)",
         targetCoords: { x: 202, y: 707 },
         targetLabel: "Rómenna",
@@ -121,11 +125,13 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "romenna-east-bay",
     prose:
       "Beneath twin stone lighthouses, nine tall ships creak at the breakwaters of Rómenna—stocked with grain, steel, Narsil, the Ring of Barahir, and the heirlooms of Andúnië. Outside the East Bay, Ar-Pharazôn's mighty war-galleys unfurl crimson sails for the forbidden West.",
-    quote: "Nine ships rode in the East Bay, ready to weigh anchor when the eagles' shadow crossed the stars.",
+    quote:
+      "Nine ships rode in the East Bay, ready to weigh anchor when the eagles' shadow crossed the stars.",
     choices: [
       {
         id: "ships-challenge-ban",
-        label: "Send a White Messenger-Prow to Turn Ar-Pharazôn Back Before the Ban",
+        label:
+          "Send a White Messenger-Prow to Turn Ar-Pharazôn Back Before the Ban",
         hint: "Requires Amandil's Counsel · With Faith ≥85 & Grip ≤25: Secret Golden Ending!",
         targetCoords: { x: 174, y: 706 },
         targetLabel: "Star-Isle",
@@ -159,11 +165,13 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "shadow-great-armament",
     prose:
       "The sky turns brass and iron-violet as Ar-Pharazôn's vast armada blots out the setting sun off Andustar. Lightning spears down around the smoking cliffs while thunder rumbles far beneath the keel of the Star-Isle—a final heartbeat remains before the sea breaks.",
-    quote: "Like an island of masts and scarlet shields, the Great Armament darkened the western sea.",
+    quote:
+      "Like an island of masts and scarlet shields, the Great Armament darkened the western sea.",
     choices: [
       {
         id: "ships-rescue-miriel",
-        label: "Turn Back One Boat to Snatch Queen Tar-Míriel From the Rising Surge",
+        label:
+          "Turn Back One Boat to Snatch Queen Tar-Míriel From the Rising Surge",
         hint: "Requires Nimloth's Fruit · With Vigilance ≥75 & Grip ≤25: What-If Victory!",
         targetCoords: { x: 174, y: 676 },
         targetLabel: "Meneltarma",
@@ -178,7 +186,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       },
       {
         id: "ships-cast-off-dark",
-        label: "Cut the Moorings Now & Ride the Rising East Gale Out of Rómenna",
+        label:
+          "Cut the Moorings Now & Ride the Rising East Gale Out of Rómenna",
         hint: "Decisive Flight (+10 Vigilance, -5 Sauron's Grip)",
         targetCoords: { x: 174, y: 706 },
         targetLabel: "Akallabêth",
@@ -206,11 +215,13 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "akallabeth-downfall",
     prose:
       "The world cracks open! A fathomless chasm swallows the Great Armament as a wall of green-black water taller than Meneltarma surges across the Five-Pointed Star-Isle. Your tall masts shudder like reeds on the crest of a howling tempest tearing eastward.",
-    quote: "Out of the west rolled a wall of dark water, and Westernesse vanished into memory beneath the waves.",
+    quote:
+      "Out of the west rolled a wall of dark water, and Westernesse vanished into memory beneath the waves.",
     choices: [
       {
         id: "ships-ride-east-tempest",
-        label: "Bind the Nine Ships With White Lanterns & Ride the Tempest Eastward",
+        label:
+          "Bind the Nine Ships With White Lanterns & Ride the Tempest Eastward",
         hint: "Faith ≥55 & Grip ≤45 · Cross Belegaer intact or sink in the abyss",
         targetCoords: { x: 278, y: 342 },
         targetLabel: "Mithlond",
@@ -234,11 +245,13 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
     illustrationId: "nine-ships-faithful",
     prose:
       "Out of storm and darkness break the white quays of Mithlond. Four ships ride beside you beneath Lindon's hills while Isildur and Anárion signal from five storm-driven keels bound toward the southern mouths of Anduin—Middle-earth lies open before the Exiles.",
-    quote: "Out of the Great Sea to Middle-earth I am come. In this place will I abide, and my heirs.",
+    quote:
+      "Out of the Great Sea to Middle-earth I am come. In this place will I abide, and my heirs.",
     choices: [
       {
         id: "ships-divide-kingdoms",
-        label: "Raise Arnor in the North While Your Sons Found Gondor in the South",
+        label:
+          "Raise Arnor in the North While Your Sons Found Gondor in the South",
         hint: "Canonical Outcome · Establishes both Realms in Exile (+10 Faith, -5 Grip)",
         targetCoords: { x: 1018, y: 748 },
         targetLabel: "Minas Anor",
@@ -247,7 +260,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       },
       {
         id: "ships-anchor-lindon",
-        label: "Recall Isildur & Anárion North to Raise One Undivided Realm in Eriador",
+        label:
+          "Recall Isildur & Anárion North to Raise One Undivided Realm in Eriador",
         hint: "Alternate Lore · Concentrates all Dúnedain power beside Gil-galad",
         targetCoords: { x: 425, y: 278 },
         targetLabel: "Annúminas",
@@ -277,7 +291,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       badge: "Canon Ending",
       epilogue:
         "Across thirty-nine generations of kings, stewards, and rangers, the bloodline and heirlooms rescued aboard the Nine Ships endured until King Elessar reunited the Crown.",
-      quote: "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
+      quote:
+        "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
     },
   },
   {
@@ -299,7 +314,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       badge: "Secret Golden Ending",
       epilogue:
         "Elenna remains unbowed above Belegaer, Armenelos blooms anew under the Faithful, and the fleets of Westernesse sail east solely in friendship beside the Eldar.",
-      quote: "Wise is the king who turns from pride while the West still shines clear.",
+      quote:
+        "Wise is the king who turns from pride while the West still shines clear.",
     },
   },
   {
@@ -343,7 +359,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       badge: "Alternate Lore",
       epilogue:
         "Annúminas and Fornost shine with unmatched strength across the North, even as southern Middle-earth falls without Minas Tirith or Osgiliath to hold the Great River.",
-      quote: "A northern shield is mighty—yet wide are the southern plains left without watchtowers.",
+      quote:
+        "A northern shield is mighty—yet wide are the southern plains left without watchtowers.",
     },
   },
   {
@@ -364,7 +381,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       badge: "Cautionary Ending",
       epilogue:
         "Proud black-sailed fleets rule the southern seas from Umbar for centuries, bitter foes to Gondor and bound at last to the shadow of Barad-dûr.",
-      quote: "Power bought by forsaking the West turns swiftly to dark dominion.",
+      quote:
+        "Power bought by forsaking the West turns swiftly to dark dominion.",
     },
   },
   {
@@ -386,7 +404,8 @@ export const THE_NINE_SHIPS_NODES: QuestNode[] = [
       badge: "Shadow Ending",
       epilogue:
         "With Elendil, Narsil, and the Palantíri drowned in the abyss, Gil-galad stands alone when Sauron's spirit gathers darkness again east of the Anduin.",
-      quote: "Even the Faithful may founder if pride delays the hour of departure.",
+      quote:
+        "Even the Faithful may founder if pride delays the hour of departure.",
     },
   },
 ];

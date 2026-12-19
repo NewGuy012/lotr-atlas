@@ -23,19 +23,19 @@ flowchart LR
 
 Static data and pure simulation logic stay decoupled from React components so `bun test` can verify lore, math, CSP headers, SSR markup, and battle simulations without a browser DOM:
 
-| Path | Responsibility |
-| :--- | :--- |
-| `src/worker/index.ts` | Cloudflare Worker entrypoint wrapping `env.ASSETS` with request validation. |
-| `src/security.ts` | `CSP_HEADER`, `SECURITY_HEADERS`, and `applySecurityHeaders()`. |
-| `src/dev.ts` | Local Bun dev server (`127.0.0.1:3000`) with HMR. |
-| `src/client/main.tsx` | Client entrypoint mounting `<ErrorBoundary><App /></ErrorBoundary>`. |
-| `src/client/App.tsx` | Top-level state store, keyboard shortcuts, deep links, and shell layout. |
-| `src/client/data/` | Typed static datasets (lore, ages, Númenor, geography, timelines, quests, battles, riddles, palantíri, journal, storybook, illustrations). |
-| `src/client/lib/` | Pure logic: camera math, search, label collision layout, timeline splines, battle engine/renderers, ambient Canvas, Web Audio, and safe storage. |
-| `src/client/hooks/` | Stateful browser hooks: camera (`useMapCamera`), resizable panels (`useDrawerWidths`), Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
-| `src/client/components/` | UI shell, map SVG/Canvas layers, drawers, modals, and SVG heraldry (`Heraldry.tsx`). |
-| `src/client/styles/theme.css` | Single global stylesheet for themes, layout rules, and animations. |
-| `tests/core.test.ts` | Bun test suite covering lore integrity, math, Worker/CSP headers, SSR markup, timelines, quests, riddles, storybook, and battles. |
+| Path                          | Responsibility                                                                                                                                                                                                  |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/worker/index.ts`         | Cloudflare Worker entrypoint wrapping `env.ASSETS` with request validation.                                                                                                                                     |
+| `src/security.ts`             | `CSP_HEADER`, `SECURITY_HEADERS`, and `applySecurityHeaders()`.                                                                                                                                                 |
+| `src/dev.ts`                  | Local Bun dev server (`127.0.0.1:3000`) with HMR.                                                                                                                                                               |
+| `src/client/main.tsx`         | Client entrypoint mounting `<ErrorBoundary><App /></ErrorBoundary>`.                                                                                                                                            |
+| `src/client/App.tsx`          | Top-level state store, keyboard shortcuts, deep links, and shell layout.                                                                                                                                        |
+| `src/client/data/`            | Typed static datasets (lore, ages, Númenor, geography, timelines, quests, battles, riddles, palantíri, journal, storybook, illustrations).                                                                      |
+| `src/client/lib/`             | Pure logic: camera math, search, label collision layout, timeline splines, battle engine/renderers, ambient Canvas, Web Audio, and safe storage.                                                                |
+| `src/client/hooks/`           | Stateful browser hooks: camera (`useMapCamera`), resizable panels (`useDrawerWidths`), Escape stack (`useModalEscape`), dropdowns (`useDropdownMenu`), and visibility-aware `rAF` (`useVisibleAnimationFrame`). |
+| `src/client/components/`      | UI shell, map SVG/Canvas layers, drawers, modals, and SVG heraldry (`Heraldry.tsx`).                                                                                                                            |
+| `src/client/styles/theme.css` | Single global stylesheet for themes, layout rules, and animations.                                                                                                                                              |
+| `tests/core.test.ts`          | Bun test suite covering lore integrity, math, Worker/CSP headers, SSR markup, timelines, quests, riddles, storybook, and battles.                                                                               |
 
 ## 3. UI Shell & State Flow
 
@@ -79,13 +79,13 @@ sequenceDiagram
 
 ## 5. Core Interactive Subsystems
 
-| Subsystem | Key Files | Design |
-| :--- | :--- | :--- |
-| **Timelines** | `data/timeline.ts`, `lib/timeline.ts`, `lib/route.ts` | Evaluates Era and Smaller timelines through `evaluateTimelineSnapshot()`, interpolating party paths via Catmull-Rom-derived cubic Bézier splines and adaptive speed curves. |
-| **Tactical RTS Battles** | `components/BattleModal.tsx`, `lib/battleSim.ts`, `lib/battleRenderer.ts`, `lib/battleBiomeRenderer.ts` | Runs real-time battles (Free Peoples or Shadow) on a `960×560` 2.5D Canvas. Mutable `BattleState` updates in `simRef` each frame while React HUD snapshots (`extractBattleHud`) sync on commands, phase transitions, or every 100 ms. |
-| **Branching Quests** | `data/quest.ts`, `data/quests/*.ts`, `components/QuestDrawer.tsx` | Evaluates choices via `resolveQuestChoice()`, mutating `Hope`/`Stealth`/`Shadow` meters (`0–100`), tracking `QuestFlag`s, and keeping an undoable history stack. |
-| **Lenses, Wonders & Journal** | `data/mapWonders.ts`, `lib/mapCombos.ts`, `data/riddles.ts`, `lib/journal.ts` | Coordinates special lenses, map wonders, Brass Dividers, hidden doors/riddles, easter eggs, cross-feature combos, and `evaluateRedBookStamps()` progression. |
-| **Storybook & Númenor** | `data/storybook.ts`, `lib/storybook.ts`, `data/numenor.ts` | Powers the Elder Days anthology (`StorybookModal`) alongside clickable Sunken Númenor landmarks and Royal Lineage / heirloom entries in `CodexDrawer`. |
+| Subsystem                     | Key Files                                                                                               | Design                                                                                                                                                                                                                                |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Timelines**                 | `data/timeline.ts`, `lib/timeline.ts`, `lib/route.ts`                                                   | Evaluates Era and Smaller timelines through `evaluateTimelineSnapshot()`, interpolating party paths via Catmull-Rom-derived cubic Bézier splines and adaptive speed curves.                                                           |
+| **Tactical RTS Battles**      | `components/BattleModal.tsx`, `lib/battleSim.ts`, `lib/battleRenderer.ts`, `lib/battleBiomeRenderer.ts` | Runs real-time battles (Free Peoples or Shadow) on a `960×560` 2.5D Canvas. Mutable `BattleState` updates in `simRef` each frame while React HUD snapshots (`extractBattleHud`) sync on commands, phase transitions, or every 100 ms. |
+| **Branching Quests**          | `data/quest.ts`, `data/quests/*.ts`, `components/QuestDrawer.tsx`                                       | Evaluates choices via `resolveQuestChoice()`, mutating `Hope`/`Stealth`/`Shadow` meters (`0–100`), tracking `QuestFlag`s, and keeping an undoable history stack.                                                                      |
+| **Lenses, Wonders & Journal** | `data/mapWonders.ts`, `lib/mapCombos.ts`, `data/riddles.ts`, `lib/journal.ts`                           | Coordinates special lenses, map wonders, Brass Dividers, hidden doors/riddles, easter eggs, cross-feature combos, and `evaluateRedBookStamps()` progression.                                                                          |
+| **Storybook & Númenor**       | `data/storybook.ts`, `lib/storybook.ts`, `data/numenor.ts`                                              | Powers the Elder Days anthology (`StorybookModal`) alongside clickable Sunken Númenor landmarks and Royal Lineage / heirloom entries in `CodexDrawer`.                                                                                |
 
 ## 6. Guardrails & Commands
 
@@ -99,6 +99,6 @@ Keep these invariants intact (enforced by `AGENTS.md` and `tests/core.test.ts`):
 ```sh
 bun install      # Install dependencies
 bun run dev      # Start local HMR dev server (http://127.0.0.1:3000)
-bun run check    # Run lint (0 warnings), typecheck, bun test, and production build
+bun run check    # Run fmt check, lint (0 warnings), typecheck, bun test, and production build
 bun run deploy   # Build dist/client and deploy via Wrangler
 ```

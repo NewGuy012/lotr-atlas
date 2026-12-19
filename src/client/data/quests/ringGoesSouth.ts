@@ -11,7 +11,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "rivendell",
     prose:
       "Autumn gold drifts through the gorge of Imladris as the Nine Walkers gather beside Elrond's fire. Before you lies the road south—every pass shadowed by spies of Saruman and Mordor. Which way shall the Fellowship turn first?",
-    quote: "The Ring cannot stay here, nor can any ship bear it beyond the circles of the world.",
+    quote:
+      "The Ring cannot stay here, nor can any ship bear it beyond the circles of the world.",
     choices: [
       {
         id: "take-caradhras",
@@ -94,7 +95,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "aragorn",
     prose:
       "Screaming sleet drives down from the Redhorn until snow rises higher than the Hobbits' heads. Boromir and Aragorn brace against boulders as dark voices ride the gale—Saruman's malice or the mountain itself bars the crest.",
-    quote: "Caradhras has not forgiven us. We must go down, and choose another road.",
+    quote:
+      "Caradhras has not forgiven us. We must go down, and choose another road.",
     choices: [
       {
         id: "retreat-to-moria",
@@ -195,7 +197,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "battle-khazad-dum",
     prose:
       "Even in silence the nameless shadow senses the Secret Fire. Upon the narrow arch of stone above the chasm, the Balrog unfurls wings of smoke and lifts a blade of white fire.",
-    quote: "You cannot pass! I am a servant of the Secret Fire, wielder of the flame of Anor.",
+    quote:
+      "You cannot pass! I am a servant of the Secret Fire, wielder of the flame of Anor.",
     choices: [
       {
         id: "shatter-bridge-canon",
@@ -291,7 +294,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "treebeard",
     prose:
       "Deep beneath mossy canopies, Treebeard regards Gandalf and the Hobbits with slow, amber eyes. Here the Company can rally the Ents early—or turn north up the Anduin to seek Galadriel's blessing.",
-    quote: "Side? I am on nobody's side, because nobody is on my side, little orc.",
+    quote:
+      "Side? I am on nobody's side, because nobody is on my side, little orc.",
     choices: [
       {
         id: "rouse-entmoot-early",
@@ -324,7 +328,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "galadriel",
     prose:
       "Golden mallorn leaves shelter Caras Galadhon from time itself. Beside a silver basin filled from the mountain stream, Lady Galadriel offers a glimpse of things that were, things that are, and things that yet may be.",
-    quote: "May it be a light to you in dark places, when all other lights go out.",
+    quote:
+      "May it be a light to you in dark places, when all other lights go out.",
     choices: [
       {
         id: "gaze-mirror-receive-phial",
@@ -357,7 +362,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "amon-hen",
     prose:
       "Above the roar of the Falls of Rauros, the Company must decide the fate of Middle-earth. To the east stretch the jagged crags toward Mordor; to the southwest beckon the seven white walls of Minas Tirith.",
-    quote: "The road to Mordor lies east—or shall we turn the Ring's might toward Gondor?",
+    quote:
+      "The road to Mordor lies east—or shall we turn the Ring's might toward Gondor?",
     choices: [
       {
         id: "slip-east-with-sam",
@@ -400,7 +406,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "denethor",
     prose:
       "Morgul clouds already darken Pelennor as you ascend the seven circles of Minas Tirith. In the cold stone hall beneath the Tower of Ecthelion, Steward Denethor's grey eyes fasten hungrily upon the chain around your neck.",
-    quote: "How should a mere halfling govern what the Lords of Gondor have bled to hold?",
+    quote:
+      "How should a mere halfling govern what the Lords of Gondor have bled to hold?",
     choices: [
       {
         id: "claim-ring-on-throne",
@@ -440,7 +447,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "gollum",
     prose:
       "Gray jagged ridges trap you in endless stone mazes until a thin, rasping creature creeps down the rockface behind you—Gollum, drawn by the Precious. Sam reaches for his rope and blade.",
-    quote: "Many that live deserve death. And some that die deserve life. Can you give it to them?",
+    quote:
+      "Many that live deserve death. And some that die deserve life. Can you give it to them?",
     choices: [
       {
         id: "spare-and-bind-gollum",
@@ -611,7 +619,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
     illustrationId: "mount-doom",
     prose:
       "At last you stand upon the narrow stone tongue hanging above the molten heart of Orodruin. The air roars with volcanic heat, and the Ring burns like white iron against your skin—its voice whispering with absolute promise.",
-    quote: "I am glad you are here with me. Here at the end of all things, Sam.",
+    quote:
+      "I am glad you are here with me. Here at the end of all things, Sam.",
     choices: [
       {
         id: "invoke-pity-and-starlight",
@@ -706,7 +715,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
       badge: "What-If Victory",
       epilogue:
         "Théoden and Boromir live to see the Fourth Age dawn over rebuilt Osgiliath, and the Grey Pilgrim walks beside King Elessar under silver stars before taking ship at Mithlond.",
-      quote: "Many paths lay dark before us, yet wisdom kept the light unbroken.",
+      quote:
+        "Many paths lay dark before us, yet wisdom kept the light unbroken.",
     },
   },
   {
@@ -750,7 +760,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
       badge: "Cautionary Ending",
       epilogue:
         "Peace falls across Pelennor—cold, iron-ordered, and silent. Even the White Tree turns stony grey as the new Ring-lord gazes east toward conquered Gorgoroth.",
-      quote: "Do not tempt me! Through me it would wield a power too great and terrible to imagine.",
+      quote:
+        "Do not tempt me! Through me it would wield a power too great and terrible to imagine.",
     },
   },
   {
@@ -772,7 +783,8 @@ export const RING_GOES_SOUTH_NODES: QuestNode[] = [
       badge: "Lore What-If",
       epilogue:
         "Even the Elves of Lindon cannot shelter Middle-earth from a storm delayed rather than unmade. At last you turn the prow back toward burning shores to face what was left undone.",
-      quote: "They who dwell beyond the Sea would not receive it, for good or ill.",
+      quote:
+        "They who dwell beyond the Sea would not receive it, for good or ill.",
     },
   },
   {

@@ -18,7 +18,10 @@ import {
   TimelineClockIcon,
   TimelineMarkerIcon,
 } from "./Heraldry.tsx";
-import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
+import {
+  type DrawerResizeProps,
+  PanelResizeHandle,
+} from "./PanelResizeHandle.tsx";
 
 interface TimelineBarProps {
   snapshot: TimelineSnapshot;
@@ -109,7 +112,9 @@ export function TimelineBar({
               <p className="drawer-eyebrow">
                 {era.title} · {era.roleLabel}
               </p>
-              <h2 className="drawer-title timeline-date-heading">{snapshot.dateLabel}</h2>
+              <h2 className="drawer-title timeline-date-heading">
+                {snapshot.dateLabel}
+              </h2>
             </div>
           </div>
 
@@ -150,7 +155,12 @@ export function TimelineBar({
                   size={14}
                 />
               ),
-              badge: item.id === era.id ? "Active" : isEra ? item.roleLabel : "Smaller",
+              badge:
+                item.id === era.id
+                  ? "Active"
+                  : isEra
+                    ? item.roleLabel
+                    : "Smaller",
               badgeClassName: `codex-badge ${item.id === era.id ? "badge-gold" : ""}`,
             };
           })}
@@ -164,7 +174,11 @@ export function TimelineBar({
             className="timeline-step-btn"
             disabled={!prevMilestone}
             onClick={() => prevMilestone && onSeekDay(prevMilestone.day)}
-            title={prevMilestone ? `Previous stop: ${prevMilestone.title}` : "At first stop"}
+            title={
+              prevMilestone
+                ? `Previous stop: ${prevMilestone.title}`
+                : "At first stop"
+            }
             aria-label="Previous stop"
           >
             ‹
@@ -175,7 +189,11 @@ export function TimelineBar({
             className="btn-primary transport-play"
             onClick={onTogglePlay}
           >
-            {isPlaying ? "Pause" : snapshot.day >= era.maxDay - 0.1 ? "Replay" : "Play"}
+            {isPlaying
+              ? "Pause"
+              : snapshot.day >= era.maxDay - 0.1
+                ? "Replay"
+                : "Play"}
           </button>
 
           <button
@@ -183,7 +201,11 @@ export function TimelineBar({
             className="timeline-step-btn"
             disabled={!nextMilestone}
             onClick={() => nextMilestone && onSeekDay(nextMilestone.day)}
-            title={nextMilestone ? `Next stop: ${nextMilestone.title}` : "At final stop"}
+            title={
+              nextMilestone
+                ? `Next stop: ${nextMilestone.title}`
+                : "At final stop"
+            }
             aria-label="Next stop"
           >
             ›
@@ -199,7 +221,11 @@ export function TimelineBar({
             <RestartIcon size={13} />
           </button>
 
-          <div className="timeline-speed-group" role="group" aria-label="Playback speed">
+          <div
+            className="timeline-speed-group"
+            role="group"
+            aria-label="Playback speed"
+          >
             {SPEEDS.map((s) => (
               <button
                 key={s}
@@ -218,7 +244,9 @@ export function TimelineBar({
           <button
             type="button"
             className="btn-secondary timeline-inspect-btn"
-            onClick={() => onSelectEntity({ kind: "battle", id: milestone.battleId! })}
+            onClick={() =>
+              onSelectEntity({ kind: "battle", id: milestone.battleId! })
+            }
           >
             Inspect Battle
           </button>
@@ -227,7 +255,9 @@ export function TimelineBar({
             <button
               type="button"
               className="btn-secondary timeline-inspect-btn"
-              onClick={() => onSelectEntity({ kind: "location", id: milestone.locationId! })}
+              onClick={() =>
+                onSelectEntity({ kind: "location", id: milestone.locationId! })
+              }
             >
               Inspect Site
             </button>
@@ -237,7 +267,9 @@ export function TimelineBar({
 
       <div className="detail-body timeline-body">
         <div className="timeline-chronicle-card">
-          {milestone?.chapter && <p className="timeline-chapter">{milestone.chapter}</p>}
+          {milestone?.chapter && (
+            <p className="timeline-chapter">{milestone.chapter}</p>
+          )}
           <p className="timeline-headline">{snapshot.headline}</p>
 
           <label className="sr-only" htmlFor="war-timeline-range">
@@ -260,40 +292,51 @@ export function TimelineBar({
             </p>
           )}
 
-          {onSelectEra && era.id === "westernesse" && snapshot.day >= era.maxDay - 3 && (
-            <button
-              type="button"
-              className="btn-secondary timeline-next-era-btn"
-              onClick={() => onSelectEra("last-alliance")}
-            >
-              Continue to The Last Alliance →
-            </button>
-          )}
+          {onSelectEra &&
+            era.id === "westernesse" &&
+            snapshot.day >= era.maxDay - 3 && (
+              <button
+                type="button"
+                className="btn-secondary timeline-next-era-btn"
+                onClick={() => onSelectEra("last-alliance")}
+              >
+                Continue to The Last Alliance →
+              </button>
+            )}
 
-          {onSelectEra && era.id === "last-alliance" && snapshot.day >= era.maxDay - 3 && (
-            <button
-              type="button"
-              className="btn-secondary timeline-next-era-btn"
-              onClick={() => onSelectEra("war-of-the-ring")}
-            >
-              Continue to War of the Ring →
-            </button>
-          )}
+          {onSelectEra &&
+            era.id === "last-alliance" &&
+            snapshot.day >= era.maxDay - 3 && (
+              <button
+                type="button"
+                className="btn-secondary timeline-next-era-btn"
+                onClick={() => onSelectEra("war-of-the-ring")}
+              >
+                Continue to War of the Ring →
+              </button>
+            )}
 
-          {onSelectEra && era.id === "war-of-the-ring" && snapshot.dawnRadiance >= 0.65 && (
-            <button
-              type="button"
-              className="btn-secondary timeline-next-era-btn"
-              onClick={() => onSelectEra("kings-peace")}
-            >
-              Continue to Aftermath: King&apos;s Peace →
-            </button>
-          )}
+          {onSelectEra &&
+            era.id === "war-of-the-ring" &&
+            snapshot.dawnRadiance >= 0.65 && (
+              <button
+                type="button"
+                className="btn-secondary timeline-next-era-btn"
+                onClick={() => onSelectEra("kings-peace")}
+              >
+                Continue to Aftermath: King&apos;s Peace →
+              </button>
+            )}
         </div>
 
-        <section className="timeline-section" aria-label={era.partySectionTitle}>
+        <section
+          className="timeline-section"
+          aria-label={era.partySectionTitle}
+        >
           <div className="timeline-section-head">
-            <h3 className="timeline-section-heading">{era.partySectionTitle}</h3>
+            <h3 className="timeline-section-heading">
+              {era.partySectionTitle}
+            </h3>
             {legendKinds.length > 1 && (
               <div className="timeline-legend-strip" aria-label="Marker legend">
                 {legendKinds.map((entry) => (
@@ -341,7 +384,9 @@ export function TimelineBar({
                   type="button"
                   className={`party-pill ${active ? "is-active" : ""}`}
                   aria-pressed={active}
-                  onClick={() => onFocusParty(!isSingleParty && active ? "all" : p.id)}
+                  onClick={() =>
+                    onFocusParty(!isSingleParty && active ? "all" : p.id)
+                  }
                 >
                   <span className="party-pill-head">
                     <TimelineMarkerIcon
@@ -352,10 +397,16 @@ export function TimelineBar({
                       className="party-pill-dot"
                     />
                     <span className="party-pill-name">{p.name}</span>
-                    <span className={`party-kind-tag is-${p.kind}`}>{p.kindLabel}</span>
-                    {statusTag && <span className="party-status-tag">{statusTag}</span>}
+                    <span className={`party-kind-tag is-${p.kind}`}>
+                      {p.kindLabel}
+                    </span>
+                    {statusTag && (
+                      <span className="party-status-tag">{statusTag}</span>
+                    )}
                   </span>
-                  <span className="party-pill-note" title={p.note}>{p.note}</span>
+                  <span className="party-pill-note" title={p.note}>
+                    {p.note}
+                  </span>
                 </button>
               );
             })}
@@ -364,7 +415,9 @@ export function TimelineBar({
 
         <section
           className="timeline-section"
-          aria-label={era.scope === "journey" ? "Journey Stops" : "Key Chronicle Dates"}
+          aria-label={
+            era.scope === "journey" ? "Journey Stops" : "Key Chronicle Dates"
+          }
         >
           <h3 className="timeline-section-heading">
             {era.scope === "journey" ? "Journey Stops" : "Key Chronicle Dates"}
@@ -372,7 +425,11 @@ export function TimelineBar({
           <div
             className="timeline-milestones"
             role="group"
-            aria-label={era.scope === "journey" ? `${era.title} stops` : `Key ${era.title} dates`}
+            aria-label={
+              era.scope === "journey"
+                ? `${era.title} stops`
+                : `Key ${era.title} dates`
+            }
           >
             {era.milestones.map((m) => {
               const active = milestone === m;
@@ -387,7 +444,9 @@ export function TimelineBar({
                 >
                   <span className="milestone-marker" aria-hidden="true" />
                   <span className="milestone-date">{m.label}</span>
-                  <span className="milestone-name">{m.shortTitle ?? m.title}</span>
+                  <span className="milestone-name">
+                    {m.shortTitle ?? m.title}
+                  </span>
                 </button>
               );
             })}

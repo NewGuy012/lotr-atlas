@@ -59,20 +59,45 @@ export function FactionCrest({
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <path d="M8 14h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path
+            d="M8 14h8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </>
       )}
       {faction === "shire" && (
         <>
-          <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.6" />
+          <circle
+            cx="12"
+            cy="12"
+            r="7.5"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
           <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-          <path d="M12 4.5v2M12 17.5v2" stroke="currentColor" strokeWidth="1.2" />
+          <path
+            d="M12 4.5v2M12 17.5v2"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
         </>
       )}
       {faction === "free-peoples" && (
         <>
-          <circle cx="12" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" strokeWidth="1.3" />
+          <circle
+            cx="12"
+            cy="12"
+            r="6.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M12 3v3M12 18v3M3 12h3M18 12h3"
+            stroke="currentColor"
+            strokeWidth="1.3"
+          />
         </>
       )}
       {faction === "shadow" && (
@@ -163,7 +188,14 @@ function Icon({
   children: ReactNode;
 }) {
   return (
-    <svg width={size} height={size} viewBox={viewBox} fill="none" aria-hidden="true" className={className}>
+    <svg
+      width={size}
+      height={size}
+      viewBox={viewBox}
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
       {children}
     </svg>
   );
@@ -226,7 +258,12 @@ export function TimelineClockIcon({ size = 16 }: { size?: number }) {
   return (
     <Icon size={size}>
       <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M10 6v4.2l2.8 1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M10 6v4.2l2.8 1.8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -249,7 +286,14 @@ export function OneRingIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>
       <circle cx="10" cy="10" r="6" stroke="currentColor" strokeWidth="2.1" />
-      <circle cx="10" cy="10" r="3.6" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 1.8" />
+      <circle
+        cx="10"
+        cy="10"
+        r="3.6"
+        stroke="currentColor"
+        strokeWidth="0.8"
+        strokeDasharray="2 1.8"
+      />
     </Icon>
   );
 }
@@ -263,7 +307,12 @@ export function BeaconFlameIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M6.5 16.5h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M6.5 16.5h7"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -277,7 +326,10 @@ export function DurinRuneIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.4"
         strokeLinecap="round"
       />
-      <path d="M10 6.2l1 2.2 2.2.8-2.2.8-1 2.2-1-2.2-2.2-.8 2.2-.8 1-2.2Z" fill="currentColor" />
+      <path
+        d="M10 6.2l1 2.2 2.2.8-2.2.8-1 2.2-1-2.2-2.2-.8 2.2-.8 1-2.2Z"
+        fill="currentColor"
+      />
     </Icon>
   );
 }
@@ -307,7 +359,12 @@ export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.1"
         strokeLinecap="round"
       />
-      <path d="M5.5 16.6h9M7.2 14.8l1.2 1.8M12.8 14.8l-1.2 1.8" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path
+        d="M5.5 16.6h9M7.2 14.8l1.2 1.8M12.8 14.8l-1.2 1.8"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -315,7 +372,14 @@ export function PalantirOrbIcon({ size = 15 }: { size?: number }) {
 export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.35" strokeOpacity="0.85" />
+      <circle
+        cx="10"
+        cy="10"
+        r="6.5"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeOpacity="0.85"
+      />
       <path
         d="M10 2.5L11.5 8.5L17.5 10L11.5 11.5L10 17.5L8.5 11.5L2.5 10L8.5 8.5L10 2.5Z"
         stroke="currentColor"
@@ -330,9 +394,25 @@ export function AtlasToolsIcon({ size = 15 }: { size?: number }) {
 export function BrassDividersIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <circle cx="10" cy="4.4" r="1.8" stroke="currentColor" strokeWidth="1.4" />
-      <path d="M10 6.2L5.2 16.8M10 6.2L14.8 16.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M7.2 12.2a4.6 4.6 0 0 0 5.6 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <circle
+        cx="10"
+        cy="4.4"
+        r="1.8"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M10 6.2L5.2 16.8M10 6.2L14.8 16.8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7.2 12.2a4.6 4.6 0 0 0 5.6 0"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -357,9 +437,27 @@ export function PhialStarIcon({ size = 15 }: { size?: number }) {
 export function RingWardsIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <circle cx="10" cy="7.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="7.2" cy="12.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
-      <circle cx="12.8" cy="12.2" r="3.4" stroke="currentColor" strokeWidth="1.4" />
+      <circle
+        cx="10"
+        cy="7.2"
+        r="3.4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle
+        cx="7.2"
+        cy="12.2"
+        r="3.4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle
+        cx="12.8"
+        cy="12.2"
+        r="3.4"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </Icon>
   );
 }
@@ -367,8 +465,20 @@ export function RingWardsIcon({ size = 15 }: { size?: number }) {
 export function SeatOfSeeingIcon({ size = 15 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <circle cx="10" cy="10" r="6.4" stroke="currentColor" strokeWidth="1.35" strokeDasharray="2.5 2" />
-      <path d="M10 10L15.4 5.2M10 10L16 12.2" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <circle
+        cx="10"
+        cy="10"
+        r="6.4"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeDasharray="2.5 2"
+      />
+      <path
+        d="M10 10L15.4 5.2M10 10L16 12.2"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
       <circle cx="10" cy="10" r="2.1" fill="currentColor" />
     </Icon>
   );
@@ -402,7 +512,12 @@ export function WarHornIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M15.4 12.2a3.5 3.5 0 0 1-1.5 2.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path
+        d="M15.4 12.2a3.5 3.5 0 0 1-1.5 2.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -416,7 +531,12 @@ export function DwarfDelvingIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M7.8 16v-4.2L10 10l2.2 1.8V16" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" />
+      <path
+        d="M7.8 16v-4.2L10 10l2.2 1.8V16"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
     </Icon>
   );
 }
@@ -431,14 +551,23 @@ export function EagleWingIcon({ size = 15 }: { size?: number }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M6.4 6.6c1.5-1.6 2.8-1.8 3.6-.5.8-1.3 2.1-1.1 3.6.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      <path
+        d="M6.4 6.6c1.5-1.6 2.8-1.8 3.6-.5.8-1.3 2.1-1.1 3.6.5"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
 
 export function ArgonathMapGlyph({ x, y }: { x: number; y: number }) {
   return (
-    <g transform={`translate(${x} ${y})`} pointerEvents="none" className="argonath-map-glyph">
+    <g
+      transform={`translate(${x} ${y})`}
+      pointerEvents="none"
+      className="argonath-map-glyph"
+    >
       <path
         d="M -6.5 4 L -6.5 -6 L -4.2 -8 L -2 -6 L -2 4 Z M 2 4 L 2 -6 L 4.2 -8 L 6.5 -6 L 6.5 4 Z"
         fill="#b89b6d"
@@ -447,7 +576,12 @@ export function ArgonathMapGlyph({ x, y }: { x: number; y: number }) {
         strokeWidth="0.9"
         strokeLinejoin="round"
       />
-      <path d="M -3.5 -5 L -1 -7.2 M 3.5 -5 L 1 -7.2" stroke="#432b18" strokeWidth="0.75" strokeLinecap="round" />
+      <path
+        d="M -3.5 -5 L -1 -7.2 M 3.5 -5 L 1 -7.2"
+        stroke="#432b18"
+        strokeWidth="0.75"
+        strokeLinecap="round"
+      />
     </g>
   );
 }
@@ -485,7 +619,13 @@ export function CloseIcon({ size = 12 }: { size?: number }) {
   );
 }
 
-export function SettingsGearIcon({ size = 16, className }: { size?: number; className?: string }) {
+export function SettingsGearIcon({
+  size = 16,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <Icon size={size} className={className}>
       <circle cx="10" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.4" />
@@ -509,7 +649,12 @@ export function CompendiumBookIcon({ size = 15 }: { size?: number }) {
         strokeWidth="1.45"
         strokeLinejoin="round"
       />
-      <path d="M10 5.4V16" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
+      <path
+        d="M10 5.4V16"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
     </Icon>
   );
 }
@@ -517,10 +662,42 @@ export function CompendiumBookIcon({ size = 15 }: { size?: number }) {
 export function ModesIcon({ size = 14 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <rect x="3.2" y="3.2" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="11.4" y="3.2" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="3.2" y="11.4" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
-      <rect x="11.4" y="11.4" width="5.4" height="5.4" rx="1.2" stroke="currentColor" strokeWidth="1.4" />
+      <rect
+        x="3.2"
+        y="3.2"
+        width="5.4"
+        height="5.4"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="11.4"
+        y="3.2"
+        width="5.4"
+        height="5.4"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="3.2"
+        y="11.4"
+        width="5.4"
+        height="5.4"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <rect
+        x="11.4"
+        y="11.4"
+        width="5.4"
+        height="5.4"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
     </Icon>
   );
 }
@@ -584,7 +761,15 @@ export function RedBookSealIcon({ size = 15 }: { size?: number }) {
         strokeLinejoin="round"
       />
       <path d="M6.8 3.6v12.8" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="11.4" cy="10" r="2.2" fill="currentColor" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.2" />
+      <circle
+        cx="11.4"
+        cy="10"
+        r="2.2"
+        fill="currentColor"
+        fillOpacity="0.24"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      />
     </Icon>
   );
 }
@@ -598,7 +783,12 @@ export function StorybookIcon({ size = 16 }: { size?: number }) {
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      <path d="M10 7.2v9.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path
+        d="M10 7.2v9.3"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
       <path
         d="M5.2 9.4h2.6M5.2 11.9h2.2M12.2 9.4h2.6"
         stroke="currentColor"
@@ -613,7 +803,13 @@ export function StorybookIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function StampSigilIcon({ stampId, size = 18 }: { stampId: RedBookStampId; size?: number }) {
+export function StampSigilIcon({
+  stampId,
+  size = 18,
+}: {
+  stampId: RedBookStampId;
+  size?: number;
+}) {
   switch (stampId) {
     case "last-alliance":
     case "fourth-age-dawn":
@@ -707,14 +903,43 @@ export function CompassRose({
       className={`compass-rose ${onActivate ? "is-interactive" : ""} ${spinning ? "is-spinning" : ""}`}
       pointerEvents={onActivate ? undefined : "none"}
       {...(onActivate
-        ? staticSvgTrigger("Spin Compass Rose for an Unexpected Journey", onActivate)
+        ? staticSvgTrigger(
+            "Spin Compass Rose for an Unexpected Journey",
+            onActivate,
+          )
         : {})}
     >
       <circle r="58" fill="transparent" />
-      <circle r="54" fill="none" stroke="#5b3f28" strokeWidth="1.15" strokeOpacity="0.58" />
-      <circle r="50" fill="none" stroke="#5b3f28" strokeWidth="1.8" strokeDasharray="1 5.5" strokeOpacity="0.45" />
-      <circle r="44" fill="none" stroke="#5b3f28" strokeWidth="0.7" strokeDasharray="2 3" strokeOpacity="0.5" />
-      <circle r="20" fill="none" stroke="#8b6914" strokeWidth="0.7" strokeOpacity="0.48" />
+      <circle
+        r="54"
+        fill="none"
+        stroke="#5b3f28"
+        strokeWidth="1.15"
+        strokeOpacity="0.58"
+      />
+      <circle
+        r="50"
+        fill="none"
+        stroke="#5b3f28"
+        strokeWidth="1.8"
+        strokeDasharray="1 5.5"
+        strokeOpacity="0.45"
+      />
+      <circle
+        r="44"
+        fill="none"
+        stroke="#5b3f28"
+        strokeWidth="0.7"
+        strokeDasharray="2 3"
+        strokeOpacity="0.5"
+      />
+      <circle
+        r="20"
+        fill="none"
+        stroke="#8b6914"
+        strokeWidth="0.7"
+        strokeOpacity="0.48"
+      />
       <g className="compass-needle">
         <path
           d="M0 -46 L7 -9 L46 0 L7 9 L0 46 L-7 9 L-46 0 L-7 -9 Z"
@@ -856,7 +1081,14 @@ export function TimelineMarkerBadge({
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          <circle cx="0" cy="0" r="9.5" fill={fill} stroke="#fbf2dd" strokeWidth="1.8" />
+          <circle
+            cx="0"
+            cy="0"
+            r="9.5"
+            fill={fill}
+            stroke="#fbf2dd"
+            strokeWidth="1.8"
+          />
           {badge ? (
             <text y="3.2" textAnchor="middle" className="timeline-token-badge">
               {badge}
@@ -870,7 +1102,14 @@ export function TimelineMarkerBadge({
     default:
       return (
         <g>
-          <circle cx="0" cy="0" r="9.5" fill={fill} stroke="#fbf2dd" strokeWidth="1.8" />
+          <circle
+            cx="0"
+            cy="0"
+            r="9.5"
+            fill={fill}
+            stroke="#fbf2dd"
+            strokeWidth="1.8"
+          />
           <circle
             cx="0"
             cy="0"
@@ -916,7 +1155,11 @@ export function TimelineMarkerIcon({
       aria-hidden="true"
       className={className}
     >
-      <TimelineMarkerBadge kind={kind} fill={color ?? meta.color} badge={badge} />
+      <TimelineMarkerBadge
+        kind={kind}
+        fill={color ?? meta.color}
+        badge={badge}
+      />
     </svg>
   );
 }
@@ -942,7 +1185,13 @@ export function RiddlePuzzleIcon({
   }
 }
 
-export function SoundIcon({ size = 15, enabled }: { size?: number; enabled: boolean }) {
+export function SoundIcon({
+  size = 15,
+  enabled,
+}: {
+  size?: number;
+  enabled: boolean;
+}) {
   return (
     <Icon size={size}>
       <path

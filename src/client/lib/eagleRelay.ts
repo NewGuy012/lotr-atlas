@@ -24,11 +24,23 @@ interface EagleWingFormation {
   flapPhase: number;
 }
 
-function evalCubicTangent(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {
+function evalCubicTangent(
+  p0: Point,
+  p1: Point,
+  p2: Point,
+  p3: Point,
+  t: number,
+): Point {
   const u = 1 - t;
   return {
-    x: 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x),
-    y: 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y),
+    x:
+      3 * u * u * (p1.x - p0.x) +
+      6 * u * t * (p2.x - p1.x) +
+      3 * t * t * (p3.x - p2.x),
+    y:
+      3 * u * u * (p1.y - p0.y) +
+      6 * u * t * (p2.y - p1.y) +
+      3 * t * t * (p3.y - p2.y),
   };
 }
 
@@ -39,8 +51,14 @@ export function doesFlightEnterMordor(
   c1?: Point,
   c2?: Point,
 ): boolean {
-  const p1 = c1 ?? { x: from.x + (to.x - from.x) * 0.33, y: from.y + (to.y - from.y) * 0.33 };
-  const p2 = c2 ?? { x: from.x + (to.x - from.x) * 0.66, y: from.y + (to.y - from.y) * 0.66 };
+  const p1 = c1 ?? {
+    x: from.x + (to.x - from.x) * 0.33,
+    y: from.y + (to.y - from.y) * 0.33,
+  };
+  const p2 = c2 ?? {
+    x: from.x + (to.x - from.x) * 0.66,
+    y: from.y + (to.y - from.y) * 0.66,
+  };
   const steps = 20;
   for (let i = 0; i <= steps; i++) {
     if (isInsideMordor(evalCubic(from, p1, p2, to, i / steps))) return true;
@@ -84,7 +102,10 @@ export function buildEagleArc(
 }
 
 /** Evaluates position, heading, and 3-eagle V-formation wing offsets at normalized progress t ∈ [0, 1]. */
-export function sampleEagleFlight(arc: EagleFlightArcSpec, progress: number): EagleWingFormation {
+export function sampleEagleFlight(
+  arc: EagleFlightArcSpec,
+  progress: number,
+): EagleWingFormation {
   const t = clamp(progress, 0, 1);
   const lead = evalCubic(arc.from, arc.c1, arc.c2, arc.to, t);
   const tangent = evalCubicTangent(arc.from, arc.c1, arc.c2, arc.to, t);

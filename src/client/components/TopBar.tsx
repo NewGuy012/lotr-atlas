@@ -64,7 +64,8 @@ export function TopBar({
       id: "terrain",
       label: "Terrain",
       subtitle: "Relief & roads",
-      title: "Toggle elevation contours, relief shading, roads & topographic labels",
+      title:
+        "Toggle elevation contours, relief shading, roads & topographic labels",
       active: showTopography,
       icon: <TerrainContourIcon size={15} />,
       onToggle: onToggleTopography,
@@ -82,7 +83,8 @@ export function TopBar({
       id: "beacons",
       label: "Living Map",
       subtitle: "Beacons, waters & drift",
-      title: "Toggle passive map animations, beacons, river shimmer & regional mists",
+      title:
+        "Toggle passive map animations, beacons, river shimmer & regional mists",
       active: ambientFx,
       icon: <BeaconFlameIcon size={15} />,
       onToggle: onToggleAmbientFx,
@@ -90,9 +92,12 @@ export function TopBar({
   ];
 
   const activeLayerCount = layerItems.filter((item) => item.active).length;
-  const activeAtmosphere = ATMOSPHERE_BY_ID.get(atmosphere) ?? ATMOSPHERE_PRESETS[0]!;
+  const activeAtmosphere =
+    ATMOSPHERE_BY_ID.get(atmosphere) ?? ATMOSPHERE_PRESETS[0]!;
   const hasModified =
-    activeLayerCount < layerItems.length || atmosphere !== "clear" || soundEnabled;
+    activeLayerCount < layerItems.length ||
+    atmosphere !== "clear" ||
+    soundEnabled;
 
   return (
     <header className="top-bar">
@@ -150,7 +155,9 @@ export function TopBar({
           aria-expanded={layersOpen}
           aria-controls={layersOpen ? layersMenuId : undefined}
           aria-label={`Map layer settings (${activeLayerCount} of ${layerItems.length} active, sound: ${soundEnabled ? "on" : "off"}, sky: ${activeAtmosphere.label})`}
-          title={layersOpen ? undefined : "Map layer, sound & atmosphere settings"}
+          title={
+            layersOpen ? undefined : "Map layer, sound & atmosphere settings"
+          }
           onClick={() => setLayersOpen((prev) => !prev)}
           onKeyDown={handleLayersTriggerKeyDown}
         >
@@ -194,7 +201,9 @@ export function TopBar({
                   </span>
                 </span>
                 <span className="tools-menu-meta">
-                  <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
+                  <span
+                    className={`layer-status-pill ${item.active ? "is-on" : ""}`}
+                  >
                     {item.active ? "On" : "Off"}
                   </span>
                 </span>
@@ -222,11 +231,15 @@ export function TopBar({
                 </span>
                 <span className="tools-menu-label">
                   <span className="tools-menu-title">Sound Effects</span>
-                  <span className="tools-menu-sublabel">Horns, beacons &amp; wonders</span>
+                  <span className="tools-menu-sublabel">
+                    Horns, beacons &amp; wonders
+                  </span>
                 </span>
               </span>
               <span className="tools-menu-meta">
-                <span className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}>
+                <span
+                  className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}
+                >
                   {soundEnabled ? "On" : "Off"}
                 </span>
               </span>
@@ -257,11 +270,15 @@ export function TopBar({
                     </span>
                     <span className="tools-menu-label">
                       <span className="tools-menu-title">{preset.label}</span>
-                      <span className="tools-menu-sublabel">{preset.subtitle}</span>
+                      <span className="tools-menu-sublabel">
+                        {preset.subtitle}
+                      </span>
                     </span>
                   </span>
                   <span className="tools-menu-meta">
-                    <span className={`layer-status-pill ${active ? "is-on" : ""}`}>
+                    <span
+                      className={`layer-status-pill ${active ? "is-on" : ""}`}
+                    >
                       {active ? "Active" : preset.shortLabel}
                     </span>
                   </span>

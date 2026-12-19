@@ -1,4 +1,11 @@
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type {
@@ -26,7 +33,10 @@ import {
   TimelineMarkerIcon,
 } from "./Heraldry.tsx";
 import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
-import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
+import {
+  type DrawerResizeProps,
+  PanelResizeHandle,
+} from "./PanelResizeHandle.tsx";
 
 interface CodexCardItem {
   key: string;
@@ -141,9 +151,9 @@ export function CodexDrawer({
 }: CodexDrawerProps) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const groupIdPrefix = useId();
-  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<CategoryTab>>(
-    () => new Set(defaultExpandedGroups),
-  );
+  const [expandedGroups, setExpandedGroups] = useState<
+    ReadonlySet<CategoryTab>
+  >(() => new Set(defaultExpandedGroups));
   const [lineageFilter, setLineageFilter] = useState<LineageFilter>("all");
   const [lightboxPlate, setLightboxPlate] = useState<{
     eyebrow: string;
@@ -155,7 +165,8 @@ export function CodexDrawer({
     ids: ReadonlySet<CategoryTab>;
   }>({ query: "", ids: new Set() });
   const q = searchQuery.trim();
-  const showFactionFilter = activeTab === "locations" || activeTab === "characters";
+  const showFactionFilter =
+    activeTab === "locations" || activeTab === "characters";
   const showLineageFilter = activeTab === "lineage";
   const effectiveFaction = showFactionFilter ? factionFilter : "all";
 
@@ -258,7 +269,10 @@ export function CodexDrawer({
           meta: isEra
             ? `${era.span} · ${era.subtitle}`
             : `${era.span} · ${era.milestones.length} stops`,
-          badge: { label: active ? "Active" : isEra ? "Era" : "Smaller", gold: true },
+          badge: {
+            label: active ? "Active" : isEra ? "Era" : "Smaller",
+            gold: true,
+          },
           onClick: () => onOpenTimeline?.(era.id),
         };
       }),
@@ -270,7 +284,9 @@ export function CodexDrawer({
       icon: <AgesHourglassIcon size={15} />,
       bestScore: searchResults.ages.bestScore,
       cards: filteredAges.map(({ item: age }) => {
-        const active = Boolean(age.timelineEraId && activeTimelineEra === age.timelineEraId);
+        const active = Boolean(
+          age.timelineEraId && activeTimelineEra === age.timelineEraId,
+        );
         return {
           key: `age-${age.id}`,
           active,
@@ -302,18 +318,26 @@ export function CodexDrawer({
       label: "Lineage",
       title: "Lineage of Kings & Heirlooms",
       icon: <NumenorStarIcon size={15} />,
-      bestScore: Math.max(searchResults.lineage.bestScore, searchResults.heirlooms.bestScore),
+      bestScore: Math.max(
+        searchResults.lineage.bestScore,
+        searchResults.heirlooms.bestScore,
+      ),
       cards: [
         ...filteredLineage.map(({ item: node }): CodexCardItem => ({
           key: `lineage-${node.id}`,
           active: node.links.some(
-            (l) => selection?.kind === l.selection.kind && selection.id === l.selection.id,
+            (l) =>
+              selection?.kind === l.selection.kind &&
+              selection.id === l.selection.id,
           ),
           factionAttr: "gondor",
           crest: <NumenorStarIcon size={18} />,
           title: node.name,
           meta: `${node.dates} · ${node.realm}`,
-          badge: { label: node.branch === "reunited" ? "Crown" : node.branch, gold: node.branch === "reunited" },
+          badge: {
+            label: node.branch === "reunited" ? "Crown" : node.branch,
+            gold: node.branch === "reunited",
+          },
           onClick: () => {
             if (node.links[0]) onSelect(node.links[0].selection);
             else onSelectTab("lineage");
@@ -323,8 +347,8 @@ export function CodexDrawer({
           key: `heirloom-${heirloom.id}`,
           active: Boolean(
             heirloom.link &&
-              selection?.kind === heirloom.link.kind &&
-              selection.id === heirloom.link.id,
+            selection?.kind === heirloom.link.kind &&
+            selection.id === heirloom.link.id,
           ),
           factionAttr: "free-peoples",
           crest: <NumenorStarIcon size={18} />,
@@ -363,9 +387,12 @@ export function CodexDrawer({
     })),
   ];
 
-  const activeChapter = chapters.find((c) => c.id === activeTab) ?? chapters[0]!;
+  const activeChapter =
+    chapters.find((c) => c.id === activeTab) ?? chapters[0]!;
   const activeGroup =
-    activeTab === "all" ? null : groups.find((g) => g.id === activeTab) ?? groups[0]!;
+    activeTab === "all"
+      ? null
+      : (groups.find((g) => g.id === activeTab) ?? groups[0]!);
 
   const visibleGroups =
     activeTab === "all"
@@ -392,7 +419,8 @@ export function CodexDrawer({
           )
       : [];
   const visibleHeirlooms =
-    activeTab === "lineage" && (lineageFilter === "all" || lineageFilter === "heirlooms")
+    activeTab === "lineage" &&
+    (lineageFilter === "all" || lineageFilter === "heirlooms")
       ? filteredHeirlooms.map((e) => e.item)
       : [];
 
@@ -413,7 +441,10 @@ export function CodexDrawer({
     if (q) {
       setSearchCollapsed((prev) => ({
         query: q,
-        ids: toggleSetItem(prev.query === q ? prev.ids : new Set<CategoryTab>(), groupId),
+        ids: toggleSetItem(
+          prev.query === q ? prev.ids : new Set<CategoryTab>(),
+          groupId,
+        ),
       }));
       return;
     }
@@ -421,7 +452,10 @@ export function CodexDrawer({
   };
 
   return (
-    <aside className="codex-drawer parchment-panel" aria-label="Third Age Codex">
+    <aside
+      className="codex-drawer parchment-panel"
+      aria-label="Third Age Codex"
+    >
       {resize && (
         <PanelResizeHandle
           edge="right"
@@ -432,7 +466,9 @@ export function CodexDrawer({
       <div className="drawer-header codex-drawer-header">
         <div className="codex-header-top">
           <div>
-            <p className="drawer-eyebrow">{q ? "Search Across Codex" : "Lore Compendium"}</p>
+            <p className="drawer-eyebrow">
+              {q ? "Search Across Codex" : "Lore Compendium"}
+            </p>
             <h2 className="drawer-title">{activeChapter.title}</h2>
           </div>
           <button
@@ -450,7 +486,9 @@ export function CodexDrawer({
           menuAriaLabel="Atlas chapters"
           activeIcon={activeChapter.icon}
           activeTitle={activeChapter.label}
-          activeTrail={<span className="codex-badge">{activeChapter.matchCount}</span>}
+          activeTrail={
+            <span className="codex-badge">{activeChapter.matchCount}</span>
+          }
           activeId={activeTab}
           defaultOpen={defaultMenuOpen}
           onSelect={onSelectTab}
@@ -466,7 +504,11 @@ export function CodexDrawer({
       </div>
 
       {showFactionFilter && (
-        <div className="faction-chips" role="group" aria-label="Filter by faction">
+        <div
+          className="faction-chips"
+          role="group"
+          aria-label="Filter by faction"
+        >
           {FACTIONS.map((faction) => (
             <button
               key={faction}
@@ -482,7 +524,11 @@ export function CodexDrawer({
       )}
 
       {showLineageFilter && (
-        <div className="faction-chips" role="group" aria-label="Filter lineage branch">
+        <div
+          className="faction-chips"
+          role="group"
+          aria-label="Filter lineage branch"
+        >
           {(
             [
               ["all", "All"],
@@ -506,9 +552,7 @@ export function CodexDrawer({
 
       <div ref={listRef} className="codex-list">
         {q && searchResults.usedFuzzyFallback && !isEmpty && (
-          <p className="codex-fuzzy-note">
-            Showing closest matches for “{q}”
-          </p>
+          <p className="codex-fuzzy-note">Showing closest matches for “{q}”</p>
         )}
 
         {activeTab === "all" ? (
@@ -562,10 +606,18 @@ export function CodexDrawer({
           })
         ) : activeTab === "ages" ? (
           filteredAges.map(({ item: age }) => {
-            const plate = getChronicleIllustration(age.illustrationKind, age.illustrationId);
-            const eraActive = Boolean(age.timelineEraId && activeTimelineEra === age.timelineEraId);
+            const plate = getChronicleIllustration(
+              age.illustrationKind,
+              age.illustrationId,
+            );
+            const eraActive = Boolean(
+              age.timelineEraId && activeTimelineEra === age.timelineEraId,
+            );
             return (
-              <article key={age.id} className={`age-chronicle-card is-${age.id}`}>
+              <article
+                key={age.id}
+                className={`age-chronicle-card is-${age.id}`}
+              >
                 {plate && (
                   <div className="age-card-banner">
                     <img
@@ -589,7 +641,10 @@ export function CodexDrawer({
                   </p>
 
                   {age.parties && age.parties.length > 0 && (
-                    <div className="age-parties-box" aria-label="Parties involved">
+                    <div
+                      className="age-parties-box"
+                      aria-label="Parties involved"
+                    >
                       <h4 className="age-parties-heading">Parties Involved</h4>
                       <ul className="age-parties-list">
                         {age.parties.map((party) => (
@@ -598,8 +653,12 @@ export function CodexDrawer({
                             className={`age-party-item ${party.side === "shadow" ? "is-shadow" : ""}`}
                           >
                             <div className="age-party-head">
-                              <strong className="age-party-realm">{party.realm}</strong>
-                              <span className="age-party-leaders">{party.leaders}</span>
+                              <strong className="age-party-realm">
+                                {party.realm}
+                              </strong>
+                              <span className="age-party-leaders">
+                                {party.leaders}
+                              </span>
                             </div>
                             <p className="age-party-role">{party.role}</p>
                           </li>
@@ -622,7 +681,9 @@ export function CodexDrawer({
                         {age.timelineEraId && (
                           <button
                             type="button"
-                            className={eraActive ? "btn-secondary" : "btn-primary"}
+                            className={
+                              eraActive ? "btn-secondary" : "btn-primary"
+                            }
                             onClick={() => onOpenTimeline?.(age.timelineEraId)}
                           >
                             {eraActive ? "Replay Timeline" : age.actionLabel}
@@ -641,7 +702,9 @@ export function CodexDrawer({
                           <button
                             type="button"
                             className="btn-secondary"
-                            onClick={() => onOpenStorybook?.(age.opensStorybookVolumeId)}
+                            onClick={() =>
+                              onOpenStorybook?.(age.opensStorybookVolumeId)
+                            }
                           >
                             Read Akallabêth
                           </button>
@@ -659,7 +722,9 @@ export function CodexDrawer({
                           key={locId}
                           type="button"
                           className="crosslink-chip"
-                          onClick={() => onSelect({ kind: "location", id: locId })}
+                          onClick={() =>
+                            onSelect({ kind: "location", id: locId })
+                          }
                         >
                           {loc.name}
                         </button>
@@ -673,7 +738,10 @@ export function CodexDrawer({
         ) : activeTab === "lineage" ? (
           <div className="codex-lineage-stack">
             {visibleHeirlooms.length > 0 && (
-              <section className="codex-lineage-section" aria-label="Heirlooms of Westernesse">
+              <section
+                className="codex-lineage-section"
+                aria-label="Heirlooms of Westernesse"
+              >
                 <div className="codex-lineage-head">
                   <h3>Heirlooms of Westernesse</h3>
                   <span>Five tokens carried from sunken Númenor</span>
@@ -708,18 +776,29 @@ export function CodexDrawer({
               >
                 <div className="codex-lineage-head">
                   <h3>The Sundered Crown Reunited</h3>
-                  <span>From Elros &amp; Elendil across Arnor and Gondor to King Elessar</span>
+                  <span>
+                    From Elros &amp; Elendil across Arnor and Gondor to King
+                    Elessar
+                  </span>
                 </div>
                 <div className="codex-lineage-cards">
                   {visibleLineageMilestones.map((node: LineageMilestone) => {
                     const plate =
                       node.illustrationKind && node.illustrationId
-                        ? getChronicleIllustration(node.illustrationKind, node.illustrationId)
+                        ? getChronicleIllustration(
+                            node.illustrationKind,
+                            node.illustrationId,
+                          )
                         : undefined;
                     return (
-                      <article key={node.id} className={`lineage-card is-${node.branch}`}>
+                      <article
+                        key={node.id}
+                        className={`lineage-card is-${node.branch}`}
+                      >
                         <div className="lineage-card-top">
-                          <span className="lineage-dates-pill">{node.dates}</span>
+                          <span className="lineage-dates-pill">
+                            {node.dates}
+                          </span>
                           <span className="lineage-realm-pill">
                             {LINEAGE_BRANCH_LABELS[node.branch]}
                           </span>
@@ -747,7 +826,10 @@ export function CodexDrawer({
                               loading="lazy"
                               decoding="async"
                             />
-                            <span className="folio-plate-zoom-hint" aria-hidden="true">
+                            <span
+                              className="folio-plate-zoom-hint"
+                              aria-hidden="true"
+                            >
                               Inspect
                             </span>
                           </button>
@@ -755,7 +837,8 @@ export function CodexDrawer({
 
                         <p className="lineage-card-summary">{node.summary}</p>
                         <p className="codex-bridge-callout">
-                          <strong>Bridge to Third Age:</strong> {node.bridgeNote}
+                          <strong>Bridge to Third Age:</strong>{" "}
+                          {node.bridgeNote}
                         </p>
 
                         {node.links.length > 0 && (
@@ -816,7 +899,10 @@ export function CodexDrawer({
         {isEmpty && (
           <div className="codex-empty-wrap">
             {matchedMeme ? (
-              <article className={`codex-scribe-note tone-${matchedMeme.tone}`} aria-label={matchedMeme.title}>
+              <article
+                className={`codex-scribe-note tone-${matchedMeme.tone}`}
+                aria-label={matchedMeme.title}
+              >
                 <p className="codex-scribe-eyebrow">
                   {matchedMeme.eyebrow ?? "Middle-earth Lore Echo"}
                 </p>
@@ -841,7 +927,9 @@ export function CodexDrawer({
             )}
             {otherMatches.length > 0 && (
               <div className="codex-empty-suggestions">
-                <span className="codex-empty-hint">Matches in other chapters:</span>
+                <span className="codex-empty-hint">
+                  Matches in other chapters:
+                </span>
                 <div className="crosslink-row">
                   <button
                     type="button"

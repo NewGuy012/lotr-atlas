@@ -2,13 +2,15 @@
   "name": "lotr-atlas",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun --hot src/dev.ts",
     "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --sourcemap=none",
     "lint": "bun lint --no-script --type-aware --max-warnings 0",
+    "fmt": "bun fmt --no-script",
     "test": "bun test",
-    "typecheck": "tsc --noEmit",
-    "check": "bun run lint && bun run typecheck && bun test && bun run build",
+    "typecheck": "bun check --no-script",
+    "check": "bun run fmt --check && bun run lint && bun run typecheck && bun test && bun run build",
     "deploy": "bun run build && bunx wrangler@4.175.0 deploy"
   },
   "dependencies": {
@@ -16,9 +18,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "@types/react-dom": "^19.3.0"
   }
 }

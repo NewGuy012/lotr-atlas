@@ -1,4 +1,8 @@
-import { EREGION_FORGE_COORDS, REALM_WARD_FIELDS, RINGS_OF_POWER } from "../data/mapWonders.ts";
+import {
+  EREGION_FORGE_COORDS,
+  REALM_WARD_FIELDS,
+  RINGS_OF_POWER,
+} from "../data/mapWonders.ts";
 import type { RingOfPowerNode } from "../data/types.ts";
 import { buildCurvedArcPath } from "../lib/camera.ts";
 import type { LabelOffset } from "../lib/mapLabels.ts";
@@ -42,7 +46,10 @@ export function RingsOfPowerLayer({
   const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
 
   return (
-    <g className="rings-wards-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
+    <g
+      className="rings-wards-layer"
+      pointerEvents={suppressTriggers ? "none" : undefined}
+    >
       <defs>
         <radialGradient id="ward-elven-dome" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#bce7ff" stopOpacity="0.4" />
@@ -64,11 +71,17 @@ export function RingsOfPowerLayer({
               cx={field.coords.x}
               cy={field.coords.y}
               r={field.radius}
-              fill={isElven ? "url(#ward-elven-dome)" : "url(#ward-shadow-dome)"}
+              fill={
+                isElven ? "url(#ward-elven-dome)" : "url(#ward-shadow-dome)"
+              }
               stroke={isElven ? "#96d4ff" : "#e35c3b"}
               strokeOpacity={isElven ? 0.72 : 0.62}
               strokeWidth={1.3 * pinScale}
-              strokeDasharray={isElven ? `${5 * pinScale} ${3.5 * pinScale}` : `${3 * pinScale} ${4 * pinScale}`}
+              strokeDasharray={
+                isElven
+                  ? `${5 * pinScale} ${3.5 * pinScale}`
+                  : `${3 * pinScale} ${4 * pinScale}`
+              }
             />
           </g>
         );
@@ -92,7 +105,13 @@ export function RingsOfPowerLayer({
         transform={`translate(${EREGION_FORGE_COORDS.x} ${EREGION_FORGE_COORDS.y}) scale(${pinScale})`}
         pointerEvents="none"
       >
-        <circle r="11" fill="#2a1d12" fillOpacity="0.82" stroke="#f0c365" strokeWidth="1.4" />
+        <circle
+          r="11"
+          fill="#2a1d12"
+          fillOpacity="0.82"
+          stroke="#f0c365"
+          strokeWidth="1.4"
+        />
         <text y="3" textAnchor="middle" className="ward-forge-glyph">
           ⚒
         </text>
@@ -118,9 +137,16 @@ export function RingsOfPowerLayer({
             key={ring.id}
             transform={`translate(${ring.coords.x} ${ring.coords.y}) scale(${pinScale})`}
             className={`ward-ring-pin ${selected ? "is-selected" : ""}`}
-            {...triggerProps(`${ring.name} (${ring.bearer})`, () => onSelectRing?.(ring))}
+            {...triggerProps(`${ring.name} (${ring.bearer})`, () =>
+              onSelectRing?.(ring),
+            )}
           >
-            <circle r="9.5" fill={fill} stroke={rim} strokeWidth={selected ? 2.1 : 1.5} />
+            <circle
+              r="9.5"
+              fill={fill}
+              stroke={rim}
+              strokeWidth={selected ? 2.1 : 1.5}
+            />
             <circle r="4.5" fill="none" stroke={rim} strokeWidth="1.9" />
             {ringLabel && (
               <text

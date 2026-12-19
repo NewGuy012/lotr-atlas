@@ -1,7 +1,12 @@
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+} from "react";
 
 /** Accessible button attributes for interactive SVG `<g>` triggers with pan-drag guard. */
-export function createSvgTriggerProps(shouldIgnoreClick: () => boolean = () => false) {
+export function createSvgTriggerProps(
+  shouldIgnoreClick: () => boolean = () => false,
+) {
   return (label: string, action: () => void) => ({
     role: "button" as const,
     tabIndex: 0,

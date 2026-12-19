@@ -24,7 +24,14 @@ function renderCreatureGlyph(kind: PhialCreatureUnit["kind"]) {
     case "spider":
       return (
         <g>
-          <circle cx="0" cy="0" r="3.4" fill="#171019" stroke="#d88cff" strokeWidth="0.9" />
+          <circle
+            cx="0"
+            cy="0"
+            r="3.4"
+            fill="#171019"
+            stroke="#d88cff"
+            strokeWidth="0.9"
+          />
           <path
             d="M-6 -4 L-2 -1 L-6 2 M-6 4 L-2 1 L-5 6 M6 -4 L2 -1 L6 2 M6 4 L2 1 L5 6"
             fill="none"
@@ -37,7 +44,12 @@ function renderCreatureGlyph(kind: PhialCreatureUnit["kind"]) {
     case "balrog":
       return (
         <g>
-          <path d="M-4.5 -5 L0 -1 L4.5 -5 L3.2 4 L0 2.5 L-3.2 4 Z" fill="#ff5a28" stroke="#240804" strokeWidth="0.9" />
+          <path
+            d="M-4.5 -5 L0 -1 L4.5 -5 L3.2 4 L0 2.5 L-3.2 4 Z"
+            fill="#ff5a28"
+            stroke="#240804"
+            strokeWidth="0.9"
+          />
           <circle cx="0" cy="1" r="2.2" fill="#ffd15c" />
         </g>
       );
@@ -54,7 +66,12 @@ function renderCreatureGlyph(kind: PhialCreatureUnit["kind"]) {
     default:
       return (
         <g>
-          <path d="M0 -6 L4.6 4.5 L0 2.2 L-4.6 4.5 Z" fill="#231c2e" stroke="#99b6d4" strokeWidth="0.95" />
+          <path
+            d="M0 -6 L4.6 4.5 L0 2.2 L-4.6 4.5 Z"
+            fill="#231c2e"
+            stroke="#99b6d4"
+            strokeWidth="0.95"
+          />
           <circle cx="-1.3" cy="-1.2" r="0.8" fill="#ffe180" />
           <circle cx="1.3" cy="-1.2" r="0.8" fill="#ffe180" />
         </g>
@@ -68,7 +85,9 @@ export function PhialWorldLayer({
   occupiedLabelBoxes,
   onIlluminateCirithUngol,
 }: PhialWorldLayerProps) {
-  const [creatures, setCreatures] = useState<PhialCreatureUnit[]>(createInitialPhialCreatures);
+  const [creatures, setCreatures] = useState<PhialCreatureUnit[]>(
+    createInitialPhialCreatures,
+  );
   const targetRef = useRef(lanternTarget);
   targetRef.current = lanternTarget;
   const unitsRef = useRef(creatures);
@@ -79,14 +98,22 @@ export function PhialWorldLayer({
 
   useVisibleAnimationFrame((dt) => {
     const prev = unitsRef.current;
-    const next = stepPhialCreatures(prev, targetRef.current, dt, PHIAL_LANTERN_RADIUS);
+    const next = stepPhialCreatures(
+      prev,
+      targetRef.current,
+      dt,
+      PHIAL_LANTERN_RADIUS,
+    );
     if (next.some((unit, idx) => unit !== prev[idx])) {
       unitsRef.current = next;
       setCreatures(next);
     }
   });
 
-  const illuminated = getIlluminatedShrines(lanternTarget, PHIAL_LANTERN_RADIUS);
+  const illuminated = getIlluminatedShrines(
+    lanternTarget,
+    PHIAL_LANTERN_RADIUS,
+  );
   const illuminatedIds = new Set(illuminated.map((s) => s.id));
   const cirithNow = illuminatedIds.has("shrine-cirith-ungol");
 
@@ -138,7 +165,13 @@ export function PhialWorldLayer({
           width={MAP_WIDTH}
           height={MAP_HEIGHT}
         >
-          <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill="#ffffff" />
+          <rect
+            x="0"
+            y="0"
+            width={MAP_WIDTH}
+            height={MAP_HEIGHT}
+            fill="#ffffff"
+          />
           <circle
             cx={lanternTarget.x}
             cy={lanternTarget.y}
@@ -180,7 +213,9 @@ export function PhialWorldLayer({
         strokeWidth={1.3 * pinScale}
         strokeDasharray={`${5 * pinScale} ${4 * pinScale}`}
       />
-      <g transform={`translate(${lanternTarget.x.toFixed(1)} ${lanternTarget.y.toFixed(1)}) scale(${pinScale})`}>
+      <g
+        transform={`translate(${lanternTarget.x.toFixed(1)} ${lanternTarget.y.toFixed(1)}) scale(${pinScale})`}
+      >
         <path
           d="M 0 -9 L 2.2 -2.2 L 9 0 L 2.2 2.2 L 0 9 L -2.2 2.2 L -9 0 L -2.2 -2.2 Z"
           fill="#eef8ff"

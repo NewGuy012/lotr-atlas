@@ -76,7 +76,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Oath of the Last Alliance",
     sealLabel: "S.A.",
     tone: "moon",
-    description: "Trace the Second Age march of Gil-galad and Elendil to Orodruin.",
+    description:
+      "Trace the Second Age march of Gil-galad and Elendil to Orodruin.",
     hint: "Open Timeline → The Last Alliance (or Lore Codex → Ages).",
     target: 1,
     actionKind: "timeline-last-alliance",
@@ -89,7 +90,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Wayfarer of Middle-earth",
     sealLabel: "V",
     tone: "emerald",
-    description: "Inspect 5 cities, strongholds, or landmarks across the Third Age map.",
+    description:
+      "Inspect 5 cities, strongholds, or landmarks across the Third Age map.",
     hint: "Click pins on the map or browse Cities in the Lore Codex.",
     target: 5,
     actionKind: "codex-locations",
@@ -115,7 +117,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Captain of the West",
     sealLabel: "FREE",
     tone: "gold",
-    description: "Claim victory commanding the Free Peoples in any War-Table battle.",
+    description:
+      "Claim victory commanding the Free Peoples in any War-Table battle.",
     hint: "Launch any battle from Modes → Battle and win as Free Peoples.",
     target: 1,
     actionKind: "battle-free",
@@ -141,7 +144,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Master of the War Table",
     sealLabel: "III",
     tone: "crimson",
-    description: "Win 3 distinct battles across Middle-earth under either banner.",
+    description:
+      "Win 3 distinct battles across Middle-earth under either banner.",
     hint: "Conquer 3 different War-Table battlefields.",
     target: 3,
     actionKind: "battle-free",
@@ -167,7 +171,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Riddle-Master",
     sealLabel: "RUNE",
     tone: "moon",
-    description: "Unlock a hidden door or solve any riddle across Middle-earth.",
+    description:
+      "Unlock a hidden door or solve any riddle across Middle-earth.",
     hint: "Open the top header's Riddles menu (or click a glowing rune on the map) and solve a riddle.",
     target: 1,
     actionKind: "riddle",
@@ -180,7 +185,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Keeper of the Stones",
     sealLabel: "ORB",
     tone: "moon",
-    description: "Peer into 3 different Palantíri Seeing-stones across Arnor and Gondor.",
+    description:
+      "Peer into 3 different Palantíri Seeing-stones across Arnor and Gondor.",
     hint: "Press P (or open Wonders → Palantíri Network in the top header) and gaze into 3 stones.",
     target: 3,
     actionKind: "palantiri",
@@ -206,7 +212,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Watcher of Skies & Lenses",
     sealLabel: "SKY",
     tone: "moon",
-    description: "Experience both a secret Map Lens (M/R/L/W) and an Atmospheric Preset.",
+    description:
+      "Experience both a secret Map Lens (M/R/L/W) and an Atmospheric Preset.",
     hint: "Toggle Moon-Letters, One Ring, Phial, or Rings & Wards, and choose a sky preset in the top-right gear menu.",
     target: 2,
     actionKind: "sky-lens",
@@ -219,7 +226,8 @@ export const RED_BOOK_STAMPS: RedBookStampSpec[] = [
     title: "Seeker of Hidden Wonders",
     sealLabel: "★",
     tone: "emerald",
-    description: "Uncover 3 hidden map easter eggs (Bag End smoke, White Ship, Eagles, etc.).",
+    description:
+      "Uncover 3 hidden map easter eggs (Bag End smoke, White Ship, Eagles, etc.).",
     hint: "Click mysterious map details: Compass Rose, Grey Havens ship, Mount Doom, Lórien leaves, Isen flood, Erebor gate, Morgul crystal, Eagles, or Bag End chimney.",
     target: 3,
     actionKind: "easter-egg-hint",

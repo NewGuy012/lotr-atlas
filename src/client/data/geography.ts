@@ -121,27 +121,32 @@ export const INLAND_LAKES = [
   {
     name: "Lake Evendim",
     path: "M 412 246 C 428 234, 448 242, 445 266 C 440 284, 412 282, 404 264 C 402 254, 406 250, 412 246 Z",
-    ripplePath: "M 416 253 C 428 246, 440 252, 438 265 C 434 275, 416 274, 411 263 Z",
+    ripplePath:
+      "M 416 253 C 428 246, 440 252, 438 265 C 434 275, 416 274, 411 263 Z",
   },
   {
     name: "Nen Hithoel",
     path: "M 956 606 C 966 606, 970 620, 965 636 C 958 638, 951 634, 952 620 C 952 612, 953 607, 956 606 Z",
-    ripplePath: "M 957 611 C 963 612, 965 620, 962 630 C 958 632, 954 629, 955 620 Z",
+    ripplePath:
+      "M 957 611 C 963 612, 965 620, 962 630 C 958 632, 954 629, 955 620 Z",
   },
   {
     name: "Long Lake",
     path: "M 1184 240 C 1196 236, 1205 250, 1198 266 C 1189 274, 1179 262, 1184 240 Z",
-    ripplePath: "M 1187 245 C 1194 243, 1200 251, 1195 261 C 1190 266, 1184 259, 1187 245 Z",
+    ripplePath:
+      "M 1187 245 C 1194 243, 1200 251, 1195 261 C 1190 266, 1184 259, 1187 245 Z",
   },
   {
     name: "Sea of Rhûn",
     path: "M 1344 446 C 1368 438, 1396 446, 1416 442 C 1442 456, 1448 492, 1438 522 C 1428 552, 1398 568, 1368 560 C 1348 554, 1324 538, 1318 512 C 1312 486, 1326 456, 1344 446 Z",
-    ripplePath: "M 1352 458 C 1378 450, 1412 458, 1424 482 C 1432 508, 1418 542, 1384 548 C 1354 550, 1328 528, 1330 498 C 1332 478, 1340 464, 1352 458 Z",
+    ripplePath:
+      "M 1352 458 C 1378 450, 1412 458, 1424 482 C 1432 508, 1418 542, 1384 548 C 1354 550, 1328 528, 1330 498 C 1332 478, 1340 464, 1352 458 Z",
   },
   {
     name: "Sea of Núrnen",
     path: "M 1264 818 C 1304 806, 1350 818, 1348 844 C 1344 868, 1288 874, 1260 854 C 1246 842, 1248 824, 1264 818 Z",
-    ripplePath: "M 1274 826 C 1304 818, 1338 826, 1336 842 C 1332 858, 1290 862, 1270 848 C 1260 840, 1262 830, 1274 826 Z",
+    ripplePath:
+      "M 1274 826 C 1304 818, 1338 826, 1336 842 C 1332 858, 1290 862, 1270 848 C 1260 840, 1262 830, 1274 826 Z",
   },
 ];
 
@@ -354,14 +359,90 @@ interface RidgeSegment {
 }
 
 const MOUNTAIN_RIDGES: RidgeSegment[] = [
-  { points: [{ x: 304, y: 146 }, { x: 316, y: 215 }, { x: 324, y: 278 }, { x: 326, y: 318 }], scale: 0.95, step: 17, variant: "alpine", flankRows: true },
-  { points: [{ x: 302, y: 378 }, { x: 322, y: 438 }, { x: 344, y: 472 }], scale: 0.9, step: 17, variant: "alpine", flankRows: true },
-  { points: [{ x: 350, y: 336 }, { x: 364, y: 354 }], scale: 0.68, step: 15, variant: "hill" },
-  { points: [{ x: 378, y: 212 }, { x: 400, y: 236 }, { x: 416, y: 210 }], scale: 0.72, step: 16, variant: "hill" },
-  { points: [{ x: 486, y: 256 }, { x: 522, y: 248 }, { x: 562, y: 258 }], scale: 0.7, step: 17, variant: "hill" },
-  { points: [{ x: 500, y: 376 }, { x: 526, y: 382 }, { x: 566, y: 392 }], scale: 0.68, step: 17, variant: "hill" },
-  { points: [{ x: 584, y: 274 }, { x: 589, y: 302 }, { x: 592, y: 328 }], scale: 0.74, step: 16, variant: "hill" },
-  { points: [{ x: 632, y: 156 }, { x: 676, y: 140 }, { x: 734, y: 146 }, { x: 784, y: 160 }], scale: 0.92, step: 18, variant: "spire", flankRows: true },
+  {
+    points: [
+      { x: 304, y: 146 },
+      { x: 316, y: 215 },
+      { x: 324, y: 278 },
+      { x: 326, y: 318 },
+    ],
+    scale: 0.95,
+    step: 17,
+    variant: "alpine",
+    flankRows: true,
+  },
+  {
+    points: [
+      { x: 302, y: 378 },
+      { x: 322, y: 438 },
+      { x: 344, y: 472 },
+    ],
+    scale: 0.9,
+    step: 17,
+    variant: "alpine",
+    flankRows: true,
+  },
+  {
+    points: [
+      { x: 350, y: 336 },
+      { x: 364, y: 354 },
+    ],
+    scale: 0.68,
+    step: 15,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 378, y: 212 },
+      { x: 400, y: 236 },
+      { x: 416, y: 210 },
+    ],
+    scale: 0.72,
+    step: 16,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 486, y: 256 },
+      { x: 522, y: 248 },
+      { x: 562, y: 258 },
+    ],
+    scale: 0.7,
+    step: 17,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 500, y: 376 },
+      { x: 526, y: 382 },
+      { x: 566, y: 392 },
+    ],
+    scale: 0.68,
+    step: 17,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 584, y: 274 },
+      { x: 589, y: 302 },
+      { x: 592, y: 328 },
+    ],
+    scale: 0.74,
+    step: 16,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 632, y: 156 },
+      { x: 676, y: 140 },
+      { x: 734, y: 146 },
+      { x: 784, y: 160 },
+    ],
+    scale: 0.92,
+    step: 18,
+    variant: "spire",
+    flankRows: true,
+  },
   { points: [{ x: 794, y: 162 }], scale: 1.35, variant: "alpine" },
   {
     points: [
@@ -378,15 +459,85 @@ const MOUNTAIN_RIDGES: RidgeSegment[] = [
     variant: "alpine",
     flankRows: true,
   },
-  { points: [{ x: 702, y: 224 }, { x: 734, y: 242 }], scale: 0.74, step: 17, variant: "hill" },
-  { points: [{ x: 716, y: 404 }, { x: 736, y: 448 }], scale: 0.72, step: 18, variant: "hill" },
-  { points: [{ x: 816, y: 162 }, { x: 938, y: 156 }, { x: 1054, y: 152 }, { x: 1142, y: 150 }], scale: 0.98, step: 18, variant: "broad", flankRows: true },
-  { points: [{ x: 1152, y: 164 }, { x: 1206, y: 156 }], scale: 0.8, step: 18, variant: "spire" },
+  {
+    points: [
+      { x: 702, y: 224 },
+      { x: 734, y: 242 },
+    ],
+    scale: 0.74,
+    step: 17,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 716, y: 404 },
+      { x: 736, y: 448 },
+    ],
+    scale: 0.72,
+    step: 18,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 816, y: 162 },
+      { x: 938, y: 156 },
+      { x: 1054, y: 152 },
+      { x: 1142, y: 150 },
+    ],
+    scale: 0.98,
+    step: 18,
+    variant: "broad",
+    flankRows: true,
+  },
+  {
+    points: [
+      { x: 1152, y: 164 },
+      { x: 1206, y: 156 },
+    ],
+    scale: 0.8,
+    step: 18,
+    variant: "spire",
+  },
   { points: [{ x: 1185, y: 212 }], scale: 1.38, variant: "alpine" },
-  { points: [{ x: 1284, y: 208 }, { x: 1342, y: 198 }, { x: 1392, y: 218 }], scale: 0.88, step: 17, variant: "hill", flankRows: true },
-  { points: [{ x: 1018, y: 396 }, { x: 1046, y: 408 }, { x: 1068, y: 400 }], scale: 0.72, step: 16, variant: "hill" },
-  { points: [{ x: 932, y: 592 }, { x: 946, y: 616 }], scale: 0.74, step: 15, variant: "hill" },
-  { points: [{ x: 976, y: 594 }, { x: 988, y: 626 }], scale: 0.76, step: 15, variant: "hill" },
+  {
+    points: [
+      { x: 1284, y: 208 },
+      { x: 1342, y: 198 },
+      { x: 1392, y: 218 },
+    ],
+    scale: 0.88,
+    step: 17,
+    variant: "hill",
+    flankRows: true,
+  },
+  {
+    points: [
+      { x: 1018, y: 396 },
+      { x: 1046, y: 408 },
+      { x: 1068, y: 400 },
+    ],
+    scale: 0.72,
+    step: 16,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 932, y: 592 },
+      { x: 946, y: 616 },
+    ],
+    scale: 0.74,
+    step: 15,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 976, y: 594 },
+      { x: 988, y: 626 },
+    ],
+    scale: 0.76,
+    step: 15,
+    variant: "hill",
+  },
   {
     points: [
       { x: 600, y: 726 },
@@ -401,9 +552,35 @@ const MOUNTAIN_RIDGES: RidgeSegment[] = [
     variant: "alpine",
     flankRows: true,
   },
-  { points: [{ x: 678, y: 766 }, { x: 722, y: 760 }], scale: 0.7, step: 16, variant: "hill" },
-  { points: [{ x: 752, y: 806 }, { x: 774, y: 818 }], scale: 0.66, step: 16, variant: "hill" },
-  { points: [{ x: 1108, y: 664 }, { x: 1265, y: 668 }, { x: 1445, y: 674 }], scale: 1.04, step: 18, variant: "spire", flankRows: true },
+  {
+    points: [
+      { x: 678, y: 766 },
+      { x: 722, y: 760 },
+    ],
+    scale: 0.7,
+    step: 16,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 752, y: 806 },
+      { x: 774, y: 818 },
+    ],
+    scale: 0.66,
+    step: 16,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 1108, y: 664 },
+      { x: 1265, y: 668 },
+      { x: 1445, y: 674 },
+    ],
+    scale: 1.04,
+    step: 18,
+    variant: "spire",
+    flankRows: true,
+  },
   {
     points: [
       { x: 1100, y: 676 },
@@ -419,11 +596,45 @@ const MOUNTAIN_RIDGES: RidgeSegment[] = [
     variant: "spire",
     flankRows: true,
   },
-  { points: [{ x: 1122, y: 696 }, { x: 1148, y: 696 }], scale: 0.78, step: 15, variant: "spire" },
-  { points: [{ x: 1122, y: 732 }, { x: 1124, y: 794 }], scale: 0.76, step: 18, variant: "hill" },
+  {
+    points: [
+      { x: 1122, y: 696 },
+      { x: 1148, y: 696 },
+    ],
+    scale: 0.78,
+    step: 15,
+    variant: "spire",
+  },
+  {
+    points: [
+      { x: 1122, y: 732 },
+      { x: 1124, y: 794 },
+    ],
+    scale: 0.76,
+    step: 18,
+    variant: "hill",
+  },
   { points: [{ x: 1185, y: 736 }], scale: 1.4, variant: "volcano" },
-  { points: [{ x: 1468, y: 492 }, { x: 1492, y: 534 }, { x: 1506, y: 576 }], scale: 0.82, step: 18, variant: "hill" },
-  { points: [{ x: 1168, y: 924 }, { x: 1244, y: 936 }, { x: 1326, y: 928 }], scale: 0.82, step: 20, variant: "hill" },
+  {
+    points: [
+      { x: 1468, y: 492 },
+      { x: 1492, y: 534 },
+      { x: 1506, y: 576 },
+    ],
+    scale: 0.82,
+    step: 18,
+    variant: "hill",
+  },
+  {
+    points: [
+      { x: 1168, y: 924 },
+      { x: 1244, y: 936 },
+      { x: 1326, y: 928 },
+    ],
+    scale: 0.82,
+    step: 20,
+    variant: "hill",
+  },
 ];
 
 interface MountainGlyph {
@@ -436,62 +647,71 @@ interface MountainGlyph {
 const PEAK_CYCLE: MountainVariant[] = ["alpine", "broad", "spire", "alpine"];
 
 /** Expand mountain ridge polylines into multi-tiered hand-inked peak & foothill glyphs. */
-export const MOUNTAIN_GLYPHS: MountainGlyph[] = MOUNTAIN_RIDGES.flatMap((ridge, rIdx) => {
-  const step = ridge.step ?? 20;
-  const baseScale = ridge.scale ?? 1;
-  const glyphs: MountainGlyph[] = [];
+export const MOUNTAIN_GLYPHS: MountainGlyph[] = MOUNTAIN_RIDGES.flatMap(
+  (ridge, rIdx) => {
+    const step = ridge.step ?? 20;
+    const baseScale = ridge.scale ?? 1;
+    const glyphs: MountainGlyph[] = [];
 
-  if (ridge.points.length === 1) {
-    const p = ridge.points[0]!;
-    return [{ x: p.x, y: p.y, scale: baseScale, variant: ridge.variant ?? "alpine" }];
-  }
+    if (ridge.points.length === 1) {
+      const p = ridge.points[0]!;
+      return [
+        {
+          x: p.x,
+          y: p.y,
+          scale: baseScale,
+          variant: ridge.variant ?? "alpine",
+        },
+      ];
+    }
 
-  for (let i = 0; i < ridge.points.length - 1; i++) {
-    const a = ridge.points[i]!;
-    const b = ridge.points[i + 1]!;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const dist = Math.hypot(dx, dy);
-    const count = Math.max(1, Math.round(dist / step));
-    const nx = dist > 0 ? -dy / dist : 0;
-    const ny = dist > 0 ? dx / dist : 0;
+    for (let i = 0; i < ridge.points.length - 1; i++) {
+      const a = ridge.points[i]!;
+      const b = ridge.points[i + 1]!;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const count = Math.max(1, Math.round(dist / step));
+      const nx = dist > 0 ? -dy / dist : 0;
+      const ny = dist > 0 ? dx / dist : 0;
 
-    for (let j = 0; j <= count; j++) {
-      if (i > 0 && j === 0) continue;
-      const t = j / count;
-      const hash = (rIdx * 17 + i * 7 + j * 13) % 11;
-      const jitter = (hash % 5) - 2;
-      const px = a.x + dx * t + jitter;
-      const py = a.y + dy * t + (jitter % 2);
-      const variant =
-        ridge.variant === "hill"
-          ? "hill"
-          : ridge.variant === "volcano"
-            ? "volcano"
-            : PEAK_CYCLE[(rIdx + i + j) % PEAK_CYCLE.length]!;
+      for (let j = 0; j <= count; j++) {
+        if (i > 0 && j === 0) continue;
+        const t = j / count;
+        const hash = (rIdx * 17 + i * 7 + j * 13) % 11;
+        const jitter = (hash % 5) - 2;
+        const px = a.x + dx * t + jitter;
+        const py = a.y + dy * t + (jitter % 2);
+        const variant =
+          ridge.variant === "hill"
+            ? "hill"
+            : ridge.variant === "volcano"
+              ? "volcano"
+              : PEAK_CYCLE[(rIdx + i + j) % PEAK_CYCLE.length]!;
 
-      glyphs.push({
-        x: Math.round(px * 10) / 10,
-        y: Math.round(py * 10) / 10,
-        scale: baseScale * (0.88 + (hash % 4) * 0.08),
-        variant,
-      });
-
-      // Add offset flanking foothills on major ranges for rich 3D massif width
-      if (ridge.flankRows && j % 2 === 1) {
-        const side = hash % 2 === 0 ? 1 : -1;
-        const offset = (9 + (hash % 4)) * side;
         glyphs.push({
-          x: Math.round((px + nx * offset) * 10) / 10,
-          y: Math.round((py + ny * offset) * 10) / 10,
-          scale: baseScale * 0.68,
-          variant: hash % 3 === 0 ? "hill" : "broad",
+          x: Math.round(px * 10) / 10,
+          y: Math.round(py * 10) / 10,
+          scale: baseScale * (0.88 + (hash % 4) * 0.08),
+          variant,
         });
+
+        // Add offset flanking foothills on major ranges for rich 3D massif width
+        if (ridge.flankRows && j % 2 === 1) {
+          const side = hash % 2 === 0 ? 1 : -1;
+          const offset = (9 + (hash % 4)) * side;
+          glyphs.push({
+            x: Math.round((px + nx * offset) * 10) / 10,
+            y: Math.round((py + ny * offset) * 10) / 10,
+            scale: baseScale * 0.68,
+            variant: hash % 3 === 0 ? "hill" : "broad",
+          });
+        }
       }
     }
-  }
-  return glyphs;
-});
+    return glyphs;
+  },
+);
 
 type TreeVariant = "oak" | "pine" | "mirk" | "mallorn";
 
@@ -508,20 +728,160 @@ interface ForestZone {
 }
 
 export const FOREST_ZONES: ForestZone[] = [
-  { name: "Woody End", cx: 444, cy: 360, rx: 16, ry: 11, density: 7, seed: 2, tint: "#899c5d", variant: "oak" },
-  { name: "Old Forest", cx: 484, cy: 368, rx: 22, ry: 20, density: 15, seed: 3, tint: "#7a9054", variant: "oak" },
-  { name: "Chetwood", cx: 536, cy: 326, rx: 18, ry: 12, density: 9, seed: 5, tint: "#7d9258", variant: "oak" },
-  { name: "Eryn Vorn", cx: 374, cy: 520, rx: 22, ry: 18, density: 14, seed: 9, tint: "#6f8650", variant: "pine" },
-  { name: "Trollshaws", cx: 662, cy: 314, rx: 32, ry: 18, density: 18, seed: 7, tint: "#6f8554", variant: "pine" },
-  { name: "Lothlórien", cx: 842, cy: 446, rx: 28, ry: 22, density: 18, seed: 11, tint: "#c5a957", variant: "mallorn" },
-  { name: "Fangorn", cx: 816, cy: 572, rx: 36, ry: 34, density: 30, seed: 17, tint: "#667d4a", variant: "oak" },
-  { name: "Northern Mirkwood", cx: 1028, cy: 234, rx: 78, ry: 38, density: 48, seed: 23, tint: "#5a6d4b", variant: "pine" },
-  { name: "Heart of Mirkwood", cx: 1014, cy: 314, rx: 72, ry: 34, density: 44, seed: 29, tint: "#4e6042", variant: "mirk" },
-  { name: "Southern Mirkwood", cx: 998, cy: 392, rx: 46, ry: 48, density: 40, seed: 31, tint: "#49593e", variant: "mirk" },
-  { name: "Narrows of Mirkwood", cx: 992, cy: 454, rx: 30, ry: 22, density: 16, seed: 41, tint: "#515f43", variant: "mirk" },
-  { name: "Firien Wood", cx: 916, cy: 700, rx: 18, ry: 10, density: 8, seed: 47, tint: "#718752", variant: "pine" },
-  { name: "Drúadan Forest", cx: 984, cy: 726, rx: 18, ry: 12, density: 10, seed: 51, tint: "#6b824d", variant: "oak" },
-  { name: "Ithilien", cx: 1072, cy: 742, rx: 15, ry: 46, density: 20, seed: 53, tint: "#7b9358", variant: "oak" },
+  {
+    name: "Woody End",
+    cx: 444,
+    cy: 360,
+    rx: 16,
+    ry: 11,
+    density: 7,
+    seed: 2,
+    tint: "#899c5d",
+    variant: "oak",
+  },
+  {
+    name: "Old Forest",
+    cx: 484,
+    cy: 368,
+    rx: 22,
+    ry: 20,
+    density: 15,
+    seed: 3,
+    tint: "#7a9054",
+    variant: "oak",
+  },
+  {
+    name: "Chetwood",
+    cx: 536,
+    cy: 326,
+    rx: 18,
+    ry: 12,
+    density: 9,
+    seed: 5,
+    tint: "#7d9258",
+    variant: "oak",
+  },
+  {
+    name: "Eryn Vorn",
+    cx: 374,
+    cy: 520,
+    rx: 22,
+    ry: 18,
+    density: 14,
+    seed: 9,
+    tint: "#6f8650",
+    variant: "pine",
+  },
+  {
+    name: "Trollshaws",
+    cx: 662,
+    cy: 314,
+    rx: 32,
+    ry: 18,
+    density: 18,
+    seed: 7,
+    tint: "#6f8554",
+    variant: "pine",
+  },
+  {
+    name: "Lothlórien",
+    cx: 842,
+    cy: 446,
+    rx: 28,
+    ry: 22,
+    density: 18,
+    seed: 11,
+    tint: "#c5a957",
+    variant: "mallorn",
+  },
+  {
+    name: "Fangorn",
+    cx: 816,
+    cy: 572,
+    rx: 36,
+    ry: 34,
+    density: 30,
+    seed: 17,
+    tint: "#667d4a",
+    variant: "oak",
+  },
+  {
+    name: "Northern Mirkwood",
+    cx: 1028,
+    cy: 234,
+    rx: 78,
+    ry: 38,
+    density: 48,
+    seed: 23,
+    tint: "#5a6d4b",
+    variant: "pine",
+  },
+  {
+    name: "Heart of Mirkwood",
+    cx: 1014,
+    cy: 314,
+    rx: 72,
+    ry: 34,
+    density: 44,
+    seed: 29,
+    tint: "#4e6042",
+    variant: "mirk",
+  },
+  {
+    name: "Southern Mirkwood",
+    cx: 998,
+    cy: 392,
+    rx: 46,
+    ry: 48,
+    density: 40,
+    seed: 31,
+    tint: "#49593e",
+    variant: "mirk",
+  },
+  {
+    name: "Narrows of Mirkwood",
+    cx: 992,
+    cy: 454,
+    rx: 30,
+    ry: 22,
+    density: 16,
+    seed: 41,
+    tint: "#515f43",
+    variant: "mirk",
+  },
+  {
+    name: "Firien Wood",
+    cx: 916,
+    cy: 700,
+    rx: 18,
+    ry: 10,
+    density: 8,
+    seed: 47,
+    tint: "#718752",
+    variant: "pine",
+  },
+  {
+    name: "Drúadan Forest",
+    cx: 984,
+    cy: 726,
+    rx: 18,
+    ry: 12,
+    density: 10,
+    seed: 51,
+    tint: "#6b824d",
+    variant: "oak",
+  },
+  {
+    name: "Ithilien",
+    cx: 1072,
+    cy: 742,
+    rx: 15,
+    ry: 46,
+    density: 20,
+    seed: 53,
+    tint: "#7b9358",
+    variant: "oak",
+  },
 ];
 
 interface TreeGlyph {
@@ -541,8 +901,16 @@ export const FOREST_TREES: TreeGlyph[] = FOREST_ZONES.flatMap((zone) => {
     const x = Math.round((zone.cx + Math.cos(theta) * zone.rx * r) * 10) / 10;
     const y = Math.round((zone.cy + Math.sin(theta) * zone.ry * r) * 10) / 10;
     // Keep Old Forest Road corridor & East Bight clearing open inside Mirkwood
-    if (zone.name === "Northern Mirkwood" && y > 266 && y < 276 && x > 955 && x < 1095) continue;
-    if (zone.name === "Southern Mirkwood" && x > 1022 && y > 382 && y < 416) continue;
+    if (
+      zone.name === "Northern Mirkwood" &&
+      y > 266 &&
+      y < 276 &&
+      x > 955 &&
+      x < 1095
+    )
+      continue;
+    if (zone.name === "Southern Mirkwood" && x > 1022 && y > 382 && y < 416)
+      continue;
     trees.push({
       x,
       y,
@@ -625,7 +993,12 @@ interface MoonInscription {
 
 export const MOON_INSCRIPTIONS: MoonInscription[] = [
   { id: "durin", text: "Pedo mellon a minno", x: 614, y: 458 },
-  { id: "erebor", text: "Stand by the grey stone when the thrush knocks", x: 1185, y: 168 },
+  {
+    id: "erebor",
+    text: "Stand by the grey stone when the thrush knocks",
+    x: 1185,
+    y: 168,
+  },
   { id: "dwimorberg", text: "The way is shut · Keep the Dead", x: 842, y: 718 },
   { id: "elbereth", text: "A Elbereth Gilthoniel", x: 96, y: 386, rotate: -10 },
 ];

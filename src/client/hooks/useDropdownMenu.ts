@@ -43,7 +43,9 @@ export function useDropdownEffects(
   useEffect(() => {
     if (!active || !focusFirstOnOpenRef.current) return;
     focusFirstOnOpenRef.current = false;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role^="menuitem"]')?.focus();
+    menuRef.current
+      ?.querySelector<HTMLButtonElement>('[role^="menuitem"]')
+      ?.focus();
   }, [active, focusKey, menuRef, focusFirstOnOpenRef]);
 }
 
@@ -52,16 +54,24 @@ export function handleRovingMenuKeyDown(
   e: ReactKeyboardEvent<HTMLElement>,
   menuEl: HTMLElement | null,
 ): void {
-  const items = Array.from(menuEl?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? []);
+  const items = Array.from(
+    menuEl?.querySelectorAll<HTMLButtonElement>('[role^="menuitem"]') ?? [],
+  );
   if (items.length === 0) return;
-  const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+  const currentIndex = items.indexOf(
+    document.activeElement as HTMLButtonElement,
+  );
 
   if (e.key === "ArrowDown") {
     e.preventDefault();
     items[currentIndex < 0 ? 0 : (currentIndex + 1) % items.length]?.focus();
   } else if (e.key === "ArrowUp") {
     e.preventDefault();
-    items[currentIndex < 0 ? items.length - 1 : (currentIndex - 1 + items.length) % items.length]?.focus();
+    items[
+      currentIndex < 0
+        ? items.length - 1
+        : (currentIndex - 1 + items.length) % items.length
+    ]?.focus();
   } else if (e.key === "Home") {
     e.preventDefault();
     items[0]?.focus();

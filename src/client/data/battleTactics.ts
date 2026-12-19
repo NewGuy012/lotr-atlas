@@ -991,7 +991,9 @@ const BATTLE_TACTICS: BattleTactic[] = [
   },
 ];
 
-export const BATTLE_TACTICS_BY_ID = new Map(BATTLE_TACTICS.map((t) => [t.battleId, t]));
+export const BATTLE_TACTICS_BY_ID = new Map(
+  BATTLE_TACTICS.map((t) => [t.battleId, t]),
+);
 
 /** Extracts a clean anchor coordinate along an SVG path for maneuver callout placement. */
 export function getManeuverAnchor(path: string): { x: number; y: number } {

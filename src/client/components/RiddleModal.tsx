@@ -27,7 +27,11 @@ interface RiddleModalProps {
   onClose: () => void;
 }
 
-const SUN_PHASES = ["High Sun", "Waning Afternoon", "Last Light (Autumn)"] as const;
+const SUN_PHASES = [
+  "High Sun",
+  "Waning Afternoon",
+  "Last Light (Autumn)",
+] as const;
 const MOON_PHASES = ["Full Moon", "Dark Tide", "New Crescent"] as const;
 
 function renderDoorArchSvg(
@@ -60,9 +64,30 @@ function renderDoorArchSvg(
               stroke="#a8c9eb"
               strokeWidth="1.2"
             />
-            <path d="M 88 184 V 118 M 88 150 L 72 136 M 88 138 L 104 124" stroke="#b9d8f4" strokeWidth="1.4" fill="none" />
-            <circle cx="72" cy="134" r="10" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
-            <circle cx="104" cy="122" r="9" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
+            <path
+              d="M 88 184 V 118 M 88 150 L 72 136 M 88 138 L 104 124"
+              stroke="#b9d8f4"
+              strokeWidth="1.4"
+              fill="none"
+            />
+            <circle
+              cx="72"
+              cy="134"
+              r="10"
+              fill="none"
+              stroke="#9ec4e8"
+              strokeWidth="1.1"
+              strokeOpacity="0.7"
+            />
+            <circle
+              cx="104"
+              cy="122"
+              r="9"
+              fill="none"
+              stroke="#9ec4e8"
+              strokeWidth="1.1"
+              strokeOpacity="0.7"
+            />
           </g>
           <g className="durin-door-right">
             <path
@@ -71,9 +96,30 @@ function renderDoorArchSvg(
               stroke="#a8c9eb"
               strokeWidth="1.2"
             />
-            <path d="M 192 184 V 118 M 192 150 L 176 136 M 192 138 L 208 124" stroke="#b9d8f4" strokeWidth="1.4" fill="none" />
-            <circle cx="176" cy="134" r="9" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
-            <circle cx="208" cy="122" r="10" fill="none" stroke="#9ec4e8" strokeWidth="1.1" strokeOpacity="0.7" />
+            <path
+              d="M 192 184 V 118 M 192 150 L 176 136 M 192 138 L 208 124"
+              stroke="#b9d8f4"
+              strokeWidth="1.4"
+              fill="none"
+            />
+            <circle
+              cx="176"
+              cy="134"
+              r="9"
+              fill="none"
+              stroke="#9ec4e8"
+              strokeWidth="1.1"
+              strokeOpacity="0.7"
+            />
+            <circle
+              cx="208"
+              cy="122"
+              r="10"
+              fill="none"
+              stroke="#9ec4e8"
+              strokeWidth="1.1"
+              strokeOpacity="0.7"
+            />
           </g>
           <g className="durin-crest-emblem">
             <path
@@ -88,7 +134,13 @@ function renderDoorArchSvg(
               strokeWidth="1.4"
             />
             {[104, 116, 128, 140, 152, 164, 176].map((sx, idx) => (
-              <circle key={sx} cx={sx} cy={88 - Math.abs(3 - idx) * 2.5} r="1.8" fill="#e5f3ff" />
+              <circle
+                key={sx}
+                cx={sx}
+                cy={88 - Math.abs(3 - idx) * 2.5}
+                r="1.8"
+                fill="#e5f3ff"
+              />
             ))}
             <path d="M 131 118 H 149 L 145 126 H 135 Z" fill="#9ec4e8" />
           </g>
@@ -96,38 +148,108 @@ function renderDoorArchSvg(
       );
     case "erebor-keyhole":
       return (
-        <svg viewBox="0 0 280 140" className="durin-arch-svg" role="img" aria-label="Back Door of Erebor and Durin's Day dial">
+        <svg
+          viewBox="0 0 280 140"
+          className="durin-arch-svg"
+          role="img"
+          aria-label="Back Door of Erebor and Durin's Day dial"
+        >
           <rect x="0" y="0" width="280" height="140" rx="8" fill="#141a26" />
-          <path d="M 30 132 L 72 34 L 208 34 L 250 132 Z" fill="#232c3d" stroke="#7da3c9" strokeWidth="1.3" />
-          <circle cx={42 + ereborSunStep * 36} cy={38 - ereborSunStep * 5} r="10" fill={ereborSunStep === 2 ? "#ff984d" : "#ffd875"} />
+          <path
+            d="M 30 132 L 72 34 L 208 34 L 250 132 Z"
+            fill="#232c3d"
+            stroke="#7da3c9"
+            strokeWidth="1.3"
+          />
+          <circle
+            cx={42 + ereborSunStep * 36}
+            cy={38 - ereborSunStep * 5}
+            r="10"
+            fill={ereborSunStep === 2 ? "#ff984d" : "#ffd875"}
+          />
           <path
             d={`M ${234 - ereborMoonStep * 30} 26 A 9 9 0 1 0 ${242 - ereborMoonStep * 30} 38 A 7 7 0 1 1 ${234 - ereborMoonStep * 30} 26 Z`}
             fill="#dbeeff"
           />
           {(solved || (ereborSunStep === 2 && ereborMoonStep === 2)) && (
-            <line x1="114" y1="28" x2="140" y2="88" stroke="#ffb35c" strokeWidth="2.4" />
+            <line
+              x1="114"
+              y1="28"
+              x2="140"
+              y2="88"
+              stroke="#ffb35c"
+              strokeWidth="2.4"
+            />
           )}
-          <circle cx="140" cy="88" r="5" fill={solved ? "#ffe485" : "#0b1019"} stroke="#a8cbeb" strokeWidth="1.2" />
-          <path d="M 137 92 L 143 92 L 145 106 H 135 Z" fill={solved ? "#ffe485" : "#0b1019"} />
+          <circle
+            cx="140"
+            cy="88"
+            r="5"
+            fill={solved ? "#ffe485" : "#0b1019"}
+            stroke="#a8cbeb"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M 137 92 L 143 92 L 145 106 H 135 Z"
+            fill={solved ? "#ffe485" : "#0b1019"}
+          />
         </svg>
       );
     case "dimholt-door":
       return (
-        <svg viewBox="0 0 280 136" className="durin-arch-svg" role="img" aria-label="Dark portal of the Paths of the Dead">
+        <svg
+          viewBox="0 0 280 136"
+          className="durin-arch-svg"
+          role="img"
+          aria-label="Dark portal of the Paths of the Dead"
+        >
           <rect x="0" y="0" width="280" height="136" rx="8" fill="#0d1716" />
-          <path d="M 80 128 L 88 52 L 140 24 L 192 52 L 200 128 Z" fill="#070d0c" stroke="#62dec0" strokeWidth="1.5" />
-          <path d="M 140 42 L 140 112" stroke={solved ? "#8bffdf" : "#3a7064"} strokeWidth="2.4" />
-          <path d="M 122 58 L 158 58" stroke={solved ? "#8bffdf" : "#3a7064"} strokeWidth="2" />
+          <path
+            d="M 80 128 L 88 52 L 140 24 L 192 52 L 200 128 Z"
+            fill="#070d0c"
+            stroke="#62dec0"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 140 42 L 140 112"
+            stroke={solved ? "#8bffdf" : "#3a7064"}
+            strokeWidth="2.4"
+          />
+          <path
+            d="M 122 58 L 158 58"
+            stroke={solved ? "#8bffdf" : "#3a7064"}
+            strokeWidth="2"
+          />
         </svg>
       );
     case "cirith-ungol-watchers":
       return (
-        <svg viewBox="0 0 280 136" className="durin-arch-svg" role="img" aria-label="The Two Watchers of Cirith Ungol">
+        <svg
+          viewBox="0 0 280 136"
+          className="durin-arch-svg"
+          role="img"
+          aria-label="The Two Watchers of Cirith Ungol"
+        >
           <rect x="0" y="0" width="280" height="136" rx="8" fill="#18111e" />
-          <path d="M 74 128 L 82 54 L 106 54 L 114 128 Z" fill="#2c2433" stroke="#996873" strokeWidth="1.2" />
-          <path d="M 166 128 L 174 54 L 198 54 L 206 128 Z" fill="#2c2433" stroke="#996873" strokeWidth="1.2" />
+          <path
+            d="M 74 128 L 82 54 L 106 54 L 114 128 Z"
+            fill="#2c2433"
+            stroke="#996873"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M 166 128 L 174 54 L 198 54 L 206 128 Z"
+            fill="#2c2433"
+            stroke="#996873"
+            strokeWidth="1.2"
+          />
           <circle cx="96" cy="70" r="3" fill={solved ? "#d8f0ff" : "#ff4d36"} />
-          <circle cx="184" cy="70" r="3" fill={solved ? "#d8f0ff" : "#ff4d36"} />
+          <circle
+            cx="184"
+            cy="70"
+            r="3"
+            fill={solved ? "#d8f0ff" : "#ff4d36"}
+          />
           <path
             d="M 114 90 Q 140 82 166 90"
             fill="none"
@@ -153,8 +275,12 @@ export function RiddleModal({
   onClose,
 }: RiddleModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const [inputs, setInputs] = useState<Partial<Record<PasswordPuzzleId, string>>>({});
-  const [replies, setReplies] = useState<Partial<Record<PasswordPuzzleId, string>>>({});
+  const [inputs, setInputs] = useState<
+    Partial<Record<PasswordPuzzleId, string>>
+  >({});
+  const [replies, setReplies] = useState<
+    Partial<Record<PasswordPuzzleId, string>>
+  >({});
   const [showHint, setShowHint] = useState(false);
 
   const [riddleIdx, setRiddleIdx] = useState(0);
@@ -162,9 +288,9 @@ export function RiddleModal({
   const [riddleFeedback, setRiddleFeedback] = useState(
     "A thin hiss echoes across the cold black water: 'Ask us, or answer us, precious!'",
   );
-  const [riddleResults, setRiddleResults] = useState<Array<"correct" | "wrong" | null>>(() =>
-    GOLLUM_RIDDLES.map(() => null),
-  );
+  const [riddleResults, setRiddleResults] = useState<
+    Array<"correct" | "wrong" | null>
+  >(() => GOLLUM_RIDDLES.map(() => null));
 
   const [ereborSunStep, setEreborSunStep] = useState(0);
   const [ereborMoonStep, setEreborMoonStep] = useState(0);
@@ -182,7 +308,8 @@ export function RiddleModal({
   const correctCount = riddleResults.filter((r) => r === "correct").length;
   const answeredCount = riddleResults.filter((r) => r !== null).length;
 
-  const activeMeta = RIDDLE_PUZZLE_LIST.find((p) => p.id === puzzleId) ?? RIDDLE_PUZZLE_LIST[0]!;
+  const activeMeta =
+    RIDDLE_PUZZLE_LIST.find((p) => p.id === puzzleId) ?? RIDDLE_PUZZLE_LIST[0]!;
 
   const submitRiddleAnswer = (answer: string) => {
     if (!answer.trim()) return;
@@ -209,12 +336,15 @@ export function RiddleModal({
     setRiddleIdx(0);
     setRiddleInput("");
     setRiddleResults(GOLLUM_RIDDLES.map(() => null));
-    setRiddleFeedback("Deep beneath Goblin-town, pale lantern eyes blink out of the dark.");
+    setRiddleFeedback(
+      "Deep beneath Goblin-town, pale lantern eyes blink out of the dark.",
+    );
   };
 
   const advanceEreborDial = (kind: "sun" | "moon") => {
     const nextSun = kind === "sun" ? (ereborSunStep + 1) % 3 : ereborSunStep;
-    const nextMoon = kind === "moon" ? (ereborMoonStep + 1) % 3 : ereborMoonStep;
+    const nextMoon =
+      kind === "moon" ? (ereborMoonStep + 1) % 3 : ereborMoonStep;
     if (kind === "sun") setEreborSunStep(nextSun);
     else setEreborMoonStep(nextMoon);
 
@@ -255,10 +385,13 @@ export function RiddleModal({
           : "is-ithildin";
 
   const passwordSpec =
-    puzzleId !== "riddles-in-the-dark" && Object.hasOwn(PASSWORD_RIDDLE_SPECS, puzzleId)
+    puzzleId !== "riddles-in-the-dark" &&
+    Object.hasOwn(PASSWORD_RIDDLE_SPECS, puzzleId)
       ? PASSWORD_RIDDLE_SPECS[puzzleId]
       : null;
-  const passwordSolved = passwordSpec ? solvedPuzzles.has(passwordSpec.id) : false;
+  const passwordSolved = passwordSpec
+    ? solvedPuzzles.has(passwordSpec.id)
+    : false;
 
   return (
     <ModalDialog
@@ -310,23 +443,34 @@ export function RiddleModal({
         <div className="riddle-body">
           {passwordSpec.id === "erebor-keyhole" && isMoonMode && (
             <p className="riddle-combo-banner">
-              ☾ Moon-Letters Active: Thrór&apos;s silver runes glow clearly across the stone!
+              ☾ Moon-Letters Active: Thrór&apos;s silver runes glow clearly
+              across the stone!
             </p>
           )}
           {passwordSpec.id === "cirith-ungol-watchers" && isPhialMode && (
             <p className="riddle-combo-banner">
-              ✦ Phial of Galadriel Active: Eärendil&apos;s starlight weakens the Two Watchers&apos; dread!
+              ✦ Phial of Galadriel Active: Eärendil&apos;s starlight weakens the
+              Two Watchers&apos; dread!
             </p>
           )}
 
-          <div className={`durin-arch-frame ${passwordSolved ? "is-open" : ""}`}>
-            {renderDoorArchSvg(passwordSpec.id, passwordSolved, ereborSunStep, ereborMoonStep)}
+          <div
+            className={`durin-arch-frame ${passwordSolved ? "is-open" : ""}`}
+          >
+            {renderDoorArchSvg(
+              passwordSpec.id,
+              passwordSolved,
+              ereborSunStep,
+              ereborMoonStep,
+            )}
           </div>
 
           {passwordSpec.id === "doors-of-durin" ? (
             <div className="durin-inscription">
               <p className="durin-sindarin">{DURIN_INSCRIPTION.sindarin}</p>
-              <p className="durin-translation">“{DURIN_INSCRIPTION.translation}”</p>
+              <p className="durin-translation">
+                “{DURIN_INSCRIPTION.translation}”
+              </p>
             </div>
           ) : (
             <blockquote className="riddle-verse">
@@ -338,10 +482,18 @@ export function RiddleModal({
             <>
               {passwordSpec.id === "erebor-keyhole" && (
                 <div className="riddle-choice-pills">
-                  <button type="button" className="riddle-choice-btn" onClick={() => advanceEreborDial("sun")}>
+                  <button
+                    type="button"
+                    className="riddle-choice-btn"
+                    onClick={() => advanceEreborDial("sun")}
+                  >
                     Autumn Sun: {SUN_PHASES[ereborSunStep]}
                   </button>
-                  <button type="button" className="riddle-choice-btn" onClick={() => advanceEreborDial("moon")}>
+                  <button
+                    type="button"
+                    className="riddle-choice-btn"
+                    onClick={() => advanceEreborDial("moon")}
+                  >
                     Western Sky: {MOON_PHASES[ereborMoonStep]}
                   </button>
                 </div>
@@ -354,7 +506,9 @@ export function RiddleModal({
                       key={choice}
                       type="button"
                       className="riddle-choice-btn"
-                      onClick={() => submitPasswordPuzzle(passwordSpec.id, choice)}
+                      onClick={() =>
+                        submitPasswordPuzzle(passwordSpec.id, choice)
+                      }
                     >
                       {choice}
                     </button>
@@ -366,7 +520,10 @@ export function RiddleModal({
                 className="riddle-form"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  submitPasswordPuzzle(passwordSpec.id, inputs[passwordSpec.id] ?? "");
+                  submitPasswordPuzzle(
+                    passwordSpec.id,
+                    inputs[passwordSpec.id] ?? "",
+                  );
                 }}
               >
                 <label className="sr-only" htmlFor={passwordSpec.inputId}>
@@ -402,9 +559,15 @@ export function RiddleModal({
               <p className="drawer-eyebrow">{passwordSpec.secret.subtitle}</p>
               <h3>{passwordSpec.secret.title}</h3>
               <p>{passwordSpec.secret.summary}</p>
-              <blockquote className="folio-quote">“{passwordSpec.secret.quote}”</blockquote>
+              <blockquote className="folio-quote">
+                “{passwordSpec.secret.quote}”
+              </blockquote>
               {passwordSpec.id === "dimholt-door" && onSummonOathbreakers && (
-                <button type="button" className="btn-primary" onClick={onSummonOathbreakers}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={onSummonOathbreakers}
+                >
                   Summon the Oathbreakers on Map →
                 </button>
               )}
@@ -414,19 +577,43 @@ export function RiddleModal({
           <p className="riddle-feedback" role="status" aria-live="polite">
             {replies[passwordSpec.id] ?? passwordSpec.initialReply}
           </p>
-          {showHint && !passwordSolved && <p className="riddle-hint">{passwordSpec.hint}</p>}
+          {showHint && !passwordSolved && (
+            <p className="riddle-hint">{passwordSpec.hint}</p>
+          )}
         </div>
       ) : (
         <div className="riddle-body">
           <div className="cavern-eyes-banner">
-            <svg viewBox="0 0 180 42" className="cavern-eyes-svg" aria-hidden="true">
-              <ellipse cx="74" cy="21" rx="9" ry="5" fill="#d8ebcf" className="gollum-eye" />
-              <ellipse cx="106" cy="21" rx="9" ry="5" fill="#d8ebcf" className="gollum-eye" />
+            <svg
+              viewBox="0 0 180 42"
+              className="cavern-eyes-svg"
+              aria-hidden="true"
+            >
+              <ellipse
+                cx="74"
+                cy="21"
+                rx="9"
+                ry="5"
+                fill="#d8ebcf"
+                className="gollum-eye"
+              />
+              <ellipse
+                cx="106"
+                cy="21"
+                rx="9"
+                ry="5"
+                fill="#d8ebcf"
+                className="gollum-eye"
+              />
               <circle cx="74" cy="21" r="2.2" fill="#172017" />
               <circle cx="106" cy="21" r="2.2" fill="#172017" />
             </svg>
 
-            <div className="riddle-progress-pips" role="group" aria-label="Riddle progress">
+            <div
+              className="riddle-progress-pips"
+              role="group"
+              aria-label="Riddle progress"
+            >
               {GOLLUM_RIDDLES.map((r, idx) => (
                 <button
                   key={r.id}
@@ -448,7 +635,11 @@ export function RiddleModal({
             ))}
           </blockquote>
 
-          <div className="riddle-choice-pills" role="group" aria-label="Quick answer choices">
+          <div
+            className="riddle-choice-pills"
+            role="group"
+            aria-label="Quick answer choices"
+          >
             {currentRiddle.choices.map((choice) => (
               <button
                 key={choice}
@@ -507,7 +698,11 @@ export function RiddleModal({
                   ? "You outwitted Gollum in the dark beneath the Misty Mountains and claimed safe passage toward the East Gate—with a mysterious golden ring tucked into your pocket."
                   : "Answer at least 3 of the 5 riddles rightly to slip past Gollum and earn the Ring-finder's Signet."}
               </p>
-              <button type="button" className="btn-secondary" onClick={handleRestartRiddles}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={handleRestartRiddles}
+              >
                 Play Riddles Again
               </button>
             </div>

@@ -18,7 +18,12 @@ import {
 } from "../data/mapWonders.ts";
 import { PALANTIRI } from "../data/palantiri.ts";
 import { DETAIL_LABELS } from "../data/topography.ts";
-import type { BattleTactic, Point, Selection, TimelineSnapshot } from "../data/types.ts";
+import type {
+  BattleTactic,
+  Point,
+  Selection,
+  TimelineSnapshot,
+} from "../data/types.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
 import { clamp } from "./camera.ts";
 
@@ -226,11 +231,18 @@ function estimateSvgTextSize(
   }
   const spacing = Math.max(0, text.length - 1) * letterSpacingEm * fontSize;
   const width = units * fontSize + spacing + strokePad * 2;
-  const height = fontSize * (fontKind === "display" ? 1.04 : 0.98) + strokePad * 2;
+  const height =
+    fontSize * (fontKind === "display" ? 1.04 : 0.98) + strokePad * 2;
   return { width, height };
 }
 
-function createAxisBox(id: string, left: number, top: number, width: number, height: number): LabelBox {
+function createAxisBox(
+  id: string,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+): LabelBox {
   const right = left + width;
   const bottom = top + height;
   return {
@@ -258,7 +270,11 @@ function createLabelBox(
   rotateDeg = 0,
 ): LabelBox {
   const left =
-    anchor === "middle" ? anchorX - width / 2 : anchor === "start" ? anchorX : anchorX - width;
+    anchor === "middle"
+      ? anchorX - width / 2
+      : anchor === "start"
+        ? anchorX
+        : anchorX - width;
   const top = baselineY - height * 0.76;
 
   if (rotateDeg === 0) return createAxisBox(id, left, top, width, height);
@@ -285,7 +301,12 @@ function createLabelBox(
 }
 
 export function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
-  if (a.maxX <= b.minX || b.maxX <= a.minX || a.maxY <= b.minY || b.maxY <= a.minY) {
+  if (
+    a.maxX <= b.minX ||
+    b.maxX <= a.minX ||
+    a.maxY <= b.minY ||
+    b.maxY <= a.minY
+  ) {
     return false;
   }
   // Axis-aligned rectangles are decided strictly by their AABB overlap above.
@@ -320,7 +341,13 @@ export function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
   return true;
 }
 
-function createObstacleBox(id: string, cx: number, cy: number, halfW: number, halfH: number): LabelBox {
+function createObstacleBox(
+  id: string,
+  cx: number,
+  cy: number,
+  halfW: number,
+  halfH: number,
+): LabelBox {
   return createAxisBox(id, cx - halfW, cy - halfH, halfW * 2, halfH * 2);
 }
 
@@ -434,7 +461,10 @@ class MapLabelPlacer {
           height,
           off.anchor,
         );
-        if (isBoxInsideMapBorder(box) && !this.hasCollision(box, ignoreObstacleIds)) {
+        if (
+          isBoxInsideMapBorder(box) &&
+          !this.hasCollision(box, ignoreObstacleIds)
+        ) {
           this.placed.push(box);
           return off;
         }
@@ -485,9 +515,16 @@ function getDetailLabelStyle(
             : kind === "region"
               ? 10.2
               : 7.8;
-  const fontKind: FontKind = kind === "mountain" || kind === "landmark" ? "display" : "body";
+  const fontKind: FontKind =
+    kind === "mountain" || kind === "landmark" ? "display" : "body";
   const letterSpacingEm =
-    kind === "mountain" ? 0.14 : kind === "water" ? 0.06 : kind === "region" ? 0.08 : 0.06;
+    kind === "mountain"
+      ? 0.14
+      : kind === "water"
+        ? 0.06
+        : kind === "region"
+          ? 0.08
+          : 0.06;
   return { fontSize, fontKind, letterSpacingEm };
 }
 
@@ -550,7 +587,11 @@ interface MapLabelLayout {
   occupiedBoxes: readonly LabelBox[];
 }
 
-function getPreferredSide(table: Record<string, LabelSide>, id: string, fallback: LabelSide): LabelSide {
+function getPreferredSide(
+  table: Record<string, LabelSide>,
+  id: string,
+  fallback: LabelSide,
+): LabelSide {
   return Object.hasOwn(table, id) ? table[id]! : fallback;
 }
 
@@ -579,12 +620,19 @@ function placePinSeries<T>(
       text: cfg.getText(item),
       pinX: pt.x,
       pinY: pt.y,
-      pinScale: typeof cfg.pinScale === "function" ? cfg.pinScale(item) : cfg.pinScale,
-      fontSize: typeof cfg.fontSize === "function" ? cfg.fontSize(item) : cfg.fontSize,
+      pinScale:
+        typeof cfg.pinScale === "function" ? cfg.pinScale(item) : cfg.pinScale,
+      fontSize:
+        typeof cfg.fontSize === "function" ? cfg.fontSize(item) : cfg.fontSize,
       letterSpacingEm: 0.04,
       strokePad: cfg.strokePad ?? 1.5,
-      baseRadius: typeof cfg.baseRadius === "function" ? cfg.baseRadius(item) : cfg.baseRadius,
-      preferredSide: cfg.getPreferredSide ? cfg.getPreferredSide(item, idx) : "top",
+      baseRadius:
+        typeof cfg.baseRadius === "function"
+          ? cfg.baseRadius(item)
+          : cfg.baseRadius,
+      preferredSide: cfg.getPreferredSide
+        ? cfg.getPreferredSide(item, idx)
+        : "top",
       extraRadii: cfg.extraRadii ?? [0, 9, 18, 28],
       allowFallback: false,
     });
@@ -593,7 +641,9 @@ function placePinSeries<T>(
 }
 
 /** Computes a collision-free placement plan for visible map labels and active overlays. */
-export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayout {
+export function resolveMapLabelLayout(
+  input: MapLabelLayoutInput,
+): MapLabelLayout {
   const {
     scale,
     pinScale,
@@ -621,7 +671,9 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   // 1. Reserve pin circles and battle pin diamonds as obstacles
   for (const loc of LOCATIONS) {
     const r = (loc.kind === "capital" ? 10.5 : 8.5) * pinScale;
-    placer.addObstacle(createObstacleBox(`pin:${loc.id}`, loc.coords.x, loc.coords.y, r, r));
+    placer.addObstacle(
+      createObstacleBox(`pin:${loc.id}`, loc.coords.x, loc.coords.y, r, r),
+    );
   }
   if (showBattles) {
     for (const battle of BATTLES) {
@@ -643,7 +695,15 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       1.8,
     );
     placer.placeFixedUnchecked(
-      createLabelBox(`region:${r.text}`, r.x, r.y, width, height, "middle", r.rotate ?? 0),
+      createLabelBox(
+        `region:${r.text}`,
+        r.x,
+        r.y,
+        width,
+        height,
+        "middle",
+        r.rotate ?? 0,
+      ),
     );
   }
 
@@ -671,7 +731,8 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   // 3. Highest text priority: hovered/selected battle label & hovered/selected location labels
   if (showBattles) {
     for (const battle of BATTLES) {
-      const selected = selection?.kind === "battle" && selection.id === battle.id;
+      const selected =
+        selection?.kind === "battle" && selection.id === battle.id;
       const hovered = hoveredPinId === battle.id;
       if (!selected && !hovered) continue;
       const pinOff = getBattlePinOffset(battle.id);
@@ -699,14 +760,26 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   if (showNumenorLandmarks) {
     for (const lm of NUMENOR_LANDMARKS) {
       const r = 5.5 * pinScale;
-      placer.addObstacle(createObstacleBox(`numenor-lm-pin:${lm.id}`, lm.coords.x, lm.coords.y, r, r));
+      placer.addObstacle(
+        createObstacleBox(
+          `numenor-lm-pin:${lm.id}`,
+          lm.coords.x,
+          lm.coords.y,
+          r,
+          r,
+        ),
+      );
     }
   }
 
   // Place selected/hovered locations first, then remaining visible locations
   const orderedLocations = [
-    ...LOCATIONS.filter((l) => isSelectedLocation(l.id) || hoveredPinId === l.id),
-    ...LOCATIONS.filter((l) => !isSelectedLocation(l.id) && hoveredPinId !== l.id),
+    ...LOCATIONS.filter(
+      (l) => isSelectedLocation(l.id) || hoveredPinId === l.id,
+    ),
+    ...LOCATIONS.filter(
+      (l) => !isSelectedLocation(l.id) && hoveredPinId !== l.id,
+    ),
   ];
 
   for (const loc of orderedLocations) {
@@ -742,7 +815,8 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       fontSize: 8.2,
       strokePad: 1.4,
       baseRadius: 9,
-      getPreferredSide: (lm) => getPreferredSide(NUMENOR_LANDMARK_SIDE, lm.id, "top"),
+      getPreferredSide: (lm) =>
+        getPreferredSide(NUMENOR_LANDMARK_SIDE, lm.id, "top"),
       extraRadii: [0, 6, 12],
     });
   }
@@ -814,22 +888,32 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       fontSize: 9,
       strokePad: 1.6,
       baseRadius: 15,
-      getPreferredSide: (s) => getPreferredSide(PALANTIR_PREFERRED_SIDE, s.id, "top"),
+      getPreferredSide: (s) =>
+        getPreferredSide(PALANTIR_PREFERRED_SIDE, s.id, "top"),
     });
   }
 
   if (effectiveLitBeacons > 0) {
-    placePinSeries(placer, BEACON_STATIONS.slice(0, Math.min(effectiveLitBeacons, BEACON_STATIONS.length)), beaconLabels, {
-      getKey: (b) => b.name,
-      idPrefix: "beacon",
-      getText: (b) => b.name,
-      getPoint: (b) => b,
-      pinScale: 1,
-      fontSize: 8.5,
-      baseRadius: 10,
-      getPreferredSide: (_, idx) => (idx % 2 === 0 ? "top-right" : "bottom-left"),
-      extraRadii: [0, 8, 16, 24],
-    });
+    placePinSeries(
+      placer,
+      BEACON_STATIONS.slice(
+        0,
+        Math.min(effectiveLitBeacons, BEACON_STATIONS.length),
+      ),
+      beaconLabels,
+      {
+        getKey: (b) => b.name,
+        idPrefix: "beacon",
+        getText: (b) => b.name,
+        getPoint: (b) => b,
+        pinScale: 1,
+        fontSize: 8.5,
+        baseRadius: 10,
+        getPreferredSide: (_, idx) =>
+          idx % 2 === 0 ? "top-right" : "bottom-left",
+        extraRadii: [0, 8, 16, 24],
+      },
+    );
   }
 
   let forgeLabel: LabelOffset | null = null;
@@ -856,7 +940,8 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       pinScale,
       fontSize: 8.4,
       baseRadius: 14,
-      getPreferredSide: (r) => getPreferredSide(RING_PREFERRED_SIDE, r.id, "top"),
+      getPreferredSide: (r) =>
+        getPreferredSide(RING_PREFERRED_SIDE, r.id, "top"),
     });
   }
 
@@ -864,7 +949,10 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
   if (oathbreakersStage > 0) {
     placePinSeries(
       placer,
-      OATHBREAKERS_STATIONS.slice(0, Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length)),
+      OATHBREAKERS_STATIONS.slice(
+        0,
+        Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length),
+      ),
       oathLabels,
       {
         getKey: (s) => s.id,
@@ -874,7 +962,8 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
         pinScale,
         fontSize: 8.4,
         baseRadius: 14.5,
-        getPreferredSide: (s) => getPreferredSide(OATH_PREFERRED_SIDE, s.id, "top"),
+        getPreferredSide: (s) =>
+          getPreferredSide(OATH_PREFERRED_SIDE, s.id, "top"),
       },
     );
     if (oathbreakersStage >= 6) {
@@ -904,7 +993,8 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       pinScale,
       fontSize: 8.4,
       baseRadius: 14.5,
-      getPreferredSide: (h) => getPreferredSide(HORN_PREFERRED_SIDE, h.id, "top"),
+      getPreferredSide: (h) =>
+        getPreferredSide(HORN_PREFERRED_SIDE, h.id, "top"),
     });
   }
 
@@ -917,18 +1007,38 @@ export function resolveMapLabelLayout(input: MapLabelLayoutInput): MapLabelLayou
       pinScale,
       fontSize: 8.4,
       baseRadius: 14.5,
-      getPreferredSide: (d) => getPreferredSide(DELVING_PREFERRED_SIDE, d.id, "top"),
+      getPreferredSide: (d) =>
+        getPreferredSide(DELVING_PREFERRED_SIDE, d.id, "top"),
     });
   }
 
   if (isMoon) {
     for (const pass of MOON_SECRET_PATHS) {
-      const { width, height } = estimateSvgTextSize(pass.name, 9.2, "body", 0.04, 1.5);
-      const box = createLabelBox(`moonPath:${pass.id}`, pass.labelX, pass.labelY, width, height, "middle");
+      const { width, height } = estimateSvgTextSize(
+        pass.name,
+        9.2,
+        "body",
+        0.04,
+        1.5,
+      );
+      const box = createLabelBox(
+        `moonPath:${pass.id}`,
+        pass.labelX,
+        pass.labelY,
+        width,
+        height,
+        "middle",
+      );
       if (placer.tryPlaceFixed(box)) visibleMoonPathIds.add(pass.id);
     }
     for (const insc of MOON_INSCRIPTIONS) {
-      const { width, height } = estimateSvgTextSize(`✦ ${insc.text}`, 8.6, "body", 0.04, 1.5);
+      const { width, height } = estimateSvgTextSize(
+        `✦ ${insc.text}`,
+        8.6,
+        "body",
+        0.04,
+        1.5,
+      );
       const box = createLabelBox(
         `moonInsc:${insc.id}`,
         insc.x,

@@ -36,7 +36,9 @@ export function applySecurityHeaders(response: Response): Response {
     headers.set("Cache-Control", "no-store");
   }
   const body =
-    response.status === 204 || response.status === 205 || response.status === 304
+    response.status === 204 ||
+    response.status === 205 ||
+    response.status === 304
       ? null
       : response.body;
   return new Response(body, {

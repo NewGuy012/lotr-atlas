@@ -1,5 +1,10 @@
 import { ATMOSPHERE_IDS } from "../data/atmosphere.ts";
-import { RED_BOOK_RANKS, RED_BOOK_STAMPS, type RedBookRankSpec, type RedBookStampSpec } from "../data/journal.ts";
+import {
+  RED_BOOK_RANKS,
+  RED_BOOK_STAMPS,
+  type RedBookRankSpec,
+  type RedBookStampSpec,
+} from "../data/journal.ts";
 import { BATTLE_BY_ID, LOCATION_BY_ID } from "../data/lore.ts";
 import { EASTER_EGG_SPECS } from "../data/mapWonders.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
@@ -36,9 +41,12 @@ const LEGACY_ROUTE_TO_TIMELINE_ID: Record<string, TimelineEraId> = {
   "route-merry-pippin": "merry-pippin",
 };
 
-export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] = RIDDLE_PUZZLE_LIST.map((r) => r.id);
+export const RIDDLE_PUZZLE_IDS: readonly RiddlePuzzleId[] =
+  RIDDLE_PUZZLE_LIST.map((r) => r.id);
 
-export const EASTER_EGG_IDS = Object.keys(EASTER_EGG_SPECS) as readonly EasterEggId[];
+export const EASTER_EGG_IDS = Object.keys(
+  EASTER_EGG_SPECS,
+) as readonly EasterEggId[];
 
 const VALID_LENSES = new Set<string>(["moon", "ring", "phial", "wards"]);
 const VALID_EASTER_EGG_IDS = new Set<string>(EASTER_EGG_IDS);
@@ -80,7 +88,8 @@ function ownField(rec: Record<string, unknown>, key: string): unknown {
 }
 
 export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return createEmptyJournalProgress();
+  if (!raw || typeof raw !== "object" || Array.isArray(raw))
+    return createEmptyJournalProgress();
   const rec = raw as Record<string, unknown>;
 
   return {
@@ -107,7 +116,8 @@ export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
     ),
     usedAtmospheres: sanitizeIdList(
       ownField(rec, "usedAtmospheres"),
-      (v): v is Exclude<MapAtmosphere, "clear"> => v !== "clear" && ATMOSPHERE_IDS.has(v),
+      (v): v is Exclude<MapAtmosphere, "clear"> =>
+        v !== "clear" && ATMOSPHERE_IDS.has(v),
     ),
     triggeredEggs: sanitizeIdList(
       ownField(rec, "triggeredEggs"),
@@ -123,14 +133,19 @@ export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
 
 export function loadJournalProgress(): RedBookProgress {
   const parsed = readStorageJson(RED_BOOK_STORAGE_KEY);
-  return parsed === undefined ? createEmptyJournalProgress() : sanitizeJournalProgress(parsed);
+  return parsed === undefined
+    ? createEmptyJournalProgress()
+    : sanitizeJournalProgress(parsed);
 }
 
 export function saveJournalProgress(progress: RedBookProgress): void {
   writeStorageJson(RED_BOOK_STORAGE_KEY, progress);
 }
 
-export function addUniqueId<T extends string>(list: readonly T[], value: T): T[] {
+export function addUniqueId<T extends string>(
+  list: readonly T[],
+  value: T,
+): T[] {
   return list.includes(value) ? (list as T[]) : [...list, value];
 }
 
@@ -182,7 +197,10 @@ function measureStampProgress(
     case "shadow-commander":
       return progress.shadowBattleWins.length;
     case "war-master": {
-      const distinct = new Set([...progress.freeBattleWins, ...progress.shadowBattleWins]);
+      const distinct = new Set([
+        ...progress.freeBattleWins,
+        ...progress.shadowBattleWins,
+      ]);
       return distinct.size;
     }
     case "fate-chronicler":
@@ -194,7 +212,10 @@ function measureStampProgress(
     case "beacons-lit":
       return progress.litBeacons ? 1 : 0;
     case "sky-watcher":
-      return (progress.usedLenses.length > 0 ? 1 : 0) + (progress.usedAtmospheres.length > 0 ? 1 : 0);
+      return (
+        (progress.usedLenses.length > 0 ? 1 : 0) +
+        (progress.usedAtmospheres.length > 0 ? 1 : 0)
+      );
     case "wonder-seeker":
       return progress.triggeredEggs.length;
   }
@@ -245,6 +266,8 @@ export function getNewlyEarnedStamps(
   prev: RedBookEvaluation,
   next: RedBookEvaluation,
 ): EvaluatedRedBookStamp[] {
-  const prevEarned = new Set(prev.stamps.filter((s) => s.earned).map((s) => s.spec.id));
+  const prevEarned = new Set(
+    prev.stamps.filter((s) => s.earned).map((s) => s.spec.id),
+  );
   return next.stamps.filter((s) => s.earned && !prevEarned.has(s.spec.id));
 }

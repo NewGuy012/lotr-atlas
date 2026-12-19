@@ -1,6 +1,10 @@
 import { HISTORIC_EAGLE_ARCS } from "../data/mapWonders.ts";
 import type { DwarvenDelving, Point, RingOfPowerNode } from "../data/types.ts";
-import { type DividerMeasurement, type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
+import {
+  type DividerMeasurement,
+  type DividerWaypoint,
+  measureDividerPath,
+} from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import type { SeatTrayState } from "../lib/seatOfSeeing.ts";
 import {
@@ -65,26 +69,45 @@ export function MapToolTray({
     : null;
 
   return (
-    <div className="map-tool-tray" role="region" aria-label="Active cartographic tool details">
+    <div
+      className="map-tool-tray"
+      role="region"
+      aria-label="Active cartographic tool details"
+    >
       {dividersActive && measurement && (
         <section className="tool-tray-card is-dividers">
           <div className="tool-tray-head">
             <span className="tool-tray-title">
               <BrassDividersIcon size={14} />
-              <span>Brass Dividers · {dividerWaypoints.length} {dividerWaypoints.length === 1 ? "Point" : "Points"}</span>
+              <span>
+                Brass Dividers · {dividerWaypoints.length}{" "}
+                {dividerWaypoints.length === 1 ? "Point" : "Points"}
+              </span>
             </span>
             <div className="tool-tray-actions">
               {dividerWaypoints.length > 0 && (
                 <>
-                  <button type="button" className="tool-tray-btn" onClick={onUndoDivider}>
+                  <button
+                    type="button"
+                    className="tool-tray-btn"
+                    onClick={onUndoDivider}
+                  >
                     Undo
                   </button>
-                  <button type="button" className="tool-tray-btn" onClick={onClearDividers}>
+                  <button
+                    type="button"
+                    className="tool-tray-btn"
+                    onClick={onClearDividers}
+                  >
                     Clear
                   </button>
                 </>
               )}
-              <button type="button" className="tool-tray-btn is-primary" onClick={onCloseDividers}>
+              <button
+                type="button"
+                className="tool-tray-btn is-primary"
+                onClick={onCloseDividers}
+              >
                 Done
               </button>
             </div>
@@ -99,20 +122,24 @@ export function MapToolTray({
                   <strong>{Math.round(measurement.totalMiles)}</strong> mi
                 </span>
                 <span>
-                  <strong>{Math.round(measurement.totalLeagues)}</strong> leagues
+                  <strong>{Math.round(measurement.totalLeagues)}</strong>{" "}
+                  leagues
                 </span>
                 <span>
-                  Hobbit: <strong>{measurement.hobbitDays.toFixed(1)}d</strong> ({measurement.secondBreakfasts} breakfasts)
+                  Hobbit: <strong>{measurement.hobbitDays.toFixed(1)}d</strong>{" "}
+                  ({measurement.secondBreakfasts} breakfasts)
                 </span>
                 <span>
-                  Shadowfax: <strong>{measurement.shadowfaxDays.toFixed(1)}d</strong>
+                  Shadowfax:{" "}
+                  <strong>{measurement.shadowfaxDays.toFixed(1)}d</strong>
                 </span>
                 <span>
                   Eagle: <strong>{measurement.eagleHours.toFixed(1)}h</strong>
                 </span>
               </div>
               <p className="tool-tray-note">
-                <strong>{measurement.advisoryTitle}:</strong> {measurement.advisoryNote}
+                <strong>{measurement.advisoryTitle}:</strong>{" "}
+                {measurement.advisoryNote}
               </p>
             </>
           )}
@@ -120,15 +147,22 @@ export function MapToolTray({
       )}
 
       {seatState && (
-        <section className={`tool-tray-card ${seatState.isLookingAtBaradDur ? "is-peril" : ""}`}>
+        <section
+          className={`tool-tray-card ${seatState.isLookingAtBaradDur ? "is-peril" : ""}`}
+        >
           <div className="tool-tray-head">
             <span className="tool-tray-title">
               <SeatOfSeeingIcon size={14} />
               <span>
-                Seat of Seeing · {seatState.sector.compass} ({seatState.sector.title})
+                Seat of Seeing · {seatState.sector.compass} (
+                {seatState.sector.title})
               </span>
             </span>
-            <button type="button" className="tool-tray-btn" onClick={onCloseSeatOfSeeing}>
+            <button
+              type="button"
+              className="tool-tray-btn"
+              onClick={onCloseSeatOfSeeing}
+            >
               Hide
             </button>
           </div>
@@ -160,7 +194,11 @@ export function MapToolTray({
                     : "Click Origin…"
                   : "Custom A → B"}
               </button>
-              <button type="button" className="tool-tray-btn" onClick={onCloseEagles}>
+              <button
+                type="button"
+                className="tool-tray-btn"
+                onClick={onCloseEagles}
+              >
                 Hide
               </button>
             </div>
@@ -190,12 +228,17 @@ export function MapToolTray({
                 {selectedDelving.name} · {selectedDelving.kindred}
               </span>
             </span>
-            <button type="button" className="tool-tray-btn" onClick={onCloseDelving}>
+            <button
+              type="button"
+              className="tool-tray-btn"
+              onClick={onCloseDelving}
+            >
               Dismiss
             </button>
           </div>
           <p className="tool-tray-note">
-            <strong>{selectedDelving.status}:</strong> {selectedDelving.treasure}
+            <strong>{selectedDelving.status}:</strong>{" "}
+            {selectedDelving.treasure}
           </p>
         </section>
       )}
@@ -209,7 +252,11 @@ export function MapToolTray({
                 {selectedRing.name} · {selectedRing.bearer}
               </span>
             </span>
-            <button type="button" className="tool-tray-btn" onClick={onCloseRing}>
+            <button
+              type="button"
+              className="tool-tray-btn"
+              onClick={onCloseRing}
+            >
               Dismiss
             </button>
           </div>

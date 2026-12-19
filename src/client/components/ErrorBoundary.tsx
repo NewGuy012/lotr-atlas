@@ -4,7 +4,10 @@ interface ErrorBoundaryState {
   hasError: boolean;
 }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  { children: ReactNode },
+  ErrorBoundaryState
+> {
   override state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
@@ -17,10 +20,12 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
       <div className="app-shell error-boundary" role="alert">
         <section className="parchment-panel error-boundary-card">
           <p className="drawer-eyebrow">Red Book Chronicle Interrupted</p>
-          <h1 className="drawer-title">An Unexpected Shadow Fell Across the Atlas</h1>
+          <h1 className="drawer-title">
+            An Unexpected Shadow Fell Across the Atlas
+          </h1>
           <p className="error-boundary-copy">
-            A rendering error interrupted this view. You may restore the last screen or reload the
-            atlas cleanly.
+            A rendering error interrupted this view. You may restore the last
+            screen or reload the atlas cleanly.
           </p>
           <div className="error-boundary-actions">
             <button

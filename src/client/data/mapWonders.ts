@@ -20,10 +20,30 @@ export const REALM_WARD_FIELDS: RealmWardField[] = [
   { id: "ward-vilya", side: "elven", coords: { x: 725, y: 332 }, radius: 72 },
   { id: "ward-nenya", side: "elven", coords: { x: 842, y: 446 }, radius: 68 },
   { id: "ward-narya", side: "elven", coords: { x: 278, y: 342 }, radius: 56 },
-  { id: "shadow-barad-dur", side: "shadow", coords: { x: 1236, y: 722 }, radius: 124 },
-  { id: "shadow-dol-guldur", side: "shadow", coords: { x: 985, y: 458 }, radius: 68 },
-  { id: "shadow-morgul", side: "shadow", coords: { x: 1094, y: 752 }, radius: 56 },
-  { id: "shadow-isengard", side: "shadow", coords: { x: 742, y: 582 }, radius: 52 },
+  {
+    id: "shadow-barad-dur",
+    side: "shadow",
+    coords: { x: 1236, y: 722 },
+    radius: 124,
+  },
+  {
+    id: "shadow-dol-guldur",
+    side: "shadow",
+    coords: { x: 985, y: 458 },
+    radius: 68,
+  },
+  {
+    id: "shadow-morgul",
+    side: "shadow",
+    coords: { x: 1094, y: 752 },
+    radius: 56,
+  },
+  {
+    id: "shadow-isengard",
+    side: "shadow",
+    coords: { x: 742, y: 582 },
+    radius: 52,
+  },
 ];
 
 export const RINGS_OF_POWER: RingOfPowerNode[] = [
@@ -174,7 +194,8 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     coords: { x: 955, y: 622 },
     waveRadius: 148,
     tone: "gold",
-    quote: "If he be in need, the horn of Vorondil shall never sound unheeded across the hills.",
+    quote:
+      "If he be in need, the horn of Vorondil shall never sound unheeded across the hills.",
   },
   {
     id: "horn-helm",
@@ -183,7 +204,8 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     coords: { x: 782, y: 655 },
     waveRadius: 96,
     tone: "silver",
-    quote: "The horn of Helm Hammerhand shall sound in the deep, one last time!",
+    quote:
+      "The horn of Helm Hammerhand shall sound in the deep, one last time!",
   },
   {
     id: "horn-rohirrim",
@@ -192,7 +214,8 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     coords: { x: 1018, y: 748 },
     waveRadius: 112,
     tone: "gold",
-    quote: "Forth Eorlingas! Great horns blew as dawn broke over the Rammas Echor.",
+    quote:
+      "Forth Eorlingas! Great horns blew as dawn broke over the Rammas Echor.",
   },
   {
     id: "horn-mark",
@@ -201,7 +224,8 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     coords: { x: 856, y: 678 },
     waveRadius: 82,
     tone: "gold",
-    quote: "Blow it in your hour of need, Merry of the Shire, and friends will stir.",
+    quote:
+      "Blow it in your hour of need, Merry of the Shire, and friends will stir.",
   },
   {
     id: "horn-buckland",
@@ -210,7 +234,8 @@ export const GREAT_HORNS: GreatHornSpec[] = [
     coords: { x: 456, y: 356 },
     waveRadius: 58,
     tone: "shire",
-    quote: "Awake! Fear! Fire! Foes! Awake! The Hobbit-horn rings down the Withywindle.",
+    quote:
+      "Awake! Fear! Fire! Foes! Awake! The Hobbit-horn rings down the Withywindle.",
   },
 ];
 
@@ -220,7 +245,8 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "Thorin's Halls",
     kindred: "Longbeards in Exile",
     status: "Prosperous Halls · Ered Luin",
-    treasure: "Coal & iron forges where Thorin Oakenshield dwelt before reclaiming Erebor.",
+    treasure:
+      "Coal & iron forges where Thorin Oakenshield dwelt before reclaiming Erebor.",
     coords: { x: 314, y: 268 },
     linkedIds: ["belegost-nogrod", "khazad-dum"],
   },
@@ -229,7 +255,8 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "Old Belegost & Nogrod",
     kindred: "Broadbeams & Firebeards",
     status: "First Age Ruined Gates",
-    treasure: "Ancient smithies of Telchar, maker of Narsil and the Dragon-helm of Dor-lómin.",
+    treasure:
+      "Ancient smithies of Telchar, maker of Narsil and the Dragon-helm of Dor-lómin.",
     coords: { x: 320, y: 356 },
     linkedIds: ["thorins-halls", "khazad-dum"],
   },
@@ -238,16 +265,24 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "Khazad-dûm (Moria)",
     kindred: "House of Durin",
     status: "Fallen to Durin's Bane · Reclaimed in F.A.",
-    treasure: "The sole veins of true-silver Mithril beneath Caradhras and Celebdil.",
+    treasure:
+      "The sole veins of true-silver Mithril beneath Caradhras and Celebdil.",
     coords: { x: 774, y: 424 },
-    linkedIds: ["thorins-halls", "belegost-nogrod", "mount-gundabad", "aglarond", "erebor"],
+    linkedIds: [
+      "thorins-halls",
+      "belegost-nogrod",
+      "mount-gundabad",
+      "aglarond",
+      "erebor",
+    ],
   },
   {
     id: "mount-gundabad",
     name: "Mount Gundabad",
     kindred: "Awakening Place of Durin",
     status: "Seized by Orcs · Contested",
-    treasure: "Sacred mountain cradle where Durin the Deathless first awoke beneath starlight.",
+    treasure:
+      "Sacred mountain cradle where Durin the Deathless first awoke beneath starlight.",
     coords: { x: 794, y: 162 },
     linkedIds: ["khazad-dum", "grey-mountains"],
   },
@@ -256,7 +291,8 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "Ered Mithrin Delvings",
     kindred: "Longbeard Outposts",
     status: "Abandoned to Cold-drakes (T.A. 2589)",
-    treasure: "Northern gold veins lost to Scatha and cold-wyrms of the Withered Heath.",
+    treasure:
+      "Northern gold veins lost to Scatha and cold-wyrms of the Withered Heath.",
     coords: { x: 1020, y: 152 },
     linkedIds: ["mount-gundabad", "erebor"],
   },
@@ -274,7 +310,8 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "The Iron Hills",
     kindred: "Grór's Folk",
     status: "Stalwart Eastern Stronghold",
-    treasure: "Red-iron mattocks and heavy mail that turned the Battle of Five Armies.",
+    treasure:
+      "Red-iron mattocks and heavy mail that turned the Battle of Five Armies.",
     coords: { x: 1342, y: 198 },
     linkedIds: ["erebor"],
   },
@@ -283,7 +320,8 @@ export const DWARVEN_DELVINGS: DwarvenDelving[] = [
     name: "Glittering Caves of Aglarond",
     kindred: "Gimli Elf-friend's Colony",
     status: "Fourth Age Jewel-Halls",
-    treasure: "Crystal caverns behind Helm's Deep where Gimli's folk forged Minas Tirith's mithril gates.",
+    treasure:
+      "Crystal caverns behind Helm's Deep where Gimli's folk forged Minas Tirith's mithril gates.",
     coords: { x: 782, y: 655 },
     linkedIds: ["khazad-dum"],
   },
@@ -324,22 +362,65 @@ export const HISTORIC_EAGLE_ARCS: EagleFlightArcSpec[] = [
 ];
 
 export const PHIAL_CREATURES: PhialCreatureSpec[] = [
-  { id: "shelob", name: "Shelob of Cirith Ungol", kind: "spider", home: { x: 1114, y: 738 } },
-  { id: "mirk-spiders", name: "Mirkwood Spiders", kind: "spider", home: { x: 1022, y: 296 } },
-  { id: "barrow-wights", name: "Barrow-wights", kind: "wight", home: { x: 552, y: 406 } },
-  { id: "durins-bane", name: "Shadow & Flame", kind: "balrog", home: { x: 774, y: 424 } },
-  { id: "watcher", name: "Watcher in the Water", kind: "watcher", home: { x: 744, y: 436 } },
-  { id: "dol-guldur-mist", name: "Shade of Dol Guldur", kind: "shadow", home: { x: 985, y: 458 } },
-  { id: "emyn-muil-scouts", name: "Mordor Trackers", kind: "uruk", home: { x: 1004, y: 598 } },
+  {
+    id: "shelob",
+    name: "Shelob of Cirith Ungol",
+    kind: "spider",
+    home: { x: 1114, y: 738 },
+  },
+  {
+    id: "mirk-spiders",
+    name: "Mirkwood Spiders",
+    kind: "spider",
+    home: { x: 1022, y: 296 },
+  },
+  {
+    id: "barrow-wights",
+    name: "Barrow-wights",
+    kind: "wight",
+    home: { x: 552, y: 406 },
+  },
+  {
+    id: "durins-bane",
+    name: "Shadow & Flame",
+    kind: "balrog",
+    home: { x: 774, y: 424 },
+  },
+  {
+    id: "watcher",
+    name: "Watcher in the Water",
+    kind: "watcher",
+    home: { x: 744, y: 436 },
+  },
+  {
+    id: "dol-guldur-mist",
+    name: "Shade of Dol Guldur",
+    kind: "shadow",
+    home: { x: 985, y: 458 },
+  },
+  {
+    id: "emyn-muil-scouts",
+    name: "Mordor Trackers",
+    kind: "uruk",
+    home: { x: 1004, y: 598 },
+  },
 ];
 
 export const PHIAL_SHRINES: PhialShrineSpec[] = [
   { id: "shrine-tower-hills", name: "Elostirion", coords: { x: 356, y: 344 } },
   { id: "shrine-rivendell", name: "Hall of Fire", coords: { x: 725, y: 332 } },
   { id: "shrine-mirrormere", name: "Kheled-zâram", coords: { x: 804, y: 428 } },
-  { id: "shrine-lorien", name: "Fountain of Galadriel", coords: { x: 842, y: 446 } },
+  {
+    id: "shrine-lorien",
+    name: "Fountain of Galadriel",
+    coords: { x: 842, y: 446 },
+  },
   { id: "shrine-argonath", name: "The Argonath", coords: { x: 943, y: 594 } },
-  { id: "shrine-cirith-ungol", name: "Cleft of Cirith Ungol", coords: { x: 1114, y: 738 } },
+  {
+    id: "shrine-cirith-ungol",
+    name: "Cleft of Cirith Ungol",
+    coords: { x: 1114, y: 738 },
+  },
 ];
 
 export const SCALE_BAR_BENCHMARKS: readonly string[] = [
@@ -380,11 +461,17 @@ export const EASTER_EGG_SPECS: Record<EasterEggId, EasterEggSpec> = {
   },
   smoke: {
     durationMs: 2400,
-    toast: ["Old Toby · Bag End", "Fragrant pipe-weed rings drift above Bilbo's green round door."],
+    toast: [
+      "Old Toby · Bag End",
+      "Fragrant pipe-weed rings drift above Bilbo's green round door.",
+    ],
   },
   eagles: {
     durationMs: 3200,
-    toast: ["The Great Eagles", "Gwaihir the Windlord wheels swiftly over the Misty Mountains."],
+    toast: [
+      "The Great Eagles",
+      "Gwaihir the Windlord wheels swiftly over the Misty Mountains.",
+    ],
   },
   morgul: {
     durationMs: 2600,

@@ -9,9 +9,13 @@ export interface SeatOfSeeingResult {
   isLookingAtBaradDur: boolean;
 }
 
-export type SeatTrayState = Pick<SeatOfSeeingResult, "sector" | "isLookingAtBaradDur">;
+export type SeatTrayState = Pick<
+  SeatOfSeeingResult,
+  "sector" | "isLookingAtBaradDur"
+>;
 
-export const DEFAULT_SEAT_TARGET: Point = LOCATION_BY_ID.get("minas-tirith")!.coords;
+export const DEFAULT_SEAT_TARGET: Point =
+  LOCATION_BY_ID.get("minas-tirith")!.coords;
 const BARAD_DUR_POINT: Point = LOCATION_BY_ID.get("barad-dur")!.coords;
 const BARAD_DUR_BEARING_DEG = (() => {
   const dx = BARAD_DUR_POINT.x - AMON_HEN_COORDS.x;
@@ -25,14 +29,18 @@ function angularDiffDeg(a: number, b: number): number {
 }
 
 /** Evaluates Amon Hen's 360° horizon sightline wedge, active octant vision, and Barad-dûr peril. */
-export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfSeeingResult {
+export function evaluateSeatOfSeeing(
+  target: Point,
+  isRingMode = false,
+): SeatOfSeeingResult {
   const dx = target.x - AMON_HEN_COORDS.x;
   const dy = target.y - AMON_HEN_COORDS.y;
   const dist = Math.hypot(dx, dy);
   const bearingDeg = (headingFromVec(dx, dy, 90) + 360) % 360;
 
   const octantIndex = Math.round(bearingDeg / 45) % 8;
-  const sector = SEAT_OF_SEEING_SECTORS[octantIndex] ?? SEAT_OF_SEEING_SECTORS[0]!;
+  const sector =
+    SEAT_OF_SEEING_SECTORS[octantIndex] ?? SEAT_OF_SEEING_SECTORS[0]!;
 
   const rad = (bearingDeg * Math.PI) / 180;
   const ux = Math.sin(rad);
@@ -48,8 +56,8 @@ export function evaluateSeatOfSeeing(target: Point, isRingMode = false): SeatOfS
   const conePoints = `${AMON_HEN_COORDS.x},${AMON_HEN_COORDS.y} ${(tipX + px * spread).toFixed(1)},${(tipY + py * spread).toFixed(1)} ${(tipX - px * spread).toFixed(1)},${(tipY - py * spread).toFixed(1)}`;
 
   const isLookingAtBaradDur =
-    angularDiffDeg(bearingDeg, BARAD_DUR_BEARING_DEG) <= (isRingMode ? 26 : 16) &&
-    dist >= 85;
+    angularDiffDeg(bearingDeg, BARAD_DUR_BEARING_DEG) <=
+      (isRingMode ? 26 : 16) && dist >= 85;
 
   return {
     sector,

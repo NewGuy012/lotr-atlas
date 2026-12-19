@@ -1,4 +1,12 @@
-import { type ReactNode, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ARGONATH_COORDS,
   BEACON_STATIONS,
@@ -31,7 +39,13 @@ import {
 } from "../data/topography.ts";
 import { ATMOSPHERE_MOTES } from "../data/atmosphere.ts";
 import { getManeuverAnchor } from "../data/battleTactics.ts";
-import { BATTLE_BY_ID, BATTLES, FACTION_META, LOCATION_BY_ID, LOCATIONS } from "../data/lore.ts";
+import {
+  BATTLE_BY_ID,
+  BATTLES,
+  FACTION_META,
+  LOCATION_BY_ID,
+  LOCATIONS,
+} from "../data/lore.ts";
 import { NUMENOR_LANDMARKS } from "../data/numenor.ts";
 import {
   DELVING_BY_ID,
@@ -62,17 +76,36 @@ import type {
   TimelinePartyState,
   TimelineSnapshot,
 } from "../data/types.ts";
-import { type CameraState, buildUndirectedArcEdges, clamp } from "../lib/camera.ts";
-import { type DividerMeasurement, type DividerWaypoint, measureDividerPath } from "../lib/dividers.ts";
+import {
+  type CameraState,
+  buildUndirectedArcEdges,
+  clamp,
+} from "../lib/camera.ts";
+import {
+  type DividerMeasurement,
+  type DividerWaypoint,
+  measureDividerPath,
+} from "../lib/dividers.ts";
 import type { EagleFlightArcSpec } from "../lib/eagleRelay.ts";
 import {
   type LabelSide,
   getBattlePinOffset,
   resolveMapLabelLayout,
 } from "../lib/mapLabels.ts";
-import { PHIAL_DEFAULT_TARGET, PHIAL_LANTERN_RADIUS, getIlluminatedShrines } from "../lib/phialLantern.ts";
-import type { MapAmbientScene, MapPulseRing } from "../lib/mapAmbientRenderer.ts";
-import { DEFAULT_SEAT_TARGET, type SeatTrayState, evaluateSeatOfSeeing } from "../lib/seatOfSeeing.ts";
+import {
+  PHIAL_DEFAULT_TARGET,
+  PHIAL_LANTERN_RADIUS,
+  getIlluminatedShrines,
+} from "../lib/phialLantern.ts";
+import type {
+  MapAmbientScene,
+  MapPulseRing,
+} from "../lib/mapAmbientRenderer.ts";
+import {
+  DEFAULT_SEAT_TARGET,
+  type SeatTrayState,
+  evaluateSeatOfSeeing,
+} from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 import { DEFAULT_RING_TARGET } from "../lib/wraithPursuit.ts";
 import {
@@ -87,7 +120,10 @@ import { MapEasterEggsLayer } from "./MapEasterEggsLayer.tsx";
 import { HORN_ACCENT, MapWondersLayer } from "./MapWondersLayer.tsx";
 import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
 import { RING_STYLE_BY_KIND, RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
-import { type WraithKnockbackSignal, WraithWorldLayer } from "./WraithWorldLayer.tsx";
+import {
+  type WraithKnockbackSignal,
+  WraithWorldLayer,
+} from "./WraithWorldLayer.tsx";
 
 const BARAD_DUR_COORDS = LOCATION_BY_ID.get("barad-dur")!.coords;
 const MOUNT_DOOM_COORDS = LOCATION_BY_ID.get("mount-doom")!.coords;
@@ -102,30 +138,176 @@ const EGG_PULSE_SPECS: ReadonlyArray<{
   moonColor?: string;
   ringColor?: string;
 }> = [
-  { key: "woses", coord: EASTER_EGG_COORDS.wosesDrums, r: 16, strokeWidth: 1.8, color: "#ff9b54" },
-  { key: "mirrormere", coord: EASTER_EGG_COORDS.mirrormereStars, r: 14, strokeWidth: 1.5, color: "#cde8ff" },
-  { key: "gladden", coord: EASTER_EGG_COORDS.gladdenGlint, r: 14, strokeWidth: 1.5, color: "#ffd86e" },
-  { key: "numenor", coord: EASTER_EGG_COORDS.sunkenNumenor, r: 18, strokeWidth: 1.5, color: "#bdeaff" },
-  { key: "romennaBay", coord: EASTER_EGG_COORDS.romennaBay, r: 14, strokeWidth: 1.4, color: "#f2d282" },
-  { key: "stoneTrolls", coord: EASTER_EGG_COORDS.stoneTrolls, r: 15, strokeWidth: 1.5, color: "#ffe28a", moonColor: "#ffa84c" },
-  { key: "fangornEnts", coord: EASTER_EGG_COORDS.fangornEnts, r: 16, strokeWidth: 1.6, color: "#8cd668" },
-  { key: "rauros", coord: EASTER_EGG_COORDS.raurosBoat, r: 15, strokeWidth: 1.5, color: "#9ee2ff" },
-  { key: "watcher", coord: EASTER_EGG_COORDS.moriaWatcher, r: 16, strokeWidth: 1.5, color: "#6ec4a4" },
-  { key: "blueWizards", coord: EASTER_EGG_COORDS.blueWizards, r: 16, strokeWidth: 1.5, color: "#7cc8ff" },
-  { key: "dorwinionBarge", coord: EASTER_EGG_COORDS.dorwinionBarge, r: 14, strokeWidth: 1.4, color: "#f2ca68" },
-  { key: "haradOliphaunts", coord: EASTER_EGG_COORDS.haradOliphaunts, r: 16, strokeWidth: 1.6, color: "#ff8c52" },
-  { key: "corsairsUmbar", coord: EASTER_EGG_COORDS.corsairsUmbar, r: 15, strokeWidth: 1.5, color: "#e05a47" },
-  { key: "dolAmrothSwan", coord: EASTER_EGG_COORDS.dolAmrothSwan, r: 15, strokeWidth: 1.5, color: "#b8e3ff" },
-  { key: "nurnenFields", coord: EASTER_EGG_COORDS.nurnenFields, r: 16, strokeWidth: 1.5, color: "#9de066" },
-  { key: "carnDumCrown", coord: EASTER_EGG_COORDS.carnDumCrown, r: 16, strokeWidth: 1.6, color: "#9cd6ff", ringColor: "#ff6640" },
-  { key: "witheredHeathDrake", coord: EASTER_EGG_COORDS.witheredHeathDrake, r: 15, strokeWidth: 1.5, color: "#a8d8f5" },
-  { key: "annuminasStar", coord: EASTER_EGG_COORDS.annuminasStar, r: 15, strokeWidth: 1.5, color: "#dceeff" },
-  { key: "tharbadBridge", coord: EASTER_EGG_COORDS.tharbadBridge, r: 14, strokeWidth: 1.4, color: "#8ad0e8" },
-  { key: "tolMorwen", coord: EASTER_EGG_COORDS.tolMorwen, r: 16, strokeWidth: 1.5, color: "#c4e8ff" },
-  { key: "entwivesGardens", coord: EASTER_EGG_COORDS.entwivesGardens, r: 16, strokeWidth: 1.5, color: "#ffd278" },
-  { key: "shadowfaxRohan", coord: EASTER_EGG_COORDS.shadowfaxRohan, r: 15, strokeWidth: 1.5, color: "#eef6ff" },
-  { key: "caradhrasStorm", coord: EASTER_EGG_COORDS.caradhrasStorm, r: 15, strokeWidth: 1.5, color: "#d6ecff" },
-  { key: "barrowDowns", coord: EASTER_EGG_COORDS.barrowDowns, r: 15, strokeWidth: 1.5, color: "#d9eeff" },
+  {
+    key: "woses",
+    coord: EASTER_EGG_COORDS.wosesDrums,
+    r: 16,
+    strokeWidth: 1.8,
+    color: "#ff9b54",
+  },
+  {
+    key: "mirrormere",
+    coord: EASTER_EGG_COORDS.mirrormereStars,
+    r: 14,
+    strokeWidth: 1.5,
+    color: "#cde8ff",
+  },
+  {
+    key: "gladden",
+    coord: EASTER_EGG_COORDS.gladdenGlint,
+    r: 14,
+    strokeWidth: 1.5,
+    color: "#ffd86e",
+  },
+  {
+    key: "numenor",
+    coord: EASTER_EGG_COORDS.sunkenNumenor,
+    r: 18,
+    strokeWidth: 1.5,
+    color: "#bdeaff",
+  },
+  {
+    key: "romennaBay",
+    coord: EASTER_EGG_COORDS.romennaBay,
+    r: 14,
+    strokeWidth: 1.4,
+    color: "#f2d282",
+  },
+  {
+    key: "stoneTrolls",
+    coord: EASTER_EGG_COORDS.stoneTrolls,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#ffe28a",
+    moonColor: "#ffa84c",
+  },
+  {
+    key: "fangornEnts",
+    coord: EASTER_EGG_COORDS.fangornEnts,
+    r: 16,
+    strokeWidth: 1.6,
+    color: "#8cd668",
+  },
+  {
+    key: "rauros",
+    coord: EASTER_EGG_COORDS.raurosBoat,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#9ee2ff",
+  },
+  {
+    key: "watcher",
+    coord: EASTER_EGG_COORDS.moriaWatcher,
+    r: 16,
+    strokeWidth: 1.5,
+    color: "#6ec4a4",
+  },
+  {
+    key: "blueWizards",
+    coord: EASTER_EGG_COORDS.blueWizards,
+    r: 16,
+    strokeWidth: 1.5,
+    color: "#7cc8ff",
+  },
+  {
+    key: "dorwinionBarge",
+    coord: EASTER_EGG_COORDS.dorwinionBarge,
+    r: 14,
+    strokeWidth: 1.4,
+    color: "#f2ca68",
+  },
+  {
+    key: "haradOliphaunts",
+    coord: EASTER_EGG_COORDS.haradOliphaunts,
+    r: 16,
+    strokeWidth: 1.6,
+    color: "#ff8c52",
+  },
+  {
+    key: "corsairsUmbar",
+    coord: EASTER_EGG_COORDS.corsairsUmbar,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#e05a47",
+  },
+  {
+    key: "dolAmrothSwan",
+    coord: EASTER_EGG_COORDS.dolAmrothSwan,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#b8e3ff",
+  },
+  {
+    key: "nurnenFields",
+    coord: EASTER_EGG_COORDS.nurnenFields,
+    r: 16,
+    strokeWidth: 1.5,
+    color: "#9de066",
+  },
+  {
+    key: "carnDumCrown",
+    coord: EASTER_EGG_COORDS.carnDumCrown,
+    r: 16,
+    strokeWidth: 1.6,
+    color: "#9cd6ff",
+    ringColor: "#ff6640",
+  },
+  {
+    key: "witheredHeathDrake",
+    coord: EASTER_EGG_COORDS.witheredHeathDrake,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#a8d8f5",
+  },
+  {
+    key: "annuminasStar",
+    coord: EASTER_EGG_COORDS.annuminasStar,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#dceeff",
+  },
+  {
+    key: "tharbadBridge",
+    coord: EASTER_EGG_COORDS.tharbadBridge,
+    r: 14,
+    strokeWidth: 1.4,
+    color: "#8ad0e8",
+  },
+  {
+    key: "tolMorwen",
+    coord: EASTER_EGG_COORDS.tolMorwen,
+    r: 16,
+    strokeWidth: 1.5,
+    color: "#c4e8ff",
+  },
+  {
+    key: "entwivesGardens",
+    coord: EASTER_EGG_COORDS.entwivesGardens,
+    r: 16,
+    strokeWidth: 1.5,
+    color: "#ffd278",
+  },
+  {
+    key: "shadowfaxRohan",
+    coord: EASTER_EGG_COORDS.shadowfaxRohan,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#eef6ff",
+  },
+  {
+    key: "caradhrasStorm",
+    coord: EASTER_EGG_COORDS.caradhrasStorm,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#d6ecff",
+  },
+  {
+    key: "barrowDowns",
+    coord: EASTER_EGG_COORDS.barrowDowns,
+    r: 15,
+    strokeWidth: 1.5,
+    color: "#d9eeff",
+  },
 ];
 
 interface PartyTokenPlacement {
@@ -175,8 +357,16 @@ function computePartyClusterPlacements(
     if (component.length === 2) {
       const offsetX = 14 * pinScale;
       const offsetY = 7 * pinScale;
-      result[component[0]!] = { x: cx - offsetX, y: cy - offsetY, preferredSide: "top" };
-      result[component[1]!] = { x: cx + offsetX, y: cy + offsetY, preferredSide: "bottom" };
+      result[component[0]!] = {
+        x: cx - offsetX,
+        y: cy - offsetY,
+        preferredSide: "top",
+      };
+      result[component[1]!] = {
+        x: cx + offsetX,
+        y: cy + offsetY,
+        preferredSide: "bottom",
+      };
       continue;
     }
 
@@ -186,7 +376,13 @@ function computePartyClusterPlacements(
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
       const preferredSide: LabelSide =
-        sin > 0.28 ? "bottom" : Math.abs(sin) <= 0.28 ? (cos >= 0 ? "right" : "left") : "top";
+        sin > 0.28
+          ? "bottom"
+          : Math.abs(sin) <= 0.28
+            ? cos >= 0
+              ? "right"
+              : "left"
+            : "top";
       result[partyIdx] = {
         x: cx + cos * radius,
         y: cy + sin * radius,
@@ -213,10 +409,38 @@ const TERRAIN_TEXTURE_LAYERS: Array<{
   cap?: "round";
   dash?: string;
 }> = [
-  { key: "dune", paths: TERRAIN_TEXTURES.desertDunes, stroke: "#855f36", width: 0.95, opacity: 0.34, cap: "round" },
-  { key: "frost", paths: TERRAIN_TEXTURES.frostDrift, stroke: "#6e7c7b", width: 0.85, opacity: 0.32, dash: "5 3" },
-  { key: "fissure", paths: TERRAIN_TEXTURES.volcanicFissures, stroke: "#4f2918", width: 0.9, opacity: 0.42, cap: "round" },
-  { key: "hachure", paths: ESCARPMENT_HACHURES, stroke: "#4a311c", width: 0.85, opacity: 0.48, cap: "round" },
+  {
+    key: "dune",
+    paths: TERRAIN_TEXTURES.desertDunes,
+    stroke: "#855f36",
+    width: 0.95,
+    opacity: 0.34,
+    cap: "round",
+  },
+  {
+    key: "frost",
+    paths: TERRAIN_TEXTURES.frostDrift,
+    stroke: "#6e7c7b",
+    width: 0.85,
+    opacity: 0.32,
+    dash: "5 3",
+  },
+  {
+    key: "fissure",
+    paths: TERRAIN_TEXTURES.volcanicFissures,
+    stroke: "#4f2918",
+    width: 0.9,
+    opacity: 0.42,
+    cap: "round",
+  },
+  {
+    key: "hachure",
+    paths: ESCARPMENT_HACHURES,
+    stroke: "#4a311c",
+    width: 0.85,
+    opacity: 0.48,
+    cap: "round",
+  },
 ];
 
 const SCALE_SEGMENTS = [
@@ -252,23 +476,53 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
     : isRing
       ? "url(#parchment-wraith)"
       : "url(#parchment-base)";
-  const seaFill = isMoon ? "url(#sea-moon)" : isRing ? "url(#sea-wraith)" : "url(#sea-wash)";
+  const seaFill = isMoon
+    ? "url(#sea-moon)"
+    : isRing
+      ? "url(#sea-wraith)"
+      : "url(#sea-wash)";
 
   return (
     <>
       <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={baseFill} />
       <rect x="0" y="0" width={MAP_WIDTH} height={MAP_HEIGHT} fill={seaFill} />
 
-      <g stroke="#6b4e35" strokeOpacity="0.11" strokeWidth="0.8" pointerEvents="none">
+      <g
+        stroke="#6b4e35"
+        strokeOpacity="0.11"
+        strokeWidth="0.8"
+        pointerEvents="none"
+      >
         <line x1="28" y1="275" x2="1572" y2="275" />
         <line x1="28" y1="550" x2="1572" y2="550" />
         <line x1="28" y1="825" x2="1572" y2="825" />
         <line x1="400" y1="28" x2="400" y2="1072" />
         <line x1="800" y1="28" x2="800" y2="1072" />
         <line x1="1200" y1="28" x2="1200" y2="1072" />
-        <line x1="152" y1="910" x2="620" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
-        <line x1="152" y1="910" x2="1180" y2="28" strokeDasharray="3 7" strokeOpacity="0.08" />
-        <line x1="152" y1="910" x2="1572" y2="410" strokeDasharray="3 7" strokeOpacity="0.08" />
+        <line
+          x1="152"
+          y1="910"
+          x2="620"
+          y2="28"
+          strokeDasharray="3 7"
+          strokeOpacity="0.08"
+        />
+        <line
+          x1="152"
+          y1="910"
+          x2="1180"
+          y2="28"
+          strokeDasharray="3 7"
+          strokeOpacity="0.08"
+        />
+        <line
+          x1="152"
+          y1="910"
+          x2="1572"
+          y2="410"
+          strokeDasharray="3 7"
+          strokeOpacity="0.08"
+        />
       </g>
 
       <g fill="none" pointerEvents="none">
@@ -288,16 +542,34 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
       <g className="sunken-numenor-outline" fill="none" pointerEvents="none">
         <path
           d={SUNKEN_NUMENOR_OUTLINE.ripplePath}
-          stroke={isMoon || showNumenorLandmarks ? "#7db7e0" : isRing ? "#666373" : "#4d6266"}
+          stroke={
+            isMoon || showNumenorLandmarks
+              ? "#7db7e0"
+              : isRing
+                ? "#666373"
+                : "#4d6266"
+          }
           strokeOpacity={isMoon || showNumenorLandmarks ? 0.34 : 0.13}
           strokeWidth="0.65"
           strokeDasharray="5 4"
         />
         <path
           d={SUNKEN_NUMENOR_OUTLINE.coastPath}
-          fill={isMoon || showNumenorLandmarks ? "#6ba8cc" : isRing ? "#6d6a78" : "#5e8792"}
+          fill={
+            isMoon || showNumenorLandmarks
+              ? "#6ba8cc"
+              : isRing
+                ? "#6d6a78"
+                : "#5e8792"
+          }
           fillOpacity={isMoon || showNumenorLandmarks ? 0.18 : 0.065}
-          stroke={isMoon || showNumenorLandmarks ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+          stroke={
+            isMoon || showNumenorLandmarks
+              ? "#98d1f5"
+              : isRing
+                ? "#5e5b69"
+                : "#41626a"
+          }
           strokeOpacity={isMoon || showNumenorLandmarks ? 0.62 : 0.28}
           strokeWidth="0.9"
           strokeDasharray="2.8 2.1"
@@ -306,7 +578,13 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         />
         <path
           d={SUNKEN_NUMENOR_OUTLINE.meneltarmaPath}
-          stroke={isMoon || showNumenorLandmarks ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+          stroke={
+            isMoon || showNumenorLandmarks
+              ? "#98d1f5"
+              : isRing
+                ? "#5e5b69"
+                : "#41626a"
+          }
           strokeOpacity={isMoon || showNumenorLandmarks ? 0.45 : 0.16}
           strokeWidth="0.65"
           strokeDasharray="1.8 1.8"
@@ -317,7 +595,13 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             cx={islet.x}
             cy={islet.y}
             r={islet.r}
-            stroke={isMoon || showNumenorLandmarks ? "#98d1f5" : isRing ? "#5e5b69" : "#41626a"}
+            stroke={
+              isMoon || showNumenorLandmarks
+                ? "#98d1f5"
+                : isRing
+                  ? "#5e5b69"
+                  : "#41626a"
+            }
             strokeOpacity={isMoon || showNumenorLandmarks ? 0.45 : 0.22}
             strokeWidth="0.65"
           />
@@ -334,14 +618,23 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
           strokeOpacity="0.2"
           strokeWidth="12"
         />
-        <path d={MORDOR_PLATEAU_PATH} fill={isRing ? "#6c6675" : "url(#mordor-ash)"} fillOpacity={isRing ? 0.34 : undefined} />
+        <path
+          d={MORDOR_PLATEAU_PATH}
+          fill={isRing ? "#6c6675" : "url(#mordor-ash)"}
+          fillOpacity={isRing ? 0.34 : undefined}
+        />
         {showTopography && (
           <>
             <g>
               {BIOME_WASHES.map((wash) => {
                 const washCol = isRing ? "#857e8f" : wash.fill;
                 return (
-                  <g key={wash.id} stroke={washCol} strokeLinejoin="round" strokeLinecap="round">
+                  <g
+                    key={wash.id}
+                    stroke={washCol}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  >
                     <path
                       d={wash.path}
                       fill="none"
@@ -465,7 +758,12 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         ))}
       </g>
 
-      <g stroke={isRing ? "#54505c" : "#565436"} strokeWidth="0.9" fill="none" strokeOpacity="0.65">
+      <g
+        stroke={isRing ? "#54505c" : "#565436"}
+        strokeWidth="0.9"
+        fill="none"
+        strokeOpacity="0.65"
+      >
         {DEAD_MARSHES_POINTS.map((p, idx) => (
           <path
             key={`dead-${idx}`}
@@ -521,7 +819,9 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
         ))}
       </g>
 
-      {showTopography && <ArgonathMapGlyph x={ARGONATH_COORDS.x} y={ARGONATH_COORDS.y} />}
+      {showTopography && (
+        <ArgonathMapGlyph x={ARGONATH_COORDS.x} y={ARGONATH_COORDS.y} />
+      )}
 
       <g pointerEvents="none">
         {REGION_LABELS.map((label) => (
@@ -531,7 +831,11 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
             y={label.y}
             fontSize={label.size}
             textAnchor="middle"
-            transform={label.rotate ? `rotate(${label.rotate} ${label.x} ${label.y})` : undefined}
+            transform={
+              label.rotate
+                ? `rotate(${label.rotate} ${label.x} ${label.y})`
+                : undefined
+            }
             className={label.sea ? "map-sea-label" : "map-region-label"}
           >
             {label.text}
@@ -547,7 +851,12 @@ const PaperGrainOverlay = memo(function PaperGrainOverlay() {
     <svg className="map-paper-grain" aria-hidden="true">
       <defs>
         <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" result="noise" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.65"
+            numOctaves="3"
+            result="noise"
+          />
           <feColorMatrix
             type="matrix"
             values="0 0 0 0 0.45  0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0.065 0"
@@ -617,7 +926,11 @@ interface MiddleEarthMapProps {
   showEagles?: boolean;
   eagleCustomMode?: boolean;
   customEagleOrigin?: Point | null;
-  activeEagleFlight?: { arc: EagleFlightArcSpec; nonce: number; blocked: boolean } | null;
+  activeEagleFlight?: {
+    arc: EagleFlightArcSpec;
+    nonce: number;
+    blocked: boolean;
+  } | null;
   selectedRingId?: string | null;
   wraithKnockbackSignal?: WraithKnockbackSignal | null;
   mapTremor?: boolean;
@@ -632,7 +945,9 @@ interface MiddleEarthMapProps {
   onMapCanvasClick?: (pt: Point, label?: string) => void;
   onSeatStateChange?: (seat: SeatTrayState | null) => void;
   onSeatOfSeeingBaradDur?: () => void;
-  onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
+  onSanctuaryEnter?: (
+    sanctuaryId: "old-forest" | "rivendell" | "lothlorien",
+  ) => void;
   onIlluminateCirithUngol?: () => void;
   onSoundHorn?: (horn: GreatHornSpec) => void;
   onSelectDelving?: (delving: DwarvenDelving) => void;
@@ -737,7 +1052,9 @@ export function MiddleEarthMap({
 
   const effectiveLitBeacons = Math.max(
     beaconLitCount,
-    timelineSnapshot ? Math.round(timelineSnapshot.beaconWaveProgress * BEACON_STATIONS.length) : 0,
+    timelineSnapshot
+      ? Math.round(timelineSnapshot.beaconWaveProgress * BEACON_STATIONS.length)
+      : 0,
   );
 
   const computedDividerMeasurement = useMemo(
@@ -753,7 +1070,10 @@ export function MiddleEarthMap({
   const questTrailD = useMemo(() => {
     if (!questOverlay || questOverlay.trailPoints.length < 2) return "";
     return questOverlay.trailPoints
-      .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+      .map(
+        (p, idx) =>
+          `${idx === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`,
+      )
       .join(" ");
   }, [questOverlay]);
 
@@ -771,8 +1091,10 @@ export function MiddleEarthMap({
       const offsetR = count === 0 ? 0 : 18 * pinScale;
       return {
         choice,
-        x: choice.targetCoords.x + (count === 0 ? 0 : Math.cos(angle) * offsetR),
-        y: choice.targetCoords.y + (count === 0 ? 0 : Math.sin(angle) * offsetR),
+        x:
+          choice.targetCoords.x + (count === 0 ? 0 : Math.cos(angle) * offsetR),
+        y:
+          choice.targetCoords.y + (count === 0 ? 0 : Math.sin(angle) * offsetR),
       };
     });
   }, [questOverlay, pinScale]);
@@ -783,12 +1105,15 @@ export function MiddleEarthMap({
   const isWards = lens === "wards";
   const showNumenorLandmarks = Boolean(
     isMoon ||
-      (selection?.kind === "location" && selection.id === "sunken-numenor") ||
-      timelineSnapshot?.eraId === "westernesse" ||
-      questOverlay?.currentNode.locationId === "sunken-numenor",
+    (selection?.kind === "location" && selection.id === "sunken-numenor") ||
+    timelineSnapshot?.eraId === "westernesse" ||
+    questOverlay?.currentNode.locationId === "sunken-numenor",
   );
   const trackCursor =
-    isRing || isPhial || showSeatOfSeeing || (dividersActive && dividerWaypoints.length > 0);
+    isRing ||
+    isPhial ||
+    showSeatOfSeeing ||
+    (dividersActive && dividerWaypoints.length > 0);
 
   const labelLayout = useMemo(() => {
     const timelinePartyInputs = timelineSnapshot
@@ -855,12 +1180,17 @@ export function MiddleEarthMap({
   const filteredDetailLabels = useMemo(
     () =>
       showTopography
-        ? DETAIL_LABELS.filter((lbl) => labelLayout.visibleDetailKeys.has(lbl.text))
+        ? DETAIL_LABELS.filter((lbl) =>
+            labelLayout.visibleDetailKeys.has(lbl.text),
+          )
         : [],
     [showTopography, labelLayout.visibleDetailKeys],
   );
 
-  const solvedSet = useMemo(() => solvedRiddles ?? new Set<RiddlePuzzleId>(), [solvedRiddles]);
+  const solvedSet = useMemo(
+    () => solvedRiddles ?? new Set<RiddlePuzzleId>(),
+    [solvedRiddles],
+  );
 
   const clientToMapPoint = useCallback(
     (clientX: number, clientY: number, cam: CameraState): Point | null => {
@@ -896,7 +1226,11 @@ export function MiddleEarthMap({
     if (!trackCursor) return;
     const lastClient = lastPointerClientRef.current;
     if (lastClient) {
-      const mapped = clientToMapPoint(lastClient.x, lastClient.y, liveCameraRef?.current ?? camera);
+      const mapped = clientToMapPoint(
+        lastClient.x,
+        lastClient.y,
+        liveCameraRef?.current ?? camera,
+      );
       if (mapped) {
         setCursorMapPt(mapped);
       }
@@ -905,7 +1239,9 @@ export function MiddleEarthMap({
 
   const seatEval = useMemo(
     () =>
-      showSeatOfSeeing ? evaluateSeatOfSeeing(cursorMapPt ?? DEFAULT_SEAT_TARGET, isRing) : null,
+      showSeatOfSeeing
+        ? evaluateSeatOfSeeing(cursorMapPt ?? DEFAULT_SEAT_TARGET, isRing)
+        : null,
     [showSeatOfSeeing, cursorMapPt, isRing],
   );
   const seesBaradDur = Boolean(seatEval?.isLookingAtBaradDur);
@@ -914,12 +1250,17 @@ export function MiddleEarthMap({
 
   useEffect(() => {
     if (!onSeatStateChange) return;
-    const key = seatEval ? `${seatEval.sector.id}:${seatEval.isLookingAtBaradDur}` : "";
+    const key = seatEval
+      ? `${seatEval.sector.id}:${seatEval.isLookingAtBaradDur}`
+      : "";
     if (key === lastSeatNotifyKeyRef.current) return;
     lastSeatNotifyKeyRef.current = key;
     onSeatStateChange(
       seatEval
-        ? { sector: seatEval.sector, isLookingAtBaradDur: seatEval.isLookingAtBaradDur }
+        ? {
+            sector: seatEval.sector,
+            isLookingAtBaradDur: seatEval.isLookingAtBaradDur,
+          }
         : null,
     );
   }, [seatEval, onSeatStateChange]);
@@ -933,8 +1274,15 @@ export function MiddleEarthMap({
 
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };
-    if (trackCursor && svgRef.current?.getAttribute("data-interacting") !== "true") {
-      const mapped = clientToMapPoint(clientX, clientY, liveCameraRef?.current ?? camera);
+    if (
+      trackCursor &&
+      svgRef.current?.getAttribute("data-interacting") !== "true"
+    ) {
+      const mapped = clientToMapPoint(
+        clientX,
+        clientY,
+        liveCameraRef?.current ?? camera,
+      );
       if (mapped) {
         setCursorMapPt(mapped);
       }
@@ -960,7 +1308,11 @@ export function MiddleEarthMap({
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!isMeasuring || !onMapCanvasClick) return;
     if (shouldIgnoreClick()) return;
-    const pt = clientToMapPoint(e.clientX, e.clientY, liveCameraRef?.current ?? camera);
+    const pt = clientToMapPoint(
+      e.clientX,
+      e.clientY,
+      liveCameraRef?.current ?? camera,
+    );
     if (pt) {
       onMapCanvasClick({
         x: clamp(pt.x, 0, MAP_WIDTH),
@@ -985,9 +1337,19 @@ export function MiddleEarthMap({
 
   const ambientScene = useMemo<MapAmbientScene>(() => {
     const pulses: MapPulseRing[] = [];
-    for (let idx = 0; idx < Math.min(effectiveLitBeacons, BEACON_STATIONS.length); idx++) {
+    for (
+      let idx = 0;
+      idx < Math.min(effectiveLitBeacons, BEACON_STATIONS.length);
+      idx++
+    ) {
       const pt = BEACON_STATIONS[idx]!;
-      pulses.push({ x: pt.x, y: pt.y, r: 13, color: "#ffcf54", strokeWidth: 1.6 });
+      pulses.push({
+        x: pt.x,
+        y: pt.y,
+        r: 13,
+        color: "#ffcf54",
+        strokeWidth: 1.6,
+      });
     }
     if (timelineSnapshot) {
       for (const flare of timelineSnapshot.battleFlares) {
@@ -1081,7 +1443,11 @@ export function MiddleEarthMap({
       }
     }
     if (oathbreakersStage > 0) {
-      for (let i = 0; i < Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length); i++) {
+      for (
+        let i = 0;
+        i < Math.min(oathbreakersStage, OATHBREAKERS_STATIONS.length);
+        i++
+      ) {
         const station = OATHBREAKERS_STATIONS[i]!;
         pulses.push({
           x: station.coords.x,
@@ -1155,7 +1521,10 @@ export function MiddleEarthMap({
       }
     }
     if (activePhialTarget) {
-      for (const shrine of getIlluminatedShrines(activePhialTarget, PHIAL_LANTERN_RADIUS)) {
+      for (const shrine of getIlluminatedShrines(
+        activePhialTarget,
+        PHIAL_LANTERN_RADIUS,
+      )) {
         pulses.push({
           x: shrine.coords.x,
           y: shrine.coords.y,
@@ -1214,7 +1583,9 @@ export function MiddleEarthMap({
       solvedRiddles: solvedSet,
       effectiveLitBeacons,
       pulses,
-      eyeCorona: isRing ? { x: EYE_ORIGIN.x, y: EYE_ORIGIN.y, scale: pinScale } : null,
+      eyeCorona: isRing
+        ? { x: EYE_ORIGIN.x, y: EYE_ORIGIN.y, scale: pinScale }
+        : null,
     };
   }, [
     ambientFx,
@@ -1341,8 +1712,16 @@ export function MiddleEarthMap({
           </clipPath>
 
           <g id="peak-alpine">
-            <path d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z" fill="#dfc496" fillOpacity={0.85 * glyphAlpha} />
-            <path d="M-1.5 -10 L3 -4 L11 7 L-2 7 L1 1 Z" fill="#826341" fillOpacity={0.42 * glyphAlpha} />
+            <path
+              d="M-11 7 L-1.5 -10 L3 -4 L11 7 Z"
+              fill="#dfc496"
+              fillOpacity={0.85 * glyphAlpha}
+            />
+            <path
+              d="M-1.5 -10 L3 -4 L11 7 L-2 7 L1 1 Z"
+              fill="#826341"
+              fillOpacity={0.42 * glyphAlpha}
+            />
             <path
               d="M-11 7 L-1.5 -10 L11 7"
               fill="none"
@@ -1361,8 +1740,16 @@ export function MiddleEarthMap({
           </g>
 
           <g id="peak-broad">
-            <path d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7 Z" fill="#dbc091" fillOpacity={0.82 * glyphAlpha} />
-            <path d="M5 -8.5 L13 7 L2 7 L5 -1 Z" fill="#7d5e3c" fillOpacity={0.38 * glyphAlpha} />
+            <path
+              d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7 Z"
+              fill="#dbc091"
+              fillOpacity={0.82 * glyphAlpha}
+            />
+            <path
+              d="M5 -8.5 L13 7 L2 7 L5 -1 Z"
+              fill="#7d5e3c"
+              fillOpacity={0.38 * glyphAlpha}
+            />
             <path
               d="M-13 7 L-4 -7 L0 -3 L5 -8.5 L13 7"
               fill="none"
@@ -1381,8 +1768,16 @@ export function MiddleEarthMap({
           </g>
 
           <g id="peak-spire">
-            <path d="M-9 7 L0 -12 L9 7 Z" fill="#d4b582" fillOpacity={0.86 * glyphAlpha} />
-            <path d="M0 -12 L9 7 L-1 7 L1 -1 Z" fill="#6f5133" fillOpacity={0.48 * glyphAlpha} />
+            <path
+              d="M-9 7 L0 -12 L9 7 Z"
+              fill="#d4b582"
+              fillOpacity={0.86 * glyphAlpha}
+            />
+            <path
+              d="M0 -12 L9 7 L-1 7 L1 -1 Z"
+              fill="#6f5133"
+              fillOpacity={0.48 * glyphAlpha}
+            />
             <path
               d="M-9 7 L0 -12 L9 7"
               fill="none"
@@ -1401,7 +1796,11 @@ export function MiddleEarthMap({
           </g>
 
           <g id="peak-hill">
-            <path d="M-10 5 C-5 -3.5, 4 -3.5, 10 5 Z" fill="#cfb27f" fillOpacity={0.58 * glyphAlpha} />
+            <path
+              d="M-10 5 C-5 -3.5, 4 -3.5, 10 5 Z"
+              fill="#cfb27f"
+              fillOpacity={0.58 * glyphAlpha}
+            />
             <path
               d="M-10 5 C-5 -3.5, 4 -3.5, 10 5"
               fill="none"
@@ -1419,8 +1818,16 @@ export function MiddleEarthMap({
           </g>
 
           <g id="peak-volcano">
-            <path d="M-13 8 L-4 -9 L4 -9 L13 8 Z" fill="#70523c" fillOpacity={0.88 * glyphAlpha} />
-            <path d="M1 -9 L13 8 L-1 8 L2 -2 Z" fill="#3a2417" fillOpacity={0.52 * glyphAlpha} />
+            <path
+              d="M-13 8 L-4 -9 L4 -9 L13 8 Z"
+              fill="#70523c"
+              fillOpacity={0.88 * glyphAlpha}
+            />
+            <path
+              d="M1 -9 L13 8 L-1 8 L2 -2 Z"
+              fill="#3a2417"
+              fillOpacity={0.52 * glyphAlpha}
+            />
             <path
               d="M-4 -9 Q0 -7 4 -9"
               fill="#d94e1f"
@@ -1455,7 +1862,12 @@ export function MiddleEarthMap({
               strokeWidth="0.6"
               strokeOpacity={0.5 * glyphAlpha}
             />
-            <path d="M0 4.4 V7.4" stroke="#3f341f" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
+            <path
+              d="M0 4.4 V7.4"
+              stroke="#3f341f"
+              strokeWidth="0.95"
+              strokeOpacity={glyphAlpha}
+            />
           </g>
 
           <g id="tree-pine">
@@ -1468,7 +1880,12 @@ export function MiddleEarthMap({
               strokeOpacity={glyphAlpha}
               strokeLinejoin="round"
             />
-            <path d="M0 3.5 V7.2" stroke="#342d1c" strokeWidth="0.9" strokeOpacity={glyphAlpha} />
+            <path
+              d="M0 3.5 V7.2"
+              stroke="#342d1c"
+              strokeWidth="0.9"
+              strokeOpacity={glyphAlpha}
+            />
           </g>
 
           <g id="tree-mirk">
@@ -1487,7 +1904,12 @@ export function MiddleEarthMap({
               strokeWidth="0.65"
               strokeOpacity={0.58 * glyphAlpha}
             />
-            <path d="M0 4.4 V7" stroke="#2a2417" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
+            <path
+              d="M0 4.4 V7"
+              stroke="#2a2417"
+              strokeWidth="0.95"
+              strokeOpacity={glyphAlpha}
+            />
           </g>
 
           <g id="tree-mallorn">
@@ -1499,7 +1921,12 @@ export function MiddleEarthMap({
               strokeWidth="0.75"
               strokeOpacity={glyphAlpha}
             />
-            <path d="M0 4 V7.6" stroke="#856835" strokeWidth="0.95" strokeOpacity={glyphAlpha} />
+            <path
+              d="M0 4 V7.6"
+              stroke="#856835"
+              strokeWidth="0.95"
+              strokeOpacity={glyphAlpha}
+            />
           </g>
 
           {TACTIC_ARROW_MARKERS.map((m) => (
@@ -1534,7 +1961,13 @@ export function MiddleEarthMap({
             <stop offset="100%" stopColor="#420805" stopOpacity="0" />
           </radialGradient>
 
-          <linearGradient id="morgul-beam-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+          <linearGradient
+            id="morgul-beam-grad"
+            x1="0%"
+            y1="100%"
+            x2="0%"
+            y2="0%"
+          >
             <stop offset="0%" stopColor="#8effb4" stopOpacity="0.92" />
             <stop offset="55%" stopColor="#3dd482" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#1fa85c" stopOpacity="0" />
@@ -1567,7 +2000,11 @@ export function MiddleEarthMap({
                   x={lbl.x}
                   y={lbl.y}
                   textAnchor="middle"
-                  transform={lbl.rotate ? `rotate(${lbl.rotate} ${lbl.x} ${lbl.y})` : undefined}
+                  transform={
+                    lbl.rotate
+                      ? `rotate(${lbl.rotate} ${lbl.x} ${lbl.y})`
+                      : undefined
+                  }
                   className={`map-detail-label map-detail-${lbl.kind} map-tier-${lbl.tier}`}
                 >
                   {lbl.text}
@@ -1617,7 +2054,9 @@ export function MiddleEarthMap({
                       y={insc.y}
                       textAnchor="middle"
                       transform={
-                        insc.rotate ? `rotate(${insc.rotate} ${insc.x} ${insc.y})` : undefined
+                        insc.rotate
+                          ? `rotate(${insc.rotate} ${insc.x} ${insc.y})`
+                          : undefined
                       }
                       className="moon-inscription-text"
                     >
@@ -1677,7 +2116,9 @@ export function MiddleEarthMap({
 
               {BEACON_STATIONS.map((pt, idx) => {
                 const isLit = idx < effectiveLitBeacons;
-                const beaconLabel = isLit ? labelLayout.beaconLabels.get(pt.name) : undefined;
+                const beaconLabel = isLit
+                  ? labelLayout.beaconLabels.get(pt.name)
+                  : undefined;
                 return (
                   <g
                     key={pt.name}
@@ -1752,14 +2193,19 @@ export function MiddleEarthMap({
           )}
 
           {timelineSnapshot && (
-            <g className="timeline-overlay-layer" pointerEvents={isMeasuring ? "none" : undefined}>
+            <g
+              className="timeline-overlay-layer"
+              pointerEvents={isMeasuring ? "none" : undefined}
+            >
               {timelineSnapshot.parties.map((party) => (
                 <path
                   key={`trail-${party.id}`}
                   d={party.trailPath}
                   fill="none"
                   stroke={party.color}
-                  strokeWidth={focusParty === party.id ? 3.5 * pinScale : 2.4 * pinScale}
+                  strokeWidth={
+                    focusParty === party.id ? 3.5 * pinScale : 2.4 * pinScale
+                  }
                   strokeDasharray={
                     party.kind === "men"
                       ? `${5.2 * pinScale} ${3.2 * pinScale}`
@@ -1769,14 +2215,20 @@ export function MiddleEarthMap({
                           ? `${4 * pinScale} ${2.6 * pinScale}`
                           : undefined
                   }
-                  strokeOpacity={focusParty === "all" || focusParty === party.id ? 0.88 : 0.32}
+                  strokeOpacity={
+                    focusParty === "all" || focusParty === party.id
+                      ? 0.88
+                      : 0.32
+                  }
                   strokeLinecap="round"
                   pointerEvents="none"
                 />
               ))}
 
               {timelineSnapshot.battleFlares.map((flare) => {
-                const flareLabel = labelLayout.timelineFlareLabels.get(flare.battleId);
+                const flareLabel = labelLayout.timelineFlareLabels.get(
+                  flare.battleId,
+                );
                 if (!flareLabel) return null;
                 return (
                   <g
@@ -1801,8 +2253,18 @@ export function MiddleEarthMap({
                   transform={`translate(${(1098 + 87 * timelineSnapshot.eagleFlightProgress).toFixed(1)} ${(664 + 72 * timelineSnapshot.eagleFlightProgress).toFixed(1)}) scale(${pinScale})`}
                   pointerEvents="none"
                 >
-                  <path d="M-10 0 Q-5 -5 0 -1 Q5 -5 10 0" fill="none" stroke="#fff4d6" strokeWidth="1.9" />
-                  <path d="M-16 7 Q-11 2 -6 6 Q-1 2 4 7" fill="none" stroke="#e4ba59" strokeWidth="1.6" />
+                  <path
+                    d="M-10 0 Q-5 -5 0 -1 Q5 -5 10 0"
+                    fill="none"
+                    stroke="#fff4d6"
+                    strokeWidth="1.9"
+                  />
+                  <path
+                    d="M-16 7 Q-11 2 -6 6 Q-1 2 4 7"
+                    fill="none"
+                    stroke="#e4ba59"
+                    strokeWidth="1.6"
+                  />
                 </g>
               )}
 
@@ -1812,9 +2274,13 @@ export function MiddleEarthMap({
                   y: party.point.y,
                 };
                 const fillColor =
-                  party.id === "gandalf" && party.status === "fallen" ? "#415268" : party.color;
+                  party.id === "gandalf" && party.status === "fallen"
+                    ? "#415268"
+                    : party.color;
 
-                const partyLabel = labelLayout.timelinePartyLabels.get(party.id);
+                const partyLabel = labelLayout.timelinePartyLabels.get(
+                  party.id,
+                );
                 return (
                   <g
                     key={`party-${party.id}`}
@@ -1826,7 +2292,11 @@ export function MiddleEarthMap({
                       () => onSelectTimelineParty(party.id),
                     )}
                   >
-                    <TimelineMarkerBadge kind={party.kind} fill={fillColor} badge={party.badge} />
+                    <TimelineMarkerBadge
+                      kind={party.kind}
+                      fill={fillColor}
+                      badge={party.badge}
+                    />
                     {partyLabel && (
                       <text
                         x={partyLabel.x}
@@ -1844,7 +2314,10 @@ export function MiddleEarthMap({
           )}
 
           {questOverlay && (
-            <g className="quest-map-layer" pointerEvents={isMeasuring ? "none" : undefined}>
+            <g
+              className="quest-map-layer"
+              pointerEvents={isMeasuring ? "none" : undefined}
+            >
               {questTrailD && (
                 <path
                   d={questTrailD}
@@ -1859,7 +2332,9 @@ export function MiddleEarthMap({
 
               {availableQuestChoices.map(({ choice, x, y }, idx) => {
                 const isHovered = questOverlay.hoveredChoiceId === choice.id;
-                const choiceLabel = labelLayout.questChoiceLabels.get(choice.id);
+                const choiceLabel = labelLayout.questChoiceLabels.get(
+                  choice.id,
+                );
                 const previewPath = `M ${questOverlay.currentNode.coords.x.toFixed(1)} ${questOverlay.currentNode.coords.y.toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)}`;
                 return (
                   <g key={choice.id}>
@@ -1875,8 +2350,9 @@ export function MiddleEarthMap({
                     <g
                       transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${pinScale})`}
                       className={`quest-choice-pin ${isHovered ? "is-hovered" : ""}`}
-                      {...svgTriggerProps(`Choice ${idx + 1}: ${choice.label}`, () =>
-                        questOverlay.onChoose(choice),
+                      {...svgTriggerProps(
+                        `Choice ${idx + 1}: ${choice.label}`,
+                        () => questOverlay.onChoose(choice),
                       )}
                     >
                       <circle
@@ -1885,7 +2361,11 @@ export function MiddleEarthMap({
                         stroke="#ffe69f"
                         strokeWidth="1.8"
                       />
-                      <text y="3.5" textAnchor="middle" className="quest-pin-num">
+                      <text
+                        y="3.5"
+                        textAnchor="middle"
+                        className="quest-pin-num"
+                      >
                         {idx + 1}
                       </text>
                       {choiceLabel && (
@@ -1907,7 +2387,12 @@ export function MiddleEarthMap({
                 transform={`translate(${questOverlay.currentNode.coords.x} ${questOverlay.currentNode.coords.y}) scale(${pinScale})`}
                 pointerEvents="none"
               >
-                <circle r="6" fill="#ffd86e" stroke="#2a1a0e" strokeWidth="1.8" />
+                <circle
+                  r="6"
+                  fill="#ffd86e"
+                  stroke="#2a1a0e"
+                  strokeWidth="1.8"
+                />
               </g>
             </g>
           )}
@@ -1919,7 +2404,10 @@ export function MiddleEarthMap({
               const pos = labelLayout.locationLabels.get(loc.id);
 
               if (loc.id === "sunken-numenor") {
-                const lit = selected || showNumenorLandmarks || Boolean(activeEggs.numenor);
+                const lit =
+                  selected ||
+                  showNumenorLandmarks ||
+                  Boolean(activeEggs.numenor);
                 return (
                   <g
                     key={loc.id}
@@ -1927,7 +2415,9 @@ export function MiddleEarthMap({
                     transform={`translate(${loc.coords.x} ${loc.coords.y}) scale(${pinScale})`}
                     className={`map-pin is-sunken-realm ${selected ? "is-selected" : ""}`}
                     onMouseEnter={() => setHoveredPinId(loc.id)}
-                    onMouseLeave={() => setHoveredPinId((prev) => (prev === loc.id ? null : prev))}
+                    onMouseLeave={() =>
+                      setHoveredPinId((prev) => (prev === loc.id ? null : prev))
+                    }
                     {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
                       if (isMeasuring && onMapCanvasClick) {
                         onMapCanvasClick(loc.coords, loc.name);
@@ -1940,7 +2430,9 @@ export function MiddleEarthMap({
                       r={10.5}
                       fill={lit ? "#183047" : "#1c3345"}
                       fillOpacity={lit ? 0.58 : 0.26}
-                      stroke={selected ? "#ffe28a" : lit ? "#d4f1ff" : "#89bfd6"}
+                      stroke={
+                        selected ? "#ffe28a" : lit ? "#d4f1ff" : "#89bfd6"
+                      }
                       strokeOpacity={selected ? 0.96 : lit ? 0.88 : 0.52}
                       strokeWidth={selected ? 1.8 : 1.1}
                     />
@@ -1984,7 +2476,9 @@ export function MiddleEarthMap({
                   transform={`translate(${loc.coords.x} ${loc.coords.y}) scale(${pinScale})`}
                   className={`map-pin ${selected ? "is-selected" : ""}`}
                   onMouseEnter={() => setHoveredPinId(loc.id)}
-                  onMouseLeave={() => setHoveredPinId((prev) => (prev === loc.id ? null : prev))}
+                  onMouseLeave={() =>
+                    setHoveredPinId((prev) => (prev === loc.id ? null : prev))
+                  }
                   {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
                     if (isMeasuring && onMapCanvasClick) {
                       onMapCanvasClick(loc.coords, loc.name);
@@ -2020,7 +2514,8 @@ export function MiddleEarthMap({
           {showBattles && (
             <g>
               {BATTLES.map((battle) => {
-                const selected = selection?.kind === "battle" && selection.id === battle.id;
+                const selected =
+                  selection?.kind === "battle" && selection.id === battle.id;
                 const pinOff = getBattlePinOffset(battle.id);
                 const bx = battle.coords.x + pinOff.x * pinScale;
                 const by = battle.coords.y + pinOff.y * pinScale;
@@ -2034,15 +2529,20 @@ export function MiddleEarthMap({
                     className={`map-pin battle-pin ${selected ? "is-selected" : ""}`}
                     onMouseEnter={() => setHoveredPinId(battle.id)}
                     onMouseLeave={() =>
-                      setHoveredPinId((prev) => (prev === battle.id ? null : prev))
+                      setHoveredPinId((prev) =>
+                        prev === battle.id ? null : prev,
+                      )
                     }
-                    {...svgTriggerProps(`${battle.name} (${battle.date})`, () => {
-                      if (isMeasuring && onMapCanvasClick) {
-                        onMapCanvasClick(battle.coords, battle.name);
-                        return;
-                      }
-                      onSelect({ kind: "battle", id: battle.id });
-                    })}
+                    {...svgTriggerProps(
+                      `${battle.name} (${battle.date})`,
+                      () => {
+                        if (isMeasuring && onMapCanvasClick) {
+                          onMapCanvasClick(battle.coords, battle.name);
+                          return;
+                        }
+                        onSelect({ kind: "battle", id: battle.id });
+                      },
+                    )}
                   >
                     <path
                       d="M0 -10 L9 0 L0 10 L-9 0 Z"
@@ -2125,92 +2625,107 @@ export function MiddleEarthMap({
             </g>
           )}
 
-          {battleTacticOverlay && (() => {
-            const { tactic, phaseIndex } = battleTacticOverlay;
-            const phase = tactic.phases[clamp(phaseIndex, 0, tactic.phases.length - 1)];
-            if (!phase) return null;
-            return (
-              <g
-                key={`${tactic.battleId}-phase-${phase.step}`}
-                className="battle-tactics-layer"
-                pointerEvents="none"
-              >
-                <circle
-                  cx={tactic.focusCoords.x}
-                  cy={tactic.focusCoords.y}
-                  r={46 * pinScale}
-                  fill="none"
-                  stroke="#f4c24f"
-                  strokeOpacity="0.34"
-                  strokeWidth={1.3 * pinScale}
-                  strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
-                />
-                {phase.maneuvers.map((maneuver) => {
-                  const anchor = getManeuverAnchor(maneuver.path);
-                  const strokeCol =
-                    maneuver.side === "shadow"
-                      ? "#c72a20"
-                      : maneuver.side === "ally"
-                        ? "#2e9979"
-                        : "#f3bd49";
-                  const dash =
-                    maneuver.kind === "siege"
-                      ? `${6 * pinScale} ${3.5 * pinScale}`
-                      : maneuver.kind === "fleet"
-                        ? `${8 * pinScale} ${3 * pinScale}`
-                        : maneuver.kind === "hold"
-                          ? undefined
-                          : `${7 * pinScale} ${3.5 * pinScale}`;
-                  const tacticLabel = labelLayout.tacticLabels.get(maneuver.id);
+          {battleTacticOverlay &&
+            (() => {
+              const { tactic, phaseIndex } = battleTacticOverlay;
+              const phase =
+                tactic.phases[clamp(phaseIndex, 0, tactic.phases.length - 1)];
+              if (!phase) return null;
+              return (
+                <g
+                  key={`${tactic.battleId}-phase-${phase.step}`}
+                  className="battle-tactics-layer"
+                  pointerEvents="none"
+                >
+                  <circle
+                    cx={tactic.focusCoords.x}
+                    cy={tactic.focusCoords.y}
+                    r={46 * pinScale}
+                    fill="none"
+                    stroke="#f4c24f"
+                    strokeOpacity="0.34"
+                    strokeWidth={1.3 * pinScale}
+                    strokeDasharray={`${4 * pinScale} ${4 * pinScale}`}
+                  />
+                  {phase.maneuvers.map((maneuver) => {
+                    const anchor = getManeuverAnchor(maneuver.path);
+                    const strokeCol =
+                      maneuver.side === "shadow"
+                        ? "#c72a20"
+                        : maneuver.side === "ally"
+                          ? "#2e9979"
+                          : "#f3bd49";
+                    const dash =
+                      maneuver.kind === "siege"
+                        ? `${6 * pinScale} ${3.5 * pinScale}`
+                        : maneuver.kind === "fleet"
+                          ? `${8 * pinScale} ${3 * pinScale}`
+                          : maneuver.kind === "hold"
+                            ? undefined
+                            : `${7 * pinScale} ${3.5 * pinScale}`;
+                    const tacticLabel = labelLayout.tacticLabels.get(
+                      maneuver.id,
+                    );
 
-                  return (
-                    <g key={maneuver.id} className={`tactic-maneuver tactic-side-${maneuver.side}`}>
-                      <path
-                        d={maneuver.path}
-                        fill="none"
-                        stroke="#1f140d"
-                        strokeOpacity="0.52"
-                        strokeWidth={5 * pinScale}
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d={maneuver.path}
-                        fill="none"
-                        stroke={strokeCol}
-                        strokeWidth={2.8 * pinScale}
-                        strokeDasharray={dash}
-                        strokeLinecap="round"
-                        markerEnd={
-                          maneuver.kind === "hold" ? undefined : `url(#tactic-arrow-${maneuver.side})`
-                        }
-                        className={maneuver.kind === "hold" ? undefined : "tactic-arrow-flow"}
-                      />
-                      <g transform={`translate(${anchor.x} ${anchor.y}) scale(${pinScale})`}>
-                        {maneuver.kind === "hold" && (
-                          <circle
-                            r="5"
-                            fill="#22170f"
-                            stroke={strokeCol}
-                            strokeWidth="1.6"
-                          />
-                        )}
-                        {tacticLabel && (
-                          <text
-                            x={tacticLabel.x}
-                            y={tacticLabel.y}
-                            textAnchor={tacticLabel.anchor}
-                            className={`tactic-callout-label tactic-label-${maneuver.side}`}
-                          >
-                            {maneuver.label}
-                          </text>
-                        )}
+                    return (
+                      <g
+                        key={maneuver.id}
+                        className={`tactic-maneuver tactic-side-${maneuver.side}`}
+                      >
+                        <path
+                          d={maneuver.path}
+                          fill="none"
+                          stroke="#1f140d"
+                          strokeOpacity="0.52"
+                          strokeWidth={5 * pinScale}
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d={maneuver.path}
+                          fill="none"
+                          stroke={strokeCol}
+                          strokeWidth={2.8 * pinScale}
+                          strokeDasharray={dash}
+                          strokeLinecap="round"
+                          markerEnd={
+                            maneuver.kind === "hold"
+                              ? undefined
+                              : `url(#tactic-arrow-${maneuver.side})`
+                          }
+                          className={
+                            maneuver.kind === "hold"
+                              ? undefined
+                              : "tactic-arrow-flow"
+                          }
+                        />
+                        <g
+                          transform={`translate(${anchor.x} ${anchor.y}) scale(${pinScale})`}
+                        >
+                          {maneuver.kind === "hold" && (
+                            <circle
+                              r="5"
+                              fill="#22170f"
+                              stroke={strokeCol}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          {tacticLabel && (
+                            <text
+                              x={tacticLabel.x}
+                              y={tacticLabel.y}
+                              textAnchor={tacticLabel.anchor}
+                              className={`tactic-callout-label tactic-label-${maneuver.side}`}
+                            >
+                              {maneuver.label}
+                            </text>
+                          )}
+                        </g>
                       </g>
-                    </g>
-                  );
-                })}
-              </g>
-            );
-          })()}
+                    );
+                  })}
+                </g>
+              );
+            })()}
 
           {isWards && (
             <RingsOfPowerLayer
@@ -2270,8 +2785,9 @@ export function MiddleEarthMap({
                     key={stone.id}
                     transform={`translate(${stone.coords.x} ${stone.coords.y}) scale(${pinScale})`}
                     className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""}`}
-                    {...svgTriggerProps(`Peer into ${stone.name} (${stone.locationLabel})`, () =>
-                      onSelectPalantir?.(stone.id),
+                    {...svgTriggerProps(
+                      `Peer into ${stone.name} (${stone.locationLabel})`,
+                      () => onSelectPalantir?.(stone.id),
                     )}
                   >
                     <circle r="17" fill={haloFill} />
@@ -2356,8 +2872,9 @@ export function MiddleEarthMap({
             transform="translate(275 918)"
             className={`title-cartouche-trigger ${activeEggs.titleCartouche ? "is-sealed" : ""}`}
             pointerEvents={isMeasuring ? "none" : undefined}
-            {...svgTriggerProps("Inspect the Red Book colophon of Middle-earth", () =>
-              onTriggerEgg("titleCartouche"),
+            {...svgTriggerProps(
+              "Inspect the Red Book colophon of Middle-earth",
+              () => onTriggerEgg("titleCartouche"),
             )}
           >
             <rect
@@ -2380,19 +2897,38 @@ export function MiddleEarthMap({
               stroke="#8b6914"
               strokeWidth="0.9"
             />
-            <text x="128" y="29" textAnchor="middle" className="cartouche-title">
+            <text
+              x="128"
+              y="29"
+              textAnchor="middle"
+              className="cartouche-title"
+            >
               MIDDLE-EARTH
             </text>
             <text x="128" y="48" textAnchor="middle" className="cartouche-sub">
-              {timelineSnapshot ? timelineSnapshot.cartoucheLabel : "THE THIRD AGE · TA 2799–3021"}
+              {timelineSnapshot
+                ? timelineSnapshot.cartoucheLabel
+                : "THE THIRD AGE · TA 2799–3021"}
             </text>
             <text x="128" y="61" textAnchor="middle" className="cartouche-meta">
               Westmarch Atlas &amp; Chronicles
             </text>
             {activeEggs.titleCartouche && (
-              <g transform="translate(232 18)" pointerEvents="none" className="cartouche-wax-seal">
-                <circle r="7.5" fill="#9e2a22" stroke="#f5cf6e" strokeWidth="1.1" />
-                <path d="M0 -3.4 L1 -1 L3.4 0 L1 1 L0 3.4 L-1 1 L-3.4 0 L-1 -1 Z" fill="#ffe699" />
+              <g
+                transform="translate(232 18)"
+                pointerEvents="none"
+                className="cartouche-wax-seal"
+              >
+                <circle
+                  r="7.5"
+                  fill="#9e2a22"
+                  stroke="#f5cf6e"
+                  strokeWidth="1.1"
+                />
+                <path
+                  d="M0 -3.4 L1 -1 L3.4 0 L1 1 L0 3.4 L-1 1 L-3.4 0 L-1 -1 Z"
+                  fill="#ffe699"
+                />
               </g>
             )}
           </g>
@@ -2402,12 +2938,18 @@ export function MiddleEarthMap({
             transform="translate(267 1012)"
             className="scale-bar-trigger"
             pointerEvents={isMeasuring ? "none" : undefined}
-            {...svgTriggerProps("Inspect Third Age distance scale (click for Tolkien travel comparisons)", () =>
-              onTriggerEgg("scaleBar"),
+            {...svgTriggerProps(
+              "Inspect Third Age distance scale (click for Tolkien travel comparisons)",
+              () => onTriggerEgg("scaleBar"),
             )}
           >
             <rect x="-6" y="-15" width="284" height="36" fill="transparent" />
-            <text x="136" y="-5" textAnchor="middle" className="scale-bar-heading">
+            <text
+              x="136"
+              y="-5"
+              textAnchor="middle"
+              className="scale-bar-heading"
+            >
               MILES
             </text>
             {SCALE_SEGMENTS.map((seg) => (
@@ -2422,9 +2964,23 @@ export function MiddleEarthMap({
                 strokeWidth={seg.dark ? undefined : "0.9"}
               />
             ))}
-            <rect x="0" y="0" width="272" height="5" fill="none" stroke="#4a3220" strokeWidth="0.9" />
+            <rect
+              x="0"
+              y="0"
+              width="272"
+              height="5"
+              fill="none"
+              stroke="#4a3220"
+              strokeWidth="0.9"
+            />
             {SCALE_TICKS.map((tick) => (
-              <text key={tick.x} x={tick.x} y="16" textAnchor="middle" className="scale-bar-label">
+              <text
+                key={tick.x}
+                x={tick.x}
+                y="16"
+                textAnchor="middle"
+                className="scale-bar-label"
+              >
                 {tick.label}
               </text>
             ))}
@@ -2463,7 +3019,10 @@ export function MiddleEarthMap({
       <PaperGrainOverlay />
 
       {atmosphere !== "clear" && (
-        <div className={`map-atmosphere-layer is-${atmosphere}`} aria-hidden="true">
+        <div
+          className={`map-atmosphere-layer is-${atmosphere}`}
+          aria-hidden="true"
+        >
           {atmosphere === "helms-deep-storm" ? (
             <>
               <div className="atmo-storm-rain" />
@@ -2499,7 +3058,11 @@ export function MiddleEarthMap({
       {toolTray}
 
       <div className="map-bottom-dock">
-        <div className="map-controls" role="group" aria-label="Map zoom controls">
+        <div
+          className="map-controls"
+          role="group"
+          aria-label="Map zoom controls"
+        >
           <button
             type="button"
             className="map-ctrl-btn"

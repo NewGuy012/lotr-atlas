@@ -40,7 +40,9 @@ function isNearPoint(a: Point, b: Point, tolerance = 24): boolean {
   return Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
 }
 
-export function measureDividerPath(waypoints: readonly DividerWaypoint[]): DividerMeasurement {
+export function measureDividerPath(
+  waypoints: readonly DividerWaypoint[],
+): DividerMeasurement {
   const legs: DividerLeg[] = [];
   let totalUnits = 0;
   let crossesMistyMountains = false;
@@ -81,15 +83,18 @@ export function measureDividerPath(waypoints: readonly DividerWaypoint[]): Divid
   const hobbitDays = totalMiles / 14;
   const shadowfaxDays = totalMiles / 75;
   const eagleHours = totalMiles / 10;
-  const secondBreakfasts = totalMiles >= 1 ? Math.max(1, Math.round(hobbitDays)) : 0;
+  const secondBreakfasts =
+    totalMiles >= 1 ? Math.max(1, Math.round(hobbitDays)) : 0;
 
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
   const isQuestBenchmark = Boolean(
     first &&
-      last &&
-      ((isNearPoint(first, HOBBITON_COORDS) && isNearPoint(last, MOUNT_DOOM_COORDS)) ||
-        (isNearPoint(first, MOUNT_DOOM_COORDS) && isNearPoint(last, HOBBITON_COORDS))),
+    last &&
+    ((isNearPoint(first, HOBBITON_COORDS) &&
+      isNearPoint(last, MOUNT_DOOM_COORDS)) ||
+      (isNearPoint(first, MOUNT_DOOM_COORDS) &&
+        isNearPoint(last, HOBBITON_COORDS))),
   );
 
   let advisoryTitle = "Clear Shire-Road Reckoning";

@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
 import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
-import { type ActiveBattleTacticState, DetailDrawer } from "./components/DetailDrawer.tsx";
+import {
+  type ActiveBattleTacticState,
+  DetailDrawer,
+} from "./components/DetailDrawer.tsx";
 import { CompendiumBookIcon } from "./components/Heraldry.tsx";
 import { IllustrationLightbox } from "./components/IllustrationLightbox.tsx";
 import { MapToolTray } from "./components/MapToolTray.tsx";
@@ -97,7 +100,11 @@ import {
   saveJournalProgress,
 } from "./lib/journal.ts";
 import { loadStoredSet, saveStoredSet } from "./lib/storage.ts";
-import { MAP_COMBO_BY_ID, type SearchMemeMatch, matchSearchMeme } from "./lib/mapCombos.ts";
+import {
+  MAP_COMBO_BY_ID,
+  type SearchMemeMatch,
+  matchSearchMeme,
+} from "./lib/mapCombos.ts";
 import {
   type SteppedSequenceCallbacks,
   type SteppedSequenceController,
@@ -152,13 +159,17 @@ const EGG_SOUND_CUES: Partial<Record<EasterEggId, WonderSoundCue>> = {
   titleCartouche: "page-turn",
 };
 
-const PAIR_EGG_COMBOS: ReadonlyArray<readonly [EasterEggId, EasterEggId, MapComboId]> = [
+const PAIR_EGG_COMBOS: ReadonlyArray<
+  readonly [EasterEggId, EasterEggId, MapComboId]
+> = [
   ["entwivesGardens", "fangornEnts", "entwives-song"],
   ["dolAmrothSwan", "corsairsUmbar", "swan-meets-corsairs"],
   ["barrowDowns", "bombadil", "barrow-bombadil"],
 ];
 
-const LENS_EGG_COMBOS: ReadonlyArray<readonly [EasterEggId, MapLens, MapComboId]> = [
+const LENS_EGG_COMBOS: ReadonlyArray<
+  readonly [EasterEggId, MapLens, MapComboId]
+> = [
   ["stoneTrolls", "moon", "moon-stone-trolls"],
   ["blueWizards", "moon", "moon-blue-wizards"],
   ["carnDumCrown", "ring", "ring-carn-dum"],
@@ -171,8 +182,7 @@ const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
 function isReloadNavigation(): boolean {
   if (typeof window === "undefined") return false;
   const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0] as
-    | PerformanceNavigationTiming
-    | undefined;
+    PerformanceNavigationTiming | undefined;
   return navEntry?.type === "reload";
 }
 
@@ -189,7 +199,9 @@ interface QuestCampaignProgress {
   history: QuestHistoryEntry[];
 }
 
-function createInitialCampaignProgress(campaignId: QuestCampaignId): QuestCampaignProgress {
+function createInitialCampaignProgress(
+  campaignId: QuestCampaignId,
+): QuestCampaignProgress {
   const meta = QUEST_CAMPAIGNS[campaignId];
   return {
     nodeId: meta.startNodeId,
@@ -199,7 +211,10 @@ function createInitialCampaignProgress(campaignId: QuestCampaignId): QuestCampai
   };
 }
 
-function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProgress> {
+function createInitialQuestProgress(): Record<
+  QuestCampaignId,
+  QuestCampaignProgress
+> {
   const progress = {} as Record<QuestCampaignId, QuestCampaignProgress>;
   for (const campaign of QUEST_CAMPAIGN_LIST) {
     progress[campaign.id] = createInitialCampaignProgress(campaign.id);
@@ -208,7 +223,9 @@ function createInitialQuestProgress(): Record<QuestCampaignId, QuestCampaignProg
 }
 
 type RedBookListField = {
-  [K in keyof RedBookProgress]: RedBookProgress[K] extends unknown[] ? K : never;
+  [K in keyof RedBookProgress]: RedBookProgress[K] extends unknown[]
+    ? K
+    : never;
 }[keyof RedBookProgress];
 
 function getQuestNode(nodeId: string, campaignId: QuestCampaignId) {
@@ -240,7 +257,10 @@ const LENS_TOASTS: Record<
 };
 
 const RIDDLE_SOLVE_TOASTS: Partial<
-  Record<RiddlePuzzleId, { title: string; message: string; tone?: AtlasToast["tone"] }>
+  Record<
+    RiddlePuzzleId,
+    { title: string; message: string; tone?: AtlasToast["tone"] }
+  >
 > = {
   "doors-of-durin": {
     title: "Mellon!",
@@ -253,18 +273,25 @@ const RIDDLE_SOLVE_TOASTS: Partial<
   },
   "erebor-keyhole": {
     title: "Durin's Day Keyhole",
-    message: "The thrush knocks and Erebor's secret side-door yields to the silver key!",
+    message:
+      "The thrush knocks and Erebor's secret side-door yields to the silver key!",
     tone: "moon",
   },
   "cirith-ungol-watchers": {
     title: "The Two Watchers Passed",
-    message: "With Phial and iron will, the silent sentinels of the cleft are broken.",
+    message:
+      "With Phial and iron will, the silent sentinels of the cleft are broken.",
     tone: "gold",
   },
 };
 
-function usePersistedIdSet<T extends string>(storageKey: string, validIds: ReadonlySet<string>) {
-  const [set, setSet] = useState<Set<T>>(() => loadStoredSet<T>(storageKey, validIds));
+function usePersistedIdSet<T extends string>(
+  storageKey: string,
+  validIds: ReadonlySet<string>,
+) {
+  const [set, setSet] = useState<Set<T>>(() =>
+    loadStoredSet<T>(storageKey, validIds),
+  );
   const ref = useRef(set);
   ref.current = set;
 
@@ -297,9 +324,15 @@ export function App() {
   const mapSvgRef = useRef<SVGSVGElement | null>(null);
   const eggTimersRef = useRef<Map<EasterEggId, number>>(new Map());
   const beaconControllerRef = useRef<SteppedSequenceController | null>(null);
-  const beaconCallbacksRef = useRef<SteppedSequenceCallbacks>({ setStep: () => {} });
-  const oathbreakersControllerRef = useRef<SteppedSequenceController | null>(null);
-  const oathbreakersCallbacksRef = useRef<SteppedSequenceCallbacks>({ setStep: () => {} });
+  const beaconCallbacksRef = useRef<SteppedSequenceCallbacks>({
+    setStep: () => {},
+  });
+  const oathbreakersControllerRef = useRef<SteppedSequenceController | null>(
+    null,
+  );
+  const oathbreakersCallbacksRef = useRef<SteppedSequenceCallbacks>({
+    setStep: () => {},
+  });
   const hornTimerRef = useRef<number | null>(null);
   const hornBurstNonceRef = useRef(0);
   const eagleFlightNonceRef = useRef(0);
@@ -339,7 +372,9 @@ export function App() {
   selectionRef.current = selection;
 
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>(DEFAULT_TIMELINE_ERA_ID);
+  const [timelineEraId, setTimelineEraId] = useState<TimelineEraId>(
+    DEFAULT_TIMELINE_ERA_ID,
+  );
   const timelineEraIdRef = useRef(timelineEraId);
   timelineEraIdRef.current = timelineEraId;
   const [timelineDay, setTimelineDay] = useState(0);
@@ -352,7 +387,8 @@ export function App() {
   const timelineAutoFollowRef = useRef(true);
 
   const [questOpen, setQuestOpen] = useState(false);
-  const [activeCampaignId, setActiveCampaignId] = useState<QuestCampaignId>("ring-goes-south");
+  const [activeCampaignId, setActiveCampaignId] =
+    useState<QuestCampaignId>("ring-goes-south");
   const activeCampaignIdRef = useRef(activeCampaignId);
   activeCampaignIdRef.current = activeCampaignId;
   const [questProgressByCampaign, setQuestProgressByCampaign] = useState<
@@ -368,7 +404,8 @@ export function App() {
     reset: resetUnlockedEndings,
   } = usePersistedIdSet<string>(QUEST_ENDINGS_STORAGE_KEY, VALID_ENDING_IDS);
 
-  const [battleTacticState, setBattleTacticState] = useState<ActiveBattleTacticState | null>(null);
+  const [battleTacticState, setBattleTacticState] =
+    useState<ActiveBattleTacticState | null>(null);
   const [selectedBattleId, setSelectedBattleId] = useState(() =>
     selection?.kind === "battle" ? selection.id : DEFAULT_BATTLE_ID,
   );
@@ -376,7 +413,9 @@ export function App() {
   const [battleLaunchSide, setBattleLaunchSide] = useState<BattleSide>("free");
 
   const [showPalantiri, setShowPalantiri] = useState(false);
-  const [activePalantirId, setActivePalantirId] = useState<PalantirId | null>(null);
+  const [activePalantirId, setActivePalantirId] = useState<PalantirId | null>(
+    null,
+  );
   const [palantirVisionIdx, setPalantirVisionIdx] = useState(0);
 
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
@@ -387,34 +426,50 @@ export function App() {
     reset: resetSolvedRiddles,
   } = usePersistedIdSet<RiddlePuzzleId>(RIDDLES_STORAGE_KEY, VALID_RIDDLE_IDS);
   const [beaconLitCount, setBeaconLitCount] = useState(0);
-  const [activeEggs, setActiveEggs] = useState<Partial<Record<EasterEggId, boolean>>>({});
+  const [activeEggs, setActiveEggs] = useState<
+    Partial<Record<EasterEggId, boolean>>
+  >({});
   const [showSeatOfSeeing, setShowSeatOfSeeing] = useState(false);
   const [oathbreakersStage, setOathbreakersStage] = useState(0);
   const oathbreakersStageRef = useRef(oathbreakersStage);
   oathbreakersStageRef.current = oathbreakersStage;
   const [showHorns, setShowHorns] = useState(false);
-  const [activeHornBurst, setActiveHornBurst] = useState<{ id: string; nonce: number } | null>(null);
+  const [activeHornBurst, setActiveHornBurst] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
   const [showDelvings, setShowDelvings] = useState(false);
-  const [selectedDelving, setSelectedDelving] = useState<DwarvenDelving | null>(null);
+  const [selectedDelving, setSelectedDelving] = useState<DwarvenDelving | null>(
+    null,
+  );
   const [showEagles, setShowEagles] = useState(false);
   const [eagleCustomMode, setEagleCustomMode] = useState(false);
-  const [customEagleOrigin, setCustomEagleOrigin] = useState<Point | null>(null);
+  const [customEagleOrigin, setCustomEagleOrigin] = useState<Point | null>(
+    null,
+  );
   const [activeEagleFlight, setActiveEagleFlight] = useState<{
     arc: EagleFlightArcSpec;
     nonce: number;
     blocked: boolean;
   } | null>(null);
   const [dividersActive, setDividersActive] = useState(false);
-  const [dividerWaypoints, setDividerWaypoints] = useState<DividerWaypoint[]>([]);
-  const [selectedRing, setSelectedRing] = useState<RingOfPowerNode | null>(null);
-  const [wraithKnockbackSignal, setWraithKnockbackSignal] = useState<WraithKnockbackSignal | null>(null);
+  const [dividerWaypoints, setDividerWaypoints] = useState<DividerWaypoint[]>(
+    [],
+  );
+  const [selectedRing, setSelectedRing] = useState<RingOfPowerNode | null>(
+    null,
+  );
+  const [wraithKnockbackSignal, setWraithKnockbackSignal] =
+    useState<WraithKnockbackSignal | null>(null);
   const [searchTremor, setSearchTremor] = useState(false);
   const [searchReactionPulse, setSearchReactionPulse] = useState<{
     x: number;
     y: number;
     color: string;
   } | null>(null);
-  const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(null);
+  const [seatTrayState, setSeatTrayState] = useState<SeatTrayState | null>(
+    null,
+  );
 
   const [journalOpen, setJournalOpen] = useState(false);
   const [mapLightboxPlate, setMapLightboxPlate] = useState<{
@@ -423,11 +478,15 @@ export function App() {
     illustration: EntityIllustration;
   } | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
-  const [storybookVolumeId, setStorybookVolumeId] = useState<StorybookVolumeId | null>(null);
-  const [storybookProgress, setStorybookProgress] = useState<StorybookProgress>(loadStorybookProgress);
+  const [storybookVolumeId, setStorybookVolumeId] =
+    useState<StorybookVolumeId | null>(null);
+  const [storybookProgress, setStorybookProgress] = useState<StorybookProgress>(
+    loadStorybookProgress,
+  );
   const storybookProgressRef = useRef(storybookProgress);
   storybookProgressRef.current = storybookProgress;
-  const [journalProgress, setJournalProgress] = useState<RedBookProgress>(loadJournalProgress);
+  const [journalProgress, setJournalProgress] =
+    useState<RedBookProgress>(loadJournalProgress);
   const journalProgressRef = useRef(journalProgress);
   journalProgressRef.current = journalProgress;
 
@@ -513,7 +572,10 @@ export function App() {
   }, [dismissToast]);
 
   const recordJournalUpdate = useCallback(
-    (updater: (prev: RedBookProgress) => RedBookProgress, announceStamp = true) => {
+    (
+      updater: (prev: RedBookProgress) => RedBookProgress,
+      announceStamp = true,
+    ) => {
       const prev = journalProgressRef.current;
       const next = updater(prev);
       if (next === prev) return;
@@ -537,7 +599,11 @@ export function App() {
           newlyEarned.length > 1
             ? `${newlyEarned.length} new Westmarch seals unlocked in your journal.`
             : first.spec.description,
-          first.spec.tone === "crimson" ? "crimson" : first.spec.tone === "moon" ? "moon" : "gold",
+          first.spec.tone === "crimson"
+            ? "crimson"
+            : first.spec.tone === "moon"
+              ? "moon"
+              : "gold",
         );
       }
     },
@@ -570,10 +636,17 @@ export function App() {
       alwaysToast = false,
       action?: { actionLabel: string; onAction: () => void },
     ) => {
-      const alreadyUnlocked = journalProgressRef.current.discoveredCombos.includes(comboId);
+      const alreadyUnlocked =
+        journalProgressRef.current.discoveredCombos.includes(comboId);
       const spec = MAP_COMBO_BY_ID.get(comboId);
       if (spec && (!alreadyUnlocked || alwaysToast)) {
-        showToast(spec.toastTitle, spec.toastMessage, spec.tone, action ? 5600 : 4400, action);
+        showToast(
+          spec.toastTitle,
+          spec.toastMessage,
+          spec.tone,
+          action ? 5600 : 4400,
+          action,
+        );
       }
       recordJournalId("discoveredCombos", comboId, !alreadyUnlocked);
     },
@@ -592,7 +665,10 @@ export function App() {
 
   const handleInspectNumenorLandmark = useCallback(
     (landmark: NumenorLandmark) => {
-      const plate = getChronicleIllustration("numenor", landmark.illustrationId);
+      const plate = getChronicleIllustration(
+        "numenor",
+        landmark.illustrationId,
+      );
       if (!plate) return;
       closeAllModals();
       setMapLightboxPlate({
@@ -651,11 +727,16 @@ export function App() {
       eggTimers.clear();
       beaconControllerRef.current?.dispose();
       oathbreakersControllerRef.current?.dispose();
-      if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
-      if (searchMemeTimerRef.current !== null) window.clearTimeout(searchMemeTimerRef.current);
-      if (searchReactionTimerRef.current !== null) window.clearTimeout(searchReactionTimerRef.current);
-      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      if (pendingFocusFrameRef.current !== null) cancelAnimationFrame(pendingFocusFrameRef.current);
+      if (hornTimerRef.current !== null)
+        window.clearTimeout(hornTimerRef.current);
+      if (searchMemeTimerRef.current !== null)
+        window.clearTimeout(searchMemeTimerRef.current);
+      if (searchReactionTimerRef.current !== null)
+        window.clearTimeout(searchReactionTimerRef.current);
+      if (toastTimerRef.current !== null)
+        window.clearTimeout(toastTimerRef.current);
+      if (pendingFocusFrameRef.current !== null)
+        cancelAnimationFrame(pendingFocusFrameRef.current);
       soundRef.current?.dispose();
     };
   }, []);
@@ -698,7 +779,10 @@ export function App() {
     },
   });
 
-  const { leftResize, rightResize, getLiveInsetWidths } = useDrawerWidths(mainRef, viewport.width);
+  const { leftResize, rightResize, getLiveInsetWidths } = useDrawerWidths(
+    mainRef,
+    viewport.width,
+  );
 
   const cameraScaleRef = useRef(camera.scale);
   cameraScaleRef.current = camera.scale;
@@ -707,7 +791,10 @@ export function App() {
   hasRightDrawerRef.current = hasRightDrawer;
 
   const timelineSnapshot = useMemo(
-    () => (timelineOpen ? evaluateTimelineSnapshot(timelineDay, timelineEraId) : null),
+    () =>
+      timelineOpen
+        ? evaluateTimelineSnapshot(timelineDay, timelineEraId)
+        : null,
     [timelineOpen, timelineDay, timelineEraId],
   );
 
@@ -726,7 +813,8 @@ export function App() {
   const questTrailPoints = useMemo(
     () => [
       ...activeCampaignProgress.history.map(
-        (entry) => (ALL_QUEST_NODE_BY_ID.get(entry.nodeId) ?? currentQuestNode).coords,
+        (entry) =>
+          (ALL_QUEST_NODE_BY_ID.get(entry.nodeId) ?? currentQuestNode).coords,
       ),
       currentQuestNode.coords,
     ],
@@ -777,7 +865,9 @@ export function App() {
   const syncSelection = useCallback((next: Selection) => {
     setSelection(next);
     setBattleTacticState((prev) =>
-      prev && (next?.kind !== "battle" || next.id !== prev.battleId) ? null : prev,
+      prev && (next?.kind !== "battle" || next.id !== prev.battleId)
+        ? null
+        : prev,
     );
   }, []);
 
@@ -842,7 +932,11 @@ export function App() {
   useEffect(() => {
     if (isReloadNavigation()) {
       if (window.location.hash) {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + window.location.search,
+        );
       }
       return;
     }
@@ -856,7 +950,8 @@ export function App() {
   }, [flyToSelection, recordJournalId]);
 
   useEffect(() => {
-    const onHashChange = () => handleSelect(parseHashSelection(window.location.hash));
+    const onHashChange = () =>
+      handleSelect(parseHashSelection(window.location.hash));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [handleSelect]);
@@ -890,7 +985,10 @@ export function App() {
   }, [closeEagles, closeHorns]);
 
   const clearSearchReaction = useCallback(() => {
-    if (searchReactionTimerRef.current !== null && typeof window !== "undefined") {
+    if (
+      searchReactionTimerRef.current !== null &&
+      typeof window !== "undefined"
+    ) {
       window.clearTimeout(searchReactionTimerRef.current);
       searchReactionTimerRef.current = null;
     }
@@ -899,9 +997,15 @@ export function App() {
   }, []);
 
   const triggerEasterEgg = useCallback(
-    (id: EasterEggId, options?: { suppressToast?: boolean; suppressSound?: boolean }) => {
+    (
+      id: EasterEggId,
+      options?: { suppressToast?: boolean; suppressSound?: boolean },
+    ) => {
       const modalEggs: Partial<
-        Record<EasterEggId, { moonCombo?: MapComboId; actionLabel: string; open: () => void }>
+        Record<
+          EasterEggId,
+          { moonCombo?: MapComboId; actionLabel: string; open: () => void }
+        >
       > = {
         numenor: {
           moonCombo: "moon-sunken-numenor",
@@ -924,10 +1028,17 @@ export function App() {
       const modalEgg = Object.hasOwn(modalEggs, id) ? modalEggs[id] : undefined;
       const needsMoonCombo = Boolean(
         modalEgg?.moonCombo &&
-          mapLensRef.current === "moon" &&
-          !journalProgressRef.current.discoveredCombos.includes(modalEgg.moonCombo),
+        mapLensRef.current === "moon" &&
+        !journalProgressRef.current.discoveredCombos.includes(
+          modalEgg.moonCombo,
+        ),
       );
-      if (modalEgg && activeEggsRef.current[id] && !options?.suppressToast && !needsMoonCombo) {
+      if (
+        modalEgg &&
+        activeEggsRef.current[id] &&
+        !options?.suppressToast &&
+        !needsMoonCombo
+      ) {
         dismissToast();
         modalEgg.open();
         return;
@@ -953,12 +1064,18 @@ export function App() {
       if (id === "scaleBar") {
         const idx = scaleBenchmarkIdxRef.current % SCALE_BAR_BENCHMARKS.length;
         scaleBenchmarkIdxRef.current = idx + 1;
-        showToast("Cartographer's Scale", SCALE_BAR_BENCHMARKS[idx]!, "gold", 4200);
+        showToast(
+          "Cartographer's Scale",
+          SCALE_BAR_BENCHMARKS[idx]!,
+          "gold",
+          4200,
+        );
         return;
       }
 
       if (id === "titleCartouche") {
-        const idx = cartoucheColophonIdxRef.current % CARTOUCHE_COLOPHONS.length;
+        const idx =
+          cartoucheColophonIdxRef.current % CARTOUCHE_COLOPHONS.length;
         cartoucheColophonIdxRef.current = idx + 1;
         showToast("Red Book Colophon", CARTOUCHE_COLOPHONS[idx]!, "gold", 4800);
         return;
@@ -987,7 +1104,10 @@ export function App() {
         }
       }
 
-      if (id === "caradhrasStorm" && atmosphereRef.current === "caradhras-snow") {
+      if (
+        id === "caradhrasStorm" &&
+        atmosphereRef.current === "caradhras-snow"
+      ) {
         unlockCombo("caradhras-blizzard", !options?.suppressToast);
         return;
       }
@@ -1033,29 +1153,53 @@ export function App() {
 
       if (id === "compass") {
         const pool: Array<{ sel: NonNullable<Selection>; label: string }> = [
-          ...LOCATIONS.map((l) => ({ sel: { kind: "location", id: l.id } as const, label: l.name })),
-          ...BATTLES.map((b) => ({ sel: { kind: "battle", id: b.id } as const, label: b.name })),
+          ...LOCATIONS.map((l) => ({
+            sel: { kind: "location", id: l.id } as const,
+            label: l.name,
+          })),
+          ...BATTLES.map((b) => ({
+            sel: { kind: "battle", id: b.id } as const,
+            label: b.name,
+          })),
         ].filter(
           (item) =>
-            !(selectionRef.current?.kind === item.sel.kind && selectionRef.current?.id === item.sel.id),
+            !(
+              selectionRef.current?.kind === item.sel.kind &&
+              selectionRef.current?.id === item.sel.id
+            ),
         );
         const pick = pool[Math.floor(Math.random() * pool.length)];
         if (pick) {
           handleSelect(pick.sel);
-          showToast("An Unexpected Journey!", `The compass rose carries you to ${pick.label}.`);
+          showToast(
+            "An Unexpected Journey!",
+            `The compass rose carries you to ${pick.label}.`,
+          );
         }
       }
     },
-    [dismissToast, handleInspectNumenorLandmark, handleOpenStorybook, handleSelect, recordJournalId, scheduleKeyedTimer, showToast, unlockCombo],
+    [
+      dismissToast,
+      handleInspectNumenorLandmark,
+      handleOpenStorybook,
+      handleSelect,
+      recordJournalId,
+      scheduleKeyedTimer,
+      showToast,
+      unlockCombo,
+    ],
   );
 
   const getBeaconController = useCallback(() => {
     if (!beaconControllerRef.current) {
-      beaconControllerRef.current = createSteppedSequenceController(() => beaconCallbacksRef.current, {
-        total: BEACON_STATIONS.length,
-        stepMs: 360,
-        holdMs: 5200,
-      });
+      beaconControllerRef.current = createSteppedSequenceController(
+        () => beaconCallbacksRef.current,
+        {
+          total: BEACON_STATIONS.length,
+          stepMs: 360,
+          holdMs: 5200,
+        },
+      );
     }
     return beaconControllerRef.current;
   }, []);
@@ -1102,7 +1246,13 @@ export function App() {
         }
       }
     },
-    [clearSearchReaction, flyToPoint, getBeaconController, showToast, triggerEasterEgg],
+    [
+      clearSearchReaction,
+      flyToPoint,
+      getBeaconController,
+      showToast,
+      triggerEasterEgg,
+    ],
   );
 
   const handleGoHome = useCallback(() => {
@@ -1126,10 +1276,21 @@ export function App() {
     setWraithKnockbackSignal(null);
     closeAllModals();
     if (typeof window !== "undefined" && window.location.hash) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
     }
     resetView();
-  }, [clearSearchReaction, closeAllModals, closeDividers, closeModes, handleClearWonders, resetView]);
+  }, [
+    clearSearchReaction,
+    closeAllModals,
+    closeDividers,
+    closeModes,
+    handleClearWonders,
+    resetView,
+  ]);
 
   const handleOpenCodex = useCallback(() => {
     closeModes("codex");
@@ -1163,8 +1324,14 @@ export function App() {
           : null;
       }
       const bounds = evaluateTimelineFocusBounds(day, eraId);
-      const availW = Math.max(120, vp.width - (insets.left ?? 0) - (insets.right ?? 0));
-      const availH = Math.max(120, vp.height - (insets.top ?? 0) - (insets.bottom ?? 0));
+      const availW = Math.max(
+        120,
+        vp.width - (insets.left ?? 0) - (insets.right ?? 0),
+      );
+      const availH = Math.max(
+        120,
+        vp.height - (insets.top ?? 0) - (insets.bottom ?? 0),
+      );
       const fitScale = Math.min(
         availW / (bounds.spanWidth + 190),
         availH / (bounds.spanHeight + 140),
@@ -1184,17 +1351,26 @@ export function App() {
   }, [resetView]);
 
   const flyToTimelineTarget = useCallback(
-    (day: number, party: TimelinePartyId | "all", eraId: TimelineEraId, durationMs: number) => {
+    (
+      day: number,
+      party: TimelinePartyId | "all",
+      eraId: TimelineEraId,
+      durationMs: number,
+    ) => {
       timelineAutoFollowRef.current = true;
       const target = getTimelineFocusTarget(day, party, eraId);
-      if (target) flyToPoint(target.point, target.scale, target.insets, durationMs);
+      if (target)
+        flyToPoint(target.point, target.scale, target.insets, durationMs);
       return Boolean(target);
     },
     [getTimelineFocusTarget, flyToPoint],
   );
 
   const openTimelineEra = useCallback(
-    (eraId: TimelineEraId, options?: { restartFromZero?: boolean; locationId?: string }) => {
+    (
+      eraId: TimelineEraId,
+      options?: { restartFromZero?: boolean; locationId?: string },
+    ) => {
       const era = getTimelineEra(eraId);
       recordJournalId("followedRoutes", era.id);
       closeModes("timeline");
@@ -1216,10 +1392,17 @@ export function App() {
       setTimelineDay(nextDay);
       setTimelinePlaying(false);
       scheduleFocusFrame(() => {
-        if (!flyToTimelineTarget(nextDay, initialFocus, eraId, 560)) resetView();
+        if (!flyToTimelineTarget(nextDay, initialFocus, eraId, 560))
+          resetView();
       });
     },
-    [closeModes, recordJournalId, flyToTimelineTarget, resetView, scheduleFocusFrame],
+    [
+      closeModes,
+      recordJournalId,
+      flyToTimelineTarget,
+      resetView,
+      scheduleFocusFrame,
+    ],
   );
 
   const handleToggleTimeline = useCallback(
@@ -1245,7 +1428,10 @@ export function App() {
     closeModes("quest");
     setQuestOpen(true);
     scheduleFocusFrame(() => {
-      const node = getQuestNode(activeCampaignProgress.nodeId, activeCampaignId);
+      const node = getQuestNode(
+        activeCampaignProgress.nodeId,
+        activeCampaignId,
+      );
       focusWithRightDrawer(node.coords, 1.48);
     });
   }, [
@@ -1263,7 +1449,10 @@ export function App() {
       const nextHasQuery = value.trim().length > 0;
       setSearchQuery(value);
 
-      if (searchMemeTimerRef.current !== null && typeof window !== "undefined") {
+      if (
+        searchMemeTimerRef.current !== null &&
+        typeof window !== "undefined"
+      ) {
         window.clearTimeout(searchMemeTimerRef.current);
         searchMemeTimerRef.current = null;
       }
@@ -1278,7 +1467,10 @@ export function App() {
         const meme = matchSearchMeme(value);
         if (!meme) {
           lastMemeIdRef.current = null;
-        } else if (meme.id !== lastMemeIdRef.current && typeof window !== "undefined") {
+        } else if (
+          meme.id !== lastMemeIdRef.current &&
+          typeof window !== "undefined"
+        ) {
           searchMemeTimerRef.current = window.setTimeout(() => {
             searchMemeTimerRef.current = null;
             runSearchMemeReaction(meme);
@@ -1305,13 +1497,21 @@ export function App() {
       lastTime = now;
 
       const prevDay = timelineDayRef.current;
-      const rate = getTimelinePlaybackRate(prevDay, timelineSpeed, timelineEraId);
+      const rate = getTimelinePlaybackRate(
+        prevDay,
+        timelineSpeed,
+        timelineEraId,
+      );
       const nextDay = Math.min(era.maxDay, prevDay + dt * rate);
       timelineDayRef.current = nextDay;
       setTimelineDay(nextDay);
 
       if (timelineAutoFollowRef.current) {
-        const target = getTimelineFocusTarget(nextDay, focusPartyRef.current, timelineEraId);
+        const target = getTimelineFocusTarget(
+          nextDay,
+          focusPartyRef.current,
+          timelineEraId,
+        );
         if (target) {
           const rateFactor = focusPartyRef.current === "all" ? 4.2 : 5.2;
           const alpha = 1 - Math.exp(-dt * rateFactor);
@@ -1354,7 +1554,12 @@ export function App() {
     (party: TimelinePartyId | "all") => {
       focusPartyRef.current = party;
       setFocusParty(party);
-      flyToTimelineTarget(timelineDayRef.current, party, timelineEraIdRef.current, 500);
+      flyToTimelineTarget(
+        timelineDayRef.current,
+        party,
+        timelineEraIdRef.current,
+        500,
+      );
     },
     [flyToTimelineTarget],
   );
@@ -1365,7 +1570,10 @@ export function App() {
       activeCampaignIdRef.current = nextCampaignId;
       setHoveredChoiceId(null);
       setActiveCampaignId(nextCampaignId);
-      const node = getQuestNode(questProgressRef.current[nextCampaignId].nodeId, nextCampaignId);
+      const node = getQuestNode(
+        questProgressRef.current[nextCampaignId].nodeId,
+        nextCampaignId,
+      );
       focusWithRightDrawer(node.coords, 1.48);
     },
     [focusWithRightDrawer],
@@ -1379,7 +1587,10 @@ export function App() {
       setActiveCampaignId(campaignId);
       setQuestOpen(true);
       scheduleFocusFrame(() => {
-        const node = getQuestNode(questProgressRef.current[campaignId].nodeId, campaignId);
+        const node = getQuestNode(
+          questProgressRef.current[campaignId].nodeId,
+          campaignId,
+        );
         focusWithRightDrawer(node.coords, 1.48);
       });
     },
@@ -1410,7 +1621,11 @@ export function App() {
           flags: Array.from(resolved.nextFlags),
           history: [
             ...current.history,
-            { nodeId: current.nodeId, stats: current.stats, flags: current.flags },
+            {
+              nodeId: current.nodeId,
+              stats: current.stats,
+              flags: current.flags,
+            },
           ],
         },
       };
@@ -1476,9 +1691,15 @@ export function App() {
     onStart: () => {
       setAmbientFx(true);
       soundRef.current?.playBeacon(0);
-      recordJournalUpdate((prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }), false);
+      recordJournalUpdate(
+        (prev) => (prev.litBeacons ? prev : { ...prev, litBeacons: true }),
+        false,
+      );
       focusPoint(BEACON_STATIONS[0]!, 1.62, 520);
-      if (atmosphereRef.current === "dawnless-day" || atmosphereRef.current === "helms-deep-storm") {
+      if (
+        atmosphereRef.current === "dawnless-day" ||
+        atmosphereRef.current === "helms-deep-storm"
+      ) {
         unlockCombo("beacons-dark-sky", true);
       } else {
         showToast(
@@ -1578,7 +1799,8 @@ export function App() {
           ? Math.hypot(viewCenterX - hobbiton.x, viewCenterY - hobbiton.y)
           : Infinity;
         if (
-          (selectionRef.current?.kind === "location" && selectionRef.current.id === "hobbiton") ||
+          (selectionRef.current?.kind === "location" &&
+            selectionRef.current.id === "hobbiton") ||
           (cam.scale >= 1.35 && distFromShire <= 165)
         ) {
           unlockCombo("ring-bag-end", true);
@@ -1593,14 +1815,25 @@ export function App() {
         showToast(...LENS_TOASTS[next]);
       }
     },
-    [cameraRef, getLiveViewport, mapLens, recordJournalId, showToast, unlockCombo],
+    [
+      cameraRef,
+      getLiveViewport,
+      mapLens,
+      recordJournalId,
+      showToast,
+      unlockCombo,
+    ],
   );
 
   const handleToggleSeatOfSeeing = useCallback(() => {
     const next = !showSeatOfSeeing;
     setShowSeatOfSeeing(next);
     if (next) {
-      focusPoint({ x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y }, 1.05, 520);
+      focusPoint(
+        { x: AMON_HEN_COORDS.x + 80, y: AMON_HEN_COORDS.y },
+        1.05,
+        520,
+      );
       showToast(
         "Seat of Seeing (Amon Hen)",
         "Sweep your pointer around the hilltop stone—gaze east toward Barad-dûr at your peril.",
@@ -1628,7 +1861,8 @@ export function App() {
       soundRef.current?.playHorn(horn.id);
       setActiveHornBurst({ id: horn.id, nonce: ++hornBurstNonceRef.current });
       if (typeof window !== "undefined") {
-        if (hornTimerRef.current !== null) window.clearTimeout(hornTimerRef.current);
+        if (hornTimerRef.current !== null)
+          window.clearTimeout(hornTimerRef.current);
         hornTimerRef.current = window.setTimeout(() => {
           setActiveHornBurst(null);
           hornTimerRef.current = null;
@@ -1685,7 +1919,11 @@ export function App() {
       const blocked = arc.crossesMordor && !arc.postRingFall;
       setShowEagles(true);
       soundRef.current?.play(blocked ? "eagle-blocked" : "eagle-launch");
-      setActiveEagleFlight({ arc, nonce: ++eagleFlightNonceRef.current, blocked });
+      setActiveEagleFlight({
+        arc,
+        nonce: ++eagleFlightNonceRef.current,
+        blocked,
+      });
       if (blocked) {
         unlockCombo("eagles-mordor-meme", true);
       } else {
@@ -1750,7 +1988,9 @@ export function App() {
   const handleMapCanvasClick = useCallback(
     (pt: Point, label?: string) => {
       if (dividersActive) {
-        setDividerWaypoints((prev) => (prev.length >= 32 ? prev : [...prev, { x: pt.x, y: pt.y }]));
+        setDividerWaypoints((prev) =>
+          prev.length >= 32 ? prev : [...prev, { x: pt.x, y: pt.y }],
+        );
         return;
       }
       if (eagleCustomMode) {
@@ -1777,7 +2017,13 @@ export function App() {
         }
       }
     },
-    [customEagleOrigin, dividersActive, eagleCustomMode, handleLaunchEagleArc, showToast],
+    [
+      customEagleOrigin,
+      dividersActive,
+      eagleCustomMode,
+      handleLaunchEagleArc,
+      showToast,
+    ],
   );
 
   const handleSeatOfSeeingBaradDur = useCallback(() => {
@@ -1856,7 +2102,11 @@ export function App() {
     if (!activePalantirId) return;
     const nextIdx = palantirVisionIdx + 1;
     setPalantirVisionIdx(nextIdx);
-    const vision = getPalantirVision(activePalantirId, nextIdx, mapLens === "ring");
+    const vision = getPalantirVision(
+      activePalantirId,
+      nextIdx,
+      mapLens === "ring",
+    );
     if (vision.isEyeEncounter) {
       showToast(
         "The Lidless Eye Locks On!",
@@ -1871,7 +2121,10 @@ export function App() {
       setActiveRiddle(id);
       if (id === "erebor-keyhole" && mapLensRef.current === "moon") {
         unlockCombo("moon-erebor-keyhole", true);
-      } else if (id === "cirith-ungol-watchers" && mapLensRef.current === "phial") {
+      } else if (
+        id === "cirith-ungol-watchers" &&
+        mapLensRef.current === "phial"
+      ) {
         unlockCombo("phial-cirith-ungol", true);
       }
     },
@@ -1918,7 +2171,11 @@ export function App() {
       if (!prev) return null;
       const tactic = BATTLE_TACTICS_BY_ID.get(prev.battleId);
       if (!tactic) return null;
-      return { ...prev, phaseIndex: clamp(phaseIndex, 0, tactic.phases.length - 1), playing: false };
+      return {
+        ...prev,
+        phaseIndex: clamp(phaseIndex, 0, tactic.phases.length - 1),
+        playing: false,
+      };
     });
   }, []);
 
@@ -1946,7 +2203,11 @@ export function App() {
   );
 
   const handleBattleComplete = useCallback(
-    (result: { battleId: string; side: BattleSide; outcome: "victory" | "defeat" }) => {
+    (result: {
+      battleId: string;
+      side: BattleSide;
+      outcome: "victory" | "defeat";
+    }) => {
       if (result.outcome !== "victory") return;
       recordJournalId(
         result.side === "shadow" ? "shadowBattleWins" : "freeBattleWins",
@@ -2011,7 +2272,12 @@ export function App() {
           }
           break;
         case "easter-egg-hint":
-          flyToPoint({ x: 432, y: 344 }, 1.45, getInsetsRef.current(false, false), 520);
+          flyToPoint(
+            { x: 432, y: 344 },
+            1.45,
+            getInsetsRef.current(false, false),
+            520,
+          );
           showToast(
             "Hidden Map Wonders",
             "Click Bag End's smoke rings, Grey Havens' ship, Mount Doom, Lórien's leaves, or the Compass Rose.",
@@ -2081,7 +2347,11 @@ export function App() {
 
   const battleTacticOverlay = useMemo(() => {
     if (!battleTacticState) return null;
-    if (selection?.kind !== "battle" || selection.id !== battleTacticState.battleId) return null;
+    if (
+      selection?.kind !== "battle" ||
+      selection.id !== battleTacticState.battleId
+    )
+      return null;
     const tactic = BATTLE_TACTICS_BY_ID.get(battleTacticState.battleId);
     return tactic ? { tactic, phaseIndex: battleTacticState.phaseIndex } : null;
   }, [battleTacticState, selection]);
@@ -2122,7 +2392,8 @@ export function App() {
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandlerRef.current = (e: KeyboardEvent) => {
     const lightboxOpen =
-      typeof document !== "undefined" && Boolean(document.querySelector(".folio-lightbox-dialog"));
+      typeof document !== "undefined" &&
+      Boolean(document.querySelector(".folio-lightbox-dialog"));
     if (
       e.defaultPrevented ||
       activeBattleId ||
@@ -2147,7 +2418,8 @@ export function App() {
     }
 
     if (activePalantirId || journalOpen || storybookOpen) {
-      if (activePalantirId && e.key.toLowerCase() === "r") handleToggleLens("ring");
+      if (activePalantirId && e.key.toLowerCase() === "r")
+        handleToggleLens("ring");
       if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
       if (storybookOpen && e.key.toLowerCase() === "k") {
         setStorybookOpen(false);
@@ -2171,7 +2443,10 @@ export function App() {
       else if (codexOpen) setCodexOpen(false);
       else if (showPalantiri) setShowPalantiri(false);
       else if (showSeatOfSeeing) setShowSeatOfSeeing(false);
-      else if (oathbreakersStage > 0 || oathbreakersControllerRef.current?.isActive()) {
+      else if (
+        oathbreakersStage > 0 ||
+        oathbreakersControllerRef.current?.isActive()
+      ) {
         oathbreakersControllerRef.current?.stop(true);
       } else if (showHorns) closeHorns();
       else if (showDelvings) {
@@ -2185,11 +2460,16 @@ export function App() {
     } else if (
       e.key === " " &&
       timelineOpen &&
-      !target?.closest('button, a, [role="button"], [role^="menuitem"], [role="tab"], [role="separator"]')
+      !target?.closest(
+        'button, a, [role="button"], [role^="menuitem"], [role="tab"], [role="separator"]',
+      )
     ) {
       e.preventDefault();
       handleToggleTimelinePlay();
-    } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && timelineOpen) {
+    } else if (
+      (e.key === "ArrowRight" || e.key === "ArrowLeft") &&
+      timelineOpen
+    ) {
       const era = getTimelineEra(timelineEraIdRef.current);
       const next = findAdjacentTimelineMilestone(
         era,
@@ -2361,7 +2641,9 @@ export function App() {
               dividersActive={dividersActive}
               dividerWaypoints={dividerWaypoints}
               dividerMeasurement={dividerMeasurement}
-              onUndoDivider={() => setDividerWaypoints((prev) => prev.slice(0, -1))}
+              onUndoDivider={() =>
+                setDividerWaypoints((prev) => prev.slice(0, -1))
+              }
               onClearDividers={() => setDividerWaypoints([])}
               onCloseDividers={closeDividers}
               seatState={seatTrayState}
@@ -2544,7 +2826,9 @@ export function App() {
           isRingMode={mapLens === "ring"}
           onGazeDeeper={handleGazeDeeper}
           onSelectStone={handleSelectPalantir}
-          onSelectSunkenNumenor={() => handleSelect({ kind: "location", id: "sunken-numenor" })}
+          onSelectSunkenNumenor={() =>
+            handleSelect({ kind: "location", id: "sunken-numenor" })
+          }
           onClose={() => setActivePalantirId(null)}
         />
       )}

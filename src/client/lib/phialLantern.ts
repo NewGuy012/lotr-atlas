@@ -1,10 +1,15 @@
 import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
 import { LOCATION_BY_ID } from "../data/lore.ts";
 import { PHIAL_CREATURES, PHIAL_SHRINES } from "../data/mapWonders.ts";
-import type { PhialCreatureSpec, PhialShrineSpec, Point } from "../data/types.ts";
+import type {
+  PhialCreatureSpec,
+  PhialShrineSpec,
+  Point,
+} from "../data/types.ts";
 import { clamp, headingFromVec } from "./camera.ts";
 
-export const PHIAL_DEFAULT_TARGET: Point = LOCATION_BY_ID.get("lothlorien")!.coords;
+export const PHIAL_DEFAULT_TARGET: Point =
+  LOCATION_BY_ID.get("lothlorien")!.coords;
 export const PHIAL_LANTERN_RADIUS = 112;
 
 export interface PhialCreatureUnit {
@@ -75,10 +80,16 @@ export function stepPhialCreatures(
     const nx = unit.x + (hdx / homeDist) * returnStep;
     const ny = unit.y + (hdy / homeDist) * returnStep;
     // Do not walk back straight into the lantern edge.
-    if (Math.hypot(nx - lanternTarget.x, ny - lanternTarget.y) < scatterRange * 0.96) {
+    if (
+      Math.hypot(nx - lanternTarget.x, ny - lanternTarget.y) <
+      scatterRange * 0.96
+    ) {
       return unit.fleeIntensity === 0
         ? unit
-        : { ...unit, fleeIntensity: Math.max(0, unit.fleeIntensity - safeDt * 1.8) };
+        : {
+            ...unit,
+            fleeIntensity: Math.max(0, unit.fleeIntensity - safeDt * 1.8),
+          };
     }
 
     return {
@@ -97,6 +108,11 @@ export function getIlluminatedShrines(
   lanternRadius = PHIAL_LANTERN_RADIUS,
 ): PhialShrineSpec[] {
   return PHIAL_SHRINES.filter(
-    (shrine) => Math.hypot(shrine.coords.x - lanternTarget.x, shrine.coords.y - lanternTarget.y) <= lanternRadius * 0.92,
+    (shrine) =>
+      Math.hypot(
+        shrine.coords.x - lanternTarget.x,
+        shrine.coords.y - lanternTarget.y,
+      ) <=
+      lanternRadius * 0.92,
   );
 }

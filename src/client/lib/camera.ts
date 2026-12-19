@@ -51,7 +51,9 @@ export function buildCurvedArcPath(
   return `M ${a.x} ${a.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}`;
 }
 
-export function buildUndirectedArcEdges<T extends { id: string; coords: Point }>(
+export function buildUndirectedArcEdges<
+  T extends { id: string; coords: Point },
+>(
   nodes: readonly T[],
   byId: ReadonlyMap<string, T>,
   getLinkedIds: (node: T) => readonly string[],
@@ -67,7 +69,12 @@ export function buildUndirectedArcEdges<T extends { id: string; coords: Point }>
       const key = a.id < b.id ? `${a.id}--${b.id}` : `${b.id}--${a.id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      edges.push({ key, path: buildCurvedArcPath(a.coords, b.coords, bendFactor, maxBend), a, b });
+      edges.push({
+        key,
+        path: buildCurvedArcPath(a.coords, b.coords, bendFactor, maxBend),
+        a,
+        b,
+      });
     }
   }
   return edges;
@@ -77,7 +84,11 @@ export function getFitCamera(viewport: Viewport): CameraState {
   const pad = 16;
   const availW = Math.max(120, viewport.width - pad * 2);
   const availH = Math.max(120, viewport.height - pad * 2);
-  const scale = clamp(Math.min(availW / MAP_WIDTH, availH / MAP_HEIGHT), MIN_SCALE, MAX_SCALE);
+  const scale = clamp(
+    Math.min(availW / MAP_WIDTH, availH / MAP_HEIGHT),
+    MIN_SCALE,
+    MAX_SCALE,
+  );
   return {
     x: (viewport.width - MAP_WIDTH * scale) / 2,
     y: (viewport.height - MAP_HEIGHT * scale) / 2,
@@ -96,8 +107,12 @@ export function clampCamera(cam: CameraState, viewport: Viewport): CameraState {
   const maxX = viewport.width - marginX;
   const minY = marginY - MAP_HEIGHT * scale;
   const maxY = viewport.height - marginY;
-  const rawX = Number.isFinite(cam.x) ? cam.x : (viewport.width - MAP_WIDTH * scale) / 2;
-  const rawY = Number.isFinite(cam.y) ? cam.y : (viewport.height - MAP_HEIGHT * scale) / 2;
+  const rawX = Number.isFinite(cam.x)
+    ? cam.x
+    : (viewport.width - MAP_WIDTH * scale) / 2;
+  const rawY = Number.isFinite(cam.y)
+    ? cam.y
+    : (viewport.height - MAP_HEIGHT * scale) / 2;
 
   return {
     x: clamp(rawX, Math.min(minX, maxX), Math.max(minX, maxX)),
@@ -121,7 +136,8 @@ export function zoomAtPoint(
   ) {
     return clampCamera(cam, viewport);
   }
-  const safeScale = Number.isFinite(cam.scale) && cam.scale > 0 ? cam.scale : MIN_SCALE;
+  const safeScale =
+    Number.isFinite(cam.scale) && cam.scale > 0 ? cam.scale : MIN_SCALE;
   const safeX = Number.isFinite(cam.x) ? cam.x : 0;
   const safeY = Number.isFinite(cam.y) ? cam.y : 0;
   const nextScale = clamp(safeScale * factor, MIN_SCALE, MAX_SCALE);

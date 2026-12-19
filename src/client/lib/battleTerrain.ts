@@ -44,9 +44,14 @@ function canCompanyTraverseBarrier(
   return false;
 }
 
-export function isZoneActive(zone: BattleTerrainZone, state: BattleState): boolean {
+export function isZoneActive(
+  zone: BattleTerrainZone,
+  state: BattleState,
+): boolean {
   if (zone.linkedStructureId) {
-    const struct = state.structures.find((s) => s.id === zone.linkedStructureId);
+    const struct = state.structures.find(
+      (s) => s.id === zone.linkedStructureId,
+    );
     if (struct && struct.destroyed) return false;
   }
   return true;
@@ -117,7 +122,11 @@ export function getTerrainModifiersAt(
         mods.rangedDamageTakenMult *= 1.22;
       }
     } else if (zone.kind === "hazard" && !isFlying) {
-      if (!zone.affectsSide || zone.affectsSide === "both" || zone.affectsSide === company.side) {
+      if (
+        !zone.affectsSide ||
+        zone.affectsSide === "both" ||
+        zone.affectsSide === company.side
+      ) {
         mods.speedMult *= 0.88;
       }
     }
@@ -202,8 +211,12 @@ export function resolveWaypointAroundBarriers(
 
   const blocking = barriers.filter(
     (b) =>
-      !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges) &&
-      segmentIntersectsRect(from, to, b.x, b.y, b.w, b.h, 6),
+      !canCompanyTraverseBarrier(
+        company,
+        b,
+        activeBreaches,
+        collapsedBridges,
+      ) && segmentIntersectsRect(from, to, b.x, b.y, b.w, b.h, 6),
   );
   if (blocking.length === 0) return to;
 
@@ -225,11 +238,17 @@ export function resolveWaypointAroundBarriers(
   for (const cand of candidates) {
     const blockedFirstLeg = barriers.some(
       (b) =>
-        !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges) &&
-        segmentIntersectsRect(from, cand, b.x, b.y, b.w, b.h, 2),
+        !canCompanyTraverseBarrier(
+          company,
+          b,
+          activeBreaches,
+          collapsedBridges,
+        ) && segmentIntersectsRect(from, cand, b.x, b.y, b.w, b.h, 2),
     );
     if (blockedFirstLeg) continue;
-    const score = Math.hypot(cand.x - from.x, cand.y - from.y) + Math.hypot(to.x - cand.x, to.y - cand.y);
+    const score =
+      Math.hypot(cand.x - from.x, cand.y - from.y) +
+      Math.hypot(to.x - cand.x, to.y - cand.y);
     if (score < bestScore) {
       bestScore = score;
       best = cand;
@@ -242,7 +261,9 @@ export function resolveWaypointAroundBarriers(
 
   // Fallback: pick nearest candidate even if multi-hop
   for (const cand of candidates) {
-    const score = Math.hypot(cand.x - from.x, cand.y - from.y) + Math.hypot(to.x - cand.x, to.y - cand.y);
+    const score =
+      Math.hypot(cand.x - from.x, cand.y - from.y) +
+      Math.hypot(to.x - cand.x, to.y - cand.y);
     if (score < bestScore) {
       bestScore = score;
       best = cand;
@@ -263,7 +284,8 @@ export function pushOutOfBarriers(
 ): Point {
   if (!barriers || barriers.length === 0) return pt;
   const activeSolid = barriers.filter(
-    (b) => !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges),
+    (b) =>
+      !canCompanyTraverseBarrier(company, b, activeBreaches, collapsedBridges),
   );
   if (activeSolid.length === 0) return pt;
 
@@ -275,7 +297,11 @@ export function pushOutOfBarriers(
   const minBoundY = bounds ? bounds.minY + 4 : 4;
   const maxBoundY = bounds ? bounds.maxY - 4 : 556;
 
-  const isInsideOther = (cx: number, cy: number, skip: BattleBarrier): boolean =>
+  const isInsideOther = (
+    cx: number,
+    cy: number,
+    skip: BattleBarrier,
+  ): boolean =>
     activeSolid.some(
       (other) =>
         other !== skip &&
@@ -304,7 +330,9 @@ export function pushOutOfBarriers(
           { x, y: maxY, dist: maxY - y },
         ].sort((a, c) => a.dist - c.dist);
         const best =
-          candidates.find((c) => inBounds(c.x, c.y) && !isInsideOther(c.x, c.y, b)) ??
+          candidates.find(
+            (c) => inBounds(c.x, c.y) && !isInsideOther(c.x, c.y, b),
+          ) ??
           candidates.find((c) => !isInsideOther(c.x, c.y, b)) ??
           candidates.find((c) => inBounds(c.x, c.y)) ??
           candidates[0]!;
@@ -335,10 +363,16 @@ export function computeFlankBonus(
   if (defender.traits.includes("siege-engine")) {
     return { mult: 1, label: null };
   }
-  const dist = Math.hypot(attackerPos.x - defender.x, attackerPos.y - defender.y);
+  const dist = Math.hypot(
+    attackerPos.x - defender.x,
+    attackerPos.y - defender.y,
+  );
   if (dist < 4) return { mult: 1, label: null };
 
-  const attackAngle = Math.atan2(attackerPos.y - defender.y, attackerPos.x - defender.x);
+  const attackAngle = Math.atan2(
+    attackerPos.y - defender.y,
+    attackerPos.x - defender.x,
+  );
   const delta = normalizeAngleDelta(attackAngle, defender.facing);
 
   if (delta >= 2.25) {

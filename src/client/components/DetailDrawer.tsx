@@ -40,7 +40,10 @@ import {
   TimelineClockIcon,
 } from "./Heraldry.tsx";
 import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
-import { type DrawerResizeProps, PanelResizeHandle } from "./PanelResizeHandle.tsx";
+import {
+  type DrawerResizeProps,
+  PanelResizeHandle,
+} from "./PanelResizeHandle.tsx";
 
 export interface ActiveBattleTacticState {
   battleId: string;
@@ -207,11 +210,17 @@ export function DetailDrawer({
     }));
 
   const battleTactic =
-    selection.kind === "battle" ? BATTLE_TACTICS_BY_ID.get(selection.id) ?? null : null;
+    selection.kind === "battle"
+      ? (BATTLE_TACTICS_BY_ID.get(selection.id) ?? null)
+      : null;
   const playableBattleId =
-    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id) ? selection.id : null;
+    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id)
+      ? selection.id
+      : null;
   const tacticsActive = Boolean(
-    battleTactic && activeBattleTactic && activeBattleTactic.battleId === battleTactic.battleId,
+    battleTactic &&
+    activeBattleTactic &&
+    activeBattleTactic.battleId === battleTactic.battleId,
   );
   const lineageLink = getLineageDetailLink(selection);
   const lineageGroup: DetailActionGroup | null =
@@ -260,7 +269,9 @@ export function DetailDrawer({
       vm = {
         eyebrow: `${FACTION_META[loc.faction].label} · ${loc.kind}`,
         title: loc.name,
-        subtitle: loc.sindarinName ? `${loc.sindarinName} · ${loc.region}` : loc.region,
+        subtitle: loc.sindarinName
+          ? `${loc.sindarinName} · ${loc.region}`
+          : loc.region,
         faction: loc.faction,
         illustration: getChronicleIllustration("location", loc.id),
         meta: [
@@ -318,9 +329,15 @@ export function DetailDrawer({
           ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
-          { title: "Notable Figures", chips: entityChips(rel.characters, "character") },
+          {
+            title: "Notable Figures",
+            chips: entityChips(rel.characters, "character"),
+          },
           { title: "Battles Here", chips: entityChips(rel.battles, "battle") },
-          { title: "Timelines Passing Through", chips: timelineChips(rel.timelines, loc.id) },
+          {
+            title: "Timelines Passing Through",
+            chips: timelineChips(rel.timelines, loc.id),
+          },
         ],
       };
     }
@@ -333,7 +350,10 @@ export function DetailDrawer({
         mapItems.push({
           key: "timeline",
           label: "Open Timeline",
-          hint: rel.timeline.scope === "journey" ? "Smaller Timeline" : "Era Timeline",
+          hint:
+            rel.timeline.scope === "journey"
+              ? "Smaller Timeline"
+              : "Era Timeline",
           tone: "primary",
           icon: <TimelineClockIcon size={14} />,
           onClick: () => onOpenTimeline(rel.timeline!.id),
@@ -366,13 +386,21 @@ export function DetailDrawer({
         aftermath: char.aftermath,
         quote: char.quote,
         actionGroups: [
-          ...(mapItems.length > 0 ? [{ key: "map", title: "Atlas Map", items: mapItems }] : []),
+          ...(mapItems.length > 0
+            ? [{ key: "map", title: "Atlas Map", items: mapItems }]
+            : []),
           ...(lineageGroup ? [lineageGroup] : []),
           ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
-          { title: "Key Locations", chips: entityChips(rel.locations, "location") },
-          { title: "Battles Fought", chips: entityChips(rel.battles, "battle") },
+          {
+            title: "Key Locations",
+            chips: entityChips(rel.locations, "location"),
+          },
+          {
+            title: "Battles Fought",
+            chips: entityChips(rel.battles, "battle"),
+          },
           { title: "Timelines", chips: timelineChips(rel.timelines) },
         ],
       };
@@ -436,7 +464,8 @@ export function DetailDrawer({
                     hint: "Open Entry",
                     tone: "secondary" as const,
                     icon: <AtlasToolsIcon size={14} />,
-                    onClick: () => onSelect({ kind: "location", id: rel.location!.id }),
+                    onClick: () =>
+                      onSelect({ kind: "location", id: rel.location!.id }),
                   },
                 ],
               },
@@ -455,7 +484,14 @@ export function DetailDrawer({
           { label: "Free Peoples", value: battle.belligerents.freePeoples },
           { label: "Shadow Forces", value: battle.belligerents.shadow },
           { label: "Outcome", value: battle.outcome },
-          ...(scenario ? [{ label: "War-Table Objective", value: scenario.objective.label }] : []),
+          ...(scenario
+            ? [
+                {
+                  label: "War-Table Objective",
+                  value: scenario.objective.label,
+                },
+              ]
+            : []),
         ],
         summary: battle.summary,
         secondHeading: "Strategic Significance",
@@ -465,7 +501,10 @@ export function DetailDrawer({
         tags: battle.commanders,
         actionGroups,
         groups: [
-          { title: "Key Figures Involved", chips: entityChips(rel.characters, "character") },
+          {
+            title: "Key Figures Involved",
+            chips: entityChips(rel.characters, "character"),
+          },
         ],
       };
     }
@@ -477,10 +516,12 @@ export function DetailDrawer({
     tacticsActive && battleTactic && activeBattleTactic
       ? clamp(activeBattleTactic.phaseIndex, 0, battleTactic.phases.length - 1)
       : 0;
-  const activePhase = tacticsActive && battleTactic ? battleTactic.phases[clampedPhaseIdx] : null;
+  const activePhase =
+    tacticsActive && battleTactic ? battleTactic.phases[clampedPhaseIdx] : null;
 
-  const activeBattleIdx =
-    vm.isBattle ? BATTLES.findIndex((b) => b.id === selection.id) : -1;
+  const activeBattleIdx = vm.isBattle
+    ? BATTLES.findIndex((b) => b.id === selection.id)
+    : -1;
 
   return (
     <>
@@ -492,20 +533,30 @@ export function DetailDrawer({
             {...resize}
           />
         )}
-        <div className={`drawer-header detail-header ${vm.isBattle ? "has-picker" : ""}`}>
+        <div
+          className={`drawer-header detail-header ${vm.isBattle ? "has-picker" : ""}`}
+        >
           <div className="detail-header-top">
             <div className="detail-title-row">
-              <span className="detail-crest" data-faction={vm.faction ?? "shadow"}>
+              <span
+                className="detail-crest"
+                data-faction={vm.faction ?? "shadow"}
+              >
                 {vm.isBattle ? (
                   <BattleSwordsIcon size={16} />
                 ) : (
-                  <FactionCrest faction={vm.faction ?? "free-peoples"} size={16} />
+                  <FactionCrest
+                    faction={vm.faction ?? "free-peoples"}
+                    size={16}
+                  />
                 )}
               </span>
               <div className="detail-title-text">
                 <p className="drawer-eyebrow">{vm.eyebrow}</p>
                 <h2 className="drawer-title">{vm.title}</h2>
-                {vm.subtitle && <p className="detail-subtitle">{vm.subtitle}</p>}
+                {vm.subtitle && (
+                  <p className="detail-subtitle">{vm.subtitle}</p>
+                )}
               </div>
             </div>
             <button
@@ -526,12 +577,15 @@ export function DetailDrawer({
               activeTitle={vm.title}
               activeTrail={
                 <span className="quest-campaign-era">
-                  {activeBattleIdx >= 0 ? activeBattleIdx + 1 : 1}/{BATTLES.length}
+                  {activeBattleIdx >= 0 ? activeBattleIdx + 1 : 1}/
+                  {BATTLES.length}
                 </span>
               }
               activeId={selection.id}
               defaultOpen={defaultBattleMenuOpen}
-              onSelect={(battleId) => onSelect({ kind: "battle", id: battleId })}
+              onSelect={(battleId) =>
+                onSelect({ kind: "battle", id: battleId })
+              }
               options={BATTLES.map((item) => {
                 const active = item.id === selection.id;
                 const badge = getBattlePickerBadge(
@@ -577,226 +631,264 @@ export function DetailDrawer({
                   Inspect Plate
                 </span>
               </button>
-              <figcaption className="folio-plate-caption">{vm.illustration.caption}</figcaption>
+              <figcaption className="folio-plate-caption">
+                {vm.illustration.caption}
+              </figcaption>
             </figure>
           )}
 
           <dl className="meta-grid">
-          {vm.meta.map((item) => (
-            <div key={item.label} className="meta-item">
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {vm.actionGroups.length > 0 && (
-          <div className="detail-actions">
-            {vm.actionGroups.map((group) => (
-              <section key={group.key} className="detail-action-group" aria-label={group.title}>
-                <h3 className="detail-action-group-title">{group.title}</h3>
-                <div className="detail-action-list">
-                  {group.items.map((item) => {
-                    const toneClass =
-                      item.tone === "primary"
-                        ? "btn-primary"
-                        : item.tone === "tactics"
-                          ? `btn-tactics ${item.active ? "is-active" : ""}`
-                          : "btn-secondary";
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        className={`detail-action-btn ${toneClass}`.trim()}
-                        aria-pressed={item.tone === "tactics" ? Boolean(item.active) : undefined}
-                        onClick={item.onClick}
-                      >
-                        <span className="detail-action-main">
-                          {item.icon}
-                          <span className="detail-action-label">{item.label}</span>
-                        </span>
-                        <span className="detail-action-hint">{item.hint}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-
-        {tacticsActive && battleTactic && activePhase && (
-          <section className="tactical-controller" aria-label="Battle tactics phase controller">
-            <div className="tactical-header">
-              <span className="tactical-eyebrow">
-                Phase {activePhase.step} of {battleTactic.phases.length}
-              </span>
-              <div className="tactical-pips" role="group" aria-label="Battle tactic phases">
-                {battleTactic.phases.map((phase, idx) => (
-                  <button
-                    key={phase.step}
-                    type="button"
-                    className={`tactical-pip ${idx === clampedPhaseIdx ? "is-active" : ""} ${idx < clampedPhaseIdx ? "is-visited" : ""}`}
-                    onClick={() => onStepBattleTactic?.(idx)}
-                    aria-current={idx === clampedPhaseIdx ? "step" : undefined}
-                    aria-label={`Phase ${phase.step}: ${phase.title}`}
-                  >
-                    {phase.step}
-                  </button>
-                ))}
+            {vm.meta.map((item) => (
+              <div key={item.label} className="meta-item">
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
               </div>
+            ))}
+          </dl>
+
+          {vm.actionGroups.length > 0 && (
+            <div className="detail-actions">
+              {vm.actionGroups.map((group) => (
+                <section
+                  key={group.key}
+                  className="detail-action-group"
+                  aria-label={group.title}
+                >
+                  <h3 className="detail-action-group-title">{group.title}</h3>
+                  <div className="detail-action-list">
+                    {group.items.map((item) => {
+                      const toneClass =
+                        item.tone === "primary"
+                          ? "btn-primary"
+                          : item.tone === "tactics"
+                            ? `btn-tactics ${item.active ? "is-active" : ""}`
+                            : "btn-secondary";
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          className={`detail-action-btn ${toneClass}`.trim()}
+                          aria-pressed={
+                            item.tone === "tactics"
+                              ? Boolean(item.active)
+                              : undefined
+                          }
+                          onClick={item.onClick}
+                        >
+                          <span className="detail-action-main">
+                            {item.icon}
+                            <span className="detail-action-label">
+                              {item.label}
+                            </span>
+                          </span>
+                          <span className="detail-action-hint">
+                            {item.hint}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
+          )}
 
-            <h3 className="tactical-phase-title">{activePhase.title}</h3>
-            <p className="tactical-phase-summary">{activePhase.summary}</p>
-
-            <div className="tactic-legend-row" aria-label="Maneuver key">
-              <span className="tactic-legend-item is-free">
-                <span className="tactic-swatch" aria-hidden="true" />
-                Free Peoples
-              </span>
-              <span className="tactic-legend-item is-ally">
-                <span className="tactic-swatch" aria-hidden="true" />
-                Allies / Relief
-              </span>
-              <span className="tactic-legend-item is-shadow">
-                <span className="tactic-swatch" aria-hidden="true" />
-                Shadow
-              </span>
-            </div>
-
-            <div className="tactic-transport">
-              <button
-                type="button"
-                className="transport-btn"
-                disabled={clampedPhaseIdx <= 0}
-                onClick={() => onStepBattleTactic?.(clampedPhaseIdx - 1)}
-              >
-                ‹ Prev
-              </button>
-              <button
-                type="button"
-                className="btn-primary transport-play"
-                onClick={onToggleBattleTacticPlay}
-              >
-                {activeBattleTactic?.playing ? "Pause" : "Play"}
-              </button>
-              <button
-                type="button"
-                className="transport-btn"
-                disabled={clampedPhaseIdx >= battleTactic.phases.length - 1}
-                onClick={() => onStepBattleTactic?.(clampedPhaseIdx + 1)}
-              >
-                Next ›
-              </button>
-            </div>
-          </section>
-        )}
-
-        <p className="folio-prose drop-cap">{vm.summary}</p>
-
-        {vm.secondAgeOrigin && (
-          <section className="folio-section">
-            <h3>Prologue · End of the Second Age</h3>
-            <p className="folio-prose">{vm.secondAgeOrigin}</p>
-          </section>
-        )}
-
-        <section className="folio-section">
-          <h3>{vm.secondHeading}</h3>
-          <p className="folio-prose">{vm.secondBody}</p>
-        </section>
-
-        {vm.aftermath && (
-          <section className="folio-section">
-            <h3>After the War · The King&apos;s Peace</h3>
-            <p className="folio-prose">{vm.aftermath}</p>
-          </section>
-        )}
-
-        {vm.quote && <blockquote className="folio-quote">“{vm.quote}”</blockquote>}
-
-        {selection.kind === "location" && selection.id === "sunken-numenor" ? (
-          <section className="folio-section">
-            <h3>Star-Isle Landmarks &amp; Plates</h3>
-            <div className="detail-landmarks-list">
-              {NUMENOR_LANDMARKS.map((landmark) => {
-                const plate = getChronicleIllustration("numenor", landmark.illustrationId);
-                return (
-                  <button
-                    key={landmark.id}
-                    type="button"
-                    className="detail-landmark-btn"
-                    onClick={() => {
-                      if (!plate) return;
-                      setLightboxPlateOverride({
-                        eyebrow: landmark.eyebrow,
-                        title: landmark.title,
-                        illustration: plate,
-                      });
-                      setLightboxOpen(true);
-                    }}
-                  >
-                    {plate && (
-                      <img
-                        src={plate.src}
-                        alt=""
-                        className="detail-landmark-thumb"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                    <span className="detail-landmark-copy">
-                      <span className="detail-landmark-head">
-                        <span className="detail-landmark-name">{landmark.name}</span>
-                        <span className="detail-landmark-hint">Inspect Plate →</span>
-                      </span>
-                      <span className="detail-landmark-note">{landmark.note}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ) : (
-          vm.tags &&
-          vm.tags.length > 0 && (
-            <section className="folio-section">
-              <h3>{vm.tagsTitle}</h3>
-              <ul className="highlight-list">
-                {vm.tags.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-              </ul>
-            </section>
-          )
-        )}
-
-        {vm.groups.map(
-          (group) =>
-            group.chips.length > 0 && (
-              <section key={group.title} className="folio-section">
-                <h3>{group.title}</h3>
-                <div className="crosslink-row">
-                  {group.chips.map((chip) => (
+          {tacticsActive && battleTactic && activePhase && (
+            <section
+              className="tactical-controller"
+              aria-label="Battle tactics phase controller"
+            >
+              <div className="tactical-header">
+                <span className="tactical-eyebrow">
+                  Phase {activePhase.step} of {battleTactic.phases.length}
+                </span>
+                <div
+                  className="tactical-pips"
+                  role="group"
+                  aria-label="Battle tactic phases"
+                >
+                  {battleTactic.phases.map((phase, idx) => (
                     <button
-                      key={chip.key}
+                      key={phase.step}
                       type="button"
-                      className="crosslink-chip"
-                      onClick={chip.action}
+                      className={`tactical-pip ${idx === clampedPhaseIdx ? "is-active" : ""} ${idx < clampedPhaseIdx ? "is-visited" : ""}`}
+                      onClick={() => onStepBattleTactic?.(idx)}
+                      aria-current={
+                        idx === clampedPhaseIdx ? "step" : undefined
+                      }
+                      aria-label={`Phase ${phase.step}: ${phase.title}`}
                     >
-                      {chip.label}
+                      {phase.step}
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <h3 className="tactical-phase-title">{activePhase.title}</h3>
+              <p className="tactical-phase-summary">{activePhase.summary}</p>
+
+              <div className="tactic-legend-row" aria-label="Maneuver key">
+                <span className="tactic-legend-item is-free">
+                  <span className="tactic-swatch" aria-hidden="true" />
+                  Free Peoples
+                </span>
+                <span className="tactic-legend-item is-ally">
+                  <span className="tactic-swatch" aria-hidden="true" />
+                  Allies / Relief
+                </span>
+                <span className="tactic-legend-item is-shadow">
+                  <span className="tactic-swatch" aria-hidden="true" />
+                  Shadow
+                </span>
+              </div>
+
+              <div className="tactic-transport">
+                <button
+                  type="button"
+                  className="transport-btn"
+                  disabled={clampedPhaseIdx <= 0}
+                  onClick={() => onStepBattleTactic?.(clampedPhaseIdx - 1)}
+                >
+                  ‹ Prev
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary transport-play"
+                  onClick={onToggleBattleTacticPlay}
+                >
+                  {activeBattleTactic?.playing ? "Pause" : "Play"}
+                </button>
+                <button
+                  type="button"
+                  className="transport-btn"
+                  disabled={clampedPhaseIdx >= battleTactic.phases.length - 1}
+                  onClick={() => onStepBattleTactic?.(clampedPhaseIdx + 1)}
+                >
+                  Next ›
+                </button>
+              </div>
+            </section>
+          )}
+
+          <p className="folio-prose drop-cap">{vm.summary}</p>
+
+          {vm.secondAgeOrigin && (
+            <section className="folio-section">
+              <h3>Prologue · End of the Second Age</h3>
+              <p className="folio-prose">{vm.secondAgeOrigin}</p>
+            </section>
+          )}
+
+          <section className="folio-section">
+            <h3>{vm.secondHeading}</h3>
+            <p className="folio-prose">{vm.secondBody}</p>
+          </section>
+
+          {vm.aftermath && (
+            <section className="folio-section">
+              <h3>After the War · The King&apos;s Peace</h3>
+              <p className="folio-prose">{vm.aftermath}</p>
+            </section>
+          )}
+
+          {vm.quote && (
+            <blockquote className="folio-quote">“{vm.quote}”</blockquote>
+          )}
+
+          {selection.kind === "location" &&
+          selection.id === "sunken-numenor" ? (
+            <section className="folio-section">
+              <h3>Star-Isle Landmarks &amp; Plates</h3>
+              <div className="detail-landmarks-list">
+                {NUMENOR_LANDMARKS.map((landmark) => {
+                  const plate = getChronicleIllustration(
+                    "numenor",
+                    landmark.illustrationId,
+                  );
+                  return (
+                    <button
+                      key={landmark.id}
+                      type="button"
+                      className="detail-landmark-btn"
+                      onClick={() => {
+                        if (!plate) return;
+                        setLightboxPlateOverride({
+                          eyebrow: landmark.eyebrow,
+                          title: landmark.title,
+                          illustration: plate,
+                        });
+                        setLightboxOpen(true);
+                      }}
+                    >
+                      {plate && (
+                        <img
+                          src={plate.src}
+                          alt=""
+                          className="detail-landmark-thumb"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <span className="detail-landmark-copy">
+                        <span className="detail-landmark-head">
+                          <span className="detail-landmark-name">
+                            {landmark.name}
+                          </span>
+                          <span className="detail-landmark-hint">
+                            Inspect Plate →
+                          </span>
+                        </span>
+                        <span className="detail-landmark-note">
+                          {landmark.note}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            vm.tags &&
+            vm.tags.length > 0 && (
+              <section className="folio-section">
+                <h3>{vm.tagsTitle}</h3>
+                <ul className="highlight-list">
+                  {vm.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
               </section>
-            ),
-        )}
+            )
+          )}
+
+          {vm.groups.map(
+            (group) =>
+              group.chips.length > 0 && (
+                <section key={group.title} className="folio-section">
+                  <h3>{group.title}</h3>
+                  <div className="crosslink-row">
+                    {group.chips.map((chip) => (
+                      <button
+                        key={chip.key}
+                        type="button"
+                        className="crosslink-chip"
+                        onClick={chip.action}
+                      >
+                        {chip.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ),
+          )}
         </div>
       </aside>
 
       <IllustrationLightbox
-        open={lightboxOpen && Boolean(lightboxPlateOverride?.illustration ?? vm.illustration)}
+        open={
+          lightboxOpen &&
+          Boolean(lightboxPlateOverride?.illustration ?? vm.illustration)
+        }
         eyebrow={lightboxPlateOverride?.eyebrow ?? vm.eyebrow}
         title={lightboxPlateOverride?.title ?? vm.title}
         illustration={lightboxPlateOverride?.illustration ?? vm.illustration}

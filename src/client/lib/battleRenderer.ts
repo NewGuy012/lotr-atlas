@@ -144,10 +144,25 @@ interface BattleWeatherSpec {
 
 const BATTLE_WEATHER_PROFILES: Record<BattleSetPieceKind, BattleWeatherSpec> = {
   "gwathlo-pincer": { kind: "mist", count: 16, waterMotion: true },
-  "last-alliance-dread": { kind: "ash", count: 26, embers: true, waterMotion: true },
+  "last-alliance-dread": {
+    kind: "ash",
+    count: 26,
+    embers: true,
+    waterMotion: true,
+  },
   "azanulbizar-duel": { kind: "snow", count: 28, waterMotion: true },
-  "five-armies-spurs": { kind: "snow", count: 32, windX: 0.45, waterMotion: true },
-  "weathertop-firelight": { kind: "mist", count: 14, dimNight: 0.14, embers: true },
+  "five-armies-spurs": {
+    kind: "snow",
+    count: 32,
+    windX: 0.45,
+    waterMotion: true,
+  },
+  "weathertop-firelight": {
+    kind: "mist",
+    count: 14,
+    dimNight: 0.14,
+    embers: true,
+  },
   "khazad-dum-bridge": { kind: "embers", count: 24, chasmGlow: true },
   "amon-hen-ambush": { kind: "leaves", count: 22, waterMotion: true },
   "helms-deep-breach": {
@@ -158,9 +173,25 @@ const BATTLE_WEATHER_PROFILES: Record<BattleSetPieceKind, BattleWeatherSpec> = {
     phase2Dawn: true,
     waterMotion: true,
   },
-  "isengard-dam": { kind: "embers", count: 22, waterMotion: true, clearEmbersOnDamBreak: true },
-  "osgiliath-rafts": { kind: "mist", count: 18, dimNight: 0.12, waterMotion: true },
-  "pelennor-grond": { kind: "ash", count: 20, dimNight: 0.08, phase2Dawn: true, waterMotion: true },
+  "isengard-dam": {
+    kind: "embers",
+    count: 22,
+    waterMotion: true,
+    clearEmbersOnDamBreak: true,
+  },
+  "osgiliath-rafts": {
+    kind: "mist",
+    count: 18,
+    dimNight: 0.12,
+    waterMotion: true,
+  },
+  "pelennor-grond": {
+    kind: "ash",
+    count: 20,
+    dimNight: 0.08,
+    phase2Dawn: true,
+    waterMotion: true,
+  },
   "morannon-gaze": {
     kind: "ash",
     count: 30,
@@ -273,11 +304,17 @@ function tracePolyline(
   if (points.length === 0) return;
   ctx.beginPath();
   ctx.moveTo(points[0]!.x * sx, points[0]!.y * sy);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i]!.x * sx, points[i]!.y * sy);
+  for (let i = 1; i < points.length; i++)
+    ctx.lineTo(points[i]!.x * sx, points[i]!.y * sy);
   if (close) ctx.closePath();
 }
 
-function circlePath(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+function circlePath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
 }
@@ -389,7 +426,11 @@ function drawScenicTree(
   ctx.restore();
 }
 
-function drawDwarvenPillar25D(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+function drawDwarvenPillar25D(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+): void {
   ctx.save();
   ctx.translate(x, y);
   // SE cast shadow
@@ -458,7 +499,9 @@ function drawCoverProps25D(
   const isPillar = zone.id.includes("pillar");
   const isRuin = zone.id.includes("ruin");
   const isAutumn = scenario.id === "breaking-fellowship";
-  const isPine = scenario.terrain.theme === "mountain" || scenario.id === "destruction-isengard";
+  const isPine =
+    scenario.terrain.theme === "mountain" ||
+    scenario.id === "destruction-isengard";
   const autumnColors = ["#b86e28", "#9c4d24", "#7b8036"] as const;
 
   for (let i = 0; i < count; i++) {
@@ -471,9 +514,21 @@ function drawCoverProps25D(
     } else if (isRuin) {
       drawRuinArchStub25D(ctx, px, py, a * 0.45);
     } else {
-      const color = isAutumn ? autumnColors[i % autumnColors.length]! : pal.foliage;
-      const highlight = isAutumn ? "rgba(255, 224, 140, 0.36)" : "rgba(255, 240, 185, 0.28)";
-      drawScenicTree(ctx, px, py, 0.88 + (i % 3) * 0.1, color, isPine, highlight);
+      const color = isAutumn
+        ? autumnColors[i % autumnColors.length]!
+        : pal.foliage;
+      const highlight = isAutumn
+        ? "rgba(255, 224, 140, 0.36)"
+        : "rgba(255, 240, 185, 0.28)";
+      drawScenicTree(
+        ctx,
+        px,
+        py,
+        0.88 + (i % 3) * 0.1,
+        color,
+        isPine,
+        highlight,
+      );
     }
   }
 }
@@ -654,7 +709,10 @@ function drawBattlementPath(
   ctx.restore();
 }
 
-function drawCraggyCliff25D(ctx: CanvasRenderingContext2D, b: BattleBarrier): void {
+function drawCraggyCliff25D(
+  ctx: CanvasRenderingContext2D,
+  b: BattleBarrier,
+): void {
   const cx = b.x + b.w * 0.5;
   const cy = b.y + b.h * 0.5;
   const hw = b.w * 0.52;
@@ -806,7 +864,9 @@ function drawScenicTerrainProps(
   pal: BiomePalette,
 ): void {
   const { terrain } = scenario;
-  const seedBase = scenario.id.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const seedBase = scenario.id
+    .split("")
+    .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 
   for (let i = 0; i < 24; i++) {
     const px = 48 + ((seedBase * 73 + i * 193) % (BATTLE_WORLD_WIDTH - 96));
@@ -841,14 +901,27 @@ function drawScenicTerrainProps(
       ? []
       : terrain.theme === "mountain"
         ? [
-            [155, 52, 0.9], [182, 46, 0.78], [210, 56, 0.85],
-            [740, 50, 0.92], [770, 44, 0.8], [798, 56, 0.88],
-            [168, 508, 0.88], [195, 514, 0.76], [712, 508, 0.86],
+            [155, 52, 0.9],
+            [182, 46, 0.78],
+            [210, 56, 0.85],
+            [740, 50, 0.92],
+            [770, 44, 0.8],
+            [798, 56, 0.88],
+            [168, 508, 0.88],
+            [195, 514, 0.76],
+            [712, 508, 0.86],
           ]
         : [
-            [150, 54, 0.95], [176, 46, 0.85], [202, 58, 0.8],
-            [760, 48, 0.9], [790, 58, 0.82], [818, 44, 0.92],
-            [154, 506, 0.92], [184, 516, 0.8], [748, 506, 0.9], [776, 516, 0.82],
+            [150, 54, 0.95],
+            [176, 46, 0.85],
+            [202, 58, 0.8],
+            [760, 48, 0.9],
+            [790, 58, 0.82],
+            [818, 44, 0.92],
+            [154, 506, 0.92],
+            [184, 516, 0.8],
+            [748, 506, 0.9],
+            [776, 516, 0.82],
           ];
   for (const [tx, ty, sc] of treeCoords) {
     drawScenicTree(ctx, tx, ty, sc, pal.foliage, terrain.theme === "mountain");
@@ -863,7 +936,8 @@ function drawStaticTerrain(
   const { terrain } = scenario;
   const pal = getBiomePalette(scenario);
   const isKhazadDum = scenario.id === "battle-khazad-dum";
-  const isDarkEast = terrain.theme === "ash" || scenario.lighting === "volcanic";
+  const isDarkEast =
+    terrain.theme === "ash" || scenario.lighting === "volcanic";
 
   drawBiomeBackdropAndBrushwork(ctx, state, scenario);
 
@@ -943,7 +1017,15 @@ function drawStaticTerrain(
 
       // Sunlit NW plateau rim
       ctx.beginPath();
-      ctx.ellipse(0, -1.5, zone.rx * 0.94, zone.ry * 0.92, 0, Math.PI * 0.92, Math.PI * 1.82);
+      ctx.ellipse(
+        0,
+        -1.5,
+        zone.rx * 0.94,
+        zone.ry * 0.92,
+        0,
+        Math.PI * 0.92,
+        Math.PI * 1.82,
+      );
       ctx.strokeStyle = "rgba(255, 246, 214, 0.62)";
       ctx.lineWidth = 1.8;
       ctx.stroke();
@@ -969,14 +1051,30 @@ function drawStaticTerrain(
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.ellipse(2, 2.5, zone.rx * 0.88, zone.ry * 0.84, 0, Math.PI * 1.05, Math.PI * 1.88);
+      ctx.ellipse(
+        2,
+        2.5,
+        zone.rx * 0.88,
+        zone.ry * 0.84,
+        0,
+        Math.PI * 1.05,
+        Math.PI * 1.88,
+      );
       ctx.strokeStyle = "rgba(20, 32, 28, 0.36)";
       ctx.lineWidth = 2.6;
       ctx.stroke();
 
       ctx.fillStyle = "rgba(198, 224, 214, 0.18)";
       ctx.beginPath();
-      ctx.ellipse(zone.rx * 0.15, zone.ry * 0.12, zone.rx * 0.45, zone.ry * 0.35, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        zone.rx * 0.15,
+        zone.ry * 0.12,
+        zone.rx * 0.45,
+        zone.ry * 0.35,
+        0,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
 
       ctx.strokeStyle = "rgba(52, 74, 44, 0.52)";
@@ -1009,7 +1107,15 @@ function drawStaticTerrain(
       ctx.lineWidth = 2.2;
       ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(2, 2, zone.rx * 0.85, zone.ry * 0.82, 0, Math.PI * 1.0, Math.PI * 1.9);
+      ctx.ellipse(
+        2,
+        2,
+        zone.rx * 0.85,
+        zone.ry * 0.82,
+        0,
+        Math.PI * 1.0,
+        Math.PI * 1.9,
+      );
       ctx.strokeStyle = "rgba(16, 8, 6, 0.52)";
       ctx.lineWidth = 3;
       ctx.stroke();
@@ -1101,7 +1207,9 @@ function drawStaticTerrain(
         ctx,
         pts,
         wall.fill === "closed",
-        isDarkEast || wall.fill === "east" || scenario.id === "destruction-isengard",
+        isDarkEast ||
+          wall.fill === "east" ||
+          scenario.id === "destruction-isengard",
       );
     }
     ctx.restore();
@@ -1121,10 +1229,20 @@ function drawStaticTerrain(
     } else if (b.kind === "cliff") {
       drawCraggyCliff25D(ctx, b);
     } else if (b.kind === "wall") {
-      drawWallBarrier25D(ctx, b, open, isDarkEast || scenario.id === "destruction-isengard");
+      drawWallBarrier25D(
+        ctx,
+        b,
+        open,
+        isDarkEast || scenario.id === "destruction-isengard",
+      );
     } else if (b.kind === "river") {
       ctx.fillStyle = "rgba(22, 46, 56, 0.16)";
-      ctx.fillRect(b.x + 4, b.y + 4, Math.max(0, b.w - 8), Math.max(0, b.h - 8));
+      ctx.fillRect(
+        b.x + 4,
+        b.y + 4,
+        Math.max(0, b.w - 8),
+        Math.max(0, b.h - 8),
+      );
     } else if (b.kind === "chasm") {
       // Jagged overhanging chasm brink along Khazad-dûm Bridge
       ctx.fillStyle = "rgba(18, 11, 9, 0.42)";
@@ -1158,7 +1276,9 @@ function drawStaticTerrain(
     ctx.translate(lbl.x, lbl.y);
     if (lbl.rotate) ctx.rotate(lbl.rotate);
     ctx.lineWidth = 3.0;
-    ctx.strokeStyle = lightInk ? "rgba(14, 10, 8, 0.72)" : "rgba(244, 232, 204, 0.7)";
+    ctx.strokeStyle = lightInk
+      ? "rgba(14, 10, 8, 0.72)"
+      : "rgba(244, 232, 204, 0.7)";
     ctx.strokeText(lbl.text, 0, 0);
     ctx.fillStyle = lbl.tone === "water" ? pal.waterStroke : pal.ink;
     ctx.fillText(lbl.text, 0, 0);
@@ -1225,7 +1345,13 @@ function drawTerrainWithCache(
         drawStaticTerrain(staticTerrainCache.ctx, state, scenario);
         staticTerrainCache.key = cacheKey;
       }
-      ctx.drawImage(staticTerrainCache.canvas, 0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+      ctx.drawImage(
+        staticTerrainCache.canvas,
+        0,
+        0,
+        BATTLE_WORLD_WIDTH,
+        BATTLE_WORLD_HEIGHT,
+      );
       return;
     }
   }
@@ -1269,20 +1395,30 @@ function drawDynamicTerrainOverlays(
       ctx.lineCap = "round";
 
       for (let i = 0; i < 6; i++) {
-        const phase = ((state.elapsedSec * 0.22 + i * 0.19) % 1 + 1) % 1;
+        const phase = (((state.elapsedSec * 0.22 + i * 0.19) % 1) + 1) % 1;
         if (verticalFlow) {
           const rx = minX + ((i + 0.5) / 6) * w;
           const ry = minY + phase * h;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.quadraticCurveTo(rx + Math.sin(i + phase * 6) * 4, ry + 11, rx, ry + 22);
+          ctx.quadraticCurveTo(
+            rx + Math.sin(i + phase * 6) * 4,
+            ry + 11,
+            rx,
+            ry + 22,
+          );
           ctx.stroke();
         } else {
           const rx = minX + phase * w;
           const ry = minY + ((i + 0.5) / 6) * h;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.quadraticCurveTo(rx + 12, ry + Math.cos(i + phase * 6) * 3, rx + 24, ry);
+          ctx.quadraticCurveTo(
+            rx + 12,
+            ry + Math.cos(i + phase * 6) * 3,
+            rx + 24,
+            ry,
+          );
           ctx.stroke();
         }
       }
@@ -1294,9 +1430,18 @@ function drawDynamicTerrainOverlays(
   // Pulsing firelight halo & active volcanic hazard seams
   for (const zone of scenario.terrain.zones ?? []) {
     if (!isZoneActive(zone, state)) continue;
-    const pulse = ambientEnabled ? 0.88 + Math.sin(state.elapsedSec * 9.5 + zone.x) * 0.12 : 1;
+    const pulse = ambientEnabled
+      ? 0.88 + Math.sin(state.elapsedSec * 9.5 + zone.x) * 0.12
+      : 1;
     if (zone.kind === "firelight") {
-      const glow = ctx.createRadialGradient(zone.x, zone.y, 8, zone.x, zone.y, zone.rx * pulse);
+      const glow = ctx.createRadialGradient(
+        zone.x,
+        zone.y,
+        8,
+        zone.x,
+        zone.y,
+        zone.rx * pulse,
+      );
       glow.addColorStop(0, "rgba(255, 190, 82, 0.26)");
       glow.addColorStop(1, "rgba(255, 160, 56, 0)");
       ctx.fillStyle = glow;
@@ -1316,9 +1461,18 @@ function drawDynamicTerrainOverlays(
 
   // Subterranean firelight rising out of Khazad-dûm's Abyss
   if (weather.chasmGlow) {
-    const pulse = ambientEnabled ? 0.88 + Math.sin(state.elapsedSec * 5.2) * 0.12 : 0.94;
+    const pulse = ambientEnabled
+      ? 0.88 + Math.sin(state.elapsedSec * 5.2) * 0.12
+      : 0.94;
     for (const cy of [125, 435]) {
-      const chasmGlow = ctx.createRadialGradient(545, cy, 8, 545, cy, 130 * pulse);
+      const chasmGlow = ctx.createRadialGradient(
+        545,
+        cy,
+        8,
+        545,
+        cy,
+        130 * pulse,
+      );
       chasmGlow.addColorStop(0, "rgba(255, 108, 36, 0.22)");
       chasmGlow.addColorStop(1, "rgba(180, 40, 18, 0)");
       ctx.fillStyle = chasmGlow;
@@ -1328,8 +1482,13 @@ function drawDynamicTerrainOverlays(
   }
 
   // Night watch-fire glow on Weathertop (if brazier still burns) or objective torchlight
-  if (scenario.terrain.theme === "night" && !state.setPieceFlags.brazierSnuffed) {
-    const pulse = ambientEnabled ? 0.88 + Math.sin(state.elapsedSec * 7.5) * 0.12 : 0.96;
+  if (
+    scenario.terrain.theme === "night" &&
+    !state.setPieceFlags.brazierSnuffed
+  ) {
+    const pulse = ambientEnabled
+      ? 0.88 + Math.sin(state.elapsedSec * 7.5) * 0.12
+      : 0.96;
     const objGlow = ctx.createRadialGradient(
       scenario.objective.x,
       scenario.objective.y,
@@ -1366,7 +1525,8 @@ function drawDecals(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.strokeStyle = "rgba(214, 96, 36, 0.45)";
       ctx.lineWidth = 1.1;
       for (let i = 0; i < 4; i++) {
-        const a = decal.angle + (i * Math.PI) / 2 + ((decal.seed % 7) - 3) * 0.1;
+        const a =
+          decal.angle + (i * Math.PI) / 2 + ((decal.seed % 7) - 3) * 0.1;
         drawLine(
           ctx,
           Math.cos(a) * 6,
@@ -1405,7 +1565,9 @@ function drawDecals(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.strokeStyle = "#362214";
       ctx.lineWidth = 1.3;
       drawLine(ctx, -7, 2, 8, -4);
-      ctx.fillStyle = decal.faction ? FACTION_PALETTE[decal.faction].fill : decal.color ?? "#7a5228";
+      ctx.fillStyle = decal.faction
+        ? FACTION_PALETTE[decal.faction].fill
+        : (decal.color ?? "#7a5228");
       ctx.beginPath();
       ctx.moveTo(8, -4);
       ctx.lineTo(1, -11);
@@ -1454,7 +1616,7 @@ function drawDamageCracksAndSmoke(
 
   if (ambientEnabled) {
     for (let i = 0; i < 3; i++) {
-      const p = ((state.elapsedSec * 0.45 + i * 0.33) % 1 + 1) % 1;
+      const p = (((state.elapsedSec * 0.45 + i * 0.33) % 1) + 1) % 1;
       const sx = Math.sin(p * 4 + i * 2) * 5 + (i - 1) * 6;
       const sy = -radius * 0.4 - p * 22;
       ctx.globalAlpha = (1 - p) * 0.38;
@@ -1476,9 +1638,17 @@ function drawObjectiveStructure(
   const { objective } = scenario;
   const isAssault = objective.mode === "assault";
 
-  if (drawScenarioLandmarkObjective(ctx, state, scenario, ratio, ambientEnabled)) {
+  if (
+    drawScenarioLandmarkObjective(ctx, state, scenario, ratio, ambientEnabled)
+  ) {
     if (objective.mode !== "survive") {
-      drawDamageCracksAndSmoke(ctx, state, ratio, objective.radius, ambientEnabled);
+      drawDamageCracksAndSmoke(
+        ctx,
+        state,
+        ratio,
+        objective.radius,
+        ambientEnabled,
+      );
     }
     return;
   }
@@ -1497,7 +1667,9 @@ function drawObjectiveStructure(
         fillStrokeRect(ctx, px - 3, py - 9, 6, 11);
       }
       if (!state.setPieceFlags.brazierSnuffed) {
-        const flicker = ambientEnabled ? 1 + Math.sin(state.elapsedSec * 14) * 0.2 : 1;
+        const flicker = ambientEnabled
+          ? 1 + Math.sin(state.elapsedSec * 14) * 0.2
+          : 1;
         ctx.fillStyle = "#e87822";
         ctx.beginPath();
         ctx.moveTo(-6, 3);
@@ -1562,7 +1734,13 @@ function drawObjectiveStructure(
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    drawDamageCracksAndSmoke(ctx, state, ratio, objective.radius, ambientEnabled);
+    drawDamageCracksAndSmoke(
+      ctx,
+      state,
+      ratio,
+      objective.radius,
+      ambientEnabled,
+    );
     return;
   }
 
@@ -1617,7 +1795,10 @@ function drawObjective(
   ambientEnabled: boolean,
 ): void {
   const { objective } = scenario;
-  const ratio = Math.max(0, state.objectiveHp / Math.max(1, state.objectiveMaxHp));
+  const ratio = Math.max(
+    0,
+    state.objectiveHp / Math.max(1, state.objectiveMaxHp),
+  );
 
   if (scenario.id === "battle-morannon") {
     ctx.save();
@@ -1674,7 +1855,12 @@ function drawObjective(
       : ratio > 0.25
         ? "#d49b35"
         : "#b83024";
-  ctx.fillRect(-barW / 2 + 1, -objective.radius - 12, Math.max(0, (barW - 2) * ratio), barH - 2);
+  ctx.fillRect(
+    -barW / 2 + 1,
+    -objective.radius - 12,
+    Math.max(0, (barW - 2) * ratio),
+    barH - 2,
+  );
 
   ctx.font = '700 9px "Cinzel", Georgia, serif';
   ctx.fillStyle = "#251910";
@@ -1754,7 +1940,12 @@ function drawOrders(
 ): void {
   let companyById: Map<string, BattleCompany> | null = null;
   for (const company of state.companies) {
-    if (company.side !== state.playerSide || company.hp <= 0 || !company.selected) continue;
+    if (
+      company.side !== state.playerSide ||
+      company.hp <= 0 ||
+      !company.selected
+    )
+      continue;
     let dest: Point | null = null;
     let stroke = "rgba(228, 186, 89, 0.9)";
     let ringRadius: number | undefined;
@@ -1775,7 +1966,10 @@ function drawOrders(
       ringRadius = scenario.objective.radius + 5;
     } else if (company.order.kind === "attack-structure") {
       const struct = state.structures.find(
-        (s) => s.id === (company.order as { kind: "attack-structure"; structureId: string }).structureId,
+        (s) =>
+          s.id ===
+          (company.order as { kind: "attack-structure"; structureId: string })
+            .structureId,
       );
       if (struct && !struct.destroyed) {
         dest = struct;
@@ -1793,7 +1987,16 @@ function drawOrders(
       state.activeBreaches,
       state.collapsedBridges,
     );
-    drawOrderLine(ctx, company.x, company.y, dest.x, dest.y, stroke, ringRadius, wp);
+    drawOrderLine(
+      ctx,
+      company.x,
+      company.y,
+      dest.x,
+      dest.y,
+      stroke,
+      ringRadius,
+      wp,
+    );
   }
 }
 
@@ -1810,11 +2013,13 @@ function drawTacticalGuides(
     const stats = ARCHETYPE_STATS[company.archetype];
     const isHovered = interaction.hoveredCompanyId === company.id;
     const showRange =
-      stats.isRanged && ((company.side === state.playerSide && company.selected) || isHovered);
+      stats.isRanged &&
+      ((company.side === state.playerSide && company.selected) || isHovered);
 
     if (showRange) {
       const tMods = getTerrainModifiersAt(company, state, scenario);
-      const effectiveRange = stats.attackRange * company.rangeScale + tMods.rangeBonus;
+      const effectiveRange =
+        stats.attackRange * company.rangeScale + tMods.rangeBonus;
       const boosted = tMods.rangeBonus > 0;
       ctx.save();
       circlePath(ctx, company.x, company.y, effectiveRange);
@@ -1832,7 +2037,11 @@ function drawTacticalGuides(
         ctx.font = '700 7.5px "Cinzel", Georgia, serif';
         ctx.textAlign = "center";
         ctx.fillStyle = "rgba(130, 82, 16, 0.88)";
-        ctx.fillText(`+${tMods.rangeBonus} HIGH GROUND`, company.x, company.y - effectiveRange - 5);
+        ctx.fillText(
+          `+${tMods.rangeBonus} HIGH GROUND`,
+          company.x,
+          company.y - effectiveRange - 5,
+        );
       }
       ctx.restore();
     }
@@ -1865,7 +2074,11 @@ function drawTacticalGuides(
       ctx.font = '700 7px "Cinzel", Georgia, serif';
       ctx.textAlign = "center";
       ctx.fillStyle = "#8a1a12";
-      ctx.fillText("REAR 1.4×", Math.cos(back) * (r + 14), Math.sin(back) * (r + 14) + 3);
+      ctx.fillText(
+        "REAR 1.4×",
+        Math.cos(back) * (r + 14),
+        Math.sin(back) * (r + 14) + 3,
+      );
       ctx.restore();
     }
   }
@@ -1886,15 +2099,21 @@ function resolveEnemyMatchupHint(
   for (const unit of selected) {
     const mult = getArchetypeMultiplier(unit.archetype, enemy.archetype);
     if (mult > bestMult) bestMult = mult;
-    if (getArchetypeMultiplier(enemy.archetype, unit.archetype) > 1.15) countered = true;
-    if (unit.archetype === "cavalry" && enemy.traits.includes("anti-cavalry")) hasBracedCav = true;
+    if (getArchetypeMultiplier(enemy.archetype, unit.archetype) > 1.15)
+      countered = true;
+    if (unit.archetype === "cavalry" && enemy.traits.includes("anti-cavalry"))
+      hasBracedCav = true;
     if (unit.archetype === "archers" && enemy.traits.includes("siege-engine")) {
       hasArrowResist = true;
     }
-    if (unit.traits.includes("fire-bane") && enemy.traits.includes("dread-aura")) {
+    if (
+      unit.traits.includes("fire-bane") &&
+      enemy.traits.includes("dread-aura")
+    ) {
       hasFireBane = true;
     }
-    if (unit.traits.includes("armor-pierce") && enemy.archetype === "heavy") hasPierce = true;
+    if (unit.traits.includes("armor-pierce") && enemy.archetype === "heavy")
+      hasPierce = true;
   }
 
   if (hasFireBane) {
@@ -1953,19 +2172,31 @@ function drawMatchupBadge(
   state: BattleState,
   interaction: BattleRenderInteraction,
 ): void {
-  if (state.phase !== "playing" || interaction.aimingPower || !interaction.hoveredCompanyId) return;
+  if (
+    state.phase !== "playing" ||
+    interaction.aimingPower ||
+    !interaction.hoveredCompanyId
+  )
+    return;
   const enemy = state.companies.find(
-    (c) => c.id === interaction.hoveredCompanyId && c.hp > 0 && c.side !== state.playerSide,
+    (c) =>
+      c.id === interaction.hoveredCompanyId &&
+      c.hp > 0 &&
+      c.side !== state.playerSide,
   );
   if (!enemy) return;
-  const selected = state.companies.filter((c) => c.side === state.playerSide && c.hp > 0 && c.selected);
+  const selected = state.companies.filter(
+    (c) => c.side === state.playerSide && c.hp > 0 && c.selected,
+  );
   const badge = resolveEnemyMatchupHint(selected, enemy);
   if (!badge) return;
 
   ctx.save();
   ctx.font = '700 7.5px "Cinzel", Georgia, serif';
   const w =
-    typeof ctx.measureText === "function" ? Math.ceil(ctx.measureText(badge.label).width + 12) : 74;
+    typeof ctx.measureText === "function"
+      ? Math.ceil(ctx.measureText(badge.label).width + 12)
+      : 74;
   const h = 14;
   const bx = clamp(enemy.x, w * 0.5 + 8, BATTLE_WORLD_WIDTH - w * 0.5 - 8);
   const by = Math.min(BATTLE_WORLD_HEIGHT - 16, enemy.y + enemy.radius + 17);
@@ -1985,7 +2216,10 @@ function drawMatchupBadge(
   ctx.restore();
 }
 
-const STANCE_RING_STYLE: Record<BattleStance, { stroke: string; fill: string }> = {
+const STANCE_RING_STYLE: Record<
+  BattleStance,
+  { stroke: string; fill: string }
+> = {
   aggressive: { stroke: "#e87846", fill: "rgba(232, 120, 70, 0.16)" },
   defensive: { stroke: "#69b0f2", fill: "rgba(96, 166, 232, 0.16)" },
   battle: { stroke: "#f0c85c", fill: "rgba(228, 186, 89, 0.17)" },
@@ -2005,7 +2239,14 @@ function drawContouredSelectionRing(
   ctx.save();
   ctx.rotate(company.facing);
   ctx.beginPath();
-  roundRectPath(ctx, -halfW, -halfH, halfW * 2, halfH * 2, Math.min(halfW, halfH) * 0.72);
+  roundRectPath(
+    ctx,
+    -halfW,
+    -halfH,
+    halfW * 2,
+    halfH * 2,
+    Math.min(halfW, halfH) * 0.72,
+  );
 
   if (company.selected) {
     const ringStyle = STANCE_RING_STYLE[company.stance];
@@ -2096,7 +2337,9 @@ function drawSoldierMiniature(
 ): void {
   const visual: BattleUnitVisualKind = company.visual;
   const isMoving = company.order.kind !== "hold" || company.chargeDistance > 2;
-  const bob = Math.sin(elapsedSec * (isMoving ? 10.5 : 3.2) + index * 1.65) * (isMoving ? 1.2 : 0.35);
+  const bob =
+    Math.sin(elapsedSec * (isMoving ? 10.5 : 3.2) + index * 1.65) *
+    (isMoving ? 1.2 : 0.35);
   const scale = company.isHero ? 1.38 : 1.18;
   const motionX = dir * (pose.strikeP * 3.2 - pose.recoilP * 2.0);
 
@@ -2104,16 +2347,31 @@ function drawSoldierMiniature(
   ctx.translate(wx + motionX, wy);
 
   ctx.fillStyle = "rgba(25, 16, 10, 0.24)";
-  const shadowRx = GIANT_VISUALS.has(visual) ? 9 : MOUNTED_VISUALS.has(visual) ? 7.5 : 4.5;
+  const shadowRx = GIANT_VISUALS.has(visual)
+    ? 9
+    : MOUNTED_VISUALS.has(visual)
+      ? 7.5
+      : 4.5;
   ctx.beginPath();
   ctx.ellipse(0, 2.5, shadowRx, shadowRx * 0.48, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (company.isHero) {
-    ctx.strokeStyle = company.side === "free" ? "rgba(242, 193, 78, 0.6)" : "rgba(180, 62, 52, 0.65)";
+    ctx.strokeStyle =
+      company.side === "free"
+        ? "rgba(242, 193, 78, 0.6)"
+        : "rgba(180, 62, 52, 0.65)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.ellipse(0, 2.2, shadowRx + 2.5, (shadowRx + 2.5) * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      0,
+      2.2,
+      shadowRx + 2.5,
+      (shadowRx + 2.5) * 0.48,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.stroke();
   }
 
@@ -2348,7 +2606,13 @@ function drawSoldierMiniature(
     ctx.lineWidth = 1.0;
     for (let k = 1; k <= 4; k++) {
       const f = k / 5;
-      drawLine(ctx, -2 + tipX * f, -3 + (tipY + 3) * f, 2 + tipX * f, -3 + (tipY + 3) * f);
+      drawLine(
+        ctx,
+        -2 + tipX * f,
+        -3 + (tipY + 3) * f,
+        2 + tipX * f,
+        -3 + (tipY + 3) * f,
+      );
     }
   } else if (visual === "oathbreakers") {
     const shimmer = 0.68 + Math.sin(elapsedSec * 5 + index) * 0.14;
@@ -2389,7 +2653,11 @@ function drawSoldierMiniature(
       ctx.lineWidth = 1.3;
       drawLine(ctx, dir * 2, -5.5, dir * 7.5, -10.5);
     }
-  } else if (visual === "ent" || visual === "ent-hurler" || visual === "huorn") {
+  } else if (
+    visual === "ent" ||
+    visual === "ent-hurler" ||
+    visual === "huorn"
+  ) {
     const h = visual === "huorn" ? 16 : 21;
     ctx.rotate(dir * pose.strikeP * 0.14);
     ctx.fillStyle = visual === "huorn" ? "#3b2c1e" : "#5a422b";
@@ -2601,7 +2869,8 @@ function drawSoldierMiniature(
   } else {
     const isShort = SHORT_VISUALS.has(visual);
     const bodyH = isShort ? 6.5 : TALL_VISUALS.has(visual) ? 10 : 8.2;
-    const bodyW = visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
+    const bodyW =
+      visual === "dwarf-infantry" || visual === "dwarf-heavy" ? 6.4 : 4.8;
 
     if (visual === "hero-ranger") {
       ctx.fillStyle = "#2b4230";
@@ -2618,9 +2887,17 @@ function drawSoldierMiniature(
     }
 
     ctx.fillStyle =
-      visual === "witch-king" ? "#1d1b22" : visual === "gandalf-foot" ? "#636a73" : palette.fill;
+      visual === "witch-king"
+        ? "#1d1b22"
+        : visual === "gandalf-foot"
+          ? "#636a73"
+          : palette.fill;
     ctx.strokeStyle =
-      visual === "witch-king" ? "#7a8c9e" : visual === "gandalf-foot" ? "#2d333b" : palette.stroke;
+      visual === "witch-king"
+        ? "#7a8c9e"
+        : visual === "gandalf-foot"
+          ? "#2d333b"
+          : palette.stroke;
     ctx.lineWidth = 0.95;
     ctx.beginPath();
     roundRectPath(ctx, -bodyW / 2, -bodyH, bodyW, bodyH + 1, 1.6);
@@ -2713,7 +2990,13 @@ function drawSoldierMiniature(
       ctx.strokeStyle = visual === "elf-archer" ? "#e5c368" : "#6c4824";
       ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.arc(dir * 2.5, -bodyH * 0.65, 4.6, dir > 0 ? -1.1 : Math.PI - 1.1, dir > 0 ? 1.1 : Math.PI + 1.1);
+      ctx.arc(
+        dir * 2.5,
+        -bodyH * 0.65,
+        4.6,
+        dir > 0 ? -1.1 : Math.PI - 1.1,
+        dir > 0 ? 1.1 : Math.PI + 1.1,
+      );
       ctx.stroke();
       if (pose.strikeP > 0.25) {
         const pull = (1 - pose.strikeP) * 2.5;
@@ -2754,7 +3037,13 @@ function drawSoldierMiniature(
       const thrust = pose.strikeP * 5.5;
       ctx.strokeStyle = "#4d3822";
       ctx.lineWidth = 1.1;
-      drawLine(ctx, -dir * 1.5, -2, dir * (4.5 + thrust), -pikeLen + pose.strikeP * 4.5);
+      drawLine(
+        ctx,
+        -dir * 1.5,
+        -2,
+        dir * (4.5 + thrust),
+        -pikeLen + pose.strikeP * 4.5,
+      );
       ctx.fillStyle = "#d5dfe6";
       circlePath(ctx, dir * (4.5 + thrust), -pikeLen + pose.strikeP * 4.5, 1.2);
       ctx.fill();
@@ -2803,7 +3092,7 @@ function drawCompanyPresenceTrail(
   if (company.visual === "balrog" || company.visual === "firebrand") {
     ctx.save();
     for (let i = 0; i < 3; i++) {
-      const p = ((elapsedSec * 1.4 + i * 0.33) % 1 + 1) % 1;
+      const p = (((elapsedSec * 1.4 + i * 0.33) % 1) + 1) % 1;
       const ex = (i - 1) * 7 + Math.sin(elapsedSec * 5 + i) * 3;
       const ey = -4 - p * 22;
       ctx.globalAlpha = 1 - p;
@@ -2820,7 +3109,7 @@ function drawCompanyPresenceTrail(
   ) {
     ctx.save();
     for (let i = 0; i < 3; i++) {
-      const p = ((elapsedSec * 0.9 + i * 0.33) % 1 + 1) % 1;
+      const p = (((elapsedSec * 0.9 + i * 0.33) % 1) + 1) % 1;
       const d = 10 + p * 18;
       ctx.globalAlpha = (1 - p) * 0.38;
       ctx.fillStyle = "#1f1218";
@@ -2833,8 +3122,20 @@ function drawCompanyPresenceTrail(
     ctx.strokeStyle = "rgba(222, 244, 248, 0.55)";
     ctx.lineWidth = 1.3;
     const wave = (elapsedSec * 14) % 8;
-    drawLine(ctx, -cos * 10, -sin * 10, -cos * (22 + wave) - sin * 7, -sin * (22 + wave) + cos * 7);
-    drawLine(ctx, -cos * 10, -sin * 10, -cos * (22 + wave) + sin * 7, -sin * (22 + wave) - cos * 7);
+    drawLine(
+      ctx,
+      -cos * 10,
+      -sin * 10,
+      -cos * (22 + wave) - sin * 7,
+      -sin * (22 + wave) + cos * 7,
+    );
+    drawLine(
+      ctx,
+      -cos * 10,
+      -sin * 10,
+      -cos * (22 + wave) + sin * 7,
+      -sin * (22 + wave) - cos * 7,
+    );
     ctx.restore();
   }
 }
@@ -2855,29 +3156,47 @@ function drawCompany(
     getSideAbilityActive(state, company.side, "frenzy") ||
     getSideAbilityActive(state, company.side, "fire-aura");
   const shieldActive = getSideAbilityActive(state, company.side, "fortify");
-  const isBraced = (isPlayerUnit && company.stance === "defensive") || shieldActive;
-  const isCharging = company.archetype === "cavalry" && company.chargeDistance >= 80;
+  const isBraced =
+    (isPlayerUnit && company.stance === "defensive") || shieldActive;
+  const isCharging =
+    company.archetype === "cavalry" && company.chargeDistance >= 80;
   const strikeP =
     company.attackLungeTimer > 0
       ? Math.sin(clamp(company.attackLungeTimer / 0.22, 0, 1) * Math.PI)
       : 0;
-  const recoilP = company.hitFlashTimer > 0 ? clamp(company.hitFlashTimer / 0.16, 0, 1) : 0;
+  const recoilP =
+    company.hitFlashTimer > 0 ? clamp(company.hitFlashTimer / 0.16, 0, 1) : 0;
   const tMods = getTerrainModifiersAt(company, state, scenario);
 
   ctx.save();
   ctx.translate(company.x, company.y);
 
   ctx.beginPath();
-  ctx.ellipse(0, 3, company.radius + 2, company.radius * 0.72, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    0,
+    3,
+    company.radius + 2,
+    company.radius * 0.72,
+    0,
+    0,
+    Math.PI * 2,
+  );
   ctx.fillStyle = "rgba(37, 25, 16, 0.12)";
   ctx.fill();
 
   if (company.isHero) {
     ctx.save();
     ctx.setLineDash([4, 4]);
-    circlePath(ctx, 0, 0, company.selected || hovered ? 128 : company.radius + 14);
+    circlePath(
+      ctx,
+      0,
+      0,
+      company.selected || hovered ? 128 : company.radius + 14,
+    );
     ctx.strokeStyle =
-      company.side === "free" ? "rgba(228, 186, 89, 0.28)" : "rgba(196, 52, 41, 0.28)";
+      company.side === "free"
+        ? "rgba(228, 186, 89, 0.28)"
+        : "rgba(196, 52, 41, 0.28)";
     ctx.lineWidth = 1.1;
     ctx.stroke();
     ctx.restore();
@@ -2903,14 +3222,18 @@ function drawCompany(
   if (hornActive) {
     circlePath(ctx, 0, 0, company.radius + 8);
     ctx.strokeStyle =
-      state.playerSide === "shadow" ? "rgba(235, 110, 56, 0.82)" : "rgba(228, 186, 89, 0.78)";
+      state.playerSide === "shadow"
+        ? "rgba(235, 110, 56, 0.82)"
+        : "rgba(228, 186, 89, 0.78)";
     ctx.lineWidth = 1.9;
     ctx.stroke();
   }
   if (shieldActive) {
     circlePath(ctx, 0, 0, company.radius + 5);
     ctx.strokeStyle =
-      state.playerSide === "shadow" ? "rgba(162, 174, 190, 0.85)" : "rgba(74, 134, 184, 0.88)";
+      state.playerSide === "shadow"
+        ? "rgba(162, 174, 190, 0.85)"
+        : "rgba(74, 134, 184, 0.88)";
     ctx.lineWidth = 2.1;
     ctx.stroke();
   }
@@ -2950,7 +3273,13 @@ function drawCompany(
     ctx.strokeStyle = "rgba(180, 216, 248, 0.75)";
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(0, 0, company.radius + 3, company.facing - 0.75, company.facing + 0.75);
+    ctx.arc(
+      0,
+      0,
+      company.radius + 3,
+      company.facing - 0.75,
+      company.facing + 0.75,
+    );
     ctx.stroke();
     ctx.restore();
   }
@@ -2979,7 +3308,15 @@ function drawCompany(
     ctx.lineWidth = 1.6;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.ellipse(0, 4, company.radius * 0.96, company.radius * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      0,
+      4,
+      company.radius * 0.96,
+      company.radius * 0.48,
+      0,
+      0,
+      Math.PI * 2,
+    );
     ctx.stroke();
     ctx.restore();
   }
@@ -2987,7 +3324,10 @@ function drawCompany(
   const cos = Math.cos(company.facing);
   const sin = Math.sin(company.facing);
   const dir = cos >= -0.05 ? 1 : -1;
-  const visibleCount = Math.min(company.soldiers, company.soldierOffsets.length);
+  const visibleCount = Math.min(
+    company.soldiers,
+    company.soldierOffsets.length,
+  );
   const projected = Array.from({ length: visibleCount }, (_, i) => {
     const pt = company.soldierOffsets[i]!;
     return {
@@ -2997,7 +3337,8 @@ function drawCompany(
     };
   }).sort((a, b) => a.wy - b.wy);
 
-  const hasStandard = visibleCount >= 2 && !NO_STANDARD_VISUALS.has(company.visual);
+  const hasStandard =
+    visibleCount >= 2 && !NO_STANDARD_VISUALS.has(company.visual);
   const pose: MiniaturePose = { strikeP, recoilP, isCharging, isBraced };
 
   for (const s of projected) {
@@ -3017,7 +3358,9 @@ function drawCompany(
 
   ctx.font = '700 8.5px "Cinzel", Georgia, serif';
   const measuredW =
-    typeof ctx.measureText === "function" ? ctx.measureText(company.shortName).width : company.shortName.length * 5.2;
+    typeof ctx.measureText === "function"
+      ? ctx.measureText(company.shortName).width
+      : company.shortName.length * 5.2;
   const stanceTagWidth = isPlayerUnit && company.stance !== "battle" ? 9 : 0;
   const badgeW = Math.max(58, Math.ceil(measuredW + 24 + stanceTagWidth));
   const badgeH = 15;
@@ -3031,7 +3374,13 @@ function drawCompany(
   ctx.fill();
   ctx.stroke();
 
-  drawArchetypeGlyph(ctx, company.archetype, -badgeW / 2 + 8, badgeY, palette.bannerText);
+  drawArchetypeGlyph(
+    ctx,
+    company.archetype,
+    -badgeW / 2 + 8,
+    badgeY,
+    palette.bannerText,
+  );
 
   ctx.fillStyle = palette.bannerText;
   ctx.textAlign = "left";
@@ -3058,8 +3407,17 @@ function drawCompany(
   ctx.fillStyle = "rgba(29, 20, 14, 0.85)";
   ctx.fillRect(-badgeW / 2, hpY, badgeW, 3.5);
   ctx.fillStyle =
-    company.side === "free" ? (hpRatio > 0.4 ? "#5d9244" : "#d6942a") : "#c6392d";
-  ctx.fillRect(-badgeW / 2 + 0.5, hpY + 0.5, Math.max(0, (badgeW - 1) * hpRatio), 2.5);
+    company.side === "free"
+      ? hpRatio > 0.4
+        ? "#5d9244"
+        : "#d6942a"
+      : "#c6392d";
+  ctx.fillRect(
+    -badgeW / 2 + 0.5,
+    hpY + 0.5,
+    Math.max(0, (badgeW - 1) * hpRatio),
+    2.5,
+  );
 
   const terrainTag = tMods.inHighGround
     ? "▲ HIGH"
@@ -3076,13 +3434,20 @@ function drawCompany(
     ctx.lineWidth = 2.2;
     ctx.strokeStyle = "rgba(246, 236, 210, 0.78)";
     ctx.strokeText(terrainTag, 0, hpY + 10);
-    ctx.fillStyle = tMods.inMire ? "#2c4648" : tMods.inCover ? "#224620" : "#6e460c";
+    ctx.fillStyle = tMods.inMire
+      ? "#2c4648"
+      : tMods.inCover
+        ? "#224620"
+        : "#6e460c";
     ctx.fillText(terrainTag, 0, hpY + 10);
   }
   ctx.restore();
 }
 
-function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): void {
+function drawProjectiles(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+): void {
   for (const proj of state.projectiles) {
     const t = clamp(proj.progress, 0, 1);
     const prevT = Math.max(0, t - 0.08);
@@ -3096,10 +3461,15 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): voi
             ? 44
             : 26;
     const x = proj.startX + (proj.targetX - proj.startX) * t;
-    const y = proj.startY + (proj.targetY - proj.startY) * t - Math.sin(t * Math.PI) * arc;
+    const y =
+      proj.startY +
+      (proj.targetY - proj.startY) * t -
+      Math.sin(t * Math.PI) * arc;
     const px = proj.startX + (proj.targetX - proj.startX) * prevT;
     const py =
-      proj.startY + (proj.targetY - proj.startY) * prevT - Math.sin(prevT * Math.PI) * arc;
+      proj.startY +
+      (proj.targetY - proj.startY) * prevT -
+      Math.sin(prevT * Math.PI) * arc;
 
     ctx.save();
     if (style === "boulder") {
@@ -3174,10 +3544,17 @@ function drawProjectiles(ctx: CanvasRenderingContext2D, state: BattleState): voi
   }
 }
 
-function drawControlPoints(ctx: CanvasRenderingContext2D, state: BattleState): void {
+function drawControlPoints(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+): void {
   for (const cp of state.controlPoints) {
     const color =
-      cp.owner === "free" ? "#3b74b0" : cp.owner === "shadow" ? "#b5332a" : "#9c752b";
+      cp.owner === "free"
+        ? "#3b74b0"
+        : cp.owner === "shadow"
+          ? "#b5332a"
+          : "#9c752b";
     ctx.save();
     ctx.translate(cp.x, cp.y);
     circlePath(ctx, 0, 0, cp.radius);
@@ -3241,7 +3618,13 @@ function drawStructures(
         ctx.lineWidth = 1;
         drawLine(ctx, -18, -3, 18, -3);
         drawLine(ctx, -18, 3, 18, 3);
-        drawDamageCracksAndSmoke(ctx, state, ratio, struct.radius, ambientEnabled);
+        drawDamageCracksAndSmoke(
+          ctx,
+          state,
+          ratio,
+          struct.radius,
+          ambientEnabled,
+        );
       }
     } else if (struct.kind === "brazier") {
       ctx.fillStyle = "rgba(18, 12, 8, 0.32)";
@@ -3254,7 +3637,9 @@ function drawStructures(
       ctx.fill();
       ctx.stroke();
       if (!struct.destroyed) {
-        const flicker = ambientEnabled ? 1 + Math.sin(state.elapsedSec * 15) * 0.18 : 1;
+        const flicker = ambientEnabled
+          ? 1 + Math.sin(state.elapsedSec * 15) * 0.18
+          : 1;
         ctx.fillStyle = "#ff7822";
         circlePath(ctx, 0, -1, 6.2 * flicker);
         ctx.fill();
@@ -3269,7 +3654,12 @@ function drawStructures(
       ctx.fillStyle = "rgba(25, 16, 10, 0.85)";
       ctx.fillRect(-barW / 2, -struct.radius - 11, barW, 4);
       ctx.fillStyle = struct.side === "free" ? "#5a8c45" : "#c6392d";
-      ctx.fillRect(-barW / 2 + 0.5, -struct.radius - 10.5, Math.max(0, (barW - 1) * ratio), 3);
+      ctx.fillRect(
+        -barW / 2 + 0.5,
+        -struct.radius - 10.5,
+        Math.max(0, (barW - 1) * ratio),
+        3,
+      );
       ctx.font = '700 7.5px "Cinzel", Georgia, serif';
       ctx.fillStyle = "#24170d";
       ctx.textAlign = "center";
@@ -3286,7 +3676,9 @@ function drawDynamicHazards(
 ): void {
   for (const haz of state.dynamicHazards) {
     const fade = clamp(haz.remainingSec / 1.5, 0.25, 1);
-    const pulse = ambientEnabled ? 0.9 + Math.sin(state.elapsedSec * 11) * 0.1 : 0.95;
+    const pulse = ambientEnabled
+      ? 0.9 + Math.sin(state.elapsedSec * 11) * 0.1
+      : 0.95;
     ctx.save();
     ctx.globalAlpha = fade;
     circlePath(ctx, haz.x, haz.y, haz.radius * pulse);
@@ -3302,7 +3694,7 @@ function drawDynamicHazards(
     if (ambientEnabled) {
       if (haz.kind === "fire") {
         for (let k = 0; k < 5; k++) {
-          const p = ((state.elapsedSec * 0.85 + k * 0.21) % 1 + 1) % 1;
+          const p = (((state.elapsedSec * 0.85 + k * 0.21) % 1) + 1) % 1;
           const ang = k * 1.3 + haz.x;
           const ex = haz.x + Math.cos(ang) * haz.radius * 0.52;
           const ey = haz.y + Math.sin(ang) * haz.radius * 0.42 - p * 16;
@@ -3326,7 +3718,10 @@ function drawDynamicHazards(
   }
 }
 
-function drawTelegraphs(ctx: CanvasRenderingContext2D, state: BattleState): void {
+function drawTelegraphs(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+): void {
   for (const tel of state.telegraphs) {
     const p = clamp(tel.elapsedSec / Math.max(0.1, tel.durationSec), 0, 1);
 
@@ -3489,7 +3884,10 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       // Rushing white-turquoise foam crests from Isen Dam
       for (let k = 0; k < 5; k++) {
         const arcR = (0.28 + k * 0.16) * targetR * p;
-        ctx.strokeStyle = k % 2 === 0 ? "rgba(232, 248, 255, 0.82)" : "rgba(116, 198, 232, 0.72)";
+        ctx.strokeStyle =
+          k % 2 === 0
+            ? "rgba(232, 248, 255, 0.82)"
+            : "rgba(116, 198, 232, 0.72)";
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(495, 110, arcR, 0.2, Math.PI * 0.85);
@@ -3500,7 +3898,12 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.fillStyle = fx.color ?? "rgba(181, 163, 137, 0.72)";
       for (let k = 0; k < 4; k++) {
         const a = (k * Math.PI) / 2 + 0.4;
-        circlePath(ctx, fx.x + Math.cos(a) * r * p, fx.y + Math.sin(a) * r * p, 3.2 + p * 3);
+        circlePath(
+          ctx,
+          fx.x + Math.cos(a) * r * p,
+          fx.y + Math.sin(a) * r * p,
+          3.2 + p * 3,
+        );
         ctx.fill();
       }
     } else if (fx.kind === "impact-ember") {
@@ -3508,7 +3911,12 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       for (let k = 0; k < 5; k++) {
         const a = (k * Math.PI * 2) / 5;
         ctx.fillStyle = k % 2 === 0 ? "#ff8828" : "#ffe272";
-        circlePath(ctx, fx.x + Math.cos(a) * r * p, fx.y + Math.sin(a) * r * p - p * 6, 2.0);
+        circlePath(
+          ctx,
+          fx.x + Math.cos(a) * r * p,
+          fx.y + Math.sin(a) * r * p - p * 6,
+          2.0,
+        );
         ctx.fill();
       }
     } else if (fx.kind === "impact-spark") {
@@ -3522,7 +3930,9 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       const r = targetR * (0.35 + p * 0.65);
       const isShadow = state.playerSide === "shadow";
       circlePath(ctx, fx.x, fx.y, r);
-      ctx.fillStyle = isShadow ? "rgba(229, 110, 82, 0.16)" : "rgba(126, 217, 87, 0.16)";
+      ctx.fillStyle = isShadow
+        ? "rgba(229, 110, 82, 0.16)"
+        : "rgba(126, 217, 87, 0.16)";
       ctx.fill();
       ctx.strokeStyle = fx.color ?? (isShadow ? "#e56e52" : "#92ea6b");
       ctx.lineWidth = 2.6 * (1 - p * 0.45);
@@ -3533,7 +3943,9 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.stroke();
     } else if (fx.kind === "volley-rain") {
       const targetR = fx.radius ?? 88;
-      const isShadow = fx.color ? fx.color === "#cf4032" : state.playerSide === "shadow";
+      const isShadow = fx.color
+        ? fx.color === "#cf4032"
+        : state.playerSide === "shadow";
       circlePath(ctx, fx.x, fx.y, targetR * (0.85 + p * 0.15));
       ctx.strokeStyle = fx.color ?? (isShadow ? "#cf4032" : "#d95b43");
       ctx.lineWidth = 2.2 * (1 - p * 0.5);
@@ -3544,7 +3956,13 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         const dy = Math.sin(ang) * targetR * 0.42;
         ctx.strokeStyle = isShadow ? "#ff8866" : "#f4ca62";
         ctx.lineWidth = 1.8;
-        drawLine(ctx, fx.x + dx - 8, fx.y + dy - 18 * (1 - p), fx.x + dx, fx.y + dy);
+        drawLine(
+          ctx,
+          fx.x + dx - 8,
+          fx.y + dy - 18 * (1 - p),
+          fx.x + dx,
+          fx.y + dy,
+        );
       }
     } else if (fx.kind === "fire-zone" || fx.kind === "breach-blast") {
       const targetR = fx.radius ?? 86;
@@ -3573,7 +3991,12 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       ctx.lineWidth = 3.2 * (1 - p * 0.45);
       ctx.stroke();
       ctx.fillStyle = "rgba(255, 240, 178, 0.22)";
-      ctx.fillRect(fx.x - 16 * (1 - p * 0.5), fx.y - 120, 32 * (1 - p * 0.5), 120);
+      ctx.fillRect(
+        fx.x - 16 * (1 - p * 0.5),
+        fx.y - 120,
+        32 * (1 - p * 0.5),
+        120,
+      );
     } else if (fx.kind === "line-bolt") {
       const ox = fx.originX ?? fx.x - 140;
       const oy = fx.originY ?? fx.y;
@@ -3590,7 +4013,13 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       for (let k = 0; k < 6; k++) {
         const ang = (k / 6) * Math.PI * 2 + 0.3;
         const tip = r * (0.35 + p * 0.65);
-        drawLine(ctx, fx.x, fx.y, fx.x + Math.cos(ang) * tip, fx.y + Math.sin(ang) * tip * 0.85);
+        drawLine(
+          ctx,
+          fx.x,
+          fx.y,
+          fx.x + Math.cos(ang) * tip,
+          fx.y + Math.sin(ang) * tip * 0.85,
+        );
       }
     } else if (fx.kind === "ghost-tide") {
       const targetR = fx.radius ?? 120;
@@ -3604,7 +4033,9 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
       const targetR = fx.radius ?? 86;
       circlePath(ctx, fx.x, fx.y, targetR * (0.25 + p * 0.75));
       ctx.fillStyle =
-        fx.color === "#9ee6ff" ? "rgba(158, 230, 255, 0.28)" : "rgba(44, 24, 14, 0.38)";
+        fx.color === "#9ee6ff"
+          ? "rgba(158, 230, 255, 0.28)"
+          : "rgba(44, 24, 14, 0.38)";
       ctx.fill();
       ctx.strokeStyle = fx.color ?? "#ff7828";
       ctx.lineWidth = 3.2 * (1 - p * 0.45);
@@ -3629,8 +4060,13 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         drawLine(ctx, bx - 4, by - 2, bx, by);
         drawLine(ctx, bx, by, bx + 4, by - 2);
       }
-    } else if (fx.kind === "ripple" || fx.kind === "spawn" || fx.kind === "horn-wave") {
-      const r = fx.kind === "horn-wave" ? 18 + p * 240 : (fx.radius ?? 6 + p * 22);
+    } else if (
+      fx.kind === "ripple" ||
+      fx.kind === "spawn" ||
+      fx.kind === "horn-wave"
+    ) {
+      const r =
+        fx.kind === "horn-wave" ? 18 + p * 240 : (fx.radius ?? 6 + p * 22);
       circlePath(ctx, fx.x, fx.y, r);
       ctx.strokeStyle = fx.color ?? "#e4ba59";
       ctx.lineWidth = (fx.kind === "horn-wave" ? 3 : 2) * (1 - p * 0.55);
@@ -3659,7 +4095,9 @@ function drawAimReticle(
   const powerId = interaction.aimingPower;
   const pt = interaction.hoverWorldPoint;
   if (!powerId || !pt) return;
-  const power = Object.hasOwn(state.powers, powerId) ? state.powers[powerId] : undefined;
+  const power = Object.hasOwn(state.powers, powerId)
+    ? state.powers[powerId]
+    : undefined;
   const r = power?.radius ?? 90;
   const isFriendly = isFriendlyPowerEffect(power?.effectKind);
 
@@ -3670,7 +4108,9 @@ function drawAimReticle(
   // Highlight eligible targets inside radius before casting
   for (const c of state.companies) {
     if (c.hp <= 0) continue;
-    const matchSide = isFriendly ? c.side === state.playerSide : c.side !== state.playerSide;
+    const matchSide = isFriendly
+      ? c.side === state.playerSide
+      : c.side !== state.playerSide;
     if (!matchSide) continue;
     const pad = c.radius * 0.45;
     if (Math.hypot(c.x - pt.x, c.y - pt.y) <= r + pad) {
@@ -3700,7 +4140,12 @@ function drawAimReticle(
         r + scenario.objective.radius;
     if (canHitObj) {
       hitStruct = true;
-      circlePath(ctx, scenario.objective.x, scenario.objective.y, scenario.objective.radius + 7);
+      circlePath(
+        ctx,
+        scenario.objective.x,
+        scenario.objective.y,
+        scenario.objective.radius + 7,
+      );
       ctx.strokeStyle = "#ff6b4a";
       ctx.lineWidth = 2.4;
       ctx.stroke();
@@ -3709,7 +4154,9 @@ function drawAimReticle(
 
   ctx.translate(pt.x, pt.y);
   circlePath(ctx, 0, 0, r);
-  ctx.fillStyle = isFriendly ? "rgba(126, 217, 87, 0.16)" : "rgba(217, 74, 52, 0.16)";
+  ctx.fillStyle = isFriendly
+    ? "rgba(126, 217, 87, 0.16)"
+    : "rgba(217, 74, 52, 0.16)";
   ctx.fill();
   ctx.strokeStyle = isFriendly ? "#7ee259" : "#e36044";
   ctx.lineWidth = 2.2;
@@ -3726,7 +4173,13 @@ function drawAimReticle(
   ctx.lineTo(0, 10);
   ctx.stroke();
 
-  const noun = isFriendly ? (hitUnits === 1 ? "ALLY" : "ALLIES") : hitUnits === 1 ? "FOE" : "FOES";
+  const noun = isFriendly
+    ? hitUnits === 1
+      ? "ALLY"
+      : "ALLIES"
+    : hitUnits === 1
+      ? "FOE"
+      : "FOES";
   const countLabel =
     hitUnits > 0
       ? `${hitUnits} ${noun}${hitStruct ? " + OBJ" : ""}`
@@ -3739,7 +4192,12 @@ function drawAimReticle(
   ctx.beginPath();
   roundRectPath(ctx, -38, -r - 18, 76, 14, 3);
   ctx.fill();
-  ctx.fillStyle = hitUnits > 0 || hitStruct ? (isFriendly ? "#b6f598" : "#ffd08a") : "#c8b89a";
+  ctx.fillStyle =
+    hitUnits > 0 || hitStruct
+      ? isFriendly
+        ? "#b6f598"
+        : "#ffd08a"
+      : "#c8b89a";
   ctx.fillText(countLabel, 0, -r - 8);
   ctx.restore();
 }
@@ -3749,14 +4207,21 @@ function drawPhase2ArrivalCues(
   state: BattleState,
   scenario: BattleScenario,
 ): void {
-  if (state.phase !== "playing" || state.phase2Triggered || scenario.phase2Companies.length === 0) {
+  if (
+    state.phase !== "playing" ||
+    state.phase2Triggered ||
+    scenario.phase2Companies.length === 0
+  ) {
     return;
   }
   const remaining = scenario.phase2TriggerSec - state.elapsedSec;
   if (remaining <= 0 || remaining > 4.0) return;
 
   type EdgeKey = "N" | "S" | "W" | "E";
-  const edges = new Map<EdgeKey, { x: number; y: number; side: BattleState["playerSide"] }>();
+  const edges = new Map<
+    EdgeKey,
+    { x: number; y: number; side: BattleState["playerSide"] }
+  >();
   for (const sp of scenario.phase2Companies) {
     let key: EdgeKey = "E";
     let ex = BATTLE_WORLD_WIDTH - 22;
@@ -3781,7 +4246,13 @@ function drawPhase2ArrivalCues(
   ctx.save();
   for (const [key, info] of edges.entries()) {
     const ang =
-      key === "N" ? Math.PI / 2 : key === "S" ? -Math.PI / 2 : key === "W" ? 0 : Math.PI;
+      key === "N"
+        ? Math.PI / 2
+        : key === "S"
+          ? -Math.PI / 2
+          : key === "W"
+            ? 0
+            : Math.PI;
     ctx.save();
     ctx.translate(info.x, info.y);
     ctx.globalAlpha = pulse;
@@ -3813,11 +4284,18 @@ function drawBattleWeather(
   const isDawn =
     scenario.setPiece === "helms-deep-breach"
       ? Boolean(state.setPieceFlags.dawnBroken)
-      : Boolean(spec.phase2Dawn && (state.phase2Triggered || state.setPieceFlags.dawnBroken));
+      : Boolean(
+          spec.phase2Dawn &&
+          (state.phase2Triggered || state.setPieceFlags.dawnBroken),
+        );
 
   ctx.save();
 
-  if (spec.doomOnFreeVictory && state.phase === "victory" && state.playerSide === "free") {
+  if (
+    spec.doomOnFreeVictory &&
+    state.phase === "victory" &&
+    state.playerSide === "free"
+  ) {
     const doomGlow = ctx.createRadialGradient(890, 260, 20, 820, 280, 420);
     doomGlow.addColorStop(0, "rgba(255, 118, 42, 0.34)");
     doomGlow.addColorStop(1, "rgba(255, 92, 32, 0)");
@@ -3832,7 +4310,10 @@ function drawBattleWeather(
 
   // Subtle sheet-lightning flash on Helm's Deep during Phase I storm
   if (spec.lightning && !isDawn) {
-    const flash = Math.pow(Math.max(0, Math.sin(t * 1.15) * Math.sin(t * 7.3)), 10);
+    const flash = Math.pow(
+      Math.max(0, Math.sin(t * 1.15) * Math.sin(t * 7.3)),
+      10,
+    );
     if (flash > 0.18) {
       ctx.fillStyle = `rgba(220, 234, 255, ${(flash * 0.14).toFixed(3)})`;
       ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
@@ -3852,41 +4333,66 @@ function drawBattleWeather(
     if (spec.kind === "rain") {
       const px = ((seed * 47 + t * 185) % (BATTLE_WORLD_WIDTH + 60)) - 30;
       const py = ((seed * 29 + t * 520) % (BATTLE_WORLD_HEIGHT + 40)) - 20;
-      ctx.strokeStyle = isDawn ? "rgba(235, 224, 185, 0.25)" : "rgba(198, 222, 242, 0.36)";
+      ctx.strokeStyle = isDawn
+        ? "rgba(235, 224, 185, 0.25)"
+        : "rgba(198, 222, 242, 0.36)";
       ctx.lineWidth = 1.05;
       drawLine(ctx, px, py, px - 5, py + 14);
     } else if (spec.kind === "snow") {
       const wind = (spec.windX ?? 0.2) * 55;
-      const px = ((seed * 61 + t * wind + Math.sin(t * 2 + i) * 14) % BATTLE_WORLD_WIDTH + BATTLE_WORLD_WIDTH) % BATTLE_WORLD_WIDTH;
-      const py = ((seed * 37 + t * (48 + (i % 4) * 8)) % BATTLE_WORLD_HEIGHT);
+      const px =
+        (((seed * 61 + t * wind + Math.sin(t * 2 + i) * 14) %
+          BATTLE_WORLD_WIDTH) +
+          BATTLE_WORLD_WIDTH) %
+        BATTLE_WORLD_WIDTH;
+      const py = (seed * 37 + t * (48 + (i % 4) * 8)) % BATTLE_WORLD_HEIGHT;
       ctx.fillStyle = "rgba(255, 252, 244, 0.62)";
       circlePath(ctx, px, py, 1.3 + (i % 3) * 0.45);
       ctx.fill();
     } else if (spec.kind === "leaves") {
-      const px = ((seed * 53 + t * 44) % BATTLE_WORLD_WIDTH);
-      const py = ((seed * 41 + t * 32 + Math.sin(t * 2.5 + i) * 16) % BATTLE_WORLD_HEIGHT);
+      const px = (seed * 53 + t * 44) % BATTLE_WORLD_WIDTH;
+      const py =
+        (seed * 41 + t * 32 + Math.sin(t * 2.5 + i) * 16) % BATTLE_WORLD_HEIGHT;
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(t * 2.2 + i);
-      ctx.fillStyle = i % 3 === 0 ? "rgba(202, 138, 46, 0.65)" : "rgba(164, 78, 34, 0.6)";
+      ctx.fillStyle =
+        i % 3 === 0 ? "rgba(202, 138, 46, 0.65)" : "rgba(164, 78, 34, 0.6)";
       ctx.beginPath();
       ctx.ellipse(0, 0, 3.2, 1.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     } else if (spec.kind === "mist") {
-      const px = ((seed * 71 + t * (16 + (i % 3) * 6)) % (BATTLE_WORLD_WIDTH + 140)) - 70;
+      const px =
+        ((seed * 71 + t * (16 + (i % 3) * 6)) % (BATTLE_WORLD_WIDTH + 140)) -
+        70;
       const py = 54 + ((seed * 43) % (BATTLE_WORLD_HEIGHT - 108));
-      ctx.fillStyle = spec.dimNight ? "rgba(168, 186, 206, 0.1)" : "rgba(244, 242, 232, 0.14)";
+      ctx.fillStyle = spec.dimNight
+        ? "rgba(168, 186, 206, 0.1)"
+        : "rgba(244, 242, 232, 0.14)";
       ctx.beginPath();
-      ctx.ellipse(px, py, 46 + (i % 4) * 14, 12 + (i % 3) * 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(
+        px,
+        py,
+        46 + (i % 4) * 14,
+        12 + (i % 3) * 4,
+        0,
+        0,
+        Math.PI * 2,
+      );
       ctx.fill();
     } else {
       // Ash & rising embers
       const isEmber = spec.kind === "embers" || (spec.embers && i % 3 === 0);
-      const px = ((seed * 59 + Math.sin(t * 1.8 + i) * 22 + t * 14) % BATTLE_WORLD_WIDTH + BATTLE_WORLD_WIDTH) % BATTLE_WORLD_WIDTH;
+      const px =
+        (((seed * 59 + Math.sin(t * 1.8 + i) * 22 + t * 14) %
+          BATTLE_WORLD_WIDTH) +
+          BATTLE_WORLD_WIDTH) %
+        BATTLE_WORLD_WIDTH;
       const py =
-        ((BATTLE_WORLD_HEIGHT - ((seed * 31 + t * (isEmber ? 42 : 24)) % BATTLE_WORLD_HEIGHT)) %
-          BATTLE_WORLD_HEIGHT);
+        (BATTLE_WORLD_HEIGHT -
+          ((seed * 31 + t * (isEmber ? 42 : 24)) % BATTLE_WORLD_HEIGHT)) %
+        BATTLE_WORLD_HEIGHT;
       ctx.fillStyle = isEmber
         ? i % 2 === 0
           ? "rgba(255, 132, 42, 0.68)"
@@ -3903,7 +4409,7 @@ function drawBattleWeather(
     !state.setPieceFlags.brazierSnuffed
   ) {
     for (let i = 0; i < 6; i++) {
-      const p = ((t * 0.7 + i * 0.17) % 1 + 1) % 1;
+      const p = (((t * 0.7 + i * 0.17) % 1) + 1) % 1;
       const ex = scenario.objective.x + Math.sin(t * 3 + i * 1.4) * 22;
       const ey = scenario.objective.y - p * 46;
       ctx.globalAlpha = 1 - p;
@@ -3916,7 +4422,10 @@ function drawBattleWeather(
   ctx.restore();
 }
 
-function drawMarquee(ctx: CanvasRenderingContext2D, rect: BattleRect | null): void {
+function drawMarquee(
+  ctx: CanvasRenderingContext2D,
+  rect: BattleRect | null,
+): void {
   if (!rect) return;
   const w = Math.abs(rect.x2 - rect.x1);
   const h = Math.abs(rect.y2 - rect.y1);
@@ -3934,7 +4443,10 @@ function drawMarquee(ctx: CanvasRenderingContext2D, rect: BattleRect | null): vo
   ctx.restore();
 }
 
-function drawFallenAnims(ctx: CanvasRenderingContext2D, state: BattleState): void {
+function drawFallenAnims(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+): void {
   for (const fallen of state.fallenAnims) {
     const p = clamp(fallen.ageSec / fallen.durationSec, 0, 1);
     const dir = Math.cos(fallen.facing) >= -0.05 ? 1 : -1;
@@ -3965,11 +4477,20 @@ export function renderBattleCanvas(
 ): void {
   const ambientEnabled = interaction.ambientFx !== false;
   const dpr = interaction.dpr ?? 1;
-  const shaking = ambientEnabled && state.cameraShakeTimerSec > 0 && state.cameraShakeIntensity > 0;
+  const shaking =
+    ambientEnabled &&
+    state.cameraShakeTimerSec > 0 &&
+    state.cameraShakeIntensity > 0;
   if (shaking) {
-    const mag = Math.min(4.5, state.cameraShakeIntensity * Math.min(1, state.cameraShakeTimerSec * 4));
+    const mag = Math.min(
+      4.5,
+      state.cameraShakeIntensity * Math.min(1, state.cameraShakeTimerSec * 4),
+    );
     ctx.save();
-    ctx.translate(Math.sin(state.elapsedSec * 73) * mag, Math.cos(state.elapsedSec * 91) * mag);
+    ctx.translate(
+      Math.sin(state.elapsedSec * 73) * mag,
+      Math.cos(state.elapsedSec * 91) * mag,
+    );
   }
 
   drawTerrainWithCache(ctx, state, scenario, dpr);
@@ -3984,7 +4505,9 @@ export function renderBattleCanvas(
   drawOrders(ctx, state, scenario);
   drawFallenAnims(ctx, state);
 
-  const sorted = state.companies.filter((c) => c.hp > 0).sort((a, b) => a.y - b.y);
+  const sorted = state.companies
+    .filter((c) => c.hp > 0)
+    .sort((a, b) => a.y - b.y);
   for (const company of sorted) {
     drawCompany(
       ctx,
@@ -4060,7 +4583,12 @@ export function renderBattleMinimap(
   ctx.fill();
 
   for (const fx of state.effects) {
-    if (fx.kind !== "heal-ring" && fx.kind !== "volley-rain" && fx.kind !== "horn-wave") continue;
+    if (
+      fx.kind !== "heal-ring" &&
+      fx.kind !== "volley-rain" &&
+      fx.kind !== "horn-wave"
+    )
+      continue;
     const p = clamp(fx.ageSec / fx.durationSec, 0, 1);
     ctx.strokeStyle =
       fx.color ??
@@ -4071,14 +4599,24 @@ export function renderBattleMinimap(
           : "rgba(240, 196, 77, 0.75)");
     ctx.lineWidth = 1.2;
     ctx.globalAlpha = 1 - p;
-    circlePath(ctx, fx.x * sx, fx.y * sy, (fx.radius ?? 60) * sx * (0.4 + 0.6 * p));
+    circlePath(
+      ctx,
+      fx.x * sx,
+      fx.y * sy,
+      (fx.radius ?? 60) * sx * (0.4 + 0.6 * p),
+    );
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
 
   for (const cp of state.controlPoints) {
     circlePath(ctx, cp.x * sx, cp.y * sy, 3.6);
-    ctx.strokeStyle = cp.owner === "free" ? "#6ec0f5" : cp.owner === "shadow" ? "#db4b3e" : "#d8b45c";
+    ctx.strokeStyle =
+      cp.owner === "free"
+        ? "#6ec0f5"
+        : cp.owner === "shadow"
+          ? "#db4b3e"
+          : "#d8b45c";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }

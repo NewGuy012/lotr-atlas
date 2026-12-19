@@ -82,7 +82,9 @@ export function DrawerPicker<T extends string>({
           {options.map((opt, idx) => {
             const active = opt.id === activeId;
             const prevGroup = idx > 0 ? options[idx - 1]?.group : undefined;
-            const showGroupHeading = Boolean(opt.group && opt.group !== prevGroup);
+            const showGroupHeading = Boolean(
+              opt.group && opt.group !== prevGroup,
+            );
             return (
               <div key={opt.id} className="drawer-picker-entry" role="none">
                 {showGroupHeading && (
@@ -107,8 +109,12 @@ export function DrawerPicker<T extends string>({
                   <span className="drawer-picker-option-main">
                     <span className="drawer-picker-icon">{opt.icon}</span>
                     <span className="drawer-picker-option-copy">
-                      <span className="drawer-picker-option-title">{opt.title}</span>
-                      <span className="drawer-picker-option-sub">{opt.subtitle}</span>
+                      <span className="drawer-picker-option-title">
+                        {opt.title}
+                      </span>
+                      <span className="drawer-picker-option-sub">
+                        {opt.subtitle}
+                      </span>
                     </span>
                   </span>
                   <span className={opt.badgeClassName}>{opt.badge}</span>

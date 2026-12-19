@@ -1,7 +1,16 @@
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { RIDDLE_PUZZLE_LIST } from "../data/riddles.ts";
 import type { MapLens, RiddlePuzzleId } from "../data/types.ts";
-import { handleRovingMenuKeyDown, useDropdownEffects } from "../hooks/useDropdownMenu.ts";
+import {
+  handleRovingMenuKeyDown,
+  useDropdownEffects,
+} from "../hooks/useDropdownMenu.ts";
 import {
   AtlasToolsIcon,
   BeaconFlameIcon,
@@ -103,7 +112,9 @@ export function AtlasToolsDock({
   onClearWonders,
   onOpenRiddle,
 }: AtlasToolsDockProps) {
-  const [openGroup, setOpenGroup] = useState<DockGroupId | null>(defaultOpenGroup);
+  const [openGroup, setOpenGroup] = useState<DockGroupId | null>(
+    defaultOpenGroup,
+  );
   const baseId = useId();
   const dockRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -133,7 +144,8 @@ export function AtlasToolsDock({
       id: "moon",
       shortLabel: "Moon",
       label: "Moon-Letters",
-      title: "Moon-Letters Night Mode (M) — reveal hidden passes & silver runes",
+      title:
+        "Moon-Letters Night Mode (M) — reveal hidden passes & silver runes",
       shortcut: "M",
       activeClass: "is-moon",
       icon: <MoonCrescentIcon size={15} />,
@@ -142,7 +154,8 @@ export function AtlasToolsDock({
       id: "ring",
       shortLabel: "Ring",
       label: "One Ring",
-      title: "Put On the One Ring (R) — enter the Wraith-World & awaken the Eye",
+      title:
+        "Put On the One Ring (R) — enter the Wraith-World & awaken the Eye",
       shortcut: "R",
       activeClass: "is-ring",
       icon: <OneRingIcon size={15} />,
@@ -151,7 +164,8 @@ export function AtlasToolsDock({
       id: "phial",
       shortLabel: "Phial",
       label: "Phial of Galadriel",
-      title: "Phial of Galadriel (L) — sweep Eärendil's starlight to scatter dark creatures",
+      title:
+        "Phial of Galadriel (L) — sweep Eärendil's starlight to scatter dark creatures",
       shortcut: "L",
       activeClass: "is-phial",
       icon: <PhialStarIcon size={15} />,
@@ -160,7 +174,8 @@ export function AtlasToolsDock({
       id: "wards",
       shortLabel: "Wards",
       label: "Rings & Wards",
-      title: "Rings of Power & Realm-Wards (W) — view Elven sanctuaries, Shadow domains & Eregion links",
+      title:
+        "Rings of Power & Realm-Wards (W) — view Elven sanctuaries, Shadow domains & Eregion links",
       shortcut: "W",
       activeClass: "is-wards",
       icon: <RingWardsIcon size={15} />,
@@ -171,7 +186,9 @@ export function AtlasToolsDock({
     {
       id: "beacons",
       label: "Beacons of Gondor",
-      title: beaconsLighting ? "Extinguish the Beacons of Gondor (B)" : "Light the Beacons of Gondor (B)",
+      title: beaconsLighting
+        ? "Extinguish the Beacons of Gondor (B)"
+        : "Light the Beacons of Gondor (B)",
       shortcut: "B",
       active: beaconsLighting,
       activeClass: "is-beacons",
@@ -182,7 +199,8 @@ export function AtlasToolsDock({
     {
       id: "palantir",
       label: "Palantíri Network",
-      title: "Palantíri Seeing-Stones Network (P) — connect & gaze across all 7 stones",
+      title:
+        "Palantíri Seeing-Stones Network (P) — connect & gaze across all 7 stones",
       shortcut: "P",
       active: showPalantiri,
       activeClass: "is-palantir",
@@ -193,7 +211,8 @@ export function AtlasToolsDock({
     {
       id: "seat-of-seeing",
       label: "Seat of Seeing",
-      title: "Seat of Seeing at Amon Hen (S) — sweep 360° horizon vision across Middle-earth",
+      title:
+        "Seat of Seeing at Amon Hen (S) — sweep 360° horizon vision across Middle-earth",
       shortcut: "S",
       active: showSeatOfSeeing,
       activeClass: "is-wonder",
@@ -204,7 +223,8 @@ export function AtlasToolsDock({
     {
       id: "oathbreakers",
       label: "Oathbreakers' Summons",
-      title: "Oathbreakers' Summons (O) — march the Dead from Dunharrow to Harlond",
+      title:
+        "Oathbreakers' Summons (O) — march the Dead from Dunharrow to Harlond",
       shortcut: "O",
       active: oathbreakersActive,
       activeClass: "is-wonder",
@@ -215,7 +235,8 @@ export function AtlasToolsDock({
     {
       id: "horns",
       label: "Great Horns",
-      title: "Great Horns of Middle-earth (H) — sound ripples of Gondor, Helm's Deep & Buckland",
+      title:
+        "Great Horns of Middle-earth (H) — sound ripples of Gondor, Helm's Deep & Buckland",
       shortcut: "H",
       active: showHorns,
       activeClass: "is-wonder",
@@ -226,7 +247,8 @@ export function AtlasToolsDock({
     {
       id: "delvings",
       label: "Dwarven Delvings",
-      title: "Dwarven Great Delvings & Mithril Roads (D) — explore subterranean halls",
+      title:
+        "Dwarven Great Delvings & Mithril Roads (D) — explore subterranean halls",
       shortcut: "D",
       active: showDelvings,
       activeClass: "is-wonder",
@@ -237,7 +259,8 @@ export function AtlasToolsDock({
     {
       id: "eagles",
       label: "Great Eagles",
-      title: "Great Eagles' Flight Relay (E) — historic rescues & custom A → B Windlord dispatch",
+      title:
+        "Great Eagles' Flight Relay (E) — historic rescues & custom A → B Windlord dispatch",
       shortcut: "E",
       active: showEagles,
       activeClass: "is-wonder",
@@ -267,13 +290,14 @@ export function AtlasToolsDock({
     setOpenGroup((prev) => (prev === group ? null : group));
   };
 
-  const handleTriggerKeyDown = (group: DockGroupId) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowDown" && openGroup !== group) {
-      e.preventDefault();
-      focusFirstOnOpenRef.current = true;
-      setOpenGroup(group);
-    }
-  };
+  const handleTriggerKeyDown =
+    (group: DockGroupId) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "ArrowDown" && openGroup !== group) {
+        e.preventDefault();
+        focusFirstOnOpenRef.current = true;
+        setOpenGroup(group);
+      }
+    };
 
   const handleMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     handleRovingMenuKeyDown(e, menuRef.current);
@@ -292,14 +316,24 @@ export function AtlasToolsDock({
     >
       <div className="tools-group is-align-left">
         <button
-          ref={(el) => { triggerRefs.current.lenses = el; }}
+          ref={(el) => {
+            triggerRefs.current.lenses = el;
+          }}
           type="button"
           className={`tools-dock-trigger ${activeLens ? `is-active ${activeLens.activeClass}` : ""} ${openGroup === "lenses" ? "is-open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={openGroup === "lenses"}
           aria-controls={openGroup === "lenses" ? lensesMenuId : undefined}
-          aria-label={activeLens ? `Map Lenses (${activeLens.shortLabel} active)` : "Map Lenses"}
-          title={openGroup === "lenses" ? undefined : "Choose a cartographic Map Lens (M, R, L, W)"}
+          aria-label={
+            activeLens
+              ? `Map Lenses (${activeLens.shortLabel} active)`
+              : "Map Lenses"
+          }
+          title={
+            openGroup === "lenses"
+              ? undefined
+              : "Choose a cartographic Map Lens (M, R, L, W)"
+          }
           onClick={() => toggleGroup("lenses")}
           onKeyDown={handleTriggerKeyDown("lenses")}
         >
@@ -309,7 +343,10 @@ export function AtlasToolsDock({
           <span className="tools-trigger-label">
             {activeLens ? activeLens.shortLabel : "Lenses"}
           </span>
-          <ChevronDownIcon size={12} className={`tools-trigger-chevron ${openGroup === "lenses" ? "is-open" : ""}`} />
+          <ChevronDownIcon
+            size={12}
+            className={`tools-trigger-chevron ${openGroup === "lenses" ? "is-open" : ""}`}
+          />
         </button>
 
         {openGroup === "lenses" && (
@@ -355,23 +392,42 @@ export function AtlasToolsDock({
 
       <div className="tools-group">
         <button
-          ref={(el) => { triggerRefs.current.wonders = el; }}
+          ref={(el) => {
+            triggerRefs.current.wonders = el;
+          }}
           type="button"
           className={`tools-dock-trigger is-wonders ${activeWonders.length > 0 ? "is-active" : ""} ${openGroup === "wonders" ? "is-open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={openGroup === "wonders"}
           aria-controls={openGroup === "wonders" ? wondersMenuId : undefined}
-          aria-label={activeWonders.length > 0 ? `Map Wonders (${activeWonders.length} active)` : "Map Wonders"}
-          title={openGroup === "wonders" ? undefined : "Toggle Middle-earth Wonders & Overlays"}
+          aria-label={
+            activeWonders.length > 0
+              ? `Map Wonders (${activeWonders.length} active)`
+              : "Map Wonders"
+          }
+          title={
+            openGroup === "wonders"
+              ? undefined
+              : "Toggle Middle-earth Wonders & Overlays"
+          }
           onClick={() => toggleGroup("wonders")}
           onKeyDown={handleTriggerKeyDown("wonders")}
         >
           <span className="tools-trigger-icon">
-            {activeWonders[0] ? activeWonders[0].icon : <BeaconFlameIcon size={14} />}
+            {activeWonders[0] ? (
+              activeWonders[0].icon
+            ) : (
+              <BeaconFlameIcon size={14} />
+            )}
           </span>
           <span className="tools-trigger-label">Wonders</span>
-          {activeWonders.length > 0 && <span className="dock-badge">{activeWonders.length}</span>}
-          <ChevronDownIcon size={12} className={`tools-trigger-chevron ${openGroup === "wonders" ? "is-open" : ""}`} />
+          {activeWonders.length > 0 && (
+            <span className="dock-badge">{activeWonders.length}</span>
+          )}
+          <ChevronDownIcon
+            size={12}
+            className={`tools-trigger-chevron ${openGroup === "wonders" ? "is-open" : ""}`}
+          />
         </button>
 
         {openGroup === "wonders" && (
@@ -385,7 +441,9 @@ export function AtlasToolsDock({
           >
             <div className="tools-menu-heading-row">
               <p className="tools-menu-heading">Map Wonders</p>
-              {activeWonders.length > 0 && <span className="dock-badge">{activeWonders.length} on</span>}
+              {activeWonders.length > 0 && (
+                <span className="dock-badge">{activeWonders.length} on</span>
+              )}
             </div>
             {wonderItems.map((item) => (
               <button
@@ -406,7 +464,11 @@ export function AtlasToolsDock({
                   <span className="tools-menu-label">{item.label}</span>
                 </span>
                 <span className="tools-menu-meta">
-                  {item.active && <span className="tools-menu-status">{item.activeStatus}</span>}
+                  {item.active && (
+                    <span className="tools-menu-status">
+                      {item.activeStatus}
+                    </span>
+                  )}
                   <kbd className="tools-menu-kbd">{item.shortcut}</kbd>
                 </span>
               </button>
@@ -448,14 +510,20 @@ export function AtlasToolsDock({
 
       <div className="tools-group is-align-right">
         <button
-          ref={(el) => { triggerRefs.current.riddles = el; }}
+          ref={(el) => {
+            triggerRefs.current.riddles = el;
+          }}
           type="button"
           className={`tools-dock-trigger is-riddles ${solvedCount === RIDDLE_PUZZLE_LIST.length ? "is-solved" : ""} ${openGroup === "riddles" ? "is-open" : ""}`}
           aria-haspopup="menu"
           aria-expanded={openGroup === "riddles"}
           aria-controls={openGroup === "riddles" ? riddlesMenuId : undefined}
           aria-label={`Riddles & Hidden Doors (${solvedCount} of ${RIDDLE_PUZZLE_LIST.length} solved)`}
-          title={openGroup === "riddles" ? undefined : "Open map-anchored riddles and hidden doors"}
+          title={
+            openGroup === "riddles"
+              ? undefined
+              : "Open map-anchored riddles and hidden doors"
+          }
           onClick={() => toggleGroup("riddles")}
           onKeyDown={handleTriggerKeyDown("riddles")}
         >
@@ -466,7 +534,10 @@ export function AtlasToolsDock({
           <span className="dock-badge">
             {solvedCount}/{RIDDLE_PUZZLE_LIST.length}
           </span>
-          <ChevronDownIcon size={12} className={`tools-trigger-chevron ${openGroup === "riddles" ? "is-open" : ""}`} />
+          <ChevronDownIcon
+            size={12}
+            className={`tools-trigger-chevron ${openGroup === "riddles" ? "is-open" : ""}`}
+          />
         </button>
 
         {openGroup === "riddles" && (
@@ -500,10 +571,14 @@ export function AtlasToolsDock({
                   <span className="tools-menu-icon">{riddle.icon}</span>
                   <span className="tools-menu-label">
                     <span className="tools-menu-title">{riddle.label}</span>
-                    <span className="tools-menu-sublabel">{riddle.subtitle}</span>
+                    <span className="tools-menu-sublabel">
+                      {riddle.subtitle}
+                    </span>
                   </span>
                 </span>
-                <span className={`tools-menu-status ${riddle.solved ? "is-solved" : ""}`}>
+                <span
+                  className={`tools-menu-status ${riddle.solved ? "is-solved" : ""}`}
+                >
                   {riddle.statusLabel}
                 </span>
               </button>

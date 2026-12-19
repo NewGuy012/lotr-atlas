@@ -27,7 +27,9 @@ interface WraithWorldLayerProps {
   occupiedLabelBoxes?: readonly LabelBox[];
   knockbackSignal?: WraithKnockbackSignal | null;
   onThreatChange?: (isClose: boolean) => void;
-  onSanctuaryEnter?: (sanctuaryId: "old-forest" | "rivendell" | "lothlorien") => void;
+  onSanctuaryEnter?: (
+    sanctuaryId: "old-forest" | "rivendell" | "lothlorien",
+  ) => void;
 }
 
 export function WraithWorldLayer({
@@ -58,7 +60,8 @@ export function WraithWorldLayer({
   const lastKnockbackIdRef = useRef<number>(knockbackSignal?.id ?? 0);
 
   useEffect(() => {
-    if (!knockbackSignal || knockbackSignal.id === lastKnockbackIdRef.current) return;
+    if (!knockbackSignal || knockbackSignal.id === lastKnockbackIdRef.current)
+      return;
     lastKnockbackIdRef.current = knockbackSignal.id;
     const pushed = applyWraithKnockback(
       unitsRef.current,
@@ -123,7 +126,8 @@ export function WraithWorldLayer({
   const eyePupilDy = euy * 2.1;
 
   const threat = getWraithThreatSummary(nazgulUnits, pinScale);
-  const showConvergenceRing = threat.minDist <= 105 * clamp(pinScale, 0.55, 1.25);
+  const showConvergenceRing =
+    threat.minDist <= 105 * clamp(pinScale, 0.55, 1.25);
 
   const isInBombadilGlade = activeSanctuary?.id === "old-forest";
   const wraithLabels = resolveDynamicUnitLabels(
@@ -177,7 +181,9 @@ export function WraithWorldLayer({
       />
 
       {showConvergenceRing && (
-        <g transform={`translate(${eyeTarget.x.toFixed(1)} ${eyeTarget.y.toFixed(1)}) scale(${pinScale})`}>
+        <g
+          transform={`translate(${eyeTarget.x.toFixed(1)} ${eyeTarget.y.toFixed(1)}) scale(${pinScale})`}
+        >
           <circle
             r={18 + Math.min(6, threat.closeCount) * 1.8}
             fill="#2e0604"
@@ -236,14 +242,22 @@ export function WraithWorldLayer({
       })}
 
       {/* The Lidless Eye of Sauron atop Barad-dûr tracking the cursor */}
-      <g transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}>
+      <g
+        transform={`translate(${eyeOrigin.x} ${eyeOrigin.y}) scale(${pinScale * 1.15})`}
+      >
         <path
           d="M -14 0 C -7 -9, 7 -9, 14 0 C 7 9, -7 9, -14 0 Z"
           fill="#ff922b"
           stroke="#3b0904"
           strokeWidth="1.4"
         />
-        <ellipse cx={eyePupilDx} cy={eyePupilDy} rx="2.3" ry="6.6" fill="#170403" />
+        <ellipse
+          cx={eyePupilDx}
+          cy={eyePupilDy}
+          rx="2.3"
+          ry="6.6"
+          fill="#170403"
+        />
       </g>
     </g>
   );

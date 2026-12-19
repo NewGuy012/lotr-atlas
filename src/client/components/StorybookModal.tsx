@@ -1,6 +1,15 @@
-import { type TouchEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { getChronicleIllustration } from "../data/illustrations.ts";
-import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "../data/storybook.ts";
+import {
+  STORYBOOK_VOLUMES,
+  STORYBOOK_VOLUME_BY_ID,
+} from "../data/storybook.ts";
 import type {
   CodexTab,
   EntityIllustration,
@@ -55,9 +64,12 @@ export function StorybookModal({
   const bookBodyRef = useRef<HTMLDivElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
-  const [activeVolumeId, setActiveVolumeId] = useState<StorybookVolumeId | null>(() =>
-    open && initialVolumeId && STORYBOOK_VOLUME_BY_ID.has(initialVolumeId) ? initialVolumeId : null,
-  );
+  const [activeVolumeId, setActiveVolumeId] =
+    useState<StorybookVolumeId | null>(() =>
+      open && initialVolumeId && STORYBOOK_VOLUME_BY_ID.has(initialVolumeId)
+        ? initialVolumeId
+        : null,
+    );
   const [spreadIndex, setSpreadIndex] = useState<number>(() => {
     if (!open || !initialVolumeId) return 0;
     const vol = STORYBOOK_VOLUME_BY_ID.get(initialVolumeId);
@@ -66,11 +78,16 @@ export function StorybookModal({
       ? clampSpreadIndex(vol, initialSpreadIndex)
       : getInitialSpreadIndex(progress, initialVolumeId);
   });
-  const [turnState, setTurnState] = useState<{ key: number; dir: "open" | "next" | "prev" }>({
+  const [turnState, setTurnState] = useState<{
+    key: number;
+    dir: "open" | "next" | "prev";
+  }>({
     key: 0,
     dir: "open",
   });
-  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(null);
+  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(
+    null,
+  );
 
   const prevOpenRef = useRef(open);
   const prevInitialVolumeRef = useRef(initialVolumeId);
@@ -117,7 +134,12 @@ export function StorybookModal({
   useEffect(() => {
     const wasLightboxOpen = prevLightboxOpenRef.current;
     prevLightboxOpenRef.current = lightboxPlate !== null;
-    if (open && wasLightboxOpen && !lightboxPlate && typeof document !== "undefined") {
+    if (
+      open &&
+      wasLightboxOpen &&
+      !lightboxPlate &&
+      typeof document !== "undefined"
+    ) {
       const dialogRoot =
         bookBodyRef.current?.closest('[role="dialog"]') ??
         shelfBodyRef.current?.closest('[role="dialog"]');
@@ -130,7 +152,12 @@ export function StorybookModal({
   useEffect(() => {
     const prevVol = prevActiveVolumeIdRef.current;
     prevActiveVolumeIdRef.current = activeVolumeId;
-    if (!open || lightboxPlate || prevVol === activeVolumeId || typeof document === "undefined") {
+    if (
+      !open ||
+      lightboxPlate ||
+      prevVol === activeVolumeId ||
+      typeof document === "undefined"
+    ) {
       return;
     }
     const dialogRoot =
@@ -151,7 +178,9 @@ export function StorybookModal({
     }
   }, [open, activeVolumeId]);
 
-  const activeVolume = activeVolumeId ? STORYBOOK_VOLUME_BY_ID.get(activeVolumeId) ?? null : null;
+  const activeVolume = activeVolumeId
+    ? (STORYBOOK_VOLUME_BY_ID.get(activeVolumeId) ?? null)
+    : null;
 
   const openVolume = useCallback(
     (volumeId: StorybookVolumeId) => {
@@ -278,7 +307,8 @@ export function StorybookModal({
   };
 
   const activeSpread = activeVolume
-    ? activeVolume.spreads[clampSpreadIndex(activeVolume, spreadIndex)] ?? activeVolume.spreads[0]!
+    ? (activeVolume.spreads[clampSpreadIndex(activeVolume, spreadIndex)] ??
+      activeVolume.spreads[0]!)
     : null;
   const activeVolumeIdx = activeVolume
     ? STORYBOOK_VOLUMES.findIndex((vol) => vol.id === activeVolume.id)
@@ -289,23 +319,37 @@ export function StorybookModal({
       : null;
 
   const activePlate = activeSpread
-    ? getChronicleIllustration(activeSpread.illustrationKind, activeSpread.illustrationId)
+    ? getChronicleIllustration(
+        activeSpread.illustrationKind,
+        activeSpread.illustrationId,
+      )
     : undefined;
 
   const isFirstSpread = spreadIndex === 0;
-  const isLastSpread = activeVolume ? spreadIndex >= activeVolume.spreads.length - 1 : false;
-  const activeVolumeRead = activeVolume ? progress.completed.includes(activeVolume.id) : false;
+  const isLastSpread = activeVolume
+    ? spreadIndex >= activeVolume.spreads.length - 1
+    : false;
+  const activeVolumeRead = activeVolume
+    ? progress.completed.includes(activeVolume.id)
+    : false;
 
   return (
     <>
       <ModalDialog
-        label={activeVolume ? `${activeVolume.title} · Storybook` : "Elder Days Illustrated Storybook"}
+        label={
+          activeVolume
+            ? `${activeVolume.title} · Storybook`
+            : "Elder Days Illustrated Storybook"
+        }
         dialogClassName={`storybook-dialog ${activeVolume ? "is-reading" : "is-shelf"}`}
         onClose={onClose}
       >
         {activeVolume && activeSpread ? (
           <>
-            <header className="storybook-header is-book-bar" data-palette={activeVolume.palette}>
+            <header
+              className="storybook-header is-book-bar"
+              data-palette={activeVolume.palette}
+            >
               <div className="storybook-bar-left">
                 <button
                   type="button"
@@ -325,7 +369,9 @@ export function StorybookModal({
 
               <div className="storybook-bar-right">
                 <span className="storybook-progress-pill">
-                  Spread {activeSpread.roman} / {activeVolume.spreads[activeVolume.spreads.length - 1]?.roman ?? "VI"}
+                  Spread {activeSpread.roman} /{" "}
+                  {activeVolume.spreads[activeVolume.spreads.length - 1]
+                    ?.roman ?? "VI"}
                 </span>
                 <button
                   ref={closeBtnRef}
@@ -346,7 +392,10 @@ export function StorybookModal({
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
-              <div className="storybook-open-book" data-palette={activeVolume.palette}>
+              <div
+                className="storybook-open-book"
+                data-palette={activeVolume.palette}
+              >
                 <div
                   key={`${activeVolume.id}-${activeSpread.id}-${turnState.key}`}
                   className={`storybook-spread-leaves is-turning-${turnState.dir}`}
@@ -381,7 +430,10 @@ export function StorybookModal({
                               className="folio-plate-img storybook-plate-img"
                               decoding="async"
                             />
-                            <span className="folio-plate-zoom-hint" aria-hidden="true">
+                            <span
+                              className="folio-plate-zoom-hint"
+                              aria-hidden="true"
+                            >
                               Inspect Watercolor
                             </span>
                           </span>
@@ -408,38 +460,52 @@ export function StorybookModal({
                     <div className="storybook-leaf-running">
                       <span>{activeSpread.eyebrow}</span>
                       {activeVolumeRead && (
-                        <span className="storybook-sealed-tag">Volume Read ✓</span>
+                        <span className="storybook-sealed-tag">
+                          Volume Read ✓
+                        </span>
                       )}
                     </div>
 
                     <div className="storybook-recto-content">
-                      <h3 className="storybook-spread-title">{activeSpread.title}</h3>
-                      <div className="storybook-ornament-rule" aria-hidden="true" />
+                      <h3 className="storybook-spread-title">
+                        {activeSpread.title}
+                      </h3>
+                      <div
+                        className="storybook-ornament-rule"
+                        aria-hidden="true"
+                      />
 
                       <p className="storybook-prose storybook-prose-lead">
                         {activeSpread.paragraphs[0]}
                       </p>
-                      <p className="storybook-prose">{activeSpread.paragraphs[1]}</p>
+                      <p className="storybook-prose">
+                        {activeSpread.paragraphs[1]}
+                      </p>
 
-                      <blockquote className="storybook-quote">“{activeSpread.quote}”</blockquote>
+                      <blockquote className="storybook-quote">
+                        “{activeSpread.quote}”
+                      </blockquote>
 
-                      {activeSpread.echoLinks && activeSpread.echoLinks.length > 0 && (
-                        <div className="storybook-echoes">
-                          <span className="storybook-echoes-label">Echoes in the Third Age</span>
-                          <div className="crosslink-row">
-                            {activeSpread.echoLinks.map((link) => (
-                              <button
-                                key={link.label}
-                                type="button"
-                                className="crosslink-chip"
-                                onClick={() => handleEchoJump(link)}
-                              >
-                                {link.label} →
-                              </button>
-                            ))}
+                      {activeSpread.echoLinks &&
+                        activeSpread.echoLinks.length > 0 && (
+                          <div className="storybook-echoes">
+                            <span className="storybook-echoes-label">
+                              Echoes in the Third Age
+                            </span>
+                            <div className="crosslink-row">
+                              {activeSpread.echoLinks.map((link) => (
+                                <button
+                                  key={link.label}
+                                  type="button"
+                                  className="crosslink-chip"
+                                  onClick={() => handleEchoJump(link)}
+                                >
+                                  {link.label} →
+                                </button>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                     </div>
 
                     <div className="storybook-leaf-folio">
@@ -448,7 +514,10 @@ export function StorybookModal({
                   </article>
                 </div>
 
-                <nav className="storybook-turn-bar" aria-label="Storybook page navigation">
+                <nav
+                  className="storybook-turn-bar"
+                  aria-label="Storybook page navigation"
+                >
                   <button
                     type="button"
                     className="btn-secondary storybook-nav-btn"
@@ -458,7 +527,11 @@ export function StorybookModal({
                     ← Previous
                   </button>
 
-                  <div className="storybook-spread-pills" role="group" aria-label="Jump to spread">
+                  <div
+                    className="storybook-spread-pills"
+                    role="group"
+                    aria-label="Jump to spread"
+                  >
                     {activeVolume.spreads.map((sp, idx) => (
                       <button
                         key={sp.id}
@@ -513,10 +586,13 @@ export function StorybookModal({
                   <StorybookIcon size={20} />
                 </span>
                 <div className="storybook-title-stack">
-                  <p className="drawer-eyebrow">Tales Beyond the Third Age · Elder Days Anthology</p>
+                  <p className="drawer-eyebrow">
+                    Tales Beyond the Third Age · Elder Days Anthology
+                  </p>
                   <h2 className="storybook-title">Illuminated Storybook</h2>
                   <p className="storybook-subtitle">
-                    Six watercolored folios of Valinor, Beleriand, and sunken Westernesse
+                    Six watercolored folios of Valinor, Beleriand, and sunken
+                    Westernesse
                   </p>
                 </div>
               </div>
@@ -545,7 +621,10 @@ export function StorybookModal({
                     volume.coverIllustrationId,
                   );
                   const isCompleted = progress.completed.includes(volume.id);
-                  const bookmarkIdx = Object.hasOwn(progress.bookmarks, volume.id)
+                  const bookmarkIdx = Object.hasOwn(
+                    progress.bookmarks,
+                    volume.id,
+                  )
                     ? progress.bookmarks[volume.id]
                     : undefined;
                   const bookmarkedSpread =
@@ -556,7 +635,8 @@ export function StorybookModal({
                       ? volume.spreads[bookmarkIdx]
                       : undefined;
                   const hasMidBookmark = Boolean(bookmarkedSpread);
-                  const totalRoman = volume.spreads[volume.spreads.length - 1]?.roman ?? "VI";
+                  const totalRoman =
+                    volume.spreads[volume.spreads.length - 1]?.roman ?? "VI";
                   const statusLabel = isCompleted
                     ? "Read ✓"
                     : bookmarkedSpread
@@ -571,11 +651,18 @@ export function StorybookModal({
                       data-palette={volume.palette}
                       onClick={() => openVolume(volume.id)}
                     >
-                      <span className="storybook-cover-spine" aria-hidden="true" />
+                      <span
+                        className="storybook-cover-spine"
+                        aria-hidden="true"
+                      />
                       <div className="storybook-cover-inner">
                         <div className="storybook-cover-top">
-                          <span className="storybook-cover-vol">Vol. {volume.roman}</span>
-                          <span className="storybook-cover-era">{volume.eraLabel}</span>
+                          <span className="storybook-cover-vol">
+                            Vol. {volume.roman}
+                          </span>
+                          <span className="storybook-cover-era">
+                            {volume.eraLabel}
+                          </span>
                         </div>
 
                         {coverPlate && (
@@ -591,12 +678,18 @@ export function StorybookModal({
                         )}
 
                         <div className="storybook-cover-meta">
-                          <h3 className="storybook-cover-title">{volume.title}</h3>
-                          <p className="storybook-cover-subtitle">{volume.subtitle}</p>
+                          <h3 className="storybook-cover-title">
+                            {volume.title}
+                          </h3>
+                          <p className="storybook-cover-subtitle">
+                            {volume.subtitle}
+                          </p>
                         </div>
 
                         <div className="storybook-cover-foot">
-                          <span className="storybook-cover-epigraph">“{volume.epigraph}”</span>
+                          <span className="storybook-cover-epigraph">
+                            “{volume.epigraph}”
+                          </span>
                           <span
                             className={`storybook-cover-status ${isCompleted ? "is-completed" : hasMidBookmark ? "is-bookmarked" : ""}`.trim()}
                           >

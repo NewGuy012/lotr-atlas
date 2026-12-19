@@ -9,19 +9,21 @@ import {
   OATHBREAKERS_STATIONS,
   OATHBREAKERS_TRAIL_PATH,
 } from "../data/mapWonders.ts";
-import type {
-  DwarvenDelving,
-  GreatHornSpec,
-  Point,
-} from "../data/types.ts";
+import type { DwarvenDelving, GreatHornSpec, Point } from "../data/types.ts";
 import { buildUndirectedArcEdges } from "../lib/camera.ts";
 import type { DividerMeasurement, DividerWaypoint } from "../lib/dividers.ts";
-import { type EagleFlightArcSpec, sampleEagleFlight } from "../lib/eagleRelay.ts";
+import {
+  type EagleFlightArcSpec,
+  sampleEagleFlight,
+} from "../lib/eagleRelay.ts";
 import type { LabelOffset } from "../lib/mapLabels.ts";
 import type { SeatOfSeeingResult } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
 
-export const HORN_ACCENT: Record<GreatHornSpec["tone"], { rim: string; gleam: string }> = {
+export const HORN_ACCENT: Record<
+  GreatHornSpec["tone"],
+  { rim: string; gleam: string }
+> = {
   gold: { rim: "#f2c45e", gleam: "#ffe39a" },
   silver: { rim: "#cde8ff", gleam: "#eef7ff" },
   shire: { rim: "#9de07c", gleam: "#d4f7b8" },
@@ -38,7 +40,11 @@ interface MapWondersLayerProps {
   showDelvings: boolean;
   selectedDelvingId: string | null;
   showEagles: boolean;
-  activeEagleFlight: { arc: EagleFlightArcSpec; nonce: number; blocked: boolean } | null;
+  activeEagleFlight: {
+    arc: EagleFlightArcSpec;
+    nonce: number;
+    blocked: boolean;
+  } | null;
   customEagleOrigin: Point | null;
   dividersActive: boolean;
   dividerWaypoints: readonly DividerWaypoint[];
@@ -90,7 +96,10 @@ export function MapWondersLayer({
   onLaunchEagleArc,
   onTriggerOathbreakers,
 }: MapWondersLayerProps) {
-  const [eagleAnim, setEagleAnim] = useState<{ nonce: number; progress: number }>({
+  const [eagleAnim, setEagleAnim] = useState<{
+    nonce: number;
+    progress: number;
+  }>({
     nonce: -1,
     progress: 0,
   });
@@ -163,12 +172,16 @@ export function MapWondersLayer({
   }, [showEagles, activeEagleFlight]);
 
   const eagleProgress =
-    activeEagleFlight && eagleAnim.nonce === activeEagleFlight.nonce ? eagleAnim.progress : 0;
+    activeEagleFlight && eagleAnim.nonce === activeEagleFlight.nonce
+      ? eagleAnim.progress
+      : 0;
 
   const seatState = showSeatOfSeeing ? providedSeatState : null;
   const dividerPolyline =
     dividerWaypoints.length >= 2
-      ? dividerWaypoints.map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`).join(" ")
+      ? dividerWaypoints
+          .map((w) => `${w.x.toFixed(1)},${w.y.toFixed(1)}`)
+          .join(" ")
       : "";
 
   const activeBirdFormation = activeEagleFlight
@@ -207,9 +220,15 @@ export function MapWondersLayer({
           />
           <polygon
             points={seatState.conePoints}
-            fill={seatState.isLookingAtBaradDur ? "url(#seat-eye-grad)" : "url(#seat-of-seeing-grad)"}
+            fill={
+              seatState.isLookingAtBaradDur
+                ? "url(#seat-eye-grad)"
+                : "url(#seat-of-seeing-grad)"
+            }
           />
-          <g transform={`translate(${AMON_HEN_COORDS.x} ${AMON_HEN_COORDS.y}) scale(${pinScale})`}>
+          <g
+            transform={`translate(${AMON_HEN_COORDS.x} ${AMON_HEN_COORDS.y}) scale(${pinScale})`}
+          >
             <circle
               r="11"
               fill="#2e2112"
@@ -225,7 +244,10 @@ export function MapWondersLayer({
       )}
 
       {oathbreakersStage > 0 && (
-        <g className="oathbreakers-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
+        <g
+          className="oathbreakers-layer"
+          pointerEvents={suppressTriggers ? "none" : undefined}
+        >
           <path
             d={OATHBREAKERS_TRAIL_PATH}
             fill="none"
@@ -249,7 +271,12 @@ export function MapWondersLayer({
                 )}
               >
                 <circle r="10" fill="transparent" />
-                <circle r="6.5" fill="#173b36" stroke="#85ffe3" strokeWidth="1.4" />
+                <circle
+                  r="6.5"
+                  fill="#173b36"
+                  stroke="#85ffe3"
+                  strokeWidth="1.4"
+                />
                 {lbl && (
                   <text
                     x={lbl.x}
@@ -270,7 +297,12 @@ export function MapWondersLayer({
               pointerEvents="none"
               className="corsair-king-fleet"
             >
-              <path d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z" fill="#242b33" stroke="#9beee0" strokeWidth="1" />
+              <path
+                d="M-8 3 C-4 6, 4 6, 8 3 L6 -1 L-6 -1 Z"
+                fill="#242b33"
+                stroke="#9beee0"
+                strokeWidth="1"
+              />
               <path
                 d="M 0 -1 L 0 -12 L 8 -7 L 0 -3 Z"
                 fill={oathbreakersStage >= 6 ? "#141d2e" : "#1c1212"}
@@ -293,7 +325,10 @@ export function MapWondersLayer({
       )}
 
       {showHorns && (
-        <g className="great-horns-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
+        <g
+          className="great-horns-layer"
+          pointerEvents={suppressTriggers ? "none" : undefined}
+        >
           {GREAT_HORNS.map((horn) => {
             const bursting = activeHornBurst?.id === horn.id;
             const lbl = hornLabels?.get(horn.id);
@@ -303,7 +338,9 @@ export function MapWondersLayer({
                 key={horn.id}
                 transform={`translate(${horn.coords.x} ${horn.coords.y}) scale(${pinScale})`}
                 className={`great-horn-pin tone-${horn.tone}`}
-                {...triggerProps(`Sound ${horn.name} (${horn.holder})`, () => onSoundHorn?.(horn))}
+                {...triggerProps(`Sound ${horn.name} (${horn.holder})`, () =>
+                  onSoundHorn?.(horn),
+                )}
               >
                 <circle r="12" fill="transparent" />
                 {bursting && (
@@ -325,13 +362,23 @@ export function MapWondersLayer({
                     />
                   </g>
                 )}
-                <circle r="8.5" fill="#2b1e10" stroke={accent.rim} strokeWidth="1.6" />
+                <circle
+                  r="8.5"
+                  fill="#2b1e10"
+                  stroke={accent.rim}
+                  strokeWidth="1.6"
+                />
                 <path
                   d="M-5.2 2.9 C-1.8 2.9, 0.8 1.2, 2.7 -4.4 L5.4 -1.0 C2.6 3.1, -1.0 4.3, -4.8 4.1 Z"
                   fill={accent.gleam}
                 />
                 {lbl && (
-                  <text x={lbl.x} y={lbl.y} textAnchor={lbl.anchor} className="horn-pin-label">
+                  <text
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor={lbl.anchor}
+                    className="horn-pin-label"
+                  >
                     {horn.name}
                   </text>
                 )}
@@ -342,7 +389,10 @@ export function MapWondersLayer({
       )}
 
       {showDelvings && (
-        <g className="dwarven-delvings-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
+        <g
+          className="dwarven-delvings-layer"
+          pointerEvents={suppressTriggers ? "none" : undefined}
+        >
           {DELVING_EDGES.map((edge) => (
             <g key={edge.key} pointerEvents="none">
               <path
@@ -373,8 +423,9 @@ export function MapWondersLayer({
                 key={delving.id}
                 transform={`translate(${delving.coords.x} ${delving.coords.y}) scale(${pinScale})`}
                 className={`delving-node-pin ${selected ? "is-selected" : ""}`}
-                {...triggerProps(`Inspect Dwarven delving ${delving.name}`, () =>
-                  onSelectDelving?.(delving),
+                {...triggerProps(
+                  `Inspect Dwarven delving ${delving.name}`,
+                  () => onSelectDelving?.(delving),
                 )}
               >
                 <polygon
@@ -383,9 +434,19 @@ export function MapWondersLayer({
                   stroke={selected ? "#ffe296" : "#d99d55"}
                   strokeWidth={selected ? 2 : 1.4}
                 />
-                <path d="M-3.5 3.5 V-1 L0 -3.5 L3.5 -1 V3.5" fill="none" stroke="#e9f2ff" strokeWidth="1.2" />
+                <path
+                  d="M-3.5 3.5 V-1 L0 -3.5 L3.5 -1 V3.5"
+                  fill="none"
+                  stroke="#e9f2ff"
+                  strokeWidth="1.2"
+                />
                 {lbl && (
-                  <text x={lbl.x} y={lbl.y} textAnchor={lbl.anchor} className="delving-pin-label">
+                  <text
+                    x={lbl.x}
+                    y={lbl.y}
+                    textAnchor={lbl.anchor}
+                    className="delving-pin-label"
+                  >
                     {delving.name}
                   </text>
                 )}
@@ -396,7 +457,10 @@ export function MapWondersLayer({
       )}
 
       {showEagles && (
-        <g className="eagle-relay-layer" pointerEvents={suppressTriggers ? "none" : undefined}>
+        <g
+          className="eagle-relay-layer"
+          pointerEvents={suppressTriggers ? "none" : undefined}
+        >
           {HISTORIC_EAGLE_ARCS.map((arc) => {
             const isActive = activeEagleFlight?.arc.id === arc.id;
             return (
@@ -418,8 +482,18 @@ export function MapWondersLayer({
                     onLaunchEagleArc?.(arc),
                   )}
                 >
-                  <circle r="8" fill="#2e2418" stroke="#f0d38c" strokeWidth="1.3" />
-                  <path d="M-4 1 Q-2 -3 0 -0.5 Q2 -3 4 1" fill="none" stroke="#fff3d6" strokeWidth="1.3" />
+                  <circle
+                    r="8"
+                    fill="#2e2418"
+                    stroke="#f0d38c"
+                    strokeWidth="1.3"
+                  />
+                  <path
+                    d="M-4 1 Q-2 -3 0 -0.5 Q2 -3 4 1"
+                    fill="none"
+                    stroke="#fff3d6"
+                    strokeWidth="1.3"
+                  />
                 </g>
               </g>
             );
@@ -430,13 +504,20 @@ export function MapWondersLayer({
               transform={`translate(${customEagleOrigin.x} ${customEagleOrigin.y}) scale(${pinScale})`}
               pointerEvents="none"
             >
-              <circle r="5.5" fill="#fff0c4" stroke="#3d270e" strokeWidth="1.3" />
+              <circle
+                r="5.5"
+                fill="#fff0c4"
+                stroke="#3d270e"
+                strokeWidth="1.3"
+              />
             </g>
           )}
 
           {activeEagleFlight &&
             (activeEagleFlight.blocked ||
-              !HISTORIC_EAGLE_ARCS.some((arc) => arc.id === activeEagleFlight.arc.id)) && (
+              !HISTORIC_EAGLE_ARCS.some(
+                (arc) => arc.id === activeEagleFlight.arc.id,
+              )) && (
               <path
                 d={activeEagleFlight.arc.d}
                 fill="none"
@@ -458,8 +539,20 @@ export function MapWondersLayer({
                   key={idx}
                   transform={`translate(${bird.x.toFixed(1)} ${bird.y.toFixed(1)}) rotate(${activeBirdFormation.headingDeg.toFixed(1)}) scale(${(pinScale * (idx === 0 ? 1.15 : 0.85)).toFixed(2)})`}
                 >
-                  <path d={birdWingPath} fill="none" stroke="#fff6dd" strokeWidth="2" strokeLinecap="round" />
-                  <path d={birdWingPath} fill="none" stroke="#4a2e14" strokeWidth="0.9" strokeLinecap="round" />
+                  <path
+                    d={birdWingPath}
+                    fill="none"
+                    stroke="#fff6dd"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={birdWingPath}
+                    fill="none"
+                    stroke="#4a2e14"
+                    strokeWidth="0.9"
+                    strokeLinecap="round"
+                  />
                 </g>
               ))}
 
@@ -467,8 +560,19 @@ export function MapWondersLayer({
                 <g
                   transform={`translate(${activeBirdFormation.lead.x.toFixed(1)} ${activeBirdFormation.lead.y.toFixed(1)}) scale(${pinScale})`}
                 >
-                  <circle r="18" fill="#5e0d08" fillOpacity="0.35" stroke="#ff6338" strokeWidth="1.8" strokeDasharray="4 3" />
-                  <text y="-18" textAnchor="middle" className="eagle-blocked-label">
+                  <circle
+                    r="18"
+                    fill="#5e0d08"
+                    fillOpacity="0.35"
+                    stroke="#ff6338"
+                    strokeWidth="1.8"
+                    strokeDasharray="4 3"
+                  />
+                  <text
+                    y="-18"
+                    textAnchor="middle"
+                    className="eagle-blocked-label"
+                  >
                     NO-FLY ZONE · MORDOR
                   </text>
                 </g>
@@ -532,7 +636,12 @@ export function MapWondersLayer({
               key={`wp-${idx}`}
               transform={`translate(${wp.x.toFixed(1)} ${wp.y.toFixed(1)}) scale(${pinScale})`}
             >
-              <circle r="7.5" fill="#3a240f" stroke="#ffd86b" strokeWidth="1.8" />
+              <circle
+                r="7.5"
+                fill="#3a240f"
+                stroke="#ffd86b"
+                strokeWidth="1.8"
+              />
               <text y="3" textAnchor="middle" className="divider-pin-num">
                 {idx + 1}
               </text>

@@ -65,7 +65,13 @@ export const PALANTIRI: PalantirStone[] = [
     keeper: "Kings of Gondor (lost in the Anduin T.A. 1437)",
     status: "Master-Stone · Sunken beneath the Great River",
     coords: { x: 1048, y: 746 },
-    linkedIds: ["annuminas", "amon-sul", "orthanc", "minas-anor", "minas-ithil"],
+    linkedIds: [
+      "annuminas",
+      "amon-sul",
+      "orthanc",
+      "minas-anor",
+      "minas-ithil",
+    ],
     visions: [
       "Beneath a painted sky dome studded with silver stars, the chief crystal of Middle-earth once overheard every whispered thought between all seven stones.",
       "Amid the Kin-strife's flames, the giant sphere plunges from the burning tower bridge into the rushing dark currents of the Anduin.",
@@ -103,7 +109,9 @@ export const PALANTIRI: PalantirStone[] = [
   },
 ];
 
-export const PALANTIR_BY_ID = new Map(PALANTIRI.map((stone) => [stone.id, stone]));
+export const PALANTIR_BY_ID = new Map(
+  PALANTIRI.map((stone) => [stone.id, stone]),
+);
 
 interface PalantirVisionResult {
   text: string;
@@ -119,7 +127,9 @@ export function getPalantirVision(
   isRingMode: boolean,
 ): PalantirVisionResult {
   const stone = PALANTIR_BY_ID.get(stoneId) ?? PALANTIRI[0]!;
-  const totalSteps = stone.perilous ? stone.visions.length + 1 : stone.visions.length;
+  const totalSteps = stone.perilous
+    ? stone.visions.length + 1
+    : stone.visions.length;
   const normalized = ((visionIndex % totalSteps) + totalSteps) % totalSteps;
 
   if (isRingMode || (stone.perilous && normalized >= stone.visions.length)) {
