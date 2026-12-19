@@ -4,6 +4,12 @@ import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { CloseIcon, MaximizeIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
+export interface LightboxPlate {
+  eyebrow: string;
+  title: string;
+  illustration: EntityIllustration;
+}
+
 interface IllustrationLightboxProps {
   open: boolean;
   eyebrow: string;

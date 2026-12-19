@@ -39,7 +39,10 @@ import {
   TacticsArrowIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
-import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
+import {
+  IllustrationLightbox,
+  type LightboxPlate,
+} from "./IllustrationLightbox.tsx";
 import {
   type DrawerResizeProps,
   PanelResizeHandle,
@@ -163,23 +166,16 @@ export function DetailDrawer({
   onToggleBattleTacticPlay,
   onClose,
 }: DetailDrawerProps) {
-  const [lightboxOpen, setLightboxOpen] = useState(defaultLightboxOpen);
-  const [lightboxPlateOverride, setLightboxPlateOverride] = useState<{
-    eyebrow: string;
-    title: string;
-    illustration: EntityIllustration;
-  } | null>(null);
-  const detailBodyRef = useRef<HTMLDivElement | null>(null);
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
-  const prevSelectionKeyRef = useRef(selectionKey);
-
-  useEffect(() => {
-    if (prevSelectionKeyRef.current !== selectionKey) {
-      prevSelectionKeyRef.current = selectionKey;
-      setLightboxOpen(false);
-      setLightboxPlateOverride(null);
-    }
-  }, [selectionKey]);
+  const [lightboxState, setLightboxState] = useState<{
+    key: string;
+    override: LightboxPlate | null;
+  } | null>(() =>
+    defaultLightboxOpen ? { key: selectionKey, override: null } : null,
+  );
+  const detailBodyRef = useRef<HTMLDivElement | null>(null);
+  const activeLightbox =
+    lightboxState && lightboxState.key === selectionKey ? lightboxState : null;
 
   useEffect(() => {
     if (detailBodyRef.current) {
@@ -614,10 +610,9 @@ export function DetailDrawer({
               <button
                 type="button"
                 className="folio-plate-trigger"
-                onClick={() => {
-                  setLightboxPlateOverride(null);
-                  setLightboxOpen(true);
-                }}
+                onClick={() =>
+                  setLightboxState({ key: selectionKey, override: null })
+                }
                 aria-label={`Expand illustration: ${vm.title}`}
               >
                 <img
@@ -812,12 +807,14 @@ export function DetailDrawer({
                       className="detail-landmark-btn"
                       onClick={() => {
                         if (!plate) return;
-                        setLightboxPlateOverride({
-                          eyebrow: landmark.eyebrow,
-                          title: landmark.title,
-                          illustration: plate,
+                        setLightboxState({
+                          key: selectionKey,
+                          override: {
+                            eyebrow: landmark.eyebrow,
+                            title: landmark.title,
+                            illustration: plate,
+                          },
                         });
-                        setLightboxOpen(true);
                       }}
                     >
                       {plate && (
@@ -886,17 +883,14 @@ export function DetailDrawer({
 
       <IllustrationLightbox
         open={
-          lightboxOpen &&
-          Boolean(lightboxPlateOverride?.illustration ?? vm.illustration)
+          Boolean(activeLightbox) &&
+          Boolean(activeLightbox?.override?.illustration ?? vm.illustration)
         }
-        eyebrow={lightboxPlateOverride?.eyebrow ?? vm.eyebrow}
-        title={lightboxPlateOverride?.title ?? vm.title}
-        illustration={lightboxPlateOverride?.illustration ?? vm.illustration}
+        eyebrow={activeLightbox?.override?.eyebrow ?? vm.eyebrow}
+        title={activeLightbox?.override?.title ?? vm.title}
+        illustration={activeLightbox?.override?.illustration ?? vm.illustration}
         defaultMaximized={defaultLightboxMaximized}
-        onClose={() => {
-          setLightboxOpen(false);
-          setLightboxPlateOverride(null);
-        }}
+        onClose={() => setLightboxState(null)}
       />
     </>
   );

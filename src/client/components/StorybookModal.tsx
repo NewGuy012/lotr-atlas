@@ -12,17 +12,18 @@ import {
 } from "../data/storybook.ts";
 import type {
   CodexTab,
-  EntityIllustration,
   Selection,
   StorybookEchoLink,
   StorybookProgress,
-  StorybookVolume,
   StorybookVolumeId,
 } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
-import { getInitialSpreadIndex } from "../lib/storybook.ts";
+import { clampSpreadIndex, getInitialSpreadIndex } from "../lib/storybook.ts";
 import { CloseIcon, StorybookIcon } from "./Heraldry.tsx";
-import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
+import {
+  IllustrationLightbox,
+  type LightboxPlate,
+} from "./IllustrationLightbox.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 
 interface StorybookModalProps {
@@ -35,17 +36,6 @@ interface StorybookModalProps {
   onSelectEntity: (selection: NonNullable<Selection>) => void;
   onOpenCodexTab?: (tab: CodexTab) => void;
   onClose: () => void;
-}
-
-interface LightboxPlateState {
-  eyebrow: string;
-  title: string;
-  illustration: EntityIllustration;
-}
-
-function clampSpreadIndex(volume: StorybookVolume, index: number): number {
-  if (volume.spreads.length === 0) return 0;
-  return Math.max(0, Math.min(volume.spreads.length - 1, Math.trunc(index)));
 }
 
 export function StorybookModal({
@@ -85,7 +75,7 @@ export function StorybookModal({
     key: 0,
     dir: "open",
   });
-  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlateState | null>(
+  const [lightboxPlate, setLightboxPlate] = useState<LightboxPlate | null>(
     null,
   );
 

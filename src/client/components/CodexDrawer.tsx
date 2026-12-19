@@ -10,7 +10,6 @@ import { getChronicleIllustration } from "../data/illustrations.ts";
 import { FACTION_META, LOCATION_BY_ID } from "../data/lore.ts";
 import type {
   CodexTab,
-  EntityIllustration,
   Faction,
   LineageBranch,
   LineageMilestone,
@@ -32,7 +31,7 @@ import {
   TimelineClockIcon,
   TimelineMarkerIcon,
 } from "./Heraldry.tsx";
-import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
+import type { LightboxPlate } from "./IllustrationLightbox.tsx";
 import {
   type DrawerResizeProps,
   PanelResizeHandle,
@@ -85,6 +84,7 @@ interface CodexDrawerProps {
   onSelect: (selection: Selection) => void;
   onOpenTimeline?: (eraId?: TimelineEraId) => void;
   onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
+  onInspectPlate?: (plate: LightboxPlate) => void;
   onReplaySearchMeme?: (meme: SearchMemeMatch) => void;
   onClose: () => void;
 }
@@ -146,6 +146,7 @@ export function CodexDrawer({
   onSelect,
   onOpenTimeline,
   onOpenStorybook,
+  onInspectPlate,
   onReplaySearchMeme,
   onClose,
 }: CodexDrawerProps) {
@@ -155,11 +156,6 @@ export function CodexDrawer({
     ReadonlySet<CategoryTab>
   >(() => new Set(defaultExpandedGroups));
   const [lineageFilter, setLineageFilter] = useState<LineageFilter>("all");
-  const [lightboxPlate, setLightboxPlate] = useState<{
-    eyebrow: string;
-    title: string;
-    illustration: EntityIllustration;
-  } | null>(null);
   const [searchCollapsed, setSearchCollapsed] = useState<{
     query: string;
     ids: ReadonlySet<CategoryTab>;
@@ -364,6 +360,24 @@ export function CodexDrawer({
     },
   ];
 
+  const visibleLineageMilestones =
+    activeTab === "lineage"
+      ? filteredLineage
+          .map((e) => e.item)
+          .filter((node) =>
+            lineageFilter === "all"
+              ? true
+              : lineageFilter === "heirlooms"
+                ? false
+                : node.branch === lineageFilter,
+          )
+      : [];
+  const visibleHeirlooms =
+    activeTab === "lineage" &&
+    (lineageFilter === "all" || lineageFilter === "heirlooms")
+      ? filteredHeirlooms.map((e) => e.item)
+      : [];
+
   const chapters: Array<{
     id: CodexTab;
     label: string;
@@ -382,7 +396,10 @@ export function CodexDrawer({
       id: g.id,
       label: g.label,
       title: g.title,
-      matchCount: g.cards.length,
+      matchCount:
+        g.id === "lineage" && activeTab === "lineage"
+          ? visibleLineageMilestones.length + visibleHeirlooms.length
+          : g.cards.length,
       icon: g.icon,
     })),
   ];
@@ -404,24 +421,6 @@ export function CodexDrawer({
   const otherMatches =
     q && activeTab !== "all"
       ? groups.filter((g) => g.id !== activeTab && g.cards.length > 0)
-      : [];
-
-  const visibleLineageMilestones =
-    activeTab === "lineage"
-      ? filteredLineage
-          .map((e) => e.item)
-          .filter((node) =>
-            lineageFilter === "all"
-              ? true
-              : lineageFilter === "heirlooms"
-                ? false
-                : node.branch === lineageFilter,
-          )
-      : [];
-  const visibleHeirlooms =
-    activeTab === "lineage" &&
-    (lineageFilter === "all" || lineageFilter === "heirlooms")
-      ? filteredHeirlooms.map((e) => e.item)
       : [];
 
   const isEmpty =
@@ -811,7 +810,7 @@ export function CodexDrawer({
                             type="button"
                             className={`lineage-plate-btn is-${plate.framing}`}
                             onClick={() =>
-                              setLightboxPlate({
+                              onInspectPlate?.({
                                 eyebrow: `${node.dates} · ${node.realm}`,
                                 title: node.name,
                                 illustration: plate,
@@ -954,14 +953,6 @@ export function CodexDrawer({
           </div>
         )}
       </div>
-
-      <IllustrationLightbox
-        open={Boolean(lightboxPlate)}
-        eyebrow={lightboxPlate?.eyebrow ?? ""}
-        title={lightboxPlate?.title ?? ""}
-        illustration={lightboxPlate?.illustration}
-        onClose={() => setLightboxPlate(null)}
-      />
     </aside>
   );
 }

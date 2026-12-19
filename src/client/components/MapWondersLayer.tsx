@@ -191,7 +191,10 @@ export function MapWondersLayer({
     ? `M -7 ${2 + activeBirdFormation.flapPhase * 1.4} Q -3.5 -3.5 0 -1 Q 3.5 -3.5 7 ${2 + activeBirdFormation.flapPhase * 1.4}`
     : "";
 
-  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
+  const triggerProps = createSvgTriggerProps(
+    shouldIgnoreClick,
+    suppressTriggers,
+  );
 
   return (
     <g className="map-wonders-layer">

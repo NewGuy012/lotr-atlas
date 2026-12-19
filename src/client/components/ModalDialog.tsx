@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 
 interface ModalDialogProps {
   label: string;
@@ -15,11 +15,19 @@ export function ModalDialog({
   onClose,
   children,
 }: ModalDialogProps) {
+  const pointerDownOnBackdropRef = useRef(false);
+
   return (
     <div
       className={`folio-lightbox-backdrop ${backdropClassName}`.trim()}
+      onPointerDown={(e) => {
+        pointerDownOnBackdropRef.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        const shouldClose =
+          pointerDownOnBackdropRef.current && e.target === e.currentTarget;
+        pointerDownOnBackdropRef.current = false;
+        if (shouldClose) onClose();
       }}
     >
       <div

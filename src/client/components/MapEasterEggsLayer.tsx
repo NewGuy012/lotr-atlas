@@ -30,7 +30,10 @@ export const MapEasterEggsLayer = memo(function MapEasterEggsLayer({
   onTriggerEgg,
   onOpenRiddle,
 }: MapEasterEggsLayerProps) {
-  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
+  const triggerProps = createSvgTriggerProps(
+    shouldIgnoreClick,
+    suppressTriggers,
+  );
 
   const durinSolved = solvedRiddles.has("doors-of-durin");
   const gollumSolved = solvedRiddles.has("riddles-in-the-dark");

@@ -7,7 +7,10 @@ import {
   DetailDrawer,
 } from "./components/DetailDrawer.tsx";
 import { CompendiumBookIcon } from "./components/Heraldry.tsx";
-import { IllustrationLightbox } from "./components/IllustrationLightbox.tsx";
+import {
+  IllustrationLightbox,
+  type LightboxPlate,
+} from "./components/IllustrationLightbox.tsx";
 import { MapToolTray } from "./components/MapToolTray.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
@@ -56,7 +59,6 @@ import type {
   CodexTab,
   DwarvenDelving,
   EasterEggId,
-  EntityIllustration,
   Faction,
   GreatHornSpec,
   MapAtmosphere,
@@ -472,11 +474,8 @@ export function App() {
   );
 
   const [journalOpen, setJournalOpen] = useState(false);
-  const [mapLightboxPlate, setMapLightboxPlate] = useState<{
-    eyebrow: string;
-    title: string;
-    illustration: EntityIllustration;
-  } | null>(null);
+  const [mapLightboxPlate, setMapLightboxPlate] =
+    useState<LightboxPlate | null>(null);
   const [storybookOpen, setStorybookOpen] = useState(false);
   const [storybookVolumeId, setStorybookVolumeId] =
     useState<StorybookVolumeId | null>(null);
@@ -654,6 +653,7 @@ export function App() {
   );
 
   const closeAllModals = useCallback(() => {
+    setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
     setActiveBattleId(null);
@@ -662,6 +662,19 @@ export function App() {
     setStorybookOpen(false);
     setStorybookVolumeId(null);
   }, []);
+
+  const handleInspectPlate = useCallback(
+    (plate: LightboxPlate) => {
+      closeAllModals();
+      setMapLightboxPlate(plate);
+    },
+    [closeAllModals],
+  );
+
+  const handleOpenJournal = useCallback(() => {
+    closeAllModals();
+    setJournalOpen(true);
+  }, [closeAllModals]);
 
   const handleInspectNumenorLandmark = useCallback(
     (landmark: NumenorLandmark) => {
@@ -876,15 +889,20 @@ export function App() {
     setTimelineOpen(false);
   }, []);
 
+  const closeQuest = useCallback(() => {
+    setHoveredChoiceId(null);
+    setQuestOpen(false);
+  }, []);
+
   const closeModes = useCallback(
     (keep?: AtlasPanelMode) => {
       const toClose = resolveModesToClose(keep, getLiveViewport().width);
       if (toClose.codex) setCodexOpen(false);
       if (toClose.selection) syncSelection(null);
-      if (toClose.quest) setQuestOpen(false);
+      if (toClose.quest) closeQuest();
       if (toClose.timeline) closeTimeline();
     },
-    [getLiveViewport, syncSelection, closeTimeline],
+    [getLiveViewport, syncSelection, closeQuest, closeTimeline],
   );
 
   const flyToSelection = useCallback(
@@ -1420,28 +1438,31 @@ export function App() {
     [timelineOpen, closeTimeline, openTimelineEra],
   );
 
+  const handleOpenQuestCampaign = useCallback(
+    (campaignId: QuestCampaignId) => {
+      closeModes("quest");
+      activeCampaignIdRef.current = campaignId;
+      setHoveredChoiceId(null);
+      setActiveCampaignId(campaignId);
+      setQuestOpen(true);
+      scheduleFocusFrame(() => {
+        const node = getQuestNode(
+          questProgressRef.current[campaignId].nodeId,
+          campaignId,
+        );
+        focusWithRightDrawer(node.coords, 1.48);
+      });
+    },
+    [closeModes, focusWithRightDrawer, scheduleFocusFrame],
+  );
+
   const handleToggleQuest = useCallback(() => {
     if (questOpen) {
-      setQuestOpen(false);
+      closeQuest();
       return;
     }
-    closeModes("quest");
-    setQuestOpen(true);
-    scheduleFocusFrame(() => {
-      const node = getQuestNode(
-        activeCampaignProgress.nodeId,
-        activeCampaignId,
-      );
-      focusWithRightDrawer(node.coords, 1.48);
-    });
-  }, [
-    questOpen,
-    closeModes,
-    activeCampaignProgress.nodeId,
-    activeCampaignId,
-    focusWithRightDrawer,
-    scheduleFocusFrame,
-  ]);
+    handleOpenQuestCampaign(activeCampaignIdRef.current);
+  }, [questOpen, closeQuest, handleOpenQuestCampaign]);
 
   const handleSearchChange = useCallback(
     (value: string) => {
@@ -1486,8 +1507,17 @@ export function App() {
     [searchQuery, codexOpen, activeTab, handleOpenCodex, runSearchMemeReaction],
   );
 
+  const hasOpenModal = Boolean(
+    activeBattleId ||
+    activeRiddle ||
+    activePalantirId ||
+    journalOpen ||
+    storybookOpen ||
+    mapLightboxPlate,
+  );
+
   useEffect(() => {
-    if (!timelineOpen || !timelinePlaying) return;
+    if (!timelineOpen || !timelinePlaying || hasOpenModal) return;
     const era = getTimelineEra(timelineEraId);
     let lastTime = performance.now();
     let frameId = 0;
@@ -1532,6 +1562,7 @@ export function App() {
   }, [
     timelineOpen,
     timelinePlaying,
+    hasOpenModal,
     timelineSpeed,
     timelineEraId,
     getTimelineFocusTarget,
@@ -1577,24 +1608,6 @@ export function App() {
       focusWithRightDrawer(node.coords, 1.48);
     },
     [focusWithRightDrawer],
-  );
-
-  const handleOpenQuestCampaign = useCallback(
-    (campaignId: QuestCampaignId) => {
-      closeModes("quest");
-      activeCampaignIdRef.current = campaignId;
-      setHoveredChoiceId(null);
-      setActiveCampaignId(campaignId);
-      setQuestOpen(true);
-      scheduleFocusFrame(() => {
-        const node = getQuestNode(
-          questProgressRef.current[campaignId].nodeId,
-          campaignId,
-        );
-        focusWithRightDrawer(node.coords, 1.48);
-      });
-    },
-    [closeModes, focusWithRightDrawer, scheduleFocusFrame],
   );
 
   const handleQuestChoice = useCallback(
@@ -2081,6 +2094,7 @@ export function App() {
     (stoneId: PalantirId) => {
       const stone = PALANTIR_BY_ID.get(stoneId);
       if (!stone) return;
+      closeAllModals();
       setShowPalantiri(true);
       setActivePalantirId(stoneId);
       setPalantirVisionIdx(0);
@@ -2095,7 +2109,7 @@ export function App() {
       }
       focusPoint(stone.coords, 1.35, 520);
     },
-    [mapLens, focusPoint, recordJournalId, showToast],
+    [closeAllModals, mapLens, focusPoint, recordJournalId, showToast],
   );
 
   const handleGazeDeeper = useCallback(() => {
@@ -2118,6 +2132,7 @@ export function App() {
 
   const handleOpenRiddle = useCallback(
     (id: RiddlePuzzleId) => {
+      closeAllModals();
       setActiveRiddle(id);
       if (id === "erebor-keyhole" && mapLensRef.current === "moon") {
         unlockCombo("moon-erebor-keyhole", true);
@@ -2128,7 +2143,7 @@ export function App() {
         unlockCombo("phial-cirith-ungol", true);
       }
     },
-    [unlockCombo],
+    [closeAllModals, unlockCombo],
   );
 
   const summonDimholtOathbreakers = useCallback(() => {
@@ -2244,7 +2259,7 @@ export function App() {
           }
           break;
         case "riddle":
-          setActiveRiddle("doors-of-durin");
+          handleOpenRiddle("doors-of-durin");
           break;
         case "palantiri":
           if (!showPalantiri) {
@@ -2272,12 +2287,7 @@ export function App() {
           }
           break;
         case "easter-egg-hint":
-          flyToPoint(
-            { x: 432, y: 344 },
-            1.45,
-            getInsetsRef.current(false, false),
-            520,
-          );
+          focusPoint(LOCATION_BY_ID.get("hobbiton")!.coords, 1.45, 520);
           showToast(
             "Hidden Map Wonders",
             "Click Bag End's smoke rings, Grey Havens' ship, Mount Doom, Lórien's leaves, or the Compass Rose.",
@@ -2287,10 +2297,11 @@ export function App() {
     },
     [
       currentQuestNode.coords,
-      flyToPoint,
+      focusPoint,
       focusWithRightDrawer,
       getBeaconController,
       handleOpenBattle,
+      handleOpenRiddle,
       handleSelectTab,
       openTimelineEra,
       handleToggleLens,
@@ -2394,11 +2405,15 @@ export function App() {
     const lightboxOpen =
       typeof document !== "undefined" &&
       Boolean(document.querySelector(".folio-lightbox-dialog"));
+    const menuOpen =
+      typeof document !== "undefined" &&
+      Boolean(document.querySelector('[role="menu"]'));
     if (
       e.defaultPrevented ||
       activeBattleId ||
       activeRiddle ||
       lightboxOpen ||
+      menuOpen ||
       e.metaKey ||
       e.ctrlKey ||
       e.altKey
@@ -2438,7 +2453,7 @@ export function App() {
       } else if (dividersActive) {
         closeDividers();
       } else if (selection) syncSelection(null);
-      else if (questOpen) setQuestOpen(false);
+      else if (questOpen) closeQuest();
       else if (timelineOpen) closeTimeline();
       else if (codexOpen) setCodexOpen(false);
       else if (showPalantiri) setShowPalantiri(false);
@@ -2476,7 +2491,10 @@ export function App() {
         timelineDayRef.current,
         e.key === "ArrowRight" ? 1 : -1,
       );
-      if (next) handleSeekTimelineDay(next.day);
+      if (next) {
+        e.preventDefault();
+        handleSeekTimelineDay(next.day);
+      }
     } else {
       const keyActions: Record<string, () => void> = {
         "+": () => zoomBy(1.25),
@@ -2495,7 +2513,7 @@ export function App() {
         d: handleToggleDelvings,
         e: handleToggleEagles,
         v: handleToggleDividers,
-        j: () => setJournalOpen(true),
+        j: handleOpenJournal,
         k: () => handleOpenStorybook(),
       };
       const key = e.key.toLowerCase();
@@ -2698,7 +2716,9 @@ export function App() {
                 handleOpenStorybook();
               }
             }}
-            onToggleJournal={() => setJournalOpen((v) => !v)}
+            onToggleJournal={() =>
+              journalOpen ? setJournalOpen(false) : handleOpenJournal()
+            }
           />
         )}
 
@@ -2738,6 +2758,7 @@ export function App() {
           onSelect={handleSelect}
           onOpenTimeline={handleToggleTimeline}
           onOpenStorybook={handleOpenStorybook}
+          onInspectPlate={handleInspectPlate}
           onReplaySearchMeme={runSearchMemeReaction}
           onClose={() => setCodexOpen(false)}
         />
@@ -2778,7 +2799,7 @@ export function App() {
           onChoose={handleQuestChoice}
           onRewind={handleQuestRewind}
           onRestart={handleQuestRestart}
-          onClose={() => setQuestOpen(false)}
+          onClose={closeQuest}
         />
 
         {timelineOpen && timelineSnapshot && (
@@ -2851,7 +2872,7 @@ export function App() {
           }}
           onBattleComplete={handleBattleComplete}
           onPlayCue={(cue) => soundRef.current?.play(cue)}
-          onOpenJournal={() => setJournalOpen(true)}
+          onOpenJournal={handleOpenJournal}
           onClose={() => setActiveBattleId(null)}
         />
       )}

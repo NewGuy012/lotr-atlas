@@ -43,7 +43,10 @@ export function RingsOfPowerLayer({
   shouldIgnoreClick,
   onSelectRing,
 }: RingsOfPowerLayerProps) {
-  const triggerProps = createSvgTriggerProps(shouldIgnoreClick);
+  const triggerProps = createSvgTriggerProps(
+    shouldIgnoreClick,
+    suppressTriggers,
+  );
 
   return (
     <g

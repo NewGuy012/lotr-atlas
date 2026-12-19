@@ -1034,7 +1034,12 @@ export function MiddleEarthMap({
   const [isWraithClose, setIsWraithClose] = useState(false);
   const lastPointerClientRef = useRef<Point | null>(null);
 
+  const isMeasuring = dividersActive || eagleCustomMode;
   const svgTriggerProps = createSvgTriggerProps(shouldIgnoreClick);
+  const layerTriggerProps = createSvgTriggerProps(
+    shouldIgnoreClick,
+    isMeasuring,
+  );
 
   const pinScale = clamp(1 / Math.pow(camera.scale, 0.52), 0.56, 1.35);
 
@@ -1304,8 +1309,6 @@ export function MiddleEarthMap({
   const handleSvgPointerLeave = () => {
     lastPointerClientRef.current = null;
   };
-
-  const isMeasuring = dividersActive || eagleCustomMode;
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!isMeasuring || !onMapCanvasClick) return;
@@ -2126,7 +2129,7 @@ export function MiddleEarthMap({
                     key={pt.name}
                     transform={`translate(${pt.x} ${pt.y})`}
                     className="beacon-hit"
-                    {...svgTriggerProps(
+                    {...layerTriggerProps(
                       effectiveLitBeacons > 0
                         ? `Extinguish the Beacons of Gondor (${pt.name})`
                         : `Light the Beacons of Gondor (${pt.name})`,
@@ -2289,7 +2292,7 @@ export function MiddleEarthMap({
                     data-marker-kind={party.kind}
                     transform={`translate(${placement.x.toFixed(1)} ${placement.y.toFixed(1)}) scale(${pinScale})`}
                     className="timeline-party-token"
-                    {...svgTriggerProps(
+                    {...layerTriggerProps(
                       `Follow ${party.name} (${party.kindLabel})`,
                       () => onSelectTimelineParty(party.id),
                     )}
@@ -2352,7 +2355,7 @@ export function MiddleEarthMap({
                     <g
                       transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${pinScale})`}
                       className={`quest-choice-pin ${isHovered ? "is-hovered" : ""}`}
-                      {...svgTriggerProps(
+                      {...layerTriggerProps(
                         `Choice ${idx + 1}: ${choice.label}`,
                         () => questOverlay.onChoose(choice),
                       )}
@@ -2418,6 +2421,10 @@ export function MiddleEarthMap({
                     className={`map-pin is-sunken-realm ${selected ? "is-selected" : ""}`}
                     onMouseEnter={() => setHoveredPinId(loc.id)}
                     onMouseLeave={() =>
+                      setHoveredPinId((prev) => (prev === loc.id ? null : prev))
+                    }
+                    onFocus={() => setHoveredPinId(loc.id)}
+                    onBlur={() =>
                       setHoveredPinId((prev) => (prev === loc.id ? null : prev))
                     }
                     {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
@@ -2535,6 +2542,12 @@ export function MiddleEarthMap({
                         prev === battle.id ? null : prev,
                       )
                     }
+                    onFocus={() => setHoveredPinId(battle.id)}
+                    onBlur={() =>
+                      setHoveredPinId((prev) =>
+                        prev === battle.id ? null : prev,
+                      )
+                    }
                     {...svgTriggerProps(
                       `${battle.name} (${battle.date})`,
                       () => {
@@ -2585,7 +2598,7 @@ export function MiddleEarthMap({
                     key={lm.id}
                     transform={`translate(${lm.coords.x} ${lm.coords.y}) scale(${pinScale * 0.86})`}
                     className={`numenor-landmark-pin ${isRomenna ? "is-romenna" : ""}`}
-                    {...svgTriggerProps(`Inspect ${lm.title}`, () =>
+                    {...layerTriggerProps(`Inspect ${lm.title}`, () =>
                       onInspectNumenorLandmark?.(lm),
                     )}
                   >
@@ -2787,7 +2800,7 @@ export function MiddleEarthMap({
                     key={stone.id}
                     transform={`translate(${stone.coords.x} ${stone.coords.y}) scale(${pinScale})`}
                     className={`palantir-stone-pin ${stone.perilous ? "is-perilous" : ""} ${isActive ? "is-active" : ""}`}
-                    {...svgTriggerProps(
+                    {...layerTriggerProps(
                       `Peer into ${stone.name} (${stone.locationLabel})`,
                       () => onSelectPalantir?.(stone.id),
                     )}
@@ -2874,7 +2887,7 @@ export function MiddleEarthMap({
             transform="translate(275 918)"
             className={`title-cartouche-trigger ${activeEggs.titleCartouche ? "is-sealed" : ""}`}
             pointerEvents={isMeasuring ? "none" : undefined}
-            {...svgTriggerProps(
+            {...layerTriggerProps(
               "Inspect the Red Book colophon of Middle-earth",
               () => onTriggerEgg("titleCartouche"),
             )}
@@ -2940,7 +2953,7 @@ export function MiddleEarthMap({
             transform="translate(267 1012)"
             className="scale-bar-trigger"
             pointerEvents={isMeasuring ? "none" : undefined}
-            {...svgTriggerProps(
+            {...layerTriggerProps(
               "Inspect Third Age distance scale (click for Tolkien travel comparisons)",
               () => onTriggerEgg("scaleBar"),
             )}
