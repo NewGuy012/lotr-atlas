@@ -303,6 +303,40 @@ export function AtlasToolsDock({
     handleRovingMenuKeyDown(e, menuRef.current);
   };
 
+  const renderToolMenuItem = (item: {
+    key: string;
+    role: "menuitemradio" | "menuitemcheckbox";
+    active: boolean;
+    activeClass: string;
+    title: string;
+    icon: ReactNode;
+    label: string;
+    statusText?: string;
+    shortcut: string;
+    onClick: () => void;
+  }) => (
+    <button
+      key={item.key}
+      type="button"
+      role={item.role}
+      aria-checked={item.active}
+      className={`tools-menu-item ${item.active ? `is-active ${item.activeClass}` : ""}`}
+      title={item.title}
+      onClick={item.onClick}
+    >
+      <span className="tools-menu-item-main">
+        <span className="tools-menu-icon">{item.icon}</span>
+        <span className="tools-menu-label">{item.label}</span>
+      </span>
+      <span className="tools-menu-meta">
+        {item.statusText && (
+          <span className="tools-menu-status">{item.statusText}</span>
+        )}
+        <kbd className="tools-menu-kbd">{item.shortcut}</kbd>
+      </span>
+    </button>
+  );
+
   const lensesMenuId = `${baseId}-lenses-menu`;
   const wondersMenuId = `${baseId}-wonders-menu`;
   const riddlesMenuId = `${baseId}-riddles-menu`;
@@ -361,30 +395,22 @@ export function AtlasToolsDock({
             <p className="tools-menu-heading">Map Lenses</p>
             {lensItems.map((item) => {
               const active = lens === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  className={`tools-menu-item ${active ? `is-active ${item.activeClass}` : ""}`}
-                  title={item.title}
-                  onClick={() => {
-                    setOpenGroup(null);
-                    onToggleLens(item.id);
-                    triggerRefs.current.lenses?.focus();
-                  }}
-                >
-                  <span className="tools-menu-item-main">
-                    <span className="tools-menu-icon">{item.icon}</span>
-                    <span className="tools-menu-label">{item.label}</span>
-                  </span>
-                  <span className="tools-menu-meta">
-                    {active && <span className="tools-menu-status">On</span>}
-                    <kbd className="tools-menu-kbd">{item.shortcut}</kbd>
-                  </span>
-                </button>
-              );
+              return renderToolMenuItem({
+                key: item.id,
+                role: "menuitemradio",
+                active,
+                activeClass: item.activeClass,
+                title: item.title,
+                icon: item.icon,
+                label: item.label,
+                statusText: active ? "On" : undefined,
+                shortcut: item.shortcut,
+                onClick: () => {
+                  setOpenGroup(null);
+                  onToggleLens(item.id);
+                  triggerRefs.current.lenses?.focus();
+                },
+              });
             })}
           </div>
         )}
@@ -445,34 +471,24 @@ export function AtlasToolsDock({
                 <span className="dock-badge">{activeWonders.length} on</span>
               )}
             </div>
-            {wonderItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={item.active}
-                className={`tools-menu-item ${item.active ? `is-active ${item.activeClass}` : ""}`}
-                title={item.title}
-                onClick={() => {
+            {wonderItems.map((item) =>
+              renderToolMenuItem({
+                key: item.id,
+                role: "menuitemcheckbox",
+                active: item.active,
+                activeClass: item.activeClass,
+                title: item.title,
+                icon: item.icon,
+                label: item.label,
+                statusText: item.active ? item.activeStatus : undefined,
+                shortcut: item.shortcut,
+                onClick: () => {
                   setOpenGroup(null);
                   item.onSelect();
                   triggerRefs.current.wonders?.focus();
-                }}
-              >
-                <span className="tools-menu-item-main">
-                  <span className="tools-menu-icon">{item.icon}</span>
-                  <span className="tools-menu-label">{item.label}</span>
-                </span>
-                <span className="tools-menu-meta">
-                  {item.active && (
-                    <span className="tools-menu-status">
-                      {item.activeStatus}
-                    </span>
-                  )}
-                  <kbd className="tools-menu-kbd">{item.shortcut}</kbd>
-                </span>
-              </button>
-            ))}
+                },
+              }),
+            )}
             {activeWonders.length >= 2 && onClearWonders && (
               <button
                 type="button"

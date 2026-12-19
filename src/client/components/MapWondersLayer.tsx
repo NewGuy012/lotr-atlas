@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useVisibleAnimationFrame } from "../hooks/useVisibleAnimationFrame.ts";
 import {
   AMON_HEN_COORDS,
   CORSAIR_FLEET_COORDS,
@@ -104,72 +105,25 @@ export function MapWondersLayer({
     progress: 0,
   });
 
-  useEffect(() => {
-    if (!showEagles || !activeEagleFlight) return;
-    const { nonce, blocked } = activeEagleFlight;
-    const maxProgress = blocked ? 0.56 : 1;
-    const mq =
-      typeof window !== "undefined"
-        ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
-        : undefined;
-    if (mq?.matches) {
-      setEagleAnim({ nonce, progress: maxProgress });
-      return;
-    }
+  const eagleDurationSec = activeEagleFlight?.blocked ? 1.85 : 2.8;
+  const eagleMaxProgress = activeEagleFlight?.blocked ? 0.56 : 1;
+  const eagleNonce = activeEagleFlight?.nonce ?? -1;
 
-    const durationMs = blocked ? 1850 : 2800;
-    let activeElapsedMs = 0;
-    let lastNow = performance.now();
-    let frameId = 0;
-
-    const stopLoop = () => {
-      if (frameId !== 0) {
-        cancelAnimationFrame(frameId);
-        frameId = 0;
-      }
-    };
-
-    const tick = (now: number) => {
-      frameId = 0;
-      if (typeof document !== "undefined" && document.hidden) return;
-      activeElapsedMs += Math.max(0, Math.min(100, now - lastNow));
-      lastNow = now;
-      const ratio = Math.min(1, activeElapsedMs / durationMs);
-      setEagleAnim({ nonce, progress: ratio * maxProgress });
-      if (ratio < 1) {
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    const syncLoop = () => {
-      if (mq?.matches) {
-        stopLoop();
-        setEagleAnim({ nonce, progress: maxProgress });
-        return;
-      }
-      if (typeof document !== "undefined" && document.hidden) {
-        stopLoop();
-        return;
-      }
-      if (frameId === 0 && activeElapsedMs < durationMs) {
-        lastNow = performance.now();
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    syncLoop();
-    mq?.addEventListener?.("change", syncLoop);
-    if (typeof document !== "undefined") {
-      document.addEventListener("visibilitychange", syncLoop);
-    }
-    return () => {
-      stopLoop();
-      mq?.removeEventListener?.("change", syncLoop);
-      if (typeof document !== "undefined") {
-        document.removeEventListener("visibilitychange", syncLoop);
-      }
-    };
-  }, [showEagles, activeEagleFlight]);
+  useVisibleAnimationFrame(
+    (_dt, elapsedSec) => {
+      const ratio = Math.min(1, elapsedSec / eagleDurationSec);
+      setEagleAnim((prev) =>
+        prev.nonce === eagleNonce && prev.progress >= eagleMaxProgress
+          ? prev
+          : { nonce: eagleNonce, progress: ratio * eagleMaxProgress },
+      );
+    },
+    {
+      enabled: Boolean(showEagles && activeEagleFlight),
+      onReducedMotion: () =>
+        setEagleAnim({ nonce: eagleNonce, progress: eagleMaxProgress }),
+    },
+  );
 
   const eagleProgress =
     activeEagleFlight && eagleAnim.nonce === activeEagleFlight.nonce

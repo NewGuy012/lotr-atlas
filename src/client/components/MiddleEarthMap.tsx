@@ -167,13 +167,6 @@ const EGG_PULSE_SPECS: ReadonlyArray<{
     color: "#bdeaff",
   },
   {
-    key: "romennaBay",
-    coord: EASTER_EGG_COORDS.romennaBay,
-    r: 14,
-    strokeWidth: 1.4,
-    color: "#f2d282",
-  },
-  {
     key: "stoneTrolls",
     coord: EASTER_EGG_COORDS.stoneTrolls,
     r: 15,
@@ -540,72 +533,54 @@ const StaticCartographyLayer = memo(function StaticCartographyLayer({
       </g>
 
       <g className="sunken-numenor-outline" fill="none" pointerEvents="none">
-        <path
-          d={SUNKEN_NUMENOR_OUTLINE.ripplePath}
-          stroke={
-            isMoon || showNumenorLandmarks
-              ? "#7db7e0"
-              : isRing
-                ? "#666373"
-                : "#4d6266"
-          }
-          strokeOpacity={isMoon || showNumenorLandmarks ? 0.34 : 0.13}
-          strokeWidth="0.65"
-          strokeDasharray="5 4"
-        />
-        <path
-          d={SUNKEN_NUMENOR_OUTLINE.coastPath}
-          fill={
-            isMoon || showNumenorLandmarks
-              ? "#6ba8cc"
-              : isRing
-                ? "#6d6a78"
-                : "#5e8792"
-          }
-          fillOpacity={isMoon || showNumenorLandmarks ? 0.18 : 0.065}
-          stroke={
-            isMoon || showNumenorLandmarks
-              ? "#98d1f5"
-              : isRing
-                ? "#5e5b69"
-                : "#41626a"
-          }
-          strokeOpacity={isMoon || showNumenorLandmarks ? 0.62 : 0.28}
-          strokeWidth="0.9"
-          strokeDasharray="2.8 2.1"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        <path
-          d={SUNKEN_NUMENOR_OUTLINE.meneltarmaPath}
-          stroke={
-            isMoon || showNumenorLandmarks
-              ? "#98d1f5"
-              : isRing
-                ? "#5e5b69"
-                : "#41626a"
-          }
-          strokeOpacity={isMoon || showNumenorLandmarks ? 0.45 : 0.16}
-          strokeWidth="0.65"
-          strokeDasharray="1.8 1.8"
-        />
-        {SUNKEN_NUMENOR_OUTLINE.islets.map((islet) => (
-          <circle
-            key={`${islet.x}-${islet.y}`}
-            cx={islet.x}
-            cy={islet.y}
-            r={islet.r}
-            stroke={
-              isMoon || showNumenorLandmarks
-                ? "#98d1f5"
-                : isRing
-                  ? "#5e5b69"
-                  : "#41626a"
-            }
-            strokeOpacity={isMoon || showNumenorLandmarks ? 0.45 : 0.22}
-            strokeWidth="0.65"
-          />
-        ))}
+        {(() => {
+          const numenorLit = isMoon || showNumenorLandmarks;
+          const numenorStroke = numenorLit
+            ? "#98d1f5"
+            : isRing
+              ? "#5e5b69"
+              : "#41626a";
+          return (
+            <>
+              <path
+                d={SUNKEN_NUMENOR_OUTLINE.ripplePath}
+                stroke={numenorLit ? "#7db7e0" : isRing ? "#666373" : "#4d6266"}
+                strokeOpacity={numenorLit ? 0.34 : 0.13}
+                strokeWidth="0.65"
+                strokeDasharray="5 4"
+              />
+              <path
+                d={SUNKEN_NUMENOR_OUTLINE.coastPath}
+                fill={numenorLit ? "#6ba8cc" : isRing ? "#6d6a78" : "#5e8792"}
+                fillOpacity={numenorLit ? 0.18 : 0.065}
+                stroke={numenorStroke}
+                strokeOpacity={numenorLit ? 0.62 : 0.28}
+                strokeWidth="0.9"
+                strokeDasharray="2.8 2.1"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path
+                d={SUNKEN_NUMENOR_OUTLINE.meneltarmaPath}
+                stroke={numenorStroke}
+                strokeOpacity={numenorLit ? 0.45 : 0.16}
+                strokeWidth="0.65"
+                strokeDasharray="1.8 1.8"
+              />
+              {SUNKEN_NUMENOR_OUTLINE.islets.map((islet) => (
+                <circle
+                  key={`${islet.x}-${islet.y}`}
+                  cx={islet.x}
+                  cy={islet.y}
+                  r={islet.r}
+                  stroke={numenorStroke}
+                  strokeOpacity={numenorLit ? 0.45 : 0.22}
+                  strokeWidth="0.65"
+                />
+              ))}
+            </>
+          );
+        })()}
       </g>
 
       <path d={MAIN_LANDMASS_PATH} fill={baseFill} />
@@ -2408,84 +2383,25 @@ export function MiddleEarthMap({
               const factionColor = FACTION_META[loc.faction].color;
               const pos = labelLayout.locationLabels.get(loc.id);
 
-              if (loc.id === "sunken-numenor") {
-                const lit =
-                  selected ||
+              const isSunken = loc.id === "sunken-numenor";
+              const lit =
+                isSunken &&
+                (selected ||
                   showNumenorLandmarks ||
-                  Boolean(activeEggs.numenor);
-                return (
-                  <g
-                    key={loc.id}
-                    data-map-pin="location"
-                    transform={`translate(${loc.coords.x} ${loc.coords.y}) scale(${pinScale})`}
-                    className={`map-pin is-sunken-realm ${selected ? "is-selected" : ""}`}
-                    onMouseEnter={() => setHoveredPinId(loc.id)}
-                    onMouseLeave={() =>
-                      setHoveredPinId((prev) => (prev === loc.id ? null : prev))
-                    }
-                    onFocus={() => setHoveredPinId(loc.id)}
-                    onBlur={() =>
-                      setHoveredPinId((prev) => (prev === loc.id ? null : prev))
-                    }
-                    {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
-                      if (isMeasuring && onMapCanvasClick) {
-                        onMapCanvasClick(loc.coords, loc.name);
-                        return;
-                      }
-                      onSelect({ kind: "location", id: loc.id });
-                    })}
-                  >
-                    <circle
-                      r={10.5}
-                      fill={lit ? "#183047" : "#1c3345"}
-                      fillOpacity={lit ? 0.58 : 0.26}
-                      stroke={
-                        selected ? "#ffe28a" : lit ? "#d4f1ff" : "#89bfd6"
-                      }
-                      strokeOpacity={selected ? 0.96 : lit ? 0.88 : 0.52}
-                      strokeWidth={selected ? 1.8 : 1.1}
-                    />
-                    <polygon
-                      points="0,-6.4 1.65,-1.9 6.4,-1.9 2.55,1.1 4,5.9 0,2.9 -4,5.9 -2.55,1.1 -6.4,-1.9 -1.65,-1.9"
-                      fill="#7fb6c4"
-                      fillOpacity={lit ? 0.78 : 0.36}
-                      stroke="#e8f7ff"
-                      strokeOpacity={lit ? 0.96 : 0.58}
-                      strokeWidth="0.85"
-                      strokeLinejoin="round"
-                    />
-                    {(selected || activeEggs.numenor) && (
-                      <circle
-                        r="13.5"
-                        fill="none"
-                        stroke="#c8ecff"
-                        strokeWidth="1.2"
-                        className="numenor-wave"
-                        pointerEvents="none"
-                      />
-                    )}
-                    {pos && (
-                      <text
-                        x={pos.x}
-                        y={pos.y}
-                        textAnchor={pos.anchor}
-                        className={`map-pin-label is-sunken-label ${selected ? "is-selected" : ""}`}
-                      >
-                        {loc.name}
-                      </text>
-                    )}
-                  </g>
-                );
-              }
+                  Boolean(activeEggs.numenor));
 
               return (
                 <g
                   key={loc.id}
                   data-map-pin="location"
                   transform={`translate(${loc.coords.x} ${loc.coords.y}) scale(${pinScale})`}
-                  className={`map-pin ${selected ? "is-selected" : ""}`}
+                  className={`map-pin ${isSunken ? "is-sunken-realm " : ""}${selected ? "is-selected" : ""}`}
                   onMouseEnter={() => setHoveredPinId(loc.id)}
                   onMouseLeave={() =>
+                    setHoveredPinId((prev) => (prev === loc.id ? null : prev))
+                  }
+                  onFocus={() => setHoveredPinId(loc.id)}
+                  onBlur={() =>
                     setHoveredPinId((prev) => (prev === loc.id ? null : prev))
                   }
                   {...svgTriggerProps(`${loc.name}, ${loc.region}`, () => {
@@ -2496,21 +2412,57 @@ export function MiddleEarthMap({
                     onSelect({ kind: "location", id: loc.id });
                   })}
                 >
-                  <circle
-                    r={loc.kind === "capital" ? 10.5 : 8.5}
-                    fill="#f8edd4"
-                    stroke={selected ? "#9e2a22" : "#3a2515"}
-                    strokeWidth={selected ? 2.2 : 1.5}
-                  />
-                  <g color={factionColor}>
-                    <LocationGlyph kind={loc.kind} />
-                  </g>
+                  {isSunken ? (
+                    <>
+                      <circle
+                        r={10.5}
+                        fill={lit ? "#183047" : "#1c3345"}
+                        fillOpacity={lit ? 0.58 : 0.26}
+                        stroke={
+                          selected ? "#ffe28a" : lit ? "#d4f1ff" : "#89bfd6"
+                        }
+                        strokeOpacity={selected ? 0.96 : lit ? 0.88 : 0.52}
+                        strokeWidth={selected ? 1.8 : 1.1}
+                      />
+                      <polygon
+                        points="0,-6.4 1.65,-1.9 6.4,-1.9 2.55,1.1 4,5.9 0,2.9 -4,5.9 -2.55,1.1 -6.4,-1.9 -1.65,-1.9"
+                        fill="#7fb6c4"
+                        fillOpacity={lit ? 0.78 : 0.36}
+                        stroke="#e8f7ff"
+                        strokeOpacity={lit ? 0.96 : 0.58}
+                        strokeWidth="0.85"
+                        strokeLinejoin="round"
+                      />
+                      {(selected || activeEggs.numenor) && (
+                        <circle
+                          r="13.5"
+                          fill="none"
+                          stroke="#c8ecff"
+                          strokeWidth="1.2"
+                          className="numenor-wave"
+                          pointerEvents="none"
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <circle
+                        r={loc.kind === "capital" ? 10.5 : 8.5}
+                        fill="#f8edd4"
+                        stroke={selected ? "#9e2a22" : "#3a2515"}
+                        strokeWidth={selected ? 2.2 : 1.5}
+                      />
+                      <g color={factionColor}>
+                        <LocationGlyph kind={loc.kind} />
+                      </g>
+                    </>
+                  )}
                   {pos && (
                     <text
                       x={pos.x}
                       y={pos.y}
                       textAnchor={pos.anchor}
-                      className={`map-pin-label ${selected ? "is-selected" : ""}`}
+                      className={`map-pin-label ${isSunken ? "is-sunken-label " : ""}${selected ? "is-selected" : ""}`}
                     >
                       {loc.name}
                     </text>
@@ -2592,7 +2544,6 @@ export function MiddleEarthMap({
               {NUMENOR_LANDMARKS.map((lm) => {
                 const lmLabel = labelLayout.numenorLandmarkLabels.get(lm.id);
                 const isRomenna = lm.id === "romenna";
-                const romennaLit = isRomenna && Boolean(activeEggs.romennaBay);
                 return (
                   <g
                     key={lm.id}
@@ -2614,16 +2565,6 @@ export function MiddleEarthMap({
                       fill={isRomenna ? "#ffe699" : "#eaf7ff"}
                       pointerEvents="none"
                     />
-                    {romennaLit && (
-                      <circle
-                        r="9.5"
-                        fill="none"
-                        stroke="#f2d282"
-                        strokeWidth="1.15"
-                        className="numenor-wave"
-                        pointerEvents="none"
-                      />
-                    )}
                     {lmLabel && (
                       <text
                         x={lmLabel.x}

@@ -1,13 +1,23 @@
 import { useEffect, useRef } from "react";
 import { clamp } from "../lib/camera.ts";
 
+interface VisibleAnimationFrameOptions {
+  enabled?: boolean;
+  onReducedMotion?: () => void;
+}
+
 export function useVisibleAnimationFrame(
   onFrame: (dt: number, elapsedSec: number) => void,
+  options: VisibleAnimationFrameOptions = {},
 ): void {
+  const { enabled = true } = options;
   const onFrameRef = useRef(onFrame);
   onFrameRef.current = onFrame;
+  const onReducedMotionRef = useRef(options.onReducedMotion);
+  onReducedMotionRef.current = options.onReducedMotion;
 
   useEffect(() => {
+    if (!enabled) return;
     const mq =
       typeof window !== "undefined"
         ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
@@ -40,6 +50,11 @@ export function useVisibleAnimationFrame(
     };
 
     const syncLoop = () => {
+      if (reducedMotion) {
+        stopLoop();
+        onReducedMotionRef.current?.();
+        return;
+      }
       if (!shouldRun()) {
         stopLoop();
         return;
@@ -67,5 +82,5 @@ export function useVisibleAnimationFrame(
         document.removeEventListener("visibilitychange", syncLoop);
       }
     };
-  }, []);
+  }, [enabled]);
 }

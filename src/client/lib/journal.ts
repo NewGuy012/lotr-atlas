@@ -132,10 +132,7 @@ export function sanitizeJournalProgress(raw: unknown): RedBookProgress {
 }
 
 export function loadJournalProgress(): RedBookProgress {
-  const parsed = readStorageJson(RED_BOOK_STORAGE_KEY);
-  return parsed === undefined
-    ? createEmptyJournalProgress()
-    : sanitizeJournalProgress(parsed);
+  return sanitizeJournalProgress(readStorageJson(RED_BOOK_STORAGE_KEY));
 }
 
 export function saveJournalProgress(progress: RedBookProgress): void {

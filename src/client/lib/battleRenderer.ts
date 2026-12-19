@@ -29,6 +29,7 @@ import {
   drawScenarioLandmarkObjective,
   fillStrokeRect,
   getBiomePalette,
+  makeRadialGradient,
 } from "./battleBiomeRenderer.ts";
 import {
   type BattleRect,
@@ -58,7 +59,6 @@ const GIANT_VISUALS = new Set<BattleUnitVisualKind>([
 ]);
 const SHORT_VISUALS = new Set<BattleUnitVisualKind>([
   "hobbit-watch",
-  "escort-hobbits",
   "goblin-infantry",
 ]);
 const TALL_VISUALS = new Set<BattleUnitVisualKind>([
@@ -69,7 +69,6 @@ const TALL_VISUALS = new Set<BattleUnitVisualKind>([
   "uruk-berserker",
   "witch-king",
   "hero-champion",
-  "oathbreakers",
 ]);
 const SHIELD_VISUALS = new Set<BattleUnitVisualKind>([
   "gondor-infantry",
@@ -97,7 +96,6 @@ const PIKE_VISUALS = new Set<BattleUnitVisualKind>([
   "elf-infantry",
   "rohan-infantry",
   "dale-infantry",
-  "oathbreakers",
 ]);
 const NO_STANDARD_VISUALS = new Set<BattleUnitVisualKind>([
   "eagle",
@@ -133,69 +131,27 @@ interface BattleWeatherSpec {
   count: number;
   windX?: number;
   embers?: boolean;
-  dimNight?: number;
   lightning?: boolean;
-  phase2Dawn?: boolean;
   chasmGlow?: boolean;
   clearEmbersOnDamBreak?: boolean;
   doomOnFreeVictory?: boolean;
-  waterMotion?: boolean;
 }
 
 const BATTLE_WEATHER_PROFILES: Record<BattleSetPieceKind, BattleWeatherSpec> = {
-  "gwathlo-pincer": { kind: "mist", count: 16, waterMotion: true },
-  "last-alliance-dread": {
-    kind: "ash",
-    count: 26,
-    embers: true,
-    waterMotion: true,
-  },
-  "azanulbizar-duel": { kind: "snow", count: 28, waterMotion: true },
-  "five-armies-spurs": {
-    kind: "snow",
-    count: 32,
-    windX: 0.45,
-    waterMotion: true,
-  },
-  "weathertop-firelight": {
-    kind: "mist",
-    count: 14,
-    dimNight: 0.14,
-    embers: true,
-  },
+  "gwathlo-pincer": { kind: "mist", count: 16 },
+  "last-alliance-dread": { kind: "ash", count: 26, embers: true },
+  "azanulbizar-duel": { kind: "snow", count: 28 },
+  "five-armies-spurs": { kind: "snow", count: 32, windX: 0.45 },
+  "weathertop-firelight": { kind: "mist", count: 14 },
   "khazad-dum-bridge": { kind: "embers", count: 24, chasmGlow: true },
-  "amon-hen-ambush": { kind: "leaves", count: 22, waterMotion: true },
-  "helms-deep-breach": {
-    kind: "rain",
-    count: 40,
-    dimNight: 0.12,
-    lightning: true,
-    phase2Dawn: true,
-    waterMotion: true,
-  },
-  "isengard-dam": {
-    kind: "embers",
-    count: 22,
-    waterMotion: true,
-    clearEmbersOnDamBreak: true,
-  },
-  "osgiliath-rafts": {
-    kind: "mist",
-    count: 18,
-    dimNight: 0.12,
-    waterMotion: true,
-  },
-  "pelennor-grond": {
-    kind: "ash",
-    count: 20,
-    dimNight: 0.08,
-    phase2Dawn: true,
-    waterMotion: true,
-  },
+  "amon-hen-ambush": { kind: "leaves", count: 22 },
+  "helms-deep-breach": { kind: "rain", count: 40, lightning: true },
+  "isengard-dam": { kind: "embers", count: 22, clearEmbersOnDamBreak: true },
+  "osgiliath-rafts": { kind: "mist", count: 18 },
+  "pelennor-grond": { kind: "ash", count: 20 },
   "morannon-gaze": {
     kind: "ash",
     count: 30,
-    dimNight: 0.09,
     embers: true,
     doomOnFreeVictory: true,
   },
@@ -278,20 +234,24 @@ function roundRectPath(
   h: number,
   r: number,
 ): void {
-  if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(x, y, w, h, r);
-    return;
-  }
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function drawExpandingCircleFx(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  fill: string,
+  stroke: string,
+  lineWidth: number,
+): void {
+  circlePath(ctx, x, y, radius);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
 }
 
 function tracePolyline(
@@ -1320,7 +1280,7 @@ function drawTerrainWithCache(
     .map((z) => (isZoneActive(z, state) ? "1" : "0"))
     .join("");
   const clampedDpr = clamp(dpr, 1, 2);
-  const cacheKey = `${scenario.id}|${clampedDpr}|${state.activeBreaches.join(",")}|${state.collapsedBridges.join(",")}|${Boolean(state.setPieceFlags.damBroken)}|${state.phase2Triggered}|${state.phase3Triggered}|${zoneMask}`;
+  const cacheKey = `${scenario.id}|${clampedDpr}|${state.activeBreaches.join(",")}|${state.collapsedBridges.join(",")}|${Boolean(state.setPieceFlags.damBroken)}|${state.phase2Triggered}|${zoneMask}`;
 
   if (typeof document !== "undefined") {
     if (!staticTerrainCache) {
@@ -1369,7 +1329,7 @@ function drawDynamicTerrainOverlays(
   const polys = scenario.terrain.waterPolys ?? [];
 
   // Animated flowing water currents & glints clipped cleanly inside water polygons
-  if (ambientEnabled && weather.waterMotion && polys.length > 0) {
+  if (ambientEnabled && polys.length > 0) {
     ctx.save();
     for (const poly of polys) {
       if (poly.length < 3) continue;
@@ -1434,17 +1394,19 @@ function drawDynamicTerrainOverlays(
       ? 0.88 + Math.sin(state.elapsedSec * 9.5 + zone.x) * 0.12
       : 1;
     if (zone.kind === "firelight") {
-      const glow = ctx.createRadialGradient(
+      ctx.fillStyle = makeRadialGradient(
+        ctx,
         zone.x,
         zone.y,
         8,
         zone.x,
         zone.y,
         zone.rx * pulse,
+        [
+          [0, "rgba(255, 190, 82, 0.26)"],
+          [1, "rgba(255, 160, 56, 0)"],
+        ],
       );
-      glow.addColorStop(0, "rgba(255, 190, 82, 0.26)");
-      glow.addColorStop(1, "rgba(255, 160, 56, 0)");
-      ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.ellipse(zone.x, zone.y, zone.rx, zone.ry, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -1465,17 +1427,19 @@ function drawDynamicTerrainOverlays(
       ? 0.88 + Math.sin(state.elapsedSec * 5.2) * 0.12
       : 0.94;
     for (const cy of [125, 435]) {
-      const chasmGlow = ctx.createRadialGradient(
+      ctx.fillStyle = makeRadialGradient(
+        ctx,
         545,
         cy,
         8,
         545,
         cy,
         130 * pulse,
+        [
+          [0, "rgba(255, 108, 36, 0.22)"],
+          [1, "rgba(180, 40, 18, 0)"],
+        ],
       );
-      chasmGlow.addColorStop(0, "rgba(255, 108, 36, 0.22)");
-      chasmGlow.addColorStop(1, "rgba(180, 40, 18, 0)");
-      ctx.fillStyle = chasmGlow;
       circlePath(ctx, 545, cy, 135);
       ctx.fill();
     }
@@ -1489,17 +1453,19 @@ function drawDynamicTerrainOverlays(
     const pulse = ambientEnabled
       ? 0.88 + Math.sin(state.elapsedSec * 7.5) * 0.12
       : 0.96;
-    const objGlow = ctx.createRadialGradient(
+    ctx.fillStyle = makeRadialGradient(
+      ctx,
       scenario.objective.x,
       scenario.objective.y,
       6,
       scenario.objective.x,
       scenario.objective.y,
       118 * pulse,
+      [
+        [0, "rgba(255, 178, 72, 0.22)"],
+        [1, "rgba(255, 160, 64, 0)"],
+      ],
     );
-    objGlow.addColorStop(0, "rgba(255, 178, 72, 0.22)");
-    objGlow.addColorStop(1, "rgba(255, 160, 64, 0)");
-    ctx.fillStyle = objGlow;
     circlePath(ctx, scenario.objective.x, scenario.objective.y, 120);
     ctx.fill();
   }
@@ -1638,9 +1604,7 @@ function drawObjectiveStructure(
   const { objective } = scenario;
   const isAssault = objective.mode === "assault";
 
-  if (
-    drawScenarioLandmarkObjective(ctx, state, scenario, ratio, ambientEnabled)
-  ) {
+  if (drawScenarioLandmarkObjective(ctx, state, scenario, ratio)) {
     if (objective.mode !== "survive") {
       drawDamageCracksAndSmoke(
         ctx,
@@ -1965,12 +1929,8 @@ function drawOrders(
       stroke = "rgba(186, 46, 36, 0.9)";
       ringRadius = scenario.objective.radius + 5;
     } else if (company.order.kind === "attack-structure") {
-      const struct = state.structures.find(
-        (s) =>
-          s.id ===
-          (company.order as { kind: "attack-structure"; structureId: string })
-            .structureId,
-      );
+      const targetStructId = company.order.structureId;
+      const struct = state.structures.find((s) => s.id === targetStructId);
       if (struct && !struct.destroyed) {
         dest = struct;
         stroke = "rgba(208, 92, 34, 0.92)";
@@ -2193,10 +2153,7 @@ function drawMatchupBadge(
 
   ctx.save();
   ctx.font = '700 7.5px "Cinzel", Georgia, serif';
-  const w =
-    typeof ctx.measureText === "function"
-      ? Math.ceil(ctx.measureText(badge.label).width + 12)
-      : 74;
+  const w = Math.ceil(ctx.measureText(badge.label).width + 12);
   const h = 14;
   const bx = clamp(enemy.x, w * 0.5 + 8, BATTLE_WORLD_WIDTH - w * 0.5 - 8);
   const by = Math.min(BATTLE_WORLD_HEIGHT - 16, enemy.y + enemy.radius + 17);
@@ -3357,10 +3314,7 @@ function drawCompany(
   }
 
   ctx.font = '700 8.5px "Cinzel", Georgia, serif';
-  const measuredW =
-    typeof ctx.measureText === "function"
-      ? ctx.measureText(company.shortName).width
-      : company.shortName.length * 5.2;
+  const measuredW = ctx.measureText(company.shortName).width;
   const stanceTagWidth = isPlayerUnit && company.stance !== "battle" ? 9 : 0;
   const badgeW = Math.max(58, Math.ceil(measuredW + 24 + stanceTagWidth));
   const badgeH = 15;
@@ -3965,13 +3919,15 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         );
       }
     } else if (fx.kind === "fire-zone" || fx.kind === "breach-blast") {
-      const targetR = fx.radius ?? 86;
-      circlePath(ctx, fx.x, fx.y, targetR * (0.3 + p * 0.7));
-      ctx.fillStyle = "rgba(255, 112, 34, 0.24)";
-      ctx.fill();
-      ctx.strokeStyle = fx.color ?? "#ff7828";
-      ctx.lineWidth = 3 * (1 - p * 0.4);
-      ctx.stroke();
+      drawExpandingCircleFx(
+        ctx,
+        fx.x,
+        fx.y,
+        (fx.radius ?? 86) * (0.3 + p * 0.7),
+        "rgba(255, 112, 34, 0.24)",
+        fx.color ?? "#ff7828",
+        3 * (1 - p * 0.4),
+      );
     } else if (fx.kind === "shockwave" || fx.kind === "dread-pulse") {
       const targetR = fx.radius ?? 140;
       circlePath(ctx, fx.x, fx.y, 16 + p * targetR);
@@ -4022,24 +3978,27 @@ function drawEffects(ctx: CanvasRenderingContext2D, state: BattleState): void {
         );
       }
     } else if (fx.kind === "ghost-tide") {
-      const targetR = fx.radius ?? 120;
-      ctx.fillStyle = "rgba(116, 240, 186, 0.22)";
-      circlePath(ctx, fx.x, fx.y, targetR * (0.35 + p * 0.65));
-      ctx.fill();
-      ctx.strokeStyle = fx.color ?? "#78f0bc";
-      ctx.lineWidth = 3.0 * (1 - p * 0.5);
-      ctx.stroke();
+      drawExpandingCircleFx(
+        ctx,
+        fx.x,
+        fx.y,
+        (fx.radius ?? 120) * (0.35 + p * 0.65),
+        "rgba(116, 240, 186, 0.22)",
+        fx.color ?? "#78f0bc",
+        3.0 * (1 - p * 0.5),
+      );
     } else if (fx.kind === "oil-splash") {
-      const targetR = fx.radius ?? 86;
-      circlePath(ctx, fx.x, fx.y, targetR * (0.25 + p * 0.75));
-      ctx.fillStyle =
+      drawExpandingCircleFx(
+        ctx,
+        fx.x,
+        fx.y,
+        (fx.radius ?? 86) * (0.25 + p * 0.75),
         fx.color === "#9ee6ff"
           ? "rgba(158, 230, 255, 0.28)"
-          : "rgba(44, 24, 14, 0.38)";
-      ctx.fill();
-      ctx.strokeStyle = fx.color ?? "#ff7828";
-      ctx.lineWidth = 3.2 * (1 - p * 0.45);
-      ctx.stroke();
+          : "rgba(44, 24, 14, 0.38)",
+        fx.color ?? "#ff7828",
+        3.2 * (1 - p * 0.45),
+      );
     } else if (fx.kind === "bridge-rubble") {
       const targetR = fx.radius ?? 95;
       for (let k = 0; k < 7; k++) {
@@ -4281,13 +4240,7 @@ function drawBattleWeather(
   if (state.phase === "briefing") return;
   const spec = BATTLE_WEATHER_PROFILES[scenario.setPiece];
   const t = state.elapsedSec;
-  const isDawn =
-    scenario.setPiece === "helms-deep-breach"
-      ? Boolean(state.setPieceFlags.dawnBroken)
-      : Boolean(
-          spec.phase2Dawn &&
-          (state.phase2Triggered || state.setPieceFlags.dawnBroken),
-        );
+  const isDawn = Boolean(state.setPieceFlags.dawnBroken);
 
   ctx.save();
 
@@ -4296,10 +4249,10 @@ function drawBattleWeather(
     state.phase === "victory" &&
     state.playerSide === "free"
   ) {
-    const doomGlow = ctx.createRadialGradient(890, 260, 20, 820, 280, 420);
-    doomGlow.addColorStop(0, "rgba(255, 118, 42, 0.34)");
-    doomGlow.addColorStop(1, "rgba(255, 92, 32, 0)");
-    ctx.fillStyle = doomGlow;
+    ctx.fillStyle = makeRadialGradient(ctx, 890, 260, 20, 820, 280, 420, [
+      [0, "rgba(255, 118, 42, 0.34)"],
+      [1, "rgba(255, 92, 32, 0)"],
+    ]);
     ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
   }
 
@@ -4367,9 +4320,10 @@ function drawBattleWeather(
         ((seed * 71 + t * (16 + (i % 3) * 6)) % (BATTLE_WORLD_WIDTH + 140)) -
         70;
       const py = 54 + ((seed * 43) % (BATTLE_WORLD_HEIGHT - 108));
-      ctx.fillStyle = spec.dimNight
-        ? "rgba(168, 186, 206, 0.1)"
-        : "rgba(244, 242, 232, 0.14)";
+      ctx.fillStyle =
+        scenario.lighting === "night-firelight"
+          ? "rgba(168, 186, 206, 0.1)"
+          : "rgba(244, 242, 232, 0.14)";
       ctx.beginPath();
       ctx.ellipse(
         px,
@@ -4550,11 +4504,20 @@ export function renderBattleMinimap(
   circlePath(ctx, half, half, half - 1);
   ctx.clip();
 
-  const bg = ctx.createRadialGradient(half, half * 0.85, 6, half, half, half);
-  bg.addColorStop(0, "#2c2218");
-  bg.addColorStop(0.7, "#1a130d");
-  bg.addColorStop(1, "#0f0a06");
-  ctx.fillStyle = bg;
+  ctx.fillStyle = makeRadialGradient(
+    ctx,
+    half,
+    half * 0.85,
+    6,
+    half,
+    half,
+    half,
+    [
+      [0, "#2c2218"],
+      [0.7, "#1a130d"],
+      [1, "#0f0a06"],
+    ],
+  );
   ctx.fillRect(0, 0, size, size);
 
   for (const poly of scenario.terrain.waterPolys ?? []) {

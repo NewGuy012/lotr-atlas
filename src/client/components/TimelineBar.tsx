@@ -25,7 +25,6 @@ import {
 
 interface TimelineBarProps {
   snapshot: TimelineSnapshot;
-  activeEraId?: TimelineEraId;
   isPlaying: boolean;
   speed: TimelineSpeed;
   focusParty: TimelinePartyId | "all";
@@ -45,7 +44,6 @@ const SPEEDS: TimelineSpeed[] = [0.5, 1, 2, 4];
 
 export function TimelineBar({
   snapshot,
-  activeEraId,
   isPlaying,
   speed,
   focusParty,
@@ -60,7 +58,7 @@ export function TimelineBar({
   onSelectEntity,
   onClose,
 }: TimelineBarProps) {
-  const era = getTimelineEra(activeEraId ?? snapshot.eraId);
+  const era = getTimelineEra(snapshot.eraId);
   const milestone = snapshot.activeMilestone;
   const handleRestart = onRestart ?? (() => onSeekDay(0));
   const prevMilestone = findAdjacentTimelineMilestone(era, snapshot.day, -1);
@@ -293,40 +291,32 @@ export function TimelineBar({
           )}
 
           {onSelectEra &&
-            era.id === "westernesse" &&
-            snapshot.day >= era.maxDay - 3 && (
-              <button
-                type="button"
-                className="btn-secondary timeline-next-era-btn"
-                onClick={() => onSelectEra("last-alliance")}
-              >
-                Continue to The Last Alliance →
-              </button>
-            )}
-
-          {onSelectEra &&
-            era.id === "last-alliance" &&
-            snapshot.day >= era.maxDay - 3 && (
-              <button
-                type="button"
-                className="btn-secondary timeline-next-era-btn"
-                onClick={() => onSelectEra("war-of-the-ring")}
-              >
-                Continue to War of the Ring →
-              </button>
-            )}
-
-          {onSelectEra &&
-            era.id === "war-of-the-ring" &&
-            snapshot.dawnRadiance >= 0.65 && (
-              <button
-                type="button"
-                className="btn-secondary timeline-next-era-btn"
-                onClick={() => onSelectEra("kings-peace")}
-              >
-                Continue to Aftermath: King&apos;s Peace →
-              </button>
-            )}
+            (() => {
+              const nextEra =
+                era.id === "westernesse" && snapshot.day >= era.maxDay - 3
+                  ? { id: "last-alliance" as const, label: "The Last Alliance" }
+                  : era.id === "last-alliance" && snapshot.day >= era.maxDay - 3
+                    ? {
+                        id: "war-of-the-ring" as const,
+                        label: "War of the Ring",
+                      }
+                    : era.id === "war-of-the-ring" &&
+                        snapshot.dawnRadiance >= 0.65
+                      ? {
+                          id: "kings-peace" as const,
+                          label: "Aftermath: King's Peace",
+                        }
+                      : null;
+              return nextEra ? (
+                <button
+                  type="button"
+                  className="btn-secondary timeline-next-era-btn"
+                  onClick={() => onSelectEra(nextEra.id)}
+                >
+                  Continue to {nextEra.label} →
+                </button>
+              ) : null;
+            })()}
         </div>
 
         <section

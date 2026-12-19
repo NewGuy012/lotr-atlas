@@ -199,7 +199,6 @@ const EGG_SPARK_SPECS: ReadonlyArray<{
 
 const EGG_GLOW_SPECS: ReadonlyArray<{
   eggKey?: EasterEggId;
-  alwaysOn?: boolean;
   onlyLens?: MapLens;
   boostLens?: MapLens;
   boostFactor?: number;
@@ -217,8 +216,6 @@ const EGG_GLOW_SPECS: ReadonlyArray<{
   ringColors?: readonly [string, string, string];
 }> = [
   {
-    eggKey: "secondBreakfast",
-    alwaysOn: true,
     x: EASTER_EGG_COORDS.weathertopCampfire.x,
     y: EASTER_EGG_COORDS.weathertopCampfire.y,
     dur: 2.3,
@@ -268,7 +265,6 @@ const EGG_GLOW_SPECS: ReadonlyArray<{
     ],
   },
   {
-    eggKey: "romennaBay",
     boostLens: "moon",
     boostFactor: 1.65,
     x: EASTER_EGG_COORDS.romennaBay.x,
@@ -819,6 +815,7 @@ function drawRegionalMotesAndGlints(
 ): void {
   const isMoon = scene.lens === "moon";
 
+  ctx.save();
   for (const mote of AMBIENT_REGIONAL_MOTES) {
     if (!inView(mote.x, mote.y)) continue;
     let fill: string;
@@ -918,7 +915,6 @@ function drawRegionalMotesAndGlints(
       case "spider-eye": {
         const env = rareSparkEnvelope(cycle01(nowSec, 11.4, -mote.phase * 2.7));
         if (env.alpha <= 0.005) continue;
-        ctx.save();
         ctx.globalAlpha = env.alpha * (isMoon ? 0.95 : 0.72);
         ctx.fillStyle = isMoon ? "#ff9275" : "#d64e36";
         for (const offset of [-1.6, 1.6]) {
@@ -926,20 +922,18 @@ function drawRegionalMotesAndGlints(
           ctx.arc(mote.x + offset, mote.y, mote.r * env.scale, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.restore();
         continue;
       }
     }
 
     if (alpha <= 0.005) continue;
-    ctx.save();
     ctx.globalAlpha = alpha;
     ctx.fillStyle = fill;
     ctx.beginPath();
     ctx.arc(mote.x + dx, mote.y + dy, mote.r * scale, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
+  ctx.restore();
 
   ctx.save();
   ctx.strokeStyle = "#eef6f2";
@@ -1073,13 +1067,13 @@ function drawEasterEggAmbient(
     ctx.restore();
   }
 
+  ctx.save();
   for (const g of EGG_SPARK_SPECS) {
     const gy = g.y + g.yOffsetPs * ps;
     if ((g.eggKey && scene.activeEggs[g.eggKey]) || !inView(g.x, gy)) continue;
     const env = rareSparkEnvelope(cycle01(nowSec, g.dur, g.delay));
     if (env.alpha <= 0.005) continue;
     const radius = g.r * (g.scaleWithPin ? ps : 1) * env.scale;
-    ctx.save();
     ctx.globalAlpha = env.alpha;
     ctx.fillStyle = g.color;
     if (g.star) {
@@ -1096,8 +1090,8 @@ function drawEasterEggAmbient(
       ctx.arc(g.x, gy, radius, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
   }
+  ctx.restore();
 
   if (
     !scene.activeEggs.aurora &&
@@ -1148,7 +1142,7 @@ function drawEasterEggAmbient(
 
   for (const g of EGG_GLOW_SPECS) {
     if (g.onlyLens && scene.lens !== g.onlyLens) continue;
-    if (!g.alwaysOn && g.eggKey && scene.activeEggs[g.eggKey]) continue;
+    if (g.eggKey && scene.activeEggs[g.eggKey]) continue;
     const gx = g.x + (g.dxPs ?? 0) * ps;
     const gy = g.y + (g.dyPs ?? 0) * ps;
     if (!inView(gx, gy)) continue;

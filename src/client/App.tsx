@@ -43,7 +43,6 @@ import {
   parseHashSelection,
 } from "./data/lore.ts";
 import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
-import { NUMENOR_LANDMARKS } from "./data/numenor.ts";
 import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "./data/storybook.ts";
 import {
   ALL_QUEST_ENDINGS,
@@ -137,7 +136,6 @@ const DIVIDERS_TOAST_TITLE = "Cartographer's Brass Dividers";
 
 const EGG_SOUND_CUES: Partial<Record<EasterEggId, WonderSoundCue>> = {
   numenor: "numenor-chime",
-  romennaBay: "numenor-chime",
   prancingPony: "tavern-bell",
   beornTracks: "bear-rumble",
   stoneTrolls: "stone-crack",
@@ -180,6 +178,16 @@ const LENS_EGG_COMBOS: ReadonlyArray<
 
 const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
+
+function clearUrlHash(): void {
+  if (typeof window !== "undefined" && window.location.hash) {
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search,
+    );
+  }
+}
 
 function isReloadNavigation(): boolean {
   if (typeof window === "undefined") return false;
@@ -476,9 +484,12 @@ export function App() {
   const [journalOpen, setJournalOpen] = useState(false);
   const [mapLightboxPlate, setMapLightboxPlate] =
     useState<LightboxPlate | null>(null);
-  const [storybookOpen, setStorybookOpen] = useState(false);
-  const [storybookVolumeId, setStorybookVolumeId] =
-    useState<StorybookVolumeId | null>(null);
+  const [storybookVolume, setStorybookVolume] = useState<
+    StorybookVolumeId | "shelf" | null
+  >(null);
+  const storybookOpen = storybookVolume !== null;
+  const storybookVolumeId =
+    storybookVolume === "shelf" ? null : storybookVolume;
   const [storybookProgress, setStorybookProgress] = useState<StorybookProgress>(
     loadStorybookProgress,
   );
@@ -659,8 +670,7 @@ export function App() {
     setActiveBattleId(null);
     setJournalOpen(false);
     setMapLightboxPlate(null);
-    setStorybookOpen(false);
-    setStorybookVolumeId(null);
+    setStorybookVolume(null);
   }, []);
 
   const handleInspectPlate = useCallback(
@@ -700,8 +710,7 @@ export function App() {
   const handleOpenStorybook = useCallback(
     (volumeId?: StorybookVolumeId) => {
       closeAllModals();
-      setStorybookVolumeId(volumeId ?? null);
-      setStorybookOpen(true);
+      setStorybookVolume(volumeId ?? "shelf");
       soundRef.current?.play("book-open");
     },
     [closeAllModals],
@@ -949,13 +958,7 @@ export function App() {
   // Reset URL hash back to home on page reload; otherwise fly to valid deep link.
   useEffect(() => {
     if (isReloadNavigation()) {
-      if (window.location.hash) {
-        window.history.replaceState(
-          null,
-          "",
-          window.location.pathname + window.location.search,
-        );
-      }
+      clearUrlHash();
       return;
     }
     const initial = selectionRef.current;
@@ -1034,13 +1037,6 @@ export function App() {
           moonCombo: "moon-tol-morwen",
           actionLabel: "Read Children of Húrin →",
           open: () => handleOpenStorybook("children-of-hurin"),
-        },
-        romennaBay: {
-          actionLabel: "Inspect Rómenna Plate →",
-          open: () => {
-            const romenna = NUMENOR_LANDMARKS.find((lm) => lm.id === "romenna");
-            if (romenna) handleInspectNumenorLandmark(romenna);
-          },
         },
       };
       const modalEgg = Object.hasOwn(modalEggs, id) ? modalEggs[id] : undefined;
@@ -1198,7 +1194,6 @@ export function App() {
     },
     [
       dismissToast,
-      handleInspectNumenorLandmark,
       handleOpenStorybook,
       handleSelect,
       recordJournalId,
@@ -1293,13 +1288,7 @@ export function App() {
     setSelectedRing(null);
     setWraithKnockbackSignal(null);
     closeAllModals();
-    if (typeof window !== "undefined" && window.location.hash) {
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-    }
+    clearUrlHash();
     resetView();
   }, [
     clearSearchReaction,
@@ -1322,10 +1311,6 @@ export function App() {
     },
     [codexOpen, handleOpenCodex],
   );
-
-  const handleOpenLineage = useCallback(() => {
-    handleSelectTab("lineage");
-  }, [handleSelectTab]);
 
   const getTimelineFocusTarget = useCallback(
     (
@@ -1480,8 +1465,10 @@ export function App() {
 
       if (nextHasQuery) {
         if (!codexOpen) handleOpenCodex();
-        if (!prevHasQuery || !codexOpen) {
+        if (!prevHasQuery) {
           preSearchTabRef.current = activeTab;
+        }
+        if (!prevHasQuery || !codexOpen) {
           setActiveTab("all");
           setFactionFilter("all");
         }
@@ -2437,8 +2424,7 @@ export function App() {
         handleToggleLens("ring");
       if (journalOpen && e.key.toLowerCase() === "j") setJournalOpen(false);
       if (storybookOpen && e.key.toLowerCase() === "k") {
-        setStorybookOpen(false);
-        setStorybookVolumeId(null);
+        setStorybookVolume(null);
       }
       return;
     }
@@ -2710,8 +2696,7 @@ export function App() {
             onToggleBattle={handleToggleBattle}
             onToggleStorybook={() => {
               if (storybookOpen) {
-                setStorybookOpen(false);
-                setStorybookVolumeId(null);
+                setStorybookVolume(null);
               } else {
                 handleOpenStorybook();
               }
@@ -2774,7 +2759,7 @@ export function App() {
           onOpenTimeline={(eraId, locationId) =>
             openTimelineEra(eraId, { restartFromZero: true, locationId })
           }
-          onOpenLineage={handleOpenLineage}
+          onOpenLineage={() => handleSelectTab("lineage")}
           onOpenQuest={handleOpenQuestCampaign}
           onOpenStorybook={handleOpenStorybook}
           onLaunchBattle={handleOpenBattle}
@@ -2805,7 +2790,6 @@ export function App() {
         {timelineOpen && timelineSnapshot && (
           <TimelineBar
             snapshot={timelineSnapshot}
-            activeEraId={timelineEraId}
             isPlaying={timelinePlaying}
             speed={timelineSpeed}
             focusParty={focusParty}
@@ -2899,10 +2883,7 @@ export function App() {
             closeAllModals();
             handleSelectTab(tab);
           }}
-          onClose={() => {
-            setStorybookOpen(false);
-            setStorybookVolumeId(null);
-          }}
+          onClose={() => setStorybookVolume(null)}
         />
       )}
 

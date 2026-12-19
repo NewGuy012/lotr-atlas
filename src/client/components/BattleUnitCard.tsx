@@ -113,6 +113,18 @@ interface BattleUnitCardProps {
   onClose?: () => void;
 }
 
+function renderTraitChips(traits: BattleUnitCardData["traits"]) {
+  return traits.map((trait) => (
+    <span
+      key={trait}
+      className="battle-trait-chip"
+      title={BATTLE_TRAIT_META[trait].hint}
+    >
+      {BATTLE_TRAIT_META[trait].label}
+    </span>
+  ));
+}
+
 export function BattleUnitCard({
   data,
   variant = "card",
@@ -166,15 +178,7 @@ export function BattleUnitCard({
             data.dreaded ||
             data.blinded) && (
             <div className="battle-trait-chips">
-              {data.traits.map((trait) => (
-                <span
-                  key={trait}
-                  className="battle-trait-chip"
-                  title={BATTLE_TRAIT_META[trait].hint}
-                >
-                  {BATTLE_TRAIT_META[trait].label}
-                </span>
-              ))}
+              {renderTraitChips(data.traits)}
               {data.inspired && (
                 <span className="battle-status-chip is-inspired">Inspired</span>
               )}
@@ -268,15 +272,7 @@ export function BattleUnitCard({
         </p>
         {data.traits.length > 0 && (
           <div className="battle-trait-chips" aria-label="Tactical unit traits">
-            {data.traits.map((trait) => (
-              <span
-                key={trait}
-                className="battle-trait-chip"
-                title={BATTLE_TRAIT_META[trait].hint}
-              >
-                {BATTLE_TRAIT_META[trait].label}
-              </span>
-            ))}
+            {renderTraitChips(data.traits)}
           </div>
         )}
       </div>

@@ -754,7 +754,7 @@ export function CodexDrawer({
                           <button
                             type="button"
                             className="crosslink-chip"
-                            onClick={() => onSelect(item.link!)}
+                            onClick={() => onSelect(item.link)}
                           >
                             Inspect →
                           </button>

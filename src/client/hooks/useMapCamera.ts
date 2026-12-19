@@ -137,11 +137,18 @@ export function useMapCamera(
     [notifyCameraListeners, syncCameraGroup],
   );
 
+  const cancelFrame = useCallback(
+    (ref: React.MutableRefObject<number | null>) => {
+      if (ref.current !== null) {
+        cancelAnimationFrame(ref.current);
+        ref.current = null;
+      }
+    },
+    [],
+  );
+
   const flushPendingPan = useCallback(() => {
-    if (panFrameRef.current !== null) {
-      cancelAnimationFrame(panFrameRef.current);
-      panFrameRef.current = null;
-    }
+    cancelFrame(panFrameRef);
     const pending = pendingPanRef.current;
     if (!pending) return;
     pendingPanRef.current = null;
@@ -150,13 +157,10 @@ export function useMapCamera(
       viewportRef.current,
     );
     applyCameraTransform(next);
-  }, [applyCameraTransform]);
+  }, [applyCameraTransform, cancelFrame]);
 
   const flushPendingWheel = useCallback(() => {
-    if (wheelFrameRef.current !== null) {
-      cancelAnimationFrame(wheelFrameRef.current);
-      wheelFrameRef.current = null;
-    }
+    cancelFrame(wheelFrameRef);
     const pending = pendingWheelRef.current;
     if (!pending) return;
     pendingWheelRef.current = null;
@@ -174,13 +178,10 @@ export function useMapCamera(
       dragRef.current.camX = next.x;
       dragRef.current.camY = next.y;
     }
-  }, [applyCameraTransform, flushPendingPan]);
+  }, [applyCameraTransform, cancelFrame, flushPendingPan]);
 
   const flushPendingPinch = useCallback(() => {
-    if (pinchFrameRef.current !== null) {
-      cancelAnimationFrame(pinchFrameRef.current);
-      pinchFrameRef.current = null;
-    }
+    cancelFrame(pinchFrameRef);
     const pending = pendingPinchRef.current;
     if (!pending) return;
     pendingPinchRef.current = null;
@@ -196,31 +197,19 @@ export function useMapCamera(
       viewportRef.current,
     );
     applyCameraTransform(next);
-  }, [applyCameraTransform]);
+  }, [applyCameraTransform, cancelFrame]);
 
   const clearPendingFrames = useCallback(() => {
-    if (animFrameRef.current !== null) {
-      cancelAnimationFrame(animFrameRef.current);
-      animFrameRef.current = null;
-    }
-    if (panFrameRef.current !== null) {
-      cancelAnimationFrame(panFrameRef.current);
-      panFrameRef.current = null;
-    }
-    if (wheelFrameRef.current !== null) {
-      cancelAnimationFrame(wheelFrameRef.current);
-      wheelFrameRef.current = null;
-    }
-    if (pinchFrameRef.current !== null) {
-      cancelAnimationFrame(pinchFrameRef.current);
-      pinchFrameRef.current = null;
-    }
+    cancelFrame(animFrameRef);
+    cancelFrame(panFrameRef);
+    cancelFrame(wheelFrameRef);
+    cancelFrame(pinchFrameRef);
     clearWheelSettleTimer();
     pendingPanRef.current = null;
     pendingWheelRef.current = null;
     pendingPinchRef.current = null;
     setInteractingAttr(false);
-  }, [clearWheelSettleTimer, setInteractingAttr]);
+  }, [cancelFrame, clearWheelSettleTimer, setInteractingAttr]);
 
   const commitIfDirty = useCallback(() => {
     const cur = cameraRef.current;
@@ -646,10 +635,7 @@ export function useMapCamera(
     const handleNativeWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (!Number.isFinite(e.deltaY) || e.deltaY === 0) return;
-      if (animFrameRef.current !== null) {
-        cancelAnimationFrame(animFrameRef.current);
-        animFrameRef.current = null;
-      }
+      cancelFrame(animFrameRef);
       setInteractingAttr(true);
       optionsRef.current?.onUserZoom?.();
       const rect = el.getBoundingClientRect();
@@ -691,6 +677,7 @@ export function useMapCamera(
     el.addEventListener("wheel", handleNativeWheel, { passive: false });
     return () => el.removeEventListener("wheel", handleNativeWheel);
   }, [
+    cancelFrame,
     containerRef,
     clearWheelSettleTimer,
     flushPendingWheel,

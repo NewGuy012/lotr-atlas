@@ -110,7 +110,7 @@ export function MapAmbientCanvas({
 
   useEffect(() => {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    reducedMotionRef.current = Boolean(mq?.matches);
+    reducedMotionRef.current = isReducedMotion();
 
     const stopLoop = () => {
       loopRunningRef.current = false;

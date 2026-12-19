@@ -188,7 +188,7 @@ export function fillStrokeRect(
   ctx.strokeRect(x, y, w, h);
 }
 
-function drawRadialOrFill(
+export function makeRadialGradient(
   ctx: CanvasRenderingContext2D,
   x0: number,
   y0: number,
@@ -197,15 +197,12 @@ function drawRadialOrFill(
   y1: number,
   r1: number,
   stops: ReadonlyArray<[number, string]>,
-): CanvasGradient | string {
-  if (typeof ctx.createRadialGradient === "function") {
-    const grad = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
-    for (const [offset, color] of stops) {
-      grad.addColorStop(offset, color);
-    }
-    return grad;
+): CanvasGradient {
+  const grad = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color);
   }
-  return stops[0]?.[1] ?? "#000000";
+  return grad;
 }
 
 function drawLinearOrFill(
@@ -215,15 +212,12 @@ function drawLinearOrFill(
   x1: number,
   y1: number,
   stops: ReadonlyArray<[number, string]>,
-): CanvasGradient | string {
-  if (typeof ctx.createLinearGradient === "function") {
-    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
-    for (const [offset, color] of stops) {
-      grad.addColorStop(offset, color);
-    }
-    return grad;
+): CanvasGradient {
+  const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+  for (const [offset, color] of stops) {
+    grad.addColorStop(offset, color);
   }
-  return stops[0]?.[1] ?? "#000000";
+  return grad;
 }
 
 /** Paints bespoke ground gradients, brushwork, stonework, and cavern abysses per battle. */
@@ -235,7 +229,7 @@ export function drawBiomeBackdropAndBrushwork(
   const pal = getBiomePalette(scenario);
 
   // Base multi-stop canvas gradient with directional diorama lighting
-  ctx.fillStyle = drawRadialOrFill(
+  ctx.fillStyle = makeRadialGradient(
     ctx,
     BATTLE_WORLD_WIDTH * 0.44,
     BATTLE_WORLD_HEIGHT * 0.44,
@@ -377,7 +371,7 @@ export function drawBiomeBackdropAndBrushwork(
   ctx.fill();
 
   if (state.phase2Triggered) {
-    ctx.fillStyle = drawRadialOrFill(
+    ctx.fillStyle = makeRadialGradient(
       ctx,
       BATTLE_WORLD_WIDTH * 0.44,
       36,
@@ -520,7 +514,6 @@ export function drawScenarioLandmarkObjective(
   state: BattleState,
   scenario: BattleScenario,
   ratio: number,
-  _ambientEnabled: boolean,
 ): boolean {
   const id = scenario.id;
   if (id === "battle-gwathlo") {
@@ -643,16 +636,25 @@ export function drawDynamicBattleLighting(
     ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     if (lit) {
       const flicker = ambientEnabled ? Math.sin(state.elapsedSec * 9.5) * 8 : 0;
-      ctx.fillStyle = drawRadialOrFill(ctx, fx, fy, 12, fx, fy, 175 + flicker, [
-        [0, "rgba(255, 198, 92, 0.24)"],
-        [0.55, "rgba(255, 128, 42, 0.11)"],
-        [1, "rgba(255, 110, 32, 0)"],
-      ]);
+      ctx.fillStyle = makeRadialGradient(
+        ctx,
+        fx,
+        fy,
+        12,
+        fx,
+        fy,
+        175 + flicker,
+        [
+          [0, "rgba(255, 198, 92, 0.24)"],
+          [0.55, "rgba(255, 128, 42, 0.11)"],
+          [1, "rgba(255, 110, 32, 0)"],
+        ],
+      );
       ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
     }
   } else if (lighting === "cavern-magma") {
     // Subterranean dusk border + fiery chasm glow + Gandalf's Narya aura
-    ctx.fillStyle = drawRadialOrFill(ctx, 545, 280, 28, 545, 280, 260, [
+    ctx.fillStyle = makeRadialGradient(ctx, 545, 280, 28, 545, 280, 260, [
       [0, "rgba(255, 112, 34, 0.16)"],
       [0.6, "rgba(204, 62, 22, 0.08)"],
       [1, "rgba(10, 8, 16, 0.26)"],
@@ -664,7 +666,7 @@ export function drawDynamicBattleLighting(
     );
     if (gandalf) {
       const pulse = ambientEnabled ? Math.sin(state.elapsedSec * 5) * 6 : 0;
-      ctx.fillStyle = drawRadialOrFill(
+      ctx.fillStyle = makeRadialGradient(
         ctx,
         gandalf.x,
         gandalf.y,
@@ -717,11 +719,11 @@ export function drawDynamicBattleLighting(
       scenario.id === "destruction-isengard" &&
       Boolean(state.setPieceFlags.damBroken);
     ctx.fillStyle = quenched
-      ? drawRadialOrFill(ctx, 484, 92, 24, 580, 280, 420, [
+      ? makeRadialGradient(ctx, 484, 92, 24, 580, 280, 420, [
           [0, "rgba(116, 198, 232, 0.18)"],
           [1, "rgba(38, 62, 78, 0)"],
         ])
-      : drawRadialOrFill(ctx, 890, 280, 32, 760, 280, 480, [
+      : makeRadialGradient(ctx, 890, 280, 32, 760, 280, 480, [
           [0, "rgba(255, 92, 32, 0.22)"],
           [0.55, "rgba(202, 54, 24, 0.09)"],
           [1, "rgba(24, 14, 12, 0)"],

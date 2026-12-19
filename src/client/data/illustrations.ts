@@ -140,7 +140,7 @@ import vingilotShipyardImg from "../assets/illustrations/storybook/vingilot-ship
 import warOfWrathAncalagonImg from "../assets/illustrations/storybook/war-of-wrath-ancalagon.jpg";
 import type { ChronicleIllustrationKind, EntityIllustration } from "./types.ts";
 
-export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "grey-havens": {
     src: greyHavensImg,
     alt: "Watercolor illustration of the Grey Havens of Mithlond with white swan-prowed Elven ships sailing past arched stone quays and tall spires toward a golden western sunset",
@@ -359,7 +359,7 @@ export const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   frodo: {
     src: frodoImg,
     alt: "Painterly bookplate portrait of Frodo Baggins in a forest-green travel cloak holding a glowing crystal phial",
@@ -722,7 +722,7 @@ export const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "battle-gwathlo": {
     src: battleGwathloImg,
     alt: "Panoramic watercolor battle painting of Tar-Minastir's swan-prowed Númenórean warships sailing up the forested estuary of the Gwathló at Lond Daer while silver-armored warriors and steel-bow archers under Admiral Ciryatur shatter Sauron's retreating host",
@@ -809,7 +809,7 @@ export const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "paths-of-the-dead": {
     src: pathsOfTheDeadImg,
     alt: "Watercolor illustration of Aragorn, Legolas, and Gimli standing with torchlight and drawn sword before the carved Dimholt Door in a dark fir-lined glen as ghostly Oathbreaker mist stirs inside",
@@ -854,7 +854,7 @@ export const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "meneltarma-hallow": {
     src: meneltarmaHallowImg,
     alt: "Pen-and-watercolor illustration of flat-topped Meneltarma rising from green meadows beneath circling Eagles of Manwë and golden sunbeams breaking over distant Belegaer",
@@ -920,7 +920,7 @@ export const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
 };
 
-export const STORYBOOK_ILLUSTRATIONS: Record<string, EntityIllustration> = {
+const STORYBOOK_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "valinor-two-trees": {
     src: valinorTwoTreesImg,
     alt: "Pen-and-watercolor illustration of silver-leaved Telperion and gold-leaved Laurelin standing side by side on green Ezellohar before white-domed Valmar and the distant peaks of Aman",

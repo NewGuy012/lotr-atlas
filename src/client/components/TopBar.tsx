@@ -99,6 +99,41 @@ export function TopBar({
     atmosphere !== "clear" ||
     soundEnabled;
 
+  const renderSettingsItem = (item: {
+    key: string;
+    role: "menuitemcheckbox" | "menuitemradio";
+    active: boolean;
+    title: string;
+    icon: ReactNode;
+    label: string;
+    subtitle: string;
+    statusLabel: string;
+    onClick: () => void;
+  }) => (
+    <button
+      key={item.key}
+      type="button"
+      role={item.role}
+      aria-checked={item.active}
+      className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
+      title={item.title}
+      onClick={item.onClick}
+    >
+      <span className="tools-menu-item-main">
+        <span className="tools-menu-icon">{item.icon}</span>
+        <span className="tools-menu-label">
+          <span className="tools-menu-title">{item.label}</span>
+          <span className="tools-menu-sublabel">{item.subtitle}</span>
+        </span>
+      </span>
+      <span className="tools-menu-meta">
+        <span className={`layer-status-pill ${item.active ? "is-on" : ""}`}>
+          {item.statusLabel}
+        </span>
+      </span>
+    </button>
+  );
+
   return (
     <header className="top-bar">
       <h1 className="sr-only">Middle-earth</h1>
@@ -183,32 +218,19 @@ export function TopBar({
                 {activeLayerCount}/{layerItems.length}
               </span>
             </div>
-            {layerItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={item.active}
-                className={`tools-menu-item layer-menu-item ${item.active ? "is-active" : ""}`}
-                title={item.title}
-                onClick={item.onToggle}
-              >
-                <span className="tools-menu-item-main">
-                  <span className="tools-menu-icon">{item.icon}</span>
-                  <span className="tools-menu-label">
-                    <span className="tools-menu-title">{item.label}</span>
-                    <span className="tools-menu-sublabel">{item.subtitle}</span>
-                  </span>
-                </span>
-                <span className="tools-menu-meta">
-                  <span
-                    className={`layer-status-pill ${item.active ? "is-on" : ""}`}
-                  >
-                    {item.active ? "On" : "Off"}
-                  </span>
-                </span>
-              </button>
-            ))}
+            {layerItems.map((item) =>
+              renderSettingsItem({
+                key: item.id,
+                role: "menuitemcheckbox",
+                active: item.active,
+                title: item.title,
+                icon: item.icon,
+                label: item.label,
+                subtitle: item.subtitle,
+                statusLabel: item.active ? "On" : "Off",
+                onClick: item.onToggle,
+              }),
+            )}
 
             <div className="tools-menu-divider" role="separator" />
 
@@ -217,33 +239,18 @@ export function TopBar({
               <span className="dock-badge">{soundEnabled ? "On" : "Off"}</span>
             </div>
 
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              aria-checked={soundEnabled}
-              className={`tools-menu-item layer-menu-item ${soundEnabled ? "is-active" : ""}`}
-              title="Toggle subtle sound effects for horns, beacons & map wonders (off by default)"
-              onClick={() => onToggleSound?.()}
-            >
-              <span className="tools-menu-item-main">
-                <span className="tools-menu-icon">
-                  <SoundIcon size={15} enabled={soundEnabled} />
-                </span>
-                <span className="tools-menu-label">
-                  <span className="tools-menu-title">Sound Effects</span>
-                  <span className="tools-menu-sublabel">
-                    Horns, beacons &amp; wonders
-                  </span>
-                </span>
-              </span>
-              <span className="tools-menu-meta">
-                <span
-                  className={`layer-status-pill ${soundEnabled ? "is-on" : ""}`}
-                >
-                  {soundEnabled ? "On" : "Off"}
-                </span>
-              </span>
-            </button>
+            {renderSettingsItem({
+              key: "sound-effects",
+              role: "menuitemcheckbox",
+              active: soundEnabled,
+              title:
+                "Toggle subtle sound effects for horns, beacons & map wonders (off by default)",
+              icon: <SoundIcon size={15} enabled={soundEnabled} />,
+              label: "Sound Effects",
+              subtitle: "Horns, beacons & wonders",
+              statusLabel: soundEnabled ? "On" : "Off",
+              onClick: () => onToggleSound?.(),
+            })}
 
             <div className="tools-menu-divider" role="separator" />
 
@@ -254,36 +261,17 @@ export function TopBar({
 
             {ATMOSPHERE_PRESETS.map((preset) => {
               const active = atmosphere === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={active}
-                  className={`tools-menu-item layer-menu-item ${active ? "is-active" : ""}`}
-                  title={preset.subtitle}
-                  onClick={() => onChangeAtmosphere?.(preset.id)}
-                >
-                  <span className="tools-menu-item-main">
-                    <span className="tools-menu-icon">
-                      <AtmosphereIcon size={15} />
-                    </span>
-                    <span className="tools-menu-label">
-                      <span className="tools-menu-title">{preset.label}</span>
-                      <span className="tools-menu-sublabel">
-                        {preset.subtitle}
-                      </span>
-                    </span>
-                  </span>
-                  <span className="tools-menu-meta">
-                    <span
-                      className={`layer-status-pill ${active ? "is-on" : ""}`}
-                    >
-                      {active ? "Active" : preset.shortLabel}
-                    </span>
-                  </span>
-                </button>
-              );
+              return renderSettingsItem({
+                key: preset.id,
+                role: "menuitemradio",
+                active,
+                title: preset.subtitle,
+                icon: <AtmosphereIcon size={15} />,
+                label: preset.label,
+                subtitle: preset.subtitle,
+                statusLabel: active ? "Active" : preset.shortLabel,
+                onClick: () => onChangeAtmosphere?.(preset.id),
+              });
             })}
           </div>
         )}

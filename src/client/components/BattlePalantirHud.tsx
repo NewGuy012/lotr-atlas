@@ -598,11 +598,7 @@ export function BattlePalantirHud({
                         </span>
                       </span>
                       <span className="hero-skill-status">
-                        {heroSkill.contextualReady
-                          ? "USE NOW!"
-                          : heroSkill.ready
-                            ? "Ready"
-                            : `CD ${Math.ceil(heroSkill.cooldownRemainingSec)}s`}
+                        {heroActionMeta?.popoverBadge}
                       </span>
                     </button>
                   </div>

@@ -164,7 +164,6 @@ export interface BattleHudSnapshot {
   objectiveHp: number;
   objectiveMaxHp: number;
   phase2Triggered: boolean;
-  phase3Triggered: boolean;
   bannerText: string | null;
   twistStatus: string | null;
   commendation: string | null;
@@ -410,6 +409,81 @@ function triggerMicroShake(
   );
 }
 
+function pushBounded<T>(arr: T[], item: T, max: number): void {
+  if (arr.length >= max) {
+    arr.splice(0, arr.length - max + 1);
+  }
+  arr.push(item);
+}
+
+function tickAged(
+  list: Array<{ ageSec: number; durationSec: number }>,
+  dt: number,
+): void {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const item = list[i]!;
+    item.ageSec += dt;
+    if (item.ageSec >= item.durationSec) list.splice(i, 1);
+  }
+}
+
+function rekindleBrazier(
+  state: BattleState,
+  side: BattleSide,
+  hpRatio: number,
+  labelOffsetY: number,
+): void {
+  const brazier = state.structures.find(
+    (s) => s.kind === "brazier" && s.side === side,
+  );
+  if (!brazier || !brazier.destroyed) return;
+  brazier.destroyed = false;
+  brazier.hp = Math.round(brazier.maxHp * hpRatio);
+  state.setPieceFlags.brazierSnuffed = false;
+  state.setPieceFlags.brazierRekindled = true;
+  pushCallout(
+    state,
+    "FIRE REKINDLED!",
+    brazier.x,
+    brazier.y - labelOffsetY,
+    "#ffb84d",
+    1.5,
+  );
+}
+
+function applyDreadHowl(
+  state: BattleState,
+  enemySide: BattleSide,
+  origin: Point,
+  radius: number,
+  durationSec: number,
+  damage: number,
+  scenario?: BattleScenario,
+): void {
+  pushFx(state, "dread-pulse", origin.x, origin.y, 1.0, "#b8382c", radius);
+  pushSound(state, "battle-dread");
+  for (const enemy of state.companies) {
+    if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+    if (Math.hypot(enemy.x - origin.x, enemy.y - origin.y) <= radius) {
+      if (!enemy.isHero)
+        enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, durationSec);
+      enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.5);
+      if (damage > 0) {
+        applyDamageToCompany(
+          state,
+          enemy,
+          damage,
+          "heavy",
+          { armorPierce: true },
+          scenario,
+        );
+      }
+      pushCallout(state, "DREAD!", enemy.x, enemy.y - 22, "#f27466");
+    }
+  }
+  if (scenario) evaluateBattleOutcome(state, scenario);
+}
+
 function pushFx(
   state: BattleState,
   kind: BattleState["effects"][number]["kind"],
@@ -420,19 +494,20 @@ function pushFx(
   radius?: number,
   extra?: { angle?: number; originX?: number; originY?: number },
 ): void {
-  if (state.effects.length >= MAX_BATTLE_FX) {
-    state.effects.splice(0, state.effects.length - MAX_BATTLE_FX + 1);
-  }
-  state.effects.push({
-    kind,
-    x,
-    y,
-    ageSec: 0,
-    durationSec,
-    color,
-    radius,
-    ...(extra ?? {}),
-  });
+  pushBounded(
+    state.effects,
+    {
+      kind,
+      x,
+      y,
+      ageSec: 0,
+      durationSec,
+      color,
+      radius,
+      ...(extra ?? {}),
+    },
+    MAX_BATTLE_FX,
+  );
 }
 
 function pushDecal(
@@ -445,25 +520,26 @@ function pushDecal(
   color?: string,
   faction?: BattleFactionTag,
 ): void {
-  if (state.decals.length >= MAX_BATTLE_DECALS) {
-    state.decals.splice(0, state.decals.length - MAX_BATTLE_DECALS + 1);
-  }
   const seed = Math.abs(
     Math.round(
       x * 13 + y * 31 + state.elapsedSec * 97 + state.decals.length * 7,
     ),
   );
-  state.decals.push({
-    kind,
-    x,
-    y,
-    radius,
-    angle,
-    createdAtSec: state.elapsedSec,
-    color,
-    faction,
-    seed,
-  });
+  pushBounded(
+    state.decals,
+    {
+      kind,
+      x,
+      y,
+      radius,
+      angle,
+      createdAtSec: state.elapsedSec,
+      color,
+      faction,
+      seed,
+    },
+    MAX_BATTLE_DECALS,
+  );
 }
 
 function resolveProjectileStyle(
@@ -496,10 +572,11 @@ function pushCallout(
       c.text === text && c.ageSec < 0.35 && Math.hypot(c.x - x, c.y - y) < 42,
   );
   if (duplicate) return;
-  if (state.callouts.length >= MAX_CALLOUTS) {
-    state.callouts.splice(0, state.callouts.length - MAX_CALLOUTS + 1);
-  }
-  state.callouts.push({ text, x, y, ageSec: 0, durationSec, color });
+  pushBounded(
+    state.callouts,
+    { text, x, y, ageSec: 0, durationSec, color },
+    MAX_CALLOUTS,
+  );
 }
 
 function pushSound(state: BattleState, cue: BattleSoundCue): void {
@@ -566,7 +643,7 @@ export function createBattleState(
     callouts: [],
     soundQueue: [],
     setPieceFlags: {},
-    setPieceTimers: {},
+    escortWpIdx: 0,
     cameraShakeTimerSec: 0,
     cameraShakeIntensity: 0,
     enemyAbilityCooldownSec: 12,
@@ -1106,30 +1183,7 @@ function executeAreaPowerEffect(
   }
 
   if (effectKind === "dread-howl") {
-    pushFx(state, "dread-pulse", pt.x, pt.y, 1.0, "#b8382c", radius);
-    pushSound(state, "battle-dread");
-    for (const enemy of state.companies) {
-      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
-      if (
-        Math.hypot(enemy.x - pt.x, enemy.y - pt.y) <=
-        radius + enemy.radius * 0.4
-      ) {
-        if (!enemy.isHero)
-          enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, 5.5);
-        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.5);
-        if (damage > 0)
-          applyDamageToCompany(
-            state,
-            enemy,
-            damage,
-            "heavy",
-            { armorPierce: true },
-            scenario,
-          );
-        pushCallout(state, "DREAD!", enemy.x, enemy.y - 22, "#f27466");
-      }
-    }
-    evaluateBattleOutcome(state, scenario);
+    applyDreadHowl(state, enemySide, pt, radius + 8, 5.5, damage, scenario);
     return;
   }
 
@@ -1698,23 +1752,7 @@ export function activateHeroSkill(
   }
 
   if (spec.rekindlesBrazier) {
-    const brazier = state.structures.find(
-      (s) => s.kind === "brazier" && s.side === hero.side,
-    );
-    if (brazier && brazier.destroyed) {
-      brazier.destroyed = false;
-      brazier.hp = Math.round(brazier.maxHp * 0.65);
-      state.setPieceFlags.brazierSnuffed = false;
-      state.setPieceFlags.brazierRekindled = true;
-      pushCallout(
-        state,
-        "FIRE REKINDLED!",
-        brazier.x,
-        brazier.y - 24,
-        "#ffb84d",
-        1.5,
-      );
-    }
+    rekindleBrazier(state, hero.side, 0.65, 24);
   }
 
   if (spec.effectKind === "radial-slam") {
@@ -2007,23 +2045,7 @@ export function activateBattleAbility(
   } else if (ability.effectKind === "fire-aura") {
     pushSound(state, "battle-horn");
     pushFx(state, "horn-wave", ax, ay, 1.0, "#ff9c3b");
-    const brazier = state.structures.find(
-      (s) => s.kind === "brazier" && s.side === state.playerSide,
-    );
-    if (brazier && brazier.destroyed) {
-      brazier.destroyed = false;
-      brazier.hp = Math.round(brazier.maxHp * 0.55);
-      state.setPieceFlags.brazierSnuffed = false;
-      state.setPieceFlags.brazierRekindled = true;
-      pushCallout(
-        state,
-        "FIRE REKINDLED!",
-        brazier.x,
-        brazier.y - 22,
-        "#ffb84d",
-        1.5,
-      );
-    }
+    rekindleBrazier(state, state.playerSide, 0.55, 22);
   } else if (ability.effectKind === "shockwave") {
     pushSound(state, "battle-breach");
     pushFx(state, "shockwave", ax, ay, 0.9, "#ffe39c", 160);
@@ -2051,30 +2073,15 @@ export function activateBattleAbility(
     }
     if (scenario) evaluateBattleOutcome(state, scenario);
   } else if (ability.effectKind === "dread-howl") {
-    pushSound(state, "battle-dread");
-    pushFx(state, "dread-pulse", ax, ay, 1.0, "#b8382c", 185);
-    const enemySide = getEnemySide(state.playerSide);
-    for (const enemy of state.companies) {
-      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
-      if (Math.hypot(enemy.x - ax, enemy.y - ay) <= 190) {
-        if (!enemy.isHero)
-          enemy.dreadTimerSec = Math.max(
-            enemy.dreadTimerSec,
-            ability.durationSec,
-          );
-        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.5);
-        applyDamageToCompany(
-          state,
-          enemy,
-          18,
-          "heavy",
-          { armorPierce: true },
-          scenario,
-        );
-        pushCallout(state, "DREAD!", enemy.x, enemy.y - 22, "#f27466");
-      }
-    }
-    if (scenario) evaluateBattleOutcome(state, scenario);
+    applyDreadHowl(
+      state,
+      getEnemySide(state.playerSide),
+      { x: ax, y: ay },
+      190,
+      ability.durationSec,
+      18,
+      scenario,
+    );
   } else if (ability.effectKind === "stealth-ambush") {
     pushSound(state, "battle-dread");
     for (const c of state.companies) {
@@ -2203,20 +2210,18 @@ function applyDamageToCompany(
       undefined,
       target.faction,
     );
-    if (state.fallenAnims.length >= MAX_FALLEN_ANIMS) {
-      state.fallenAnims.splice(
-        0,
-        state.fallenAnims.length - MAX_FALLEN_ANIMS + 1,
-      );
-    }
-    state.fallenAnims.push({
-      x: target.x,
-      y: target.y,
-      faction: target.faction,
-      facing: target.facing,
-      ageSec: 0,
-      durationSec: 0.65,
-    });
+    pushBounded(
+      state.fallenAnims,
+      {
+        x: target.x,
+        y: target.y,
+        faction: target.faction,
+        facing: target.facing,
+        ageSec: 0,
+        durationSec: 0.65,
+      },
+      MAX_FALLEN_ANIMS,
+    );
     if (target.side === "shadow") state.stats.shadowCompaniesRouted += 1;
     else state.stats.freeCompaniesLost += 1;
   }
@@ -2455,7 +2460,7 @@ function stepScenarioSetPiece(
       const route = [...escSpec.waypoints, escSpec.destination];
       const wpIdx = Math.min(
         route.length - 1,
-        Math.max(0, Math.floor(state.setPieceTimers.escortWpIdx ?? 0)),
+        Math.max(0, Math.floor(state.escortWpIdx)),
       );
       const wp = route[wpIdx]!;
       const guardRadius = escSpec.requireGuardianRadius ?? 210;
@@ -2495,7 +2500,7 @@ function stepScenarioSetPiece(
           state.collapsedBridges,
         );
         if (dist <= 22 && wpIdx < route.length - 1) {
-          state.setPieceTimers.escortWpIdx = wpIdx + 1;
+          state.escortWpIdx = wpIdx + 1;
         }
       }
       if (
@@ -2862,13 +2867,9 @@ function stepScenarioSetPiece(
       }
     }
   } else if (sp === "five-armies-spurs") {
-    const owners = state.controlPoints.map((cp) => cp.owner);
-    const freeAll = owners.length === 2 && owners.every((o) => o === "free");
-    const shadowAll =
-      owners.length === 2 && owners.every((o) => o === "shadow");
     const playerBonus =
-      (state.playerSide === "free" && freeAll) ||
-      (state.playerSide === "shadow" && shadowAll);
+      state.controlPoints.length === 2 &&
+      state.controlPoints.every((cp) => cp.owner === state.playerSide);
     if (playerBonus) {
       for (const ab of Object.values(state.abilities)) {
         ab.cooldownRemainingSec = Math.max(
@@ -3254,17 +3255,29 @@ function evaluateBattleOutcome(
   }
 }
 
+interface AiDecision {
+  moveTarget: Point | null;
+  attackTarget: BattleCompany | null;
+  attackObjective: boolean;
+  attackStructure: BattleStructureState | null;
+}
+
+function aiDecision(patch: Partial<AiDecision> = {}): AiDecision {
+  return {
+    moveTarget: null,
+    attackTarget: null,
+    attackObjective: false,
+    attackStructure: null,
+    ...patch,
+  };
+}
+
 function pickAiDecision(
   state: BattleState,
   company: BattleCompany,
   scenario: BattleScenario,
   living: readonly BattleCompany[],
-): {
-  moveTarget: Point | null;
-  attackTarget: BattleCompany | null;
-  attackObjective: boolean;
-  attackStructure: BattleStructureState | null;
-} {
+): AiDecision {
   const stats = ARCHETYPE_STATS[company.archetype];
   const obj = scenario.objective;
   const distToObj = Math.hypot(obj.x - company.x, obj.y - company.y);
@@ -3275,50 +3288,30 @@ function pickAiDecision(
 
   // Special set-piece unit behavior
   if (scenario.escort && company.id === scenario.escort.companyId) {
-    return {
-      moveTarget: null,
-      attackTarget: null,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    return aiDecision();
   }
   if (
     company.traits.includes("sapper") &&
     !state.setPieceFlags.culvertBreached
   ) {
-    return {
-      moveTarget: { x: 326, y: 374 },
-      attackTarget: null,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    return aiDecision({ moveTarget: { x: 326, y: 374 } });
   }
   if (company.traits.includes("ladder")) {
-    return {
+    return aiDecision({
       moveTarget: { x: 330, y: company.y < 280 ? 155 : 405 },
-      attackTarget: null,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    });
   }
   if (company.traits.includes("raft")) {
-    return {
-      moveTarget: { x: 468, y: company.y },
-      attackTarget: null,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    return aiDecision({ moveTarget: { x: 468, y: company.y } });
   }
 
   const doctrine = scenario.aiDoctrine?.[company.side] ?? "chokepoint-press";
   const enemies = living.filter((c) => c.side !== company.side && c.hp > 0);
   if (enemies.length === 0) {
-    return {
+    return aiDecision({
       moveTarget: companyAttacksObjective ? { x: obj.x, y: obj.y } : null,
-      attackTarget: null,
       attackObjective: companyAttacksObjective && state.objectiveHp > 0,
-      attackStructure: null,
-    };
+    });
   }
 
   // Hero Taunt draws nearby enemies to engage the taunting champion
@@ -3329,12 +3322,7 @@ function pickAiDecision(
       (stats.isRanged || !isRampartMeleeProtected(company, e, state, scenario)),
   );
   if (taunter) {
-    return {
-      moveTarget: null,
-      attackTarget: taunter,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    return aiDecision({ attackTarget: taunter });
   }
 
   // Skirmish-kite: ranged AI steps back when melee closes inside 90u
@@ -3349,20 +3337,16 @@ function pickAiDecision(
         company.y - closeMelee.y,
         company.x - closeMelee.x,
       );
-      const kitePt = clampToBounds(
-        {
-          x: company.x + Math.cos(awayAng) * 75,
-          y: company.y + Math.sin(awayAng) * 75,
-        },
-        scenario.bounds,
-        14,
-      );
-      return {
-        moveTarget: kitePt,
-        attackTarget: null,
-        attackObjective: false,
-        attackStructure: null,
-      };
+      return aiDecision({
+        moveTarget: clampToBounds(
+          {
+            x: company.x + Math.cos(awayAng) * 75,
+            y: company.y + Math.sin(awayAng) * 75,
+          },
+          scenario.bounds,
+          14,
+        ),
+      });
     }
   }
 
@@ -3376,12 +3360,7 @@ function pickAiDecision(
       company.archetype !== "archers" &&
       Math.hypot(enemyBrazier.x - company.x, enemyBrazier.y - company.y) <= 170
     ) {
-      return {
-        moveTarget: null,
-        attackTarget: null,
-        attackObjective: false,
-        attackStructure: enemyBrazier,
-      };
+      return aiDecision({ attackStructure: enemyBrazier });
     }
     const openCp = state.controlPoints.find(
       (cp) =>
@@ -3392,12 +3371,7 @@ function pickAiDecision(
         ),
     );
     if (openCp) {
-      return {
-        moveTarget: { x: openCp.x, y: openCp.y },
-        attackTarget: null,
-        attackObjective: false,
-        attackStructure: null,
-      };
+      return aiDecision({ moveTarget: { x: openCp.x, y: openCp.y } });
     }
   }
 
@@ -3406,13 +3380,11 @@ function pickAiDecision(
     const blocker = enemies.find(
       (e) => Math.hypot(e.x - company.x, e.y - company.y) < 42,
     );
-    return {
-      moveTarget: null,
+    return aiDecision({
       attackTarget: blocker ?? null,
       attackObjective:
         !blocker && companyAttacksObjective && state.objectiveHp > 0,
-      attackStructure: null,
-    };
+    });
   }
   if (doctrine === "siege-escort") {
     const vip = living.find(
@@ -3425,12 +3397,7 @@ function pickAiDecision(
         (e) => Math.hypot(e.x - vip.x, e.y - vip.y) <= 155,
       );
       if (threat) {
-        return {
-          moveTarget: null,
-          attackTarget: threat,
-          attackObjective: false,
-          attackStructure: null,
-        };
+        return aiDecision({ attackTarget: threat });
       }
     }
   }
@@ -3477,64 +3444,28 @@ function pickAiDecision(
     !getTerrainModifiersAt(company, state, scenario).inRampart &&
     enemies.some((e) => isRampartMeleeProtected(company, e, state, scenario))
   ) {
-    return {
-      moveTarget: { x: 252, y: 280 },
-      attackTarget: null,
-      attackObjective: false,
-      attackStructure: null,
-    };
+    return aiDecision({ moveTarget: { x: 252, y: 280 } });
   }
 
   if (companyAttacksObjective) {
     if (stats.isRanged) {
-      if (chosenEnemy)
-        return {
-          moveTarget: null,
-          attackTarget: chosenEnemy,
-          attackObjective: false,
-          attackStructure: null,
-        };
+      if (chosenEnemy) return aiDecision({ attackTarget: chosenEnemy });
       if (distToObj <= stats.attackRange + obj.radius) {
-        return {
-          moveTarget: null,
-          attackTarget: null,
-          attackObjective: true,
-          attackStructure: null,
-        };
+        return aiDecision({ attackObjective: true });
       }
-      return {
-        moveTarget: { x: obj.x, y: obj.y },
-        attackTarget: null,
-        attackObjective: false,
-        attackStructure: null,
-      };
+      return aiDecision({ moveTarget: { x: obj.x, y: obj.y } });
     }
     if (
       chosenEnemy &&
       (distToObj > obj.radius + company.radius + 32 ||
         Math.hypot(chosenEnemy.x - company.x, chosenEnemy.y - company.y) < 78)
     ) {
-      return {
-        moveTarget: null,
-        attackTarget: chosenEnemy,
-        attackObjective: false,
-        attackStructure: null,
-      };
+      return aiDecision({ attackTarget: chosenEnemy });
     }
-    return {
-      moveTarget: null,
-      attackTarget: null,
-      attackObjective: true,
-      attackStructure: null,
-    };
+    return aiDecision({ attackObjective: true });
   }
 
-  return {
-    moveTarget: null,
-    attackTarget: chosenEnemy,
-    attackObjective: false,
-    attackStructure: null,
-  };
+  return aiDecision({ attackTarget: chosenEnemy });
 }
 
 export function stepBattleState(
@@ -3580,21 +3511,9 @@ export function stepBattleState(
   stepScenarioSetPiece(state, dt, scenario);
   stepControlPoints(state, dt);
 
-  for (let i = state.effects.length - 1; i >= 0; i--) {
-    const fx = state.effects[i]!;
-    fx.ageSec += dt;
-    if (fx.ageSec >= fx.durationSec) state.effects.splice(i, 1);
-  }
-  for (let i = state.fallenAnims.length - 1; i >= 0; i--) {
-    const fallen = state.fallenAnims[i]!;
-    fallen.ageSec += dt;
-    if (fallen.ageSec >= fallen.durationSec) state.fallenAnims.splice(i, 1);
-  }
-  for (let i = state.callouts.length - 1; i >= 0; i--) {
-    const c = state.callouts[i]!;
-    c.ageSec += dt;
-    if (c.ageSec >= c.durationSec) state.callouts.splice(i, 1);
-  }
+  tickAged(state.effects, dt);
+  tickAged(state.fallenAnims, dt);
+  tickAged(state.callouts, dt);
 
   const companyById = new Map(state.companies.map((c) => [c.id, c]));
   const structById = new Map(state.structures.map((s) => [s.id, s]));
@@ -4441,7 +4360,6 @@ export function extractBattleHud(
     objectiveHp: Math.ceil(state.objectiveHp),
     objectiveMaxHp: state.objectiveMaxHp,
     phase2Triggered: state.phase2Triggered,
-    phase3Triggered: state.phase3Triggered,
     bannerText: state.bannerText,
     twistStatus: computeTwistStatus(state, scenario),
     commendation: computeCommendation(state, scenario),

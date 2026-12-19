@@ -88,15 +88,7 @@ import {
   RED_BOOK_CHAPTERS,
   RED_BOOK_STAMPS,
 } from "../src/client/data/journal.ts";
-import {
-  BATTLE_ILLUSTRATIONS,
-  CHARACTER_ILLUSTRATIONS,
-  LOCATION_ILLUSTRATIONS,
-  NUMENOR_ILLUSTRATIONS,
-  QUEST_ILLUSTRATIONS,
-  STORYBOOK_ILLUSTRATIONS,
-  getChronicleIllustration,
-} from "../src/client/data/illustrations.ts";
+import { getChronicleIllustration } from "../src/client/data/illustrations.ts";
 import {
   BATTLE_BY_ID,
   BATTLES,
@@ -506,27 +498,30 @@ describe("Third Age lore integrity", () => {
     for (const shrine of PHIAL_SHRINES) expectInBounds(shrine.coords);
     expect(LOCATION_BY_ID.get("argonath")?.coords).toEqual(ARGONATH_COORDS);
 
-    for (const [kind, items, table] of [
-      ["location", LOCATIONS, LOCATION_ILLUSTRATIONS],
-      ["character", CHARACTERS, CHARACTER_ILLUSTRATIONS],
-      ["battle", BATTLES, BATTLE_ILLUSTRATIONS],
+    for (const [kind, items] of [
+      ["location", LOCATIONS],
+      ["character", CHARACTERS],
+      ["battle", BATTLES],
     ] as const) {
-      expect(Object.keys(table).length).toBe(items.length);
       for (const item of items) {
-        const plate = getChronicleIllustration(kind, item.id);
-        expect(plate).toEqual(table[item.id]);
-        expectValidPlate(plate);
+        expectValidPlate(getChronicleIllustration(kind, item.id));
       }
     }
-
-    for (const [kind, expectedCount, table] of [
-      ["numenor", 9, NUMENOR_ILLUSTRATIONS],
-      ["storybook", 30, STORYBOOK_ILLUSTRATIONS],
-    ] as const) {
-      expect(Object.keys(table).length).toBe(expectedCount);
-      for (const [id, plate] of Object.entries(table)) {
-        expect(getChronicleIllustration(kind, id)).toEqual(plate);
-        expectValidPlate(plate, "landscape");
+    for (const lm of NUMENOR_LANDMARKS) {
+      expectValidPlate(
+        getChronicleIllustration("numenor", lm.illustrationId),
+        "landscape",
+      );
+    }
+    for (const vol of STORYBOOK_VOLUMES) {
+      for (const spread of vol.spreads) {
+        expectValidPlate(
+          getChronicleIllustration(
+            spread.illustrationKind,
+            spread.illustrationId,
+          ),
+          "landscape",
+        );
       }
     }
 
@@ -1699,7 +1694,6 @@ describe("UI render integrity", () => {
       expectCleanMarkup(
         createElement(TimelineBar, {
           snapshot: evaluateTimelineSnapshot(0, "last-alliance"),
-          activeEraId: "last-alliance",
           ...timelineBase,
         }),
         'aria-expanded="false"',
@@ -1715,7 +1709,6 @@ describe("UI render integrity", () => {
           westernesseEra.maxDay,
           "westernesse",
         ),
-        activeEraId: "westernesse",
         ...timelineBase,
       }),
       "Rise &amp; Exile of Westernesse",
@@ -1725,7 +1718,6 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(TimelineBar, {
         snapshot: evaluateTimelineSnapshot(70, "last-alliance"),
-        activeEraId: "last-alliance",
         defaultMenuOpen: true,
         ...timelineBase,
       }),
@@ -1741,7 +1733,6 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(TimelineBar, {
         snapshot: evaluateTimelineSnapshot(warEra.maxDay, "war-of-the-ring"),
-        activeEraId: "war-of-the-ring",
         ...timelineBase,
       }),
       "Continue to Aftermath: King&#x27;s Peace →",
@@ -1749,7 +1740,6 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(TimelineBar, {
         snapshot: evaluateTimelineSnapshot(20, "kings-peace"),
-        activeEraId: "kings-peace",
         resize: rightResizeMock,
         ...timelineBase,
       }),
@@ -1761,7 +1751,6 @@ describe("UI render integrity", () => {
     const smallerTimelineHtml = expectCleanMarkup(
       createElement(TimelineBar, {
         snapshot: evaluateTimelineSnapshot(10, "three-hunters"),
-        activeEraId: "three-hunters",
         ...timelineBase,
         focusParty: "three-hunters",
       }),
@@ -1782,7 +1771,6 @@ describe("UI render integrity", () => {
       const midpointHtml = expectCleanMarkup(
         createElement(TimelineBar, {
           snapshot: evaluateTimelineSnapshot(day, eraId),
-          activeEraId: eraId,
           ...timelineBase,
         }),
         "milestone-chip is-active",
@@ -2999,15 +2987,10 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
   test("Choose Your Path quest graph reaches all 36 endings across all 6 campaigns", () => {
     expect(QUEST_CAMPAIGN_LIST.length).toBe(6);
     expect(ALL_QUEST_ENDINGS.length).toBe(36);
-    expect(Object.keys(QUEST_ILLUSTRATIONS).length).toBe(6);
     const seenNodeIds = new Set<string>();
     const seenEndingIds = new Set<string>();
     const usedQuestPlates = new Set<string>();
 
-    for (const [id, plate] of Object.entries(QUEST_ILLUSTRATIONS)) {
-      expectValidPlate(plate);
-      expect(getChronicleIllustration("quest", id)).toEqual(plate);
-    }
     expect(getChronicleIllustration("quest", "toString")).toBeUndefined();
 
     for (const campaign of QUEST_CAMPAIGN_LIST) {
@@ -3112,7 +3095,7 @@ describe("Riddles, quests, timeline, tactics & palantíri", () => {
         expect(hit.fail).toBeGreaterThan(0);
       }
     }
-    expect(usedQuestPlates.size).toBe(Object.keys(QUEST_ILLUSTRATIONS).length);
+    expect(usedQuestPlates.size).toBe(QUEST_CAMPAIGN_LIST.length);
   });
 
   test("Era Timelines, Battle Tactics, and Palantíri network invariants hold", () => {

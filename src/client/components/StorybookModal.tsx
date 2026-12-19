@@ -123,33 +123,12 @@ export function StorybookModal({
 
   useEffect(() => {
     const wasLightboxOpen = prevLightboxOpenRef.current;
-    prevLightboxOpenRef.current = lightboxPlate !== null;
-    if (
-      open &&
-      wasLightboxOpen &&
-      !lightboxPlate &&
-      typeof document !== "undefined"
-    ) {
-      const dialogRoot =
-        bookBodyRef.current?.closest('[role="dialog"]') ??
-        shelfBodyRef.current?.closest('[role="dialog"]');
-      if (!dialogRoot?.contains(document.activeElement)) {
-        closeBtnRef.current?.focus();
-      }
-    }
-  }, [open, lightboxPlate]);
-
-  useEffect(() => {
     const prevVol = prevActiveVolumeIdRef.current;
+    prevLightboxOpenRef.current = lightboxPlate !== null;
     prevActiveVolumeIdRef.current = activeVolumeId;
-    if (
-      !open ||
-      lightboxPlate ||
-      prevVol === activeVolumeId ||
-      typeof document === "undefined"
-    ) {
-      return;
-    }
+    if (!open || lightboxPlate || typeof document === "undefined") return;
+    const shouldRecover = wasLightboxOpen || prevVol !== activeVolumeId;
+    if (!shouldRecover) return;
     const dialogRoot =
       bookBodyRef.current?.closest('[role="dialog"]') ??
       shelfBodyRef.current?.closest('[role="dialog"]');
@@ -570,7 +549,7 @@ export function StorybookModal({
           </>
         ) : (
           <>
-            <header className="storybook-header is-shelf-header">
+            <header className="storybook-header">
               <div className="storybook-title-row">
                 <span className="storybook-crest" aria-hidden="true">
                   <StorybookIcon size={20} />

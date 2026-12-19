@@ -29,7 +29,7 @@ export interface Location {
   secondAgeOrigin?: string;
   thirdAgeSignificance: string;
   aftermath?: string;
-  quote?: string;
+  quote: string;
   highlights: string[];
 }
 
@@ -129,7 +129,7 @@ export interface NumenorHeirloom {
   name: string;
   origin: string;
   thirdAgeFate: string;
-  link?: NonNullable<Selection>;
+  link: NonNullable<Selection>;
 }
 
 export type LineageBranch = "root" | "trunk" | "arnor" | "gondor" | "reunited";
@@ -1056,17 +1056,17 @@ export interface BattleScenario {
   dateLabel: string;
   theater: string;
   battleStyleTag: string;
-  lighting?: BattleLightingMode;
+  lighting: BattleLightingMode;
   briefing: string;
-  shadowBriefing?: string;
+  shadowBriefing: string;
   victoryTitle: string;
   victoryEpilogue: string;
   defeatTitle: string;
   defeatEpilogue: string;
-  shadowVictoryTitle?: string;
-  shadowVictoryEpilogue?: string;
-  shadowDefeatTitle?: string;
-  shadowDefeatEpilogue?: string;
+  shadowVictoryTitle: string;
+  shadowVictoryEpilogue: string;
+  shadowDefeatTitle: string;
+  shadowDefeatEpilogue: string;
   bounds: { minX: number; maxX: number; minY: number; maxY: number };
   objective: BattleObjective;
   escort?: BattleEscortSpec;
@@ -1080,15 +1080,15 @@ export interface BattleScenario {
   twistSummary: string;
   shadowTwistSummary: string;
   aiDoctrine: Record<BattleSide, BattleAiDoctrine>;
-  enemyAbilitySpecs?: Record<BattleSide, BattleEnemyAbilitySpec>;
+  enemyAbilitySpecs: Record<BattleSide, BattleEnemyAbilitySpec>;
   structures?: BattleStructureSpec[];
   controlPoints?: BattleControlPointSpec[];
   abilityOverrides?: Partial<Record<BattleAbilityId, BattleAbilityOverride>>;
-  powerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
-  shadowAbilityOverrides?: Partial<
+  powerOverrides: Partial<Record<BattlePowerId, BattlePowerOverride>>;
+  shadowAbilityOverrides: Partial<
     Record<BattleAbilityId, BattleAbilityOverride>
   >;
-  shadowPowerOverrides?: Partial<Record<BattlePowerId, BattlePowerOverride>>;
+  shadowPowerOverrides: Partial<Record<BattlePowerId, BattlePowerOverride>>;
   startingCompanies: BattleCompanySpawn[];
   phase2Companies: BattleCompanySpawn[];
   phase3Companies?: BattleCompanySpawn[];
@@ -1141,7 +1141,7 @@ export interface BattleState {
   callouts: BattleCallout[];
   soundQueue: BattleSoundCue[];
   setPieceFlags: Record<string, boolean>;
-  setPieceTimers: Record<string, number>;
+  escortWpIdx: number;
   cameraShakeTimerSec: number;
   cameraShakeIntensity: number;
   enemyAbilityCooldownSec: number;

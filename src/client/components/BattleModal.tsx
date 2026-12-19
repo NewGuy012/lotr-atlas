@@ -147,15 +147,9 @@ export function buildBriefingRoster(
     }
   }
 
-  const phase2Summary =
-    phase2.length > 0
-      ? phase2
-          .map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`)
-          .join(", ")
-      : null;
-  const phase3Summary =
-    phase3.length > 0
-      ? phase3
+  const summarizeWave = (wave: BattleCompanySpawn[]) =>
+    wave.length > 0
+      ? wave
           .map((s) => `${s.name} (${ARCHETYPE_STATS[s.archetype].label})`)
           .join(", ")
       : null;
@@ -164,8 +158,8 @@ export function buildBriefingRoster(
     cards: allCards.slice(0, 4),
     startingCount: starting.length,
     startingComposition: summarizeArchetypes(starting),
-    phase2Summary,
-    phase3Summary,
+    phase2Summary: summarizeWave(phase2),
+    phase3Summary: summarizeWave(phase3),
   };
 }
 

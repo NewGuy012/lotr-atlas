@@ -118,13 +118,7 @@ const TIMELINE_MILESTONES: TimelineMilestone[] = [
   },
 ];
 
-const TIMELINE_BATTLE_PEAKS: Array<{
-  battleId: string;
-  name: string;
-  coords: { x: number; y: number };
-  peakDay: number;
-  windowDays: number;
-}> = [
+const TIMELINE_BATTLE_PEAKS: TimelineBattlePeak[] = [
   {
     battleId: "skirmish-weathertop",
     name: "Skirmish at Weathertop",
@@ -1096,13 +1090,22 @@ const WESTERNESSE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
   [Infinity, "S.A. 3320"],
 ];
 
-function formatWesternesseDate(day: number): string {
-  const clamped = clamp(day, 0, WESTERNESSE_MAX_DAY);
-  return (
-    WESTERNESSE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ??
-    "S.A. 3320"
-  );
+function createBandDateFormatter(
+  maxDay: number,
+  bands: ReadonlyArray<readonly [number, string]>,
+  fallback: string,
+): (day: number) => string {
+  return (day: number) => {
+    const clamped = clamp(day, 0, maxDay);
+    return bands.find(([max]) => clamped < max)?.[1] ?? fallback;
+  };
 }
+
+const formatWesternesseDate = createBandDateFormatter(
+  WESTERNESSE_MAX_DAY,
+  WESTERNESSE_DATE_BANDS,
+  "S.A. 3320",
+);
 
 const LAST_ALLIANCE_MAX_DAY = 120;
 
@@ -1720,13 +1723,11 @@ const LAST_ALLIANCE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
   [Infinity, "S.A. 3441"],
 ];
 
-function formatLastAllianceDate(day: number): string {
-  const clamped = clamp(day, 0, LAST_ALLIANCE_MAX_DAY);
-  return (
-    LAST_ALLIANCE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ??
-    "S.A. 3441"
-  );
-}
+const formatLastAllianceDate = createBandDateFormatter(
+  LAST_ALLIANCE_MAX_DAY,
+  LAST_ALLIANCE_DATE_BANDS,
+  "S.A. 3441",
+);
 
 const KINGS_PEACE_MAX_DAY = 120;
 
@@ -2198,13 +2199,11 @@ const KINGS_PEACE_DATE_BANDS: ReadonlyArray<readonly [number, string]> = [
   [Infinity, "F.A. 120"],
 ];
 
-function formatKingsPeaceDate(day: number): string {
-  const clamped = clamp(day, 0, KINGS_PEACE_MAX_DAY);
-  return (
-    KINGS_PEACE_DATE_BANDS.find(([maxDay]) => clamped < maxDay)?.[1] ??
-    "F.A. 120"
-  );
-}
+const formatKingsPeaceDate = createBandDateFormatter(
+  KINGS_PEACE_MAX_DAY,
+  KINGS_PEACE_DATE_BANDS,
+  "F.A. 120",
+);
 
 const WAR_PLAYBACK_RATE_BANDS: ReadonlyArray<
   readonly [maxDayExclusive: number, daysPerSec: number]
