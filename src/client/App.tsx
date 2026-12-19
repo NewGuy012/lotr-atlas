@@ -6,7 +6,7 @@ import {
   type ActiveBattleTacticState,
   DetailDrawer,
 } from "./components/DetailDrawer.tsx";
-import { CompendiumBookIcon } from "./components/Heraldry.tsx";
+import { ChevronDownIcon, CompendiumBookIcon } from "./components/Heraldry.tsx";
 import {
   IllustrationLightbox,
   type LightboxPlate,
@@ -2671,18 +2671,45 @@ export function App() {
           handlers={handlers}
         />
 
-        {!codexOpen && (
+        <div className={`codex-launcher-wrap ${codexOpen ? "is-open" : ""}`}>
           <button
             type="button"
-            className="codex-launcher"
-            onClick={handleOpenCodex}
-            aria-label="Open Lore Compendium"
+            className={`codex-launcher ${codexOpen ? "is-open" : ""}`}
+            aria-expanded={codexOpen}
+            onClick={() =>
+              codexOpen ? setCodexOpen(false) : handleOpenCodex()
+            }
+            aria-label={
+              codexOpen ? "Close Lore Compendium" : "Open Lore Compendium"
+            }
             title="Browse Cities, Characters, Battles & Timelines"
           >
             <CompendiumBookIcon size={14} />
             <span>Lore Codex</span>
+            <ChevronDownIcon
+              size={11}
+              className={`tools-trigger-chevron ${codexOpen ? "is-open" : ""}`}
+            />
           </button>
-        )}
+
+          <CodexDrawer
+            open={codexOpen}
+            activeTab={activeTab}
+            searchQuery={searchQuery}
+            factionFilter={factionFilter}
+            selection={selection}
+            activeTimelineEra={timelineOpen ? timelineEraId : null}
+            resize={leftResize}
+            onSelectTab={handleSelectTab}
+            onFactionFilterChange={setFactionFilter}
+            onSelect={handleSelect}
+            onOpenTimeline={handleToggleTimeline}
+            onOpenStorybook={handleOpenStorybook}
+            onInspectPlate={handleInspectPlate}
+            onReplaySearchMeme={runSearchMemeReaction}
+            onClose={() => setCodexOpen(false)}
+          />
+        </div>
 
         {!hasRightDrawer && (
           <ModesLauncher
@@ -2734,24 +2761,6 @@ export function App() {
             )}
           </div>
         )}
-
-        <CodexDrawer
-          open={codexOpen}
-          activeTab={activeTab}
-          searchQuery={searchQuery}
-          factionFilter={factionFilter}
-          selection={selection}
-          activeTimelineEra={timelineOpen ? timelineEraId : null}
-          resize={leftResize}
-          onSelectTab={handleSelectTab}
-          onFactionFilterChange={setFactionFilter}
-          onSelect={handleSelect}
-          onOpenTimeline={handleToggleTimeline}
-          onOpenStorybook={handleOpenStorybook}
-          onInspectPlate={handleInspectPlate}
-          onReplaySearchMeme={runSearchMemeReaction}
-          onClose={() => setCodexOpen(false)}
-        />
 
         <DetailDrawer
           selection={selection}
