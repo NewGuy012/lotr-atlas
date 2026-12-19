@@ -2245,6 +2245,7 @@ function applyDamageToObjective(
   if (scenario.setPiece === "pelennor-grond" && damage >= 35) {
     triggerMicroShake(state, 1.8, 0.2);
   }
+  if (state.objectiveHp <= 0) evaluateBattleOutcome(state, scenario);
 }
 
 function applyDamageToStructure(

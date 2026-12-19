@@ -29,18 +29,18 @@ An interactive atlas of Tolkien's Middle-earth — explore realms across the Age
 - ⚔️ **War-Table Battles** — Command all 12 Second and Third Age battles in real time as either the Free Peoples or Shadow, with tactical pause, unit stances, and hero skills.
 - 🧭 **Era & Smaller Timelines** — Scrub 4 synchronized _Era Timelines_ (_Westernesse_ through _The King's Peace_) or follow 5 focused _Smaller Timelines_ with animated kindred markers.
 - 📜 **Branching Quests** — Play 6 _Choose Your Path_ campaigns across the Second and Third Ages with 36 canon and alternate endings.
-- 📚 **Storybook & Red Book Journal** — Read 6 illuminated _Elder Days_ volumes (36 spreads) and earn 12 Westmarch stamps across ages, battles, riddles, and wonders.
+- 📚 **Storybook & Red Book Journal** — Read 6 illuminated Storybook volumes (_Elder Days_ & _Akallabêth_, 36 spreads) and earn 12 Westmarch stamps across ages, battles, riddles, and wonders.
 - 🔮 **Lenses, Wonders & Secrets** — Switch between 4 map lenses, trigger 7 Middle-earth wonders, measure leagues with _Brass Dividers_, solve 5 riddles, and uncover 48 easter eggs and 21 combos.
 
 ## ⌨️ Controls
 
 | Scope                 | Shortcuts                                                                                                                               |
 | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| 🗺️ **Map**            | **Drag** Pan · **Scroll** / **`+`** **`-`** Zoom · **`0`** or **Double-click** Reset · **`Esc`** Close active overlay                   |
+| 🗺️ **Map**            | **Drag** Pan · **Scroll** / **`+`** **`=`** **`-`** Zoom · **`0`** or **Double-click** Reset · **`Esc`** Close active overlay           |
 | 🧭 **Timelines**      | **`Space`** Play / pause · **`←`** **`→`** Step milestones                                                                              |
 | 🔮 **Lenses**         | **`M`** Moon-Letters · **`R`** One Ring · **`L`** Phial · **`W`** Rings & Wards                                                         |
 | 🔥 **Wonders**        | **`B`** Beacons · **`P`** Palantíri · **`S`** Seat of Seeing · **`O`** Oathbreakers · **`H`** Horns · **`D`** Delvings · **`E`** Eagles |
-| 🧰 **Panels & Tools** | **`J`** Red Book Journal · **`K`** Elder Days Storybook · **`V`** Brass Dividers                                                        |
+| 🧰 **Panels & Tools** | **`J`** Red Book Journal · **`K`** Storybook (**`←`** **`→`** **`PgUp`** **`PgDn`** **`Home`** **`End`**) · **`V`** Brass Dividers      |
 | ⚔️ **War-Table**      | **`1–4`** Abilities · **`Q`** Hero skill · **`Z`** **`X`** **`C`** Stances · **`A`** Select all · **`Space`** Tactical pause            |
 
 ## 🚀 Run Locally

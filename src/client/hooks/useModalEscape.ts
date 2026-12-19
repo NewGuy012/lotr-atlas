@@ -19,7 +19,8 @@ export function registerModalEscape(onEscape: () => void): () => void {
   escapeStack.push(onEscape);
   return () => {
     const idx = escapeStack.lastIndexOf(onEscape);
-    if (idx !== -1) escapeStack.splice(idx, 1);
+    if (idx === -1) return;
+    escapeStack.splice(idx, 1);
     if (escapeStack.length === 0) {
       window.removeEventListener("keydown", handleWindowKeyDown, true);
     }
