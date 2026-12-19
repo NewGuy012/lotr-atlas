@@ -50,7 +50,6 @@ import {
   issueAttackStructureOrder,
   issueMoveOrder,
   selectAllPlayerCompanies,
-  selectCompaniesAtPoint,
   selectCompaniesInRect,
   selectCompanyById,
   setBattleSpeed,
@@ -463,11 +462,12 @@ export function BattleModal({
         ? commandSideRef.current
         : defaultCommandSide;
     initializedRef.current = { scenarioId: scenario.id, defaultCommandSide };
-    resetBattle(false, nextSide);
+    resetBattle(!prev ? defaultAutoStart : false, nextSide);
   }, [
     open,
     scenario.id,
     defaultCommandSide,
+    defaultAutoStart,
     resetBattle,
     drawFrame,
     defaultMaximized,
@@ -566,7 +566,9 @@ export function BattleModal({
     (powerId: BattlePowerId) => {
       const state = simRef.current;
       if (!state || state.phase !== "playing") return;
-      const power = state.powers[powerId];
+      const power = Object.hasOwn(state.powers, powerId)
+        ? state.powers[powerId]
+        : undefined;
       if (!power || power.cooldownRemainingSec > 0) return;
 
       if (aimingPowerRef.current === powerId) {
@@ -826,7 +828,7 @@ export function BattleModal({
 
     const friendly = findCompanyAtPoint(state, pt, state.playerSide, 12);
     if (friendly) {
-      selectCompaniesAtPoint(state, pt, e.shiftKey);
+      selectCompanyById(state, friendly.id, e.shiftKey);
       syncHudAndDraw();
       return;
     }

@@ -659,20 +659,6 @@ function applyCompanySelection(
   }
 }
 
-export function selectCompaniesAtPoint(
-  state: BattleState,
-  pt: Point,
-  additive = false,
-): boolean {
-  const hit = findCompanyAtPoint(state, pt, state.playerSide, 11);
-  if (!hit) {
-    if (!additive) clearSelection(state, state.playerSide);
-    return false;
-  }
-  applyCompanySelection(state, hit, additive);
-  return true;
-}
-
 export function selectCompaniesInRect(
   state: BattleState,
   rect: BattleRect,
@@ -746,6 +732,7 @@ export function issueMoveOrder(
       scenario.terrain.barriers,
       state.activeBreaches,
       state.collapsedBridges,
+      scenario.bounds,
     );
     only.order = {
       kind: "move",
@@ -810,6 +797,7 @@ export function issueMoveOrder(
         scenario.terrain.barriers,
         state.activeBreaches,
         state.collapsedBridges,
+        scenario.bounds,
       );
       company.order = {
         kind: "move",
@@ -962,7 +950,9 @@ export function findBestPowerTarget(
   powerId: BattlePowerId,
   scenario: BattleScenario,
 ): Point {
-  const power = state.powers[powerId];
+  const power = Object.hasOwn(state.powers, powerId)
+    ? state.powers[powerId]
+    : undefined;
   const radius = power?.radius ?? 90;
   const enemySide = getEnemySide(state.playerSide);
 
@@ -1592,7 +1582,9 @@ export function castBattlePower(
   scenario: BattleScenario,
 ): boolean {
   if (state.phase !== "playing") return false;
-  const power = state.powers[powerId];
+  const power = Object.hasOwn(state.powers, powerId)
+    ? state.powers[powerId]
+    : undefined;
   if (!power || power.cooldownRemainingSec > 0) return false;
 
   const pt = clampToBounds(targetPoint, scenario.bounds, 0);
@@ -1689,9 +1681,12 @@ export function activateHeroSkill(
     triggerMicroShake(state, 4.0, 0.42);
     const balrog = state.companies.find((c) => c.id === "durins-bane-boss");
     if (balrog && balrog.hp > 0) {
+      const slainSoldiers = balrog.soldiers;
       balrog.hp = 0;
+      balrog.selected = false;
       syncSoldiersFromHp(balrog);
       state.stats.shadowCompaniesRouted += 1;
+      state.stats.shadowKilledSoldiers += slainSoldiers;
     }
     evaluateBattleOutcome(state, scenario);
     return true;
@@ -1856,13 +1851,18 @@ export function activateHeroSkill(
       scenario.bounds,
       10,
     );
-    const safeDash = pushOutOfBarriers(
-      rawDash,
-      hero.radius,
-      hero,
-      scenario.terrain.barriers,
-      state.activeBreaches,
-      state.collapsedBridges,
+    const safeDash = clampToBounds(
+      pushOutOfBarriers(
+        rawDash,
+        hero.radius,
+        hero,
+        scenario.terrain.barriers,
+        state.activeBreaches,
+        state.collapsedBridges,
+        scenario.bounds,
+      ),
+      scenario.bounds,
+      10,
     );
     pushFx(state, "charge-dust", hero.x, hero.y, 0.45, fxColor);
     hero.x = safeDash.x;
@@ -1962,7 +1962,9 @@ export function activateBattleAbility(
   scenario?: BattleScenario,
 ): boolean {
   if (state.phase !== "playing") return false;
-  const ability = state.abilities[abilityId];
+  const ability = Object.hasOwn(state.abilities, abilityId)
+    ? state.abilities[abilityId]
+    : undefined;
   if (!ability || ability.cooldownRemainingSec > 0) return false;
 
   ability.activeRemainingSec = ability.durationSec;
@@ -2575,7 +2577,7 @@ function stepScenarioSetPiece(
           facing: Math.PI,
           soldiers: 3,
           hpScale: 0.72,
-          initialTarget: { x: 318, y: 374 },
+          initialTarget: { x: 326, y: 374 },
         },
         state.playerSide,
       );
@@ -3191,6 +3193,7 @@ function evaluateBattleOutcome(
   state: BattleState,
   scenario: BattleScenario,
 ): void {
+  if (state.phase !== "playing") return;
   const playerAlive = state.companies.some(
     (c) => c.side === state.playerSide && c.hp > 0,
   );
@@ -3284,7 +3287,7 @@ function pickAiDecision(
     !state.setPieceFlags.culvertBreached
   ) {
     return {
-      moveTarget: { x: 310, y: 374 },
+      moveTarget: { x: 326, y: 374 },
       attackTarget: null,
       attackObjective: false,
       attackStructure: null,
@@ -3292,7 +3295,7 @@ function pickAiDecision(
   }
   if (company.traits.includes("ladder")) {
     return {
-      moveTarget: { x: 318, y: company.y < 280 ? 155 : 405 },
+      moveTarget: { x: 330, y: company.y < 280 ? 155 : 405 },
       attackTarget: null,
       attackObjective: false,
       attackStructure: null,
@@ -3670,6 +3673,7 @@ export function stepBattleState(
       state.projectiles.splice(i, 1);
     }
   }
+  if (state.phase !== "playing") return state;
 
   const living = state.companies.filter((c) => c.hp > 0);
 
@@ -3715,6 +3719,7 @@ export function stepBattleState(
   }
 
   stepTelegraphsAndHazards(state, dt, scenario);
+  if (state.phase !== "playing") return state;
 
   for (const company of living) {
     if (company.hp <= 0) continue;
@@ -3976,7 +3981,7 @@ export function stepBattleState(
             structTarget.x,
             structTarget.y,
             `__struct__:${structTarget.id}`,
-            damage * structMult,
+            damage,
             () => {
               applyDamageToStructure(
                 state,
@@ -3998,7 +4003,7 @@ export function stepBattleState(
             obj.x,
             obj.y,
             "__objective__",
-            damage * objMult,
+            damage,
             () => {
               applyDamageToObjective(state, scenario, damage * objMult);
             },

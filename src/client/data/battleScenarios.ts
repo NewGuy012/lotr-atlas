@@ -1205,9 +1205,9 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: {
         label: "Baruk Khazâd!",
         effectKind: "shockwave",
-        effectSummary: "War-Roar: Knock Back Foes + 40 Dmg + +25% Atk · 5s",
+        effectSummary: "War-Roar: Knock Back Foes + 40 Dmg + +20% Atk · 5s",
         description:
-          "Dwarven battle-cry blasts nearby Orcs backward, deals 40 dmg, and boosts ATK +25%.",
+          "Dwarven battle-cry blasts nearby Orcs backward, deals 40 dmg, and boosts ATK +20%.",
         banner: "Baruk Khazâd! Khazâd ai-mênu!",
         durationSec: 5,
         cooldownSec: 19,

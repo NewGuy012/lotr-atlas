@@ -4535,6 +4535,12 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
 
     const hdSim = startBattle(createBattleState(hd, "free"));
     for (let i = 0; i < 240 && !hdSim.setPieceFlags.sapperSpawned; i++) {
+      if (i === 40) activateBattleAbility(hdSim, "shield-wall", hd);
+      if (i === 100) activateBattleAbility(hdSim, "horn", hd);
+      if (i === 110)
+        castBattlePower(hdSim, "arrow-volley", { x: 350, y: 155 }, hd);
+      if (i === 180)
+        castBattlePower(hdSim, "heal-ring", { x: 245, y: 278 }, hd);
       stepBattleState(hdSim, 0.05, hd);
     }
     expect(hdSim.setPieceFlags.sapperSpawned).toBe(true);

@@ -195,6 +195,46 @@ export function isRampartMeleeProtected(
   return !getTerrainModifiersAt(attacker, state, scenario).inRampart;
 }
 
+function getCrossingExitPoint(
+  barrier: BattleBarrier,
+  crossing: Point,
+  to: Point,
+): Point {
+  const clearPad = 24;
+  if (barrier.h >= barrier.w) {
+    const midX = barrier.x + barrier.w * 0.5;
+    return {
+      x: to.x < midX ? barrier.x - clearPad : barrier.x + barrier.w + clearPad,
+      y: crossing.y,
+    };
+  }
+  const midY = barrier.y + barrier.h * 0.5;
+  return {
+    x: crossing.x,
+    y: to.y < midY ? barrier.y - clearPad : barrier.y + barrier.h + clearPad,
+  };
+}
+
+function isInsideCrossingCorridor(
+  from: Point,
+  barrier: BattleBarrier,
+  crossing: Point,
+): boolean {
+  const clearPad = 24;
+  if (barrier.h >= barrier.w) {
+    return (
+      Math.abs(from.y - crossing.y) <= 36 &&
+      from.x >= barrier.x - clearPad &&
+      from.x <= barrier.x + barrier.w + clearPad
+    );
+  }
+  return (
+    Math.abs(from.x - crossing.x) <= 36 &&
+    from.y >= barrier.y - clearPad &&
+    from.y <= barrier.y + barrier.h + clearPad
+  );
+}
+
 /**
  * Routes ground units cleanly through bridge/ford/gate crossings when a straight
  * line to `to` intersects an active impassable terrain barrier.
@@ -255,21 +295,34 @@ export function resolveWaypointAroundBarriers(
     }
   }
 
+  const hostBarrier = best
+    ? blocking.find((b) =>
+        b.crossings.some((c) => c.x === best.x && c.y === best.y),
+      )
+    : undefined;
+
   if (best && Math.hypot(best.x - from.x, best.y - from.y) > 12) {
-    return best;
+    return hostBarrier && isInsideCrossingCorridor(from, hostBarrier, best)
+      ? getCrossingExitPoint(hostBarrier, best, to)
+      : best;
   }
 
-  // Fallback: pick nearest candidate even if multi-hop
+  // Fallback: steer out the crossing corridor toward `to` (or pick another crossing > 12px away).
+  if (best && hostBarrier) {
+    return getCrossingExitPoint(hostBarrier, best, to);
+  }
+  let fallbackBest: Point | null = null;
+  let fallbackScore = Infinity;
   for (const cand of candidates) {
-    const score =
-      Math.hypot(cand.x - from.x, cand.y - from.y) +
-      Math.hypot(to.x - cand.x, to.y - cand.y);
-    if (score < bestScore) {
-      bestScore = score;
-      best = cand;
+    const distFrom = Math.hypot(cand.x - from.x, cand.y - from.y);
+    if (distFrom <= 12) continue;
+    const score = distFrom + Math.hypot(to.x - cand.x, to.y - cand.y);
+    if (score < fallbackScore) {
+      fallbackScore = score;
+      fallbackBest = cand;
     }
   }
-  return best ?? to;
+  return fallbackBest ?? to;
 }
 
 /** Keeps ground companies strictly outside solid chasms, deep rivers, cliffs, and unbroken walls. */

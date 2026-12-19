@@ -381,7 +381,10 @@ export function BattlePalantirHud({
                   type="button"
                   disabled={!isPlaying || !heroSkill.ready}
                   className={`battle-compact-ability is-hero ${heroSkill.contextualReady ? "is-context-ready" : ""} ${!heroSkill.ready ? "is-cooldown" : ""}`}
-                  onClick={() => onActivateHeroSkill?.()}
+                  onClick={(e) => {
+                    if (e.detail === 0) setHoverTarget(null);
+                    onActivateHeroSkill?.();
+                  }}
                   {...focusHandlers({ kind: "hero", id: heroSkill.id })}
                 >
                   [Q] {heroSkill.label}
@@ -399,7 +402,10 @@ export function BattlePalantirHud({
                   disabled={!isPlaying || !act.ready}
                   aria-pressed={act.ariaPressed}
                   className={`battle-compact-ability ${act.isActive ? "is-active" : ""} ${act.onCd ? "is-cooldown" : ""}`}
-                  onClick={act.onClick}
+                  onClick={(e) => {
+                    if (e.detail === 0) setHoverTarget(null);
+                    act.onClick();
+                  }}
                   {...focusHandlers(act.target)}
                 >
                   [{act.hotkey}] {act.label}
