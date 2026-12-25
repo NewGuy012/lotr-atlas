@@ -11,7 +11,7 @@
     "test": "bun test",
     "typecheck": "bun check --no-script",
     "check": "bun run fmt --check && bun run lint && bun run typecheck && bun test && bun run build",
-    "deploy": "bun run build && bunx wrangler@4.175.0 deploy"
+    "deploy": "bun run build && bunx wrangler@4.177.0 deploy"
   },
   "dependencies": {
     "react": "^19.3.1",
