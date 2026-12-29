@@ -18,6 +18,6 @@ This runs:
 
 ## Key Constraints
 
-- **Strict CSP (`connect-src 'none'`, no inline styles):** Do not emit inline `style="..."` attributes in rendered JSX; put styling in `src/client/styles/theme.css`.
+- **Strict CSP (`connect-src 'none'`, no inline styles):** Do not emit inline `style="..."` attributes in rendered JSX; put styling in the `src/client/styles/*.css` partials imported by `src/client/styles/theme.css`.
 - **Keep `bun lint` clean:** Fix warnings rather than suppressing them.
 - **Shared primitives & safety:** Reuse `ModalDialog`, `DrawerPicker`, `src/client/lib/storage.ts`, `src/client/lib/svgTrigger.ts`, and `src/client/hooks/useDropdownMenu.ts`; guard dynamic record lookups with `Object.hasOwn`; preserve `ErrorBoundary` at the React root.
