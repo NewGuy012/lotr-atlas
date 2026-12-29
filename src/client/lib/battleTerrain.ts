@@ -1,3 +1,7 @@
+import {
+  BATTLE_WORLD_HEIGHT,
+  BATTLE_WORLD_WIDTH,
+} from "../data/battleScenarios.ts";
 import type {
   BattleBarrier,
   BattleCompany,
@@ -135,6 +139,23 @@ export function getTerrainModifiersAt(
   return mods;
 }
 
+function clipSegmentEdge(
+  p: number,
+  q: number,
+  state: { t0: number; t1: number },
+): boolean {
+  if (Math.abs(p) < 1e-8) return q >= 0;
+  const r = q / p;
+  if (p < 0) {
+    if (r > state.t1) return false;
+    if (r > state.t0) state.t0 = r;
+  } else {
+    if (r < state.t0) return false;
+    if (r < state.t1) state.t1 = r;
+  }
+  return true;
+}
+
 function segmentIntersectsRect(
   a: Point,
   b: Point,
@@ -150,31 +171,13 @@ function segmentIntersectsRect(
   const maxY = ry + rh + pad;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-
-  let t0 = 0;
-  let t1 = 1;
-  const checks: ReadonlyArray<readonly [number, number]> = [
-    [-dx, a.x - minX],
-    [dx, maxX - a.x],
-    [-dy, a.y - minY],
-    [dy, maxY - a.y],
-  ];
-
-  for (const [p, q] of checks) {
-    if (Math.abs(p) < 1e-8) {
-      if (q < 0) return false;
-    } else {
-      const r = q / p;
-      if (p < 0) {
-        if (r > t1) return false;
-        if (r > t0) t0 = r;
-      } else {
-        if (r < t0) return false;
-        if (r < t1) t1 = r;
-      }
-    }
-  }
-  return t0 <= t1;
+  const clip = { t0: 0, t1: 1 };
+  return (
+    clipSegmentEdge(-dx, a.x - minX, clip) &&
+    clipSegmentEdge(dx, maxX - a.x, clip) &&
+    clipSegmentEdge(-dy, a.y - minY, clip) &&
+    clipSegmentEdge(dy, maxY - a.y, clip)
+  );
 }
 
 export function isRampartMeleeProtected(
@@ -261,16 +264,29 @@ export function resolveWaypointAroundBarriers(
   if (blocking.length === 0) return to;
 
   // Gather open crossings from the blocking barriers and any breached gaps nearby
+  // Skip crossings that sit inside a collapsed bridge span (e.g. Osgiliath East Span).
+  const isInsideCollapsedSpan = (pt: Point): boolean =>
+    barriers.some(
+      (b) =>
+        b.collapseId &&
+        collapsedBridges.includes(b.collapseId) &&
+        pt.x >= b.x - 2 &&
+        pt.x <= b.x + b.w + 2 &&
+        pt.y >= b.y - 2 &&
+        pt.y <= b.y + b.h + 2,
+    );
   const candidates: Point[] = [];
   for (const b of blocking) {
-    for (const c of b.crossings) candidates.push(c);
+    for (const c of b.crossings) {
+      if (!isInsideCollapsedSpan(c)) candidates.push(c);
+    }
   }
   for (const b of barriers) {
     if (!b.collapseId && isBarrierOpen(b, activeBreaches, collapsedBridges)) {
       candidates.push({ x: b.x + b.w * 0.5, y: b.y + b.h * 0.5 });
     }
   }
-  if (candidates.length === 0) return to;
+  if (candidates.length === 0) return from;
 
   let best: Point | null = null;
   let bestScore = Infinity;
@@ -316,13 +332,23 @@ export function resolveWaypointAroundBarriers(
   for (const cand of candidates) {
     const distFrom = Math.hypot(cand.x - from.x, cand.y - from.y);
     if (distFrom <= 12) continue;
+    const blockedFirstLeg = barriers.some(
+      (b) =>
+        !canCompanyTraverseBarrier(
+          company,
+          b,
+          activeBreaches,
+          collapsedBridges,
+        ) && segmentIntersectsRect(from, cand, b.x, b.y, b.w, b.h, 2),
+    );
+    if (blockedFirstLeg) continue;
     const score = distFrom + Math.hypot(to.x - cand.x, to.y - cand.y);
     if (score < fallbackScore) {
       fallbackScore = score;
       fallbackBest = cand;
     }
   }
-  return fallbackBest ?? to;
+  return fallbackBest ?? from;
 }
 
 /** Keeps ground companies strictly outside solid chasms, deep rivers, cliffs, and unbroken walls. */
@@ -346,9 +372,9 @@ export function pushOutOfBarriers(
   let y = pt.y;
   const pad = radius * 0.55;
   const minBoundX = bounds ? bounds.minX + 4 : 4;
-  const maxBoundX = bounds ? bounds.maxX - 4 : 956;
+  const maxBoundX = bounds ? bounds.maxX - 4 : BATTLE_WORLD_WIDTH - 4;
   const minBoundY = bounds ? bounds.minY + 4 : 4;
-  const maxBoundY = bounds ? bounds.maxY - 4 : 556;
+  const maxBoundY = bounds ? bounds.maxY - 4 : BATTLE_WORLD_HEIGHT - 4;
 
   const isInsideOther = (
     cx: number,

@@ -92,7 +92,7 @@ export const BATTLE_TRAIT_META: Record<
   },
   "dread-aura": {
     label: "Dread Aura",
-    hint: "Weakens nearby enemies (-18% ATK)",
+    hint: "Weakens nearby enemies (-20% ATK)",
   },
   "siege-engine": {
     label: "Siege Engine",

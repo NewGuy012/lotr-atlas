@@ -226,7 +226,7 @@ const DEFAULT_SHADOW_POWERS: Record<
     label: "Dark Rally",
     hotkey: "3",
     effectKind: "dark-rally",
-    effectSummary: "Target Area: Rally +34% HP & +25% Speed",
+    effectSummary: "Target Area: Rally +34% HP & +12% Spd, +15% Atk",
     description:
       "Drives Shadow companies forward, restoring +34% HP and granting a 4s speed surge.",
     banner: "Fear drives the host! Broken ranks surge back into battle!",
@@ -385,7 +385,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "Dread of Eriador",
         effectKind: "dread-howl",
-        effectSummary: "Nearby Foes: -25% Attack & -20% Spd · 6s",
+        effectSummary: "Nearby Foes: -20% Attack & -45% Spd · 6s",
         description:
           "Emanates Barad-dûr's terror, weakening nearby Free Peoples attackers for 6s.",
         banner: "Terror from the East dims the western banners!",
@@ -810,7 +810,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       horn: {
         label: "The One's Command",
         effectKind: "dread-howl",
-        effectSummary: "Terrifies Foes: -25% Attack & -20% Spd · 6s",
+        effectSummary: "Terrifies Foes: -20% Attack & -45% Spd · 6s",
         description:
           "Sauron's will strikes fear into nearby Alliance companies (-25% atk, -20% spd).",
         banner: "The Dark Lord commands! Despair falls upon Dagorlad!",
@@ -849,7 +849,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Rhûn & Harad Volley",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 54 Dmg + Burning Ash (6s)",
+        effectSummary: "Target Area: 54 Dmg + Burning Ash (6.5s)",
         description:
           "Easterling and Haradrim fire-arrows scorch the Dagorlad plain.",
         banner: "Burning shafts from Rhûn and Harad set Dagorlad ablaze!",
@@ -2067,7 +2067,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "O Elbereth!",
         effectKind: "shockwave",
-        effectSummary: "Light Blast: Knock Back Wraiths + 38 Dmg · 5s",
+        effectSummary: "Light Blast: Knock Back Wraiths + 40 Dmg · 5s",
         description:
           "Invocation of Elbereth blasts encircling Ringwraiths back and slows them.",
         banner: "O Elbereth! Gilthoniel! Shadow recoils from the Watch-Ring!",
@@ -2086,7 +2086,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Firebrand Hail",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 58 Dmg + Burning Embers (7s)",
+        effectSummary: "Target Area: 58 Dmg + Burning Embers (6.5s)",
         description:
           "Hurls blazing pine brands leaving a searing ember zone that burns Wraiths.",
         banner: "Blazing firebrands scorch the dark slopes of Amon Sûl!",
@@ -2128,7 +2128,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Morgul Terror",
         effectKind: "dread-miasma",
-        effectSummary: "Target Area: 54 Dread Dmg + Miasma Cloud (7s)",
+        effectSummary: "Target Area: 54 Dread Dmg + Miasma Cloud (6.5s)",
         description:
           "Erupts a chilling Morgul miasma draining and slowing defenders inside the ring.",
         banner: "Morgul chill pierces the watch-circle of Amon Sûl!",
@@ -2434,7 +2434,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "You Cannot Pass!",
         effectKind: "shockwave",
-        effectSummary: "Staff Blast: Knock Back Bridge Foes + 46 Dmg · 5s",
+        effectSummary: "Staff Blast: Knock Back Bridge Foes + 40 Dmg · 5s",
         description:
           "Gandalf smites the Bridge, blasting all nearby enemies backward and slowing them.",
         banner: "You cannot pass! Hold the narrow span of Khazad-dûm!",
@@ -2473,7 +2473,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "Terror of the Deep",
         effectKind: "dread-howl",
-        effectSummary: "Nearby Foes: -25% Attack & -20% Spd · 6s",
+        effectSummary: "Nearby Foes: -20% Attack & -45% Spd · 6s",
         description:
           "Balrog dread dims the hearts of defenders on the bridgehead for 6s.",
         banner: "A Nameless Terror chills the narrow bridge!",
@@ -2505,7 +2505,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Whip of Fire",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 66 Flame Dmg + Burning Span (6s)",
+        effectSummary: "Target Area: 66 Flame Dmg + Burning Span (6.5s)",
         description:
           "A lash of white-hot flame sears defenders and leaves burning ground.",
         banner: "The Balrog's fiery whip lashes across the stone arch!",
@@ -3295,7 +3295,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "heal-ring": {
         label: "Wall Boiling Oil",
         effectKind: "boiling-oil",
-        effectSummary: "Target Area: 86 Burn Dmg + Pitch Fire (6s)",
+        effectSummary: "Target Area: 86 Burn Dmg + Pitch Fire (6.5s)",
         description:
           "Tip cauldrons of boiling pitch along the battlements, searing siege ladders and berserkers.",
         banner: "Boiling oil pours down the Deeping Wall!",
@@ -3357,7 +3357,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Blasting-Fire Bomb",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 64 Fire Dmg + Burning Coomb (6s)",
+        effectSummary: "Target Area: 64 Fire Dmg + Burning Coomb (6.5s)",
         description:
           "Detonates Orthanc fire across the wall, burning defenders over 6s.",
         banner: "Saruman's fire erupts across the Deeping Wall!",
@@ -3828,7 +3828,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Fire-Pit Blast",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 66 Flame Dmg + Burning Pits (7s)",
+        effectSummary: "Target Area: 66 Flame Dmg + Burning Pits (6.5s)",
         description:
           "Vents Orthanc fire beneath Treebeard's feet, searing Ents over 7s.",
         banner: "Saruman's fire-pits erupt across Nan Curunír!",
@@ -4100,7 +4100,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
     dateLabel: "March 11–12, T.A. 3019",
     theater: "Ruined Bridges of the Anduin",
     battleStyleTag: "River Crossing & Span Collapse",
-    lighting: "night-firelight",
+    lighting: "dusk",
     briefing:
       "Morgul legions cross the moonlit River Anduin! Hold the shattered West Bank for 50 seconds with Faramir's Rangers and Gondor's garrison. Use [3] Collapse East Span to drop the central stone bridge and sink oncoming Morgul Rafts with [Q] Ithilien Snipe!",
     shadowBriefing:
@@ -4211,7 +4211,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "Shadow of Gothmog",
         effectKind: "dread-howl",
-        effectSummary: "Nearby Foes: -25% Attack & -20% Spd · 6s",
+        effectSummary: "Nearby Foes: -20% Attack & -45% Spd · 6s",
         description:
           "Projects Morgul terror across the ruins (-25% atk, -20% spd) for 6s.",
         banner: "Fear grips the shattered arches of Osgiliath!",
@@ -4592,7 +4592,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "shield-wall": {
         label: "Nazgûl Dread",
         effectKind: "dread-howl",
-        effectSummary: "Nearby Foes: -25% Attack & -20% Spd · 6s",
+        effectSummary: "Nearby Foes: -20% Attack & -45% Spd · 6s",
         description:
           "Unleashes the Black Breath, weakening nearby Free Peoples companies for 6s.",
         banner: "Fell terror descends upon the defenders of the White City!",
@@ -5091,7 +5091,7 @@ export const BATTLE_SCENARIOS: BattleScenario[] = [
       "arrow-volley": {
         label: "Eye's Scorching Gaze",
         effectKind: "fire-zone",
-        effectSummary: "Target Area: 66 Lidless Fire + Scorch (7s)",
+        effectSummary: "Target Area: 66 Lidless Fire + Scorch (6.5s)",
         description:
           "Channels Barad-dûr's scorching malice onto the targeted Slag-hill.",
         banner: "The Eye burns down upon the Captains of the West!",

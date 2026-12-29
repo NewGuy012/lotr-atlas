@@ -580,6 +580,7 @@ function pushCallout(
 }
 
 function pushSound(state: BattleState, cue: BattleSoundCue): void {
+  if (state.soundQueue.includes(cue)) return;
   if (state.soundQueue.length >= MAX_SOUND_QUEUE) state.soundQueue.shift();
   state.soundQueue.push(cue);
 }
@@ -1610,7 +1611,14 @@ function executeAreaPowerEffect(
       Math.hypot(struct.x - effectPt.x, struct.y - effectPt.y) <=
       radius + struct.radius
     ) {
-      const structDmg = isBoulders ? 78 : isFire || isPierce ? 44 : 32;
+      const structDmg =
+        isMiasma && struct.kind === "brazier"
+          ? 90
+          : isBoulders
+            ? 78
+            : isFire || isPierce
+              ? 44
+              : 32;
       applyDamageToStructure(state, scenario, struct, structDmg);
     }
   }
@@ -1706,22 +1714,19 @@ function pointToSegmentDist(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
 }
 
-export function activateHeroSkill(
+function applyHeroSkillToTarget(
   state: BattleState,
   scenario: BattleScenario,
-): boolean {
-  if (state.phase !== "playing") return false;
-  const resolved = resolveActiveHeroForSkill(state, scenario);
-  if (!resolved || resolved.cooldownRemainingSec > 0) return false;
-
-  const { company: hero, skillId } = resolved;
-  const spec = getHeroSkillSpec(skillId);
+  hero: BattleCompany,
+  skillId: BattleHeroSkillId,
+  spec: ReturnType<typeof getHeroSkillSpec>,
+): void {
   const enemySide = getEnemySide(hero.side);
   const fxColor = hero.side === "free" ? "#ffe388" : "#ff684a";
 
   hero.heroSkillCooldownSec = spec.cooldownSec;
   hero.attackLungeTimer = 0.28;
-  state.stats.powersUsed += 1;
+  if (hero.side === state.playerSide) state.stats.powersUsed += 1;
   state.bannerText = spec.banner;
   state.bannerTimerSec = 3.6;
   pushSound(state, spec.soundCue);
@@ -1743,7 +1748,7 @@ export function activateHeroSkill(
       state.stats.shadowKilledSoldiers += slainSoldiers;
     }
     evaluateBattleOutcome(state, scenario);
-    return true;
+    return;
   }
 
   const nearestEnemy = findNearestEnemy(state, hero, 360);
@@ -1754,6 +1759,38 @@ export function activateHeroSkill(
   if (spec.rekindlesBrazier) {
     rekindleBrazier(state, hero.side, 0.65, 24);
   }
+
+  const appliesDread =
+    skillId === "sauron-ring-pulse" ||
+    skillId === "morgul-lunge" ||
+    skillId === "angmar-swoop" ||
+    skillId === "lidless-terror";
+
+  const hitEnemyInArea = (
+    enemy: BattleCompany,
+    dmg: number,
+    arch: BattleArchetype,
+    knockbackPx: number,
+    slowSec = 0,
+  ) => {
+    applyDamageToCompany(
+      state,
+      enemy,
+      dmg,
+      arch,
+      { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
+      scenario,
+    );
+    if (knockbackPx > 0) {
+      applyKnockback(enemy, hero.x, hero.y, knockbackPx, scenario, state);
+    }
+    if (slowSec > 0) {
+      enemy.slowTimerSec = Math.max(enemy.slowTimerSec, slowSec);
+    }
+    if (appliesDread && !enemy.isHero) {
+      enemy.dreadTimerSec = Math.max(enemy.dreadTimerSec, 4.5);
+    }
+  };
 
   if (spec.effectKind === "radial-slam") {
     pushFx(
@@ -1774,18 +1811,16 @@ export function activateHeroSkill(
         Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <=
         spec.radius + enemy.radius * 0.4
       ) {
-        applyDamageToCompany(
-          state,
+        hitEnemyInArea(
           enemy,
           spec.damage,
           "heavy",
-          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
-          scenario,
+          48,
+          skillId === "mattock-slam" ? 4.5 : 3.0,
         );
-        applyKnockback(enemy, hero.x, hero.y, 48, scenario, state);
-        enemy.slowTimerSec = Math.max(enemy.slowTimerSec, 3.0);
-        if (skillId === "dawn-flash")
+        if (skillId === "dawn-flash") {
           enemy.blindedTimerSec = Math.max(enemy.blindedTimerSec, 6.5);
+        }
       }
     }
     for (const struct of state.structures) {
@@ -1827,15 +1862,7 @@ export function activateHeroSkill(
         Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <=
         spec.radius + enemy.radius * 0.4
       ) {
-        applyDamageToCompany(
-          state,
-          enemy,
-          spec.damage,
-          "heavy",
-          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
-          scenario,
-        );
-        applyKnockback(enemy, hero.x, hero.y, 34, scenario, state);
+        hitEnemyInArea(enemy, spec.damage, "heavy", 34);
         if (
           spec.shattersSauronShield &&
           enemy.id === "sauron-black-guard" &&
@@ -1868,14 +1895,7 @@ export function activateHeroSkill(
         const dmg = enemy.traits.includes("raft")
           ? spec.damage * 1.9
           : spec.damage;
-        applyDamageToCompany(
-          state,
-          enemy,
-          dmg,
-          "archers",
-          { armorPierce: true },
-          scenario,
-        );
+        hitEnemyInArea(enemy, dmg, "archers", 0);
         pushFx(state, "impact-spark", enemy.x, enemy.y, 0.28, fxColor, 14);
       }
     }
@@ -1906,6 +1926,17 @@ export function activateHeroSkill(
     hero.x = safeDash.x;
     hero.y = safeDash.y;
     hero.inspiredTimerSec = Math.max(hero.inspiredTimerSec, 4.5);
+    if (skillId === "for-frodo") {
+      for (const ally of state.companies) {
+        if (
+          ally.side === hero.side &&
+          ally.hp > 0 &&
+          Math.hypot(ally.x - hero.x, ally.y - hero.y) <= spec.radius + 60
+        ) {
+          ally.inspiredTimerSec = Math.max(ally.inspiredTimerSec, 4.5);
+        }
+      }
+    }
     pushFx(state, "shockwave", hero.x, hero.y, 0.55, fxColor, spec.radius);
     for (const enemy of state.companies) {
       if (enemy.side !== enemySide || enemy.hp <= 0) continue;
@@ -1917,15 +1948,18 @@ export function activateHeroSkill(
           skillId === "hornburg-sally" && enemy.traits.includes("ladder")
             ? spec.damage * 1.65
             : spec.damage;
-        applyDamageToCompany(
-          state,
-          enemy,
-          dmg,
-          hero.archetype,
-          { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
-          scenario,
-        );
-        applyKnockback(enemy, hero.x, hero.y, 44, scenario, state);
+        hitEnemyInArea(enemy, dmg, hero.archetype, 44);
+      }
+    }
+    if (skillId === "morgul-lunge") {
+      for (const struct of state.structures) {
+        if (struct.destroyed || struct.side !== enemySide) continue;
+        if (
+          Math.hypot(struct.x - hero.x, struct.y - hero.y) <=
+          spec.radius + struct.radius
+        ) {
+          applyDamageToStructure(state, scenario, struct, spec.damage * 0.65);
+        }
       }
     }
   } else if (spec.effectKind === "taunt-bulwark") {
@@ -1938,14 +1972,7 @@ export function activateHeroSkill(
     for (const enemy of state.companies) {
       if (enemy.side !== enemySide || enemy.hp <= 0) continue;
       if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius) {
-        applyDamageToCompany(
-          state,
-          enemy,
-          spec.damage,
-          hero.archetype,
-          {},
-          scenario,
-        );
+        hitEnemyInArea(enemy, spec.damage, hero.archetype, 0);
       }
     }
   } else if (spec.effectKind === "rally-aura") {
@@ -1964,20 +1991,59 @@ export function activateHeroSkill(
     for (const enemy of state.companies) {
       if (enemy.side !== enemySide || enemy.hp <= 0) continue;
       if (Math.hypot(enemy.x - hero.x, enemy.y - hero.y) <= spec.radius) {
-        applyDamageToCompany(
-          state,
-          enemy,
-          spec.damage,
-          "heavy",
-          { fireBane: spec.fireBane, armorPierce: true },
-          scenario,
-        );
+        hitEnemyInArea(enemy, spec.damage, "heavy", 0);
       }
     }
   }
 
   evaluateBattleOutcome(state, scenario);
+}
+
+export function activateHeroSkill(
+  state: BattleState,
+  scenario: BattleScenario,
+): boolean {
+  if (state.phase !== "playing") return false;
+  const resolved = resolveActiveHeroForSkill(state, scenario);
+  if (!resolved || resolved.cooldownRemainingSec > 0) return false;
+
+  applyHeroSkillToTarget(
+    state,
+    scenario,
+    resolved.company,
+    resolved.skillId,
+    getHeroSkillSpec(resolved.skillId),
+  );
   return true;
+}
+
+function stepAiHeroSkills(state: BattleState, scenario: BattleScenario): void {
+  const aiSide = getEnemySide(state.playerSide);
+  const shatterReady =
+    scenario.setPiece === "khazad-dum-bridge" &&
+    Boolean(state.setPieceFlags.bridgeShatterReady) &&
+    !state.setPieceFlags.bridgeShattered;
+  for (const hero of state.companies) {
+    if (hero.side !== aiSide || !hero.isHero || hero.hp <= 0) continue;
+    if (shatterReady && hero.id === "gandalf-bridge") {
+      applyHeroSkillToTarget(
+        state,
+        scenario,
+        hero,
+        "shatter-bridge",
+        getHeroSkillSpec("shatter-bridge"),
+      );
+      return;
+    }
+    if (!hero.heroSkillId || hero.heroSkillCooldownSec > 0) continue;
+    // Wait until a foe is close enough and the opening skirmish has unfolded.
+    const nearest = findNearestEnemy(state, hero, 145);
+    if (!nearest || state.elapsedSec < 12) continue;
+    const spec = getHeroSkillSpec(hero.heroSkillId);
+    applyHeroSkillToTarget(state, scenario, hero, hero.heroSkillId, spec);
+    hero.heroSkillCooldownSec = spec.cooldownSec * 1.35;
+    return;
+  }
 }
 
 export function getSideAbilityActive(
@@ -2113,6 +2179,7 @@ interface DamageOptions {
   fireBane?: boolean;
   flankMult?: number;
   flankLabel?: "REAR FLANK!" | "FLANK!" | null;
+  isDot?: boolean;
 }
 
 function applyDamageToCompany(
@@ -2185,10 +2252,15 @@ function applyDamageToCompany(
     }
   }
 
-  const finalDmg = Math.max(1, rawDamage * multiplier);
+  const finalDmg = opts.isDot
+    ? Math.max(0, rawDamage * multiplier)
+    : Math.max(1, rawDamage * multiplier);
+  if (finalDmg <= 0) return;
   const prevSoldiers = target.soldiers;
   target.hp = Math.max(0, target.hp - finalDmg);
-  target.hitFlashTimer = 0.16;
+  if (!opts.isDot || target.hitFlashTimer <= 0) {
+    target.hitFlashTimer = opts.isDot ? 0.12 : 0.16;
+  }
   target.underAttackTimer = 1.1;
 
   const nextSoldiers = syncSoldiersFromHp(target);
@@ -2387,12 +2459,14 @@ function triggerPhase2IfReady(
 function triggerPhase3IfReady(
   state: BattleState,
   scenario: BattleScenario,
+  force = false,
 ): void {
   if (
     state.phase3Triggered ||
-    scenario.phase3TriggerSec === undefined ||
     !scenario.phase3Companies ||
-    state.elapsedSec < scenario.phase3TriggerSec
+    (!force &&
+      (scenario.phase3TriggerSec === undefined ||
+        state.elapsedSec < scenario.phase3TriggerSec))
   ) {
     return;
   }
@@ -2910,7 +2984,7 @@ function stepTelegraphsAndHazards(
           c,
           haz.dps * dt,
           "archers",
-          { armorPierce: true, fireBane: haz.kind === "fire" },
+          { armorPierce: true, fireBane: haz.kind === "fire", isDot: true },
           scenario,
         );
         if (haz.kind === "miasma")
@@ -2937,7 +3011,7 @@ function stepTelegraphsAndHazards(
           c,
           10 * dt,
           "archers",
-          { armorPierce: true },
+          { armorPierce: true, isDot: true },
           scenario,
         );
       }
@@ -3228,12 +3302,15 @@ function evaluateBattleOutcome(
     (state.playerSide === "free" && escortLost) ||
     (state.playerSide === "shadow" &&
       (surviveExpired || azogSlain || bridgeWin || escortArrivedWin));
+  const allWavesTriggered =
+    state.phase2Triggered &&
+    (!scenario.phase3Companies || state.phase3Triggered);
   const playerWon =
     (playerAttacksObj && state.objectiveHp <= 0) ||
     (state.playerSide === "free" &&
       (surviveExpired || azogSlain || bridgeWin || escortArrivedWin)) ||
     (state.playerSide === "shadow" && escortLost) ||
-    ((state.phase2Triggered ||
+    ((allWavesTriggered ||
       (state.playerSide === "shadow" &&
         scenario.objective.mode === "survive")) &&
       !enemyAlive);
@@ -3508,8 +3585,14 @@ export function stepBattleState(
   }
 
   triggerPhase2IfReady(state, scenario);
-  triggerPhase3IfReady(state, scenario);
+  const enemyWipedBeforePhase3 =
+    state.phase2Triggered &&
+    !state.phase3Triggered &&
+    Boolean(scenario.phase3Companies) &&
+    !state.companies.some((c) => c.side !== state.playerSide && c.hp > 0);
+  triggerPhase3IfReady(state, scenario, enemyWipedBeforePhase3);
   stepScenarioSetPiece(state, dt, scenario);
+  stepAiHeroSkills(state, scenario);
   stepControlPoints(state, dt);
 
   tickAged(state.effects, dt);
@@ -4016,9 +4099,10 @@ export function stepBattleState(
       if (a.traits.includes("flying") !== b.traits.includes("flying")) continue;
       const dx = b.x - a.x;
       const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy);
       const minSep = (a.radius + b.radius) * 0.88;
-      if (dist < minSep) {
+      const distSq = dx * dx + dy * dy;
+      if (distSq < minSep * minSep) {
+        const dist = Math.sqrt(distSq);
         const nx = dist > 0.001 ? dx / dist : 1;
         const ny = dist > 0.001 ? dy / dist : 0;
         const overlap = (minSep - dist) * 0.5;

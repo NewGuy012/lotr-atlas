@@ -1,5 +1,9 @@
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
-import { ARCHETYPE_STATS } from "../data/battleScenarios.ts";
+import {
+  ARCHETYPE_STATS,
+  BATTLE_WORLD_HEIGHT,
+  BATTLE_WORLD_WIDTH,
+} from "../data/battleScenarios.ts";
 import { getBattleUnitProfile } from "../data/battleUnits.ts";
 import type {
   BattleAbilityId,
@@ -12,7 +16,6 @@ import {
   type BattleHudSnapshot,
   STANCE_MODIFIERS,
   STANCE_ORDER,
-  clientToBattleWorldPoint,
 } from "../lib/battleSim.ts";
 import { clamp } from "../lib/camera.ts";
 import {
@@ -26,7 +29,7 @@ import {
 import { PalantirOrbIcon } from "./Heraldry.tsx";
 import { PanelResizeHandle } from "./PanelResizeHandle.tsx";
 
-export const PALANTIR_MINIMAP_SIZE = 112;
+export const PALANTIR_MINIMAP_SIZE = 66;
 
 type HudHoverTarget =
   | { kind: "stance"; stance: BattleStance }
@@ -179,14 +182,23 @@ export function BattlePalantirHud({
     e: React.PointerEvent<HTMLCanvasElement>,
   ) => {
     if (!isPlaying || (e.button !== 0 && e.button !== 2)) return;
+    const canvas = minimapCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    // Reject clicks outside the circular Palantír orb bezel.
+    if ((nx - 0.5) * (nx - 0.5) + (ny - 0.5) * (ny - 0.5) > 0.25) return;
     e.preventDefault();
-    const worldPoint = clientToBattleWorldPoint(
-      minimapCanvasRef.current,
-      e.clientX,
-      e.clientY,
-      true,
-    );
-    if (worldPoint) onMinimapOrder(worldPoint, e.button);
+    const aspectOffset = (1 - BATTLE_WORLD_HEIGHT / BATTLE_WORLD_WIDTH) * 0.5;
+    const wyNorm =
+      (ny - aspectOffset) / (BATTLE_WORLD_HEIGHT / BATTLE_WORLD_WIDTH);
+    const worldPoint = {
+      x: Math.min(1, Math.max(0, nx)) * BATTLE_WORLD_WIDTH,
+      y: Math.min(1, Math.max(0, wyNorm)) * BATTLE_WORLD_HEIGHT,
+    };
+    onMinimapOrder(worldPoint, e.button);
   };
 
   const hudActions = [

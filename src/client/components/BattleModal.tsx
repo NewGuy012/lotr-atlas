@@ -21,11 +21,12 @@ import type {
 } from "../data/types.ts";
 import {
   type BattleRenderInteraction,
+  disposeBattleRenderCaches,
   renderBattleCanvas,
   renderBattleMinimap,
 } from "../lib/battleRenderer.ts";
 import {
-  BATTLE_PLAYBACK_PACE,
+  type BattleHudCompanySnapshot,
   type BattleHudSnapshot,
   type BattleRect,
   STANCE_MODIFIERS,
@@ -55,9 +56,9 @@ import {
   setBattleSpeed,
   setSelectedStance,
   startBattle,
-  stepBattleState,
   togglePause,
 } from "../lib/battleSim.ts";
+import { useBattleLoop } from "../hooks/useBattleLoop.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import {
   BattlePalantirHud,
@@ -298,7 +299,8 @@ export function BattleModal({
   );
   const [tapMoveMode, setTapMoveMode] = useState(false);
   const [aimingPower, setAimingPower] = useState<BattlePowerId | null>(null);
-  const [hoveredCompanyId, setHoveredCompanyId] = useState<string | null>(null);
+  const [hoveredCompany, setHoveredCompany] =
+    useState<BattleHudCompanySnapshot | null>(null);
   const [inspectedOpen, setInspectedOpen] = useState(false);
   const [footerCollapsed, setFooterCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(defaultMaximized);
@@ -371,7 +373,7 @@ export function BattleModal({
     dragRef.current = null;
     aimingPowerRef.current = null;
     setAimingPower(null);
-    setHoveredCompanyId(null);
+    setHoveredCompany(null);
     setInspectedOpen(false);
   }, []);
 
@@ -439,6 +441,7 @@ export function BattleModal({
   useEffect(() => {
     if (!open) {
       initializedRef.current = null;
+      clearTransientUi();
       setMaximized(defaultMaximized);
       return;
     }
@@ -462,20 +465,24 @@ export function BattleModal({
     scenario.id,
     defaultCommandSide,
     defaultAutoStart,
+    clearTransientUi,
     resetBattle,
     drawFrame,
     defaultMaximized,
   ]);
 
+  useEffect(() => () => disposeBattleRenderCaches(), []);
+
   useEffect(() => {
     if (open && !footerCollapsed) drawFrame();
   }, [open, footerCollapsed, drawFrame]);
 
+  const primarySelectedId = hud.primarySelectedCompany?.id ?? null;
   useEffect(() => {
-    if (!hud.primarySelectedCompany || hud.phase !== "playing") {
+    if (!primarySelectedId || hud.phase !== "playing") {
       setInspectedOpen(false);
     }
-  }, [hud.primarySelectedCompany, hud.phase]);
+  }, [primarySelectedId, hud.phase]);
 
   // Auto-pause if user switches browser tabs during active combat
   useEffect(() => {
@@ -497,64 +504,23 @@ export function BattleModal({
       document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [open, syncHudAndDraw]);
 
-  // Run 60 FPS loop only during active unpaused combat
-  useEffect(() => {
-    if (
-      !open ||
-      hud.phase !== "playing" ||
-      hud.paused ||
-      typeof window === "undefined"
-    )
-      return;
-    let lastTime = performance.now();
-    let lastHudSync = lastTime;
-    let frameId = 0;
+  const syncHudFromState = useCallback(
+    (state: BattleState) => setHud(extractBattleHud(state, scenario)),
+    [scenario],
+  );
 
-    const tick = (now: number) => {
-      const rawDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
-      lastTime = now;
-
-      const state = simRef.current;
-      if (!state) return;
-      const prevPhase = state.phase;
-      const prevPhase2 = state.phase2Triggered;
-      const prevPhase3 = state.phase3Triggered;
-
-      stepBattleState(state, rawDt * BATTLE_PLAYBACK_PACE, scenario);
-      flushBattleSounds(state);
-      if (state.phase !== "playing" && prevPhase === "playing") {
-        clearTransientUi();
-      }
-      drawFrame();
-
-      const phaseChanged =
-        state.phase !== prevPhase ||
-        state.phase2Triggered !== prevPhase2 ||
-        state.phase3Triggered !== prevPhase3;
-      if (phaseChanged || now - lastHudSync >= 100) {
-        lastHudSync = now;
-        setHud(extractBattleHud(state, scenario));
-      }
-
-      reportIfComplete(state);
-
-      if (state.phase === "playing") {
-        frameId = requestAnimationFrame(tick);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [
+  useBattleLoop({
     open,
-    hud.phase,
-    hud.paused,
+    playing: hud.phase === "playing",
+    paused: hud.paused,
+    simRef,
     scenario,
+    flushBattleSounds,
     clearTransientUi,
     drawFrame,
-    flushBattleSounds,
+    onHudSync: syncHudFromState,
     reportIfComplete,
-  ]);
+  });
 
   const handleTriggerPower = useCallback(
     (powerId: BattlePowerId) => {
@@ -737,7 +703,7 @@ export function BattleModal({
     e: React.PointerEvent<HTMLCanvasElement>,
   ) => {
     const state = simRef.current;
-    if (!state) return;
+    if (!state || state.phase !== "playing") return;
     const pt = toWorldPoint(e.clientX, e.clientY);
     if (!pt) return;
 
@@ -769,7 +735,9 @@ export function BattleModal({
       nextHoverId !== interactionRef.current.hoveredCompanyId;
     if (hoveredChanged) {
       interactionRef.current.hoveredCompanyId = nextHoverId;
-      setHoveredCompanyId(nextHoverId);
+      setHoveredCompany(
+        nextHoverId ? extractCompanySnapshot(state, nextHoverId) : null,
+      );
     }
     if (
       state.phase === "playing" &&
@@ -788,7 +756,7 @@ export function BattleModal({
     const hadHover = interactionRef.current.hoveredCompanyId !== null;
     if (hadHover) {
       interactionRef.current.hoveredCompanyId = null;
-      setHoveredCompanyId(null);
+      setHoveredCompany(null);
     }
     if (
       simRef.current?.phase === "playing" &&
@@ -958,10 +926,8 @@ export function BattleModal({
     ? (hud.powers.find((p) => p.id === aimingPower) ?? null)
     : null;
 
-  const hoveredCompany =
-    hud.phase === "playing" && !aimingPower && simRef.current
-      ? extractCompanySnapshot(simRef.current, hoveredCompanyId)
-      : null;
+  const visibleHoveredCompany =
+    hud.phase === "playing" && !aimingPower ? hoveredCompany : null;
 
   const objectiveText =
     hud.objectiveMode === "survive"
@@ -1244,9 +1210,12 @@ export function BattleModal({
             </div>
           )}
 
-        {hoveredCompany && !inspectedOpen && (
+        {visibleHoveredCompany && !inspectedOpen && (
           <BattleUnitCard
-            data={buildUnitCardDataFromHud(hoveredCompany, hud.playerSide)}
+            data={buildUnitCardDataFromHud(
+              visibleHoveredCompany,
+              hud.playerSide,
+            )}
             variant="tooltip"
           />
         )}

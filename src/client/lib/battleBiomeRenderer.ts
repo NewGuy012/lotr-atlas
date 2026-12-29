@@ -628,7 +628,10 @@ export function drawDynamicBattleLighting(
   if (lighting === "day") return;
 
   ctx.save();
-  if (lighting === "night-firelight") {
+  if (
+    lighting === "night-firelight" &&
+    scenario.setPiece === "weathertop-firelight"
+  ) {
     const lit = !state.setPieceFlags.brazierSnuffed;
     const fx = scenario.objective.x;
     const fy = scenario.objective.y;
