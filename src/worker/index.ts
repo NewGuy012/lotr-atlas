@@ -13,7 +13,10 @@ function errorResponse(
   headers?: Record<string, string>,
 ): Response {
   return applySecurityHeaders(
-    new Response(isHead ? null : message, { status, headers }),
+    new Response(isHead ? null : message, {
+      status,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...headers },
+    }),
   );
 }
 
@@ -29,7 +32,7 @@ export default {
       return errorResponse(414, "URI Too Long", isHead);
     }
     try {
-      return applySecurityHeaders(await env.ASSETS.fetch(request));
+      return applySecurityHeaders(await env.ASSETS.fetch(request), request.url);
     } catch {
       return errorResponse(500, "Internal Server Error", isHead);
     }

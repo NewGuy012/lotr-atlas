@@ -500,6 +500,8 @@ export function BattlePalantirHud({
                       <img
                         src={primaryProfile.portraitSrc}
                         alt={primaryProfile.portraitAlt}
+                        loading="lazy"
+                        decoding="async"
                       />
                     ) : (
                       <span className="medallion-empty-sigil">
@@ -650,6 +652,8 @@ export function BattlePalantirHud({
                       <img
                         src={profile.portraitSrc}
                         alt={profile.portraitAlt}
+                        loading="lazy"
+                        decoding="async"
                       />
                       {company.isHero && (
                         <span className="roster-hero-dot" aria-hidden="true" />

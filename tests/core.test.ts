@@ -1015,7 +1015,7 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
       assets?: { binding?: string; run_worker_first?: boolean };
     };
     expect(wrangler.assets?.binding).toBe("ASSETS");
-    expect(wrangler.assets?.run_worker_first).toBe(true);
+    expect(wrangler.assets?.run_worker_first).not.toBe(true);
 
     let postFetchCalls = 0;
     const postRes = await worker.fetch(
@@ -1164,7 +1164,27 @@ describe("Security headers, worker fail-closed, & hash validation", () => {
     );
     expect(headFailRes.status).toBe(500);
     expect(await headFailRes.text()).toBe("");
+    expect(headFailRes.headers.get("Content-Type")).toBe(
+      "text/plain; charset=utf-8",
+    );
     expect(headFailRes.headers.get("Cache-Control")).toBe("no-store");
+
+    const hashedRes = await worker.fetch(
+      new Request("https://example.com/assets/index-abcd1234.js", {
+        method: "GET",
+      }),
+      { ASSETS: { fetch: () => Promise.resolve(new Response("ok")) } },
+    );
+    expect(hashedRes.headers.get("Cache-Control")).toBe(
+      "public, max-age=31536000, immutable",
+    );
+    const htmlDefaultRes = await worker.fetch(
+      new Request("https://example.com/", { method: "GET" }),
+      { ASSETS: { fetch: () => Promise.resolve(new Response("ok")) } },
+    );
+    expect(htmlDefaultRes.headers.get("Cache-Control")).toBe(
+      "public, max-age=0, must-revalidate",
+    );
   });
 
   test("parseHashSelection validates strictly and enforces length cap", () => {

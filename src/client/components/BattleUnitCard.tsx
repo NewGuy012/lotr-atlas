@@ -140,7 +140,12 @@ export function BattleUnitCard({
         aria-label={`${data.name} battlefield readout`}
       >
         <div className="bfme-tooltip-portrait">
-          <img src={data.profile.portraitSrc} alt={data.profile.portraitAlt} />
+          <img
+            src={data.profile.portraitSrc}
+            alt={data.profile.portraitAlt}
+            loading="lazy"
+            decoding="async"
+          />
           {data.isHero && <span className="unit-hero-seal">Hero</span>}
         </div>
         <div className="bfme-tooltip-body">

@@ -90,6 +90,7 @@ export function IllustrationLightbox({
             src={illustration.src}
             alt={illustration.alt}
             className="folio-lightbox-img"
+            decoding="async"
           />
         </div>
         <figcaption className="folio-lightbox-caption">

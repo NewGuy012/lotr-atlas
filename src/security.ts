@@ -27,13 +27,51 @@ export const SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
 };
 
-export function applySecurityHeaders(response: Response): Response {
+export const IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable";
+export const REVALIDATE_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+
+const HASHED_ASSET_PATTERN =
+  /^\/(?:assets\/[^/?#]+|[^/?#]+-[a-z0-9]{8}\.(?:js|css|jpg|jpeg|png|webp|svg|woff2?))$/i;
+
+export function isImmutableAssetPath(requestUrl?: string): boolean {
+  if (!requestUrl) return false;
+  try {
+    return HASHED_ASSET_PATTERN.test(new URL(requestUrl).pathname);
+  } catch {
+    return false;
+  }
+}
+
+export function renderCloudflareHeadersFile(): string {
+  const globalLines = [
+    "/*",
+    ...Object.entries(SECURITY_HEADERS).map(([k, v]) => `  ${k}: ${v}`),
+    `  Cache-Control: ${REVALIDATE_CACHE_CONTROL}`,
+  ];
+  const assetLines = [
+    "/assets/*",
+    "  ! Cache-Control",
+    `  Cache-Control: ${IMMUTABLE_CACHE_CONTROL}`,
+  ];
+  return `${globalLines.join("\n")}\n\n${assetLines.join("\n")}\n`;
+}
+
+export function applySecurityHeaders(
+  response: Response,
+  requestUrl?: string,
+): Response {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(key, value);
   }
   if (response.status >= 400) {
     headers.set("Cache-Control", "no-store");
+  } else if (response.status >= 200 && response.status < 400) {
+    if (isImmutableAssetPath(requestUrl)) {
+      headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL);
+    } else if (!headers.has("Cache-Control")) {
+      headers.set("Cache-Control", REVALIDATE_CACHE_CONTROL);
+    }
   }
   const body =
     response.status === 204 ||

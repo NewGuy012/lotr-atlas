@@ -5,7 +5,7 @@
   "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun --hot src/dev.ts",
-    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --sourcemap=none",
+    "build": "rm -rf dist/client && bun build ./src/client/index.html --outdir ./dist/client --public-path / --production --splitting --chunk-naming=\"assets/[name]-[hash].[ext]\" --asset-naming=\"assets/[name]-[hash].[ext]\" --sourcemap=none && bun scripts/generate-headers.ts",
     "lint": "bun lint --no-script --type-aware --max-warnings 0",
     "fmt": "bun fmt --no-script",
     "test": "bun test",

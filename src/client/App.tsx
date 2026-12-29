@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AtlasToolsDock } from "./components/AtlasToolsDock.tsx";
-import { BattleModal } from "./components/BattleModal.tsx";
 import { CodexDrawer } from "./components/CodexDrawer.tsx";
 import {
   type ActiveBattleTacticState,
@@ -14,14 +21,36 @@ import {
 import { MapToolTray } from "./components/MapToolTray.tsx";
 import { MiddleEarthMap } from "./components/MiddleEarthMap.tsx";
 import { ModesLauncher } from "./components/ModesLauncher.tsx";
-import { PalantirModal } from "./components/PalantirModal.tsx";
 import { QuestDrawer } from "./components/QuestDrawer.tsx";
-import { RedBookModal } from "./components/RedBookModal.tsx";
-import { RiddleModal } from "./components/RiddleModal.tsx";
-import { StorybookModal } from "./components/StorybookModal.tsx";
 import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import type { WraithKnockbackSignal } from "./components/WraithWorldLayer.tsx";
+
+const BattleModal = lazy(() =>
+  import("./components/BattleModal.tsx").then((m) => ({
+    default: m.BattleModal,
+  })),
+);
+const PalantirModal = lazy(() =>
+  import("./components/PalantirModal.tsx").then((m) => ({
+    default: m.PalantirModal,
+  })),
+);
+const RedBookModal = lazy(() =>
+  import("./components/RedBookModal.tsx").then((m) => ({
+    default: m.RedBookModal,
+  })),
+);
+const RiddleModal = lazy(() =>
+  import("./components/RiddleModal.tsx").then((m) => ({
+    default: m.RiddleModal,
+  })),
+);
+const StorybookModal = lazy(() =>
+  import("./components/StorybookModal.tsx").then((m) => ({
+    default: m.StorybookModal,
+  })),
+);
 import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { hasPlayableBattleScenario } from "./data/battleCatalog.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
@@ -2821,86 +2850,88 @@ export function App() {
         )}
       </main>
 
-      {activeRiddle && (
-        <RiddleModal
-          open
-          puzzleId={activeRiddle}
-          solvedPuzzles={solvedRiddles}
-          isMoonMode={mapLens === "moon"}
-          isPhialMode={mapLens === "phial"}
-          onSwitchPuzzle={handleOpenRiddle}
-          onSolvePuzzle={handleSolveRiddle}
-          onSummonOathbreakers={() => {
-            setActiveRiddle(null);
-            summonDimholtOathbreakers();
-          }}
-          onClose={() => setActiveRiddle(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {activeRiddle && (
+          <RiddleModal
+            open
+            puzzleId={activeRiddle}
+            solvedPuzzles={solvedRiddles}
+            isMoonMode={mapLens === "moon"}
+            isPhialMode={mapLens === "phial"}
+            onSwitchPuzzle={handleOpenRiddle}
+            onSolvePuzzle={handleSolveRiddle}
+            onSummonOathbreakers={() => {
+              setActiveRiddle(null);
+              summonDimholtOathbreakers();
+            }}
+            onClose={() => setActiveRiddle(null)}
+          />
+        )}
 
-      {activePalantirId && (
-        <PalantirModal
-          open
-          stoneId={activePalantirId}
-          visionIndex={palantirVisionIdx}
-          isRingMode={mapLens === "ring"}
-          onGazeDeeper={handleGazeDeeper}
-          onSelectStone={handleSelectPalantir}
-          onSelectSunkenNumenor={() =>
-            handleSelect({ kind: "location", id: "sunken-numenor" })
-          }
-          onClose={() => setActivePalantirId(null)}
-        />
-      )}
-
-      {activeBattleId && (
-        <BattleModal
-          open
-          battleId={activeBattleId}
-          defaultCommandSide={battleLaunchSide}
-          ambientFx={ambientFx}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
-          onSelectBattle={(nextId) => {
-            if (!hasPlayableBattleScenario(nextId)) return;
-            setSelectedBattleId(nextId);
-            setActiveBattleId(nextId);
-            if (selection?.kind === "battle") {
-              syncSelection({ kind: "battle", id: nextId });
+        {activePalantirId && (
+          <PalantirModal
+            open
+            stoneId={activePalantirId}
+            visionIndex={palantirVisionIdx}
+            isRingMode={mapLens === "ring"}
+            onGazeDeeper={handleGazeDeeper}
+            onSelectStone={handleSelectPalantir}
+            onSelectSunkenNumenor={() =>
+              handleSelect({ kind: "location", id: "sunken-numenor" })
             }
-          }}
-          onBattleComplete={handleBattleComplete}
-          onPlayCue={(cue) => soundRef.current?.play(cue)}
-          onOpenJournal={handleOpenJournal}
-          onClose={() => setActiveBattleId(null)}
-        />
-      )}
+            onClose={() => setActivePalantirId(null)}
+          />
+        )}
 
-      {journalOpen && (
-        <RedBookModal
-          open
-          evaluation={journalEvaluation}
-          onPerformAction={handleRedBookAction}
-          onResetProgress={handleResetJournalProgress}
-          onClose={() => setJournalOpen(false)}
-        />
-      )}
+        {activeBattleId && (
+          <BattleModal
+            open
+            battleId={activeBattleId}
+            defaultCommandSide={battleLaunchSide}
+            ambientFx={ambientFx}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            onSelectBattle={(nextId) => {
+              if (!hasPlayableBattleScenario(nextId)) return;
+              setSelectedBattleId(nextId);
+              setActiveBattleId(nextId);
+              if (selection?.kind === "battle") {
+                syncSelection({ kind: "battle", id: nextId });
+              }
+            }}
+            onBattleComplete={handleBattleComplete}
+            onPlayCue={(cue) => soundRef.current?.play(cue)}
+            onOpenJournal={handleOpenJournal}
+            onClose={() => setActiveBattleId(null)}
+          />
+        )}
 
-      {storybookOpen && (
-        <StorybookModal
-          open
-          initialVolumeId={storybookVolumeId}
-          progress={storybookProgress}
-          onVisitSpread={handleVisitStorybookSpread}
-          onPlayCue={(cue) => soundRef.current?.play(cue)}
-          onSelectEntity={handleSelect}
-          onOpenCodexTab={(tab) => {
-            closeAllModals();
-            handleSelectTab(tab);
-          }}
-          onClose={() => setStorybookVolume(null)}
-        />
-      )}
+        {journalOpen && (
+          <RedBookModal
+            open
+            evaluation={journalEvaluation}
+            onPerformAction={handleRedBookAction}
+            onResetProgress={handleResetJournalProgress}
+            onClose={() => setJournalOpen(false)}
+          />
+        )}
+
+        {storybookOpen && (
+          <StorybookModal
+            open
+            initialVolumeId={storybookVolumeId}
+            progress={storybookProgress}
+            onVisitSpread={handleVisitStorybookSpread}
+            onPlayCue={(cue) => soundRef.current?.play(cue)}
+            onSelectEntity={handleSelect}
+            onOpenCodexTab={(tab) => {
+              closeAllModals();
+              handleSelectTab(tab);
+            }}
+            onClose={() => setStorybookVolume(null)}
+          />
+        )}
+      </Suspense>
 
       {mapLightboxPlate && (
         <IllustrationLightbox
