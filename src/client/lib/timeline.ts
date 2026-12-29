@@ -171,6 +171,13 @@ export function evaluateTimelineFocusBounds(
     }
   }
 
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+    return {
+      center: { x: 800, y: 550 },
+      spanWidth: 400,
+      spanHeight: 280,
+    };
+  }
   return {
     center: { x: (minX + maxX) / 2, y: (minY + maxY) / 2 },
     spanWidth: Math.max(180, maxX - minX),

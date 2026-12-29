@@ -3,14 +3,15 @@ import { clamp } from "../lib/camera.ts";
 
 interface VisibleAnimationFrameOptions {
   enabled?: boolean;
+  resetKey?: string | number;
   onReducedMotion?: () => void;
 }
 
 export function useVisibleAnimationFrame(
-  onFrame: (dt: number, elapsedSec: number) => void,
+  onFrame: (dt: number, elapsedSec: number) => boolean | void,
   options: VisibleAnimationFrameOptions = {},
 ): void {
-  const { enabled = true } = options;
+  const { enabled = true, resetKey = 0 } = options;
   const onFrameRef = useRef(onFrame);
   onFrameRef.current = onFrame;
   const onReducedMotionRef = useRef(options.onReducedMotion);
@@ -26,9 +27,12 @@ export function useVisibleAnimationFrame(
     let elapsedSec = 0;
     let lastTime = performance.now();
     let frameId = 0;
+    let completed = false;
 
     const shouldRun = () =>
-      !reducedMotion && (typeof document === "undefined" || !document.hidden);
+      !completed &&
+      !reducedMotion &&
+      (typeof document === "undefined" || !document.hidden);
 
     const stopLoop = () => {
       if (frameId !== 0) {
@@ -45,7 +49,12 @@ export function useVisibleAnimationFrame(
       const dt = clamp((now - lastTime) / 1000, 0, 0.1);
       lastTime = now;
       elapsedSec += dt;
-      onFrameRef.current(dt, elapsedSec);
+      const keepRunning = onFrameRef.current(dt, elapsedSec);
+      if (keepRunning === false) {
+        completed = true;
+        frameId = 0;
+        return;
+      }
       frameId = requestAnimationFrame(tick);
     };
 
@@ -82,5 +91,5 @@ export function useVisibleAnimationFrame(
         document.removeEventListener("visibilitychange", syncLoop);
       }
     };
-  }, [enabled]);
+  }, [enabled, resetKey]);
 }

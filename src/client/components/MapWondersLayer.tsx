@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useVisibleAnimationFrame } from "../hooks/useVisibleAnimationFrame.ts";
 import {
   AMON_HEN_COORDS,
@@ -62,7 +62,7 @@ const DELVING_EDGES = buildUndirectedArcEdges(
   24,
 );
 
-export function MapWondersLayer({
+export const MapWondersLayer = memo(function MapWondersLayer({
   pinScale,
   cursorMapPt,
   showSeatOfSeeing,
@@ -104,14 +104,17 @@ export function MapWondersLayer({
   useVisibleAnimationFrame(
     (_dt, elapsedSec) => {
       const ratio = Math.min(1, elapsedSec / eagleDurationSec);
+      const nextProgress = ratio * eagleMaxProgress;
       setEagleAnim((prev) =>
         prev.nonce === eagleNonce && prev.progress >= eagleMaxProgress
           ? prev
-          : { nonce: eagleNonce, progress: ratio * eagleMaxProgress },
+          : { nonce: eagleNonce, progress: nextProgress },
       );
+      if (ratio >= 1) return false;
     },
     {
       enabled: Boolean(showEagles && activeEagleFlight),
+      resetKey: eagleNonce,
       onReducedMotion: () =>
         setEagleAnim({ nonce: eagleNonce, progress: eagleMaxProgress }),
     },
@@ -600,4 +603,4 @@ export function MapWondersLayer({
       )}
     </g>
   );
-}
+});

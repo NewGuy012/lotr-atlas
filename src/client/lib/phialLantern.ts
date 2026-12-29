@@ -38,7 +38,7 @@ export function createInitialPhialCreatures(): PhialCreatureUnit[] {
 
 /** Pushes Shadow creatures away from the Phial's starlight and lets them creep back in darkness. */
 export function stepPhialCreatures(
-  units: readonly PhialCreatureUnit[],
+  units: PhialCreatureUnit[],
   lanternTarget: Point,
   dt: number,
   lanternRadius = PHIAL_LANTERN_RADIUS,
@@ -46,12 +46,14 @@ export function stepPhialCreatures(
   const safeDt = Number.isFinite(dt) ? clamp(dt, 0, 0.1) : 0;
   const scatterRange = lanternRadius * 1.42;
 
-  return units.map((unit) => {
+  let changed = false;
+  const nextUnits = units.map((unit) => {
     const dx = unit.x - lanternTarget.x;
     const dy = unit.y - lanternTarget.y;
     const dist = Math.hypot(dx, dy);
 
     if (dist < scatterRange) {
+      changed = true;
       const ux = dist > 1e-3 ? dx / dist : 1;
       const uy = dist > 1e-3 ? dy / dist : 0;
       const strength = clamp(1 - dist / scatterRange, 0.08, 1);
@@ -73,9 +75,12 @@ export function stepPhialCreatures(
     const hdy = unit.home.y - unit.y;
     const homeDist = Math.hypot(hdx, hdy);
     if (homeDist <= 0.5) {
-      return unit.fleeIntensity === 0 ? unit : { ...unit, fleeIntensity: 0 };
+      if (unit.fleeIntensity === 0) return unit;
+      changed = true;
+      return { ...unit, fleeIntensity: 0 };
     }
 
+    changed = true;
     const returnStep = Math.min(homeDist, 26 * safeDt);
     const nx = unit.x + (hdx / homeDist) * returnStep;
     const ny = unit.y + (hdy / homeDist) * returnStep;
@@ -100,6 +105,7 @@ export function stepPhialCreatures(
       fleeIntensity: Math.max(0, unit.fleeIntensity - safeDt * 2.2),
     };
   });
+  return changed ? nextUnits : units;
 }
 
 /** Returns starlight shrines currently revealed inside the Phial lantern beam. */

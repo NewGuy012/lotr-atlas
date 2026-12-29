@@ -106,12 +106,26 @@ export function sampleEagleFlight(
   arc: EagleFlightArcSpec,
   progress: number,
 ): EagleWingFormation {
-  const t = clamp(progress, 0, 1);
+  const safeProgress = Number.isFinite(progress) ? progress : 0;
+  const t = clamp(safeProgress, 0, 1);
   const lead = evalCubic(arc.from, arc.c1, arc.c2, arc.to, t);
   const tangent = evalCubicTangent(arc.from, arc.c1, arc.c2, arc.to, t);
-  const mag = Math.hypot(tangent.x, tangent.y) || 1;
-  const ux = tangent.x / mag;
-  const uy = tangent.y / mag;
+  const fallbackDx = arc.to.x - arc.from.x;
+  const fallbackDy = arc.to.y - arc.from.y;
+  const mag = Math.hypot(tangent.x, tangent.y);
+  const fallbackMag = Math.hypot(fallbackDx, fallbackDy);
+  const ux =
+    mag > 1e-4
+      ? tangent.x / mag
+      : fallbackMag > 1e-4
+        ? fallbackDx / fallbackMag
+        : 1;
+  const uy =
+    mag > 1e-4
+      ? tangent.y / mag
+      : fallbackMag > 1e-4
+        ? fallbackDy / fallbackMag
+        : 0;
   const px = -uy;
   const py = ux;
   const headingDeg = headingFromVec(ux, uy);

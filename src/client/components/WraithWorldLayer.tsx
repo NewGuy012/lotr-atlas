@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { Point } from "../data/types.ts";
 import { useVisibleAnimationFrame } from "../hooks/useVisibleAnimationFrame.ts";
 import { clamp } from "../lib/camera.ts";
@@ -32,7 +32,7 @@ interface WraithWorldLayerProps {
   ) => void;
 }
 
-export function WraithWorldLayer({
+export const WraithWorldLayer = memo(function WraithWorldLayer({
   eyeOrigin,
   eyeTarget,
   pinScale,
@@ -255,4 +255,4 @@ export function WraithWorldLayer({
       </g>
     </g>
   );
-}
+});

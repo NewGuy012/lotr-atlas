@@ -327,7 +327,10 @@ function computePartyClusterPlacements(
       for (let j = 0; j < parties.length; j++) {
         if (visited[j]) continue;
         const b = parties[j]!;
-        if (Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y) < 20) {
+        if (
+          Math.hypot(a.point.x - b.point.x, a.point.y - b.point.y) <
+          20 * Math.max(0.85, pinScale)
+        ) {
           visited[j] = true;
           component.push(j);
         }
@@ -946,7 +949,7 @@ interface MiddleEarthMapProps {
   };
 }
 
-export function MiddleEarthMap({
+export const MiddleEarthMap = memo(function MiddleEarthMap({
   svgRef,
   cameraGroupRef,
   liveCameraRef,
@@ -1258,26 +1261,49 @@ export function MiddleEarthMap({
     baradDurSightKeyRef.current = key;
   }, [seesBaradDur, isRing, onSeatOfSeeingBaradDur]);
 
+  const pendingPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerFrameRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      if (pointerFrameRef.current !== 0) {
+        cancelAnimationFrame(pointerFrameRef.current);
+      }
+    },
+    [],
+  );
+
+  const flushPendingPointer = useCallback(() => {
+    pointerFrameRef.current = 0;
+    const pt = pendingPointerRef.current;
+    pendingPointerRef.current = null;
+    if (!pt || !trackCursor) return;
+    if (svgRef.current?.getAttribute("data-interacting") === "true") return;
+    const mapped = clientToMapPoint(
+      pt.x,
+      pt.y,
+      liveCameraRef?.current ?? camera,
+    );
+    if (mapped) {
+      setCursorMapPt({
+        x: clamp(mapped.x, 0, MAP_WIDTH),
+        y: clamp(mapped.y, 0, MAP_HEIGHT),
+      });
+    }
+  }, [camera, clientToMapPoint, liveCameraRef, svgRef, trackCursor]);
+
   const recordPointer = (clientX: number, clientY: number) => {
     lastPointerClientRef.current = { x: clientX, y: clientY };
-    if (
-      trackCursor &&
-      svgRef.current?.getAttribute("data-interacting") !== "true"
-    ) {
-      const mapped = clientToMapPoint(
-        clientX,
-        clientY,
-        liveCameraRef?.current ?? camera,
-      );
-      if (mapped) {
-        setCursorMapPt(mapped);
-      }
+    if (!trackCursor) return;
+    pendingPointerRef.current = { x: clientX, y: clientY };
+    if (pointerFrameRef.current === 0) {
+      pointerFrameRef.current = requestAnimationFrame(flushPendingPointer);
     }
   };
 
   const handleSvgPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     handlers.onPointerDown(e);
-    recordPointer(e.clientX, e.clientY);
+    lastPointerClientRef.current = { x: e.clientX, y: e.clientY };
   };
 
   const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -1570,6 +1596,14 @@ export function MiddleEarthMap({
       eyeCorona: isRing
         ? { x: EYE_ORIGIN.x, y: EYE_ORIGIN.y, scale: pinScale }
         : null,
+      phialBeam:
+        isPhial && activePhialTarget
+          ? {
+              x: activePhialTarget.x,
+              y: activePhialTarget.y,
+              radius: PHIAL_LANTERN_RADIUS,
+            }
+          : null,
     };
   }, [
     ambientFx,
@@ -1599,6 +1633,7 @@ export function MiddleEarthMap({
     isMoon,
     selectedRingId,
     activePhialTarget,
+    isPhial,
     isRing,
     activeRingThreatTarget,
     searchReactionPulse,
@@ -3054,4 +3089,4 @@ export function MiddleEarthMap({
       </div>
     </div>
   );
-}
+});

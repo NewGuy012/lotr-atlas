@@ -75,7 +75,11 @@ export function MapToolTray({
       aria-label="Active cartographic tool details"
     >
       {dividersActive && measurement && (
-        <section className="tool-tray-card is-dividers">
+        <section
+          className="tool-tray-card is-dividers"
+          role="status"
+          aria-live="polite"
+        >
           <div className="tool-tray-head">
             <span className="tool-tray-title">
               <BrassDividersIcon size={14} />
@@ -149,6 +153,8 @@ export function MapToolTray({
       {seatState && (
         <section
           className={`tool-tray-card ${seatState.isLookingAtBaradDur ? "is-peril" : ""}`}
+          role="status"
+          aria-live="polite"
         >
           <div className="tool-tray-head">
             <span className="tool-tray-title">
@@ -161,6 +167,7 @@ export function MapToolTray({
             <button
               type="button"
               className="tool-tray-btn"
+              aria-label="Hide Seat of Seeing"
               onClick={onCloseSeatOfSeeing}
             >
               Hide
@@ -197,6 +204,7 @@ export function MapToolTray({
               <button
                 type="button"
                 className="tool-tray-btn"
+                aria-label="Hide Great Eagles"
                 onClick={onCloseEagles}
               >
                 Hide
@@ -231,6 +239,7 @@ export function MapToolTray({
             <button
               type="button"
               className="tool-tray-btn"
+              aria-label={`Dismiss ${selectedDelving.name}`}
               onClick={onCloseDelving}
             >
               Dismiss
@@ -255,6 +264,7 @@ export function MapToolTray({
             <button
               type="button"
               className="tool-tray-btn"
+              aria-label={`Dismiss ${selectedRing.name}`}
               onClick={onCloseRing}
             >
               Dismiss

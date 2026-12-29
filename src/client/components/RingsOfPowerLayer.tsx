@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   EREGION_FORGE_COORDS,
   REALM_WARD_FIELDS,
@@ -25,7 +26,7 @@ interface RingsOfPowerLayerProps {
   onSelectRing?: (ring: RingOfPowerNode) => void;
 }
 
-export function RingsOfPowerLayer({
+export const RingsOfPowerLayer = memo(function RingsOfPowerLayer({
   pinScale,
   selectedRingId,
   forgeLabel,
@@ -157,4 +158,4 @@ export function RingsOfPowerLayer({
       })}
     </g>
   );
-}
+});

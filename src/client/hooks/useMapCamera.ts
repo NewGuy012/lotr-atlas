@@ -247,10 +247,8 @@ export function useMapCamera(
           lastY: remPt.y,
           camX: cameraRef.current.x,
           camY: cameraRef.current.y,
-          moved: true,
+          moved: false,
         };
-        setInteractingAttr(true);
-        optionsRef.current?.onUserPan?.();
         try {
           containerRef.current?.setPointerCapture(remId);
         } catch {
@@ -402,6 +400,7 @@ export function useMapCamera(
   const animateTo = useCallback(
     (target: CameraState, durationMs = 520) => {
       clearPendingFrames();
+      dragRef.current = null;
       if (reducedMotionRef.current || durationMs <= 0) {
         setCommittedCamera(target);
         return;
@@ -461,11 +460,12 @@ export function useMapCamera(
       targetScale?: number,
     ) => {
       clearPendingFrames();
-      const vp = getLiveViewport();
+      dragRef.current = null;
+      const vp = viewportRef.current;
       const prev = cameraRef.current;
       const desiredScale = targetScale ?? prev.scale;
       if (reducedMotionRef.current || smoothing >= 1) {
-        setCommittedCamera(focusMapPoint(point, vp, desiredScale, insets));
+        applyCameraTransform(focusMapPoint(point, vp, desiredScale, insets));
         return;
       }
       const nextScale =
@@ -481,10 +481,15 @@ export function useMapCamera(
         },
         vp,
       );
-      setCommittedCamera(next);
+      applyCameraTransform(next);
     },
-    [clearPendingFrames, getLiveViewport, setCommittedCamera],
+    [applyCameraTransform, clearPendingFrames],
   );
+
+  const commitCamera = useCallback(() => {
+    setInteractingAttr(false);
+    setCommittedCamera(cameraRef.current);
+  }, [setCommittedCamera, setInteractingAttr]);
 
   const resetView = useCallback(() => {
     const vp = getLiveViewport();
@@ -494,6 +499,7 @@ export function useMapCamera(
   const zoomBy = useCallback(
     (factor: number, center?: Point) => {
       clearPendingFrames();
+      dragRef.current = null;
       optionsRef.current?.onUserZoom?.();
       const vp = getLiveViewport();
       const anchor = center ?? { x: vp.width / 2, y: vp.height / 2 };
@@ -696,6 +702,7 @@ export function useMapCamera(
     getLiveViewport,
     flyToPoint,
     followPoint,
+    commitCamera,
     cancelAnimation,
     resetView,
     zoomBy,

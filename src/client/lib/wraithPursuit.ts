@@ -152,8 +152,8 @@ export function stepNazgulPursuit(
     const rawX = aimDist > 1e-4 ? unit.x + (adx / aimDist) * moveDist : unit.x;
     const rawY = aimDist > 1e-4 ? unit.y + (ady / aimDist) * moveDist : unit.y;
     const repelled = pushOutsideSanctuaries(rawX, rawY);
-    const nx = repelled.x;
-    const ny = repelled.y;
+    const nx = clamp(repelled.x, 40, MAP_WIDTH - 40);
+    const ny = clamp(repelled.y, 40, MAP_HEIGHT - 40);
 
     const nextTdx = target.x - nx;
     const nextTdy = target.y - ny;

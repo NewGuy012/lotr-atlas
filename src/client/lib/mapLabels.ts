@@ -812,7 +812,7 @@ export function resolveMapLabelLayout(
       getText: (lm) => lm.name,
       getPoint: (lm) => lm.coords,
       pinScale: pinScale * 0.86,
-      fontSize: 8.2,
+      fontSize: 9.0,
       strokePad: 1.4,
       baseRadius: 9,
       getPreferredSide: (lm) =>

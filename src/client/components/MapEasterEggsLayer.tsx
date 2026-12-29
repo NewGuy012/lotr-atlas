@@ -23,7 +23,7 @@ interface EggTriggerProps {
   y: number;
   scale: number;
   className: string;
-  trigger: Record<string, unknown>;
+  trigger: ReturnType<ReturnType<typeof createSvgTriggerProps>>;
   children: React.ReactNode;
 }
 

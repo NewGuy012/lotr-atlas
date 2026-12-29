@@ -28,6 +28,7 @@ export function MapAmbientCanvas({
   scene,
 }: MapAmbientCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const sceneRef = useRef(scene);
   sceneRef.current = scene;
   const cameraPropRef = useRef(camera);
@@ -46,7 +47,7 @@ export function MapAmbientCanvas({
       if (!canvas) return;
       const { width, height, dpr } = sizeRef.current;
       if (width <= 0 || height <= 0) return;
-      const ctx = canvas.getContext("2d");
+      const ctx = (ctxRef.current ??= canvas.getContext("2d"));
       if (!ctx) return;
       const cam =
         camOverride ?? liveCameraRef?.current ?? cameraPropRef.current;
@@ -91,7 +92,15 @@ export function MapAmbientCanvas({
     syncCanvasSize();
     const observer = new ResizeObserver(syncCanvasSize);
     observer.observe(canvas);
-    return () => observer.disconnect();
+    const dprQuery = window.matchMedia?.(
+      `(resolution: ${window.devicePixelRatio || 1}dppx)`,
+    );
+    dprQuery?.addEventListener?.("change", syncCanvasSize);
+    return () => {
+      observer.disconnect();
+      dprQuery?.removeEventListener?.("change", syncCanvasSize);
+      ctxRef.current = null;
+    };
   }, [drawFrame]);
 
   useEffect(() => {

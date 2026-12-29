@@ -467,6 +467,7 @@ export interface MapAmbientScene {
   effectiveLitBeacons: number;
   pulses: readonly MapPulseRing[];
   eyeCorona?: { x: number; y: number; scale: number } | null;
+  phialBeam?: { x: number; y: number; radius: number } | null;
 }
 
 interface CachedPaths {
@@ -657,34 +658,35 @@ function drawWaterAndRivers(
     ctx.globalAlpha = 0.34 * breath;
     ctx.stroke(paths.lakes[idx]!);
   }
-  ctx.restore();
 
-  if (reducedMotion) return;
-
-  ctx.save();
-  ctx.clip(paths.islandCutout, "evenodd");
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.setLineDash([5, 27]);
-  for (const r of paths.rivers) {
-    const phase = r.riverIdx % 4;
-    const dur = r.ambientCurrent ? 11.4 : (RIVER_DURATIONS[phase] ?? 7.4);
-    const delay = RIVER_DELAYS[phase] ?? 0;
-    ctx.strokeStyle = isRing
-      ? "#dcd7e4"
-      : isMoon
-        ? "#a8d8ff"
-        : r.ambientCurrent === "morgul"
-          ? "#a8f0c3"
-          : "#eef6f2";
-    ctx.globalAlpha = r.ambientCurrent ? 0.28 : isMoon ? 0.52 : 0.44;
-    ctx.lineWidth = Math.max(0.75, r.width * 0.42);
-    ctx.lineDashOffset = -cycle01(nowSec, dur, delay) * 32;
-    ctx.stroke(r.path);
+  if (!reducedMotion) {
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.setLineDash([5, 27]);
+    for (const r of paths.rivers) {
+      const phase = r.riverIdx % 4;
+      const dur = r.ambientCurrent ? 11.4 : (RIVER_DURATIONS[phase] ?? 7.4);
+      const delay = RIVER_DELAYS[phase] ?? 0;
+      ctx.strokeStyle = isRing
+        ? "#dcd7e4"
+        : isMoon
+          ? "#a8d8ff"
+          : r.ambientCurrent === "morgul"
+            ? "#a8f0c3"
+            : "#eef6f2";
+      ctx.globalAlpha = r.ambientCurrent ? 0.28 : isMoon ? 0.52 : 0.44;
+      ctx.lineWidth = Math.max(0.75, r.width * 0.42);
+      ctx.lineDashOffset = -cycle01(nowSec, dur, delay) * 32;
+      ctx.stroke(r.path);
+    }
   }
   ctx.restore();
 
-  if (scene.showTopography && inView(ARGONATH_COORDS.x, ARGONATH_COORDS.y)) {
+  if (
+    !reducedMotion &&
+    scene.showTopography &&
+    inView(ARGONATH_COORDS.x, ARGONATH_COORDS.y)
+  ) {
     ctx.save();
     ctx.strokeStyle = "#eef6f2";
     ctx.lineWidth = 0.85;
@@ -1207,8 +1209,8 @@ function drawAmbientWildlifeAndWind(
     const bx = bird.cx + Math.cos(theta) * bird.rx;
     const by = bird.cy + Math.sin(theta) * bird.ry;
     const heading = Math.atan2(
-      Math.cos(theta) * bird.ry,
       -Math.sin(theta) * bird.rx,
+      -(Math.cos(theta) * bird.ry),
     );
     const flap = Math.sin(nowSec * 3.4 + bird.delay) * 1.1;
     ctx.save();
@@ -1395,6 +1397,19 @@ export function renderMapAmbientFrame(
       "rgba(245, 91, 31, 0.78)",
       "rgba(158, 20, 11, 0)",
     );
+  }
+
+  if (scene.lens === "phial" && scene.phialBeam) {
+    // Dim ambient canvas effects outside the Phial lantern beam so ripples/mist don't pierce the darkness.
+    const { x, y, radius } = scene.phialBeam;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, MAP_WIDTH, MAP_HEIGHT);
+    ctx.moveTo(x + radius, y);
+    ctx.arc(x, y, radius, 0, Math.PI * 2, true);
+    ctx.fillStyle = "rgba(7, 10, 20, 0.7)";
+    ctx.fill("evenodd");
+    ctx.restore();
   }
 
   if (scene.pulses.length > 0) {

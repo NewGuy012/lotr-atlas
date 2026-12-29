@@ -3788,7 +3788,8 @@ body.is-resizing-drawer .atlas-toast {
   }
 }
 
-.map-stage.is-tremor .map-svg {
+.map-stage.is-tremor .map-svg,
+.map-stage.is-tremor .map-ambient-canvas {
   animation: volcanoTremor 0.45s ease-in-out 2;
 }
 

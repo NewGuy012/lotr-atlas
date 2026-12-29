@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
 import { PHIAL_SHRINES } from "../data/mapWonders.ts";
 import type { Point } from "../data/types.ts";
@@ -79,7 +79,7 @@ function renderCreatureGlyph(kind: PhialCreatureUnit["kind"]) {
   }
 }
 
-export function PhialWorldLayer({
+export const PhialWorldLayer = memo(function PhialWorldLayer({
   lanternTarget,
   pinScale,
   occupiedLabelBoxes,
@@ -292,4 +292,4 @@ export function PhialWorldLayer({
       })}
     </g>
   );
-}
+});

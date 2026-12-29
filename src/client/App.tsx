@@ -817,6 +817,7 @@ export function App() {
     getLiveViewport,
     flyToPoint,
     followPoint,
+    commitCamera,
     cancelAnimation: cancelCameraAnimation,
     resetView,
     zoomBy,
@@ -1579,7 +1580,10 @@ export function App() {
     };
 
     frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      commitCamera();
+    };
   }, [
     timelineOpen,
     timelinePlaying,
@@ -1588,6 +1592,7 @@ export function App() {
     timelineEraId,
     getTimelineFocusTarget,
     followPoint,
+    commitCamera,
   ]);
 
   const handleSeekTimelineDay = useCallback(
