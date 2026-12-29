@@ -1,0 +1,324 @@
+/* ─── Map Stage ──────────────────────────────────────────────────────────────── */
+
+.atlas-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map-stage,
+.map-svg,
+.map-atmosphere-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-stage {
+  position: relative;
+  contain: layout style paint;
+}
+
+.map-svg {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.map-svg:active {
+  cursor: grabbing;
+}
+
+.map-svg[data-interacting="true"] .map-camera-layer {
+  pointer-events: none;
+}
+
+.map-svg[data-interacting="true"] .tactic-arrow-flow,
+.map-svg[data-interacting="true"] .palantir-ley-line,
+.map-svg[data-interacting="true"] .oathbreakers-trail,
+.map-svg[data-interacting="true"] .delving-mithril-road,
+.map-svg[data-interacting="true"] .eagle-flight-arc {
+  animation: none;
+}
+
+.map-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.map-paper-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 2;
+  contain: strict;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.map-stage.is-measuring .map-svg {
+  cursor: crosshair;
+}
+
+.map-region-label {
+  font-family: var(--font-display);
+  fill: #4e3521;
+  fill-opacity: 0.78;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: #f3e4c3;
+  stroke-opacity: 0.55;
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+}
+
+.map-sea-label {
+  font-family: var(--font-body);
+  font-style: italic;
+  fill: #405558;
+  fill-opacity: 0.85;
+  letter-spacing: 0.16em;
+}
+
+.map-detail-label {
+  paint-order: stroke;
+  stroke: #f2e2bf;
+  stroke-opacity: 0.72;
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-detail-mountain {
+  font-family: var(--font-display);
+  font-size: 8.6px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  fill: #513721;
+  fill-opacity: 0.82;
+}
+
+.map-detail-water {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 9.8px;
+  letter-spacing: 0.06em;
+  fill: #354c50;
+  fill-opacity: 0.86;
+}
+
+.map-detail-region {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 10.2px;
+  letter-spacing: 0.08em;
+  fill: #533923;
+  fill-opacity: 0.78;
+}
+
+.map-detail-landmark {
+  font-family: var(--font-display);
+  font-size: 7.8px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: #4a311d;
+  fill-opacity: 0.82;
+}
+
+.map-tier-medium {
+  font-size: 8.8px;
+}
+
+.map-tier-close {
+  font-size: 7.5px;
+}
+
+.scale-bar-heading {
+  font-family: var(--font-display);
+  font-size: 7.8px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  fill: #4a3220;
+}
+
+.scale-bar-label {
+  font-family: var(--font-display);
+  font-size: 7.6px;
+  font-weight: 600;
+  fill: #4a3220;
+}
+
+.compass-cardinal {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #4a3220;
+}
+
+.cartouche-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  fill: #352113;
+}
+
+.cartouche-sub {
+  font-family: var(--font-display);
+  font-size: 9.2px;
+  letter-spacing: 0.14em;
+  fill: #7f251d;
+}
+
+.cartouche-meta {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 10.5px;
+  fill: #5b3f28;
+}
+
+.map-pin,
+.battle-pin,
+.beacon-hit,
+.easter-egg-btn,
+.secret-rune-pin,
+.compass-rose.is-interactive,
+.timeline-party-token,
+.quest-choice-pin,
+.palantir-stone-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-pin:focus-visible circle {
+  stroke: #9e2a22;
+  stroke-width: 2.8;
+}
+
+.map-pin.is-sunken-realm:focus-visible circle {
+  stroke: #d4f1ff;
+  stroke-width: 2.2;
+}
+
+.numenor-landmark-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.numenor-landmark-pin:focus-visible circle:nth-of-type(2),
+.numenor-landmark-pin:hover circle:nth-of-type(2) {
+  stroke: #ffe699;
+  stroke-width: 1.7;
+}
+
+.battle-pin:focus-visible,
+.beacon-hit:focus-visible,
+.easter-egg-btn:focus-visible,
+.secret-rune-pin:focus-visible,
+.compass-rose.is-interactive:focus-visible,
+.timeline-party-token:focus-visible,
+.quest-choice-pin:focus-visible,
+.great-horn-pin:focus-visible,
+.ward-ring-pin:focus-visible,
+.delving-node-pin:focus-visible,
+.oathbreakers-station:focus-visible,
+.eagle-arc-trigger:focus-visible,
+.scale-bar-trigger:focus-visible,
+.title-cartouche-trigger:focus-visible {
+  outline: 2px solid #d4973c;
+  outline-offset: 2px;
+}
+
+.map-pin-label {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: #24180f;
+  paint-order: stroke;
+  stroke: #f3e4c3;
+  stroke-width: 3.4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-pin-label.is-selected {
+  fill: #8f241d;
+  font-weight: 700;
+}
+
+.battle-label {
+  fill: #8a231c;
+  font-size: 9.8px;
+}
+
+.numenor-landmark-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: #eef8ff;
+  paint-order: stroke;
+  stroke: #102030;
+  stroke-width: 2.8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.map-bottom-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  transition: bottom 0.18s ease;
+}
+
+.map-controls {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid rgba(228, 186, 89, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.map-ctrl-btn {
+  width: 38px;
+  height: 36px;
+  border: 0;
+  border-right: 1px solid rgba(228, 186, 89, 0.22);
+  background: rgba(31, 21, 14, 0.94);
+  color: var(--parchment-light);
+  font-size: 1.18rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-ctrl-btn:last-child {
+  border-right: 0;
+}
+
+.map-ctrl-btn:hover {
+  background: #3d2a1c;
+  color: var(--gold-bright);
+}

@@ -2893,7 +2893,22 @@ describe("UI render integrity", () => {
   });
 
   test("stylesheet keeps zero idle SVG animations inside map-camera-layer", async () => {
-    const css = await Bun.file("src/client/styles/theme.css").text();
+    const cssParts = await Promise.all(
+      [
+        "tokens.css",
+        "shell-topbar.css",
+        "map-stage.css",
+        "drawers.css",
+        "shell-dock.css",
+        "map-fx.css",
+        "timeline-quest.css",
+        "modals.css",
+        "battle.css",
+        "storybook-journal.css",
+        "responsive.css",
+      ].map((name) => Bun.file(`src/client/styles/${name}`).text()),
+    );
+    const css = cssParts.join("\n");
     for (const forbidden of [
       ".map-stage.has-ambient-fx",
       ".map-camera-layer *",

@@ -1,0 +1,505 @@
+/* ─── Responsive Mobile & Tablet Layout ──────────────────────────────────────── */
+
+@media (max-width: 1140px) {
+  .battle-header.is-briefing {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+  }
+
+  .battle-header.is-briefing .battle-header-battle {
+    order: 1;
+    flex: 1 1 280px;
+  }
+
+  .battle-header.is-briefing .battle-header-controls {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .battle-header.is-briefing .battle-header-command {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 1120px) {
+  .top-bar {
+    gap: 10px;
+    padding: 7px 12px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 979px) {
+  .top-bar {
+    gap: 8px;
+    padding: 7px 10px;
+  }
+
+  .brand-seal {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-title {
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+  }
+
+  .atlas-tools-dock {
+    gap: 4px;
+  }
+
+  .tools-dock-trigger {
+    padding: 0 8px 0 7px;
+    font-size: 0.63rem;
+    gap: 4px;
+  }
+
+  .layer-settings-trigger {
+    padding: 0 8px;
+  }
+
+  .search-field {
+    width: clamp(120px, 22vw, 240px);
+    min-width: 100px;
+  }
+
+  .detail-drawer,
+  .quest-drawer,
+  .timeline-bar {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: min(62vh, calc(100% - 16px));
+    overflow: hidden;
+  }
+
+  .codex-drawer {
+    width: 100%;
+    margin-top: auto;
+    max-height: min(62vh, calc(100% - 50px));
+    overflow: hidden;
+  }
+
+  .drawer-resize-handle {
+    display: none;
+  }
+
+  .drawer-picker-menu {
+    max-height: min(260px, calc(62vh - 130px));
+  }
+
+  .map-bottom-dock {
+    bottom: 10px;
+  }
+
+  .codex-launcher-wrap {
+    top: 10px;
+    left: 10px;
+  }
+
+  .codex-launcher-wrap.is-open {
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+  }
+
+  .codex-launcher-wrap.is-open .codex-launcher {
+    margin-left: 2px;
+  }
+
+  .modes-launcher {
+    top: 10px;
+    right: 10px;
+  }
+
+  .atlas-toast {
+    top: 52px;
+  }
+
+  .map-tool-tray {
+    bottom: 56px;
+  }
+
+  .atlas-main.has-codex .map-tool-tray,
+  .atlas-main.has-detail .map-tool-tray {
+    top: 52px;
+    bottom: auto;
+  }
+
+  .battle-briefing-units {
+    --briefing-units-cols: 2;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, var(--briefing-unit-card-width));
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .battle-briefing-units .unit-profile-card {
+    grid-row: span 5;
+  }
+
+  .battle-briefing-units .unit-profile-card:nth-child(n + 3) {
+    margin-top: var(--briefing-units-gap);
+  }
+
+  .battle-briefing-tactics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 959px) {
+  .storybook-shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .battle-stage {
+    min-height: min(38vh, 220px);
+  }
+
+  .battle-palantir-hud {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    padding: 6px 8px;
+  }
+
+  .battle-palantir-hud .battle-footer-abilities {
+    grid-column: 1 / -1;
+  }
+
+  .palantir-minimap-ring {
+    width: 54px;
+    height: 54px;
+  }
+
+  .palantir-minimap-canvas {
+    width: 46px;
+    height: 46px;
+  }
+
+  .battle-header {
+    flex-wrap: wrap;
+  }
+
+  .battle-header-battle {
+    order: 1;
+    flex: 1 1 220px;
+  }
+
+  .battle-switcher {
+    max-width: min(100%, 300px);
+  }
+
+  .battle-header-controls {
+    order: 2;
+  }
+
+  .battle-header-status,
+  .battle-header-command {
+    order: 3;
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .storybook-spread-leaves {
+    grid-template-columns: 1fr;
+  }
+
+  .storybook-spine-gutter {
+    height: 10px;
+    border-left: 0;
+    border-right: 0;
+    border-top: 1px solid rgba(82, 54, 28, 0.24);
+    border-bottom: 1px solid rgba(82, 54, 28, 0.2);
+    background: linear-gradient(
+      180deg,
+      rgba(62, 39, 20, 0.18) 0%,
+      rgba(38, 22, 10, 0.36) 50%,
+      rgba(56, 35, 18, 0.16) 100%
+    );
+  }
+
+  .storybook-leaf-verso,
+  .storybook-leaf-recto {
+    box-shadow: none;
+    padding: 13px 15px 12px;
+  }
+
+  .storybook-turn-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .battle-modal-backdrop {
+    padding: 8px;
+  }
+
+  .battle-dialog {
+    height: auto;
+    max-height: 95vh;
+    overflow-y: auto;
+  }
+
+  .battle-stage {
+    flex: 0 0 auto;
+    height: min(56vh, calc((100vw - 24px) * 560 / 960 + 12px));
+    min-height: 200px;
+  }
+
+  .battle-dialog.is-overlay-open .battle-stage {
+    height: auto;
+    min-height: min(70vh, 520px);
+  }
+
+  .battle-dialog.is-maximized .battle-stage {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 200px;
+  }
+
+  .battle-dialog:not(.is-maximized) .battle-briefing-units,
+  .battle-dialog:not(.is-maximized) .battle-briefing-tactics {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .red-book-stamps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 859px) {
+  .brand-titles {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .battle-briefing-units {
+    --briefing-units-cols: 1;
+    grid-template-columns: minmax(0, 380px);
+    row-gap: var(--briefing-units-gap);
+  }
+
+  .battle-briefing-units .unit-profile-card {
+    grid-row: auto;
+    grid-template-rows: auto auto auto auto 1fr;
+    max-width: 380px;
+  }
+
+  .battle-briefing-units .unit-profile-card:nth-child(n + 3) {
+    margin-top: 0;
+  }
+
+  .battle-ability-briefing {
+    grid-template-columns: 1fr;
+  }
+
+  .tools-dock-trigger {
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 0.61rem;
+    letter-spacing: 0.03em;
+  }
+
+  .tools-dock-trigger .tools-trigger-chevron,
+  .layer-settings-trigger .tools-trigger-chevron {
+    display: none;
+  }
+
+  .layer-settings-trigger {
+    height: 30px;
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 639px) {
+  .codex-launcher,
+  .modes-launcher-trigger {
+    min-height: 30px;
+  }
+}
+
+@media (max-width: 619px) {
+  .storybook-shelf-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .storybook-header.is-book-bar {
+    flex-wrap: wrap;
+  }
+
+  .storybook-bar-title-group {
+    order: 3;
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .storybook-bar-right {
+    margin-left: auto;
+  }
+
+  .storybook-read-counter {
+    display: none;
+  }
+
+  .top-bar {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .brand-seal {
+    width: 28px;
+    height: 28px;
+  }
+
+  .atlas-tools-dock,
+  .tools-group {
+    position: static;
+  }
+
+  .tools-dock-trigger {
+    min-height: 28px;
+    gap: 3px;
+  }
+
+  .tools-trigger-label {
+    display: none;
+  }
+
+  .tools-dock-trigger .dock-badge {
+    padding: 0 4px;
+    font-size: 0.54rem;
+  }
+
+  .atlas-tools-dock .tools-dropdown-menu,
+  .tools-group.is-align-left .tools-dropdown-menu,
+  .tools-group.is-align-right .tools-dropdown-menu {
+    left: 12px;
+    right: auto;
+    transform: none;
+    width: min(300px, calc(100vw - 24px));
+    max-height: min(400px, calc(100dvh - 110px));
+  }
+
+  .layer-settings-trigger {
+    height: 28px;
+    padding: 0 6px;
+  }
+
+  .search-field {
+    width: clamp(86px, 28vw, 180px);
+    flex: 0 1 180px;
+    min-width: 0;
+  }
+
+  .search-icon {
+    left: 9px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .search-field input {
+    padding: 5px 8px 5px 25px;
+    font-size: 0.78rem;
+  }
+
+  .folio-lightbox-dialog.is-maximized .folio-lightbox-figure {
+    padding: 10px 12px 12px;
+  }
+
+  .battle-header-actions,
+  .battle-metrics {
+    flex-wrap: wrap;
+  }
+
+  .battle-overlay-card {
+    padding: 12px 14px;
+  }
+
+  .battle-palantir-hud,
+  .battle-powers-grid,
+  .red-book-stamps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .red-book-chapter-banner {
+    height: auto;
+    min-height: 76px;
+  }
+
+  .red-book-chapter-meta {
+    position: relative;
+  }
+
+  .red-book-chapter-img {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (max-height: 760px) {
+  .battle-dialog.is-overlay-open .battle-palantir-hud {
+    display: none;
+  }
+
+  .battle-dialog.is-overlay-open .battle-stage {
+    min-height: min(66vh, 460px);
+  }
+}
+
+@media (max-height: 700px) {
+  .battle-dialog {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .battle-summary-grid,
+  .highlight-list {
+    grid-template-columns: 1fr;
+  }
+
+  .quest-meters-grid {
+    gap: 4px;
+  }
+
+  .quest-meter {
+    padding: 4px 5px;
+  }
+
+  .quest-meter-head {
+    font-size: 0.58rem;
+  }
+
+  .quest-fates-pill {
+    padding: 1px 6px;
+    font-size: 0.58rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .folio-plate-trigger:hover .folio-plate-img,
+  .folio-plate-trigger:focus-visible .folio-plate-img,
+  .storybook-cover-card:hover .storybook-cover-img,
+  .storybook-cover-card:focus-visible .storybook-cover-img {
+    transform: none;
+  }
+}
