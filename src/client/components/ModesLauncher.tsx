@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { BATTLES } from "../data/lore.ts";
-import { ALL_QUEST_ENDINGS, QUEST_CAMPAIGN_LIST } from "../data/quest.ts";
+import {
+  QUEST_CAMPAIGN_COUNT,
+  QUEST_ENDING_COUNT,
+} from "../data/questManifest.ts";
 import type { Faction } from "../data/types.ts";
 import { useDropdownMenu } from "../hooks/useDropdownMenu.ts";
 import {
@@ -86,7 +89,7 @@ export function ModesLauncher({
       id: "quest",
       label: "Quest",
       subtitle: "Choose Your Path",
-      title: `Play Choose Your Path across ${QUEST_CAMPAIGN_LIST.length} Second & Third Age campaigns with ${ALL_QUEST_ENDINGS.length} canon & alternate endings`,
+      title: `Play Choose Your Path across ${QUEST_CAMPAIGN_COUNT} Second & Third Age campaigns with ${QUEST_ENDING_COUNT} canon & alternate endings`,
       faction: "gondor",
       active: questOpen,
       icon: <QuestScrollIcon size={17} />,

@@ -1,5 +1,8 @@
 import { MAP_HEIGHT, MAP_WIDTH } from "../data/geography.ts";
 import type { Point } from "../data/types.ts";
+import { clamp } from "./math.ts";
+
+export { clamp };
 
 export interface Viewport {
   width: number;
@@ -21,10 +24,6 @@ export interface FocusInsets {
 
 export const MIN_SCALE = 0.22;
 export const MAX_SCALE = 4.2;
-
-export function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
 
 export function easeOutCubic(t: number): number {
   const inv = 1 - clamp(t, 0, 1);

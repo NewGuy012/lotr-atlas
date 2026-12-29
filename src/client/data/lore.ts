@@ -1,12 +1,6 @@
 import { ARGONATH_COORDS, EASTER_EGG_COORDS } from "./geography.ts";
 import { TIMELINE_ERAS, TIMELINE_ERA_BY_ID } from "./timeline.ts";
-import type {
-  Battle,
-  Character,
-  Faction,
-  Location,
-  Selection,
-} from "./types.ts";
+import type { Battle, Character, Faction, Location } from "./types.ts";
 
 export const FACTION_META: Record<Faction, { label: string; color: string }> = {
   shire: { label: "The Shire", color: "#587236" },
@@ -2079,7 +2073,6 @@ export const BATTLES: Battle[] = [
       "anarion",
       "elrond",
       "sauron",
-      "aragorn",
       "thranduil",
     ],
   },
@@ -2101,7 +2094,6 @@ export const BATTLES: Battle[] = [
     significance:
       "Broke the Orc strongholds of the Misty Mountains for generations, though Dáin warned the Dwarves not to enter Moria while Durin's Bane lived.",
     characterIds: [
-      "gimli",
       "thorin",
       "balin",
       "dwalin",
@@ -2385,60 +2377,116 @@ export const LOCATION_BY_ID = new Map(LOCATIONS.map((l) => [l.id, l]));
 export const CHARACTER_BY_ID = new Map(CHARACTERS.map((c) => [c.id, c]));
 export const BATTLE_BY_ID = new Map(BATTLES.map((b) => [b.id, b]));
 
-export function getRelatedForLocation(locationId: string) {
-  return {
-    characters: CHARACTERS.filter(
-      (c) =>
-        c.homeLocationId === locationId || c.locationIds.includes(locationId),
-    ),
-    battles: BATTLES.filter((b) => b.locationId === locationId),
-    timelines: TIMELINE_ERAS.filter(
-      (t) =>
-        t.milestones.some((m) => m.locationId === locationId) ||
-        t.tracks.some((tr) =>
-          tr.keyframes.some((kf) => kf.locationId === locationId),
-        ),
-    ),
-  };
+export function coordsForLocation(
+  locationId: string,
+  dx = 0,
+  dy = 0,
+): { x: number; y: number } {
+  const loc = LOCATION_BY_ID.get(locationId);
+  if (!loc) throw new Error(`Unknown location id: ${locationId}`);
+  return dx === 0 && dy === 0
+    ? loc.coords
+    : { x: loc.coords.x + dx, y: loc.coords.y + dy };
 }
 
-export function getRelatedForCharacter(char: Character) {
-  return {
-    home: LOCATION_BY_ID.get(char.homeLocationId),
-    locations: char.locationIds
-      .map((id) => LOCATION_BY_ID.get(id))
-      .filter((l): l is Location => Boolean(l)),
-    battles: char.battleIds
-      .map((id) => BATTLE_BY_ID.get(id))
-      .filter((b): b is Battle => Boolean(b)),
-    timeline: char.timelineId
-      ? TIMELINE_ERA_BY_ID.get(char.timelineId)
-      : undefined,
-    timelines: TIMELINE_ERAS.filter(
-      (t) => t.id === char.timelineId || t.characterIds.includes(char.id),
-    ),
-  };
+type LocationRelated = {
+  characters: Character[];
+  battles: Battle[];
+  timelines: typeof TIMELINE_ERAS;
+};
+type CharacterRelated = {
+  home: Location | undefined;
+  locations: Location[];
+  battles: Battle[];
+  timeline: (typeof TIMELINE_ERAS)[number] | undefined;
+  timelines: typeof TIMELINE_ERAS;
+};
+type BattleRelated = {
+  location: Location | undefined;
+  characters: Character[];
+};
+
+const EMPTY_LOCATION_RELATED: LocationRelated = {
+  characters: [],
+  battles: [],
+  timelines: [],
+};
+
+const RELATED_BY_LOCATION = new Map<string, LocationRelated>();
+const RELATED_BY_CHARACTER = new Map<string, CharacterRelated>();
+const RELATED_BY_BATTLE = new Map<string, BattleRelated>();
+
+function buildRelationIndexes(): void {
+  if (RELATED_BY_LOCATION.size > 0) return;
+
+  for (const loc of LOCATIONS) {
+    RELATED_BY_LOCATION.set(loc.id, {
+      characters: CHARACTERS.filter(
+        (c) => c.homeLocationId === loc.id || c.locationIds.includes(loc.id),
+      ),
+      battles: BATTLES.filter((b) => b.locationId === loc.id),
+      timelines: TIMELINE_ERAS.filter(
+        (t) =>
+          t.milestones.some((m) => m.locationId === loc.id) ||
+          t.tracks.some((tr) =>
+            tr.keyframes.some((kf) => kf.locationId === loc.id),
+          ),
+      ),
+    });
+  }
+
+  for (const char of CHARACTERS) {
+    RELATED_BY_CHARACTER.set(char.id, {
+      home: LOCATION_BY_ID.get(char.homeLocationId),
+      locations: char.locationIds
+        .map((id) => LOCATION_BY_ID.get(id))
+        .filter((l): l is Location => Boolean(l)),
+      battles: char.battleIds
+        .map((id) => BATTLE_BY_ID.get(id))
+        .filter((b): b is Battle => Boolean(b)),
+      timeline: char.timelineId
+        ? TIMELINE_ERA_BY_ID.get(char.timelineId)
+        : undefined,
+      timelines: TIMELINE_ERAS.filter(
+        (t) => t.id === char.timelineId || t.characterIds.includes(char.id),
+      ),
+    });
+  }
+
+  for (const battle of BATTLES) {
+    RELATED_BY_BATTLE.set(battle.id, {
+      location: LOCATION_BY_ID.get(battle.locationId),
+      characters: battle.characterIds
+        .map((id) => CHARACTER_BY_ID.get(id))
+        .filter((c): c is Character => Boolean(c)),
+    });
+  }
 }
 
-export function getRelatedForBattle(battle: Battle) {
-  return {
-    location: LOCATION_BY_ID.get(battle.locationId),
-    characters: battle.characterIds
-      .map((id) => CHARACTER_BY_ID.get(id))
-      .filter((c): c is Character => Boolean(c)),
-  };
+export function getRelatedForLocation(locationId: string): LocationRelated {
+  buildRelationIndexes();
+  return RELATED_BY_LOCATION.get(locationId) ?? EMPTY_LOCATION_RELATED;
 }
 
-/** Strict URL hash validator preventing invalid/injected selection IDs. */
-export function parseHashSelection(hash: string): Selection {
-  const clean = hash.replace(/^#/, "");
-  if (clean.length === 0 || clean.length > 64) return null;
-  const parts = clean.split("/");
-  if (parts.length !== 2) return null;
-  const [kind, id] = parts;
-  if (!id) return null;
-  if (kind === "location" && LOCATION_BY_ID.has(id)) return { kind, id };
-  if (kind === "character" && CHARACTER_BY_ID.has(id)) return { kind, id };
-  if (kind === "battle" && BATTLE_BY_ID.has(id)) return { kind, id };
-  return null;
+export function getRelatedForCharacter(char: Character): CharacterRelated {
+  buildRelationIndexes();
+  return (
+    RELATED_BY_CHARACTER.get(char.id) ?? {
+      home: LOCATION_BY_ID.get(char.homeLocationId),
+      locations: [],
+      battles: [],
+      timeline: undefined,
+      timelines: [],
+    }
+  );
+}
+
+export function getRelatedForBattle(battle: Battle): BattleRelated {
+  buildRelationIndexes();
+  return (
+    RELATED_BY_BATTLE.get(battle.id) ?? {
+      location: LOCATION_BY_ID.get(battle.locationId),
+      characters: [],
+    }
+  );
 }

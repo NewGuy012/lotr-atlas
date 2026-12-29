@@ -50,11 +50,13 @@ import { NUMENOR_LANDMARKS } from "../data/numenor.ts";
 import {
   DELVING_BY_ID,
   GREAT_HORNS,
+  HORN_ACCENT,
   OATHBREAKERS_STATIONS,
   RINGS_OF_POWER,
+  RING_STYLE_BY_KIND,
 } from "../data/mapWonders.ts";
 import { PALANTIRI, PALANTIR_BY_ID } from "../data/palantiri.ts";
-import { isChoiceAvailable } from "../data/quest.ts";
+import { isChoiceAvailable } from "../lib/quest.ts";
 import type {
   BattleTactic,
   DwarvenDelving,
@@ -117,9 +119,9 @@ import {
 } from "./Heraldry.tsx";
 import { MapAmbientCanvas } from "./MapAmbientCanvas.tsx";
 import { MapEasterEggsLayer } from "./MapEasterEggsLayer.tsx";
-import { HORN_ACCENT, MapWondersLayer } from "./MapWondersLayer.tsx";
+import { MapWondersLayer } from "./MapWondersLayer.tsx";
 import { PhialWorldLayer } from "./PhialWorldLayer.tsx";
-import { RING_STYLE_BY_KIND, RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
+import { RingsOfPowerLayer } from "./RingsOfPowerLayer.tsx";
 import {
   type WraithKnockbackSignal,
   WraithWorldLayer,

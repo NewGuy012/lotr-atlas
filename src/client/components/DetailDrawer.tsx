@@ -1,5 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { BATTLE_SCENARIO_BY_ID } from "../data/battleScenarios.ts";
+import {
+  BATTLE_OBJECTIVE_LABELS,
+  hasPlayableBattleScenario,
+} from "../data/battleCatalog.ts";
 import { BATTLE_TACTICS_BY_ID } from "../data/battleTactics.ts";
 import { getChronicleIllustration } from "../data/illustrations.ts";
 import {
@@ -13,7 +16,7 @@ import {
   getRelatedForLocation,
 } from "../data/lore.ts";
 import { NUMENOR_LANDMARKS, getLineageDetailLink } from "../data/numenor.ts";
-import { getStorybookDetailLink } from "../data/storybook.ts";
+import { getStorybookDetailLink } from "../data/storybookManifest.ts";
 import type {
   BattleSide,
   EntityIllustration,
@@ -210,7 +213,7 @@ export function DetailDrawer({
       ? (BATTLE_TACTICS_BY_ID.get(selection.id) ?? null)
       : null;
   const playableBattleId =
-    selection.kind === "battle" && BATTLE_SCENARIO_BY_ID.has(selection.id)
+    selection.kind === "battle" && hasPlayableBattleScenario(selection.id)
       ? selection.id
       : null;
   const tacticsActive = Boolean(
@@ -405,7 +408,7 @@ export function DetailDrawer({
     const battle = BATTLE_BY_ID.get(selection.id);
     if (battle) {
       const rel = getRelatedForBattle(battle);
-      const scenario = BATTLE_SCENARIO_BY_ID.get(battle.id);
+      const objectiveLabel = BATTLE_OBJECTIVE_LABELS.get(battle.id);
       const hasPlayableBattle = Boolean(playableBattleId && onLaunchBattle);
       const mapItems: DetailActionItem[] = [
         {
@@ -480,11 +483,11 @@ export function DetailDrawer({
           { label: "Free Peoples", value: battle.belligerents.freePeoples },
           { label: "Shadow Forces", value: battle.belligerents.shadow },
           { label: "Outcome", value: battle.outcome },
-          ...(scenario
+          ...(objectiveLabel
             ? [
                 {
                   label: "War-Table Objective",
-                  value: scenario.objective.label,
+                  value: objectiveLabel,
                 },
               ]
             : []),

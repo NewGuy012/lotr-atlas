@@ -10,7 +10,7 @@ import { EASTER_EGG_SPECS } from "../data/mapWonders.ts";
 import { PALANTIR_BY_ID } from "../data/palantiri.ts";
 import { RIDDLE_PUZZLE_LIST } from "../data/riddles.ts";
 import { TIMELINE_ERA_BY_ID } from "../data/timeline.ts";
-import { MAP_COMBO_IDS } from "./mapCombos.ts";
+import { MAP_COMBO_IDS } from "../data/mapCombos.ts";
 import {
   MAX_STORED_ITEMS,
   readStorageJson,

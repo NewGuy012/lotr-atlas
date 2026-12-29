@@ -97,7 +97,6 @@ import {
   CHARACTERS,
   LOCATION_BY_ID,
   LOCATIONS,
-  parseHashSelection,
 } from "../src/client/data/lore.ts";
 import {
   NUMENOREAN_HEIRLOOMS,
@@ -105,30 +104,30 @@ import {
   ROYAL_LINEAGE,
   getLineageDetailLink,
 } from "../src/client/data/numenor.ts";
-import {
-  PALANTIRI,
-  PALANTIR_BY_ID,
-  getPalantirVision,
-} from "../src/client/data/palantiri.ts";
+import { PALANTIRI, PALANTIR_BY_ID } from "../src/client/data/palantiri.ts";
 import {
   STORYBOOK_VOLUMES,
   STORYBOOK_VOLUME_BY_ID,
-  getStorybookDetailLink,
 } from "../src/client/data/storybook.ts";
+import { getStorybookDetailLink } from "../src/client/data/storybookManifest.ts";
 import {
   ALL_QUEST_ENDINGS,
   ALL_QUEST_NODE_BY_ID,
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
   QUEST_FLAG_LABELS,
+} from "../src/client/data/quest.ts";
+import { GOLLUM_RIDDLES } from "../src/client/data/riddles.ts";
+import { parseHashSelection } from "../src/client/lib/hashSelection.ts";
+import { getPalantirVision } from "../src/client/lib/palantiri.ts";
+import {
   isChoiceAvailable,
   resolveQuestChoice,
-} from "../src/client/data/quest.ts";
+} from "../src/client/lib/quest.ts";
 import {
-  GOLLUM_RIDDLES,
   checkGollumRiddleAnswer,
   checkPasswordRiddle,
-} from "../src/client/data/riddles.ts";
+} from "../src/client/lib/riddles.ts";
 import {
   TIMELINE_ERA_BY_ID,
   TIMELINE_ERAS,
@@ -219,7 +218,8 @@ import {
   sanitizeJournalProgress,
   saveJournalProgress,
 } from "../src/client/lib/journal.ts";
-import { MAP_COMBOS, matchSearchMeme } from "../src/client/lib/mapCombos.ts";
+import { MAP_COMBOS } from "../src/client/data/mapCombos.ts";
+import { matchSearchMeme } from "../src/client/lib/mapCombos.ts";
 import {
   createInitialPhialCreatures,
   getIlluminatedShrines,

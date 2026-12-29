@@ -7,6 +7,7 @@ import {
   DWARVEN_DELVINGS,
   GREAT_HORNS,
   HISTORIC_EAGLE_ARCS,
+  HORN_ACCENT,
   OATHBREAKERS_STATIONS,
   OATHBREAKERS_TRAIL_PATH,
 } from "../data/mapWonders.ts";
@@ -20,15 +21,6 @@ import {
 import type { LabelOffset } from "../lib/mapLabels.ts";
 import type { SeatOfSeeingResult } from "../lib/seatOfSeeing.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
-
-export const HORN_ACCENT: Record<
-  GreatHornSpec["tone"],
-  { rim: string; gleam: string }
-> = {
-  gold: { rim: "#f2c45e", gleam: "#ffe39a" },
-  silver: { rim: "#cde8ff", gleam: "#eef7ff" },
-  shire: { rim: "#9de07c", gleam: "#d4f7b8" },
-};
 
 interface MapWondersLayerProps {
   pinScale: number;

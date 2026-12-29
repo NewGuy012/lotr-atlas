@@ -2,21 +2,12 @@ import {
   EREGION_FORGE_COORDS,
   REALM_WARD_FIELDS,
   RINGS_OF_POWER,
+  RING_STYLE_BY_KIND,
 } from "../data/mapWonders.ts";
 import type { RingOfPowerNode } from "../data/types.ts";
 import { buildCurvedArcPath } from "../lib/camera.ts";
 import type { LabelOffset } from "../lib/mapLabels.ts";
 import { createSvgTriggerProps } from "../lib/svgTrigger.ts";
-
-export const RING_STYLE_BY_KIND: Record<
-  RingOfPowerNode["kind"],
-  { strand: string; fill: string; rim: string }
-> = {
-  three: { strand: "#9fd4ff", fill: "#1e4268", rim: "#b4e0ff" },
-  seven: { strand: "#e09f4c", fill: "#5e3814", rim: "#f5be6b" },
-  nine: { strand: "#d45348", fill: "#521412", rim: "#ff7a61" },
-  one: { strand: "#ffd35c", fill: "#4a3208", rim: "#ffe778" },
-};
 
 const FORGE_STRANDS = RINGS_OF_POWER.map((ring) => ({
   id: ring.id,

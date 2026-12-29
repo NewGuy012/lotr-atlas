@@ -5,9 +5,11 @@ import {
   PASSWORD_RIDDLE_SPECS,
   type PasswordPuzzleId,
   RIDDLE_PUZZLE_LIST,
+} from "../data/riddles.ts";
+import {
   checkGollumRiddleAnswer,
   checkPasswordRiddle,
-} from "../data/riddles.ts";
+} from "../lib/riddles.ts";
 import type { RiddlePuzzleId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { DrawerPicker } from "./DrawerPicker.tsx";

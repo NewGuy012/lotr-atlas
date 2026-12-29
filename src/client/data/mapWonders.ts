@@ -16,6 +16,25 @@ import type {
 export const EREGION_FORGE_COORDS: Point = { x: 710, y: 466 };
 export const AMON_HEN_COORDS: Point = { x: 955, y: 622 };
 
+export const RING_STYLE_BY_KIND: Record<
+  RingOfPowerNode["kind"],
+  { strand: string; fill: string; rim: string }
+> = {
+  three: { strand: "#9fd4ff", fill: "#1e4268", rim: "#b4e0ff" },
+  seven: { strand: "#e09f4c", fill: "#5e3814", rim: "#f5be6b" },
+  nine: { strand: "#d45348", fill: "#521412", rim: "#ff7a61" },
+  one: { strand: "#ffd35c", fill: "#4a3208", rim: "#ffe778" },
+};
+
+export const HORN_ACCENT: Record<
+  GreatHornSpec["tone"],
+  { rim: string; gleam: string }
+> = {
+  gold: { rim: "#f2c45e", gleam: "#ffe39a" },
+  silver: { rim: "#cde8ff", gleam: "#eef7ff" },
+  shire: { rim: "#9de07c", gleam: "#d4f7b8" },
+};
+
 export const REALM_WARD_FIELDS: RealmWardField[] = [
   { id: "ward-vilya", side: "elven", coords: { x: 725, y: 332 }, radius: 72 },
   { id: "ward-nenya", side: "elven", coords: { x: 842, y: 446 }, radius: 68 },

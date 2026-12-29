@@ -23,10 +23,11 @@ import { TimelineBar } from "./components/TimelineBar.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import type { WraithKnockbackSignal } from "./components/WraithWorldLayer.tsx";
 import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
-import { BATTLE_SCENARIO_BY_ID } from "./data/battleScenarios.ts";
+import { hasPlayableBattleScenario } from "./data/battleCatalog.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS, EASTER_EGG_COORDS } from "./data/geography.ts";
 import { getChronicleIllustration } from "./data/illustrations.ts";
+import { MAP_COMBO_BY_ID } from "./data/mapCombos.ts";
 import {
   AMON_HEN_COORDS,
   CARTOUCHE_COLOPHONS,
@@ -40,17 +41,18 @@ import {
   CHARACTER_BY_ID,
   LOCATION_BY_ID,
   LOCATIONS,
-  parseHashSelection,
 } from "./data/lore.ts";
-import { PALANTIR_BY_ID, getPalantirVision } from "./data/palantiri.ts";
-import { STORYBOOK_VOLUMES, STORYBOOK_VOLUME_BY_ID } from "./data/storybook.ts";
+import { PALANTIR_BY_ID } from "./data/palantiri.ts";
 import {
-  ALL_QUEST_ENDINGS,
+  STORYBOOK_VOLUME_COUNT,
+  STORYBOOK_VOLUME_META_BY_ID,
+} from "./data/storybookManifest.ts";
+import {
   ALL_QUEST_NODE_BY_ID,
   QUEST_CAMPAIGN_LIST,
   QUEST_CAMPAIGNS,
-  resolveQuestChoice,
 } from "./data/quest.ts";
+import { VALID_QUEST_ENDING_IDS } from "./data/questManifest.ts";
 import { getTimelineEra } from "./data/timeline.ts";
 import type {
   AtlasToast,
@@ -102,11 +104,10 @@ import {
   saveJournalProgress,
 } from "./lib/journal.ts";
 import { loadStoredSet, saveStoredSet } from "./lib/storage.ts";
-import {
-  MAP_COMBO_BY_ID,
-  type SearchMemeMatch,
-  matchSearchMeme,
-} from "./lib/mapCombos.ts";
+import { parseHashSelection } from "./lib/hashSelection.ts";
+import { type SearchMemeMatch, matchSearchMeme } from "./lib/mapCombos.ts";
+import { getPalantirVision } from "./lib/palantiri.ts";
+import { resolveQuestChoice } from "./lib/quest.ts";
 import {
   type SteppedSequenceCallbacks,
   type SteppedSequenceController,
@@ -177,7 +178,7 @@ const LENS_EGG_COMBOS: ReadonlyArray<
   ["secondBreakfast", "ring", "ring-second-breakfast"],
 ];
 
-const VALID_ENDING_IDS = new Set(ALL_QUEST_ENDINGS.map((e) => e.id));
+const VALID_ENDING_IDS = VALID_QUEST_ENDING_IDS;
 const VALID_RIDDLE_IDS = new Set<string>(RIDDLE_PUZZLE_IDS);
 
 function clearUrlHash(): void {
@@ -733,11 +734,11 @@ export function App() {
       saveStorybookProgress(next);
       if (newlyCompleted) {
         soundRef.current?.play("storybook-finish");
-        const volume = STORYBOOK_VOLUME_BY_ID.get(volumeId);
+        const volume = STORYBOOK_VOLUME_META_BY_ID.get(volumeId);
         if (volume) {
           showToast(
             "Storybook Volume Completed",
-            `Finished "${volume.title}" (${next.completed.length}/${STORYBOOK_VOLUMES.length} volumes read).`,
+            `Finished "${volume.title}" (${next.completed.length}/${STORYBOOK_VOLUME_COUNT} volumes read).`,
             "gold",
           );
         }
@@ -2718,7 +2719,7 @@ export function App() {
             battleOpen={selection?.kind === "battle" || Boolean(activeBattleId)}
             storybookOpen={storybookOpen}
             storybookReadCount={storybookProgress.completed.length}
-            storybookTotalCount={STORYBOOK_VOLUMES.length}
+            storybookTotalCount={STORYBOOK_VOLUME_COUNT}
             journalOpen={journalOpen}
             journalEarnedCount={journalEvaluation.earnedCount}
             journalTotalCount={journalEvaluation.totalCount}
@@ -2861,7 +2862,7 @@ export function App() {
           soundEnabled={soundEnabled}
           onToggleSound={handleToggleSound}
           onSelectBattle={(nextId) => {
-            if (!BATTLE_SCENARIO_BY_ID.has(nextId)) return;
+            if (!hasPlayableBattleScenario(nextId)) return;
             setSelectedBattleId(nextId);
             setActiveBattleId(nextId);
             if (selection?.kind === "battle") {

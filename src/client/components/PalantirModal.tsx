@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { PALANTIR_BY_ID, getPalantirVision } from "../data/palantiri.ts";
+import { PALANTIR_BY_ID } from "../data/palantiri.ts";
+import { getPalantirVision } from "../lib/palantiri.ts";
 import type { PalantirId } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
 import { CloseIcon, NumenorStarIcon } from "./Heraldry.tsx";

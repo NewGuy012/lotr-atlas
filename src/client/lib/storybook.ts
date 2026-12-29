@@ -1,9 +1,5 @@
-import { STORYBOOK_VOLUME_BY_ID } from "../data/storybook.ts";
-import type {
-  StorybookProgress,
-  StorybookVolume,
-  StorybookVolumeId,
-} from "../data/types.ts";
+import { STORYBOOK_VOLUME_META_BY_ID } from "../data/storybookManifest.ts";
+import type { StorybookProgress, StorybookVolumeId } from "../data/types.ts";
 import {
   readStorageJson,
   sanitizeIdList,
@@ -33,14 +29,14 @@ export function sanitizeStorybookProgress(raw: unknown): StorybookProgress {
     !Array.isArray(record.bookmarks)
   ) {
     const rawBookmarks = record.bookmarks as Record<string, unknown>;
-    for (const [volumeId, volume] of STORYBOOK_VOLUME_BY_ID) {
+    for (const [volumeId, meta] of STORYBOOK_VOLUME_META_BY_ID) {
       if (!Object.hasOwn(rawBookmarks, volumeId)) continue;
       const idx = rawBookmarks[volumeId];
       if (
         typeof idx === "number" &&
         Number.isInteger(idx) &&
         idx >= 0 &&
-        idx < volume.spreads.length
+        idx < meta.spreadCount
       ) {
         clean.bookmarks[volumeId] = idx;
       }
@@ -51,7 +47,7 @@ export function sanitizeStorybookProgress(raw: unknown): StorybookProgress {
     clean.completed = sanitizeIdList(
       record.completed,
       (v): v is StorybookVolumeId =>
-        STORYBOOK_VOLUME_BY_ID.has(v as StorybookVolumeId),
+        STORYBOOK_VOLUME_META_BY_ID.has(v as StorybookVolumeId),
     );
   }
 
@@ -66,13 +62,17 @@ export function saveStorybookProgress(progress: StorybookProgress): void {
   writeStorageJson(STORYBOOK_STORAGE_KEY, progress);
 }
 
+function clampSpreadCount(spreadCount: number, index: number): number {
+  if (spreadCount <= 0) return 0;
+  const safeIdx = Number.isFinite(index) ? Math.trunc(index) : 0;
+  return Math.max(0, Math.min(spreadCount - 1, safeIdx));
+}
+
 export function clampSpreadIndex(
-  volume: StorybookVolume,
+  volume: { spreads: readonly unknown[] },
   index: number,
 ): number {
-  if (volume.spreads.length === 0) return 0;
-  const safeIdx = Number.isFinite(index) ? Math.trunc(index) : 0;
-  return Math.max(0, Math.min(volume.spreads.length - 1, safeIdx));
+  return clampSpreadCount(volume.spreads.length, index);
 }
 
 export function recordStorybookSpreadVisit(
@@ -80,13 +80,13 @@ export function recordStorybookSpreadVisit(
   volumeId: StorybookVolumeId,
   spreadIndex: number,
 ): { next: StorybookProgress; newlyCompleted: boolean } {
-  const volume = STORYBOOK_VOLUME_BY_ID.get(volumeId);
-  if (!volume || volume.spreads.length === 0) {
+  const meta = STORYBOOK_VOLUME_META_BY_ID.get(volumeId);
+  if (!meta || meta.spreadCount === 0) {
     return { next: progress, newlyCompleted: false };
   }
 
-  const clampedIdx = clampSpreadIndex(volume, spreadIndex);
-  const isFinalSpread = clampedIdx === volume.spreads.length - 1;
+  const clampedIdx = clampSpreadCount(meta.spreadCount, spreadIndex);
+  const isFinalSpread = clampedIdx === meta.spreadCount - 1;
   const alreadyCompleted = progress.completed.includes(volumeId);
   const newlyCompleted = isFinalSpread && !alreadyCompleted;
   const bookmarkUnchanged =
@@ -113,12 +113,12 @@ export function getInitialSpreadIndex(
   progress: StorybookProgress,
   volumeId: StorybookVolumeId,
 ): number {
-  const volume = STORYBOOK_VOLUME_BY_ID.get(volumeId);
-  if (!volume || volume.spreads.length === 0) return 0;
+  const meta = STORYBOOK_VOLUME_META_BY_ID.get(volumeId);
+  if (!meta || meta.spreadCount === 0) return 0;
   if (progress.completed.includes(volumeId)) return 0;
   const saved = Object.hasOwn(progress.bookmarks, volumeId)
     ? progress.bookmarks[volumeId]
     : undefined;
   if (typeof saved !== "number" || !Number.isInteger(saved)) return 0;
-  return clampSpreadIndex(volume, saved);
+  return clampSpreadCount(meta.spreadCount, saved);
 }

@@ -1,4 +1,4 @@
-import { clamp } from "../lib/camera.ts";
+import { clamp } from "../lib/math.ts";
 import type {
   Faction,
   Point,
@@ -2423,7 +2423,7 @@ const SMALLER_TIMELINES: TimelineEraConfig[] = [
         title: "Mirkwood & Elvenking's Halls",
         shortTitle: "Elvenking's Halls",
         date: "Aug–Sep 2941",
-        coords: { x: 1035, y: 276 },
+        coords: { x: 1054, y: 224 },
         locationId: "woodland-realm",
         chapter: "Barrels Out of Bond",
         note: "Bilbo frees the Dwarves from giant spiders and floats them out of Thranduil's halls down the Forest River in wine barrels.",

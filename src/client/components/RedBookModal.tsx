@@ -12,7 +12,7 @@ import {
   RIDDLE_PUZZLE_IDS,
   type RedBookEvaluation,
 } from "../lib/journal.ts";
-import { MAP_COMBOS } from "../lib/mapCombos.ts";
+import { MAP_COMBOS } from "../data/mapCombos.ts";
 import { CloseIcon, RedBookSealIcon, StampSigilIcon } from "./Heraldry.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
 

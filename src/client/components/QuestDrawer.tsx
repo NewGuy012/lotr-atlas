@@ -5,8 +5,8 @@ import {
   QUEST_CAMPAIGNS,
   QUEST_FLAG_LABELS,
   collectQuestEndings,
-  isChoiceAvailable,
 } from "../data/quest.ts";
+import { isChoiceAvailable } from "../lib/quest.ts";
 import type {
   Faction,
   QuestCampaignId,
