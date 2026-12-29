@@ -734,7 +734,7 @@ export function CodexDrawer({
               </article>
             );
           })
-        ) : activeTab === "lineage" ? (
+        ) : activeTab === "lineage" && !isEmpty ? (
           <div className="codex-lineage-stack">
             {visibleHeirlooms.length > 0 && (
               <section

@@ -245,11 +245,14 @@ function scoreExactEntity<T>(
   const primaryScore = scoreFieldGroup(entity.primary, normQuery);
   if (primaryScore > 0) return primaryScore;
 
-  if (scoreFieldGroup(entity.secondary, normQuery) > 0) return 1;
-
   if (queryTokens.length > 1) {
     if (queryTokens.every((token) => entity.primaryJoined.includes(token)))
       return 2.5;
+  }
+
+  if (scoreFieldGroup(entity.secondary, normQuery) > 0) return 1;
+
+  if (queryTokens.length > 1) {
     if (queryTokens.every((token) => entity.allJoined.includes(token)))
       return 1;
   }

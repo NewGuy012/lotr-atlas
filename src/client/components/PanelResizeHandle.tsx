@@ -114,6 +114,10 @@ export function PanelResizeHandle(props: PanelResizeHandleProps) {
       if (commitChanges) {
         latestCfgRef.current.onCommit(drag.latestValue);
       } else {
+        handleRef.current?.setAttribute(
+          "aria-valuenow",
+          String(drag.startValue),
+        );
         latestCfgRef.current.onPreview(drag.startValue);
       }
     }

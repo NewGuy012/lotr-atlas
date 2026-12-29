@@ -151,18 +151,18 @@ export function StorybookModal({
     ? (STORYBOOK_VOLUME_BY_ID.get(activeVolumeId) ?? null)
     : null;
 
-  const openVolume = useCallback(
-    (volumeId: StorybookVolumeId) => {
-      const vol = STORYBOOK_VOLUME_BY_ID.get(volumeId);
-      if (!vol) return;
-      const startIdx = getInitialSpreadIndex(progressRef.current, volumeId);
-      setActiveVolumeId(volumeId);
-      setSpreadIndex(startIdx);
-      setTurnState((prev) => ({ key: prev.key + 1, dir: "open" }));
-      onPlayCue?.("book-open");
-    },
-    [onPlayCue],
-  );
+  const onPlayCueRef = useRef(onPlayCue);
+  onPlayCueRef.current = onPlayCue;
+
+  const openVolume = useCallback((volumeId: StorybookVolumeId) => {
+    const vol = STORYBOOK_VOLUME_BY_ID.get(volumeId);
+    if (!vol) return;
+    const startIdx = getInitialSpreadIndex(progressRef.current, volumeId);
+    setActiveVolumeId(volumeId);
+    setSpreadIndex(startIdx);
+    setTurnState((prev) => ({ key: prev.key + 1, dir: "open" }));
+    onPlayCueRef.current?.("book-open");
+  }, []);
 
   const goToSpread = useCallback(
     (nextIndex: number) => {
@@ -172,29 +172,18 @@ export function StorybookModal({
       const dir = clamped > spreadIndex ? "next" : "prev";
       setSpreadIndex(clamped);
       setTurnState((prev) => ({ key: prev.key + 1, dir }));
-      onPlayCue?.("page-turn");
+      onPlayCueRef.current?.("page-turn");
     },
-    [activeVolume, spreadIndex, onPlayCue],
+    [activeVolume, spreadIndex],
   );
 
   const returnToShelf = useCallback(() => {
     setActiveVolumeId(null);
     setSpreadIndex(0);
-    onPlayCue?.("page-turn");
-  }, [onPlayCue]);
+    onPlayCueRef.current?.("page-turn");
+  }, []);
 
-  useModalEscape(
-    open,
-    () => {
-      if (lightboxPlate) {
-        setLightboxPlate(null);
-        return;
-      }
-      onClose();
-    },
-    closeBtnRef,
-    lightboxPlate === null,
-  );
+  useModalEscape(open, onClose, closeBtnRef, lightboxPlate === null);
 
   useEffect(() => {
     if (!open || !activeVolume || lightboxPlate) return;

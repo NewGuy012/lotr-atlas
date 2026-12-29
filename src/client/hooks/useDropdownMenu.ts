@@ -40,6 +40,21 @@ export function useDropdownEffects(
   useModalEscape(active, onEscapeDismiss);
   useOutsidePointerDismiss(active, containerRef, onOutsideDismiss);
 
+  // Close menus when keyboard focus Tabs outside the container so shortcuts don't stay blocked.
+  useEffect(() => {
+    if (!active || typeof document === "undefined") return;
+    const container = containerRef.current;
+    if (!container) return;
+    const onFocusOut = (e: FocusEvent) => {
+      const next = e.relatedTarget as Node | null;
+      if (next && !container.contains(next)) {
+        onOutsideDismiss();
+      }
+    };
+    container.addEventListener("focusout", onFocusOut);
+    return () => container.removeEventListener("focusout", onFocusOut);
+  }, [active, containerRef, onOutsideDismiss]);
+
   useEffect(() => {
     if (!active || !focusFirstOnOpenRef.current) return;
     focusFirstOnOpenRef.current = false;

@@ -23,6 +23,7 @@ export function createSvgTriggerProps(
           onKeyDown: (e: ReactKeyboardEvent) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
+              e.stopPropagation();
               action();
             }
           },

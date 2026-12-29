@@ -483,9 +483,7 @@ export function AtlasToolsDock({
                 statusText: item.active ? item.activeStatus : undefined,
                 shortcut: item.shortcut,
                 onClick: () => {
-                  setOpenGroup(null);
                   item.onSelect();
-                  triggerRefs.current.wonders?.focus();
                 },
               }),
             )}

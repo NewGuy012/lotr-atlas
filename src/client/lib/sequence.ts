@@ -29,10 +29,16 @@ export interface SteppedSequenceController {
 }
 
 const DEFAULT_TIMERS: SequenceTimerAdapter = {
-  setIntervalFn: (fn, ms) => window.setInterval(fn, ms),
-  clearIntervalFn: (id) => window.clearInterval(id),
-  setTimeoutFn: (fn, ms) => window.setTimeout(fn, ms),
-  clearTimeoutFn: (id) => window.clearTimeout(id),
+  setIntervalFn: (fn, ms) =>
+    typeof window !== "undefined" ? window.setInterval(fn, ms) : 0,
+  clearIntervalFn: (id) => {
+    if (typeof window !== "undefined") window.clearInterval(id);
+  },
+  setTimeoutFn: (fn, ms) =>
+    typeof window !== "undefined" ? window.setTimeout(fn, ms) : 0,
+  clearTimeoutFn: (id) => {
+    if (typeof window !== "undefined") window.clearTimeout(id);
+  },
 };
 
 /** Orchestrates a timed multi-step map sequence (Beacons, Oathbreakers) with hold reset. */

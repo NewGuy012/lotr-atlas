@@ -333,6 +333,8 @@ export function QuestDrawer({
                   className={`quest-choice-card ${hoveredChoiceId === choice.id ? "is-hovered" : ""}`}
                   onMouseEnter={() => onHoverChoice(choice.id)}
                   onMouseLeave={() => onHoverChoice(null)}
+                  onFocus={() => onHoverChoice(choice.id)}
+                  onBlur={() => onHoverChoice(null)}
                   onClick={() => onChoose(choice)}
                 >
                   <span className="quest-choice-num">{idx + 1}</span>

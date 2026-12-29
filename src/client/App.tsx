@@ -459,6 +459,8 @@ export function App() {
     null,
   );
   const [palantirVisionIdx, setPalantirVisionIdx] = useState(0);
+  const palantirVisionIdxRef = useRef(0);
+  palantirVisionIdxRef.current = palantirVisionIdx;
 
   const [activeRiddle, setActiveRiddle] = useState<RiddlePuzzleId | null>(null);
   const {
@@ -698,6 +700,10 @@ export function App() {
   );
 
   const closeAllModals = useCallback(() => {
+    if (searchMemeTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(searchMemeTimerRef.current);
+      searchMemeTimerRef.current = null;
+    }
     setTimelinePlaying(false);
     setActiveRiddle(null);
     setActivePalantirId(null);
@@ -1000,17 +1006,22 @@ export function App() {
     if (!initial) return;
     if (initial.kind === "location") {
       recordJournalId("visitedLocations", initial.id);
+      if (initial.id === "sunken-numenor") {
+        recordJournalId("triggeredEggs", "numenor", false);
+      }
     }
     const frameId = requestAnimationFrame(() => flyToSelection(initial));
     return () => cancelAnimationFrame(frameId);
   }, [flyToSelection, recordJournalId]);
 
   useEffect(() => {
-    const onHashChange = () =>
+    const onHashChange = () => {
+      closeAllModals();
       handleSelect(parseHashSelection(window.location.hash));
+    };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [handleSelect]);
+  }, [closeAllModals, handleSelect]);
 
   const closeHorns = useCallback(() => {
     if (hornTimerRef.current !== null && typeof window !== "undefined") {
@@ -1276,6 +1287,13 @@ export function App() {
         soundRef.current?.play(meme.soundCue);
       }
       if (meme.pulseColor || meme.tremor) {
+        if (typeof window !== "undefined") {
+          for (const id of eggTimersRef.current.values()) {
+            window.clearTimeout(id);
+          }
+        }
+        eggTimersRef.current.clear();
+        setActiveEggs({});
         clearSearchReaction();
         if (meme.tremor) setSearchTremor(true);
         if (meme.pulseColor) {
@@ -1309,6 +1327,13 @@ export function App() {
       searchMemeTimerRef.current = null;
     }
     lastMemeIdRef.current = null;
+    if (typeof window !== "undefined") {
+      for (const id of eggTimersRef.current.values()) {
+        window.clearTimeout(id);
+      }
+    }
+    eggTimersRef.current.clear();
+    setActiveEggs({});
     clearSearchReaction();
     closeModes();
     handleClearWonders();
@@ -2123,6 +2148,7 @@ export function App() {
       closeAllModals();
       setShowPalantiri(true);
       setActivePalantirId(stoneId);
+      palantirVisionIdxRef.current = 0;
       setPalantirVisionIdx(0);
       const vision = getPalantirVision(stoneId, 0, mapLens === "ring");
       recordJournalId("gazedPalantiri", stoneId, !vision.isEyeEncounter);
@@ -2140,7 +2166,8 @@ export function App() {
 
   const handleGazeDeeper = useCallback(() => {
     if (!activePalantirId) return;
-    const nextIdx = palantirVisionIdx + 1;
+    const nextIdx = palantirVisionIdxRef.current + 1;
+    palantirVisionIdxRef.current = nextIdx;
     setPalantirVisionIdx(nextIdx);
     const vision = getPalantirVision(
       activePalantirId,
@@ -2154,7 +2181,7 @@ export function App() {
         "crimson",
       );
     }
-  }, [activePalantirId, palantirVisionIdx, mapLens, showToast]);
+  }, [activePalantirId, mapLens, showToast]);
 
   const handleOpenRiddle = useCallback(
     (id: RiddlePuzzleId) => {
@@ -2182,6 +2209,13 @@ export function App() {
       const hadAnyRiddle = addSolvedRiddle(id);
       if (id === "dimholt-door") {
         summonDimholtOathbreakers();
+        if (!hadAnyRiddle) {
+          showToast(
+            "Door of the Dimholt Unsealed",
+            "The oath-breakers answer! · Red Book Seal earned!",
+            "moon",
+          );
+        }
         return;
       }
       const spec = RIDDLE_SOLVE_TOASTS[id];
@@ -2495,8 +2529,11 @@ export function App() {
       } else if (showEagles) closeEagles();
       else if (beaconLitCount > 0 || beaconControllerRef.current?.isActive()) {
         beaconControllerRef.current?.stop(true);
-      } else if (mapLens !== "parchment") setMapLens("parchment");
-      else if (atmosphere !== "clear") setAtmosphere("clear");
+      } else if (mapLens !== "parchment") {
+        if (mapLens === "ring") setWraithKnockbackSignal(null);
+        setMapLens("parchment");
+      } else if (atmosphere !== "clear") setAtmosphere("clear");
+      else if (toastRef.current) dismissToast();
     } else if (
       e.key === " " &&
       timelineOpen &&
@@ -2601,7 +2638,10 @@ export function App() {
         onToggleAmbientFx={() => {
           const next = !ambientFx;
           setAmbientFx(next);
-          if (!next) beaconControllerRef.current?.stop(true);
+          if (!next) {
+            beaconControllerRef.current?.stop(true);
+            oathbreakersControllerRef.current?.stop(true);
+          }
         }}
         onToggleSound={handleToggleSound}
         onChangeAtmosphere={handleChangeAtmosphere}
@@ -2811,6 +2851,7 @@ export function App() {
           onOpenLineage={() => handleSelectTab("lineage")}
           onOpenQuest={handleOpenQuestCampaign}
           onOpenStorybook={handleOpenStorybook}
+          onInspectNumenorLandmark={handleInspectNumenorLandmark}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}

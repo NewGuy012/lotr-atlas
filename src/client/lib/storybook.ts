@@ -87,11 +87,12 @@ export function recordStorybookSpreadVisit(
 
   const clampedIdx = clampSpreadCount(meta.spreadCount, spreadIndex);
   const isFinalSpread = clampedIdx === meta.spreadCount - 1;
+  const targetBookmark = isFinalSpread ? 0 : clampedIdx;
   const alreadyCompleted = progress.completed.includes(volumeId);
   const newlyCompleted = isFinalSpread && !alreadyCompleted;
   const bookmarkUnchanged =
     Object.hasOwn(progress.bookmarks, volumeId) &&
-    progress.bookmarks[volumeId] === clampedIdx;
+    progress.bookmarks[volumeId] === targetBookmark;
 
   if (bookmarkUnchanged && !newlyCompleted) {
     return { next: progress, newlyCompleted: false };
@@ -100,7 +101,7 @@ export function recordStorybookSpreadVisit(
   const next: StorybookProgress = {
     bookmarks: {
       ...progress.bookmarks,
-      [volumeId]: clampedIdx,
+      [volumeId]: targetBookmark,
     },
     completed: newlyCompleted
       ? [...progress.completed, volumeId]
@@ -115,7 +116,6 @@ export function getInitialSpreadIndex(
 ): number {
   const meta = STORYBOOK_VOLUME_META_BY_ID.get(volumeId);
   if (!meta || meta.spreadCount === 0) return 0;
-  if (progress.completed.includes(volumeId)) return 0;
   const saved = Object.hasOwn(progress.bookmarks, volumeId)
     ? progress.bookmarks[volumeId]
     : undefined;

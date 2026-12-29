@@ -429,6 +429,7 @@ export function TimelineBar({
                   key={`${m.day}-${m.label}`}
                   type="button"
                   className={`milestone-chip ${active ? "is-active" : ""} ${passed ? "is-passed" : ""}`}
+                  aria-current={active ? "step" : undefined}
                   onClick={() => onSeekDay(m.day)}
                   title={`${m.label}: ${m.title}`}
                 >

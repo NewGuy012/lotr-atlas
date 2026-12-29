@@ -72,6 +72,9 @@ interface DetailDrawerProps {
   onOpenLineage?: () => void;
   onOpenQuest?: (campaignId: QuestCampaignId) => void;
   onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
+  onInspectNumenorLandmark?: (
+    landmark: (typeof NUMENOR_LANDMARKS)[number],
+  ) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
@@ -163,6 +166,7 @@ export function DetailDrawer({
   onOpenLineage,
   onOpenQuest,
   onOpenStorybook,
+  onInspectNumenorLandmark,
   onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
@@ -181,10 +185,13 @@ export function DetailDrawer({
     lightboxState && lightboxState.key === selectionKey ? lightboxState : null;
 
   useEffect(() => {
+    setLightboxState((prev) =>
+      prev && prev.key !== selectionKey ? null : prev,
+    );
     if (detailBodyRef.current) {
       detailBodyRef.current.scrollTop = 0;
     }
-  }, [selection]);
+  }, [selectionKey]);
 
   if (!selection) return null;
 
@@ -809,6 +816,10 @@ export function DetailDrawer({
                       type="button"
                       className="detail-landmark-btn"
                       onClick={() => {
+                        if (onInspectNumenorLandmark) {
+                          onInspectNumenorLandmark(landmark);
+                          return;
+                        }
                         if (!plate) return;
                         setLightboxState({
                           key: selectionKey,

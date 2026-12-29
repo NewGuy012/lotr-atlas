@@ -3104,15 +3104,22 @@ describe("UI render integrity", () => {
       preventDefault: () => {
         prevents += 1;
       },
+      stopPropagation: () => {
+        stops += 1;
+      },
     } as never);
     enabledProps.onKeyDown?.({
       key: " ",
       preventDefault: () => {
         prevents += 1;
       },
+      stopPropagation: () => {
+        stops += 1;
+      },
     } as never);
     expect(fires).toBe(3);
     expect(prevents).toBe(2);
+    expect(stops).toBe(4);
     expect(
       createSvgTriggerProps(() => false, true)("Suppressed", () => {}),
     ).toEqual({});
