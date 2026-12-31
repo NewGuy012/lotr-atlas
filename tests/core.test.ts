@@ -586,7 +586,7 @@ describe("Third Age lore integrity", () => {
         cwd: "src/client/assets/illustrations",
       }),
     );
-    expect(diskAssets.length).toBe(180);
+    expect(diskAssets.length).toBe(182);
     for (const relPath of diskAssets) {
       expect(importedAssets.has(relPath)).toBe(true);
     }

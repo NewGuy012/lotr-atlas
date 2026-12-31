@@ -40,6 +40,8 @@ import longbeardAxesImg from "../assets/illustrations/units/longbeard-axes.jpg";
 import menOfDaleImg from "../assets/illustrations/units/men-of-dale.jpg";
 import mordorOrcsImg from "../assets/illustrations/units/mordor-orcs.jpg";
 import nazgulRidersImg from "../assets/illustrations/units/nazgul-riders.jpg";
+import numenorInfantryImg from "../assets/illustrations/units/numenor-infantry.jpg";
+import numenorSteelbowsImg from "../assets/illustrations/units/numenor-steelbows.jpg";
 import ologHaiTrollImg from "../assets/illustrations/units/olog-hai-troll.jpg";
 import orcArchersImg from "../assets/illustrations/units/orc-archers.jpg";
 import rohanRangersRallyImg from "../assets/illustrations/units/rohan-rangers-rally.jpg";
@@ -567,8 +569,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     visual: "hero-champion",
     portraitSrc: elendilHostImg,
     portraitAlt:
-      "Ink-and-watercolor portrait of Admiral Ciryatur leading Númenórean sea-guard in winged sea-helms beneath starry banners",
-    wargear: "Swan-Hilted Sword · Silver Sea-Helm · Starred Scale",
+      "Ink-and-watercolor portrait of Admiral Ciryatur leading Númenórean sea-guard in burnished silver-and-gold armor, gilded winged sea-helms, and gold-trimmed ivory cloaks beneath a golden Star of Westernesse banner",
+    wargear: "Swan-Hilted Sword · Silver-Gold Helm · Starred Scale",
     specialTrait: "Royal landing vanguard shattering Sauron's flanks",
     isHero: true,
     heroSkillId: "tide-breaker",
@@ -580,8 +582,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     visual: "warship",
     portraitSrc: nineShipsFaithfulImg,
     portraitAlt:
-      "Ink-and-watercolor painting of tall white-sailed Númenórean swan-ships cutting through coastal waters",
-    wargear: "Swan-Propped Oak Hull · Heavy Deck Ballistae",
+      "Ink-and-watercolor painting of silver-white gold-trimmed Númenórean swan-ships with gilded prows and starry pennants cutting through stormy waters",
+    wargear: "Gilded Swan-Prow Hull · Heavy Deck Ballistae",
     specialTrait: "Fires long-range heavy bolts along the Gwathló estuary",
     traits: ["warship", "armor-pierce"],
     rangeScale: 1.38,
@@ -591,20 +593,20 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
   "numenor-infantry": {
     factionLabel: "Númenor · Royal Armada",
     visual: "gondor-infantry",
-    portraitSrc: gondorGuardImg,
+    portraitSrc: numenorInfantryImg,
     portraitAlt:
-      "Ink-and-watercolor portrait of Númenórean marine spearmen in winged silver helms holding sea-blue kite shields",
-    wargear: "Winged Steel Helm · Long Spear · Sea-Shield",
+      "Ink-and-watercolor portrait of Númenórean marine spearmen in burnished silver-and-gold scale armor, gilded winged sea-helms, and ivory kite shields bearing the golden Star of Westernesse",
+    wargear: "Silver-Gold Winged Helm · Long Spear · Star Shield",
     specialTrait: "Unbroken Westernesse phalanx holding the riverhead",
     traits: ["anti-cavalry"],
   },
   "numenor-steelbows": {
     factionLabel: "Númenor · Hollowbow Corps",
     visual: "gondor-archer",
-    portraitSrc: citadelArchersImg,
+    portraitSrc: numenorSteelbowsImg,
     portraitAlt:
-      "Ink-and-watercolor portrait of Númenórean bowmen drawing gleaming hollow steel bows beneath white-stone battlements",
-    wargear: "Hollow Steel Bow · Silver Scale · Broad Quiver",
+      "Ink-and-watercolor portrait of Númenórean Hollowbow Corps archers in silver-and-gold scale armor and gilded winged sea-helms drawing hollow silver-steel bows from sunlit ivory ramparts",
+    wargear: "Hollow Steel Bow · Silver-Gold Scale · Broad Quiver",
     specialTrait: "Long-range armor-piercing volleys terrorizing Orc hosts",
     traits: ["armor-pierce"],
     rangeScale: 1.08,
@@ -627,8 +629,8 @@ export const BATTLE_UNIT_PROFILES: Record<string, BattleUnitProfile> = {
     visual: "hero-champion",
     portraitSrc: elendilImg,
     portraitAlt:
-      "Ink-and-watercolor portrait of High King Elendil raising Narsil before the White Tree banner",
-    wargear: "Narsil · Winged Sea-Helm · Starred Mail",
+      "Ink-and-watercolor portrait of High King Elendil in burnished silver-and-gold armor and gilded winged sea-helm raising Narsil before Amon Sûl's gold-trimmed banners",
+    wargear: "Narsil · Silver-Gold Sea-Helm · Starred Mail",
     specialTrait: "High King's Dúnedain vanguard breaking dark lines",
     isHero: true,
     heroSkillId: "narsil-cleave",

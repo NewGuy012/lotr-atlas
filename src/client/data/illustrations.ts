@@ -508,21 +508,21 @@ const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
   elendil: {
     src: elendilImg,
-    alt: "Painterly bookplate portrait of High King Elendil in a winged silver sea-helm with the star Elendilmir, silver White Tree and Seven Stars breastplate, and cobalt cloak raising unbroken Narsil before Amon Sûl's stone tower and distant western sea",
+    alt: "Painterly bookplate portrait of High King Elendil in a gold-trimmed winged silver sea-helm with the star Elendilmir, burnished silver-and-gold White Tree and Seven Stars breastplate, and gold-lined royal navy cloak raising unbroken Narsil before Amon Sûl's gold-trimmed banners and distant western sea",
     caption:
       "Elendil the Tall, High King of Arnor and Gondor, raising Narsil beneath the Seven Stars.",
     framing: "portrait",
   },
   isildur: {
     src: isildurImg,
-    alt: "Painterly bookplate portrait of King Isildur wearing a silver star-fillet, burnished silver armor engraved with crescent moon and White Tree, slate-blue cloak, and the One Ring on a fine chain while cradling a sapling of Nimloth and gripping his sword before Minas Ithil and the Anduin",
+    alt: "Painterly bookplate portrait of King Isildur wearing a gold-trimmed silver star-fillet, burnished silver-and-gold armor engraved with crescent moon and White Tree, ochre-gold-lined slate-navy cloak, and the One Ring on a fine chain while cradling a sapling of Nimloth and gripping his sword before Minas Ithil and the Anduin",
     caption:
       "Isildur, rescuer of Nimloth's sapling and Heir of Elendil beside Minas Ithil and the Anduin.",
     framing: "portrait",
   },
   anarion: {
     src: anarionImg,
-    alt: "Painterly bookplate portrait of Anárion in a gilded sun circlet, silver scale armor with sun-ray pauldrons, and ochre-lined sea-blue cloak gripping a Gondorian broadsword and golden-sun White Tree kite shield before Osgiliath and Minas Anor",
+    alt: "Painterly bookplate portrait of Anárion in a gilded sun circlet, burnished silver-and-gold scale armor with sun-ray pauldrons, and ochre-gold-lined slate-navy cloak gripping a Gondorian broadsword and golden-sun White Tree kite shield before Osgiliath and Minas Anor",
     caption:
       "Anárion, builder of Minas Anor and defender of Osgiliath's crossings across the Anduin.",
     framing: "portrait",
@@ -775,14 +775,14 @@ const CHARACTER_ILLUSTRATIONS: Record<string, EntityIllustration> = {
 const BATTLE_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "battle-gwathlo": {
     src: battleGwathloImg,
-    alt: "Panoramic watercolor battle painting of Tar-Minastir's swan-prowed Númenórean warships sailing up the forested estuary of the Gwathló at Lond Daer while silver-armored warriors and steel-bow archers under Admiral Ciryatur shatter Sauron's retreating host",
+    alt: "Panoramic watercolor battle painting of Tar-Minastir's gilded swan-prowed Númenórean warships with ivory-and-gold starred sails landing on the Gwathló at Lond Daer while warriors in burnished silver-and-gold armor, gilded winged helms, and ivory cloaks under Admiral Ciryatur shatter Sauron's retreating host",
     caption:
       "Admiral Ciryatur's Númenórean fleet lands at Lond Daer and breaks Sauron's army on the Gwathló (S.A. 1700).",
     framing: "landscape",
   },
   "battle-last-alliance": {
     src: battleLastAllianceImg,
-    alt: "Panoramic watercolor battle painting of High Elves, winged-helm Dúnedain, and Dwarves of Khazad-dûm clashing on Dagorlad against Orcs, Trolls, Easterlings, and Haradrim before Barad-dûr and Mount Doom",
+    alt: "Panoramic watercolor battle painting of High Elves, Dúnedain Exiles in burnished silver-and-gold armor and ivory gold-bordered cloaks beneath a white-and-gold White Tree banner, and Dwarves of Khazad-dûm clashing on Dagorlad against Orcs, Trolls, Easterlings, and Haradrim before Barad-dûr and Mount Doom",
     caption:
       "The Last Alliance of Elves, Men, and Dwarves breaks Sauron's host on the Battle Plain of Dagorlad (S.A. 3434–3441).",
     framing: "landscape",
@@ -876,14 +876,14 @@ const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
   "gil-galad-elendil": {
     src: gilGaladElendilImg,
-    alt: "Watercolor illustration of High King Gil-galad with Aeglos and High King Elendil raising Narsil beside Elrond and Círdan against towering iron-armored Sauron on the volcanic slopes of Mount Doom",
+    alt: "Watercolor illustration of High King Gil-galad with Aeglos and High King Elendil in burnished silver-and-gold armor and ochre-gold-lined starry cloak raising Narsil beside Elrond and Círdan against towering iron-armored Sauron on the volcanic slopes of Mount Doom",
     caption:
       "Gil-galad and Elendil stand against Sauron beside Orodruin at the end of the Second Age.",
     framing: "landscape",
   },
   "isildur-sammath-naur": {
     src: isildurSammathNaurImg,
-    alt: "Watercolor illustration of Isildur kneeling beside the broken hilt of Narsil above the glowing molten fissures of Sammath Naur holding the One Ring while Elrond and Círdan call out behind him",
+    alt: "Watercolor illustration of Isildur in burnished silver-and-gold armor and gold-bordered cloak kneeling beside the broken hilt of Narsil above the glowing molten fissures of Sammath Naur holding the One Ring while Elrond and Círdan call out behind him",
     caption:
       "Isildur's reckoning inside the Cracks of Doom beneath the eyes of Elrond and Círdan.",
     framing: "landscape",
@@ -908,14 +908,14 @@ const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   ...NUMENOR_LANDMARK_PLATES,
   "umbar-landing": {
     src: umbarLandingImg,
-    alt: "Panoramic watercolor illustration of Ar-Pharazôn's Númenórean armada of white-and-cobalt star-sailed warships filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in silver scale armor, silver-crested helms, and sea-blue cloaks march ashore and distant enemy scouts scatter",
+    alt: "Panoramic watercolor illustration of Ar-Pharazôn's Númenórean armada of ivory-and-gold star-sailed warships filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in burnished silver-and-gold scale armor, gilded winged helms, and gold-trimmed ivory cloaks march ashore and distant enemy scouts scatter",
     caption:
-      "At Umbar in S.A. 3261, Ar-Pharazôn's armada and silver-armored legions shone so brightly that Sauron's hosts fled without battle.",
+      "At Umbar in S.A. 3261, Ar-Pharazôn's armada and silver-and-gold legions shone so brightly that Sauron's hosts fled without battle.",
     framing: "landscape",
   },
   "shadow-great-armament": {
     src: shadowGreatArmamentImg,
-    alt: "Watercolor illustration of the smoke-venting domed temple on Númenor's cliff above a walled harbor as Ar-Pharazôn's armada of crimson-and-gold-sailed galleys sails west into darkening storm clouds",
+    alt: "Watercolor illustration of the smoke-venting domed temple on Númenor's cliff above a walled harbor as Ar-Pharazôn's gilded silver-and-gold armada of smoky ivory-and-gold starred sails heads west into darkening storm clouds",
     caption:
       "Under Sauron's counsel, Ar-Pharazôn's Great Armament sails westward to break the Ban of the Valar.",
     framing: "landscape",
@@ -929,7 +929,7 @@ const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   },
   "nine-ships-faithful": {
     src: nineShipsFaithfulImg,
-    alt: "Watercolor illustration of tall white-sailed ships with starry banners riding storm swells eastward toward dawn shores while cloaked exiles on the lead prow guard a white-barked sapling and glowing palantír",
+    alt: "Watercolor illustration of nine gilded swan-prowed ships with silver-white gold-starred sails and gold-trimmed starry pennants riding storm swells eastward toward dawn shores while cloaked exiles on the lead prow guard a white-barked sapling and glowing palantír",
     caption:
       "Elendil, Isildur, and Anárion escape the Downfall eastward, bearing Nimloth's sapling and the seven Palantíri.",
     framing: "landscape",
