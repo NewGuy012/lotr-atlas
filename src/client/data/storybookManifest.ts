@@ -1,7 +1,8 @@
-import type { Selection, StorybookVolumeId } from "./types.ts";
+import type { Selection, StorybookEraId, StorybookVolumeId } from "./types.ts";
 
 export interface StorybookVolumeMeta {
   id: StorybookVolumeId;
+  era: StorybookEraId;
   title: string;
   spreadCount: number;
 }
@@ -10,16 +11,50 @@ export interface StorybookVolumeMeta {
 export const STORYBOOK_VOLUME_META: readonly StorybookVolumeMeta[] = [
   {
     id: "two-trees-silmarils",
+    era: "first-age",
     title: "The Two Trees & the Silmarils",
     spreadCount: 6,
   },
-  { id: "beren-luthien", title: "Beren & Lúthien", spreadCount: 6 },
-  { id: "children-of-hurin", title: "The Children of Húrin", spreadCount: 6 },
-  { id: "fall-of-gondolin", title: "The Fall of Gondolin", spreadCount: 6 },
-  { id: "voyage-of-earendil", title: "The Voyage of Eärendil", spreadCount: 6 },
+  {
+    id: "beren-luthien",
+    era: "first-age",
+    title: "Beren & Lúthien",
+    spreadCount: 6,
+  },
+  {
+    id: "children-of-hurin",
+    era: "first-age",
+    title: "The Children of Húrin",
+    spreadCount: 6,
+  },
+  {
+    id: "fall-of-gondolin",
+    era: "first-age",
+    title: "The Fall of Gondolin",
+    spreadCount: 6,
+  },
+  {
+    id: "voyage-of-earendil",
+    era: "first-age",
+    title: "The Voyage of Eärendil",
+    spreadCount: 6,
+  },
+  {
+    id: "rings-of-power-eregion",
+    era: "second-age",
+    title: "The Rings of Power & Fall of Eregion",
+    spreadCount: 6,
+  },
   {
     id: "akallabeth-numenor",
+    era: "second-age",
     title: "Akallabêth · Downfall of Númenor",
+    spreadCount: 6,
+  },
+  {
+    id: "last-alliance-chronicle",
+    era: "second-age",
+    title: "The Realms in Exile & Last Alliance",
     spreadCount: 6,
   },
 ];
@@ -97,9 +132,25 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
   [
     "character:sauron",
     {
-      volumeId: "beren-luthien",
-      label: "Tol-in-Gaurhoth & the First Age",
-      hint: "Vol. II · Beren & Lúthien",
+      volumeId: "rings-of-power-eregion",
+      label: "Annatar & the Forging of the One",
+      hint: "Vol. VI · Second Age",
+    },
+  ],
+  [
+    "character:gil-galad",
+    {
+      volumeId: "rings-of-power-eregion",
+      label: "War of the Elves & Sauron",
+      hint: "Vol. VI · Second Age",
+    },
+  ],
+  [
+    "location:moria",
+    {
+      volumeId: "rings-of-power-eregion",
+      label: "Khazad-dûm & the Doors of Durin",
+      hint: "Vol. VI · Eregion",
     },
   ],
   [
@@ -153,9 +204,9 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
   [
     "location:rivendell",
     {
-      volumeId: "fall-of-gondolin",
-      label: "Glorfindel & Gondolin's Exiles",
-      hint: "Vol. IV · Gondolin",
+      volumeId: "rings-of-power-eregion",
+      label: "Elrond Founds Imladris",
+      hint: "Vol. VI · S.A. 1697",
     },
   ],
   [
@@ -187,7 +238,7 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Read Akallabêth Tale",
-      hint: "Vol. VI · Westernesse",
+      hint: "Vol. VII · Westernesse",
     },
   ],
   [
@@ -195,7 +246,7 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Meneltarma & the Downfall",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
@@ -203,7 +254,7 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Armenelos & the White Tree",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
@@ -211,7 +262,7 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Rómenna & the Nine Ships",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
@@ -219,7 +270,7 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Andúnië & the Faithful",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
@@ -227,23 +278,31 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Gifts of Elenna & Eldalondë",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
     "character:elendil",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Akallabêth Illustrated Tale",
-      hint: "Vol. VI · Nine Ships",
+      volumeId: "last-alliance-chronicle",
+      label: "Exiles & the Last Alliance",
+      hint: "Vol. VIII · Second Age",
     },
   ],
   [
     "character:isildur",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Nimloth & the Downfall",
-      hint: "Vol. VI · Akallabêth",
+      volumeId: "last-alliance-chronicle",
+      label: "Orodruin & the One Ring",
+      hint: "Vol. VIII · Last Alliance",
+    },
+  ],
+  [
+    "character:anarion",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "Founding of Gondor & Siege",
+      hint: "Vol. VIII · Last Alliance",
     },
   ],
   [
@@ -251,39 +310,79 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     {
       volumeId: "akallabeth-numenor",
       label: "Armenelos & the White Tree",
-      hint: "Vol. VI · Akallabêth",
+      hint: "Vol. VII · Akallabêth",
     },
   ],
   [
     "location:osgiliath",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Exile Capital & the Nine Ships",
-      hint: "Vol. VI · Akallabêth",
+      volumeId: "last-alliance-chronicle",
+      label: "Dome of Stars & Exile Capital",
+      hint: "Vol. VIII · S.A. 3320",
     },
   ],
   [
     "location:weathertop",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Elendil & the Northern Stones",
-      hint: "Vol. VI · Akallabêth",
+      volumeId: "last-alliance-chronicle",
+      label: "Amon Sûl & the Last Alliance",
+      hint: "Vol. VIII · Second Age",
     },
   ],
   [
     "location:isengard",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Númenórean Craft & Palantíri",
-      hint: "Vol. VI · Akallabêth",
+      volumeId: "last-alliance-chronicle",
+      label: "Realms in Exile & Palantíri",
+      hint: "Vol. VIII · Second Age",
+    },
+  ],
+  [
+    "location:barad-dur",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "Dark Years & Seven-Year Siege",
+      hint: "Vol. VIII · Second Age",
+    },
+  ],
+  [
+    "location:mount-doom",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "Overthrow on Orodruin",
+      hint: "Vol. VIII · S.A. 3441",
+    },
+  ],
+  [
+    "location:black-gate",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "Battle Plain of Dagorlad",
+      hint: "Vol. VIII · S.A. 3434",
+    },
+  ],
+  [
+    "location:minas-morgul",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "Fall of Minas Ithil",
+      hint: "Vol. VIII · S.A. 3429",
     },
   ],
   [
     "battle:battle-gwathlo",
     {
-      volumeId: "akallabeth-numenor",
-      label: "Númenor at Its Zenith",
-      hint: "Vol. VI · Akallabêth",
+      volumeId: "rings-of-power-eregion",
+      label: "Battle of the Gwathló",
+      hint: "Vol. VI · S.A. 1700",
+    },
+  ],
+  [
+    "battle:battle-last-alliance",
+    {
+      volumeId: "last-alliance-chronicle",
+      label: "War of the Last Alliance",
+      hint: "Vol. VIII · S.A. 3434",
     },
   ],
 ]);

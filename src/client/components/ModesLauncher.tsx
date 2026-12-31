@@ -41,7 +41,7 @@ export function ModesLauncher({
   battleOpen = false,
   storybookOpen = false,
   storybookReadCount = 0,
-  storybookTotalCount = 6,
+  storybookTotalCount = 8,
   journalOpen = false,
   journalEarnedCount = 0,
   journalTotalCount = 12,
@@ -108,9 +108,9 @@ export function ModesLauncher({
     {
       id: "storybook",
       label: "Storybook",
-      subtitle: "Elder Days Tales (K)",
+      subtitle: "Lost Lore · 1st & 2nd Age (K)",
       title:
-        "Browse watercolored tales of Valinor, Beren & Lúthien, Húrin, Gondolin, Eärendil & Númenor (K)",
+        "Browse illuminated tales of the Elder Days & lost Second Age chronicles (K)",
       faction: "elves",
       active: storybookOpen,
       badgeLabel: storybookOpen

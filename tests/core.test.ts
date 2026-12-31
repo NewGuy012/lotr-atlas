@@ -586,7 +586,7 @@ describe("Third Age lore integrity", () => {
         cwd: "src/client/assets/illustrations",
       }),
     );
-    expect(diskAssets.length).toBe(173);
+    expect(diskAssets.length).toBe(180);
     for (const relPath of diskAssets) {
       expect(importedAssets.has(relPath)).toBe(true);
     }
@@ -1679,7 +1679,7 @@ describe("UI render integrity", () => {
       "Sauron",
     );
     expect(
-      numenorDetailHtml.match(/aria-label="Elder Days Storybook"/g)?.length,
+      numenorDetailHtml.match(/aria-label="Second Age Chronicle"/g)?.length,
     ).toBe(1);
     expect(
       numenorDetailHtml.match(/aria-label="Lineage of Kings"/g)?.length,
@@ -1762,7 +1762,8 @@ describe("UI render integrity", () => {
       "Atlas Map",
       "Center Battlefield",
       "Replay Battle Plan",
-      "Númenor at Its Zenith",
+      "Second Age Chronicle",
+      "Vol. VI · S.A. 1700",
       "Free ✓",
       "Shadow ✓",
     );
@@ -2168,7 +2169,11 @@ describe("UI render integrity", () => {
       createElement(StorybookModal, { open: true, ...storybookBase }),
       'role="dialog"',
       "Illuminated Storybook",
-      "1 / 6 Volumes Read",
+      "1 / 8 Volumes Read",
+      "The Elder Days · First Age",
+      "Lost Lore · Annals of the Second Age",
+      "First Age · Elder Days (5)",
+      "Second Age · Lost Lore (3)",
       "Read ✓",
       "Spread III / VI",
     );
@@ -2204,14 +2209,38 @@ describe("UI render integrity", () => {
     expectCleanMarkup(
       createElement(StorybookModal, {
         open: true,
+        initialVolumeId: "rings-of-power-eregion",
+        initialSpreadIndex: 2,
+        ...storybookBase,
+      }),
+      "The Rings of Power &amp; Fall of Eregion",
+      "S.A. 1600",
+      "storybook-pill-year",
+    );
+    expectCleanMarkup(
+      createElement(StorybookModal, {
+        open: true,
         initialVolumeId: "akallabeth-numenor",
         initialSpreadIndex: 5,
         ...storybookBase,
       }),
       'role="dialog"',
       "Akallabêth · Downfall of Númenor",
+      "S.A. 3320",
       "Echoes in the Third Age",
       "Trace Lineage to Aragorn →",
+      "Next Tale: Vol. VIII →",
+    );
+    expectCleanMarkup(
+      createElement(StorybookModal, {
+        open: true,
+        initialVolumeId: "last-alliance-chronicle",
+        initialSpreadIndex: 5,
+        ...storybookBase,
+      }),
+      "The Realms in Exile &amp; Last Alliance",
+      "S.A. 3441",
+      "Return to Shelf ✓",
     );
 
     const battleModalHtml = expectCleanMarkup(
@@ -5843,9 +5872,15 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
 });
 
 describe("Storybook Mode anthology, spread progression, and storage persistence", () => {
-  test("validates all 6 Storybook volumes, 36 illustrated spreads, cross-links, and bookmark persistence", () => {
-    expect(STORYBOOK_VOLUMES.length).toBe(6);
-    expect(STORYBOOK_VOLUME_BY_ID.size).toBe(6);
+  test("validates all 8 Storybook volumes, 48 illustrated spreads, cross-links, and bookmark persistence", () => {
+    expect(STORYBOOK_VOLUMES.length).toBe(8);
+    expect(STORYBOOK_VOLUME_BY_ID.size).toBe(8);
+    expect(STORYBOOK_VOLUMES.filter((v) => v.era === "first-age").length).toBe(
+      5,
+    );
+    expect(STORYBOOK_VOLUMES.filter((v) => v.era === "second-age").length).toBe(
+      3,
+    );
     expect(clampSpreadIndex(STORYBOOK_VOLUMES[0]!, Number.NaN)).toBe(0);
     expect(clampSpreadIndex(STORYBOOK_VOLUMES[0]!, -4)).toBe(0);
     expect(clampSpreadIndex(STORYBOOK_VOLUMES[0]!, 99)).toBe(5);
@@ -5903,6 +5938,16 @@ describe("Storybook Mode anthology, spread progression, and storage persistence"
       getStorybookDetailLink({ kind: "location", id: "sunken-numenor" })
         ?.volumeId,
     ).toBe("akallabeth-numenor");
+    expect(
+      getStorybookDetailLink({ kind: "location", id: "armenelos" })?.volumeId,
+    ).toBe("akallabeth-numenor");
+    expect(
+      getStorybookDetailLink({ kind: "location", id: "moria" })?.volumeId,
+    ).toBe("rings-of-power-eregion");
+    expect(
+      getStorybookDetailLink({ kind: "battle", id: "battle-last-alliance" })
+        ?.volumeId,
+    ).toBe("last-alliance-chronicle");
     expect(
       getStorybookDetailLink({ kind: "location", id: "hobbiton" }),
     ).toBeNull();

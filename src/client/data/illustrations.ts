@@ -108,6 +108,7 @@ import isildurSammathNaurImg from "../assets/illustrations/quests/isildur-sammat
 import pathsOfTheDeadImg from "../assets/illustrations/quests/paths-of-the-dead.jpg";
 import pelargirCorsairsImg from "../assets/illustrations/quests/pelargir-corsairs.jpg";
 import witchKingNineImg from "../assets/illustrations/quests/witch-king-nine.jpg";
+import annatarCelebrimborForgesImg from "../assets/illustrations/storybook/annatar-celebrimbor-forges.jpg";
 import belegAmonRudhImg from "../assets/illustrations/storybook/beleg-amon-rudh.jpg";
 import berenNeldorethImg from "../assets/illustrations/storybook/beren-neldoreth.jpg";
 import crossingHelcaraxeImg from "../assets/illustrations/storybook/crossing-helcaraxe.jpg";
@@ -116,6 +117,8 @@ import earendilValinorImg from "../assets/illustrations/storybook/earendil-valin
 import ecthelionFountainImg from "../assets/illustrations/storybook/ecthelion-fountain.jpg";
 import elwingWhiteBirdImg from "../assets/illustrations/storybook/elwing-white-bird.jpg";
 import feanorSilmarilsImg from "../assets/illustrations/storybook/feanor-silmarils.jpg";
+import forgingOneRingImg from "../assets/illustrations/storybook/forging-one-ring.jpg";
+import foundingArnorGondorImg from "../assets/illustrations/storybook/founding-arnor-gondor.jpg";
 import gatesOfAngbandImg from "../assets/illustrations/storybook/gates-of-angband.jpg";
 import gilEstelStarImg from "../assets/illustrations/storybook/gil-estel-star.jpg";
 import glaurungCabedEnArasImg from "../assets/illustrations/storybook/glaurung-cabed-en-aras.jpg";
@@ -126,6 +129,10 @@ import hurinSerechImg from "../assets/illustrations/storybook/hurin-serech.jpg";
 import mandosTolGalenImg from "../assets/illustrations/storybook/mandos-tol-galen.jpg";
 import nargothrondBridgeImg from "../assets/illustrations/storybook/nargothrond-bridge.jpg";
 import oathBurningShipsImg from "../assets/illustrations/storybook/oath-burning-ships.jpg";
+import oathLastAllianceImg from "../assets/illustrations/storybook/oath-last-alliance.jpg";
+import ostInEdhilDoorsImg from "../assets/illustrations/storybook/ost-in-edhil-doors.jpg";
+import riseOfTheNineImg from "../assets/illustrations/storybook/rise-of-the-nine.jpg";
+import sackOfEregionImg from "../assets/illustrations/storybook/sack-of-eregion.jpg";
 import shadowySeasImg from "../assets/illustrations/storybook/shadowy-seas.jpg";
 import silmarilIronCrownImg from "../assets/illustrations/storybook/silmaril-iron-crown.jpg";
 import sirionRefugeImg from "../assets/illustrations/storybook/sirion-refuge.jpg";
@@ -1138,6 +1145,55 @@ const STORYBOOK_ILLUSTRATIONS: Record<string, EntityIllustration> = {
     alt: "Pen-and-watercolor illustration looking across misty western waters and white swan-ships toward the brilliant silver Evening Star Gil-Estel shining in a deep cobalt dusk sky",
     caption:
       "Gil-Estel, the Star of High Hope, shines over Middle-earth as Vingilot sails the firmament.",
+    framing: "landscape",
+  },
+  "ost-in-edhil-doors": {
+    src: ostInEdhilDoorsImg,
+    alt: "Pen-and-watercolor illustration of Elven jewel-smiths of Eregion conversing in fellowship with Dwarven master-masons of Khazad-dûm beside a clear pool before the holly-framed silver-inlaid Doors of Durin, with the white spires of Ost-in-Edhil in the golden valley beyond",
+    caption:
+      "Before the silver-inlaid Doors of Durin, Celebrimbor's smiths of Ost-in-Edhil and Narvi's Dwarves seal the Golden Age of Hollin.",
+    framing: "landscape",
+  },
+  "annatar-celebrimbor-forges": {
+    src: annatarCelebrimborForgesImg,
+    alt: "Pen-and-watercolor illustration inside the vaulted forge-hall of the House of the Mírdain as fair-seeming Annatar in gilded ivory robes counsels Celebrimbor over luminous gem-set Rings of Power resting upon a carved stone anvil",
+    caption:
+      "Inside the vaulted forges of the Mírdain, Annatar ('Lord of Gifts') guides Celebrimbor in crafting the Rings of Power.",
+    framing: "landscape",
+  },
+  "forging-one-ring": {
+    src: forgingOneRingImg,
+    alt: "Pen-and-watercolor illustration of towering iron-armored Sauron standing inside molten Sammath Naur lifting the blazing golden One Ring aloft as the dark silhouette of Barad-dûr rises beyond the cavern arch",
+    caption:
+      "In the fires of Mount Doom (S.A. 1600), Sauron forges the One Ring in secret to master all others.",
+    framing: "landscape",
+  },
+  "sack-of-eregion": {
+    src: sackOfEregionImg,
+    alt: "Pen-and-watercolor illustration of twilight siege at Ost-in-Edhil with burning marble colonnades and Celebrimbor standing resolute with drawn sword upon the steps of the House of the Mírdain against surging Orc hosts",
+    caption:
+      "Upon the steps of the House of the Mírdain (S.A. 1697), Celebrimbor defends Ost-in-Edhil while the Three Rings escape.",
+    framing: "landscape",
+  },
+  "rise-of-the-nine": {
+    src: riseOfTheNineImg,
+    alt: "Pen-and-watercolor illustration of nine shadowy crowned Ringwraiths with glowing golden rings riding black armored warhorses out along a volcanic causeway beneath the smoking iron spires of Barad-dûr",
+    caption:
+      "In the Dark Years (S.A. 2251), the Nine Nazgûl ride forth from Barad-dûr as undying servants of the Ring.",
+    framing: "landscape",
+  },
+  "founding-arnor-gondor": {
+    src: foundingArnorGondorImg,
+    alt: "Pen-and-watercolor dawn panorama of white-stone Osgiliath bridging the Anduin with golden domes, gilded swan-ships, and silver-and-gold armored Dúnedain Exile knights raising ivory-and-gold White Tree banners beside Nimloth's sapling",
+    caption:
+      "In S.A. 3320, the Exiles of Westernesse raise Osgiliath's Dome of Stars and plant Nimloth's sapling along the Anduin.",
+    framing: "landscape",
+  },
+  "oath-last-alliance": {
+    src: oathLastAllianceImg,
+    alt: "Pen-and-watercolor illustration of High King Gil-galad with Aiglos and High King Elendil in burnished silver-and-gold winged sea-helm and scale plate clasping hands beneath Amon Sûl before arrayed High Elven and silver-and-gold Dúnedain hosts",
+    caption:
+      "Beneath Amon Sûl (S.A. 3430), Gil-galad and Elendil clasp hands to forge the Last Alliance of Elves and Men.",
     framing: "landscape",
   },
 };

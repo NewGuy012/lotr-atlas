@@ -3,6 +3,7 @@ import type { StorybookVolume, StorybookVolumeId } from "./types.ts";
 export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   {
     id: "two-trees-silmarils",
+    era: "first-age",
     roman: "I",
     title: "The Two Trees & the Silmarils",
     subtitle: "Light of Aman, the Oath of Fëanor & the Grinding Ice",
@@ -149,6 +150,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
   {
     id: "beren-luthien",
+    era: "first-age",
     roman: "II",
     title: "Beren & Lúthien",
     subtitle: "The Song in Neldoreth, the Iron Crown & the Return from Mandos",
@@ -292,6 +294,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
   {
     id: "children-of-hurin",
+    era: "first-age",
     roman: "III",
     title: "The Children of Húrin",
     subtitle:
@@ -403,6 +406,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
   {
     id: "fall-of-gondolin",
+    era: "first-age",
     roman: "IV",
     title: "The Fall of Gondolin",
     subtitle: "The Hidden City of Tumladen, Tuor's Warning & the Eagle's Cleft",
@@ -553,6 +557,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
   },
   {
     id: "voyage-of-earendil",
+    era: "first-age",
     roman: "V",
     title: "The Voyage of Eärendil",
     subtitle:
@@ -686,8 +691,180 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
     ],
   },
   {
-    id: "akallabeth-numenor",
+    id: "rings-of-power-eregion",
+    era: "second-age",
     roman: "VI",
+    title: "The Rings of Power & Fall of Eregion",
+    subtitle: "Ost-in-Edhil, Annatar's Deceit, the One Ring & the Gwathló",
+    eraLabel: "Second Age · S.A. 1–1700",
+    palette: "eregion-amber",
+    coverIllustrationKind: "storybook",
+    coverIllustrationId: "forging-one-ring",
+    epigraph:
+      "Three Rings for the Elven-kings under the sky; One Ring to rule them all, and in the darkness bind them.",
+    spreads: [
+      {
+        id: "ost-in-edhil-doors",
+        roman: "I",
+        yearTag: "S.A. 750",
+        eyebrow: "Chapter I · Friendship of Hollin & Khazad-dûm",
+        title: "Ost-in-Edhil & the Doors of Durin",
+        locationLine: "Eregion & West-gate of Moria · S.A. 750",
+        illustrationKind: "storybook",
+        illustrationId: "ost-in-edhil-doors",
+        paragraphs: [
+          "While Gil-galad ruled Lindon beside Círdan's Grey Havens, the Noldor jewel-smiths led by Celebrimbor settled Eregion beside the Misty Mountains, drawn by the wonder of mithril delved inside Khazad-dûm.",
+          "In a golden age of friendship unequaled before or since, Celebrimbor and the Dwarf-craftsman Narvi raised the silver-inlaid Doors of Durin—open at a single word of welcome between Elves and Dwarves.",
+        ],
+        quote:
+          "Never was there greater friendship between Elves and Dwarves than when the holly-trees blossomed before Durin's Door.",
+        echoLinks: [
+          {
+            label: "Moria (Khazad-dûm)",
+            selection: { kind: "location", id: "moria" },
+          },
+          {
+            label: "Grey Havens (Lindon)",
+            selection: { kind: "location", id: "grey-havens" },
+          },
+        ],
+      },
+      {
+        id: "annatar-celebrimbor-forges",
+        roman: "II",
+        yearTag: "S.A. 1500",
+        eyebrow: "Chapter II · The Lord of Gifts",
+        title: "Annatar & the Forges of the Mírdain",
+        locationLine: "House of the Mírdain, Eregion · S.A. 1200–1500",
+        illustrationKind: "storybook",
+        illustrationId: "annatar-celebrimbor-forges",
+        paragraphs: [
+          "Turned away from Lindon by Gil-galad and Elrond, a fair-seeming emissary calling himself Annatar—'Lord of Gifts'—won welcome among the ambitious smiths of Eregion, promising lore to heal Middle-earth and ward off time's decay.",
+          "Beneath his subtle counsel in the vaulted halls of the Mírdain, Celebrimbor and his brotherhood wrought the Seven and the Nine Rings of Power—unaware that their radiant teacher was Sauron in fair disguise.",
+        ],
+        quote:
+          "Fair seemed Annatar in the halls of Eregion, yet every spell woven at his anvil concealed a chain of dominion.",
+        echoLinks: [
+          {
+            label: "Sauron the Deceiver",
+            selection: { kind: "character", id: "sauron" },
+          },
+          {
+            label: "Lady Galadriel",
+            selection: { kind: "character", id: "galadriel" },
+          },
+        ],
+      },
+      {
+        id: "forging-one-ring",
+        roman: "III",
+        yearTag: "S.A. 1600",
+        eyebrow: "Chapter III · The Secret Fire of Orodruin",
+        title: "The Three Rings & Forging of the One",
+        locationLine: "Eregion & Sammath Naur · S.A. 1590–1600",
+        illustrationKind: "storybook",
+        illustrationId: "forging-one-ring",
+        paragraphs: [
+          "Alone and untouched by Annatar's hand, Celebrimbor forged the Three Elven Rings—Narya, Nenya, and Vilya—made not for war or conquest, but for preservation, healing, and memory.",
+          "Ten years later, inside the molten fissures of Mount Doom, Sauron poured the greater part of his native malice into the One Ring. The instant he slipped it on and spoke its binding verse, the Elves heard his thought and tore off the Three in horror.",
+        ],
+        quote:
+          "As soon as Sauron set the One Ring upon his finger, the Elves were aware of him and perceived his dark design.",
+        echoLinks: [
+          {
+            label: "Mount Doom (Orodruin)",
+            selection: { kind: "location", id: "mount-doom" },
+          },
+          {
+            label: "Barad-dûr",
+            selection: { kind: "location", id: "barad-dur" },
+          },
+        ],
+      },
+      {
+        id: "sack-of-eregion",
+        roman: "IV",
+        yearTag: "S.A. 1697",
+        eyebrow: "Chapter IV · War of the Elves & Sauron",
+        title: "Sack of Eregion & Fall of Celebrimbor",
+        locationLine: "Ost-in-Edhil · S.A. 1693–1697",
+        illustrationKind: "storybook",
+        illustrationId: "sack-of-eregion",
+        paragraphs: [
+          "Enraged that the Three were hidden beyond his grasp—sent away to Galadriel, Gil-galad, and Círdan—Sauron marched out of Mordor with overwhelming armies and laid waste to Eriador.",
+          "Celebrimbor stood himself upon the steps of the House of the Mírdain before Ost-in-Edhil fell in fire; though Sauron seized the Nine and the Seven, Celebrimbor endured torment to the death without ever betraying where the Three lay hidden.",
+        ],
+        quote:
+          "Ost-in-Edhil fell to ash and silence, yet the Three Rings escaped the Dark Lord's grasp forever.",
+        echoLinks: [
+          {
+            label: "High King Gil-galad",
+            selection: { kind: "character", id: "gil-galad" },
+          },
+          {
+            label: "Lothlórien (Nenya)",
+            selection: { kind: "location", id: "lothlorien" },
+          },
+        ],
+      },
+      {
+        id: "imladris-refuge",
+        roman: "V",
+        yearTag: "S.A. 1697",
+        eyebrow: "Chapter V · The Hidden Valley",
+        title: "Elrond Raises the Refuge of Imladris",
+        locationLine: "Gorge of the Bruinen · S.A. 1697",
+        illustrationKind: "location",
+        illustrationId: "rivendell",
+        paragraphs: [
+          "Sent east by Gil-galad to aid Eregion too late to save its walls, Elrond gathered the remnant of the Noldor—aided by a fierce sally of Durin's Folk out of Moria's gates—and withdrew northward into a steep pine-and-waterfall cleft.",
+          "There Elrond founded Imladris, Rivendell, the Last Homely House East of the Sea, holding out against Sauron's siege until help crossed the Great Sea from Westernesse.",
+        ],
+        quote:
+          "Out of the ruin of Eregion was born Rivendell, a sanctuary of lore and healing that endured until the end of the Third Age.",
+        echoLinks: [
+          {
+            label: "Rivendell (Imladris)",
+            selection: { kind: "location", id: "rivendell" },
+          },
+          {
+            label: "Lord Elrond",
+            selection: { kind: "character", id: "elrond" },
+          },
+        ],
+      },
+      {
+        id: "gwathlo-relief",
+        roman: "VI",
+        yearTag: "S.A. 1700",
+        eyebrow: "Chapter VI · Sails Out of the West",
+        title: "Tar-Minastir's Fleet & Battle of the Gwathló",
+        locationLine: "Lond Daer & River Gwathló · S.A. 1700",
+        illustrationKind: "battle",
+        illustrationId: "battle-gwathlo",
+        paragraphs: [
+          "At Gil-galad's urgent summons, King Tar-Minastir of Númenor dispatched a mighty relief armada under Admiral Ciryatur. Part broke Sauron's siege at the Grey Havens while the main fleet sailed up the Gwathló to strike his southern flank.",
+          "Caught between Númenor's gleaming silver-and-gold legions and Gil-galad's High Elves at Tharbad, Sauron's host was shattered. Barely escaping back to Mordor with a bodyguard, he swore undying hatred against the Men of Westernesse.",
+        ],
+        quote:
+          "On the banks of the Gwathló the tall ships of Westernesse broke Sauron's power and won Eriador a millennium of peace.",
+        echoLinks: [
+          {
+            label: "Battle of the Gwathló",
+            selection: { kind: "battle", id: "battle-gwathlo" },
+          },
+          {
+            label: "Rómenna Shipyards",
+            selection: { kind: "location", id: "romenna" },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "akallabeth-numenor",
+    era: "second-age",
+    roman: "VII",
     title: "Akallabêth · Downfall of Númenor",
     subtitle: "The Star-Isle, the Shadow of Pride & the Nine Ships in Exile",
     eraLabel: "Second Age · S.A. 32–3320",
@@ -700,6 +877,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "armenelos-meneltarma",
         roman: "I",
+        yearTag: "S.A. 32",
         eyebrow: "Chapter I · Gift of Elenna",
         title: "Armenelos & the White Tree Nimloth",
         locationLine: "Heart of the Star-Isle · Belegaer",
@@ -729,6 +907,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "romenna-east-bay",
         roman: "II",
+        yearTag: "S.A. 600",
         eyebrow: "Chapter II · Rómenna Shipyard",
         title: "The Sea-Kings Sail Eastward",
         locationLine: "East Bay of Númenor · Guild of Venturers",
@@ -754,14 +933,15 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "umbar-landing",
         roman: "III",
+        yearTag: "S.A. 3261",
         eyebrow: "Chapter III · Height of Pride",
         title: "Ar-Pharazôn's Armada at Umbar",
         locationLine: "Bay of Umbar · S.A. 3261",
         illustrationKind: "numenor",
         illustrationId: "umbar-landing",
         paragraphs: [
-          "Yet as generations grew proud, kings envied the undying Elves and coveted rule over mortal shores. Hearing Sauron boast himself King of Men, Ar-Pharazôn the Golden assembled an armada whose cobalt-and-star sails choked the Bay of Umbar.",
-          "So dazzling shone the silver scale armor and steel bows of Númenor that Sauron's armies melted away without a blow. Feigning surrender, Sauron bowed in chains—and climbed aboard Ar-Pharazôn's flagship as a captive soon to become poisoner of the throne.",
+          "Yet as generations grew proud, kings envied the undying Elves and coveted rule over mortal shores. Hearing Sauron boast himself King of Men, Ar-Pharazôn the Golden assembled an armada whose silver-and-gold starred sails choked the Bay of Umbar.",
+          "So dazzling shone the burnished silver-and-gold armor and steel bows of Númenor that Sauron's armies melted away without a blow. Feigning surrender, Sauron bowed in chains—and climbed aboard Ar-Pharazôn's flagship as a captive soon to become poisoner of the throne.",
         ],
         quote:
           "Mighty came the legions of Westernesse to Umbar; yet taking Sauron back to Armenelos sowed their swift ruin.",
@@ -775,6 +955,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "shadow-great-armament",
         roman: "IV",
+        yearTag: "S.A. 3318",
         eyebrow: "Chapter IV · The Temple & the Ban",
         title: "The Great Armament Sails Westward",
         locationLine: "Armenelos & the Western Sea · S.A. 3319",
@@ -782,10 +963,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         illustrationId: "shadow-great-armament",
         paragraphs: [
           "In Armenelos, Sauron turned fear of death into worship of the Dark: a smoking temple rose over the city, Nimloth was felled after Isildur stole one lone sapling at peril of his life, and Amandil's Faithful were hunted into Rómenna's shadows.",
-          "At last Sauron whispered that whoever conquered Valinor would win everlasting life. Blind with pride, aging Ar-Pharazôn launched the Great Armament westward across forbidden waters toward the Undying Shores.",
+          "At last Sauron whispered that whoever conquered Valinor would win everlasting life. Blind with pride, aging Ar-Pharazôn launched the gilded Great Armament westward across forbidden waters toward the Undying Shores.",
         ],
         quote:
-          "Like a floating city of crimson sails and iron prows, the Great Armament darkened the western horizon to assault the Deathless.",
+          "Like a floating city of gilded sails and gleaming prows, the Great Armament darkened the western horizon to assault the Deathless.",
         echoLinks: [
           {
             label: "Isildur, Savior of Nimloth",
@@ -800,6 +981,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "akallabeth-downfall",
         roman: "V",
+        yearTag: "S.A. 3319",
         eyebrow: "Chapter V · The Bending of the World",
         title: "Akallabêth · The Star-Isle Sinks",
         locationLine: "Belegaer · S.A. 3319",
@@ -813,6 +995,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
           "Out of the west rolled a wall of water higher than Meneltarma, and the Star-Isle vanished beneath the Sundering Seas.",
         echoLinks: [
           {
+            label: "Sunken Númenor",
+            selection: { kind: "location", id: "sunken-numenor" },
+          },
+          {
             label: "Sauron's Fallen Form",
             selection: { kind: "character", id: "sauron" },
           },
@@ -821,6 +1007,7 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
       {
         id: "nine-ships-faithful",
         roman: "VI",
+        yearTag: "S.A. 3320",
         eyebrow: "Chapter VI · The Nine Ships",
         title: "Elendil Bears the Heirlooms to Exile",
         locationLine: "Storm-Tossed Belegaer to Middle-earth",
@@ -838,6 +1025,182 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
             selection: { kind: "character", id: "elendil" },
           },
           { label: "Trace Lineage to Aragorn", openCodexTab: "lineage" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "last-alliance-chronicle",
+    era: "second-age",
+    roman: "VIII",
+    title: "The Realms in Exile & Last Alliance",
+    subtitle: "The Nine Nazgûl, Arnor & Gondor, Dagorlad & Mount Doom",
+    eraLabel: "Second Age · S.A. 2251–3441",
+    palette: "alliance-ember",
+    coverIllustrationKind: "storybook",
+    coverIllustrationId: "oath-last-alliance",
+    epigraph:
+      "Never since the Elder Days was there a host so fair and mighty as the Last Alliance of Elves and Men.",
+    spreads: [
+      {
+        id: "rise-of-the-nine",
+        roman: "I",
+        yearTag: "S.A. 2251",
+        eyebrow: "Chapter I · The Dark Years",
+        title: "The Nine Nazgûl & Barad-dûr's Shadow",
+        locationLine: "Mordor & Shadowed Middle-earth · S.A. 2251",
+        illustrationKind: "storybook",
+        illustrationId: "rise-of-the-nine",
+        paragraphs: [
+          "During the long Dark Years after Eregion's fall, Sauron distributed the captured Nine Rings to proud kings, sorcerers, and warriors of Men. For a season they won wealth and unending years—until one by one their mortal forms faded permanently into the Unseen.",
+          "In S.A. 2251 the Nazgûl—the Ringwraiths—first rode forth as Sauron's chiefest terrors beneath the rising iron spires of Barad-dûr, casting dread over eastern and southern Middle-earth.",
+        ],
+        quote:
+          "Nine mortal kings accepted rings of gold and glory, and passed forever into the shadows beneath the Dark Tower.",
+        echoLinks: [
+          {
+            label: "Barad-dûr",
+            selection: { kind: "location", id: "barad-dur" },
+          },
+          {
+            label: "Minas Morgul",
+            selection: { kind: "location", id: "minas-morgul" },
+          },
+        ],
+      },
+      {
+        id: "founding-arnor-gondor",
+        roman: "II",
+        yearTag: "S.A. 3320",
+        eyebrow: "Chapter II · Seven Stars & One White Tree",
+        title: "Exiles Raise Arnor & Gondor",
+        locationLine: "Annúminas, Amon Sûl & Osgiliath · S.A. 3320",
+        illustrationKind: "storybook",
+        illustrationId: "founding-arnor-gondor",
+        paragraphs: [
+          "Cast ashore by the Downfall tempest, High King Elendil raised Arnor in the North—building Annúminas beside Lake Evendim, Elostirion in the Tower Hills, and the watchtower of Amon Sûl—while setting three Palantíri to keep watch across Eriador.",
+          "Far to the south along the Anduin, Isildur and Anárion built the bridged Dome of Stars at Osgiliath, guarded by Minas Anor in the west and Minas Ithil in the east, where Nimloth's rescued sapling bloomed anew.",
+        ],
+        quote:
+          "Out of the Great Sea came the Exiles of Westernesse, raising white towers from Lake Evendim to the crossings of Anduin.",
+        echoLinks: [
+          {
+            label: "Osgiliath",
+            selection: { kind: "location", id: "osgiliath" },
+          },
+          {
+            label: "Weathertop (Amon Sûl)",
+            selection: { kind: "location", id: "weathertop" },
+          },
+          {
+            label: "Minas Tirith",
+            selection: { kind: "location", id: "minas-tirith" },
+          },
+        ],
+      },
+      {
+        id: "oath-last-alliance",
+        roman: "III",
+        yearTag: "S.A. 3430",
+        eyebrow: "Chapter III · The Last Alliance",
+        title: "Fall of Minas Ithil & Oath of the Kings",
+        locationLine: "Amon Sûl & Rivendell · S.A. 3429–3430",
+        illustrationKind: "storybook",
+        illustrationId: "oath-last-alliance",
+        paragraphs: [
+          "Returning in bodiless malice to Mordor, Sauron struck first in S.A. 3429—seizing Minas Ithil and burning Isildur's White Tree, though Isildur escaped with a seedling while Anárion held the Anduin crossings at Osgiliath.",
+          "In S.A. 3430 High King Gil-galad of Lindon and High King Elendil of Arnor and Gondor forged the Last Alliance of Elves and Men, mustering at Amon Sûl and Imladris before crossing the Misty Mountains beside Durin's Folk and the Silvan hosts.",
+        ],
+        quote:
+          "Banner answered banner from Mithlond to the Anduin, as Gil-galad and Elendil clasped hands against the rising Dark.",
+        echoLinks: [
+          {
+            label: "High King Elendil",
+            selection: { kind: "character", id: "elendil" },
+          },
+          {
+            label: "High King Gil-galad",
+            selection: { kind: "character", id: "gil-galad" },
+          },
+        ],
+      },
+      {
+        id: "dagorlad-battle-plain",
+        roman: "IV",
+        yearTag: "S.A. 3434",
+        eyebrow: "Chapter IV · Before the Black Gate",
+        title: "The Battle Plain of Dagorlad",
+        locationLine: "Dagorlad & the Dead Marshes · S.A. 3434",
+        illustrationKind: "battle",
+        illustrationId: "battle-last-alliance",
+        paragraphs: [
+          "Upon the stony plain of Dagorlad before the Morannon, the gleaming hosts of the Last Alliance—High Elves, Silvan Elves, Dúnedain of Arnor and Gondor, and Dwarves of Khazad-dûm—clashed with Sauron's vast army of Orcs, Trolls, Easterlings, and Haradrim.",
+          "Though King Oropher of Greenwood and King Amdír of Lórien fell in the bitter fighting—their dead remembered centuries later beneath the Dead Marshes—the Alliance broke Mordor's line and forced the Black Gate.",
+        ],
+        quote:
+          "Bright flashed Aiglos and Narsil across Dagorlad, till the hosts of Mordor broke before the gates of the Black Land.",
+        echoLinks: [
+          {
+            label: "Battle of the Last Alliance",
+            selection: { kind: "battle", id: "battle-last-alliance" },
+          },
+          {
+            label: "The Black Gate",
+            selection: { kind: "location", id: "black-gate" },
+          },
+        ],
+      },
+      {
+        id: "siege-mount-doom",
+        roman: "V",
+        yearTag: "S.A. 3441",
+        eyebrow: "Chapter V · Seven Years Before Barad-dûr",
+        title: "Overthrow of Sauron on Orodruin",
+        locationLine: "Slopes of Mount Doom · S.A. 3434–3441",
+        illustrationKind: "quest",
+        illustrationId: "gil-galad-elendil",
+        paragraphs: [
+          "For seven harrowing years the Alliance ringed Barad-dûr; in the sixth year a stone cast from the Dark Tower slew Anárion. At last, pressed to extremity, Sauron himself came forth in iron mail to break the siege upon the slopes of Mount Doom.",
+          "There High King Gil-galad with Aiglos and High King Elendil with Narsil wrestled Sauron to the ground. Both great kings perished in the heat of the Dark Lord's hand and Narsil shattered beneath Elendil, yet Sauron himself was thrown down.",
+        ],
+        quote:
+          "Gil-galad and Elendil gave their lives upon Orodruin's ash, casting the Dark Lord down from the height of his power.",
+        echoLinks: [
+          {
+            label: "Prince Anárion",
+            selection: { kind: "character", id: "anarion" },
+          },
+          {
+            label: "Mount Doom",
+            selection: { kind: "location", id: "mount-doom" },
+          },
+        ],
+      },
+      {
+        id: "isildur-choice-sammath-naur",
+        roman: "VI",
+        yearTag: "S.A. 3441",
+        eyebrow: "Chapter VI · Closing of the Second Age",
+        title: "Isildur Claims the One Ring",
+        locationLine: "Sammath Naur, Mount Doom · S.A. 3441",
+        illustrationKind: "quest",
+        illustrationId: "isildur-sammath-naur",
+        paragraphs: [
+          "Seizing the broken hilt-shard of his father's sword Narsil, Isildur cut the Ruling Ring from Sauron's hand, banishing the Dark Lord's spirit into the east and ending the Second Age of Middle-earth.",
+          "Beside the glowing chasm of Sammath Naur, Elrond and Círdan urged Isildur to cast the Ring into the fire forever—yet enchanted by its gleaming beauty, he claimed it as weregild for his father and brother, setting in motion the long shadow of the Third Age.",
+        ],
+        quote:
+          "So ended the Second Age in victory and sorrow alike—for the Ring survived, awaiting its reckoning three thousand years ahead.",
+        echoLinks: [
+          {
+            label: "High King Isildur",
+            selection: { kind: "character", id: "isildur" },
+          },
+          {
+            label: "Gladden Fields",
+            selection: { kind: "location", id: "gladden-fields" },
+          },
+          { label: "Trace Royal Lineage", openCodexTab: "lineage" },
         ],
       },
     ],

@@ -105,6 +105,7 @@ export interface AgeChronicle {
   timelineEraId?: TimelineEraId;
   opensStorybook?: boolean;
   opensStorybookVolumeId?: StorybookVolumeId;
+  storybookActionLabel?: string;
   opensCodexTab?: CodexTab;
   actionLabel: string;
   secondaryActionLabel?: string;
@@ -1481,13 +1482,17 @@ export interface RedBookProgress {
   litBeacons: boolean;
 }
 
+export type StorybookEraId = "first-age" | "second-age";
+
 export type StorybookVolumeId =
   | "two-trees-silmarils"
   | "beren-luthien"
   | "children-of-hurin"
   | "fall-of-gondolin"
   | "voyage-of-earendil"
-  | "akallabeth-numenor";
+  | "rings-of-power-eregion"
+  | "akallabeth-numenor"
+  | "last-alliance-chronicle";
 
 type StorybookPalette =
   | "valinor-gold"
@@ -1495,7 +1500,9 @@ type StorybookPalette =
   | "hurin-crimson"
   | "gondolin-ivory"
   | "earendil-starlight"
-  | "numenor-sea";
+  | "eregion-amber"
+  | "numenor-sea"
+  | "alliance-ember";
 
 export interface StorybookEchoLink {
   label: string;
@@ -1506,6 +1513,7 @@ export interface StorybookEchoLink {
 interface StorybookSpread {
   id: string;
   roman: string;
+  yearTag?: string;
   eyebrow: string;
   title: string;
   locationLine: string;
@@ -1518,6 +1526,7 @@ interface StorybookSpread {
 
 export interface StorybookVolume {
   id: StorybookVolumeId;
+  era: StorybookEraId;
   roman: string;
   title: string;
   subtitle: string;

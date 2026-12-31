@@ -351,6 +351,15 @@
     display: none;
   }
 
+  .storybook-shelf-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .storybook-pill-year {
+    display: none;
+  }
+
   .top-bar {
     gap: 6px;
     padding: 6px 8px;

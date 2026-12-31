@@ -705,7 +705,7 @@ export function CodexDrawer({
                               onOpenStorybook?.(age.opensStorybookVolumeId)
                             }
                           >
-                            Read Akallabêth
+                            {age.storybookActionLabel ?? "Read Tale"}
                           </button>
                         )}
                       </>

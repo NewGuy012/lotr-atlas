@@ -14,7 +14,9 @@ import type {
   CodexTab,
   Selection,
   StorybookEchoLink,
+  StorybookEraId,
   StorybookProgress,
+  StorybookVolume,
   StorybookVolumeId,
 } from "../data/types.ts";
 import { useModalEscape } from "../hooks/useModalEscape.ts";
@@ -25,6 +27,33 @@ import {
   type LightboxPlate,
 } from "./IllustrationLightbox.tsx";
 import { ModalDialog } from "./ModalDialog.tsx";
+
+type ShelfEraFilter = "all" | StorybookEraId;
+
+const SHELF_SECTIONS: ReadonlyArray<{
+  era: StorybookEraId;
+  roman: string;
+  title: string;
+  span: string;
+  description: string;
+}> = [
+  {
+    era: "first-age",
+    roman: "I",
+    title: "The Elder Days · First Age",
+    span: "Y.T. – F.A. 587",
+    description:
+      "Valinor, the Silmarils, drowned Beleriand & the star-lit War of Wrath",
+  },
+  {
+    era: "second-age",
+    roman: "II",
+    title: "Lost Lore · Annals of the Second Age",
+    span: "S.A. 1 – 3441",
+    description:
+      "Forging of the Rings, Akallabêth of Númenor & the Last Alliance",
+  },
+];
 
 interface StorybookModalProps {
   open: boolean;
@@ -75,6 +104,7 @@ export function StorybookModal({
     key: 0,
     dir: "open",
   });
+  const [shelfFilter, setShelfFilter] = useState<ShelfEraFilter>("all");
   const [lightboxPlate, setLightboxPlate] = useState<LightboxPlate | null>(
     null,
   );
@@ -230,6 +260,15 @@ export function StorybookModal({
 
   const completedCount = progress.completed.length;
   const totalVolumes = STORYBOOK_VOLUMES.length;
+  const visibleShelfSections =
+    shelfFilter === "all"
+      ? SHELF_SECTIONS
+      : SHELF_SECTIONS.filter((sec) => sec.era === shelfFilter);
+  const eraVolumeCounts: Record<StorybookEraId, number> = {
+    "first-age": STORYBOOK_VOLUMES.filter((v) => v.era === "first-age").length,
+    "second-age": STORYBOOK_VOLUMES.filter((v) => v.era === "second-age")
+      .length,
+  };
 
   const handleEchoJump = (link: StorybookEchoLink) => {
     onClose();
@@ -297,7 +336,7 @@ export function StorybookModal({
         label={
           activeVolume
             ? `${activeVolume.title} · Storybook`
-            : "Elder Days Illustrated Storybook"
+            : "Lost Lore & Elder Days Illuminated Storybook"
         }
         dialogClassName={`storybook-dialog ${activeVolume ? "is-reading" : "is-shelf"}`}
         onClose={onClose}
@@ -416,7 +455,11 @@ export function StorybookModal({
                     <div className="storybook-ribbon-mark" aria-hidden="true" />
 
                     <div className="storybook-leaf-running">
-                      <span>{activeSpread.eyebrow}</span>
+                      <span>
+                        {activeSpread.yearTag
+                          ? `${activeSpread.yearTag} · ${activeSpread.eyebrow}`
+                          : activeSpread.eyebrow}
+                      </span>
                       {activeVolumeRead && (
                         <span className="storybook-sealed-tag">
                           Volume Read ✓
@@ -494,13 +537,18 @@ export function StorybookModal({
                       <button
                         key={sp.id}
                         type="button"
-                        className={`storybook-spread-pill ${idx === spreadIndex ? "is-active" : ""}`}
-                        aria-label={`Spread ${sp.roman}: ${sp.title}`}
+                        className={`storybook-spread-pill ${sp.yearTag ? "has-year" : ""} ${idx === spreadIndex ? "is-active" : ""}`.trim()}
+                        aria-label={`Spread ${sp.roman}${sp.yearTag ? ` (${sp.yearTag})` : ""}: ${sp.title}`}
                         aria-current={idx === spreadIndex ? "page" : undefined}
-                        title={`Spread ${sp.roman}: ${sp.title}`}
+                        title={`Spread ${sp.roman}${sp.yearTag ? ` · ${sp.yearTag}` : ""}: ${sp.title}`}
                         onClick={() => goToSpread(idx)}
                       >
-                        {sp.roman}
+                        <span className="storybook-pill-roman">{sp.roman}</span>
+                        {sp.yearTag && (
+                          <span className="storybook-pill-year">
+                            {sp.yearTag}
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -545,12 +593,13 @@ export function StorybookModal({
                 </span>
                 <div className="storybook-title-stack">
                   <p className="drawer-eyebrow">
-                    Tales Beyond the Third Age · Elder Days Anthology
+                    Lost Lore Beyond the Third Age · First &amp; Second Age
+                    Anthology
                   </p>
                   <h2 className="storybook-title">Illuminated Storybook</h2>
                   <p className="storybook-subtitle">
-                    Six watercolored folios of Valinor, Beleriand, and sunken
-                    Westernesse
+                    Eight watercolored folios spanning Valinor, Beleriand, and
+                    the lost Second Age
                   </p>
                 </div>
               </div>
@@ -572,90 +621,161 @@ export function StorybookModal({
             </header>
 
             <div ref={shelfBodyRef} className="storybook-shelf-body">
-              <div className="storybook-shelf-grid">
-                {STORYBOOK_VOLUMES.map((volume) => {
-                  const coverPlate = getChronicleIllustration(
-                    volume.coverIllustrationKind,
-                    volume.coverIllustrationId,
-                  );
-                  const isCompleted = progress.completed.includes(volume.id);
-                  const bookmarkIdx = Object.hasOwn(
-                    progress.bookmarks,
-                    volume.id,
-                  )
-                    ? progress.bookmarks[volume.id]
-                    : undefined;
-                  const bookmarkedSpread =
-                    !isCompleted &&
-                    typeof bookmarkIdx === "number" &&
-                    Number.isInteger(bookmarkIdx) &&
-                    bookmarkIdx > 0
-                      ? volume.spreads[bookmarkIdx]
-                      : undefined;
-                  const hasMidBookmark = Boolean(bookmarkedSpread);
-                  const totalRoman =
-                    volume.spreads[volume.spreads.length - 1]?.roman ?? "VI";
-                  const statusLabel = isCompleted
-                    ? "Read ✓"
-                    : bookmarkedSpread
-                      ? `Spread ${bookmarkedSpread.roman} / ${totalRoman}`
-                      : "Begin Tale";
+              <div
+                className="storybook-era-filter-bar"
+                role="group"
+                aria-label="Filter library by age"
+              >
+                {(
+                  [
+                    {
+                      id: "all" as const,
+                      label: `All Ages (${totalVolumes})`,
+                    },
+                    {
+                      id: "first-age" as const,
+                      label: `First Age · Elder Days (${eraVolumeCounts["first-age"]})`,
+                    },
+                    {
+                      id: "second-age" as const,
+                      label: `Second Age · Lost Lore (${eraVolumeCounts["second-age"]})`,
+                    },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`storybook-era-filter-btn ${shelfFilter === tab.id ? "is-active" : ""}`.trim()}
+                    aria-pressed={shelfFilter === tab.id}
+                    onClick={() => setShelfFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="storybook-shelf-sections">
+                {visibleShelfSections.map((section) => {
+                  const sectionVolumes: StorybookVolume[] =
+                    STORYBOOK_VOLUMES.filter((v) => v.era === section.era);
+                  const sectionRead = sectionVolumes.filter((v) =>
+                    progress.completed.includes(v.id),
+                  ).length;
 
                   return (
-                    <button
-                      key={volume.id}
-                      type="button"
-                      className={`storybook-cover-card ${isCompleted ? "is-completed" : ""}`.trim()}
-                      data-palette={volume.palette}
-                      onClick={() => openVolume(volume.id)}
+                    <section
+                      key={section.era}
+                      className="storybook-shelf-section"
+                      aria-label={section.title}
                     >
-                      <span
-                        className="storybook-cover-spine"
-                        aria-hidden="true"
-                      />
-                      <div className="storybook-cover-inner">
-                        <div className="storybook-cover-top">
-                          <span className="storybook-cover-vol">
-                            Vol. {volume.roman}
+                      <div className="storybook-shelf-section-head">
+                        <div className="storybook-shelf-section-copy">
+                          <span className="storybook-shelf-section-eyebrow">
+                            Shelf {section.roman} · {section.span}
                           </span>
-                          <span className="storybook-cover-era">
-                            {volume.eraLabel}
-                          </span>
-                        </div>
-
-                        {coverPlate && (
-                          <div className="storybook-cover-plate">
-                            <img
-                              src={coverPlate.src}
-                              alt={coverPlate.alt}
-                              className="storybook-cover-img"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          </div>
-                        )}
-
-                        <div className="storybook-cover-meta">
-                          <h3 className="storybook-cover-title">
-                            {volume.title}
+                          <h3 className="storybook-shelf-section-title">
+                            {section.title}
                           </h3>
-                          <p className="storybook-cover-subtitle">
-                            {volume.subtitle}
+                          <p className="storybook-shelf-section-desc">
+                            {section.description}
                           </p>
                         </div>
-
-                        <div className="storybook-cover-foot">
-                          <span className="storybook-cover-epigraph">
-                            “{volume.epigraph}”
-                          </span>
-                          <span
-                            className={`storybook-cover-status ${isCompleted ? "is-completed" : hasMidBookmark ? "is-bookmarked" : ""}`.trim()}
-                          >
-                            {statusLabel}
-                          </span>
-                        </div>
+                        <span className="storybook-shelf-section-count">
+                          {sectionRead} / {sectionVolumes.length} Read
+                        </span>
                       </div>
-                    </button>
+
+                      <div className="storybook-shelf-grid">
+                        {sectionVolumes.map((volume) => {
+                          const coverPlate = getChronicleIllustration(
+                            volume.coverIllustrationKind,
+                            volume.coverIllustrationId,
+                          );
+                          const isCompleted = progress.completed.includes(
+                            volume.id,
+                          );
+                          const bookmarkIdx = Object.hasOwn(
+                            progress.bookmarks,
+                            volume.id,
+                          )
+                            ? progress.bookmarks[volume.id]
+                            : undefined;
+                          const bookmarkedSpread =
+                            !isCompleted &&
+                            typeof bookmarkIdx === "number" &&
+                            Number.isInteger(bookmarkIdx) &&
+                            bookmarkIdx > 0
+                              ? volume.spreads[bookmarkIdx]
+                              : undefined;
+                          const hasMidBookmark = Boolean(bookmarkedSpread);
+                          const totalRoman =
+                            volume.spreads[volume.spreads.length - 1]?.roman ??
+                            "VI";
+                          const statusLabel = isCompleted
+                            ? "Read ✓"
+                            : bookmarkedSpread
+                              ? `Spread ${bookmarkedSpread.roman} / ${totalRoman}`
+                              : "Begin Tale";
+
+                          return (
+                            <button
+                              key={volume.id}
+                              type="button"
+                              className={`storybook-cover-card ${isCompleted ? "is-completed" : ""}`.trim()}
+                              data-palette={volume.palette}
+                              onClick={() => openVolume(volume.id)}
+                            >
+                              <span
+                                className="storybook-cover-spine"
+                                aria-hidden="true"
+                              />
+                              <div className="storybook-cover-inner">
+                                <div className="storybook-cover-top">
+                                  <span className="storybook-cover-vol">
+                                    Vol. {volume.roman}
+                                  </span>
+                                  <span className="storybook-cover-era">
+                                    {volume.eraLabel}
+                                  </span>
+                                </div>
+
+                                {coverPlate && (
+                                  <div className="storybook-cover-plate">
+                                    <img
+                                      src={coverPlate.src}
+                                      alt={coverPlate.alt}
+                                      className="storybook-cover-img"
+                                      loading="lazy"
+                                      decoding="async"
+                                    />
+                                  </div>
+                                )}
+
+                                <div className="storybook-cover-meta">
+                                  <h3 className="storybook-cover-title">
+                                    {volume.title}
+                                  </h3>
+                                  <p className="storybook-cover-subtitle">
+                                    {volume.subtitle}
+                                  </p>
+                                </div>
+
+                                <div className="storybook-cover-foot">
+                                  <span className="storybook-cover-epigraph">
+                                    “{volume.epigraph}”
+                                  </span>
+                                  <span
+                                    className={`storybook-cover-status ${isCompleted ? "is-completed" : hasMidBookmark ? "is-bookmarked" : ""}`.trim()}
+                                  >
+                                    {statusLabel}
+                                  </span>
+                                </div>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
                   );
                 })}
               </div>

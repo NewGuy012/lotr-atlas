@@ -20,7 +20,10 @@ import {
   getLineageDetailLink,
   isNumenorLocationId,
 } from "../data/numenor.ts";
-import { getStorybookDetailLink } from "../data/storybookManifest.ts";
+import {
+  STORYBOOK_VOLUME_META_BY_ID,
+  getStorybookDetailLink,
+} from "../data/storybookManifest.ts";
 import type {
   BattleSide,
   EntityIllustration,
@@ -241,11 +244,18 @@ export function DetailDrawer({
       : null;
 
   const storybookLink = getStorybookDetailLink(selection);
+  const storybookMeta = storybookLink
+    ? STORYBOOK_VOLUME_META_BY_ID.get(storybookLink.volumeId)
+    : undefined;
+  const storybookGroupTitle =
+    storybookMeta?.era === "second-age"
+      ? "Second Age Chronicle"
+      : "Elder Days Storybook";
   const storybookGroup: DetailActionGroup | null =
     storybookLink && onOpenStorybook
       ? {
           key: "storybook",
-          title: "Elder Days Storybook",
+          title: storybookGroupTitle,
           items: [
             {
               key: "open-storybook",
