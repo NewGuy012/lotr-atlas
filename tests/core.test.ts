@@ -44,6 +44,10 @@ import {
   ATMOSPHERE_PRESETS,
 } from "../src/client/data/atmosphere.ts";
 import {
+  BATTLE_ENHANCEMENTS,
+  getWarCouncilPerks,
+} from "../src/client/data/battleEnhancements.ts";
+import {
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
@@ -153,18 +157,25 @@ import {
 import {
   MAX_BATTLE_DECALS,
   activateBattleAbility,
+  activateBattleLandmark,
   activateHeroSkill,
   castBattlePower,
+  clampBattleCamera,
+  computeBattleViewport,
   createBattleState,
   drainBattleSounds,
+  enterDeployPhase,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
+  findLandmarkAtPoint,
   findStructureAtPoint,
   issueAttackObjectiveOrder,
   issueAttackOrder,
   issueAttackStructureOrder,
   issueMoveOrder,
+  repositionDeployCompany,
+  resetDeployPositions,
   selectAllPlayerCompanies,
   selectCompanyById,
   setBattleSpeed,
@@ -5610,6 +5621,172 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
       });
       expect(vicOps.length).toBeGreaterThan(20);
     }
+  });
+
+  test("battle enhancements: 12 dioramas, perks, heroic mode, deploy flow, landmarks, cut-ins, MVP, and pan/zoom viewport", () => {
+    // 1. All 12 enhancement specs have valid bounded landmarks, deploy zones, unique perks & valid portraits
+    const perkIds = new Set<string>();
+    for (const scenario of BATTLE_SCENARIOS) {
+      const enh = BATTLE_ENHANCEMENTS[scenario.id];
+      expect(enh).toBeDefined();
+      expectInBounds(enh!.landmark, scenario.bounds);
+      for (const pid of [
+        enh!.landmark.portraitFree,
+        enh!.landmark.portraitShadow,
+        enh!.phase2CutIn.portraitProfileId,
+        enh!.phase3CutIn?.portraitProfileId,
+      ]) {
+        if (pid) expect(BATTLE_UNIT_PROFILES[pid]).toBeDefined();
+      }
+      for (const side of ["free", "shadow"] as const) {
+        const dz = enh!.deployZones[side];
+        expect(dz.x1).toBeGreaterThanOrEqual(scenario.bounds.minX);
+        expect(dz.x2).toBeLessThanOrEqual(scenario.bounds.maxX);
+        expect(dz.y1).toBeGreaterThanOrEqual(scenario.bounds.minY);
+        expect(dz.y2).toBeLessThanOrEqual(scenario.bounds.maxY);
+        expect(dz.x1).toBeLessThan(dz.x2);
+        expect(dz.y1).toBeLessThan(dz.y2);
+        for (const p of enh!.perks[side]) {
+          expect(perkIds.has(p.id)).toBe(false);
+          perkIds.add(p.id);
+        }
+      }
+    }
+    expect(perkIds.size).toBe(72);
+
+    // 2. Deploy phase repositions strictly inside deploy zone & resets cleanly
+    const pel = BATTLE_SCENARIO_BY_ID.get("battle-pelennor")!;
+    const pelState = createBattleState(pel, "free", {
+      perkId: getWarCouncilPerks(pel.id, "free")[0].id,
+      difficulty: "heroic",
+    });
+    expect(pelState.difficulty).toBe("heroic");
+    expect(pelState.objectiveMaxHp).toBeGreaterThan(pel.objective.maxHp!);
+    const guard = pelState.companies.find((c) => c.id === "gondor-guard-1")!;
+    const origX = guard.x;
+    enterDeployPhase(pelState);
+    expect(pelState.phase).toBe("deploy");
+    expect(
+      repositionDeployCompany(pelState, guard.id, { x: 9999, y: 260 }, pel),
+    ).toBe(true);
+    expect(guard.x).toBeLessThanOrEqual(
+      BATTLE_ENHANCEMENTS[pel.id]!.deployZones.free.x2,
+    );
+    resetDeployPositions(pelState, pel);
+    expect(guard.x).toBe(origX);
+    startBattle(pelState, pel);
+    expect(pelState.phase).toBe("playing");
+
+    // 3. Guarding a landmark speeds charging; activating triggers cut-in, flash & tactical payoff
+    const lm = pelState.landmark!;
+    guard.x = lm.x;
+    guard.y = lm.y;
+    const baseCharge = lm.chargeProgress;
+    stepBattleState(pelState, 0.5, pel);
+    expect(lm.chargeProgress).toBeGreaterThan(baseCharge);
+    expect(findLandmarkAtPoint(pelState, { x: lm.x, y: lm.y })).not.toBeNull();
+    lm.chargeProgress = 1;
+    expect(activateBattleLandmark(pelState, pel)).toBe(true);
+    expect(pelState.stats.landmarkUses).toBe(1);
+    expect(pelState.cutIn).not.toBeNull();
+    expect(pelState.dramaticFlash).not.toBeNull();
+    expect(lm.chargeProgress).toBe(0);
+
+    // 4. Osgiliath landmark collapses East Span on demand; Weathertop watchfire rekindles
+    const osg = BATTLE_SCENARIO_BY_ID.get("fall-osgiliath")!;
+    const osgSim = startBattle(createBattleState(osg, "free"), osg);
+    osgSim.landmark!.chargeProgress = 1;
+    expect(activateBattleLandmark(osgSim, osg)).toBe(true);
+    expect(osgSim.collapsedBridges).toContain("osgiliath-center-span");
+
+    const wt = BATTLE_SCENARIO_BY_ID.get("skirmish-weathertop")!;
+    const wtSim = startBattle(createBattleState(wt, "free"), wt);
+    wtSim.structures[0]!.destroyed = true;
+    wtSim.landmark!.chargeProgress = 1;
+    expect(activateBattleLandmark(wtSim, wt)).toBe(true);
+    expect(wtSim.structures[0]!.destroyed).toBe(false);
+
+    // 5. Full-bleed viewport & pan/zoom clamping + landmark HUD markup without inline styles
+    const vpWide = computeBattleViewport(1400, 600, {
+      cx: 480,
+      cy: 280,
+      zoom: 1,
+    });
+    expect(vpWide.visMinX).toBeLessThan(0);
+    expect(vpWide.visMaxX).toBeGreaterThan(BATTLE_WORLD_WIDTH);
+    const camClamped = clampBattleCamera(
+      { cx: -9000, cy: 9000, zoom: 5 },
+      960,
+      560,
+    );
+    expect(camClamped.zoom).toBe(2);
+    expect(camClamped.cx).toBeGreaterThan(-300);
+
+    // Render zoomed + deploy overlay cleanly on canvas
+    const { ctx: dioramaCtx, ops: dioramaOps } = createMockCanvasContext();
+    const deployState = enterDeployPhase(createBattleState(pel, "free"));
+    renderBattleCanvas(dioramaCtx, deployState, pel, {
+      hoveredCompanyId: null,
+      hoveredLandmark: true,
+      marqueeRect: null,
+      viewWidth: 1280,
+      viewHeight: 620,
+      camera: { cx: 420, cy: 260, zoom: 1.4 },
+    });
+    renderBattleMinimap(dioramaCtx, deployState, pel, 112, {
+      cx: 420,
+      cy: 260,
+      zoom: 1.4,
+    });
+    expect(dioramaOps.length).toBeGreaterThan(100);
+
+    // MVP spotlight resolves top damage/kill company
+    const mvpSim = startBattle(createBattleState(pel, "free"), pel);
+    for (let i = 0; i < 200; i++) stepBattleState(mvpSim, 0.05, pel);
+    const mvpHud = extractBattleHud(mvpSim, pel);
+    expect(mvpHud.landmark).not.toBeNull();
+    expect(mvpHud.mvpCompany).not.toBeNull();
+
+    // Ensure removed mechanics remain absent
+    expect("vetRank" in mvpSim.companies[0]!).toBe(false);
+    expect("waverTimerSec" in mvpSim.companies[0]!).toBe(false);
+    expect("cameraShakeTimerSec" in mvpSim).toBe(false);
+    expect("balanceOfPower" in mvpHud).toBe(false);
+    expect("medals" in mvpHud).toBe(false);
+
+    // Clean SSR render for Landmark HUD slot & Briefing perks/heroic toggle
+    expectCleanMarkup(
+      createElement(BattleModal, {
+        open: true,
+        battleId: "battle-pelennor",
+        onSelectBattle: () => {},
+        onClose: () => {},
+      }),
+      "War Council Doctrine",
+      "Deploy Forces",
+      "Heroic",
+    );
+    expectCleanMarkup(
+      createElement(BattlePalantirHud, {
+        hud: mvpHud,
+        minimapCanvasRef: { current: null },
+        aimingPower: null,
+        tapMoveMode: false,
+        inspectedOpen: false,
+        collapsed: false,
+        onToggleCollapse: () => {},
+        onMinimapOrder: () => {},
+        onSelectCompany: () => {},
+        onSelectAll: () => {},
+        onSetStance: () => {},
+        onActivateAbility: () => {},
+        onTriggerPower: () => {},
+        onToggleInspect: () => {},
+        onToggleTapMove: () => {},
+      }),
+      "[E] Trebuchet",
+      "E Landmark",
+    );
   });
 });
 
