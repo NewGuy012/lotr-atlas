@@ -36,6 +36,7 @@ type HudHoverTarget =
   | { kind: "ability"; id: BattleAbilityId }
   | { kind: "power"; id: BattlePowerId }
   | { kind: "hero"; id: BattleHeroSkillId }
+  | { kind: "landmark"; id: string }
   | null;
 
 interface BattlePalantirHudProps {
@@ -55,6 +56,7 @@ interface BattlePalantirHudProps {
   onActivateAbility: (id: BattleAbilityId) => void;
   onTriggerPower: (id: BattlePowerId) => void;
   onActivateHeroSkill?: () => void;
+  onActivateLandmark?: () => void;
   onToggleInspect: () => void;
   onToggleTapMove: () => void;
 }
@@ -82,6 +84,7 @@ export function BattlePalantirHud({
   onActivateAbility,
   onTriggerPower,
   onActivateHeroSkill,
+  onActivateLandmark,
   onToggleInspect,
   onToggleTapMove,
 }: BattlePalantirHudProps) {
@@ -289,16 +292,32 @@ export function BattlePalantirHud({
         descLine: `${heroSkill.effectSummary} — ${heroSkill.description}`,
       }
     : null;
+  const landmark = hud.landmark;
+  const landmarkMeta = landmark
+    ? {
+        kind: "landmark" as const,
+        id: landmark.id,
+        hotkey: "E" as const,
+        label: landmark.actionLabel,
+        popoverBadge: landmark.ready
+          ? "READY!"
+          : `${Math.round(landmark.chargeProgress * 100)}%${landmark.guardActive ? " (+)" : ""}`,
+        metaLine: `Battlefield Landmark · ${landmark.guardActive ? "Guarded (1.75× Charge)" : "Auto-Charging"}`,
+        descLine: `${landmark.label}: ${landmark.summary}`,
+      }
+    : null;
   const hoveredAction =
     visibleHoverTarget && visibleHoverTarget.kind === "hero"
       ? heroActionMeta
-      : visibleHoverTarget && visibleHoverTarget.kind !== "stance"
-        ? (hudActions.find(
-            (item) =>
-              item.kind === visibleHoverTarget.kind &&
-              item.id === visibleHoverTarget.id,
-          ) ?? null)
-        : null;
+      : visibleHoverTarget && visibleHoverTarget.kind === "landmark"
+        ? landmarkMeta
+        : visibleHoverTarget && visibleHoverTarget.kind !== "stance"
+          ? (hudActions.find(
+              (item) =>
+                item.kind === visibleHoverTarget.kind &&
+                item.id === visibleHoverTarget.id,
+            ) ?? null)
+          : null;
   const isSingleColRoster = hud.playerCompanies.length <= 3;
 
   return (
@@ -400,6 +419,28 @@ export function BattlePalantirHud({
                   {...focusHandlers({ kind: "hero", id: heroSkill.id })}
                 >
                   [Q] {heroSkill.label}
+                </button>
+              </span>
+            )}
+            {landmark && (
+              <span
+                className="hud-compact-slot"
+                {...hoverHandlers({ kind: "landmark", id: landmark.id })}
+              >
+                <button
+                  type="button"
+                  disabled={!isPlaying || !landmark.ready}
+                  className={`battle-compact-ability is-landmark ${landmark.ready ? "is-context-ready" : "is-cooldown"}`}
+                  onClick={(e) => {
+                    if (e.detail === 0) setHoverTarget(null);
+                    onActivateLandmark?.();
+                  }}
+                  {...focusHandlers({ kind: "landmark", id: landmark.id })}
+                >
+                  [E] {landmark.shortLabel}{" "}
+                  {landmark.ready
+                    ? "READY"
+                    : `${Math.round(landmark.chargeProgress * 100)}%`}
                 </button>
               </span>
             )}
@@ -702,18 +743,45 @@ export function BattlePalantirHud({
               <div className="battle-footer-label-row">
                 <span className="battle-footer-label">Abilities</span>
                 <span className="battle-abilities-hint">
-                  1–2 Global · 3–4 Aim on Map
+                  1–2 Global · 3–4 Aim · E Landmark
                 </span>
               </div>
-              <button
-                type="button"
-                className="battle-ctrl-btn battle-collapse-btn"
-                onClick={onToggleCollapse}
-                aria-label="Collapse command bar"
-                title="Collapse command bar"
-              >
-                ▼
-              </button>
+              <div className="battle-header-actions">
+                {landmark && (
+                  <span
+                    className="hud-compact-slot"
+                    {...hoverHandlers({ kind: "landmark", id: landmark.id })}
+                  >
+                    <button
+                      type="button"
+                      disabled={!isPlaying || !landmark.ready}
+                      className={`battle-landmark-hud-btn ${landmark.ready ? "is-ready" : ""} ${landmark.guardActive ? "is-guarded" : ""}`}
+                      onClick={(e) => {
+                        if (e.detail === 0) setHoverTarget(null);
+                        onActivateLandmark?.();
+                      }}
+                      title={`${landmark.label} — ${landmark.summary}`}
+                      {...focusHandlers({ kind: "landmark", id: landmark.id })}
+                    >
+                      <span>[E] {landmark.shortLabel}</span>
+                      <span className="landmark-hud-pct">
+                        {landmark.ready
+                          ? "READY"
+                          : `${Math.round(landmark.chargeProgress * 100)}%`}
+                      </span>
+                    </button>
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="battle-ctrl-btn battle-collapse-btn"
+                  onClick={onToggleCollapse}
+                  aria-label="Collapse command bar"
+                  title="Collapse command bar"
+                >
+                  ▼
+                </button>
+              </div>
             </div>
             <div
               className="battle-powers-grid"

@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  getBattleEnhancement,
+  getWarCouncilPerks,
+} from "../data/battleEnhancements.ts";
+import {
   ARCHETYPE_STATS,
   BATTLE_SCENARIO_BY_ID,
   BATTLE_SCENARIOS,
   BATTLE_WORLD_HEIGHT,
   BATTLE_WORLD_WIDTH,
 } from "../data/battleScenarios.ts";
+import { getBattleUnitProfile } from "../data/battleUnits.ts";
+import { getChronicleIllustration } from "../data/illustrations.ts";
 import type {
   BattleAbilityId,
   BattleArchetype,
+  BattleCameraState,
   BattleCompanySpawn,
+  BattleDifficulty,
   BattlePowerId,
   BattleScenario,
   BattleSide,
@@ -29,20 +37,25 @@ import {
   type BattleHudCompanySnapshot,
   type BattleHudSnapshot,
   type BattleRect,
+  DEFAULT_BATTLE_CAMERA,
   STANCE_MODIFIERS,
   STANCE_ORDER,
   activateBattleAbility,
+  activateBattleLandmark,
   activateHeroSkill,
   canSideAttackObjective,
   castBattlePower,
+  clampBattleCamera,
   clearSelection,
   clientToBattleWorldPoint,
   createBattleState,
   drainBattleSounds,
+  enterDeployPhase,
   extractBattleHud,
   extractCompanySnapshot,
   findBestPowerTarget,
   findCompanyAtPoint,
+  findLandmarkAtPoint,
   findStructureAtPoint,
   getEnemySide,
   hasSelectedPlayerCompanies,
@@ -50,6 +63,9 @@ import {
   issueAttackOrder,
   issueAttackStructureOrder,
   issueMoveOrder,
+  repositionDeployCompany,
+  resetDeployPositions,
+  returnToBriefing,
   selectAllPlayerCompanies,
   selectCompaniesInRect,
   selectCompanyById,
@@ -187,6 +203,10 @@ interface DragGesture {
   startClientY: number;
   startWorld: Point;
   isMarquee: boolean;
+  deployCompanyId?: string;
+  isPanning?: boolean;
+  startCamCx?: number;
+  startCamCy?: number;
 }
 
 function formatClock(totalSec: number): string {
@@ -263,16 +283,63 @@ export function BattleModal({
     defaultScenario;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const minimapCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const stageSizeRef = useRef<{ width: number; height: number }>({
+    width: BATTLE_WORLD_WIDTH,
+    height: BATTLE_WORLD_HEIGHT,
+  });
+  const cameraRef = useRef<BattleCameraState>({ ...DEFAULT_BATTLE_CAMERA });
+  const [cameraZoom, setCameraZoom] = useState(1);
   const [commandSide, setCommandSide] =
     useState<BattleSide>(defaultCommandSide);
   const commandSideRef = useRef<BattleSide>(defaultCommandSide);
   commandSideRef.current = commandSide;
+  const [difficulty, setDifficulty] = useState<BattleDifficulty>("standard");
+  const difficultyRef = useRef<BattleDifficulty>("standard");
+  difficultyRef.current = difficulty;
+  const defaultPerkId = getWarCouncilPerks(scenario.id, defaultCommandSide)[0]
+    .id;
+  const [selectedPerkId, setSelectedPerkId] = useState<string | null>(
+    defaultPerkId,
+  );
+  const selectedPerkIdRef = useRef<string | null>(defaultPerkId);
+  selectedPerkIdRef.current = selectedPerkId;
+  const [landmarkHovered, setLandmarkHovered] = useState(false);
+
+  const enhancement = useMemo(
+    () => getBattleEnhancement(scenario.id),
+    [scenario.id],
+  );
+  const sidePerks = useMemo(
+    () => getWarCouncilPerks(scenario.id, commandSide),
+    [scenario.id, commandSide],
+  );
+  const battleArt = useMemo(
+    () => getChronicleIllustration("battle", scenario.id),
+    [scenario.id],
+  );
+  const nextScenario = useMemo(() => {
+    const idx = BATTLE_SCENARIOS.findIndex((s) => s.id === scenario.id);
+    return idx >= 0
+      ? BATTLE_SCENARIOS[(idx + 1) % BATTLE_SCENARIOS.length]
+      : null;
+  }, [scenario.id]);
+
   const simRef = useRef<BattleState | null>(null);
   const initialSim = (simRef.current ??= defaultAutoStart
-    ? startBattle(createBattleState(scenario, defaultCommandSide))
-    : createBattleState(scenario, defaultCommandSide));
+    ? startBattle(
+        createBattleState(scenario, defaultCommandSide, {
+          perkId: defaultPerkId,
+          difficulty: "standard",
+        }),
+        scenario,
+      )
+    : createBattleState(scenario, defaultCommandSide, {
+        perkId: defaultPerkId,
+        difficulty: "standard",
+      }));
   const initializedRef = useRef<{
     scenarioId: string;
     defaultCommandSide: BattleSide;
@@ -287,6 +354,7 @@ export function BattleModal({
   onPlayCueRef.current = onPlayCue;
   const interactionRef = useRef<BattleRenderInteraction>({
     hoveredCompanyId: null,
+    hoveredLandmark: false,
     marqueeRect: null,
     aimingPower: null,
     hoverWorldPoint: null,
@@ -334,14 +402,16 @@ export function BattleModal({
       typeof window !== "undefined"
         ? Math.min(window.devicePixelRatio || 1, 2)
         : 1;
+    const stageW = stageSizeRef.current.width;
+    const stageH = stageSizeRef.current.height;
+    const clampedCam = clampBattleCamera(cameraRef.current, stageW, stageH);
+    cameraRef.current = clampedCam;
     interactionRef.current.ambientFx = effectiveAmbientFx;
     interactionRef.current.dpr = dpr;
-    const ctx = prepareCanvasContext(
-      canvasRef.current,
-      BATTLE_WORLD_WIDTH,
-      BATTLE_WORLD_HEIGHT,
-      dpr,
-    );
+    interactionRef.current.viewWidth = stageW;
+    interactionRef.current.viewHeight = stageH;
+    interactionRef.current.camera = clampedCam;
+    const ctx = prepareCanvasContext(canvasRef.current, stageW, stageH, dpr);
     if (ctx) {
       renderBattleCanvas(ctx, state, scenario, interactionRef.current);
     }
@@ -353,9 +423,50 @@ export function BattleModal({
       dpr,
     );
     if (mctx) {
-      renderBattleMinimap(mctx, state, scenario, PALANTIR_MINIMAP_SIZE);
+      renderBattleMinimap(
+        mctx,
+        state,
+        scenario,
+        PALANTIR_MINIMAP_SIZE,
+        clampedCam,
+      );
     }
   }, [scenario, effectiveAmbientFx]);
+
+  const setCamera = useCallback(
+    (next: BattleCameraState) => {
+      const clamped = clampBattleCamera(
+        next,
+        stageSizeRef.current.width,
+        stageSizeRef.current.height,
+      );
+      cameraRef.current = clamped;
+      setCameraZoom(Number(clamped.zoom.toFixed(2)));
+      drawFrame();
+    },
+    [drawFrame],
+  );
+
+  // ResizeObserver keeps the expanded diorama canvas crisp at 100% of .battle-stage
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    const el = stageRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      const w = Math.max(320, Math.round(el.clientWidth || BATTLE_WORLD_WIDTH));
+      const h = Math.max(
+        200,
+        Math.round(el.clientHeight || BATTLE_WORLD_HEIGHT),
+      );
+      stageSizeRef.current = { width: w, height: h };
+      drawFrame();
+    };
+    syncSize();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(syncSize);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, drawFrame, maximized, footerCollapsed]);
 
   const clearAimingMode = useCallback(() => {
     aimingPowerRef.current = null;
@@ -366,6 +477,7 @@ export function BattleModal({
   const clearTransientUi = useCallback(() => {
     interactionRef.current = {
       hoveredCompanyId: null,
+      hoveredLandmark: false,
       marqueeRect: null,
       aimingPower: null,
       hoverWorldPoint: null,
@@ -374,6 +486,7 @@ export function BattleModal({
     aimingPowerRef.current = null;
     setAimingPower(null);
     setHoveredCompany(null);
+    setLandmarkHovered(false);
     setInspectedOpen(false);
   }, []);
 
@@ -409,12 +522,34 @@ export function BattleModal({
   }, [drawFrame, flushBattleSounds, reportIfComplete, scenario]);
 
   const resetBattle = useCallback(
-    (autoStart = false, sideOverride?: BattleSide) => {
+    (
+      autoStart = false,
+      sideOverride?: BattleSide,
+      perkOverride?: string | null,
+      diffOverride?: BattleDifficulty,
+    ) => {
       const nextSide = sideOverride ?? commandSideRef.current;
+      const nextDiff = diffOverride ?? difficultyRef.current;
+      const nextPerk =
+        perkOverride !== undefined
+          ? perkOverride
+          : sideOverride && sideOverride !== commandSideRef.current
+            ? getWarCouncilPerks(scenario.id, nextSide)[0].id
+            : (selectedPerkIdRef.current ??
+              getWarCouncilPerks(scenario.id, nextSide)[0].id);
       commandSideRef.current = nextSide;
+      difficultyRef.current = nextDiff;
+      selectedPerkIdRef.current = nextPerk;
       setCommandSide(nextSide);
-      const fresh = createBattleState(scenario, nextSide);
-      if (autoStart) startBattle(fresh);
+      setDifficulty(nextDiff);
+      setSelectedPerkId(nextPerk);
+      cameraRef.current = { ...DEFAULT_BATTLE_CAMERA };
+      setCameraZoom(1);
+      const fresh = createBattleState(scenario, nextSide, {
+        perkId: nextPerk,
+        difficulty: nextDiff,
+      });
+      if (autoStart) startBattle(fresh, scenario);
       simRef.current = fresh;
       reportedResultRef.current = false;
       clearTransientUi();
@@ -459,7 +594,12 @@ export function BattleModal({
         ? commandSideRef.current
         : defaultCommandSide;
     initializedRef.current = { scenarioId: scenario.id, defaultCommandSide };
-    resetBattle(!prev ? defaultAutoStart : false, nextSide);
+    resetBattle(
+      !prev ? defaultAutoStart : false,
+      nextSide,
+      getWarCouncilPerks(scenario.id, nextSide)[0].id,
+      difficultyRef.current,
+    );
   }, [
     open,
     scenario.id,
@@ -513,6 +653,7 @@ export function BattleModal({
     open,
     playing: hud.phase === "playing",
     paused: hud.paused,
+    ambientFx: effectiveAmbientFx,
     simRef,
     scenario,
     flushBattleSounds,
@@ -564,6 +705,14 @@ export function BattleModal({
     }
   }, [clearAimingMode, scenario, syncHudAndDraw]);
 
+  const handleActivateLandmark = useCallback(() => {
+    const state = simRef.current;
+    if (state && activateBattleLandmark(state, scenario)) {
+      clearAimingMode();
+      syncHudAndDraw();
+    }
+  }, [clearAimingMode, scenario, syncHudAndDraw]);
+
   // Modal keyboard controls (captured so atlas shortcuts behind the modal stay quiet)
   useEffect(() => {
     if (!open || typeof window === "undefined") return;
@@ -583,17 +732,48 @@ export function BattleModal({
       const state = simRef.current;
       if (
         !state ||
-        e.repeat ||
         e.metaKey ||
         e.ctrlKey ||
-        e.altKey ||
-        state.phase !== "playing"
+        (state.phase !== "playing" && state.phase !== "deploy")
       ) {
         return;
       }
 
+      const key = e.key.toLowerCase();
+      // Arrow keys pan smoothly through the expanded diorama (works in deploy & playing)
+      if (
+        key === "arrowleft" ||
+        key === "arrowright" ||
+        key === "arrowup" ||
+        key === "arrowdown"
+      ) {
+        const panStep = 64 / Math.max(1, cameraRef.current.zoom);
+        const dx =
+          key === "arrowleft" ? -panStep : key === "arrowright" ? panStep : 0;
+        const dy =
+          key === "arrowup" ? -panStep : key === "arrowdown" ? panStep : 0;
+        setCamera({
+          ...cameraRef.current,
+          cx: cameraRef.current.cx + dx,
+          cy: cameraRef.current.cy + dy,
+        });
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (key === "0" || key === "r") {
+        setCamera({ ...DEFAULT_BATTLE_CAMERA });
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
+      if (e.repeat || e.altKey || state.phase !== "playing") {
+        return;
+      }
+
       let handled = true;
-      switch (e.key.toLowerCase()) {
+      switch (key) {
         case " ":
           togglePause(state);
           syncHudAndDraw();
@@ -613,6 +793,9 @@ export function BattleModal({
           break;
         case "q":
           handleActivateHeroSkill();
+          break;
+        case "e":
+          handleActivateLandmark();
           break;
         case "z":
           handleSetStance("aggressive");
@@ -645,18 +828,90 @@ export function BattleModal({
     handleTriggerPower,
     handleSetStance,
     handleActivateHeroSkill,
+    handleActivateLandmark,
+    setCamera,
   ]);
 
   const toWorldPoint = (clientX: number, clientY: number): Point | null =>
-    clientToBattleWorldPoint(canvasRef.current, clientX, clientY);
+    clientToBattleWorldPoint(
+      canvasRef.current,
+      clientX,
+      clientY,
+      false,
+      cameraRef.current,
+    );
+
+  const handleCanvasWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    const state = simRef.current;
+    if (!state || (state.phase !== "playing" && state.phase !== "deploy"))
+      return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.14 : 0.88;
+    const prevZoom = cameraRef.current.zoom;
+    const nextZoom = Math.max(1, Math.min(2, prevZoom * factor));
+    const before = toWorldPoint(e.clientX, e.clientY);
+    if (!before || Math.abs(nextZoom - prevZoom) < 0.001) return;
+    const nextCam: BattleCameraState = { ...cameraRef.current, zoom: nextZoom };
+    // Keep cursor anchored on the same world point while zooming
+    const ratio = prevZoom / nextZoom;
+    nextCam.cx = before.x + (cameraRef.current.cx - before.x) * ratio;
+    nextCam.cy = before.y + (cameraRef.current.cy - before.y) * ratio;
+    setCamera(nextCam);
+  };
 
   const handleCanvasPointerDown = (
     e: React.PointerEvent<HTMLCanvasElement>,
   ) => {
     const state = simRef.current;
-    if (!state || state.phase !== "playing") return;
+    if (!state || (state.phase !== "playing" && state.phase !== "deploy"))
+      return;
     const pt = toWorldPoint(e.clientX, e.clientY);
     if (!pt) return;
+
+    // Middle mouse or Alt+Left drags to pan across the expanded battlefield diorama
+    if (e.button === 1 || (e.button === 0 && e.altKey)) {
+      e.preventDefault();
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startWorld: pt,
+        isMarquee: false,
+        isPanning: true,
+        startCamCx: cameraRef.current.cx,
+        startCamCy: cameraRef.current.cy,
+      };
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore synthetic events
+      }
+      return;
+    }
+
+    // Deploy phase: left-click drags any friendly starting company inside deployment zone
+    if (state.phase === "deploy") {
+      if (e.button !== 0) return;
+      const friendly = findCompanyAtPoint(state, pt, state.playerSide, 16);
+      if (friendly) {
+        selectCompanyById(state, friendly.id, false);
+        dragRef.current = {
+          pointerId: e.pointerId,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          startWorld: pt,
+          isMarquee: false,
+          deployCompanyId: friendly.id,
+        };
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic events
+        }
+        syncHudAndDraw();
+      }
+      return;
+    }
 
     // BFME Spell Aiming Mode: left-click casts at target point; right-click cancels aiming
     if (aimingPowerRef.current) {
@@ -685,6 +940,14 @@ export function BattleModal({
 
     if (e.button !== 0) return;
 
+    // Interactive On-Map Landmark click activates instantly when ready
+    const lm = findLandmarkAtPoint(state, pt, 12);
+    if (lm && lm.chargeProgress >= 1) {
+      e.preventDefault();
+      handleActivateLandmark();
+      return;
+    }
+
     dragRef.current = {
       pointerId: e.pointerId,
       startClientX: e.clientX,
@@ -703,13 +966,38 @@ export function BattleModal({
     e: React.PointerEvent<HTMLCanvasElement>,
   ) => {
     const state = simRef.current;
-    if (!state || state.phase !== "playing") return;
-    const pt = toWorldPoint(e.clientX, e.clientY);
-    if (!pt) return;
-
-    interactionRef.current.hoverWorldPoint = pt;
+    if (!state || (state.phase !== "playing" && state.phase !== "deploy"))
+      return;
 
     const drag = dragRef.current;
+    if (drag && drag.pointerId === e.pointerId && drag.isPanning) {
+      const stageW = stageSizeRef.current.width;
+      const stageH = stageSizeRef.current.height;
+      const baseScale = Math.min(
+        stageW / BATTLE_WORLD_WIDTH,
+        stageH / BATTLE_WORLD_HEIGHT,
+      );
+      const scale = baseScale * cameraRef.current.zoom;
+      const dx = (e.clientX - drag.startClientX) / scale;
+      const dy = (e.clientY - drag.startClientY) / scale;
+      setCamera({
+        ...cameraRef.current,
+        cx: (drag.startCamCx ?? BATTLE_WORLD_WIDTH / 2) - dx,
+        cy: (drag.startCamCy ?? BATTLE_WORLD_HEIGHT / 2) - dy,
+      });
+      return;
+    }
+
+    const pt = toWorldPoint(e.clientX, e.clientY);
+    if (!pt) return;
+    interactionRef.current.hoverWorldPoint = pt;
+
+    if (drag && drag.pointerId === e.pointerId && drag.deployCompanyId) {
+      repositionDeployCompany(state, drag.deployCompanyId, pt, scenario);
+      drawFrame();
+      return;
+    }
+
     if (drag && drag.pointerId === e.pointerId && state.phase === "playing") {
       const distPx = Math.hypot(
         e.clientX - drag.startClientX,
@@ -727,6 +1015,16 @@ export function BattleModal({
       }
     }
 
+    const hitLm =
+      state.phase === "playing" &&
+      !aimingPowerRef.current &&
+      Boolean(findLandmarkAtPoint(state, pt, 12));
+    const lmChanged = hitLm !== Boolean(interactionRef.current.hoveredLandmark);
+    if (lmChanged) {
+      interactionRef.current.hoveredLandmark = hitLm;
+      setLandmarkHovered(hitLm);
+    }
+
     const hovered =
       findCompanyAtPoint(state, pt, state.playerSide, 10) ??
       findCompanyAtPoint(state, pt, getEnemySide(state.playerSide), 10);
@@ -742,7 +1040,7 @@ export function BattleModal({
     if (
       state.phase === "playing" &&
       state.paused &&
-      (aimingPowerRef.current || drag?.isMarquee || hoveredChanged)
+      (aimingPowerRef.current || drag?.isMarquee || hoveredChanged || lmChanged)
     ) {
       drawFrame();
     }
@@ -758,10 +1056,15 @@ export function BattleModal({
       interactionRef.current.hoveredCompanyId = null;
       setHoveredCompany(null);
     }
+    const hadLm = Boolean(interactionRef.current.hoveredLandmark);
+    if (hadLm) {
+      interactionRef.current.hoveredLandmark = false;
+      setLandmarkHovered(false);
+    }
     if (
       simRef.current?.phase === "playing" &&
       simRef.current.paused &&
-      (hadAim || hadHover)
+      (hadAim || hadHover || hadLm)
     ) {
       drawFrame();
     }
@@ -772,6 +1075,10 @@ export function BattleModal({
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
+    if (drag.isPanning || drag.deployCompanyId) {
+      syncHudAndDraw();
+      return;
+    }
 
     const pt = toWorldPoint(e.clientX, e.clientY);
     const marquee = interactionRef.current.marqueeRect;
@@ -879,13 +1186,46 @@ export function BattleModal({
   const handleBeginBattle = () => {
     if (!simRef.current) return;
     setInspectedOpen(false);
-    startBattle(simRef.current);
+    startBattle(simRef.current, scenario);
     syncHudAndDraw();
+  };
+
+  const handleEnterDeploy = () => {
+    if (!simRef.current) return;
+    enterDeployPhase(simRef.current);
+    syncHudAndDraw();
+  };
+
+  const handleReturnBriefing = () => {
+    if (!simRef.current) return;
+    returnToBriefing(simRef.current);
+    syncHudAndDraw();
+  };
+
+  const handleResetDeploy = () => {
+    if (!simRef.current) return;
+    resetDeployPositions(simRef.current, scenario);
+    syncHudAndDraw();
+  };
+
+  const handleSelectPerk = (perkId: string) => {
+    const next = selectedPerkId === perkId ? null : perkId;
+    resetBattle(false, commandSide, next, difficulty);
+  };
+
+  const handleSwitchDifficulty = (nextDiff: BattleDifficulty) => {
+    if (nextDiff === difficulty) return;
+    resetBattle(false, commandSide, selectedPerkId, nextDiff);
   };
 
   const handleSwitchCommandSide = (nextSide: BattleSide) => {
     if (nextSide === commandSide) return;
-    resetBattle(false, nextSide);
+    resetBattle(
+      false,
+      nextSide,
+      getWarCouncilPerks(scenario.id, nextSide)[0].id,
+      difficulty,
+    );
   };
 
   if (!open) return null;
@@ -938,7 +1278,7 @@ export function BattleModal({
     <ModalDialog
       label={`${scenario.title} War Table`}
       backdropClassName={`battle-modal-backdrop ${maximized ? "is-maximized" : ""}`}
-      dialogClassName={`battle-dialog ${hud.phase !== "playing" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""} ${commandSide === "shadow" ? "is-shadow-command" : ""}`}
+      dialogClassName={`battle-dialog is-theater-${enhancement.theaterTheme} ${hud.phase === "briefing" || hud.phase === "victory" || hud.phase === "defeat" ? "is-overlay-open" : ""} ${maximized ? "is-maximized" : ""} ${commandSide === "shadow" ? "is-shadow-command" : ""}`}
       onClose={onClose}
     >
       <header
@@ -1056,13 +1396,48 @@ export function BattleModal({
           <span className="sr-only">Controls</span>
           <div className="battle-header-actions">
             {hud.phase === "briefing" && (
-              <button
-                type="button"
-                className="btn-primary battle-begin-btn"
-                onClick={handleBeginBattle}
-              >
-                Begin Battle
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn-primary battle-begin-btn"
+                  onClick={handleBeginBattle}
+                >
+                  Begin Battle
+                </button>
+                <button
+                  type="button"
+                  className="battle-ctrl-btn battle-deploy-btn"
+                  onClick={handleEnterDeploy}
+                >
+                  Deploy Forces
+                </button>
+              </>
+            )}
+
+            {hud.phase === "deploy" && (
+              <>
+                <button
+                  type="button"
+                  className="battle-ctrl-btn"
+                  onClick={handleReturnBriefing}
+                >
+                  Briefing
+                </button>
+                <button
+                  type="button"
+                  className="battle-ctrl-btn"
+                  onClick={handleResetDeploy}
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary battle-begin-btn"
+                  onClick={handleBeginBattle}
+                >
+                  Sound the Charge!
+                </button>
+              </>
             )}
 
             {hud.phase === "playing" && (
@@ -1098,7 +1473,7 @@ export function BattleModal({
               </>
             )}
 
-            {hud.phase !== "briefing" && (
+            {hud.phase !== "briefing" && hud.phase !== "deploy" && (
               <>
                 {onToggleSound && (
                   <button
@@ -1165,20 +1540,98 @@ export function BattleModal({
         </div>
       </header>
 
-      <div className="battle-stage">
+      <div ref={stageRef} className="battle-stage">
         <canvas
           ref={canvasRef}
           width={BATTLE_WORLD_WIDTH}
           height={BATTLE_WORLD_HEIGHT}
-          className={`battle-canvas ${tapMoveMode ? "is-tap-move" : ""} ${aimingPower ? "is-aiming" : ""}`}
+          className={`battle-canvas ${tapMoveMode ? "is-tap-move" : ""} ${aimingPower ? "is-aiming" : ""} ${hud.phase === "deploy" ? "is-deploying" : ""} ${landmarkHovered ? "is-landmark-hover" : ""}`}
           aria-label={`Tactical battlefield map of ${scenario.title}`}
           onContextMenu={(e) => e.preventDefault()}
+          onWheel={handleCanvasWheel}
           onPointerDown={handleCanvasPointerDown}
           onPointerMove={handleCanvasPointerMove}
           onPointerLeave={handleCanvasPointerLeave}
           onPointerUp={handleCanvasPointerUp}
           onPointerCancel={handleCanvasPointerCancel}
         />
+
+        {(hud.phase === "playing" || hud.phase === "deploy") && (
+          <div
+            className="battle-camera-controls"
+            role="group"
+            aria-label="Battlefield camera zoom"
+          >
+            <button
+              type="button"
+              className="battle-cam-btn"
+              onClick={() =>
+                setCamera({
+                  ...cameraRef.current,
+                  zoom: cameraRef.current.zoom - 0.25,
+                })
+              }
+              aria-label="Zoom out battlefield"
+              title="Zoom out"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="battle-cam-btn battle-cam-fit"
+              onClick={() => setCamera({ ...DEFAULT_BATTLE_CAMERA })}
+              title="Reset view (R) — Pan with Arrows or Alt+Drag"
+            >
+              {cameraZoom > 1.02 ? `${cameraZoom.toFixed(1)}×` : "Fit"}
+            </button>
+            <button
+              type="button"
+              className="battle-cam-btn"
+              onClick={() =>
+                setCamera({
+                  ...cameraRef.current,
+                  zoom: cameraRef.current.zoom + 0.25,
+                })
+              }
+              aria-label="Zoom in battlefield"
+              title="Zoom in (Scroll wheel)"
+            >
+              +
+            </button>
+          </div>
+        )}
+
+        {hud.phase === "deploy" && (
+          <div className="battle-stage-top-stack">
+            <div className="battle-pause-pill" role="status">
+              Deploy Forces — Drag starting companies inside the glowing zone,
+              scroll or Arrows to pan, then click Sound the Charge!
+            </div>
+          </div>
+        )}
+
+        {hud.phase === "playing" && hud.cutIn && (
+          <aside
+            className={`battle-cutin-ribbon is-${hud.cutIn.tone}`}
+            role="status"
+            aria-live="polite"
+          >
+            {hud.cutIn.portraitProfileId && (
+              <img
+                src={
+                  getBattleUnitProfile(hud.cutIn.portraitProfileId).portraitSrc
+                }
+                alt={hud.cutIn.speaker}
+                className="battle-cutin-portrait"
+              />
+            )}
+            <div className="battle-cutin-copy">
+              <span className="battle-cutin-speaker">{hud.cutIn.speaker}</span>
+              <strong className="battle-cutin-title">{hud.cutIn.title}</strong>
+              <span className="battle-cutin-quote">“{hud.cutIn.quote}”</span>
+            </div>
+          </aside>
+        )}
 
         {hud.phase === "playing" &&
           (aimingPower || hud.paused || hud.bannerText) && (
@@ -1241,7 +1694,88 @@ export function BattleModal({
               aria-label="War Council Briefing"
             >
               <div className="battle-briefing-body">
-                <p className="battle-overlay-prose">{briefingHeadline}</p>
+                <div className="battle-briefing-hero">
+                  {battleArt && (
+                    <img
+                      src={battleArt.src}
+                      alt={battleArt.alt}
+                      className="battle-briefing-hero-img"
+                    />
+                  )}
+                  <div className="battle-briefing-hero-overlay">
+                    <div className="battle-briefing-hero-meta">
+                      <span className="battle-weather-pill">
+                        {enhancement.weatherLabel}
+                      </span>
+                      {scenario.battleStyleTag && (
+                        <span className="battle-style-tag">
+                          {scenario.battleStyleTag}
+                        </span>
+                      )}
+                      <div
+                        className="battle-difficulty-toggle"
+                        role="group"
+                        aria-label="Battle difficulty"
+                      >
+                        <button
+                          type="button"
+                          aria-pressed={difficulty === "standard"}
+                          className={`battle-diff-btn ${difficulty === "standard" ? "is-active" : ""}`}
+                          onClick={() => handleSwitchDifficulty("standard")}
+                        >
+                          Standard
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={difficulty === "heroic"}
+                          className={`battle-diff-btn is-heroic ${difficulty === "heroic" ? "is-active" : ""}`}
+                          onClick={() => handleSwitchDifficulty("heroic")}
+                        >
+                          Heroic
+                        </button>
+                      </div>
+                    </div>
+                    <p className="battle-overlay-prose">{briefingHeadline}</p>
+                  </div>
+                </div>
+
+                <section
+                  className="battle-perk-strip"
+                  aria-label="War Council Perks"
+                >
+                  <div className="battle-briefing-section-head">
+                    <h4 className="battle-briefing-section-title">
+                      War Council Doctrine
+                    </h4>
+                    <span className="battle-briefing-section-hint">
+                      Choose 1 bonus (optional)
+                    </span>
+                  </div>
+                  <div className="battle-perk-grid">
+                    {sidePerks.map((perk) => {
+                      const active = selectedPerkId === perk.id;
+                      return (
+                        <button
+                          key={perk.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`battle-perk-card ${active ? "is-selected" : ""}`}
+                          onClick={() => handleSelectPerk(perk.id)}
+                        >
+                          <span className="battle-perk-head">
+                            <strong>{perk.label}</strong>
+                            <span className="battle-perk-sub">
+                              {perk.subtitle}
+                            </span>
+                          </span>
+                          <span className="battle-perk-effect">
+                            {perk.effectSummary}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
 
                 <div
                   className={`battle-briefing-intel ${commandSide === "shadow" ? "is-shadow" : ""}`}
@@ -1440,16 +1974,55 @@ export function BattleModal({
               className={`battle-overlay-card parchment-panel is-${hud.phase}`}
               aria-label="Battle outcome chronicle"
             >
-              <p className="drawer-eyebrow">{outcome.eyebrow}</p>
-              <div className="battle-outcome-head">
-                <h3 className="battle-overlay-title">{outcome.title}</h3>
-                {hud.commendation && (
-                  <span className="battle-commendation-badge">
-                    {hud.commendation}
-                  </span>
-                )}
-              </div>
+              {battleArt && (
+                <div className="battle-outcome-hero">
+                  <img
+                    src={battleArt.src}
+                    alt={battleArt.alt}
+                    className="battle-outcome-hero-img"
+                  />
+                  <div className="battle-outcome-hero-scrim">
+                    <p className="drawer-eyebrow">{outcome.eyebrow}</p>
+                    <div className="battle-outcome-head">
+                      <h3 className="battle-overlay-title">{outcome.title}</h3>
+                      <div className="battle-outcome-badges">
+                        {hud.difficulty === "heroic" && won && (
+                          <span className="battle-commendation-badge is-heroic">
+                            Heroic Triumph
+                          </span>
+                        )}
+                        {hud.commendation && (
+                          <span className="battle-commendation-badge">
+                            {hud.commendation}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
               <p className="battle-overlay-prose">{outcome.prose}</p>
+
+              {hud.mvpCompany && (
+                <div className="battle-mvp-card" aria-label="MVP Battalion">
+                  <img
+                    src={
+                      getBattleUnitProfile(hud.mvpCompany.unitProfileId)
+                        .portraitSrc
+                    }
+                    alt={hud.mvpCompany.name}
+                    className="battle-mvp-portrait"
+                  />
+                  <div className="battle-mvp-meta">
+                    <span className="battle-mvp-eyebrow">MVP Battalion</span>
+                    <strong>{hud.mvpCompany.name}</strong>
+                    <span>
+                      {hud.mvpCompany.kills} slain ·{" "}
+                      {hud.mvpCompany.damageDealt} dmg
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <dl className="battle-summary-grid">
                 <div>
@@ -1478,7 +2051,7 @@ export function BattleModal({
                   <dt>Tactical Execution</dt>
                   <dd>
                     {hud.stats.flankHits} flanks · {hud.stats.chargeHits}{" "}
-                    charges ·{" "}
+                    charges · {hud.stats.landmarkUses} landmark ·{" "}
                     {isShadowPlayer
                       ? hud.stats.shadowKilledSoldiers
                       : hud.stats.freeKilledSoldiers}{" "}
@@ -1495,6 +2068,15 @@ export function BattleModal({
                 >
                   Fight Again
                 </button>
+                {won && nextScenario && nextScenario.id !== scenario.id && (
+                  <button
+                    type="button"
+                    className="btn-secondary battle-next-btn"
+                    onClick={() => onSelectBattle(nextScenario.id)}
+                  >
+                    Next: {nextScenario.title} →
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn-secondary"
@@ -1540,6 +2122,7 @@ export function BattleModal({
         onActivateAbility={handleAbility}
         onTriggerPower={handleTriggerPower}
         onActivateHeroSkill={handleActivateHeroSkill}
+        onActivateLandmark={handleActivateLandmark}
         onToggleInspect={() => setInspectedOpen((v) => !v)}
         onToggleTapMove={() => setTapMoveMode((v) => !v)}
       />

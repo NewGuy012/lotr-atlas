@@ -340,12 +340,11 @@
   position: relative;
   flex: 1 1 0;
   min-height: min(40vh, 240px);
-  container-type: size;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #231811;
-  padding: 6px;
+  align-items: stretch;
+  justify-content: stretch;
+  background: #1a120c;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -359,14 +358,24 @@
 
 .battle-canvas {
   display: block;
-  width: min(100cqw, calc(100cqh * 960 / 560));
-  height: auto;
-  aspect-ratio: 960 / 560;
-  border-radius: 5px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
   cursor: crosshair;
   touch-action: none;
   user-select: none;
+}
+
+.battle-canvas.is-deploying {
+  cursor: grab;
+}
+
+.battle-canvas.is-deploying:active {
+  cursor: grabbing;
+}
+
+.battle-canvas.is-landmark-hover {
+  cursor: pointer;
 }
 
 .battle-canvas.is-tap-move {
@@ -2577,4 +2586,506 @@
   border: 1px solid rgba(246, 224, 152, 0.65);
   background: rgba(255, 242, 190, 0.22);
   color: #fff3c8;
+}
+
+/* ─── Per-Battle Theater Chrome Themes ──────────────────────────────────────── */
+
+.battle-dialog.is-theater-estuary {
+  border-color: rgba(112, 178, 176, 0.72);
+}
+.battle-dialog.is-theater-dagorlad,
+.battle-dialog.is-theater-morannon {
+  border-color: rgba(214, 92, 54, 0.78);
+}
+.battle-dialog.is-theater-dimrill,
+.battle-dialog.is-theater-erebor {
+  border-color: rgba(168, 196, 218, 0.78);
+}
+.battle-dialog.is-theater-weathertop {
+  border-color: rgba(146, 174, 226, 0.74);
+}
+.battle-dialog.is-theater-moria {
+  border-color: rgba(232, 128, 52, 0.8);
+}
+.battle-dialog.is-theater-amon-hen {
+  border-color: rgba(208, 146, 62, 0.78);
+}
+.battle-dialog.is-theater-hornburg {
+  border-color: rgba(154, 176, 200, 0.78);
+}
+.battle-dialog.is-theater-isengard {
+  border-color: rgba(112, 186, 198, 0.74);
+}
+.battle-dialog.is-theater-osgiliath {
+  border-color: rgba(188, 152, 122, 0.74);
+}
+.battle-dialog.is-theater-pelennor {
+  border-color: rgba(232, 194, 102, 0.85);
+}
+
+/* ─── Illustrated Briefing Banner, Difficulty Toggle & War Council Perks ──── */
+
+.battle-deploy-btn {
+  background: rgba(255, 250, 238, 0.85);
+}
+
+.battle-briefing-hero {
+  position: relative;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1.5px solid rgba(139, 105, 20, 0.45);
+  min-height: 112px;
+  flex-shrink: 0;
+  background: #1d140e;
+}
+
+.battle-briefing-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: brightness(0.68) contrast(1.04);
+}
+
+.battle-briefing-hero-overlay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 112px;
+  padding: 10px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 13, 9, 0.22) 0%,
+    rgba(20, 13, 9, 0.82) 100%
+  );
+}
+
+.battle-briefing-hero-overlay .battle-overlay-prose {
+  color: #f8eed9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.battle-briefing-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.battle-weather-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 198, 0.42);
+  background: rgba(20, 14, 10, 0.65);
+  color: #f6e7c2;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.battle-briefing-hero-meta .battle-style-tag {
+  background: rgba(228, 186, 89, 0.24);
+  border-color: rgba(242, 204, 108, 0.58);
+  color: #fff2cf;
+}
+
+.battle-difficulty-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 204, 108, 0.45);
+  background: rgba(16, 11, 8, 0.72);
+  gap: 2px;
+}
+
+.battle-diff-btn {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #e6d5b2;
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.battle-diff-btn.is-active {
+  background: rgba(228, 186, 89, 0.85);
+  color: #211509;
+}
+
+.battle-diff-btn.is-heroic.is-active {
+  background: linear-gradient(180deg, #b8362a 0%, #801f17 100%);
+  color: #fff4df;
+}
+
+.battle-perk-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.battle-perk-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.battle-perk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(72, 47, 27, 0.28);
+  background: rgba(255, 250, 238, 0.62);
+  color: var(--ink-dark);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.battle-perk-card:hover {
+  border-color: #b68627;
+  background: rgba(255, 250, 238, 0.92);
+}
+
+.battle-perk-card.is-selected {
+  border-color: #8f6314;
+  background: linear-gradient(180deg, #f9e6b4 0%, #ead08c 100%);
+  box-shadow: 0 0 0 1.5px rgba(182, 134, 39, 0.45);
+}
+
+.battle-dialog.is-shadow-command .battle-perk-card.is-selected {
+  border-color: #8f241d;
+  background: linear-gradient(180deg, #f5d1c8 0%, #e5b2a6 100%);
+  box-shadow: 0 0 0 1.5px rgba(156, 40, 32, 0.42);
+}
+
+.battle-perk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  width: 100%;
+}
+
+.battle-perk-head strong {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: var(--ink-dark);
+}
+
+.battle-perk-sub {
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.battle-perk-effect {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-sepia);
+}
+
+/* ─── Battlefield Camera Zoom Pill ──────────────────────────────────────────── */
+
+.battle-camera-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 186, 89, 0.55);
+  background: rgba(20, 14, 9, 0.86);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.battle-cam-btn {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #f6e7c2;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.battle-cam-btn:hover {
+  background: rgba(228, 186, 89, 0.22);
+}
+
+.battle-cam-fit {
+  font-size: 0.58rem;
+  border-inline: 1px solid rgba(228, 186, 89, 0.28);
+  min-width: 34px;
+}
+
+/* ─── Compact Illustrated Hero / Set-Piece Cut-In Ribbon ────────────────────── */
+
+.battle-cutin-ribbon {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(390px, calc(100% - 140px));
+  padding: 7px 12px 7px 8px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(242, 200, 92, 0.86);
+  background: linear-gradient(
+    90deg,
+    rgba(22, 14, 9, 0.94) 0%,
+    rgba(38, 25, 14, 0.88) 100%
+  );
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: battleCutInSlide 0.26s ease-out both;
+}
+
+.battle-cutin-ribbon.is-fire,
+.battle-cutin-ribbon.is-shadow {
+  border-color: rgba(224, 88, 62, 0.86);
+  background: linear-gradient(
+    90deg,
+    rgba(34, 12, 10, 0.94) 0%,
+    rgba(52, 18, 14, 0.88) 100%
+  );
+}
+
+.battle-cutin-ribbon.is-frost {
+  border-color: rgba(128, 214, 240, 0.85);
+}
+
+@keyframes battleCutInSlide {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.battle-cutin-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1.5px solid rgba(242, 200, 92, 0.72);
+  flex-shrink: 0;
+}
+
+.battle-cutin-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.battle-cutin-speaker {
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 216, 140, 0.86);
+}
+
+.battle-cutin-title {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  line-height: 1.15;
+  color: #fff6dc;
+}
+
+.battle-cutin-quote {
+  font-size: 0.7rem;
+  font-style: italic;
+  line-height: 1.2;
+  color: rgba(246, 234, 208, 0.86);
+}
+
+/* ─── [E] Interactive Battlefield Landmark HUD Slot ─────────────────────────── */
+
+.battle-landmark-hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 186, 89, 0.42);
+  background: rgba(255, 248, 232, 0.08);
+  color: #f6ead0;
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.battle-landmark-hud-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.battle-landmark-hud-btn.is-guarded:not(.is-ready) {
+  border-color: rgba(146, 224, 134, 0.65);
+}
+
+.battle-landmark-hud-btn.is-ready {
+  border-color: #fff0a0;
+  background: linear-gradient(180deg, #e4ba59 0%, #c08a24 100%);
+  color: #211508;
+  box-shadow: 0 0 12px rgba(242, 200, 92, 0.58);
+}
+
+.landmark-hud-pct {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+/* ─── Painted Outcome Banner & MVP Battalion Spotlight ──────────────────────── */
+
+.battle-outcome-hero {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(139, 105, 20, 0.45);
+  min-height: 120px;
+  background: #1a120c;
+}
+
+.battle-outcome-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: brightness(0.65);
+}
+
+.battle-outcome-hero-scrim {
+  position: relative;
+  z-index: 1;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 12px 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 12, 8, 0.15) 0%,
+    rgba(20, 12, 8, 0.85) 100%
+  );
+}
+
+.battle-outcome-hero-scrim .drawer-eyebrow {
+  color: #f4d88c;
+}
+
+.battle-outcome-hero-scrim .battle-overlay-title {
+  color: #fff6dc;
+}
+
+.battle-outcome-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.battle-commendation-badge.is-heroic {
+  background: linear-gradient(180deg, #b8362a 0%, #821d14 100%);
+  border-color: rgba(255, 210, 130, 0.72);
+  color: #fff5dc;
+}
+
+.battle-mvp-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(182, 134, 39, 0.5);
+  background: rgba(255, 250, 238, 0.72);
+}
+
+.battle-mvp-portrait {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 1.5px solid #b68627;
+  flex-shrink: 0;
+}
+
+.battle-mvp-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.battle-mvp-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c6314;
+}
+
+.battle-mvp-meta strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  color: var(--ink-dark);
+}
+
+.battle-mvp-meta span:last-child {
+  font-size: 0.74rem;
+  color: var(--ink-sepia);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-cutin-ribbon {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .battle-perk-grid {
+    grid-template-columns: 1fr;
+  }
+  .battle-cutin-ribbon {
+    max-width: calc(100% - 28px);
+  }
 }
