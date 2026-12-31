@@ -140,6 +140,44 @@ import vingilotShipyardImg from "../assets/illustrations/storybook/vingilot-ship
 import warOfWrathAncalagonImg from "../assets/illustrations/storybook/war-of-wrath-ancalagon.jpg";
 import type { ChronicleIllustrationKind, EntityIllustration } from "./types.ts";
 
+const NUMENOR_LANDMARK_PLATES = {
+  "meneltarma-hallow": {
+    src: meneltarmaHallowImg,
+    alt: "Pen-and-watercolor illustration of flat-topped Meneltarma rising from green meadows beneath circling Eagles of Manwë and golden sunbeams breaking over distant Belegaer",
+    caption:
+      "Meneltarma, the Pillar of Heaven, where no temple stood and the Three Prayers rose beneath open sky.",
+    framing: "landscape",
+  },
+  "andunie-haven": {
+    src: andunieHavenImg,
+    alt: "Pen-and-watercolor illustration of Andúnië's white-stone cliffside terraces, cypress groves, and starry-bannered ships anchored in a golden western bay looking out toward Aman",
+    caption:
+      "Andúnië upon the sunset cliffs of Andustar, haven of Amandil and Elendil's Faithful.",
+    framing: "landscape",
+  },
+  "eldalonde-haven": {
+    src: eldalondeHavenImg,
+    alt: "Pen-and-watercolor illustration of Eldalondë the Green with white swan-prowed Elven ships arriving across turquoise waters beside Nísimaldar blossoms and mossy stone quays",
+    caption:
+      "Eldalondë the Green on the Nunduinë estuary, where Elven ships of Tol Eressëa brought fragrant saplings.",
+    framing: "landscape",
+  },
+  "romenna-east-bay": {
+    src: romennaEastBayImg,
+    alt: "Panoramic ink-and-watercolor illustration of Rómenna and the East Bay of Númenor looking eastward at dawn, with curved white-stone breakwaters, twin beacon towers, timber drydocks, swan-prowed expedition ships, and mist-wreathed Meneltarma inland",
+    caption:
+      "Rómenna on the East Bay of Númenor, great shipyard of the Guild of Venturers where royal fleets set sail for Middle-earth.",
+    framing: "landscape",
+  },
+  "armenelos-meneltarma": {
+    src: armenelosMeneltarmaImg,
+    alt: "Watercolor illustration of Armenelos the Golden in Númenor with white-stone and gold-domed terraces, the silver-blossomed White Tree Nimloth in its sunlit courtyard, bay ships, and flat-topped Meneltarma rising under sunbeams",
+    caption:
+      "Armenelos the Golden beneath Meneltarma, where Nimloth the Fair bloomed in the King's Court.",
+    framing: "landscape",
+  },
+} satisfies Record<string, EntityIllustration>;
+
 const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
   "grey-havens": {
     src: greyHavensImg,
@@ -155,6 +193,11 @@ const LOCATION_ILLUSTRATIONS: Record<string, EntityIllustration> = {
       "Elenna-nórë, the five-pointed Star-isle raised in the Sundering Seas between Middle-earth and Valinor.",
     framing: "landscape",
   },
+  meneltarma: NUMENOR_LANDMARK_PLATES["meneltarma-hallow"],
+  armenelos: NUMENOR_LANDMARK_PLATES["armenelos-meneltarma"],
+  romenna: NUMENOR_LANDMARK_PLATES["romenna-east-bay"],
+  andunie: NUMENOR_LANDMARK_PLATES["andunie-haven"],
+  eldalonde: NUMENOR_LANDMARK_PLATES["eldalonde-haven"],
   hobbiton: {
     src: hobbitonImg,
     alt: "Watercolor illustration of Hobbiton in the Shire with round green smial doors, stone bridge, and the Party Tree at golden hour",
@@ -855,41 +898,7 @@ const QUEST_ILLUSTRATIONS: Record<string, EntityIllustration> = {
 };
 
 const NUMENOR_ILLUSTRATIONS: Record<string, EntityIllustration> = {
-  "meneltarma-hallow": {
-    src: meneltarmaHallowImg,
-    alt: "Pen-and-watercolor illustration of flat-topped Meneltarma rising from green meadows beneath circling Eagles of Manwë and golden sunbeams breaking over distant Belegaer",
-    caption:
-      "Meneltarma, the Pillar of Heaven, where no temple stood and the Three Prayers rose beneath open sky.",
-    framing: "landscape",
-  },
-  "andunie-haven": {
-    src: andunieHavenImg,
-    alt: "Pen-and-watercolor illustration of Andúnië's white-stone cliffside terraces, cypress groves, and starry-bannered ships anchored in a golden western bay looking out toward Aman",
-    caption:
-      "Andúnië upon the sunset cliffs of Andustar, haven of Amandil and Elendil's Faithful.",
-    framing: "landscape",
-  },
-  "eldalonde-haven": {
-    src: eldalondeHavenImg,
-    alt: "Pen-and-watercolor illustration of Eldalondë the Green with white swan-prowed Elven ships arriving across turquoise waters beside Nísimaldar blossoms and mossy stone quays",
-    caption:
-      "Eldalondë the Green on the Nunduinë estuary, where Elven ships of Tol Eressëa brought fragrant saplings.",
-    framing: "landscape",
-  },
-  "romenna-east-bay": {
-    src: romennaEastBayImg,
-    alt: "Panoramic ink-and-watercolor illustration of Rómenna and the East Bay of Númenor looking eastward at dawn, with curved white-stone breakwaters, twin beacon towers, timber drydocks, swan-prowed expedition ships, and mist-wreathed Meneltarma inland",
-    caption:
-      "Rómenna on the East Bay of Númenor, great shipyard of the Guild of Venturers where royal fleets set sail for Middle-earth.",
-    framing: "landscape",
-  },
-  "armenelos-meneltarma": {
-    src: armenelosMeneltarmaImg,
-    alt: "Watercolor illustration of Armenelos the Golden in Númenor with white-stone and gold-domed terraces, the silver-blossomed White Tree Nimloth in its sunlit courtyard, bay ships, and flat-topped Meneltarma rising under sunbeams",
-    caption:
-      "Armenelos the Golden beneath Meneltarma, where Nimloth the Fair bloomed in the King's Court.",
-    framing: "landscape",
-  },
+  ...NUMENOR_LANDMARK_PLATES,
   "umbar-landing": {
     src: umbarLandingImg,
     alt: "Panoramic watercolor illustration of Ar-Pharazôn's Númenórean armada of white-and-cobalt star-sailed warships filling the fortified harbor of Umbar beneath golden coastal cliffs while legions in silver scale armor, silver-crested helms, and sea-blue cloaks march ashore and distant enemy scouts scatter",

@@ -46,7 +46,7 @@ import {
   LOCATION_BY_ID,
   LOCATIONS,
 } from "../data/lore.ts";
-import { NUMENOR_LANDMARKS } from "../data/numenor.ts";
+import { NUMENOR_LANDMARKS, isNumenorLocationId } from "../data/numenor.ts";
 import {
   DELVING_BY_ID,
   GREAT_HORNS,
@@ -65,7 +65,6 @@ import type {
   Location,
   MapAtmosphere,
   MapLens,
-  NumenorLandmark,
   PalantirId,
   Point,
   QuestChoice,
@@ -850,6 +849,8 @@ const PaperGrainOverlay = memo(function PaperGrainOverlay() {
   );
 });
 
+const BASE_MAP_LOCATIONS = LOCATIONS.filter((loc) => !loc.parentLocationId);
+
 const PALANTIR_LEY_EDGES = buildUndirectedArcEdges(
   PALANTIRI,
   PALANTIR_BY_ID,
@@ -936,7 +937,6 @@ interface MiddleEarthMapProps {
   onLaunchEagleArc?: (arc: EagleFlightArcSpec) => void;
   onTriggerOathbreakers?: () => void;
   onSelectRing?: (ring: RingOfPowerNode) => void;
-  onInspectNumenorLandmark?: (landmark: NumenorLandmark) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onResetView: () => void;
@@ -1004,7 +1004,6 @@ export const MiddleEarthMap = memo(function MiddleEarthMap({
   onLaunchEagleArc,
   onTriggerOathbreakers,
   onSelectRing,
-  onInspectNumenorLandmark,
   onZoomIn,
   onZoomOut,
   onResetView,
@@ -1092,9 +1091,10 @@ export const MiddleEarthMap = memo(function MiddleEarthMap({
   const isWards = lens === "wards";
   const showNumenorLandmarks = Boolean(
     isMoon ||
-    (selection?.kind === "location" && selection.id === "sunken-numenor") ||
+    (selection?.kind === "location" && isNumenorLocationId(selection.id)) ||
     timelineSnapshot?.eraId === "westernesse" ||
-    questOverlay?.currentNode.locationId === "sunken-numenor",
+    (questOverlay?.currentNode.locationId &&
+      isNumenorLocationId(questOverlay.currentNode.locationId)),
   );
   const trackCursor =
     isRing ||
@@ -2417,7 +2417,7 @@ export const MiddleEarthMap = memo(function MiddleEarthMap({
           )}
 
           <g>
-            {LOCATIONS.map((loc) => {
+            {BASE_MAP_LOCATIONS.map((loc) => {
               const selected = isSelectedLocation(loc);
               const factionColor = FACTION_META[loc.faction].color;
               const pos = labelLayout.locationLabels.get(loc.id);
@@ -2576,40 +2576,70 @@ export const MiddleEarthMap = memo(function MiddleEarthMap({
           )}
 
           {showNumenorLandmarks && (
-            <g
-              className="numenor-landmarks-layer"
-              pointerEvents={isMeasuring ? "none" : undefined}
-            >
+            <g className="numenor-landmarks-layer">
               {NUMENOR_LANDMARKS.map((lm) => {
                 const lmLabel = labelLayout.numenorLandmarkLabels.get(lm.id);
                 const isRomenna = lm.id === "romenna";
+                const selected =
+                  (selection?.kind === "location" && selection.id === lm.id) ||
+                  questOverlay?.currentNode.locationId === lm.id;
                 return (
                   <g
                     key={lm.id}
+                    data-map-pin="numenor-landmark"
                     transform={`translate(${lm.coords.x} ${lm.coords.y}) scale(${pinScale * 0.86})`}
-                    className={`numenor-landmark-pin ${isRomenna ? "is-romenna" : ""}`}
-                    {...layerTriggerProps(`Inspect ${lm.title}`, () =>
-                      onInspectNumenorLandmark?.(lm),
-                    )}
+                    className={`numenor-landmark-pin ${isRomenna ? "is-romenna " : ""}${selected ? "is-selected" : ""}`.trim()}
+                    onMouseEnter={() => setHoveredPinId(lm.id)}
+                    onMouseLeave={() =>
+                      setHoveredPinId((prev) => (prev === lm.id ? null : prev))
+                    }
+                    onFocus={() => setHoveredPinId(lm.id)}
+                    onBlur={() =>
+                      setHoveredPinId((prev) => (prev === lm.id ? null : prev))
+                    }
+                    {...svgTriggerProps(`${lm.name}, Sunken Númenor`, () => {
+                      if (isMeasuring && onMapCanvasClick) {
+                        onMapCanvasClick(lm.coords, lm.name);
+                        return;
+                      }
+                      onSelect({ kind: "location", id: lm.id });
+                    })}
                   >
-                    <circle r="7.5" fill="transparent" />
+                    <circle r="10.5" fill="transparent" />
                     <circle
-                      r="3.8"
-                      fill={isRomenna ? "#24445e" : "#18283b"}
-                      stroke={isRomenna ? "#f2d282" : "#cdeaff"}
-                      strokeWidth="1.2"
+                      r={selected ? "4.6" : "3.8"}
+                      fill={
+                        selected ? "#2b4d68" : isRomenna ? "#24445e" : "#18283b"
+                      }
+                      stroke={
+                        selected ? "#ffe699" : isRomenna ? "#f2d282" : "#cdeaff"
+                      }
+                      strokeWidth={selected ? "1.8" : "1.2"}
                     />
                     <circle
-                      r="1.4"
-                      fill={isRomenna ? "#ffe699" : "#eaf7ff"}
+                      r="1.5"
+                      fill={
+                        selected ? "#fff4c2" : isRomenna ? "#ffe699" : "#eaf7ff"
+                      }
                       pointerEvents="none"
                     />
+                    {selected && (
+                      <circle
+                        r="8.2"
+                        fill="none"
+                        stroke="#ffe699"
+                        strokeOpacity="0.88"
+                        strokeWidth="1.2"
+                        className="numenor-wave"
+                        pointerEvents="none"
+                      />
+                    )}
                     {lmLabel && (
                       <text
                         x={lmLabel.x}
                         y={lmLabel.y}
                         textAnchor={lmLabel.anchor}
-                        className="numenor-landmark-label"
+                        className={`numenor-landmark-label ${selected ? "is-selected" : ""}`.trim()}
                       >
                         {lm.name}
                       </text>

@@ -395,7 +395,7 @@ function expectValidPlate(
 
 describe("Third Age lore integrity", () => {
   test("unique IDs and valid map bounds for all entities", () => {
-    expect(LOCATIONS.length).toBe(31);
+    expect(LOCATIONS.length).toBe(36);
     expect(CHARACTERS.length).toBe(52);
     expect(LOCATION_BY_ID.size).toBe(LOCATIONS.length);
     expect(CHARACTER_BY_ID.size).toBe(CHARACTERS.length);
@@ -640,11 +640,14 @@ describe("Third Age lore integrity", () => {
       hoveredPinId: null,
     });
 
+    const baseLocationsCount = LOCATIONS.filter(
+      (loc) => !loc.parentLocationId,
+    ).length;
     for (const scale of [0.65, 0.75, 0.9, 1.02, 1.15, 1.48, 2.0, 3.0]) {
       const layout = resolveMapLabelLayout(makeInput(scale));
       assertNoLabelOverlaps(layout);
       const expectedLocations =
-        scale >= 1.15 ? LOCATIONS.length : ALWAYS_LABELED_LOCATION_IDS.size;
+        scale >= 1.15 ? baseLocationsCount : ALWAYS_LABELED_LOCATION_IDS.size;
       const expectedDetails = DETAIL_LABELS.filter(
         (d) =>
           d.tier === "overview" ||
@@ -712,15 +715,20 @@ describe("Third Age lore integrity", () => {
     expect(delvingsLayout.delvingLabels.size).toBe(DWARVEN_DELVINGS.length);
 
     for (const numenorScale of [0.75, 1.0, 1.5, 2.5]) {
-      const numenorLayout = resolveMapLabelLayout({
-        ...makeInput(numenorScale),
-        showNumenorLandmarks: true,
-        selection: { kind: "location", id: "sunken-numenor" },
-      });
-      assertNoLabelOverlaps(numenorLayout);
-      expect(numenorLayout.numenorLandmarkLabels.size).toBe(
-        NUMENOR_LANDMARKS.length,
-      );
+      for (const selectedId of [
+        "sunken-numenor",
+        ...NUMENOR_LANDMARKS.map((lm) => lm.id),
+      ]) {
+        const numenorLayout = resolveMapLabelLayout({
+          ...makeInput(numenorScale),
+          showNumenorLandmarks: true,
+          selection: { kind: "location", id: selectedId },
+        });
+        assertNoLabelOverlaps(numenorLayout);
+        expect(numenorLayout.numenorLandmarkLabels.size).toBe(
+          NUMENOR_LANDMARKS.length,
+        );
+      }
     }
 
     const clusteredUnits = resolveDynamicUnitLabels(
@@ -1637,12 +1645,38 @@ describe("UI render integrity", () => {
       "Play The Nine Ships",
       "Trace Royal Lineage",
       "Read Akallabêth Tale",
-      "Star-Isle Landmarks &amp; Plates",
+      "Second Age Chronicle",
+      "Legacy in the Third Age",
+      "After the Downfall",
+      "Star-Isle Locations",
       "Meneltarma",
       "Armenelos",
       "Rómenna",
       "Andúnië",
       "Eldalondë",
+    );
+    expectCleanMarkup(
+      createElement(DetailDrawer, {
+        selection: { kind: "location", id: "armenelos" },
+        onOpenLineage: noop,
+        onOpenQuest: noop,
+        onOpenStorybook: noop,
+        ...detailBase,
+      }),
+      "Armenelos",
+      "Second Age Chronicle",
+      "Legacy in the Third Age",
+      "After the Downfall",
+      "Westernesse Timeline",
+      "Play The Nine Ships",
+      "Star-Isle of Númenor",
+      "Sunken Númenor",
+      "Meneltarma",
+      "Rómenna",
+      "Andúnië",
+      "Eldalondë",
+      "Isildur",
+      "Sauron",
     );
     expect(
       numenorDetailHtml.match(/aria-label="Elder Days Storybook"/g)?.length,
@@ -2589,7 +2623,6 @@ describe("UI render integrity", () => {
         ...mapBaseProps,
         activeEggs: allEggs,
         selection: { kind: "location", id: "sunken-numenor" },
-        onInspectNumenorLandmark: noop,
       }),
       "is-sunken-realm",
       "numenor-landmarks-layer",
@@ -2600,6 +2633,15 @@ describe("UI render integrity", () => {
       "Rómenna",
       "Andúnië",
       "Eldalondë",
+    );
+    expectCleanMarkup(
+      createElement(MiddleEarthMap, {
+        ...mapBaseProps,
+        selection: { kind: "location", id: "romenna" },
+      }),
+      "numenor-landmarks-layer",
+      "numenor-landmark-pin is-romenna is-selected",
+      "numenor-landmark-label is-selected",
     );
     const lastPinEnd = Math.max(
       fullMapHtml.lastIndexOf('data-map-pin="location"'),
@@ -3076,6 +3118,16 @@ describe("UI render integrity", () => {
     expect(searchCodexEntries("numenor").ages.entries[0]?.item.id).toBe(
       "numenor",
     );
+    expect(searchCodexEntries("meneltarma").locations.entries[0]?.item.id).toBe(
+      "meneltarma",
+    );
+    expect(searchCodexEntries("romenna").locations.entries[0]?.item.id).toBe(
+      "romenna",
+    );
+    expect(parseHashSelection("#location/armenelos")).toEqual({
+      kind: "location",
+      id: "armenelos",
+    });
     expect(searchCodexEntries("elros").lineage.entries[0]?.item.id).toBe(
       "elros-elrond",
     );

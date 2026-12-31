@@ -54,6 +54,14 @@ export const NUMENOR_LANDMARKS: NumenorLandmark[] = [
   },
 ];
 
+export const NUMENOR_LANDMARK_BY_ID = new Map(
+  NUMENOR_LANDMARKS.map((lm) => [lm.id, lm]),
+);
+
+export function isNumenorLocationId(id: string): boolean {
+  return id === "sunken-numenor" || NUMENOR_LANDMARK_BY_ID.has(id);
+}
+
 export const NUMENOREAN_HEIRLOOMS: NumenorHeirloom[] = [
   {
     id: "ring-of-barahir",
@@ -147,6 +155,14 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
         selection: { kind: "location", id: "sunken-numenor" },
       },
       {
+        label: "Andúnië",
+        selection: { kind: "location", id: "andunie" },
+      },
+      {
+        label: "Rómenna",
+        selection: { kind: "location", id: "romenna" },
+      },
+      {
         label: "Weathertop (Amon Sûl)",
         selection: { kind: "location", id: "weathertop" },
       },
@@ -173,6 +189,10 @@ export const ROYAL_LINEAGE: LineageMilestone[] = [
       {
         label: "High King Isildur",
         selection: { kind: "character", id: "isildur" },
+      },
+      {
+        label: "Armenelos",
+        selection: { kind: "location", id: "armenelos" },
       },
       {
         label: "Gladden Fields",
@@ -389,6 +409,26 @@ const LINEAGE_DETAIL_LINKS = new Map<string, LineageDetailLinkSpec>([
   [
     "location:sunken-numenor",
     { label: "Trace Royal Lineage", hint: "Elros to Elessar" },
+  ],
+  [
+    "location:meneltarma",
+    { label: "Kings Beneath Meneltarma", hint: "Elros to Elessar" },
+  ],
+  [
+    "location:armenelos",
+    { label: "Royal House of Armenelos", hint: "Elros to Elessar" },
+  ],
+  [
+    "location:romenna",
+    { label: "Voyage of the Nine Ships", hint: "Lineage of Kings" },
+  ],
+  [
+    "location:andunie",
+    { label: "Lords of Andúnië & Faithful", hint: "Silmariën to Aragorn" },
+  ],
+  [
+    "location:eldalonde",
+    { label: "Nimloth & Gifts of the Eldar", hint: "Lineage of Kings" },
   ],
   [
     "character:aragorn",

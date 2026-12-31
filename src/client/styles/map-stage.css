@@ -216,9 +216,15 @@
 }
 
 .numenor-landmark-pin:focus-visible circle:nth-of-type(2),
-.numenor-landmark-pin:hover circle:nth-of-type(2) {
+.numenor-landmark-pin:hover circle:nth-of-type(2),
+.numenor-landmark-pin.is-selected circle:nth-of-type(2) {
   stroke: #ffe699;
-  stroke-width: 1.7;
+  stroke-width: 1.8;
+}
+
+.numenor-landmark-pin:focus-visible .numenor-landmark-label,
+.numenor-landmark-pin:hover .numenor-landmark-label {
+  fill: #fff2be;
 }
 
 .battle-pin:focus-visible,
@@ -272,7 +278,15 @@
   stroke: #102030;
   stroke-width: 2.8px;
   stroke-linejoin: round;
-  pointer-events: none;
+  cursor: pointer;
+  user-select: none;
+  transition: fill 0.14s ease;
+}
+
+.numenor-landmark-label.is-selected {
+  fill: #ffe699;
+  font-weight: 700;
+  stroke: #1c140c;
 }
 
 .map-bottom-dock {

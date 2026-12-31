@@ -191,6 +191,46 @@ const STORYBOOK_DETAIL_LINKS = new Map<string, StorybookDetailLinkSpec>([
     },
   ],
   [
+    "location:meneltarma",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Meneltarma & the Downfall",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:armenelos",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Armenelos & the White Tree",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:romenna",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Rómenna & the Nine Ships",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:andunie",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Andúnië & the Faithful",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
+    "location:eldalonde",
+    {
+      volumeId: "akallabeth-numenor",
+      label: "Gifts of Elenna & Eldalondë",
+      hint: "Vol. VI · Akallabêth",
+    },
+  ],
+  [
     "character:elendil",
     {
       volumeId: "akallabeth-numenor",

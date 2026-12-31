@@ -1,6 +1,13 @@
 import { ARGONATH_COORDS, EASTER_EGG_COORDS } from "./geography.ts";
+import { NUMENOR_LANDMARK_BY_ID } from "./numenor.ts";
 import { TIMELINE_ERAS, TIMELINE_ERA_BY_ID } from "./timeline.ts";
 import type { Battle, Character, Faction, Location } from "./types.ts";
+
+function coordsForNumenorLandmark(id: string): { x: number; y: number } {
+  const landmark = NUMENOR_LANDMARK_BY_ID.get(id);
+  if (!landmark) throw new Error(`Unknown Númenor landmark id: ${id}`);
+  return landmark.coords;
+}
 
 export const FACTION_META: Record<Faction, { label: string; color: string }> = {
   shire: { label: "The Shire", color: "#587236" },
@@ -34,6 +41,146 @@ export const LOCATIONS: Location[] = [
     quote:
       "Tall ships and tall kings, three times three; what brought they from the foundered land over the flowing sea?",
     highlights: ["Meneltarma", "Armenelos", "Rómenna", "Andúnië", "Eldalondë"],
+  },
+  {
+    id: "meneltarma",
+    parentLocationId: "sunken-numenor",
+    name: "Meneltarma",
+    sindarinName: "Pillar of Heaven · Hallow of Eru",
+    region: "Mittalmar, Sunken Númenor",
+    faction: "gondor",
+    kind: "landmark",
+    coords: coordsForNumenorLandmark("meneltarma"),
+    ruler: "Sacred Hallow (Untempled · Three Prayers of the King)",
+    founded: "S.A. 32 – 3319",
+    summary:
+      "Steep flat-topped mountain rising at the heart of Elenna, revered as the open-air Hallow of Eru Ilúvatar where no tool, weapon, or roofed temple was ever permitted.",
+    secondAgeOrigin:
+      "Three times a year—at Erukyermë in spring, Erulaitalë at midsummer, and Eruhantalë in autumn—vast silent throngs climbed the winding stair while only the King spoke prayer beneath three circling Eagles of Manwë. Under Sauron's shadow, Ar-Pharazôn forbade the ascent; when the Great Wave broke in S.A. 3319, Queen Tar-Míriel strove in vain to reach its summit before the sea overwhelmed the isle.",
+    thirdAgeSignificance:
+      "The Exiles of Arnor and Gondor kept the memory of the Pillar of Heaven alive across three millennia—echoed in the high mountain Hallow on Mindolluin above Minas Tirith where Gandalf led Aragorn to find the fourth sapling of the White Tree.",
+    aftermath:
+      "Mariners of the Third and Fourth Ages told that Meneltarma's highest crest alone endured as a sunken isle beneath the quiet swells of Belegaer—sought by daring keels after the Bending of the World, yet never found again.",
+    quote:
+      "No temple stood upon that mount, yet three Eagles of Manwë kept silent watch above the Three Prayers.",
+    highlights: [
+      "Open-Air Hallow of Eru",
+      "The Three Prayers",
+      "Eagles of Manwë",
+      "Tar-Míriel's Final Ascent",
+    ],
+  },
+  {
+    id: "armenelos",
+    parentLocationId: "sunken-numenor",
+    name: "Armenelos",
+    sindarinName: "Armenelos the Golden · City of the Kings",
+    region: "Arandor, Sunken Númenor",
+    faction: "gondor",
+    kind: "capital",
+    coords: coordsForNumenorLandmark("armenelos"),
+    ruler: "Kings of Númenor (Elros Tar-Minyatur → Ar-Pharazôn)",
+    founded: "S.A. 32 – 3319",
+    summary:
+      "Fairest city of mortal Men, raised in Arandor beneath the eastern skirts of Meneltarma with white-stone terraces, gilded domes, the King's House, and the sunlit Court of Nimloth.",
+    secondAgeOrigin:
+      "Founded by Elros Tar-Minyatur as seat of the Sceptre, Armenelos flourished for over three thousand years beneath the silver blossoms of the White Tree Nimloth. After Ar-Pharazôn brought Sauron captive from Umbar in S.A. 3261, the Deceiver raised a huge smoking Temple of Melkor beside the palace and demanded Nimloth's burning—until young Isildur stole into the guarded court by night and escaped gravely wounded with a single white fruit.",
+    thirdAgeSignificance:
+      "That rescued fruit sprouted into the White Tree of Minas Ithil and Minas Anor, while the seven-tiered white masonry and winged crown of Minas Tirith preserved the royal grandeur of the Golden City throughout the Third Age.",
+    aftermath:
+      "Shattered by earthquake and swallowed in the Akallabêth as fire burst from Meneltarma and the dark temple collapsed into the abyss; yet when King Elessar's newly planted White Tree bloomed in Gondor, the fairest emblem of Armenelos lived again.",
+    quote:
+      "Fairest of mortal cities stood Armenelos the Golden, until shadow fell upon the Court of the White Tree.",
+    highlights: [
+      "House & Tower of the King",
+      "Court of Nimloth the Fair",
+      "Isildur's Rescue of the Fruit",
+      "Temple of the Shadow",
+    ],
+  },
+  {
+    id: "romenna",
+    parentLocationId: "sunken-numenor",
+    name: "Rómenna",
+    sindarinName: "Eastwards · Great Shipyard of the East Bay",
+    region: "Arandor, Sunken Númenor",
+    faction: "gondor",
+    kind: "haven",
+    coords: coordsForNumenorLandmark("romenna"),
+    ruler: "Guild of Venturers & Haven-masters of the East Bay",
+    founded: "Early Second Age – S.A. 3319",
+    summary:
+      "Deep-water eastern haven at the head of a long firth, famed for curved stone breakwaters, twin beacon towers, and timber drydocks that sent Númenor's tall fleets across Belegaer.",
+    secondAgeOrigin:
+      "Expanded by the Mariner-king Tar-Aldarion and his Guild of Venturers, Rómenna launched voyages to Mithlond, Vinyalondë, and Pelargir, and mustered Tar-Minastir's relief armada that broke Sauron at the Gwathló (S.A. 1700). When Ar-Pharazôn drove the Faithful out of the west, Elendil gathered nine tall ships in secret along Rómenna's eastern quays.",
+    thirdAgeSignificance:
+      "From Rómenna's harbor the Nine Ships weighed anchor on the storm-crest of the Akallabêth, carrying Elendil, Isildur, Anárion, the seven Palantíri, Narsil, the Ring of Barahir, and Nimloth's sapling eastward to found Arnor and Gondor.",
+    aftermath:
+      "Though its drydocks and twin lighthouses sank beneath the East Bay, Rómenna's shipbuilding craft survived in Pelargir and Dol Amroth, and its departure lived forever in Gondor's rhyme of the Nine Ships.",
+    quote:
+      "Nine tall ships waited in the East Bay of Rómenna when the tempest broke over the Star-Isle.",
+    highlights: [
+      "Guild of Venturers Drydocks",
+      "Twin Harbor Beacons",
+      "Muster of Tar-Minastir's Fleet",
+      "Launch of the Nine Ships",
+    ],
+  },
+  {
+    id: "andunie",
+    parentLocationId: "sunken-numenor",
+    name: "Andúnië",
+    sindarinName: "Sunset · Seat of the Faithful",
+    region: "Andustar, Sunken Númenor",
+    faction: "gondor",
+    kind: "haven",
+    coords: coordsForNumenorLandmark("andunie"),
+    ruler: "Lords of Andúnië (House of Silmariën → Amandil)",
+    founded: "Early Second Age – S.A. 3319",
+    summary:
+      "Sun-washed western cliffside haven of Andustar facing Tol Eressëa, ancestral city of the Lords of Andúnië who remained steadfast Elf-friends through the darkening of Westernesse.",
+    secondAgeOrigin:
+      "Raised where white ships from Aman first made landfall, Andúnië became the hereditary seat of Valandil—son of Silmariën, eldest child of King Tar-Elendil—and heart of the Elendili. Here the Eldar gifted the seven Palantíri to the Faithful alongside the Ring of Barahir, Narsil, and the Silver Sceptre, before last Lord Amandil sailed secretly westward in a desperate plea to Valinor and was seen no more.",
+    thirdAgeSignificance:
+      "Through Amandil's son Elendil, every High King of Arnor and Gondor—and at last Aragorn II Elessar thirty-nine generations later—sprang directly from the House of Andúnië and proved their bloodright by its rescued heirlooms.",
+    aftermath:
+      "Emptied even before the Great Wave struck as King's Men forced the Faithful eastward, Andúnië perished beneath the western sea; yet its Silver Sceptre endured as the Sceptre of Annúminas in King Elessar's Reunited Kingdom.",
+    quote:
+      "Long stood the sunset terraces of Andúnië, where the Faithful kept watch toward the Undying West.",
+    highlights: [
+      "Halls of the Lords of Andúnië",
+      "Vault of the Seven Palantíri",
+      "Silver Sceptre & Ring of Barahir",
+      "Amandil's Last Voyage West",
+    ],
+  },
+  {
+    id: "eldalonde",
+    parentLocationId: "sunken-numenor",
+    name: "Eldalondë",
+    sindarinName: "Eldalondë the Green · Haven of the Eldar",
+    region: "Nísimaldar & Bay of Eldanna, Sunken Númenor",
+    faction: "gondor",
+    kind: "haven",
+    coords: coordsForNumenorLandmark("eldalonde"),
+    ruler: "Númenórean Wardens of the Bay of Eldanna",
+    founded: "Early Second Age – S.A. 3319",
+    summary:
+      "Fragrant green harbor at the mouth of the River Nunduinë on the Bay of Eldanna, ringed by the aromatic Nísimaldar groves where white swan-ships from Tol Eressëa came ashore.",
+    secondAgeOrigin:
+      "Celebrated as the fairest haven of Westernesse, Eldalondë welcomed the Eldar of Avallónë across centuries of friendship. From those white ships came the fragrant evergreen trees of Nísimaldar, the White Tree Nimloth borne inland to Armenelos, and golden-leaved mallorn seeds later gifted through Tar-Aldarion and Gil-galad to Lady Galadriel.",
+    thirdAgeSignificance:
+      "Though Elven keels ceased coming to Eldalondë once pride darkened the Star-Isle, the living gifts that first touched mortal earth on its mossy quays shaped the Third Age—blooming as Gondor's White Tree and the golden mallorn-woods of Lothlórien.",
+    aftermath:
+      "Drowned beneath the Bay of Eldanna in the Akallabêth, Eldalondë's green beauty lingered only in Elven song—and in the single mallorn-nut Galadriel gave Samwise Gamgee to crown Hobbiton's Party Field in the Fourth Age.",
+    quote:
+      "Fairer than all harbors of Men was Eldalondë the Green, where white ships of the Eldar brought the scent of Avallónë.",
+    highlights: [
+      "Mouth of the Nunduinë",
+      "Fragrant Woods of Nísimaldar",
+      "Quays of the Swan-Ships",
+      "Origin of Nimloth & the Mallorn",
+    ],
   },
   {
     id: "grey-havens",
@@ -1187,6 +1334,10 @@ export const CHARACTERS: Character[] = [
       "Out of the Great Sea to Middle-earth I am come. In this place will I abide, and my heirs, unto the ending of the world.",
     locationIds: [
       "sunken-numenor",
+      "andunie",
+      "meneltarma",
+      "armenelos",
+      "romenna",
       "grey-havens",
       "weathertop",
       "rivendell",
@@ -1215,6 +1366,9 @@ export const CHARACTERS: Character[] = [
     quote: "This I will have as weregild for my father, and my brother.",
     locationIds: [
       "sunken-numenor",
+      "andunie",
+      "armenelos",
+      "romenna",
       "osgiliath",
       "minas-morgul",
       "minas-tirith",
@@ -1247,6 +1401,8 @@ export const CHARACTERS: Character[] = [
       "Long stood the Tower of the Sun beside the Anduin, unbroken while Anárion held the crossings.",
     locationIds: [
       "sunken-numenor",
+      "armenelos",
+      "romenna",
       "minas-tirith",
       "osgiliath",
       "argonath",
@@ -1324,6 +1480,7 @@ export const CHARACTERS: Character[] = [
     quote: "There is no life in the void. Only death.",
     locationIds: [
       "sunken-numenor",
+      "armenelos",
       "dol-guldur",
       "barad-dur",
       "mount-doom",

@@ -713,8 +713,12 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
           "Beyond the western mist stood Meneltarma, Pillar of Heaven, and in Armenelos bloomed Nimloth beneath sunlit domes.",
         echoLinks: [
           {
-            label: "Inspect Sunken Númenor",
-            selection: { kind: "location", id: "sunken-numenor" },
+            label: "Armenelos the Golden",
+            selection: { kind: "location", id: "armenelos" },
+          },
+          {
+            label: "Hallow of Meneltarma",
+            selection: { kind: "location", id: "meneltarma" },
           },
           {
             label: "Minas Tirith & the White Tree",
@@ -737,6 +741,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
         quote:
           "Out of Rómenna's eastern bay rode white-winged keels, binding Westernesse in friendship to the Elves of Mithlond.",
         echoLinks: [
+          {
+            label: "Rómenna Shipyards",
+            selection: { kind: "location", id: "romenna" },
+          },
           {
             label: "High King Gil-galad",
             selection: { kind: "character", id: "gil-galad" },
@@ -782,6 +790,10 @@ export const STORYBOOK_VOLUMES: StorybookVolume[] = [
           {
             label: "Isildur, Savior of Nimloth",
             selection: { kind: "character", id: "isildur" },
+          },
+          {
+            label: "Andúnië of the Faithful",
+            selection: { kind: "location", id: "andunie" },
           },
         ],
       },

@@ -55,7 +55,6 @@ import { ATMOSPHERE_BY_ID } from "./data/atmosphere.ts";
 import { hasPlayableBattleScenario } from "./data/battleCatalog.ts";
 import { BATTLE_TACTICS_BY_ID } from "./data/battleTactics.ts";
 import { BEACON_STATIONS, EASTER_EGG_COORDS } from "./data/geography.ts";
-import { getChronicleIllustration } from "./data/illustrations.ts";
 import { MAP_COMBO_BY_ID } from "./data/mapCombos.ts";
 import {
   AMON_HEN_COORDS,
@@ -71,6 +70,7 @@ import {
   LOCATION_BY_ID,
   LOCATIONS,
 } from "./data/lore.ts";
+import { NUMENOR_LANDMARK_BY_ID, isNumenorLocationId } from "./data/numenor.ts";
 import { PALANTIR_BY_ID } from "./data/palantiri.ts";
 import {
   STORYBOOK_VOLUME_COUNT,
@@ -94,7 +94,6 @@ import type {
   MapAtmosphere,
   MapComboId,
   MapLens,
-  NumenorLandmark,
   PalantirId,
   Point,
   QuestCampaignId,
@@ -726,27 +725,6 @@ export function App() {
     setJournalOpen(true);
   }, [closeAllModals]);
 
-  const handleInspectNumenorLandmark = useCallback(
-    (landmark: NumenorLandmark) => {
-      const plate = getChronicleIllustration(
-        "numenor",
-        landmark.illustrationId,
-      );
-      if (!plate) return;
-      closeAllModals();
-      setMapLightboxPlate({
-        eyebrow: landmark.eyebrow,
-        title: landmark.title,
-        illustration: plate,
-      });
-      soundRef.current?.play("numenor-chime");
-      if (landmark.eggId) {
-        recordJournalId("triggeredEggs", landmark.eggId, false);
-      }
-    },
-    [closeAllModals, recordJournalId],
-  );
-
   const handleOpenStorybook = useCallback(
     (volumeId?: StorybookVolumeId) => {
       closeAllModals();
@@ -981,11 +959,16 @@ export function App() {
         setSelectedBattleId(next.id);
       } else if (next.kind === "location") {
         recordJournalId("visitedLocations", next.id);
-        if (next.id === "sunken-numenor") {
-          recordJournalId("triggeredEggs", "numenor", false);
+        if (isNumenorLocationId(next.id)) {
           soundRef.current?.play("numenor-chime");
-          if (mapLensRef.current === "moon") {
-            unlockCombo("moon-sunken-numenor", false);
+          if (next.id === "sunken-numenor") {
+            recordJournalId("triggeredEggs", "numenor", false);
+            if (mapLensRef.current === "moon") {
+              unlockCombo("moon-sunken-numenor", false);
+            }
+          } else {
+            const eggId = NUMENOR_LANDMARK_BY_ID.get(next.id)?.eggId;
+            if (eggId) recordJournalId("triggeredEggs", eggId, false);
           }
         }
       }
@@ -1008,6 +991,9 @@ export function App() {
       recordJournalId("visitedLocations", initial.id);
       if (initial.id === "sunken-numenor") {
         recordJournalId("triggeredEggs", "numenor", false);
+      } else {
+        const eggId = NUMENOR_LANDMARK_BY_ID.get(initial.id)?.eggId;
+        if (eggId) recordJournalId("triggeredEggs", eggId, false);
       }
     }
     const frameId = requestAnimationFrame(() => flyToSelection(initial));
@@ -2715,7 +2701,6 @@ export function App() {
           onLaunchEagleArc={handleLaunchEagleArc}
           onTriggerOathbreakers={handleTriggerOathbreakers}
           onSelectRing={handleSelectRing}
-          onInspectNumenorLandmark={handleInspectNumenorLandmark}
           onZoomIn={() => zoomBy(1.25)}
           onZoomOut={() => zoomBy(0.8)}
           onResetView={handleManualResetView}
@@ -2851,7 +2836,6 @@ export function App() {
           onOpenLineage={() => handleSelectTab("lineage")}
           onOpenQuest={handleOpenQuestCampaign}
           onOpenStorybook={handleOpenStorybook}
-          onInspectNumenorLandmark={handleInspectNumenorLandmark}
           onLaunchBattle={handleOpenBattle}
           onToggleBattleTactics={handleToggleBattleTactics}
           onStepBattleTactic={handleStepBattleTactic}

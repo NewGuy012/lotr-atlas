@@ -17,6 +17,7 @@ export type LocationKind =
 
 export interface Location {
   id: string;
+  parentLocationId?: string;
   name: string;
   sindarinName?: string;
   region: string;

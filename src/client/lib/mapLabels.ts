@@ -72,6 +72,8 @@ export const ALWAYS_LABELED_LOCATION_IDS: ReadonlySet<string> = new Set([
   "barad-dur",
 ]);
 
+const BASE_MAP_LOCATIONS = LOCATIONS.filter((loc) => !loc.parentLocationId);
+
 const LOCATION_LABEL_SIDE: Record<string, LabelSide> = {
   "sunken-numenor": "bottom",
   "grey-havens": "top",
@@ -669,7 +671,7 @@ export function resolveMapLabelLayout(
   const placer = new MapLabelPlacer(createBaseObstacles());
 
   // 1. Reserve pin circles and battle pin diamonds as obstacles
-  for (const loc of LOCATIONS) {
+  for (const loc of BASE_MAP_LOCATIONS) {
     const r = (loc.kind === "capital" ? 10.5 : 8.5) * pinScale;
     placer.addObstacle(
       createObstacleBox(`pin:${loc.id}`, loc.coords.x, loc.coords.y, r, r),
@@ -774,10 +776,10 @@ export function resolveMapLabelLayout(
 
   // Place selected/hovered locations first, then remaining visible locations
   const orderedLocations = [
-    ...LOCATIONS.filter(
+    ...BASE_MAP_LOCATIONS.filter(
       (l) => isSelectedLocation(l.id) || hoveredPinId === l.id,
     ),
-    ...LOCATIONS.filter(
+    ...BASE_MAP_LOCATIONS.filter(
       (l) => !isSelectedLocation(l.id) && hoveredPinId !== l.id,
     ),
   ];
@@ -806,7 +808,15 @@ export function resolveMapLabelLayout(
   }
 
   if (showNumenorLandmarks) {
-    placePinSeries(placer, NUMENOR_LANDMARKS, numenorLandmarkLabels, {
+    const orderedLandmarks = [
+      ...NUMENOR_LANDMARKS.filter(
+        (lm) => isSelectedLocation(lm.id) || hoveredPinId === lm.id,
+      ),
+      ...NUMENOR_LANDMARKS.filter(
+        (lm) => !isSelectedLocation(lm.id) && hoveredPinId !== lm.id,
+      ),
+    ];
+    placePinSeries(placer, orderedLandmarks, numenorLandmarkLabels, {
       getKey: (lm) => lm.id,
       idPrefix: "numenor-lm",
       getText: (lm) => lm.name,

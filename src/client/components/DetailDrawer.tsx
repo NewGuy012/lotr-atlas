@@ -15,7 +15,11 @@ import {
   getRelatedForCharacter,
   getRelatedForLocation,
 } from "../data/lore.ts";
-import { NUMENOR_LANDMARKS, getLineageDetailLink } from "../data/numenor.ts";
+import {
+  NUMENOR_LANDMARKS,
+  getLineageDetailLink,
+  isNumenorLocationId,
+} from "../data/numenor.ts";
 import { getStorybookDetailLink } from "../data/storybookManifest.ts";
 import type {
   BattleSide,
@@ -42,10 +46,7 @@ import {
   TacticsArrowIcon,
   TimelineClockIcon,
 } from "./Heraldry.tsx";
-import {
-  IllustrationLightbox,
-  type LightboxPlate,
-} from "./IllustrationLightbox.tsx";
+import { IllustrationLightbox } from "./IllustrationLightbox.tsx";
 import {
   type DrawerResizeProps,
   PanelResizeHandle,
@@ -72,9 +73,6 @@ interface DetailDrawerProps {
   onOpenLineage?: () => void;
   onOpenQuest?: (campaignId: QuestCampaignId) => void;
   onOpenStorybook?: (volumeId?: StorybookVolumeId) => void;
-  onInspectNumenorLandmark?: (
-    landmark: (typeof NUMENOR_LANDMARKS)[number],
-  ) => void;
   onLaunchBattle?: (battleId: string, side?: BattleSide) => void;
   onToggleBattleTactics?: (battleId: string) => void;
   onStepBattleTactic?: (phaseIndex: number) => void;
@@ -141,9 +139,11 @@ interface DetailViewModel {
   meta: Array<{ label: string; value: string }>;
   summary: string;
   secondAgeOrigin?: string;
+  secondAgeHeading?: string;
   secondHeading: string;
   secondBody: string;
   aftermath?: string;
+  aftermathHeading?: string;
   quote?: string;
   tagsTitle?: string;
   tags?: string[];
@@ -166,7 +166,6 @@ export function DetailDrawer({
   onOpenLineage,
   onOpenQuest,
   onOpenStorybook,
-  onInspectNumenorLandmark,
   onLaunchBattle,
   onToggleBattleTactics,
   onStepBattleTactic,
@@ -174,20 +173,14 @@ export function DetailDrawer({
   onClose,
 }: DetailDrawerProps) {
   const selectionKey = selection ? `${selection.kind}:${selection.id}` : "";
-  const [lightboxState, setLightboxState] = useState<{
-    key: string;
-    override: LightboxPlate | null;
-  } | null>(() =>
-    defaultLightboxOpen ? { key: selectionKey, override: null } : null,
+  const [lightboxKey, setLightboxKey] = useState<string | null>(() =>
+    defaultLightboxOpen ? selectionKey : null,
   );
   const detailBodyRef = useRef<HTMLDivElement | null>(null);
-  const activeLightbox =
-    lightboxState && lightboxState.key === selectionKey ? lightboxState : null;
+  const lightboxOpen = lightboxKey !== null && lightboxKey === selectionKey;
 
   useEffect(() => {
-    setLightboxState((prev) =>
-      prev && prev.key !== selectionKey ? null : prev,
-    );
+    setLightboxKey((prev) => (prev && prev !== selectionKey ? null : prev));
     if (detailBodyRef.current) {
       detailBodyRef.current.scrollTop = 0;
     }
@@ -272,6 +265,23 @@ export function DetailDrawer({
     const loc = LOCATION_BY_ID.get(selection.id);
     if (loc) {
       const rel = getRelatedForLocation(loc.id);
+      const isNumenorLoc = isNumenorLocationId(loc.id);
+      const isNumenorSub = loc.parentLocationId === "sunken-numenor";
+      const starIsleChips: DetailChip[] = isNumenorSub
+        ? [
+            {
+              key: "sunken-numenor",
+              label: "Sunken Númenor",
+              action: () =>
+                onSelect({ kind: "location", id: "sunken-numenor" }),
+            },
+            ...NUMENOR_LANDMARKS.filter((lm) => lm.id !== loc.id).map((lm) => ({
+              key: lm.id,
+              label: lm.name,
+              action: () => onSelect({ kind: "location", id: lm.id }),
+            })),
+          ]
+        : [];
       vm = {
         eyebrow: `${FACTION_META[loc.faction].label} · ${loc.kind}`,
         title: loc.name,
@@ -286,9 +296,13 @@ export function DetailDrawer({
         ],
         summary: loc.summary,
         secondAgeOrigin: loc.secondAgeOrigin,
-        secondHeading: "Third Age Chronicle",
+        secondAgeHeading: isNumenorLoc ? "Second Age Chronicle" : undefined,
+        secondHeading: isNumenorLoc
+          ? "Legacy in the Third Age"
+          : "Third Age Chronicle",
         secondBody: loc.thirdAgeSignificance,
         aftermath: loc.aftermath,
+        aftermathHeading: isNumenorLoc ? "After the Downfall" : undefined,
         quote: loc.quote,
         tagsTitle: "Notable Landmarks",
         tags: loc.highlights,
@@ -305,7 +319,7 @@ export function DetailDrawer({
                 icon: <SeatOfSeeingIcon size={14} />,
                 onClick: () => onFocusPoint(loc.coords),
               },
-              ...(loc.id === "sunken-numenor"
+              ...(isNumenorLoc
                 ? [
                     {
                       key: "westernesse-timeline",
@@ -335,6 +349,9 @@ export function DetailDrawer({
           ...(storybookGroup ? [storybookGroup] : []),
         ],
         groups: [
+          ...(starIsleChips.length > 0
+            ? [{ title: "Star-Isle of Númenor", chips: starIsleChips }]
+            : []),
           {
             title: "Notable Figures",
             chips: entityChips(rel.characters, "character"),
@@ -620,9 +637,7 @@ export function DetailDrawer({
               <button
                 type="button"
                 className="folio-plate-trigger"
-                onClick={() =>
-                  setLightboxState({ key: selectionKey, override: null })
-                }
+                onClick={() => setLightboxKey(selectionKey)}
                 aria-label={`Expand illustration: ${vm.title}`}
               >
                 <img
@@ -779,7 +794,9 @@ export function DetailDrawer({
 
           {vm.secondAgeOrigin && (
             <section className="folio-section">
-              <h3>Prologue · End of the Second Age</h3>
+              <h3>
+                {vm.secondAgeHeading ?? "Prologue · End of the Second Age"}
+              </h3>
               <p className="folio-prose">{vm.secondAgeOrigin}</p>
             </section>
           )}
@@ -791,7 +808,9 @@ export function DetailDrawer({
 
           {vm.aftermath && (
             <section className="folio-section">
-              <h3>After the War · The King&apos;s Peace</h3>
+              <h3>
+                {vm.aftermathHeading ?? "After the War · The King's Peace"}
+              </h3>
               <p className="folio-prose">{vm.aftermath}</p>
             </section>
           )}
@@ -803,33 +822,21 @@ export function DetailDrawer({
           {selection.kind === "location" &&
           selection.id === "sunken-numenor" ? (
             <section className="folio-section">
-              <h3>Star-Isle Landmarks &amp; Plates</h3>
+              <h3>Star-Isle Locations</h3>
               <div className="detail-landmarks-list">
                 {NUMENOR_LANDMARKS.map((landmark) => {
                   const plate = getChronicleIllustration(
-                    "numenor",
-                    landmark.illustrationId,
+                    "location",
+                    landmark.id,
                   );
                   return (
                     <button
                       key={landmark.id}
                       type="button"
                       className="detail-landmark-btn"
-                      onClick={() => {
-                        if (onInspectNumenorLandmark) {
-                          onInspectNumenorLandmark(landmark);
-                          return;
-                        }
-                        if (!plate) return;
-                        setLightboxState({
-                          key: selectionKey,
-                          override: {
-                            eyebrow: landmark.eyebrow,
-                            title: landmark.title,
-                            illustration: plate,
-                          },
-                        });
-                      }}
+                      onClick={() =>
+                        onSelect({ kind: "location", id: landmark.id })
+                      }
                     >
                       {plate && (
                         <img
@@ -846,7 +853,7 @@ export function DetailDrawer({
                             {landmark.name}
                           </span>
                           <span className="detail-landmark-hint">
-                            Inspect Plate →
+                            Inspect →
                           </span>
                         </span>
                         <span className="detail-landmark-note">
@@ -896,15 +903,12 @@ export function DetailDrawer({
       </aside>
 
       <IllustrationLightbox
-        open={
-          Boolean(activeLightbox) &&
-          Boolean(activeLightbox?.override?.illustration ?? vm.illustration)
-        }
-        eyebrow={activeLightbox?.override?.eyebrow ?? vm.eyebrow}
-        title={activeLightbox?.override?.title ?? vm.title}
-        illustration={activeLightbox?.override?.illustration ?? vm.illustration}
+        open={lightboxOpen && Boolean(vm.illustration)}
+        eyebrow={vm.eyebrow}
+        title={vm.title}
+        illustration={vm.illustration}
         defaultMaximized={defaultLightboxMaximized}
-        onClose={() => setLightboxState(null)}
+        onClose={() => setLightboxKey(null)}
       />
     </>
   );
