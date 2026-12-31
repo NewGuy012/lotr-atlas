@@ -5338,7 +5338,7 @@ describe("All 12 Second & Third Age tactical RTS battles", () => {
     );
     expect(khazadSim.setPieceFlags.bridgeShattered).toBe(true);
     expect(khazadSim.collapsedBridges).toContain("khazad-bridge");
-    expect(khazadSim.cameraShakeTimerSec).toBeGreaterThan(0);
+    expect(khazadSim.dramaticFlash).not.toBeNull();
     expect(khazadSim.phase).toBe("victory");
     expect(extractBattleHud(khazadSim, khazad).commendation).toBe(
       "Shatterer of Khazad Bridge",

@@ -1,3 +1,4 @@
+import { getBattleEnhancement } from "../data/battleEnhancements.ts";
 import {
   ARCHETYPE_STATS,
   BATTLE_WORLD_HEIGHT,
@@ -7,6 +8,7 @@ import {
 import type {
   BattleArchetype,
   BattleBarrier,
+  BattleCameraState,
   BattleCompany,
   BattleFactionTag,
   BattlePowerId,
@@ -18,6 +20,15 @@ import type {
   BattleUnitVisualKind,
   Point,
 } from "../data/types.ts";
+import {
+  DIORAMA_MIN_X,
+  DIORAMA_MIN_Y,
+  DIORAMA_TOTAL_H,
+  DIORAMA_TOTAL_W,
+  drawDeployZoneOverlay,
+  drawInteractiveLandmark,
+  drawOrganicTerrainZoneBase,
+} from "./battleDioramaRenderer.ts";
 import {
   type BiomePalette,
   drawBiomeBackdropAndBrushwork,
@@ -33,7 +44,9 @@ import {
 } from "./battleBiomeRenderer.ts";
 import {
   type BattleRect,
+  type BattleViewport,
   canSideAttackObjective,
+  computeBattleViewport,
   getSideAbilityActive,
   isFriendlyPowerEffect,
 } from "./battleSim.ts";
@@ -117,11 +130,15 @@ const NO_STANDARD_VISUALS = new Set<BattleUnitVisualKind>([
 
 export interface BattleRenderInteraction {
   hoveredCompanyId: string | null;
+  hoveredLandmark?: boolean;
   marqueeRect: BattleRect | null;
   aimingPower?: BattlePowerId | null;
   hoverWorldPoint?: Point | null;
   ambientFx?: boolean;
   dpr?: number;
+  viewWidth?: number;
+  viewHeight?: number;
+  camera?: BattleCameraState;
 }
 
 type BattleWeatherKind = "rain" | "snow" | "ash" | "embers" | "leaves" | "mist";
@@ -858,9 +875,13 @@ function drawScenicTerrainProps(
     .split("")
     .reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
 
-  for (let i = 0; i < 24; i++) {
-    const px = 48 + ((seedBase * 73 + i * 193) % (BATTLE_WORLD_WIDTH - 96));
-    const py = 34 + ((seedBase * 41 + i * 137) % (BATTLE_WORLD_HEIGHT - 68));
+  for (let i = 0; i < 32; i++) {
+    const px =
+      DIORAMA_MIN_X +
+      60 +
+      ((seedBase * 73 + i * 193) % (DIORAMA_TOTAL_W - 120));
+    const py =
+      DIORAMA_MIN_Y + 40 + ((seedBase * 41 + i * 137) % (DIORAMA_TOTAL_H - 80));
     if (terrain.theme === "ash") {
       ctx.fillStyle = "rgba(52, 34, 24, 0.14)";
       ctx.beginPath();
@@ -875,7 +896,7 @@ function drawScenicTerrainProps(
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.strokeStyle = "rgba(86, 102, 52, 0.25)";
+      ctx.strokeStyle = "rgba(86, 102, 52, 0.24)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(px - 2, py);
@@ -886,35 +907,59 @@ function drawScenicTerrainProps(
     }
   }
 
-  const treeCoords: Array<[number, number, number]> =
-    terrain.theme === "ash"
-      ? []
-      : terrain.theme === "mountain"
-        ? [
-            [155, 52, 0.9],
-            [182, 46, 0.78],
-            [210, 56, 0.85],
-            [740, 50, 0.92],
-            [770, 44, 0.8],
-            [798, 56, 0.88],
-            [168, 508, 0.88],
-            [195, 514, 0.76],
-            [712, 508, 0.86],
-          ]
-        : [
-            [150, 54, 0.95],
-            [176, 46, 0.85],
-            [202, 58, 0.8],
-            [760, 48, 0.9],
-            [790, 58, 0.82],
-            [818, 44, 0.92],
-            [154, 506, 0.92],
-            [184, 516, 0.8],
-            [748, 506, 0.9],
-            [776, 516, 0.82],
-          ];
-  for (const [tx, ty, sc] of treeCoords) {
-    drawScenicTree(ctx, tx, ty, sc, pal.foliage, terrain.theme === "mountain");
+  // Per-scenario curated perimeter groves (replaces identical corner trees across battles)
+  const grovesById: Record<string, ReadonlyArray<[number, number, number]>> = {
+    "battle-gwathlo": [
+      [250, 48, 0.9],
+      [285, 38, 0.8],
+      [320, 56, 0.85],
+      [315, 502, 0.95],
+      [355, 514, 0.82],
+    ],
+    "battle-five-armies": [
+      [210, 52, 0.9],
+      [242, 42, 0.8],
+      [720, 46, 0.92],
+      [755, 58, 0.82],
+      [690, 508, 0.88],
+    ],
+    "battle-azanulbizar": [
+      [420, 52, 0.86],
+      [452, 42, 0.78],
+      [660, 506, 0.88],
+      [700, 518, 0.8],
+    ],
+    "breaking-fellowship": [
+      [88, 72, 1.05],
+      [128, 52, 0.92],
+      [72, 456, 1.02],
+      [116, 488, 0.9],
+      [310, 512, 0.96],
+      [352, 496, 0.82],
+    ],
+    "destruction-isengard": [
+      [42, 92, 1.05],
+      [76, 128, 0.96],
+      [52, 398, 1.02],
+      [86, 442, 0.92],
+      [148, 492, 0.9],
+    ],
+    "skirmish-weathertop": [
+      [112, 76, 0.8],
+      [848, 468, 0.82],
+      [826, 86, 0.76],
+    ],
+  };
+  const treeCoords = Object.hasOwn(grovesById, scenario.id)
+    ? grovesById[scenario.id]!
+    : [];
+  const isAutumn = scenario.id === "breaking-fellowship";
+  for (let i = 0; i < treeCoords.length; i++) {
+    const [tx, ty, sc] = treeCoords[i]!;
+    const color = isAutumn
+      ? (["#b86e28", "#9c4d24", "#7b8036"] as const)[i % 3]!
+      : pal.foliage;
+    drawScenicTree(ctx, tx, ty, sc, color, terrain.theme === "mountain");
   }
 }
 
@@ -974,146 +1019,27 @@ function drawStaticTerrain(
     ctx.save();
     ctx.translate(zone.x, zone.y);
 
-    if (zone.kind === "high-ground") {
-      // SE ground shadow + shaded rocky escarpment face + sunlit plateau crown
-      ctx.fillStyle = "rgba(28, 20, 12, 0.2)";
-      ctx.beginPath();
-      ctx.ellipse(4, 6, zone.rx + 2, zone.ry + 1, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = isDarkEast ? "#6e5a49" : "#9c835c";
-      ctx.beginPath();
-      ctx.ellipse(2, 4.5, zone.rx, zone.ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rock slope crack ticks along lower escarpment lip
-      ctx.strokeStyle = "rgba(44, 30, 18, 0.42)";
-      ctx.lineWidth = 1;
-      for (let a = 0.2; a < Math.PI - 0.15; a += 0.28) {
-        const sx = Math.cos(a) * zone.rx;
-        const sy = Math.sin(a) * zone.ry;
-        drawLine(ctx, sx, sy - 2, sx + 1.5, sy + 5);
-      }
-
-      ctx.beginPath();
-      ctx.ellipse(0, -1.5, zone.rx * 0.96, zone.ry * 0.94, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(232, 208, 158, 0.34)";
-      ctx.fill();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "rgba(138, 92, 24, 0.52)";
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Sunlit NW plateau rim
-      ctx.beginPath();
-      ctx.ellipse(
-        0,
-        -1.5,
-        zone.rx * 0.94,
-        zone.ry * 0.92,
-        0,
-        Math.PI * 0.92,
-        Math.PI * 1.82,
-      );
-      ctx.strokeStyle = "rgba(255, 246, 214, 0.62)";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-    } else if (zone.kind === "cover") {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(58, 92, 48, 0.14)";
-      ctx.fill();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "rgba(48, 84, 42, 0.5)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      drawCoverProps25D(ctx, zone, scenario, pal);
-    } else if (zone.kind === "mire") {
-      // Sunken mire pool with undercut NW rim and reed tufts
-      ctx.beginPath();
-      ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(64, 86, 76, 0.25)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(44, 64, 56, 0.52)";
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(
-        2,
-        2.5,
-        zone.rx * 0.88,
-        zone.ry * 0.84,
-        0,
-        Math.PI * 1.05,
-        Math.PI * 1.88,
-      );
-      ctx.strokeStyle = "rgba(20, 32, 28, 0.36)";
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(198, 224, 214, 0.18)";
-      ctx.beginPath();
-      ctx.ellipse(
-        zone.rx * 0.15,
-        zone.ry * 0.12,
-        zone.rx * 0.45,
-        zone.ry * 0.35,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(52, 74, 44, 0.52)";
-      ctx.lineWidth = 1;
-      for (const [rx, ry] of [
-        [-zone.rx * 0.48, -zone.ry * 0.22],
-        [zone.rx * 0.44, zone.ry * 0.18],
-        [-zone.rx * 0.2, zone.ry * 0.4],
-      ] as const) {
-        drawLine(ctx, rx, ry, rx - 2, ry - 6);
-        drawLine(ctx, rx + 2, ry, rx + 4, ry - 5);
-      }
-    } else if (zone.kind === "firelight") {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 178, 72, 0.11)";
-      ctx.fill();
-      ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = "rgba(236, 140, 42, 0.48)";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (zone.kind === "hazard") {
-      // Sunken jagged rocky pit rim
-      ctx.beginPath();
-      ctx.ellipse(0, 0, zone.rx, zone.ry, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(38, 20, 16, 0.46)";
-      ctx.fill();
-      ctx.strokeStyle = "#2b1612";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(
-        2,
-        2,
-        zone.rx * 0.85,
-        zone.ry * 0.82,
-        0,
-        Math.PI * 1.0,
-        Math.PI * 1.9,
-      );
-      ctx.strokeStyle = "rgba(16, 8, 6, 0.52)";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    } else if (zone.kind === "rampart") {
+    if (zone.kind === "rampart") {
       const breached = Boolean(
         zone.breachUnlockIds?.some((id) => state.activeBreaches.includes(id)),
       );
       drawBiomeRampartZone(ctx, zone, breached);
+    } else {
+      drawOrganicTerrainZoneBase(ctx, zone, isDarkEast);
+      if (zone.kind === "cover") {
+        drawCoverProps25D(ctx, zone, scenario, pal);
+      } else if (zone.kind === "mire") {
+        ctx.strokeStyle = "rgba(52, 74, 44, 0.56)";
+        ctx.lineWidth = 1.1;
+        for (const [rx, ry] of [
+          [-zone.rx * 0.48, -zone.ry * 0.22],
+          [zone.rx * 0.44, zone.ry * 0.18],
+          [-zone.rx * 0.2, zone.ry * 0.4],
+        ] as const) {
+          drawLine(ctx, rx, ry, rx - 2, ry - 6);
+          drawLine(ctx, rx + 2, ry, rx + 4, ry - 5);
+        }
+      }
     }
 
     ctx.font = '700 7.5px "Cinzel", Georgia, serif';
@@ -1277,7 +1203,7 @@ function drawStaticTerrain(
 
   ctx.save();
   ctx.translate(132, 34);
-  ctx.strokeStyle = "rgba(74, 50, 32, 0.5)";
+  ctx.strokeStyle = "rgba(74, 50, 32, 0.42)";
   ctx.lineWidth = 1;
   circlePath(ctx, 0, 0, 12);
   ctx.stroke();
@@ -1290,13 +1216,9 @@ function drawStaticTerrain(
   ctx.fillStyle = "#8f241d";
   ctx.fill();
   ctx.font = '700 8px "Cinzel", Georgia, serif';
-  ctx.fillStyle = "#4a3220";
+  ctx.fillStyle = lightInk ? "rgba(244, 230, 202, 0.78)" : "#4a3220";
   ctx.fillText("N", 0, -14);
   ctx.restore();
-
-  ctx.strokeStyle = "rgba(74, 49, 28, 0.45)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(6, 6, BATTLE_WORLD_WIDTH - 12, BATTLE_WORLD_HEIGHT - 12);
   ctx.restore();
 }
 
@@ -1323,8 +1245,8 @@ function drawTerrainWithCache(
     }
     if (staticTerrainCache) {
       if (staticTerrainCache.key !== cacheKey) {
-        const targetW = Math.round(BATTLE_WORLD_WIDTH * clampedDpr);
-        const targetH = Math.round(BATTLE_WORLD_HEIGHT * clampedDpr);
+        const targetW = Math.round(DIORAMA_TOTAL_W * clampedDpr);
+        const targetH = Math.round(DIORAMA_TOTAL_H * clampedDpr);
         if (
           staticTerrainCache.canvas.width !== targetW ||
           staticTerrainCache.canvas.height !== targetH
@@ -1332,16 +1254,23 @@ function drawTerrainWithCache(
           staticTerrainCache.canvas.width = targetW;
           staticTerrainCache.canvas.height = targetH;
         }
-        staticTerrainCache.ctx.setTransform(clampedDpr, 0, 0, clampedDpr, 0, 0);
+        staticTerrainCache.ctx.setTransform(
+          clampedDpr,
+          0,
+          0,
+          clampedDpr,
+          -DIORAMA_MIN_X * clampedDpr,
+          -DIORAMA_MIN_Y * clampedDpr,
+        );
         drawStaticTerrain(staticTerrainCache.ctx, state, scenario);
         staticTerrainCache.key = cacheKey;
       }
       ctx.drawImage(
         staticTerrainCache.canvas,
-        0,
-        0,
-        BATTLE_WORLD_WIDTH,
-        BATTLE_WORLD_HEIGHT,
+        DIORAMA_MIN_X,
+        DIORAMA_MIN_Y,
+        DIORAMA_TOTAL_W,
+        DIORAMA_TOTAL_H,
       );
       return;
     }
@@ -3154,9 +3083,23 @@ function drawCompany(
   const recoilP =
     company.hitFlashTimer > 0 ? clamp(company.hitFlashTimer / 0.16, 0, 1) : 0;
   const tMods = getTerrainModifiersAt(company, state, scenario);
+  // Smooth visual march-in from outside the arena bleed when reinforcements arrive
+  let drawX = company.x;
+  let drawY = company.y;
+  if (
+    company.spawnAnimSec &&
+    company.spawnAnimSec > 0 &&
+    company.spawnOriginX !== undefined &&
+    company.spawnOriginY !== undefined
+  ) {
+    const p = clamp(company.spawnAnimSec / 1.45, 0, 1);
+    const ease = p * p;
+    drawX = company.x + (company.spawnOriginX - company.x) * ease;
+    drawY = company.y + (company.spawnOriginY - company.y) * ease;
+  }
 
   ctx.save();
-  ctx.translate(company.x, company.y);
+  ctx.translate(drawX, drawY);
 
   ctx.beginPath();
   ctx.ellipse(
@@ -3315,12 +3258,33 @@ function drawCompany(
     company.soldiers,
     company.soldierOffsets.length,
   );
+  // Dynamic stance & charge formation morphing (shield-wall line, cavalry wedge, loose archer arc)
   const projected = Array.from({ length: visibleCount }, (_, i) => {
-    const pt = company.soldierOffsets[i]!;
+    const base = company.soldierOffsets[i]!;
+    let fx = base.x;
+    let fy = base.y;
+    if (isCharging && company.archetype === "cavalry") {
+      // Sharp lance wedge spearhead pointing forward
+      const row = Math.floor(i / 2);
+      const side = i === 0 ? 0 : i % 2 === 1 ? -1 : 1;
+      fx = 12 - row * 10;
+      fy = side * (row * 7 + (i === 0 ? 0 : 4));
+    } else if (isBraced && company.archetype === "infantry") {
+      // Interlocked tight front shield-wall line
+      const half = (visibleCount - 1) * 0.5;
+      fx = i % 2 === 0 ? 6.5 : -2.5;
+      fy = (i - half) * 4.4;
+    } else if (company.archetype === "archers" && visibleCount >= 4) {
+      // Crescent skirmish line for clear arrow arcs
+      const half = (visibleCount - 1) * 0.5;
+      const spread = (i - half) / Math.max(1, half);
+      fx = base.x - Math.abs(spread) * 4.5;
+      fy = spread * Math.min(20, visibleCount * 2.5);
+    }
     return {
       i,
-      wx: pt.x * cos - pt.y * sin,
-      wy: pt.x * sin + pt.y * cos,
+      wx: fx * cos - fy * sin,
+      wy: fx * sin + fy * cos,
     };
   }).sort((a, b) => a.wy - b.wy);
 
@@ -3343,20 +3307,101 @@ function drawCompany(
     );
   }
 
+  // Subtle draggable ring under friendly units during Deploy phase
+  if (state.phase === "deploy" && isPlayerUnit) {
+    ctx.save();
+    ctx.strokeStyle =
+      state.playerSide === "free"
+        ? "rgba(255, 224, 128, 0.85)"
+        : "rgba(242, 118, 96, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    circlePath(ctx, 0, 0, company.radius + 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Sleek heraldic crest & segmented HP bar by default; full nameplate expands on select/hover
+  const showExpandedLabel =
+    company.selected ||
+    hovered ||
+    company.isHero ||
+    company.isBoss ||
+    state.phase === "deploy";
+  const badgeY = -company.radius - 18;
+
+  if (!showExpandedLabel) {
+    const miniW = 36;
+    const miniH = 4.5;
+    // Compact heraldic shield pip beside mini HP bar
+    ctx.fillStyle = palette.fill;
+    ctx.strokeStyle = palette.trim;
+    ctx.lineWidth = 1;
+    circlePath(ctx, -miniW * 0.5 - 6, badgeY + 1.5, 5.5);
+    ctx.fill();
+    ctx.stroke();
+    drawArchetypeGlyph(
+      ctx,
+      company.archetype,
+      -miniW * 0.5 - 6,
+      badgeY + 1.5,
+      palette.trim,
+    );
+
+    ctx.fillStyle = "rgba(24, 15, 9, 0.86)";
+    ctx.fillRect(-miniW * 0.5, badgeY - 0.5, miniW, miniH);
+    ctx.fillStyle =
+      company.side === "free"
+        ? hpRatio > 0.4
+          ? "#5d9244"
+          : "#d6942a"
+        : "#c6392d";
+    ctx.fillRect(
+      -miniW * 0.5 + 0.5,
+      badgeY + 0.25,
+      Math.max(0, (miniW - 1) * hpRatio),
+      miniH - 1.5,
+    );
+    // Subtle status dot
+    if (company.inspiredTimerSec > 0 || company.dreadTimerSec > 0) {
+      ctx.fillStyle = company.inspiredTimerSec > 0 ? "#f2c84b" : "#b8322a";
+      circlePath(ctx, miniW * 0.5 + 5, badgeY + 1.5, 2.5);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
   ctx.font = '700 8.5px "Cinzel", Georgia, serif';
   const measuredW = measureCachedLabelWidth(ctx, company.shortName);
   const stanceTagWidth = isPlayerUnit && company.stance !== "battle" ? 9 : 0;
   const badgeW = Math.max(58, Math.ceil(measuredW + 24 + stanceTagWidth));
   const badgeH = 15;
-  const badgeY = -company.radius - 18;
 
   ctx.fillStyle = palette.bannerBg;
-  ctx.strokeStyle = company.selected ? "#e4ba59" : palette.bannerBorder;
-  ctx.lineWidth = company.selected ? 1.6 : 1.1;
+  ctx.strokeStyle = company.selected
+    ? "#e4ba59"
+    : company.isHero || company.isBoss
+      ? "#d4a644"
+      : palette.bannerBorder;
+  ctx.lineWidth = company.selected ? 1.7 : company.isHero ? 1.4 : 1.1;
   ctx.beginPath();
   ctx.roundRect(-badgeW / 2, badgeY - badgeH / 2, badgeW, badgeH, 3);
   ctx.fill();
   ctx.stroke();
+
+  if (company.isHero || company.isBoss) {
+    // Small heraldic crown chevron above heroes/bosses
+    ctx.fillStyle = company.side === "free" ? "#f0c85c" : "#e05b42";
+    ctx.beginPath();
+    ctx.moveTo(-5, badgeY - badgeH / 2 - 1);
+    ctx.lineTo(-3, badgeY - badgeH / 2 - 5);
+    ctx.lineTo(0, badgeY - badgeH / 2 - 2.5);
+    ctx.lineTo(3, badgeY - badgeH / 2 - 5);
+    ctx.lineTo(5, badgeY - badgeH / 2 - 1);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   drawArchetypeGlyph(
     ctx,
@@ -3412,7 +3457,7 @@ function drawCompany(
         : tMods.inFirelight
           ? "✦ FIRE"
           : null;
-  if (terrainTag) {
+  if (terrainTag && (company.selected || hovered)) {
     ctx.font = '700 6.8px "Cinzel", Georgia, serif';
     ctx.textAlign = "center";
     ctx.lineWidth = 2.2;
@@ -4288,11 +4333,16 @@ function drawBattleWeather(
     state.phase === "victory" &&
     state.playerSide === "free"
   ) {
-    ctx.fillStyle = makeRadialGradient(ctx, 890, 260, 20, 820, 280, 420, [
-      [0, "rgba(255, 118, 42, 0.34)"],
+    ctx.fillStyle = makeRadialGradient(ctx, 1020, 210, 20, 880, 280, 560, [
+      [0, "rgba(255, 118, 42, 0.36)"],
       [1, "rgba(255, 92, 32, 0)"],
     ]);
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   }
 
   if (!ambientEnabled) {
@@ -4308,7 +4358,12 @@ function drawBattleWeather(
     );
     if (flash > 0.18) {
       ctx.fillStyle = `rgba(220, 234, 255, ${(flash * 0.14).toFixed(3)})`;
-      ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+      ctx.fillRect(
+        DIORAMA_MIN_X,
+        DIORAMA_MIN_Y,
+        DIORAMA_TOTAL_W,
+        DIORAMA_TOTAL_H,
+      );
     }
   }
 
@@ -4319,12 +4374,14 @@ function drawBattleWeather(
         ? 0
         : spec.count;
 
-  // Deterministic zero-allocation particle rendering driven by elapsedSec
+  // Deterministic zero-allocation particle rendering across the full expanded diorama
   for (let i = 0; i < particleCount; i++) {
     const seed = i * 97 + scenario.id.length * 31;
     if (spec.kind === "rain") {
-      const px = ((seed * 47 + t * 185) % (BATTLE_WORLD_WIDTH + 60)) - 30;
-      const py = ((seed * 29 + t * 520) % (BATTLE_WORLD_HEIGHT + 40)) - 20;
+      const px =
+        DIORAMA_MIN_X + ((seed * 47 + t * 185) % (DIORAMA_TOTAL_W + 60)) - 30;
+      const py =
+        DIORAMA_MIN_Y + ((seed * 29 + t * 520) % (DIORAMA_TOTAL_H + 40)) - 20;
       ctx.strokeStyle = isDawn
         ? "rgba(235, 224, 185, 0.25)"
         : "rgba(198, 222, 242, 0.36)";
@@ -4333,18 +4390,22 @@ function drawBattleWeather(
     } else if (spec.kind === "snow") {
       const wind = (spec.windX ?? 0.2) * 55;
       const px =
-        (((seed * 61 + t * wind + Math.sin(t * 2 + i) * 14) %
-          BATTLE_WORLD_WIDTH) +
-          BATTLE_WORLD_WIDTH) %
-        BATTLE_WORLD_WIDTH;
-      const py = (seed * 37 + t * (48 + (i % 4) * 8)) % BATTLE_WORLD_HEIGHT;
+        DIORAMA_MIN_X +
+        ((((seed * 61 + t * wind + Math.sin(t * 2 + i) * 14) %
+          DIORAMA_TOTAL_W) +
+          DIORAMA_TOTAL_W) %
+          DIORAMA_TOTAL_W);
+      const py =
+        DIORAMA_MIN_Y +
+        ((seed * 37 + t * (48 + (i % 4) * 8)) % DIORAMA_TOTAL_H);
       ctx.fillStyle = "rgba(255, 252, 244, 0.62)";
       circlePath(ctx, px, py, 1.3 + (i % 3) * 0.45);
       ctx.fill();
     } else if (spec.kind === "leaves") {
-      const px = (seed * 53 + t * 44) % BATTLE_WORLD_WIDTH;
+      const px = DIORAMA_MIN_X + ((seed * 53 + t * 44) % DIORAMA_TOTAL_W);
       const py =
-        (seed * 41 + t * 32 + Math.sin(t * 2.5 + i) * 16) % BATTLE_WORLD_HEIGHT;
+        DIORAMA_MIN_Y +
+        ((seed * 41 + t * 32 + Math.sin(t * 2.5 + i) * 16) % DIORAMA_TOTAL_H);
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(t * 2.2 + i);
@@ -4356,7 +4417,8 @@ function drawBattleWeather(
       ctx.restore();
     } else if (spec.kind === "mist") {
       const px =
-        ((seed * 71 + t * (16 + (i % 3) * 6)) % (BATTLE_WORLD_WIDTH + 140)) -
+        DIORAMA_MIN_X +
+        ((seed * 71 + t * (16 + (i % 3) * 6)) % (DIORAMA_TOTAL_W + 140)) -
         70;
       const py = 54 + ((seed * 43) % (BATTLE_WORLD_HEIGHT - 108));
       ctx.fillStyle =
@@ -4378,14 +4440,16 @@ function drawBattleWeather(
       // Ash & rising embers
       const isEmber = spec.kind === "embers" || (spec.embers && i % 3 === 0);
       const px =
-        (((seed * 59 + Math.sin(t * 1.8 + i) * 22 + t * 14) %
-          BATTLE_WORLD_WIDTH) +
-          BATTLE_WORLD_WIDTH) %
-        BATTLE_WORLD_WIDTH;
+        DIORAMA_MIN_X +
+        ((((seed * 59 + Math.sin(t * 1.8 + i) * 22 + t * 14) %
+          DIORAMA_TOTAL_W) +
+          DIORAMA_TOTAL_W) %
+          DIORAMA_TOTAL_W);
       const py =
-        (BATTLE_WORLD_HEIGHT -
-          ((seed * 31 + t * (isEmber ? 42 : 24)) % BATTLE_WORLD_HEIGHT)) %
-        BATTLE_WORLD_HEIGHT;
+        DIORAMA_MIN_Y +
+        ((DIORAMA_TOTAL_H -
+          ((seed * 31 + t * (isEmber ? 42 : 24)) % DIORAMA_TOTAL_H)) %
+          DIORAMA_TOTAL_H);
       ctx.fillStyle = isEmber
         ? i % 2 === 0
           ? "rgba(255, 132, 42, 0.68)"
@@ -4462,6 +4526,62 @@ function drawFallenAnims(
   }
 }
 
+function drawClashSparks(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+): void {
+  if (state.clashSparks.length === 0) return;
+  ctx.save();
+  for (const sp of state.clashSparks) {
+    const p = clamp(sp.ageSec / Math.max(0.05, sp.durationSec), 0, 1);
+    ctx.globalAlpha = 1 - p;
+    ctx.fillStyle = sp.color;
+    if (sp.kind === "spark") {
+      circlePath(ctx, sp.x, sp.y, 1.8 * (1 - p * 0.4));
+      ctx.fill();
+    } else {
+      circlePath(ctx, sp.x, sp.y, 2.5 + p * 4.5);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawDramaticEdgeFlash(
+  ctx: CanvasRenderingContext2D,
+  state: BattleState,
+  vp: BattleViewport,
+  ambientEnabled: boolean,
+): void {
+  if (!ambientEnabled || !state.dramaticFlash) return;
+  const f = state.dramaticFlash;
+  const p = clamp(f.ageSec / Math.max(0.05, f.durationSec), 0, 1);
+  const alpha = (1 - p) * (1 - p);
+  if (alpha < 0.02) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = makeRadialGradient(
+    ctx,
+    vp.cx,
+    vp.cy,
+    (Math.min(vp.viewW, vp.viewH) * 0.28) / vp.scale,
+    vp.cx,
+    vp.cy,
+    (Math.max(vp.viewW, vp.viewH) * 0.65) / vp.scale,
+    [
+      [0, "rgba(0,0,0,0)"],
+      [1, f.color],
+    ],
+  );
+  ctx.fillRect(
+    vp.visMinX,
+    vp.visMinY,
+    vp.visMaxX - vp.visMinX,
+    vp.visMaxY - vp.visMinY,
+  );
+  ctx.restore();
+}
+
 export function renderBattleCanvas(
   ctx: CanvasRenderingContext2D,
   state: BattleState,
@@ -4470,29 +4590,38 @@ export function renderBattleCanvas(
 ): void {
   const ambientEnabled = interaction.ambientFx !== false;
   const dpr = interaction.dpr ?? 1;
-  const shaking =
-    ambientEnabled &&
-    state.cameraShakeTimerSec > 0 &&
-    state.cameraShakeIntensity > 0;
-  if (shaking) {
-    const mag = Math.min(
-      4.5,
-      state.cameraShakeIntensity * Math.min(1, state.cameraShakeTimerSec * 4),
-    );
-    ctx.save();
-    ctx.translate(
-      Math.sin(state.elapsedSec * 73) * mag,
-      Math.cos(state.elapsedSec * 91) * mag,
-    );
-  }
+  const viewW = interaction.viewWidth ?? BATTLE_WORLD_WIDTH;
+  const viewH = interaction.viewHeight ?? BATTLE_WORLD_HEIGHT;
+  const vp = computeBattleViewport(viewW, viewH, interaction.camera);
+
+  ctx.save();
+  ctx.translate(viewW * 0.5, viewH * 0.5);
+  ctx.scale(vp.scale, vp.scale);
+  ctx.translate(-vp.cx, -vp.cy);
 
   drawTerrainWithCache(ctx, state, scenario, dpr);
   drawDynamicTerrainOverlays(ctx, state, scenario, ambientEnabled);
   drawDecals(ctx, state);
+  if (state.phase === "deploy") {
+    drawDeployZoneOverlay(
+      ctx,
+      getBattleEnhancement(scenario.id).deployZones[state.playerSide],
+      state.playerSide,
+    );
+  }
   drawControlPoints(ctx, state);
   drawDynamicHazards(ctx, state, ambientEnabled);
   drawStructures(ctx, state, ambientEnabled);
   drawObjective(ctx, state, scenario, ambientEnabled);
+  if (state.landmark) {
+    drawInteractiveLandmark(
+      ctx,
+      state.landmark,
+      state,
+      Boolean(interaction.hoveredLandmark),
+      ambientEnabled,
+    );
+  }
   drawTelegraphs(ctx, state);
   drawTacticalGuides(ctx, state, scenario, interaction);
   drawOrders(ctx, state, scenario);
@@ -4513,6 +4642,7 @@ export function renderBattleCanvas(
   }
 
   drawProjectiles(ctx, state);
+  drawClashSparks(ctx, state);
   drawEffects(ctx, state);
   drawDynamicBattleLighting(ctx, state, scenario, ambientEnabled);
   drawBattleWeather(ctx, state, scenario, ambientEnabled);
@@ -4521,10 +4651,9 @@ export function renderBattleCanvas(
   drawCallouts(ctx, state);
   drawAimReticle(ctx, state, scenario, interaction);
   drawMarquee(ctx, interaction.marqueeRect);
+  drawDramaticEdgeFlash(ctx, state, vp, ambientEnabled);
 
-  if (shaking) {
-    ctx.restore();
-  }
+  ctx.restore();
 }
 
 /** Lightweight tactical Palantír circular minimap renderer with cached static terrain. */
@@ -4533,6 +4662,7 @@ export function renderBattleMinimap(
   state: BattleState,
   scenario: BattleScenario,
   size: number,
+  camera?: BattleCameraState,
 ): void {
   const half = size / 2;
   const scale = size / BATTLE_WORLD_WIDTH;
@@ -4691,6 +4821,34 @@ export function renderBattleMinimap(
       ctx.lineWidth = 1.4;
       ctx.stroke();
     }
+  }
+
+  if (state.landmark) {
+    const lx = state.landmark.x * sx;
+    const ly = mapY(state.landmark.y);
+    ctx.fillStyle = state.landmark.chargeProgress >= 1 ? "#fff2a0" : "#b8903c";
+    ctx.beginPath();
+    ctx.arc(
+      lx,
+      ly,
+      state.landmark.chargeProgress >= 1 ? 3.2 : 2.3,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+
+  if (camera && camera.zoom > 1.03) {
+    const vw = BATTLE_WORLD_WIDTH / camera.zoom;
+    const vh = BATTLE_WORLD_HEIGHT / camera.zoom;
+    ctx.strokeStyle = "rgba(255, 240, 185, 0.85)";
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(
+      (camera.cx - vw * 0.5) * sx,
+      mapY(camera.cy - vh * 0.5),
+      vw * sx,
+      vh * sy,
+    );
   }
 
   ctx.strokeStyle = "rgba(228, 186, 89, 0.35)";

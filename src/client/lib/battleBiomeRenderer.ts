@@ -9,7 +9,13 @@ import type {
   BattleState,
   BattleTerrainZone,
 } from "../data/types.ts";
-
+import {
+  DIORAMA_MIN_X,
+  DIORAMA_MIN_Y,
+  DIORAMA_TOTAL_H,
+  DIORAMA_TOTAL_W,
+  drawDioramaSurfaceAndSetPiece,
+} from "./battleDioramaRenderer.ts";
 export interface BiomePalette {
   bg: [string, string, string];
   wash: string;
@@ -228,146 +234,31 @@ export function drawBiomeBackdropAndBrushwork(
 ): void {
   const pal = getBiomePalette(scenario);
 
-  // Base multi-stop canvas gradient with directional diorama lighting
+  // Base multi-stop canvas gradient spanning the entire expanded diorama bleed
   ctx.fillStyle = makeRadialGradient(
     ctx,
-    BATTLE_WORLD_WIDTH * 0.44,
-    BATTLE_WORLD_HEIGHT * 0.44,
-    45,
+    BATTLE_WORLD_WIDTH * 0.46,
+    BATTLE_WORLD_HEIGHT * 0.46,
+    55,
     BATTLE_WORLD_WIDTH * 0.5,
     BATTLE_WORLD_HEIGHT * 0.5,
-    BATTLE_WORLD_WIDTH * 0.78,
+    DIORAMA_TOTAL_W * 0.58,
     [
       [0, pal.bg[0]],
-      [0.62, pal.bg[1]],
+      [0.58, pal.bg[1]],
       [1, pal.bg[2]],
     ],
   );
-  ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+  ctx.fillRect(DIORAMA_MIN_X, DIORAMA_MIN_Y, DIORAMA_TOTAL_W, DIORAMA_TOTAL_H);
 
-  // Subtle parchment cartographic grid lines blended at low opacity
+  // Bespoke painterly mottling, terrain brushwork & grand architectural set-pieces
+  drawDioramaSurfaceAndSetPiece(ctx, scenario, state, pal);
+
+  // Subtle ambient wash + Phase 2 warm surge halo
   ctx.save();
-  ctx.strokeStyle =
-    scenario.lighting === "cavern-magma" || scenario.lighting === "volcanic"
-      ? "rgba(255, 224, 178, 0.06)"
-      : "rgba(38, 28, 18, 0.08)";
-  ctx.lineWidth = 0.85;
-  for (let gx = 160; gx < BATTLE_WORLD_WIDTH; gx += 160) {
-    drawLine(ctx, gx, 12, gx, BATTLE_WORLD_HEIGHT - 12);
-  }
-  for (let gy = 140; gy < BATTLE_WORLD_HEIGHT; gy += 140) {
-    drawLine(ctx, 12, gy, BATTLE_WORLD_WIDTH - 12, gy);
-  }
-
-  // Bespoke biome surface painting
-  const id = scenario.id;
-  if (id === "battle-khazad-dum") {
-    // Carved geometric dwarven floor flagstones in West & East halls
-    ctx.strokeStyle = "rgba(182, 168, 198, 0.14)";
-    ctx.lineWidth = 1;
-    for (let x = 36; x <= 430; x += 48) {
-      drawLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
-    }
-    for (let x = 660; x <= 920; x += 48) {
-      drawLine(ctx, x, 34, x, BATTLE_WORLD_HEIGHT - 34);
-    }
-    for (let y = 50; y <= BATTLE_WORLD_HEIGHT - 50; y += 52) {
-      drawLine(ctx, 36, y, 430, y);
-      drawLine(ctx, 660, y, 920, y);
-    }
-
-    // Glowing molten Chasm of Khazad-dûm (North & South of the narrow bridge)
-    const chasmX = 505;
-    const chasmW = 80;
-    ctx.fillStyle = "#08060a";
-    ctx.fillRect(chasmX, 0, chasmW, BATTLE_WORLD_HEIGHT);
-    ctx.fillStyle = drawLinearOrFill(ctx, chasmX, 0, chasmX + chasmW, 0, [
-      [0, "rgba(18, 8, 8, 0.9)"],
-      [0.45, "rgba(255, 92, 26, 0.34)"],
-      [0.55, "rgba(255, 162, 56, 0.42)"],
-      [1, "rgba(18, 8, 8, 0.9)"],
-    ]);
-    ctx.fillRect(chasmX + 12, 0, chasmW - 24, BATTLE_WORLD_HEIGHT);
-
-    // Jagged cavern chasm rim stones
-    ctx.strokeStyle = "#4d3632";
-    ctx.lineWidth = 2.4;
-    drawLine(ctx, chasmX, 0, chasmX, BATTLE_WORLD_HEIGHT);
-    drawLine(ctx, chasmX + chasmW, 0, chasmX + chasmW, BATTLE_WORLD_HEIGHT);
-  } else if (
-    id === "battle-pelennor" ||
-    id === "battle-helms-deep" ||
-    id === "fall-osgiliath"
-  ) {
-    // Flagstone / paved approaches + grass or ruined ashlar slabs
-    const westX =
-      id === "battle-helms-deep" ? 286 : id === "fall-osgiliath" ? 440 : 148;
-    ctx.fillStyle =
-      id === "battle-pelennor"
-        ? "rgba(222, 214, 194, 0.22)"
-        : "rgba(182, 190, 198, 0.12)";
-    ctx.fillRect(0, 0, westX, BATTLE_WORLD_HEIGHT);
-    ctx.strokeStyle = "rgba(42, 38, 34, 0.14)";
-    ctx.lineWidth = 0.9;
-    for (let x = 28; x < westX; x += 36) {
-      drawLine(ctx, x, 16, x, BATTLE_WORLD_HEIGHT - 16);
-    }
-    for (let y = 32; y < BATTLE_WORLD_HEIGHT - 16; y += 36) {
-      drawLine(ctx, 16, y, westX - 8, y);
-    }
-
-    if (id === "fall-osgiliath") {
-      // Shattered white stone tiles on the ruined East bank too
-      ctx.fillStyle = "rgba(198, 206, 214, 0.08)";
-      for (let k = 0; k < 18; k++) {
-        const tx = 625 + ((k * 73) % 280);
-        const ty = 46 + ((k * 109) % 465);
-        ctx.fillRect(tx, ty, 22, 16);
-      }
-    }
-  } else if (id === "battle-last-alliance" || id === "battle-morannon") {
-    // Glowing obsidian & magma fissure veins near Mordor / Orodruin East side
-    const startX = id === "battle-last-alliance" ? 680 : 720;
-    ctx.strokeStyle = "rgba(255, 108, 38, 0.35)";
-    ctx.lineWidth = 1.8;
-    for (let k = 0; k < 7; k++) {
-      const yBase = 64 + k * 70;
-      ctx.beginPath();
-      ctx.moveTo(startX + (k % 2) * 35, yBase);
-      ctx.lineTo(startX + 75, yBase + (k % 2 === 0 ? 18 : -16));
-      ctx.lineTo(startX + 148, yBase + 6);
-      ctx.stroke();
-    }
-  } else if (id === "breaking-fellowship") {
-    // Western autumn thicket glade + eastern pale pebble beach along Nen Hithoel
-    ctx.fillStyle = "rgba(176, 114, 42, 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(220, 280, 195, 240, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgba(222, 212, 182, 0.24)";
-    ctx.fillRect(765, 0, 95, BATTLE_WORLD_HEIGHT);
-  } else if (id === "battle-five-armies" || id === "battle-azanulbizar") {
-    // Wind-carved snowdrifts & slate scree striations
-    ctx.fillStyle = "rgba(244, 248, 252, 0.18)";
-    for (let i = 0; i < 8; i++) {
-      ctx.beginPath();
-      ctx.ellipse(
-        110 + ((i * 147) % 740),
-        68 + ((i * 89) % 420),
-        52 + (i % 3) * 18,
-        14 + (i % 2) * 6,
-        -0.18,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
-  }
-
-  // Central painterly wash + Phase 2 warm surge halo
   ctx.fillStyle = pal.wash;
   ctx.beginPath();
-  ctx.ellipse(480, 280, 330, 215, 0, 0, Math.PI * 2);
+  ctx.ellipse(480, 280, 380, 240, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (state.phase2Triggered) {
@@ -378,13 +269,18 @@ export function drawBiomeBackdropAndBrushwork(
       20,
       BATTLE_WORLD_WIDTH * 0.46,
       160,
-      460,
+      540,
       [
         [0, pal.phase2],
         [1, "rgba(255, 224, 130, 0)"],
       ],
     );
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   }
   ctx.restore();
 }
@@ -635,34 +531,46 @@ export function drawDynamicBattleLighting(
     const lit = !state.setPieceFlags.brazierSnuffed;
     const fx = scenario.objective.x;
     const fy = scenario.objective.y;
-    ctx.fillStyle = lit ? "rgba(14, 18, 30, 0.18)" : "rgba(10, 12, 22, 0.34)";
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
-    if (lit) {
-      const flicker = ambientEnabled ? Math.sin(state.elapsedSec * 9.5) * 8 : 0;
-      ctx.fillStyle = makeRadialGradient(
-        ctx,
-        fx,
-        fy,
-        12,
-        fx,
-        fy,
-        175 + flicker,
-        [
-          [0, "rgba(255, 198, 92, 0.24)"],
-          [0.55, "rgba(255, 128, 42, 0.11)"],
-          [1, "rgba(255, 110, 32, 0)"],
-        ],
-      );
-      ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
-    }
+    const flicker = ambientEnabled ? Math.sin(state.elapsedSec * 9.5) * 10 : 0;
+    // Dramatic darkness vignette with warm flickering Watch-Fire cutout
+    ctx.fillStyle = makeRadialGradient(
+      ctx,
+      fx,
+      fy,
+      lit ? 68 + flicker : 24,
+      fx,
+      fy,
+      lit ? 310 + flicker : 210,
+      lit
+        ? [
+            [0, "rgba(255, 198, 92, 0.22)"],
+            [0.36, "rgba(255, 128, 42, 0.08)"],
+            [0.72, "rgba(12, 16, 28, 0.28)"],
+            [1, "rgba(8, 10, 20, 0.56)"],
+          ]
+        : [
+            [0, "rgba(16, 18, 30, 0.24)"],
+            [1, "rgba(6, 8, 18, 0.62)"],
+          ],
+    );
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   } else if (lighting === "cavern-magma") {
-    // Subterranean dusk border + fiery chasm glow + Gandalf's Narya aura
-    ctx.fillStyle = makeRadialGradient(ctx, 545, 280, 28, 545, 280, 260, [
-      [0, "rgba(255, 112, 34, 0.16)"],
-      [0.6, "rgba(204, 62, 22, 0.08)"],
-      [1, "rgba(10, 8, 16, 0.26)"],
+    ctx.fillStyle = makeRadialGradient(ctx, 545, 280, 28, 545, 280, 440, [
+      [0, "rgba(255, 112, 34, 0.18)"],
+      [0.55, "rgba(204, 62, 22, 0.08)"],
+      [1, "rgba(8, 6, 14, 0.34)"],
     ]);
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
 
     const gandalf = state.companies.find(
       (c) => c.id === "gandalf-bridge" && c.hp > 0,
@@ -676,62 +584,110 @@ export function drawDynamicBattleLighting(
         8,
         gandalf.x,
         gandalf.y,
-        92 + pulse,
+        96 + pulse,
         [
-          [0, "rgba(255, 246, 206, 0.22)"],
+          [0, "rgba(255, 246, 206, 0.24)"],
           [1, "rgba(255, 232, 162, 0)"],
         ],
       );
-      ctx.fillRect(gandalf.x - 105, gandalf.y - 105, 210, 210);
+      ctx.fillRect(gandalf.x - 110, gandalf.y - 110, 220, 220);
     }
   } else if (lighting === "dawnless") {
-    ctx.fillStyle = "rgba(26, 22, 28, 0.16)";
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillStyle = "rgba(24, 20, 26, 0.18)";
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   } else if (lighting === "storm-dawn") {
     const dawnActive =
       scenario.setPiece === "helms-deep-breach"
         ? Boolean(state.setPieceFlags.dawnBroken)
         : Boolean(state.phase2Triggered || state.setPieceFlags.dawnBroken);
     if (dawnActive) {
-      ctx.fillStyle = drawLinearOrFill(ctx, BATTLE_WORLD_WIDTH, 0, 240, 420, [
-        [0, "rgba(255, 230, 146, 0.28)"],
-        [0.5, "rgba(255, 210, 118, 0.11)"],
-        [1, "rgba(255, 200, 102, 0)"],
-      ]);
-      ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+      ctx.fillStyle = drawLinearOrFill(
+        ctx,
+        BATTLE_WORLD_WIDTH + 180,
+        -80,
+        180,
+        540,
+        [
+          [0, "rgba(255, 236, 158, 0.34)"],
+          [0.45, "rgba(255, 210, 118, 0.13)"],
+          [1, "rgba(255, 200, 102, 0)"],
+        ],
+      );
+      ctx.fillRect(
+        DIORAMA_MIN_X,
+        DIORAMA_MIN_Y,
+        DIORAMA_TOTAL_W,
+        DIORAMA_TOTAL_H,
+      );
+      // Volumetric golden sunrise shafts cutting diagonally across the diorama
+      ctx.fillStyle = "rgba(255, 240, 178, 0.08)";
+      for (const offset of [0, 140, 290]) {
+        ctx.beginPath();
+        ctx.moveTo(BATTLE_WORLD_WIDTH + 120 - offset, -160);
+        ctx.lineTo(BATTLE_WORLD_WIDTH + 210 - offset, -160);
+        ctx.lineTo(360 - offset, 720);
+        ctx.lineTo(240 - offset, 720);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else {
-      ctx.fillStyle = "rgba(18, 26, 42, 0.14)";
-      ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+      ctx.fillStyle = "rgba(18, 26, 42, 0.16)";
+      ctx.fillRect(
+        DIORAMA_MIN_X,
+        DIORAMA_MIN_Y,
+        DIORAMA_TOTAL_W,
+        DIORAMA_TOTAL_H,
+      );
     }
   } else if (lighting === "dusk") {
     ctx.fillStyle = drawLinearOrFill(
       ctx,
+      DIORAMA_MIN_X,
       0,
-      0,
-      BATTLE_WORLD_WIDTH,
+      BATTLE_WORLD_WIDTH + 220,
       BATTLE_WORLD_HEIGHT,
       [
-        [0, "rgba(196, 112, 46, 0.12)"],
+        [0, "rgba(196, 112, 46, 0.14)"],
         [0.65, "rgba(62, 42, 26, 0.04)"],
-        [1, "rgba(28, 36, 48, 0.16)"],
+        [1, "rgba(24, 32, 46, 0.22)"],
       ],
     );
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   } else if (lighting === "volcanic") {
     const quenched =
       scenario.id === "destruction-isengard" &&
       Boolean(state.setPieceFlags.damBroken);
+    const clockUrgency =
+      scenario.id === "battle-morannon"
+        ? Math.max(0, 1 - state.objectiveHp / Math.max(1, state.objectiveMaxHp))
+        : 0;
+    const intensity = (0.22 + clockUrgency * 0.24).toFixed(2);
     ctx.fillStyle = quenched
-      ? makeRadialGradient(ctx, 484, 92, 24, 580, 280, 420, [
-          [0, "rgba(116, 198, 232, 0.18)"],
+      ? makeRadialGradient(ctx, 484, 92, 24, 580, 280, 520, [
+          [0, "rgba(116, 198, 232, 0.2)"],
           [1, "rgba(38, 62, 78, 0)"],
         ])
-      : makeRadialGradient(ctx, 890, 280, 32, 760, 280, 480, [
-          [0, "rgba(255, 92, 32, 0.22)"],
-          [0.55, "rgba(202, 54, 24, 0.09)"],
+      : makeRadialGradient(ctx, 1020, 210, 32, 820, 280, 620, [
+          [0, `rgba(255, 92, 32, ${intensity})`],
+          [0.52, "rgba(202, 54, 24, 0.1)"],
           [1, "rgba(24, 14, 12, 0)"],
         ]);
-    ctx.fillRect(0, 0, BATTLE_WORLD_WIDTH, BATTLE_WORLD_HEIGHT);
+    ctx.fillRect(
+      DIORAMA_MIN_X,
+      DIORAMA_MIN_Y,
+      DIORAMA_TOTAL_W,
+      DIORAMA_TOTAL_H,
+    );
   }
   ctx.restore();
 }

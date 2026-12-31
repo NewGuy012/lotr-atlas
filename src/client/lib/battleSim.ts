@@ -1,4 +1,8 @@
 import {
+  findWarCouncilPerk,
+  getBattleEnhancement,
+} from "../data/battleEnhancements.ts";
+import {
   ARCHETYPE_STATS,
   BATTLE_WORLD_HEIGHT,
   BATTLE_WORLD_WIDTH,
@@ -16,12 +20,18 @@ import type {
   BattleAbilityId,
   BattleAbilityState,
   BattleArchetype,
+  BattleCameraState,
   BattleCompany,
   BattleCompanySpawn,
+  BattleCutInEvent,
   BattleDecalKind,
+  BattleDifficulty,
   BattleFactionTag,
   BattleHeroSkillId,
+  BattleLandmarkEffectKind,
+  BattleLandmarkState,
   BattleObjectiveMode,
+  BattlePerkModifier,
   BattlePowerEffectKind,
   BattlePowerId,
   BattlePowerState,
@@ -139,6 +149,127 @@ export interface BattleHudCompanySnapshot {
   dreaded: boolean;
   blinded: boolean;
   underAttack: boolean;
+  damageDealt: number;
+  kills: number;
+}
+
+export interface BattleHudMvpSnapshot {
+  id: string;
+  name: string;
+  shortName: string;
+  unitProfileId: string;
+  archetype: BattleArchetype;
+  kills: number;
+  damageDealt: number;
+  isHero: boolean;
+}
+
+export interface BattleHudLandmarkSnapshot {
+  id: string;
+  label: string;
+  shortLabel: string;
+  actionLabel: string;
+  summary: string;
+  x: number;
+  y: number;
+  radius: number;
+  targetX: number;
+  targetY: number;
+  targetRadius: number;
+  chargeProgress: number;
+  ready: boolean;
+  guardActive: boolean;
+  uses: number;
+}
+
+export interface BattleViewport {
+  viewW: number;
+  viewH: number;
+  scale: number;
+  cx: number;
+  cy: number;
+  visMinX: number;
+  visMaxX: number;
+  visMinY: number;
+  visMaxY: number;
+}
+
+export const DEFAULT_BATTLE_CAMERA: BattleCameraState = {
+  cx: BATTLE_WORLD_WIDTH / 2,
+  cy: BATTLE_WORLD_HEIGHT / 2,
+  zoom: 1,
+};
+
+export function clampBattleCamera(
+  cam: BattleCameraState,
+  viewW: number,
+  viewH: number,
+): BattleCameraState {
+  const zoom = clamp(Number.isFinite(cam.zoom) ? cam.zoom : 1, 1, 2.0);
+  const safeW = Math.max(1, viewW);
+  const safeH = Math.max(1, viewH);
+  const baseScale = Math.min(
+    safeW / BATTLE_WORLD_WIDTH,
+    safeH / BATTLE_WORLD_HEIGHT,
+  );
+  const scale = baseScale * zoom;
+  const halfVisW = safeW / (2 * scale);
+  const halfVisH = safeH / (2 * scale);
+  const bleedX = 180;
+  const bleedY = 120;
+  const minCx = Math.min(BATTLE_WORLD_WIDTH / 2, -bleedX + halfVisW);
+  const maxCx = Math.max(
+    BATTLE_WORLD_WIDTH / 2,
+    BATTLE_WORLD_WIDTH + bleedX - halfVisW,
+  );
+  const minCy = Math.min(BATTLE_WORLD_HEIGHT / 2, -bleedY + halfVisH);
+  const maxCy = Math.max(
+    BATTLE_WORLD_HEIGHT / 2,
+    BATTLE_WORLD_HEIGHT + bleedY - halfVisH,
+  );
+  return {
+    cx: clamp(
+      Number.isFinite(cam.cx) ? cam.cx : BATTLE_WORLD_WIDTH / 2,
+      minCx,
+      maxCx,
+    ),
+    cy: clamp(
+      Number.isFinite(cam.cy) ? cam.cy : BATTLE_WORLD_HEIGHT / 2,
+      minCy,
+      maxCy,
+    ),
+    zoom,
+  };
+}
+
+export function computeBattleViewport(
+  viewW: number,
+  viewH: number,
+  camera?: BattleCameraState,
+): BattleViewport {
+  const safeW = Math.max(1, viewW);
+  const safeH = Math.max(1, viewH);
+  const cam = camera
+    ? clampBattleCamera(camera, safeW, safeH)
+    : DEFAULT_BATTLE_CAMERA;
+  const baseScale = Math.min(
+    safeW / BATTLE_WORLD_WIDTH,
+    safeH / BATTLE_WORLD_HEIGHT,
+  );
+  const scale = baseScale * cam.zoom;
+  const halfVisW = safeW / (2 * scale);
+  const halfVisH = safeH / (2 * scale);
+  return {
+    viewW: safeW,
+    viewH: safeH,
+    scale,
+    cx: cam.cx,
+    cy: cam.cy,
+    visMinX: cam.cx - halfVisW,
+    visMaxX: cam.cx + halfVisW,
+    visMinY: cam.cy - halfVisH,
+    visMaxY: cam.cy + halfVisH,
+  };
 }
 
 interface BattleHudHeroSkillSnapshot {
@@ -155,6 +286,8 @@ interface BattleHudHeroSkillSnapshot {
 
 export interface BattleHudSnapshot {
   playerSide: BattleSide;
+  difficulty: BattleDifficulty;
+  selectedPerkId: string | null;
   phase: BattleState["phase"];
   paused: boolean;
   speed: BattleSpeed;
@@ -164,6 +297,7 @@ export interface BattleHudSnapshot {
   objectiveHp: number;
   objectiveMaxHp: number;
   phase2Triggered: boolean;
+  phase3Triggered: boolean;
   bannerText: string | null;
   twistStatus: string | null;
   commendation: string | null;
@@ -174,6 +308,9 @@ export interface BattleHudSnapshot {
   selectedStance: BattleStance | "mixed" | null;
   primarySelectedCompany: BattleHudCompanySnapshot | null;
   activeHeroSkill: BattleHudHeroSkillSnapshot | null;
+  landmark: BattleHudLandmarkSnapshot | null;
+  cutIn: BattleCutInEvent | null;
+  mvpCompany: BattleHudMvpSnapshot | null;
   playerCompanies: BattleHudCompanySnapshot[];
   abilities: BattleHudAbilitySnapshot[];
   powers: BattleHudPowerSnapshot[];
@@ -189,15 +326,17 @@ export function clientToBattleWorldPoint(
   clientX: number,
   clientY: number,
   clampNormalized = false,
+  camera?: BattleCameraState,
 ): Point | null {
   if (!canvas) return null;
   const rect = canvas.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
-  const nx = (clientX - rect.left) / rect.width;
-  const ny = (clientY - rect.top) / rect.height;
+  const vp = computeBattleViewport(rect.width, rect.height, camera);
+  const wx = vp.cx + (clientX - rect.left - rect.width * 0.5) / vp.scale;
+  const wy = vp.cy + (clientY - rect.top - rect.height * 0.5) / vp.scale;
   return {
-    x: (clampNormalized ? clamp(nx, 0, 1) : nx) * BATTLE_WORLD_WIDTH,
-    y: (clampNormalized ? clamp(ny, 0, 1) : ny) * BATTLE_WORLD_HEIGHT,
+    x: clampNormalized ? clamp(wx, 0, BATTLE_WORLD_WIDTH) : wx,
+    y: clampNormalized ? clamp(wy, 0, BATTLE_WORLD_HEIGHT) : wy,
   };
 }
 
@@ -384,29 +523,150 @@ function spawnCompany(
     blindedTimerSec: 0,
     slowTimerSec: 0,
     ambushReady: false,
+    damageDealt: 0,
+    kills: 0,
     soldierOffsets: buildSoldierOffsets(spawn.archetype, maxSoldiers),
   };
 }
 
+function attachReinforcementEntrance(
+  company: BattleCompany,
+  scenario: BattleScenario,
+): void {
+  const dLeft = company.x - scenario.bounds.minX;
+  const dRight = scenario.bounds.maxX - company.x;
+  const dTop = company.y - scenario.bounds.minY;
+  const dBottom = scenario.bounds.maxY - company.y;
+  const minEdge = Math.min(dLeft, dRight, dTop, dBottom);
+  const offset = 96;
+  let ox = company.x;
+  let oy = company.y;
+  if (minEdge === dTop) oy = -offset;
+  else if (minEdge === dBottom) oy = BATTLE_WORLD_HEIGHT + offset;
+  else if (minEdge === dLeft) ox = -offset;
+  else ox = BATTLE_WORLD_WIDTH + offset;
+  company.spawnOriginX = ox;
+  company.spawnOriginY = oy;
+  company.spawnAnimSec = 1.45;
+}
+
+function applyPerkModsToCompany(
+  company: BattleCompany,
+  mods: BattlePerkModifier | null,
+): void {
+  if (!mods) return;
+  if (mods.infantryHpMult && company.archetype === "infantry") {
+    company.maxHp = Math.round(company.maxHp * mods.infantryHpMult);
+    company.hp = company.maxHp;
+  }
+  if (mods.archerRangeBonus && company.archetype === "archers") {
+    const baseRange = ARCHETYPE_STATS.archers.attackRange;
+    company.rangeScale += mods.archerRangeBonus / baseRange;
+  }
+  if (mods.armorPierceArchers && company.archetype === "archers") {
+    if (!company.traits.includes("armor-pierce")) {
+      company.traits.push("armor-pierce");
+    }
+  }
+  if (mods.cavalryAttackMult && company.archetype === "cavalry") {
+    company.attackScale *= mods.cavalryAttackMult;
+  }
+  if (mods.heavyAttackMult && company.archetype === "heavy") {
+    company.attackScale *= mods.heavyAttackMult;
+  }
+  if (mods.allSpeedMult) {
+    company.speedScale *= mods.allSpeedMult;
+  }
+  if (mods.startingSoldiersBonus && company.archetype !== "heavy") {
+    company.maxSoldiers += mods.startingSoldiersBonus;
+    company.soldiers = company.maxSoldiers;
+    company.soldierOffsets = buildSoldierOffsets(
+      company.archetype,
+      company.maxSoldiers,
+    );
+  }
+  if (mods.fireBaneAll && !company.traits.includes("fire-bane")) {
+    company.traits.push("fire-bane");
+  }
+}
+
+function applyHeroicScalingToCompany(company: BattleCompany): void {
+  company.maxHp = Math.round(company.maxHp * 1.18);
+  company.hp = company.maxHp;
+  company.attackScale *= 1.12;
+}
+
+function getActivePerkMods(
+  state: BattleState,
+  scenario: BattleScenario,
+): BattlePerkModifier | null {
+  return (
+    findWarCouncilPerk(scenario.id, state.playerSide, state.selectedPerkId)
+      ?.mods ?? null
+  );
+}
+
 const MAX_BATTLE_FX = 128;
+const MAX_CLASH_SPARKS = 84;
 export const MAX_BATTLE_DECALS = 50;
 const MAX_FALLEN_ANIMS = 16;
 const MAX_CALLOUTS = 24;
 const MAX_SOUND_QUEUE = 16;
 
-function triggerMicroShake(
+function triggerCutIn(
   state: BattleState,
-  intensity: number,
-  durationSec = 0.32,
+  payload: Omit<BattleCutInEvent, "id" | "ageSec" | "durationSec">,
+  durationSec = 3.1,
 ): void {
-  state.cameraShakeIntensity = Math.max(
-    state.cameraShakeIntensity,
-    clamp(intensity, 0.8, 4.5),
-  );
-  state.cameraShakeTimerSec = Math.max(
-    state.cameraShakeTimerSec,
-    clamp(durationSec, 0.1, 0.55),
-  );
+  state.cutIn = {
+    ...payload,
+    id: `${Math.round(state.elapsedSec * 100)}:${payload.speaker}:${payload.title}`,
+    ageSec: 0,
+    durationSec,
+  };
+}
+
+function triggerDramaticFlash(
+  state: BattleState,
+  color: string,
+  durationSec = 0.55,
+  hitstopSec = 0,
+): void {
+  state.dramaticFlash = { color, ageSec: 0, durationSec };
+  if (hitstopSec > 0) {
+    state.hitstopTimerSec = Math.max(
+      state.hitstopTimerSec,
+      clamp(hitstopSec, 0, 0.38),
+    );
+  }
+}
+
+function pushClashBurst(
+  state: BattleState,
+  x: number,
+  y: number,
+  color: string,
+  count = 5,
+): void {
+  for (let i = 0; i < count; i++) {
+    const ang = (i * 2.39996 + state.elapsedSec * 17 + x * 0.1) % (Math.PI * 2);
+    const speed = 28 + (i % 3) * 18;
+    const isDust = i >= Math.ceil(count * 0.55);
+    pushBounded(
+      state.clashSparks,
+      {
+        x,
+        y,
+        vx: Math.cos(ang) * speed,
+        vy: Math.sin(ang) * speed * 0.72 - (isDust ? 6 : 14),
+        ageSec: 0,
+        durationSec: isDust ? 0.42 : 0.28,
+        color: isDust ? "rgba(218, 200, 168, 0.78)" : color,
+        kind: isDust ? "dust" : "spark",
+      },
+      MAX_CLASH_SPARKS,
+    );
+  }
 }
 
 function pushBounded<T>(arr: T[], item: T, max: number): void {
@@ -590,22 +850,77 @@ export function drainBattleSounds(state: BattleState): BattleSoundCue[] {
   return state.soundQueue.splice(0, state.soundQueue.length);
 }
 
+export interface CreateBattleOptions {
+  perkId?: string | null;
+  difficulty?: BattleDifficulty;
+}
+
 export function createBattleState(
   scenario: BattleScenario,
   playerSide: BattleSide = "free",
+  options: CreateBattleOptions = {},
 ): BattleState {
-  const companies = scenario.startingCompanies.map((spawn) =>
-    spawnCompany(spawn, playerSide),
-  );
+  const difficulty: BattleDifficulty = options.difficulty ?? "standard";
+  const perk = findWarCouncilPerk(scenario.id, playerSide, options.perkId);
+  const perkMods = perk?.mods ?? null;
+  const enh = getBattleEnhancement(scenario.id);
+
+  const companies = scenario.startingCompanies.map((spawn) => {
+    const company = spawnCompany(spawn, playerSide);
+    if (company.side === playerSide) {
+      applyPerkModsToCompany(company, perkMods);
+      if (perkMods?.openingInspireSec) {
+        company.inspiredTimerSec = Math.max(
+          company.inspiredTimerSec,
+          perkMods.openingInspireSec,
+        );
+      }
+    } else if (difficulty === "heroic") {
+      applyHeroicScalingToCompany(company);
+    }
+    return company;
+  });
   const firstPlayer = companies.find((c) => c.side === playerSide);
   if (firstPlayer) firstPlayer.selected = true;
-  const objectiveMaxHp =
+  const baseObjectiveMaxHp =
     scenario.objective.mode === "survive"
       ? (scenario.objective.surviveSec ?? 45)
       : (scenario.objective.maxHp ?? 300);
+  const objectiveMaxHp =
+    scenario.objective.mode !== "survive" &&
+    !canSideAttackObjective(scenario, playerSide) &&
+    perkMods?.objectiveHpBonus
+      ? baseObjectiveMaxHp + perkMods.objectiveHpBonus
+      : baseObjectiveMaxHp;
+
+  const abilities = createInitialAbilities(scenario, playerSide);
+  const powers = createInitialPowers(scenario, playerSide);
+  if (perkMods?.abilityCooldownMult) {
+    for (const ab of Object.values(abilities)) {
+      ab.cooldownSec = Math.max(
+        6,
+        Math.round(ab.cooldownSec * perkMods.abilityCooldownMult),
+      );
+    }
+    for (const pw of Object.values(powers)) {
+      pw.cooldownSec = Math.max(
+        8,
+        Math.round(pw.cooldownSec * perkMods.abilityCooldownMult),
+      );
+    }
+  }
+
+  const landmark: BattleLandmarkState = {
+    ...enh.landmark,
+    chargeProgress: 0.25,
+    uses: 0,
+    guardActive: false,
+  };
 
   return {
     playerSide,
+    difficulty,
+    selectedPerkId: perk?.id ?? null,
     phase: "briefing",
     paused: false,
     speed: 1,
@@ -619,6 +934,7 @@ export function createBattleState(
     companies,
     projectiles: [],
     effects: [],
+    clashSparks: [],
     decals: [],
     fallenAnims: [],
     structures: (scenario.structures ?? []).map((spec) => ({
@@ -637,6 +953,10 @@ export function createBattleState(
             ? -1
             : 0,
     })),
+    landmark,
+    cutIn: null,
+    dramaticFlash: null,
+    hitstopTimerSec: 0,
     activeBreaches: [],
     collapsedBridges: [],
     dynamicHazards: [],
@@ -645,11 +965,9 @@ export function createBattleState(
     soundQueue: [],
     setPieceFlags: {},
     escortWpIdx: 0,
-    cameraShakeTimerSec: 0,
-    cameraShakeIntensity: 0,
-    enemyAbilityCooldownSec: 12,
-    abilities: createInitialAbilities(scenario, playerSide),
-    powers: createInitialPowers(scenario, playerSide),
+    enemyAbilityCooldownSec: difficulty === "heroic" ? 9.5 : 12,
+    abilities,
+    powers,
     stats: {
       freeKilledSoldiers: 0,
       shadowKilledSoldiers: 0,
@@ -658,14 +976,356 @@ export function createBattleState(
       flankHits: 0,
       chargeHits: 0,
       powersUsed: 0,
+      landmarkUses: 0,
     },
   };
 }
 
-export function startBattle(state: BattleState): BattleState {
+export function enterDeployPhase(state: BattleState): BattleState {
   if (state.phase !== "briefing") return state;
+  state.phase = "deploy";
+  state.paused = false;
+  return state;
+}
+
+export function returnToBriefing(state: BattleState): BattleState {
+  if (state.phase !== "deploy") return state;
+  state.phase = "briefing";
+  state.paused = false;
+  return state;
+}
+
+export function repositionDeployCompany(
+  state: BattleState,
+  companyId: string,
+  targetPoint: Point,
+  scenario: BattleScenario,
+): boolean {
+  if (state.phase !== "deploy") return false;
+  const company = state.companies.find(
+    (c) => c.id === companyId && c.side === state.playerSide && c.hp > 0,
+  );
+  if (!company) return false;
+  const zone = getBattleEnhancement(scenario.id).deployZones[state.playerSide];
+  const clamped = {
+    x: clamp(targetPoint.x, zone.x1, zone.x2),
+    y: clamp(targetPoint.y, zone.y1, zone.y2),
+  };
+  const clear = pushOutOfBarriers(
+    clamped,
+    company.radius,
+    company,
+    scenario.terrain.barriers,
+    state.activeBreaches,
+    state.collapsedBridges,
+    scenario.bounds,
+  );
+  const safe = clampToBounds(clear, scenario.bounds, 8);
+  company.x = safe.x;
+  company.y = safe.y;
+  return true;
+}
+
+export function resetDeployPositions(
+  state: BattleState,
+  scenario: BattleScenario,
+): void {
+  if (state.phase !== "deploy") return;
+  for (const spawn of scenario.startingCompanies) {
+    if (spawn.side !== state.playerSide) continue;
+    const company = state.companies.find((c) => c.id === spawn.id);
+    if (company) {
+      company.x = spawn.x;
+      company.y = spawn.y;
+      company.facing = spawn.facing;
+    }
+  }
+}
+
+export function findLandmarkAtPoint(
+  state: BattleState,
+  pt: Point,
+  pad = 12,
+): BattleLandmarkState | null {
+  const lm = state.landmark;
+  if (!lm) return null;
+  return Math.hypot(pt.x - lm.x, pt.y - lm.y) <= lm.radius + pad ? lm : null;
+}
+
+export function activateBattleLandmark(
+  state: BattleState,
+  scenario: BattleScenario,
+): boolean {
+  const lm = state.landmark;
+  if (state.phase !== "playing" || !lm || lm.chargeProgress < 1) return false;
+
+  lm.chargeProgress = 0;
+  lm.uses += 1;
+  state.stats.landmarkUses += 1;
+  const isFree = state.playerSide === "free";
+  const effectKind: BattleLandmarkEffectKind = isFree
+    ? lm.freeEffect
+    : lm.shadowEffect;
+  const actionLabel = isFree ? lm.freeLabel : lm.shadowLabel;
+  const enemySide = getEnemySide(state.playerSide);
+  const pt = { x: lm.targetX, y: lm.targetY };
+
+  state.bannerText = `${actionLabel}!`;
+  state.bannerTimerSec = 3.8;
+  pushSound(state, "battle-landmark");
+  triggerCutIn(state, {
+    speaker: isFree ? lm.speakerFree : lm.speakerShadow,
+    title: actionLabel,
+    quote: isFree ? lm.freeQuote : lm.shadowQuote,
+    portraitProfileId: isFree ? lm.portraitFree : lm.portraitShadow,
+    tone: isFree
+      ? effectKind === "isen-sluice" || effectKind === "span-detonate"
+        ? "frost"
+        : "gold"
+      : "fire",
+  });
+  triggerDramaticFlash(
+    state,
+    isFree
+      ? effectKind === "isen-sluice"
+        ? "rgba(118, 208, 242, 0.42)"
+        : "rgba(255, 224, 134, 0.36)"
+      : "rgba(220, 62, 38, 0.42)",
+    0.58,
+    0.26,
+  );
+
+  const damageEnemiesInTarget = (
+    dmg: number,
+    radius: number,
+    opts: DamageOptions = {},
+    knockbackPx = 0,
+    slowSec = 0,
+  ) => {
+    for (const enemy of state.companies) {
+      if (enemy.side !== enemySide || enemy.hp <= 0) continue;
+      if (
+        Math.hypot(enemy.x - pt.x, enemy.y - pt.y) <=
+        radius + enemy.radius * 0.45
+      ) {
+        applyDamageToCompany(state, enemy, dmg, "heavy", opts, scenario);
+        if (knockbackPx > 0) {
+          applyKnockback(enemy, pt.x, pt.y, knockbackPx, scenario, state);
+        }
+        if (slowSec > 0) {
+          enemy.slowTimerSec = Math.max(enemy.slowTimerSec, slowSec);
+        }
+      }
+    }
+  };
+
+  if (effectKind === "naval-salvo") {
+    pushFx(state, "oil-splash", pt.x, pt.y, 1.05, "#9ee6ff", lm.targetRadius);
+    pushFx(state, "shockwave", pt.x, pt.y, 0.95, "#e4ba59", lm.targetRadius);
+    pushDecal(state, "crater", pt.x, pt.y, 56, 0);
+    damageEnemiesInTarget(80, lm.targetRadius, { armorPierce: true }, 48, 2.5);
+  } else if (effectKind === "kings-charge") {
+    healAndInspireAlliesInRadius(
+      state,
+      state.playerSide,
+      { x: 480, y: 280 },
+      420,
+      0.18,
+      6.0,
+      "#ffe488",
+      "KINGS' SURGE!",
+    );
+    pushFx(state, "horn-wave", lm.x, lm.y, 1.15, "#ffe488", 220);
+    damageEnemiesInTarget(55, lm.targetRadius, { armorPierce: true }, 38, 2.0);
+  } else if (effectKind === "lava-vent") {
+    pushFx(state, "fire-zone", pt.x, pt.y, 1.1, "#ff7828", lm.targetRadius);
+    pushDecal(state, "scorch", pt.x, pt.y, 62, 0.2);
+    damageEnemiesInTarget(
+      82,
+      lm.targetRadius,
+      { armorPierce: true, fireBane: true },
+      46,
+      2.0,
+    );
+  } else if (effectKind === "crag-rockslide") {
+    pushFx(state, "ground-cracks", pt.x, pt.y, 1.1, "#b8aa92", lm.targetRadius);
+    pushFx(
+      state,
+      "bridge-rubble",
+      pt.x,
+      pt.y,
+      1.05,
+      "#857a6c",
+      lm.targetRadius,
+    );
+    pushDecal(state, "crater", pt.x, pt.y, 64, 0.4);
+    damageEnemiesInTarget(88, lm.targetRadius, { armorPierce: true }, 54, 4.0);
+  } else if (effectKind === "eagle-signal") {
+    pushFx(state, "eagle-dive", pt.x, pt.y, 1.15, "#ffe488", lm.targetRadius);
+    pushSound(state, "battle-roar");
+    damageEnemiesInTarget(82, lm.targetRadius, { armorPierce: true }, 56, 2.5);
+  } else if (effectKind === "stoke-watchfire") {
+    rekindleBrazier(state, "free", 0.9, 26);
+    healAndInspireAlliesInRadius(
+      state,
+      "free",
+      pt,
+      lm.targetRadius,
+      0.22,
+      5.5,
+      "#ffcf6a",
+      "FLAME BRIGHT!",
+    );
+    pushFx(state, "fire-zone", pt.x, pt.y, 1.15, "#ff9838", lm.targetRadius);
+    damageEnemiesInTarget(
+      74,
+      lm.targetRadius,
+      { fireBane: true, armorPierce: true },
+      64,
+      2.5,
+    );
+  } else if (effectKind === "snuff-surge") {
+    pushFx(state, "dread-pulse", pt.x, pt.y, 1.15, "#6b389c", lm.targetRadius);
+    const brazier = state.structures.find(
+      (s) => s.kind === "brazier" && !s.destroyed,
+    );
+    if (brazier) applyDamageToStructure(state, scenario, brazier, 90);
+    damageEnemiesInTarget(56, lm.targetRadius, { armorPierce: true }, 36, 3.5);
+  } else if (effectKind === "bridge-keystone") {
+    if (
+      state.setPieceFlags.bridgeShatterReady &&
+      !state.setPieceFlags.bridgeShattered
+    ) {
+      const gandalf = state.companies.find(
+        (c) => c.id === "gandalf-bridge" && c.hp > 0,
+      );
+      if (gandalf) {
+        applyHeroSkillToTarget(
+          state,
+          scenario,
+          gandalf,
+          "shatter-bridge",
+          getHeroSkillSpec("shatter-bridge"),
+        );
+        return true;
+      }
+    }
+    pushFx(state, "hero-beam", 545, 280, 1.1, "#fff2ad", lm.targetRadius);
+    damageEnemiesInTarget(
+      78,
+      lm.targetRadius,
+      { fireBane: true, armorPierce: true },
+      68,
+      2.5,
+    );
+  } else if (effectKind === "seat-reveal") {
+    healAndInspireAlliesInRadius(
+      state,
+      "free",
+      pt,
+      380,
+      0.14,
+      5.0,
+      "#b8e6ff",
+      "FORESEEN!",
+    );
+    pushFx(state, "hero-beam", lm.x, lm.y, 1.0, "#9de6ff", 110);
+    damageEnemiesInTarget(50, lm.targetRadius, { armorPierce: true }, 24, 4.5);
+  } else if (effectKind === "boiling-oil") {
+    pushFx(state, "oil-splash", pt.x, pt.y, 1.1, "#ff7828", lm.targetRadius);
+    pushFx(state, "horn-wave", lm.x, lm.y, 1.1, "#ffe488", 220);
+    pushSound(state, "battle-horn-helm");
+    pushDecal(state, "scorch", pt.x, pt.y, 60, 0);
+    damageEnemiesInTarget(
+      82,
+      lm.targetRadius,
+      { fireBane: true, armorPierce: true },
+      62,
+      3.5,
+    );
+  } else if (effectKind === "isen-sluice") {
+    const dam = state.structures.find((s) => s.kind === "dam" && !s.destroyed);
+    if (dam) {
+      applyDamageToStructure(state, scenario, dam, dam.maxHp);
+    } else {
+      pushFx(state, "flood-wave", pt.x, pt.y, 1.25, "#6ebae0", 260);
+      damageEnemiesInTarget(
+        78,
+        lm.targetRadius,
+        { armorPierce: true },
+        54,
+        3.5,
+      );
+    }
+  } else if (effectKind === "span-detonate") {
+    if (!state.collapsedBridges.includes("osgiliath-center-span")) {
+      state.setPieceFlags.eastSpanCollapsed = true;
+      state.collapsedBridges.push("osgiliath-center-span");
+      pushSound(state, "battle-bridge");
+    }
+    pushFx(state, "bridge-rubble", pt.x, pt.y, 1.2, "#9e8e74", lm.targetRadius);
+    pushDecal(state, "crater", pt.x, pt.y, 58, 0);
+    damageEnemiesInTarget(84, lm.targetRadius, { armorPierce: true }, 56, 3.0);
+  } else if (effectKind === "citadel-trebuchet") {
+    pushFx(
+      state,
+      "ground-cracks",
+      pt.x,
+      pt.y,
+      1.05,
+      "#e6ddc6",
+      lm.targetRadius,
+    );
+    pushFx(state, "shockwave", pt.x, pt.y, 1.0, "#ffe488", lm.targetRadius);
+    pushDecal(state, "crater", pt.x, pt.y, 62, 0.3);
+    damageEnemiesInTarget(94, lm.targetRadius, { armorPierce: true }, 52, 2.5);
+  } else if (effectKind === "west-standard") {
+    healAndInspireAlliesInRadius(
+      state,
+      "free",
+      { x: 265, y: 280 },
+      360,
+      0.2,
+      6.0,
+      "#ffe488",
+      "STAND FAST!",
+    );
+    pushFx(state, "hero-beam", lm.x, lm.y, 1.1, "#ffe896", 155);
+    if (scenario.objective.mode === "survive") {
+      state.objectiveHp = Math.max(0.5, state.objectiveHp - 4.0);
+    }
+    damageEnemiesInTarget(46, lm.targetRadius, { fireBane: true }, 34, 2.0);
+  } else if (effectKind === "eye-redirect") {
+    pushFx(state, "gaze-beam", pt.x, pt.y, 1.15, "#ff6830", lm.targetRadius, {
+      originX: 890,
+      originY: 280,
+    });
+    pushDecal(state, "scorch", pt.x, pt.y, 58, 0);
+    damageEnemiesInTarget(88, lm.targetRadius, { armorPierce: true }, 48, 3.5);
+  } else {
+    pushFx(state, "volley-rain", pt.x, pt.y, 1.05, "#d95b43", lm.targetRadius);
+    pushDecal(state, "crater", pt.x, pt.y, 52, 0);
+    damageEnemiesInTarget(76, lm.targetRadius, { armorPierce: true }, 34, 2.0);
+  }
+
+  evaluateBattleOutcome(state, scenario);
+  return true;
+}
+
+export function startBattle(
+  state: BattleState,
+  scenario?: BattleScenario,
+): BattleState {
+  if (state.phase !== "briefing" && state.phase !== "deploy") return state;
   state.phase = "playing";
   state.paused = false;
+  if (scenario) {
+    const enh = getBattleEnhancement(scenario.id);
+    pushSound(
+      state,
+      state.playerSide === "shadow" ? enh.hornCueShadow : enh.hornCueFree,
+    );
+  }
   return state;
 }
 
@@ -1289,7 +1949,7 @@ function executeAreaPowerEffect(
       1.7,
     );
     pushSound(state, "battle-bridge");
-    triggerMicroShake(state, 3.6, 0.36);
+    triggerDramaticFlash(state, "rgba(182, 224, 248, 0.36)", 0.55, 0.25);
   } else if (isBridgeDrop) {
     pushFx(
       state,
@@ -1441,7 +2101,7 @@ function executeAreaPowerEffect(
     pushFx(state, "shockwave", effectPt.x, effectPt.y, 0.95, "#e4ba59", radius);
     pushDecal(state, "crater", effectPt.x, effectPt.y, radius * 0.74, 0);
     pushSound(state, "battle-breach");
-    triggerMicroShake(state, 2.4, 0.25);
+    triggerDramaticFlash(state, "rgba(255, 168, 72, 0.28)", 0.42);
   } else {
     pushFx(
       state,
@@ -1724,12 +2384,25 @@ function applyHeroSkillToTarget(
   const enemySide = getEnemySide(hero.side);
   const fxColor = hero.side === "free" ? "#ffe388" : "#ff684a";
 
-  hero.heroSkillCooldownSec = spec.cooldownSec;
+  const perkCdMult =
+    hero.side === state.playerSide
+      ? (getActivePerkMods(state, scenario)?.heroCooldownMult ?? 1)
+      : 1;
+  hero.heroSkillCooldownSec = spec.cooldownSec * perkCdMult;
   hero.attackLungeTimer = 0.28;
   if (hero.side === state.playerSide) state.stats.powersUsed += 1;
   state.bannerText = spec.banner;
   state.bannerTimerSec = 3.6;
   pushSound(state, spec.soundCue);
+  if (hero.side === state.playerSide || spec.effectKind === "shatter-bridge") {
+    triggerCutIn(state, {
+      speaker: hero.shortName,
+      title: spec.label,
+      quote: spec.banner,
+      portraitProfileId: hero.unitProfileId,
+      tone: hero.side === "free" ? "gold" : "fire",
+    });
+  }
 
   if (spec.effectKind === "shatter-bridge") {
     state.setPieceFlags.bridgeShattered = true;
@@ -1737,7 +2410,7 @@ function applyHeroSkillToTarget(
     pushFx(state, "hero-beam", 545, 280, 1.35, "#fff4c2", 145);
     pushFx(state, "bridge-rubble", 545, 280, 1.4, "#8a7a64", 110);
     pushCallout(state, "YOU CANNOT PASS!", 545, 240, "#fff2ad", 1.8);
-    triggerMicroShake(state, 4.0, 0.42);
+    triggerDramaticFlash(state, "rgba(255, 244, 194, 0.52)", 0.72, 0.32);
     const balrog = state.companies.find((c) => c.id === "durins-bane-boss");
     if (balrog && balrog.hp > 0) {
       const slainSoldiers = balrog.soldiers;
@@ -1778,7 +2451,11 @@ function applyHeroSkillToTarget(
       enemy,
       dmg,
       arch,
-      { armorPierce: spec.armorPierce, fireBane: spec.fireBane },
+      {
+        armorPierce: spec.armorPierce,
+        fireBane: spec.fireBane,
+        attacker: hero,
+      },
       scenario,
     );
     if (knockbackPx > 0) {
@@ -1804,7 +2481,9 @@ function applyHeroSkillToTarget(
       fxColor,
       spec.radius,
     );
-    if (skillId === "root-quake") triggerMicroShake(state, 2.5, 0.25);
+    if (skillId === "root-quake") {
+      triggerDramaticFlash(state, "rgba(182, 224, 134, 0.32)", 0.45, 0.16);
+    }
     for (const enemy of state.companies) {
       if (enemy.side !== enemySide || enemy.hp <= 0) continue;
       if (
@@ -2180,6 +2859,7 @@ interface DamageOptions {
   flankMult?: number;
   flankLabel?: "REAR FLANK!" | "FLANK!" | null;
   isDot?: boolean;
+  attacker?: BattleCompany;
 }
 
 function applyDamageToCompany(
@@ -2266,6 +2946,10 @@ function applyDamageToCompany(
   const nextSoldiers = syncSoldiersFromHp(target);
 
   const killed = Math.max(0, prevSoldiers - nextSoldiers);
+  if (opts.attacker && opts.attacker.hp >= 0) {
+    opts.attacker.damageDealt += finalDmg;
+    if (killed > 0) opts.attacker.kills += killed;
+  }
   if (killed > 0) {
     if (target.side === "shadow") state.stats.shadowKilledSoldiers += killed;
     else state.stats.freeKilledSoldiers += killed;
@@ -2315,7 +2999,7 @@ function applyDamageToObjective(
     "#c43429",
   );
   if (scenario.setPiece === "pelennor-grond" && damage >= 35) {
-    triggerMicroShake(state, 1.8, 0.2);
+    triggerDramaticFlash(state, "rgba(220, 68, 38, 0.34)", 0.45, 0.18);
   }
   if (state.objectiveHp <= 0) evaluateBattleOutcome(state, scenario);
 }
@@ -2348,7 +3032,7 @@ function onStructureDestroyed(
       "The Isen Dam shatters! Raging floodwaters drown Orthanc's fire-pits and blast the Ring!";
     state.bannerTimerSec = 5.2;
     pushSound(state, "battle-flood");
-    triggerMicroShake(state, 3.2, 0.36);
+    triggerDramaticFlash(state, "rgba(110, 198, 236, 0.44)", 0.65, 0.26);
     pushFx(state, "flood-wave", 560, 280, 1.5, "#6ebae0", 360);
     pushDecal(state, "flood-wash", 540, 190, 68, 0.3);
     pushDecal(state, "flood-wash", 610, 280, 76, 0.15);
@@ -2427,7 +3111,11 @@ function triggerPhase2IfReady(
   scenario: BattleScenario,
 ): void {
   if (state.phase2Triggered) return;
-  const byTime = state.elapsedSec >= scenario.phase2TriggerSec;
+  const triggerSec =
+    state.difficulty === "heroic"
+      ? scenario.phase2TriggerSec * 0.88
+      : scenario.phase2TriggerSec;
+  const byTime = state.elapsedSec >= triggerSec;
   const enemyRoutedCount =
     state.playerSide === "free"
       ? state.stats.shadowCompaniesRouted
@@ -2440,10 +3128,27 @@ function triggerPhase2IfReady(
   state.bannerText = scenario.phase2Banner;
   state.bannerTimerSec = 5.0;
   state.enemyAbilityCooldownSec = Math.max(state.enemyAbilityCooldownSec, 4.5);
-  pushSound(state, "battle-horn");
+  const enh = getBattleEnhancement(scenario.id);
+  pushSound(state, enh.hornCueFree);
+  triggerCutIn(state, enh.phase2CutIn, 3.4);
+  triggerDramaticFlash(
+    state,
+    enh.phase2CutIn.tone === "gold"
+      ? "rgba(255, 224, 134, 0.3)"
+      : "rgba(218, 62, 42, 0.28)",
+    0.55,
+    0.16,
+  );
+  const perkMods = getActivePerkMods(state, scenario);
 
   for (const spawn of scenario.phase2Companies) {
     const company = spawnCompany(spawn, state.playerSide);
+    if (company.side === state.playerSide) {
+      applyPerkModsToCompany(company, perkMods);
+    } else if (state.difficulty === "heroic") {
+      applyHeroicScalingToCompany(company);
+    }
+    attachReinforcementEntrance(company, scenario);
     state.companies.push(company);
     pushFx(
       state,
@@ -2461,12 +3166,16 @@ function triggerPhase3IfReady(
   scenario: BattleScenario,
   force = false,
 ): void {
+  const triggerSec =
+    scenario.phase3TriggerSec !== undefined
+      ? state.difficulty === "heroic"
+        ? scenario.phase3TriggerSec * 0.88
+        : scenario.phase3TriggerSec
+      : undefined;
   if (
     state.phase3Triggered ||
     !scenario.phase3Companies ||
-    (!force &&
-      (scenario.phase3TriggerSec === undefined ||
-        state.elapsedSec < scenario.phase3TriggerSec))
+    (!force && (triggerSec === undefined || state.elapsedSec < triggerSec))
   ) {
     return;
   }
@@ -2476,9 +3185,30 @@ function triggerPhase3IfReady(
   state.bannerTimerSec = 5.0;
   state.enemyAbilityCooldownSec = Math.max(state.enemyAbilityCooldownSec, 4.5);
   pushSound(state, scenario.phase3SoundCue ?? "battle-horn");
+  const enh = getBattleEnhancement(scenario.id);
+  if (enh.phase3CutIn) {
+    triggerCutIn(state, enh.phase3CutIn, 3.6);
+    triggerDramaticFlash(
+      state,
+      enh.phase3CutIn.tone === "gold"
+        ? "rgba(255, 232, 146, 0.36)"
+        : enh.phase3CutIn.tone === "frost"
+          ? "rgba(136, 230, 218, 0.34)"
+          : "rgba(220, 62, 38, 0.34)",
+      0.62,
+      0.2,
+    );
+  }
+  const perkMods = getActivePerkMods(state, scenario);
 
   for (const spawn of scenario.phase3Companies) {
     const company = spawnCompany(spawn, state.playerSide);
+    if (company.side === state.playerSide) {
+      applyPerkModsToCompany(company, perkMods);
+    } else if (state.difficulty === "heroic") {
+      applyHeroicScalingToCompany(company);
+    }
+    attachReinforcementEntrance(company, scenario);
     state.companies.push(company);
     pushFx(
       state,
@@ -2712,7 +3442,7 @@ function stepScenarioSetPiece(
         pushDecal(state, "scorch", 300, 374, 48, 0.4);
         pushCallout(state, "CULVERT BREACHED!", 300, 344, "#ff8b4a", 1.7);
         pushSound(state, "battle-breach");
-        triggerMicroShake(state, 3.4, 0.35);
+        triggerDramaticFlash(state, "rgba(255, 118, 42, 0.42)", 0.58, 0.24);
         state.bannerText =
           "Blasting-fire shatters the Deeping Culvert — the wall is breached!";
         state.bannerTimerSec = 4.8;
@@ -3047,7 +3777,8 @@ function stepTelegraphsAndHazards(
         state.bannerText = spec.banner;
         state.bannerTimerSec = 3.0;
         if (spec.soundCue) pushSound(state, spec.soundCue);
-        state.enemyAbilityCooldownSec = spec.cooldownSec;
+        state.enemyAbilityCooldownSec =
+          spec.cooldownSec * (state.difficulty === "heroic" ? 0.82 : 1);
       } else {
         state.enemyAbilityCooldownSec = 4;
       }
@@ -3199,6 +3930,7 @@ function fireOrStrike(
     const jitter = targetId === "__objective__" ? 0 : 6;
     state.projectiles.push({
       side: attacker.side,
+      attackerId: attacker.id,
       startX: attacker.x,
       startY: attacker.y,
       targetX:
@@ -3320,10 +4052,11 @@ function evaluateBattleOutcome(
     state.phase = playerLost ? "defeat" : "victory";
     state.paused = false;
     state.bannerText = null;
+    state.cutIn = null;
     if (prev === "playing") {
       if (state.phase === "victory" && scenario.setPiece === "morannon-gaze") {
         pushFx(state, "breach-blast", 865, 280, 1.5, "#ff7828", 140);
-        triggerMicroShake(state, 4.0, 0.42);
+        triggerDramaticFlash(state, "rgba(255, 134, 48, 0.5)", 0.72, 0.28);
       }
       pushSound(
         state,
@@ -3575,9 +4308,45 @@ export function stepBattleState(
     state.bannerTimerSec = Math.max(0, state.bannerTimerSec - dt);
     if (state.bannerTimerSec === 0) state.bannerText = null;
   }
-  if (state.cameraShakeTimerSec > 0) {
-    state.cameraShakeTimerSec = Math.max(0, state.cameraShakeTimerSec - dt);
-    if (state.cameraShakeTimerSec === 0) state.cameraShakeIntensity = 0;
+  if (state.cutIn) {
+    state.cutIn.ageSec += dt;
+    if (state.cutIn.ageSec >= state.cutIn.durationSec) {
+      state.cutIn = null;
+    }
+  }
+  if (state.dramaticFlash) {
+    state.dramaticFlash.ageSec += dt;
+    if (state.dramaticFlash.ageSec >= state.dramaticFlash.durationSec) {
+      state.dramaticFlash = null;
+    }
+  }
+  if (state.landmark) {
+    const lm = state.landmark;
+    const guardActive = state.companies.some(
+      (c) =>
+        c.side === state.playerSide &&
+        c.hp > 0 &&
+        Math.hypot(c.x - lm.x, c.y - lm.y) <= lm.radius + 82,
+    );
+    lm.guardActive = guardActive;
+    const perkMult =
+      getActivePerkMods(state, scenario)?.landmarkChargeMult ?? 1;
+    const rate =
+      ((guardActive ? 1.75 : 1.0) * perkMult) / Math.max(1, lm.chargeSec);
+    lm.chargeProgress = Math.min(1, lm.chargeProgress + dt * rate);
+  }
+  for (let i = state.clashSparks.length - 1; i >= 0; i--) {
+    const sp = state.clashSparks[i]!;
+    sp.ageSec += dt;
+    sp.x += sp.vx * dt;
+    sp.y += sp.vy * dt;
+    if (sp.kind === "spark") sp.vy += 42 * dt;
+    if (sp.ageSec >= sp.durationSec) state.clashSparks.splice(i, 1);
+  }
+  for (const c of state.companies) {
+    if (c.spawnAnimSec && c.spawnAnimSec > 0) {
+      c.spawnAnimSec = Math.max(0, c.spawnAnimSec - dt);
+    }
   }
 
   for (const struct of state.structures) {
@@ -3627,6 +4396,9 @@ export function stepBattleState(
           const flank = proj.fromPos
             ? computeFlankBonus(proj.fromPos, target, true)
             : { mult: 1, label: null };
+          const projAttacker = proj.attackerId
+            ? companyById.get(proj.attackerId)
+            : undefined;
           applyDamageToCompany(
             state,
             target,
@@ -3637,6 +4409,7 @@ export function stepBattleState(
               fireBane: proj.fireBane,
               flankMult: flank.mult,
               flankLabel: flank.label,
+              attacker: projAttacker,
             },
             scenario,
           );
@@ -3925,6 +4698,7 @@ export function stepBattleState(
                   fireBane,
                   flankMult: flank.mult,
                   flankLabel: flank.label,
+                  attacker: company,
                 },
                 scenario,
               );
@@ -3943,7 +4717,7 @@ export function stepBattleState(
                       extra,
                       damage * 0.42,
                       company.archetype,
-                      { armorPierce, fireBane },
+                      { armorPierce, fireBane, attacker: company },
                       scenario,
                     );
                     cleaved++;
@@ -3955,6 +4729,13 @@ export function stepBattleState(
               const cy = (company.y + defender.y) / 2;
               const strikeColor =
                 company.side === "free" ? "#f2d06b" : "#d94e3f";
+              pushClashBurst(
+                state,
+                cx,
+                cy,
+                company.side === "free" ? "#fff4c2" : "#ff9b70",
+                company.traits.includes("cleave") ? 6 : 4,
+              );
               if (company.traits.includes("cleave")) {
                 pushFx(
                   state,
@@ -4200,6 +4981,8 @@ function toCompanySnapshot(
     dreaded: c.dreadTimerSec > 0,
     blinded: c.blindedTimerSec > 0,
     underAttack: c.underAttackTimer > 0,
+    damageDealt: Math.round(c.damageDealt),
+    kills: c.kills,
   };
 }
 
@@ -4434,8 +5217,59 @@ export function extractBattleHud(
     };
   }
 
+  let mvpCandidate: BattleCompany | null = null;
+  let mvpScore = -1;
+  for (const company of state.companies) {
+    if (company.side !== state.playerSide) continue;
+    const score = company.kills * 180 + company.damageDealt;
+    if (score > mvpScore) {
+      mvpScore = score;
+      mvpCandidate = company;
+    }
+  }
+  const mvpCompany: BattleHudMvpSnapshot | null =
+    mvpCandidate && mvpScore > 0
+      ? {
+          id: mvpCandidate.id,
+          name: mvpCandidate.name,
+          shortName: mvpCandidate.shortName,
+          unitProfileId: mvpCandidate.unitProfileId,
+          archetype: mvpCandidate.archetype,
+          kills: mvpCandidate.kills,
+          damageDealt: Math.round(mvpCandidate.damageDealt),
+          isHero: mvpCandidate.isHero,
+        }
+      : null;
+
+  const isFree = state.playerSide === "free";
+  const landmark: BattleHudLandmarkSnapshot | null = state.landmark
+    ? {
+        id: state.landmark.id,
+        label: state.landmark.label,
+        shortLabel: state.landmark.shortLabel,
+        actionLabel: isFree
+          ? state.landmark.freeLabel
+          : state.landmark.shadowLabel,
+        summary: isFree
+          ? state.landmark.freeSummary
+          : state.landmark.shadowSummary,
+        x: state.landmark.x,
+        y: state.landmark.y,
+        radius: state.landmark.radius,
+        targetX: state.landmark.targetX,
+        targetY: state.landmark.targetY,
+        targetRadius: state.landmark.targetRadius,
+        chargeProgress: state.landmark.chargeProgress,
+        ready: state.landmark.chargeProgress >= 1,
+        guardActive: state.landmark.guardActive,
+        uses: state.landmark.uses,
+      }
+    : null;
+
   return {
     playerSide: state.playerSide,
+    difficulty: state.difficulty,
+    selectedPerkId: state.selectedPerkId,
     phase: state.phase,
     paused: state.paused,
     speed: state.speed,
@@ -4445,6 +5279,7 @@ export function extractBattleHud(
     objectiveHp: Math.ceil(state.objectiveHp),
     objectiveMaxHp: state.objectiveMaxHp,
     phase2Triggered: state.phase2Triggered,
+    phase3Triggered: state.phase3Triggered,
     bannerText: state.bannerText,
     twistStatus: computeTwistStatus(state, scenario),
     commendation: computeCommendation(state, scenario),
@@ -4456,6 +5291,9 @@ export function extractBattleHud(
     selectedStance,
     primarySelectedCompany,
     activeHeroSkill,
+    landmark,
+    cutIn: state.cutIn ? { ...state.cutIn } : null,
+    mvpCompany,
     playerCompanies: playerSnapshots,
     abilities: Object.values(state.abilities).map((a) => ({
       ...a,

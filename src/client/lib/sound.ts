@@ -259,6 +259,52 @@ const CUE_SPECS: Readonly<
       [220.0, 0.72, "sawtooth", 0.045, 0.1],
     ],
   },
+  "battle-horn-gondor": {
+    tones: HORN_VOICES["horn-gondor"]!,
+  },
+  "battle-horn-rohan": {
+    tones: HORN_VOICES["horn-rohirrim"]!,
+  },
+  "battle-horn-helm": {
+    tones: HORN_VOICES["horn-helm"]!,
+    noise: [190, 1.0, 0.55, 0.06, 0.1, 120],
+  },
+  "battle-horn-dwarf": {
+    tones: [
+      [110.0, 0.45, "sawtooth", 0.075, 0],
+      [110.0, 0.45, "triangle", 0.12, 0],
+      [164.81, 0.95, "triangle", 0.14, 0.18],
+      [220.0, 0.75, "triangle", 0.09, 0.36],
+    ],
+  },
+  "battle-horn-elf": {
+    tones: [
+      [392.0, 0.55, "sine", 0.08, 0],
+      [493.88, 0.65, "triangle", 0.075, 0.1],
+      [587.33, 0.9, "sine", 0.07, 0.22],
+      [783.99, 0.7, "sine", 0.04, 0.34],
+    ],
+  },
+  "battle-drums": {
+    tones: [
+      [73.42, 0.28, "sine", 0.14, 0, 49.0],
+      [73.42, 0.28, "sine", 0.14, 0.22, 49.0],
+      [65.41, 0.52, "sine", 0.15, 0.44, 41.2],
+    ],
+    noise: [155, 1.4, 0.26, 0.1, 0.44, 88],
+  },
+  "battle-landmark": {
+    tones: [
+      [196.0, 0.32, "triangle", 0.1, 0],
+      [293.66, 0.48, "triangle", 0.11, 0.08],
+      [392.0, 0.62, "sine", 0.09, 0.18],
+    ],
+    noise: [420, 1.2, 0.4, 0.1, 0.02, 180],
+  },
+  "battle-clash": {
+    tones: [[1174.66, 0.09, "triangle", 0.035, 0, 740]],
+    noise: [2400, 3.2, 0.08, 0.065, 0, 1200],
+  },
   "battle-shield": {
     tones: [
       [196.0, 0.14, "square", 0.05, 0, 146.83],

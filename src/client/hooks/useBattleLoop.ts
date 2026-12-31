@@ -33,6 +33,7 @@ interface UseBattleLoopOptions {
   open: boolean;
   playing: boolean;
   paused: boolean;
+  ambientFx?: boolean;
   simRef: React.MutableRefObject<BattleState | null>;
   scenario: BattleScenario;
   flushBattleSounds: (state: BattleState) => void;
@@ -46,6 +47,7 @@ export function useBattleLoop({
   open,
   playing,
   paused,
+  ambientFx = true,
   simRef,
   scenario,
   flushBattleSounds,
@@ -70,12 +72,25 @@ export function useBattleLoop({
       const prevPhase = state.phase;
       const prevPhase2 = state.phase2Triggered;
       const prevPhase3 = state.phase3Triggered;
+      const prevCutInId = state.cutIn?.id ?? null;
 
-      accumulator = advanceBattleAccumulator(accumulator, rawDt, (fixedDt) => {
-        if (state.phase === "playing" && !state.paused) {
-          stepBattleState(state, fixedDt, scenario);
-        }
-      });
+      let scaledDt = rawDt;
+      if (ambientFx && state.hitstopTimerSec > 0) {
+        state.hitstopTimerSec = Math.max(0, state.hitstopTimerSec - rawDt);
+        scaledDt = rawDt * 0.35;
+      } else if (!ambientFx && state.hitstopTimerSec > 0) {
+        state.hitstopTimerSec = 0;
+      }
+
+      accumulator = advanceBattleAccumulator(
+        accumulator,
+        scaledDt,
+        (fixedDt) => {
+          if (state.phase === "playing" && !state.paused) {
+            stepBattleState(state, fixedDt, scenario);
+          }
+        },
+      );
       flushBattleSounds(state);
       if (state.phase !== "playing" && prevPhase === "playing") {
         clearTransientUi();
@@ -85,7 +100,8 @@ export function useBattleLoop({
       const phaseChanged =
         state.phase !== prevPhase ||
         state.phase2Triggered !== prevPhase2 ||
-        state.phase3Triggered !== prevPhase3;
+        state.phase3Triggered !== prevPhase3 ||
+        (state.cutIn?.id ?? null) !== prevCutInId;
       if (phaseChanged || now - lastHudSync >= 100) {
         lastHudSync = now;
         onHudSync(state);
@@ -104,6 +120,7 @@ export function useBattleLoop({
     open,
     playing,
     paused,
+    ambientFx,
     simRef,
     scenario,
     flushBattleSounds,

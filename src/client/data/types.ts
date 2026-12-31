@@ -488,7 +488,21 @@ export type BattleArchetype = "infantry" | "archers" | "cavalry" | "heavy";
 export type BattleStance = "aggressive" | "battle" | "defensive";
 export type BattleAbilityId = "horn" | "shield-wall";
 export type BattlePowerId = "heal-ring" | "arrow-volley";
-type BattlePhase = "briefing" | "playing" | "victory" | "defeat";
+type BattlePhase = "briefing" | "deploy" | "playing" | "victory" | "defeat";
+export type BattleDifficulty = "standard" | "heroic";
+export type BattleTheaterTheme =
+  | "estuary"
+  | "dagorlad"
+  | "dimrill"
+  | "erebor"
+  | "weathertop"
+  | "moria"
+  | "amon-hen"
+  | "hornburg"
+  | "isengard"
+  | "osgiliath"
+  | "pelennor"
+  | "morannon";
 export type BattleSpeed = 0.5 | 1 | 2;
 export type BattleObjectiveMode = "defend" | "assault" | "survive";
 type BattleTerrainTheme = "meadow" | "night" | "mountain" | "ash" | "flood";
@@ -642,6 +656,115 @@ type BattleOrder =
   | { kind: "attack-objective" }
   | { kind: "attack-structure"; structureId: string };
 
+export interface BattlePerkModifier {
+  infantryHpMult?: number;
+  archerRangeBonus?: number;
+  cavalryAttackMult?: number;
+  heavyAttackMult?: number;
+  allSpeedMult?: number;
+  objectiveHpBonus?: number;
+  landmarkChargeMult?: number;
+  heroCooldownMult?: number;
+  abilityCooldownMult?: number;
+  startingSoldiersBonus?: number;
+  openingInspireSec?: number;
+  fireBaneAll?: boolean;
+  armorPierceArchers?: boolean;
+}
+
+export interface BattleWarCouncilPerk {
+  id: string;
+  label: string;
+  subtitle: string;
+  effectSummary: string;
+  mods: BattlePerkModifier;
+}
+
+export type BattleLandmarkEffectKind =
+  | "naval-salvo"
+  | "kings-charge"
+  | "lava-vent"
+  | "crag-rockslide"
+  | "eagle-signal"
+  | "stoke-watchfire"
+  | "snuff-surge"
+  | "bridge-keystone"
+  | "seat-reveal"
+  | "boiling-oil"
+  | "horn-hammerhand"
+  | "isen-sluice"
+  | "span-detonate"
+  | "citadel-trebuchet"
+  | "siege-barrage"
+  | "west-standard"
+  | "eye-redirect";
+
+export interface BattleLandmarkSpec {
+  id: string;
+  label: string;
+  shortLabel: string;
+  x: number;
+  y: number;
+  radius: number;
+  chargeSec: number;
+  targetX: number;
+  targetY: number;
+  targetRadius: number;
+  freeEffect: BattleLandmarkEffectKind;
+  shadowEffect: BattleLandmarkEffectKind;
+  freeLabel: string;
+  shadowLabel: string;
+  freeSummary: string;
+  shadowSummary: string;
+  freeQuote: string;
+  shadowQuote: string;
+  speakerFree: string;
+  speakerShadow: string;
+  portraitFree: string;
+  portraitShadow: string;
+}
+
+export interface BattleLandmarkState extends BattleLandmarkSpec {
+  chargeProgress: number;
+  uses: number;
+  guardActive: boolean;
+}
+
+export interface BattleCutInEvent {
+  id: string;
+  speaker: string;
+  title: string;
+  quote: string;
+  portraitProfileId?: string;
+  battleArtId?: string;
+  tone: "free" | "shadow" | "gold" | "fire" | "frost";
+  ageSec: number;
+  durationSec: number;
+}
+
+export interface BattleDramaticFlash {
+  color: string;
+  ageSec: number;
+  durationSec: number;
+}
+
+export interface BattleClashSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  ageSec: number;
+  durationSec: number;
+  color: string;
+  kind: "spark" | "dust";
+}
+
+export interface BattleCameraState {
+  cx: number;
+  cy: number;
+  zoom: number;
+}
+
 export interface BattleCompany {
   id: string;
   name: string;
@@ -683,6 +806,11 @@ export interface BattleCompany {
   blindedTimerSec: number;
   slowTimerSec: number;
   ambushReady: boolean;
+  damageDealt: number;
+  kills: number;
+  spawnOriginX?: number;
+  spawnOriginY?: number;
+  spawnAnimSec?: number;
   soldierOffsets: Point[];
 }
 
@@ -691,6 +819,7 @@ export type BattleProjectileStyle =
 
 interface BattleProjectile {
   side: BattleSide;
+  attackerId?: string;
   startX: number;
   startY: number;
   targetX: number;
@@ -802,6 +931,12 @@ export type BattlePowerEffectKind =
 
 export type BattleSoundCue =
   | "battle-horn"
+  | "battle-horn-gondor"
+  | "battle-horn-rohan"
+  | "battle-horn-helm"
+  | "battle-horn-dwarf"
+  | "battle-horn-elf"
+  | "battle-drums"
   | "battle-shield"
   | "battle-volley"
   | "battle-heal"
@@ -813,7 +948,9 @@ export type BattleSoundCue =
   | "battle-hero"
   | "battle-roar"
   | "battle-bridge"
-  | "battle-ghost";
+  | "battle-ghost"
+  | "battle-landmark"
+  | "battle-clash";
 
 export interface BattleAbilityState {
   id: BattleAbilityId;
@@ -1103,6 +1240,7 @@ interface BattleStatsSummary {
   flankHits: number;
   chargeHits: number;
   powersUsed: number;
+  landmarkUses: number;
 }
 
 interface BattleActiveHazard {
@@ -1117,6 +1255,8 @@ interface BattleActiveHazard {
 
 export interface BattleState {
   playerSide: BattleSide;
+  difficulty: BattleDifficulty;
+  selectedPerkId: string | null;
   phase: BattlePhase;
   paused: boolean;
   speed: BattleSpeed;
@@ -1130,10 +1270,15 @@ export interface BattleState {
   companies: BattleCompany[];
   projectiles: BattleProjectile[];
   effects: BattleVisualFx[];
+  clashSparks: BattleClashSpark[];
   decals: BattleGroundDecal[];
   fallenAnims: BattleFallenAnim[];
   structures: BattleStructureState[];
   controlPoints: BattleControlPointState[];
+  landmark: BattleLandmarkState | null;
+  cutIn: BattleCutInEvent | null;
+  dramaticFlash: BattleDramaticFlash | null;
+  hitstopTimerSec: number;
   activeBreaches: string[];
   collapsedBridges: string[];
   dynamicHazards: BattleActiveHazard[];
@@ -1142,8 +1287,6 @@ export interface BattleState {
   soundQueue: BattleSoundCue[];
   setPieceFlags: Record<string, boolean>;
   escortWpIdx: number;
-  cameraShakeTimerSec: number;
-  cameraShakeIntensity: number;
   enemyAbilityCooldownSec: number;
   abilities: Record<BattleAbilityId, BattleAbilityState>;
   powers: Record<BattlePowerId, BattlePowerState>;
